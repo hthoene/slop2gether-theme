@@ -25,6 +25,12 @@
       "spec": "select.md"
     },
     {
+      "name": "FormField",
+      "useWhen": "Pair a TextField, Textarea or Select with a label, instructions and validation errors.",
+      "selector": ".s2g-form-field",
+      "spec": "form-field.md"
+    },
+    {
       "name": "Switch",
       "useWhen": "Turn a setting on or off immediately, such as email notifications.",
       "selector": ".s2g-switch",

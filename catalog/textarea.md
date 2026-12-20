@@ -3,21 +3,27 @@
 Use a native textarea for paragraphs or notes. For a single line, use [TextField](text-field.md).
 This example keeps a draft visible after validation.
 
+Use [FormField](form-field.md) for the label and messages. Include its CSS with the control styles.
+
 ```html
-<div data-s2g-theme="daylight" style="min-inline-size: 0; overflow-wrap: anywhere">
-  <label for="summary">Project summary (required)</label>
-  <textarea
-    class="s2g-textarea"
-    id="summary"
-    name="summary"
-    rows="4"
-    required
-    aria-invalid="true"
-    aria-describedby="summary-hint summary-error"
-  >
+<div data-s2g-theme="daylight">
+  <div class="s2g-form-field">
+    <label for="summary">Project summary (required)</label>
+    <textarea
+      class="s2g-textarea"
+      id="summary"
+      name="summary"
+      rows="4"
+      required
+      aria-invalid="true"
+      aria-describedby="summary-hint summary-error"
+    >
 Update the guide.</textarea>
-  <div id="summary-hint">Explain what will change and who will benefit.</div>
-  <div id="summary-error" style="color: var(--s2g-danger)">Add the intended audience.</div>
+    <div class="s2g-form-field-hint" id="summary-hint">
+      Explain what will change and who will benefit.
+    </div>
+    <div class="s2g-form-field-error" id="summary-error">Add the intended audience.</div>
+  </div>
 </div>
 ```
 
@@ -32,14 +38,12 @@ Update the guide.</textarea>
 ## React
 
 ```tsx
-import { Textarea } from '@slop2gether/react/textarea';
+import { FormField, Textarea } from '@slop2gether/react';
 
-<>
-  <label htmlFor="summary">Project summary (required)</label>
-  <Textarea id="summary" name="summary" rows={4} required aria-describedby="summary-hint" />
-  <div id="summary-hint">Explain what will change and who will benefit.</div>
-</>;
+<FormField label="Project summary (required)" hint="Explain what will change and who will benefit.">
+  <Textarea name="summary" rows={4} required />
+</FormField>;
 ```
 
 Pass initial text with `defaultValue` or use `value` with `onChange` for controlled editing.
-Use `readOnly` for a read-only draft. Associate errors as in HTML.
+Use `readOnly` for a read-only draft. Pass a validation message to FormField via `error`.
