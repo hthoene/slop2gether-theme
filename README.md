@@ -23,8 +23,8 @@ npm run check:quick
 
 The quick check runs Prettier, ESLint, Stylelint, source line checks and a strict TypeScript
 build in parallel. Run `npm run build` for just the React modules and declarations.
-The full check (`npm run check`) currently runs the same checks on pull requests and
-pushes to `main`. To fix formatting, run `npx prettier --write <path>` on your own files.
+The full check (`npm run check`) also runs the browser check on pull requests and pushes to
+`main`. To fix formatting, run `npx prettier --write <path>` on your own files.
 
 - Write UTF-8 with LF, a final newline and two spaces. Prettier prefers single quotes
   and targets 100 columns.
@@ -32,3 +32,19 @@ pushes to `main`. To fix formatting, run `npx prettier --write <path>` on your o
   import paths are discounted. Markdown and catalog data have no hard line limit.
 - Review files over 300 lines and JavaScript or TypeScript functions over 50 lines. These are warnings.
 - Use semantic tokens for component colors. Define literal colors in the token layer.
+
+## Check responsive layouts
+
+Run `npm run check:layout` with Chromium installed as `chromium` or set `CHROME_BIN` to an
+absolute Chrome executable path. The command builds the newsletter example, then checks both
+themes at 320, 390, 768 and 1280 CSS pixels with normal and reduced motion. Use only trusted
+local examples. The browser loads the specified sibling script bundle and local assets through
+request interception. Static screenshots still block scripts. Only in an isolated container
+without sandbox support, use `npm run check:layout -- --no-sandbox`.
+
+The check compares each action's position and size against its initial bounds on every animation
+frame through confirmation and recovery. It reports changes over 0.5 CSS pixels, horizontal
+overflow, clipped vertical content and animations running longer than 1 ms under reduced motion.
+To cover another example, adapt the scenario in [tools/layout/index.mjs](tools/layout/index.mjs).
+Set the bundle, viewports, click target, stable selectors and state selectors. Use `restore: true`
+for temporary states that must return to the ready selector within four seconds.

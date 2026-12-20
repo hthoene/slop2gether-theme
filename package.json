@@ -5,7 +5,8 @@
     "node": "^24.15.0"
   },
   "scripts": {
-    "check": "npm run check:quick",
+    "check": "run-p --continue-on-error format:check lint:* check:layout",
+    "check:layout": "npm run example && node tools/layout/index.mjs",
     "check:quick": "run-p --continue-on-error format:check lint:* build",
     "format:check": "prettier --check .",
     "lint:js": "eslint .",

@@ -1,10 +1,19 @@
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, sep } from 'node:path';
 
-function launch(profile, noSandbox) {
+export function temporaryRoot() {
+  const temp = realpathSync(tmpdir());
+  if (temp === process.cwd() || temp.startsWith(process.cwd() + sep)) {
+    throw new Error('Set TMPDIR to a directory outside the project.');
+  }
+  return temp;
+}
+
+function launch(profile, noSandbox, executable) {
   return spawn(
-    'chromium',
+    executable,
     [
       '--headless',
       ...(noSandbox ? ['--no-sandbox'] : []),
@@ -62,9 +71,9 @@ function connect(chrome, fail) {
   };
 }
 
-export async function withChromium(temp, noSandbox, run) {
+export async function withChromium(temp, noSandbox, run, executable = 'chromium') {
   const profile = mkdtempSync(join(temp, 'ui-profile-'));
-  const chrome = launch(profile, noSandbox);
+  const chrome = launch(profile, noSandbox, executable);
   const failure = Promise.withResolvers();
   const closed = new Promise((resolve) => chrome.once('close', resolve));
   chrome.on('error', failure.reject);
