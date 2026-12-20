@@ -14,6 +14,7 @@ import {
 import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
 import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
+import { FileInputDemo } from './file-input';
 import { NoticeDemo } from './notice';
 import { SearchFieldDemo } from './search-field';
 
@@ -40,6 +41,11 @@ const examples: Record<string, Example> = {
     group: 'Fields',
     render: SearchFieldDemo,
     icon: 'M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M15 15l6 6',
+  },
+  FileInput: {
+    group: 'Fields',
+    render: FileInputDemo,
+    icon: 'M14 3H5v18h14V8z M14 3v5h5 M9 13h6 M9 17h4',
   },
   Textarea: {
     group: 'Fields',
