@@ -1,0 +1,199 @@
+@import '@slop2gether/theme';
+
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+#gallery > div {
+  min-block-size: 100svh;
+  overflow-wrap: anywhere;
+}
+
+main {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: clamp(var(--s2g-space-4), 4vw, var(--s2g-space-12));
+}
+
+.bar,
+.row,
+.segments,
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2g-space-3);
+}
+
+.bar {
+  justify-content: space-between;
+  gap: var(--s2g-space-4);
+}
+
+header strong {
+  font-size: var(--s2g-font-size-body);
+  font-weight: var(--s2g-weight-semibold);
+  color: var(--s2g-accent-text);
+}
+
+h1 {
+  margin-block-start: var(--s2g-space-1);
+  font-size: clamp(1.625rem, 4vw, 2.25rem);
+  line-height: var(--s2g-line-height-tight);
+  letter-spacing: -0.045em;
+}
+
+.segments button {
+  flex: auto;
+}
+
+:where(.segments) svg {
+  inline-size: var(--s2g-icon-size);
+}
+
+.segments,
+.filters {
+  gap: var(--s2g-space-1);
+
+  & button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2g-space-2);
+    min-block-size: var(--s2g-control-height);
+    padding: var(--s2g-space-1) var(--s2g-space-3);
+    background: transparent;
+    border: 0;
+    border-radius: var(--s2g-radius-sm);
+    color: var(--s2g-text-secondary);
+    font: inherit;
+    font-weight: var(--s2g-weight-medium);
+    cursor: pointer;
+  }
+
+  & button:hover {
+    color: var(--s2g-text);
+    background: var(--s2g-surface-sunken);
+  }
+
+  & button:focus-visible {
+    outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+    outline-offset: var(--s2g-focus-offset);
+  }
+
+  & button[aria-pressed='true'] {
+    background: var(--s2g-accent-soft);
+    color: var(--s2g-accent-text);
+
+    @media (forced-colors: active) {
+      text-decoration: underline;
+    }
+  }
+}
+
+.segments {
+  border-radius: var(--s2g-radius-md);
+  padding: var(--s2g-space-1);
+  background: var(--s2g-surface-sunken);
+
+  & button[aria-pressed='true'] {
+    background: var(--s2g-surface-raised);
+    color: var(--s2g-text);
+  }
+}
+
+.tools {
+  margin-block: var(--s2g-space-8) var(--s2g-space-5);
+  padding-block-start: var(--s2g-space-5);
+  border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+}
+
+.filters span {
+  font-size: var(--s2g-font-size-sm);
+  font-weight: var(--s2g-weight-semibold);
+}
+
+.row {
+  gap: var(--s2g-space-2);
+
+  & .s2g-select {
+    inline-size: auto;
+    max-inline-size: 100%;
+  }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: var(--s2g-space-4);
+
+  &[data-width='320'] {
+    grid-template-columns: repeat(auto-fill, min(100%, 320px));
+  }
+
+  &[data-width='240'] {
+    grid-template-columns: repeat(auto-fill, min(100%, 240px));
+  }
+}
+
+article {
+  min-inline-size: 0;
+  padding: var(--s2g-space-5);
+  border: var(--s2g-border-width) solid var(--s2g-border);
+  border-radius: var(--s2g-radius-lg);
+  background: var(--s2g-surface);
+
+  & > h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--s2g-space-2);
+    font-size: var(--s2g-font-size-lg);
+    font-weight: var(--s2g-weight-semibold);
+    letter-spacing: -0.02em;
+
+    & svg {
+      color: var(--s2g-accent-text);
+      flex: none;
+    }
+  }
+
+  & > p:first-of-type {
+    margin-block: var(--s2g-space-2) var(--s2g-space-5);
+    min-block-size: 2lh;
+    color: var(--s2g-text-muted);
+  }
+
+  & [role='status'] {
+    margin-block-start: var(--s2g-space-3);
+    color: var(--s2g-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.settings label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--s2g-control-height);
+  gap: var(--s2g-space-3);
+  cursor: pointer;
+
+  &:has(:disabled) {
+    cursor: not-allowed;
+    color: var(--s2g-text-muted);
+  }
+}
+
+.field-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2g-space-3);
+
+  & .row {
+    justify-content: space-between;
+    color: var(--s2g-text-secondary);
+  }
+}
