@@ -65,9 +65,17 @@
       "types": "./dist/select.d.ts",
       "import": "./dist/select.js"
     },
+    "./combobox": {
+      "types": "./dist/combobox.d.ts",
+      "import": "./dist/combobox.js"
+    },
     "./form-field": {
       "types": "./dist/form-field.d.ts",
       "import": "./dist/form-field.js"
+    },
+    "./form-group": {
+      "types": "./dist/form-group.d.ts",
+      "import": "./dist/form-group.js"
     },
     "./error-summary": {
       "types": "./dist/error-summary.d.ts",
@@ -116,6 +124,10 @@
     "./radio": {
       "types": "./dist/radio.d.ts",
       "import": "./dist/radio.js"
+    },
+    "./segmented-control": {
+      "types": "./dist/segmented-control.d.ts",
+      "import": "./dist/segmented-control.js"
     }
   },
   "scripts": {
