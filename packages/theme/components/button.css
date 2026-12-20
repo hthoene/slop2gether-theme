@@ -1,0 +1,36 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2g-space-2);
+  min-block-size: var(--s2g-control-height);
+  max-inline-size: 100%;
+  padding-block: var(--s2g-space-1);
+  padding-inline: var(--s2g-space-3);
+  border: var(--s2g-border-width) solid var(--s2g-border-control);
+  border-radius: var(--s2g-radius-pill);
+  background: var(--s2g-surface-raised);
+  color: var(--s2g-text);
+  font-weight: var(--s2g-weight-medium);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &:enabled:hover {
+    background: var(--s2g-surface-sunken);
+  }
+
+  &[data-variant='primary'] {
+    border-color: transparent;
+    background: var(--s2g-primary);
+    color: var(--s2g-on-primary);
+    font-weight: var(--s2g-weight-semibold);
+
+    &:enabled:hover {
+      background: var(--s2g-primary-hover);
+    }
+  }
+
+  &:enabled:active {
+    border-color: currentColor;
+  }
+}
