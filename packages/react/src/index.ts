@@ -17,6 +17,11 @@ export { Switch, type SwitchProps } from './switch.js';
 export { Slider, type SliderProps } from './slider.js';
 export { Checkbox, type CheckboxProps } from './checkbox.js';
 export { Radio, type RadioProps } from './radio.js';
+export {
+  SegmentedControl,
+  type SegmentItem,
+  type SegmentedControlProps,
+} from './segmented-control.js';
 export { Breadcrumbs, type BreadcrumbLink, type BreadcrumbsProps } from './breadcrumbs.js';
 export { SidebarItem, type SidebarItemProps } from './sidebar-item.js';
 export { Pagination, type PaginationProps } from './pagination.js';

@@ -18,6 +18,7 @@
 @import './components/slider.css';
 @import './components/checkbox.css';
 @import './components/radio.css';
+@import './components/segmented-control.css';
 @import './components/breadcrumbs.css';
 @import './components/sidebar-item.css';
 @import './components/pagination.css';
