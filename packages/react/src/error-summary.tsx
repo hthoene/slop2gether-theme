@@ -1,0 +1,53 @@
+import { forwardRef, useId, type MouseEvent } from 'react';
+import { classes, type ControlProps } from './control.js';
+
+export type FieldError = { fieldId: string; message: string };
+
+export type ErrorSummaryProps = Omit<ControlProps<'div'>, 'children' | 'aria-labelledby'> & {
+  heading: string;
+  errors: readonly FieldError[];
+};
+
+function focusField(event: MouseEvent<HTMLAnchorElement>, fieldId: string) {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented) {
+    return;
+  }
+  const field = event.currentTarget.ownerDocument.getElementById(fieldId);
+  if (field) {
+    event.preventDefault();
+    field.focus();
+  }
+}
+
+export const ErrorSummary = forwardRef<HTMLDivElement, ErrorSummaryProps>(function ErrorSummary(
+  { heading, errors, className, ...props },
+  ref,
+) {
+  const headingId = useId();
+  if (!errors.length) return null;
+
+  return (
+    <div
+      role="region"
+      tabIndex={-1}
+      {...props}
+      ref={ref}
+      aria-labelledby={headingId}
+      className={classes('s2g-error-summary', className)}
+    >
+      <strong id={headingId}>{heading}</strong>
+      <ul>
+        {errors.map(({ fieldId, message }) => (
+          <li key={fieldId}>
+            <a
+              href={`#${encodeURIComponent(fieldId)}`}
+              onClick={(event) => focusField(event, fieldId)}
+            >
+              {message}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+});

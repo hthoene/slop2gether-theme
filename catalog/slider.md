@@ -1,0 +1,57 @@
+# Slider
+
+Use a slider for a bounded numeric setting such as volume. Choose a number input when people
+need to type an exact value.
+
+```html
+<div data-s2g-theme="keynote">
+  <label class="s2g-slider">
+    <span>Volume</span>
+    <span aria-hidden="true" id="volume-value">70%</span>
+    <input type="range" name="volume" min="0" max="100" step="5" value="70" aria-valuetext="70%" />
+  </label>
+</div>
+<script>
+  const display = document.getElementById('volume-value');
+  const volume = display.parentElement.querySelector('input');
+  function showVolume() {
+    display.textContent = volume.value + '%';
+    volume.setAttribute('aria-valuetext', display.textContent);
+  }
+  volume.addEventListener('input', showVolume);
+  showVolume();
+</script>
+```
+
+- Keep the label stable. Hide the changing visual value from assistive technology and use
+  `aria-valuetext` for units. For plain numbers, the native value is enough.
+- Update the display on every input and after any programmatic change or form reset.
+  Keep values within the bounds and aligned with the step. Defaults are 0 to 100 in steps of 1.
+- Tab to focus, use arrow keys to step, or Home and End to reach the limits. Tap the track or
+  drag the thumb on touch screens. Set `disabled` to prevent changes and exclude the value
+  from form submission.
+
+## React
+
+```tsx
+import { useState } from 'react';
+import { Slider } from '@slop2gether/react/slider';
+
+export function Volume() {
+  const [volume, setVolume] = useState(70);
+  return (
+    <Slider
+      label="Volume"
+      name="volume"
+      step={5}
+      value={volume}
+      formatValue={(value) => `${value}%`}
+      onChange={(event) => setVolume(event.currentTarget.valueAsNumber)}
+    />
+  );
+}
+```
+
+The controlled `Slider` takes a numeric `value`. Update it synchronously in `onChange`.
+`formatValue` supplies both the visible value and `aria-valuetext`. Pass an explicit
+`aria-valuetext` when a symbol needs a spoken equivalent. Native props and the ref target the input.

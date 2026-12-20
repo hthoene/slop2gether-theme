@@ -17,6 +17,10 @@
       "types": "./dist/dialog.d.ts",
       "import": "./dist/dialog.js"
     },
+    "./card": {
+      "types": "./dist/card.d.ts",
+      "import": "./dist/card.js"
+    },
     "./empty-state": {
       "types": "./dist/empty-state.d.ts",
       "import": "./dist/empty-state.js"
@@ -33,9 +37,17 @@
       "types": "./dist/button.d.ts",
       "import": "./dist/button.js"
     },
+    "./action-menu": {
+      "types": "./dist/action-menu.d.ts",
+      "import": "./dist/action-menu.js"
+    },
     "./text-field": {
       "types": "./dist/text-field.d.ts",
       "import": "./dist/text-field.js"
+    },
+    "./password-field": {
+      "types": "./dist/password-field.d.ts",
+      "import": "./dist/password-field.js"
     },
     "./search-field": {
       "types": "./dist/search-field.d.ts",
@@ -57,9 +69,17 @@
       "types": "./dist/form-field.d.ts",
       "import": "./dist/form-field.js"
     },
+    "./error-summary": {
+      "types": "./dist/error-summary.d.ts",
+      "import": "./dist/error-summary.js"
+    },
     "./switch": {
       "types": "./dist/switch.d.ts",
       "import": "./dist/switch.js"
+    },
+    "./slider": {
+      "types": "./dist/slider.d.ts",
+      "import": "./dist/slider.js"
     },
     "./breadcrumbs": {
       "types": "./dist/breadcrumbs.d.ts",
@@ -68,6 +88,10 @@
     "./sidebar-item": {
       "types": "./dist/sidebar-item.d.ts",
       "import": "./dist/sidebar-item.js"
+    },
+    "./pagination": {
+      "types": "./dist/pagination.d.ts",
+      "import": "./dist/pagination.js"
     },
     "./tabs": {
       "types": "./dist/tabs.d.ts",

@@ -1,18 +1,8 @@
-import type { ComponentPropsWithoutRef, CSSProperties } from 'react';
+import type { ComponentPropsWithoutRef, CSSProperties, JSX } from 'react';
 
-export type ControlProps<
-  Tag extends
-    | 'a'
-    | 'button'
-    | 'dialog'
-    | 'div'
-    | 'input'
-    | 'nav'
-    | 'progress'
-    | 'select'
-    | 'span'
-    | 'textarea',
-> = ComponentPropsWithoutRef<Tag> & {
+type HtmlTag = keyof HTMLElementTagNameMap & keyof JSX.IntrinsicElements;
+
+export type ControlProps<Tag extends HtmlTag> = ComponentPropsWithoutRef<Tag> & {
   style?: CSSProperties & { [token: `--s2g-${string}`]: string | number };
 };
 

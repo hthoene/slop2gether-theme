@@ -1,8 +1,8 @@
 # FormField
 
-Pair one [TextField](text-field.md), [SearchField](search-field.md), [FileInput](file-input.md),
-[Textarea](textarea.md) or
-[Select](select.md) with a visible label and optional instructions and errors. Load
+Pair one [TextField](text-field.md), [PasswordField](password-field.md), [SearchField](search-field.md),
+[FileInput](file-input.md), [Textarea](textarea.md) or [Select](select.md) with a visible label and
+optional instructions and errors. Load
 `components/form-field.css` alongside the base and the chosen control's CSS. This example shows
 a conflict after saving a project.
 
@@ -34,7 +34,8 @@ a conflict after saving a project.
   `aria-invalid="true"` and explain what went wrong and how to fix it. Add the error ID after
   any hint ID. When valid, remove the error, its reference and the invalid state together.
 - **Focus** — Keep native Tab order and label activation. After a failed submission, focus the
-  first invalid control once the messages are rendered. Avoid moving focus during editing.
+  first invalid control or the [ErrorSummary](error-summary.md) once the messages are rendered.
+  Avoid moving focus during editing.
 - **Layout** — Labels and messages wrap to the available width. Leave room for multiple lines.
   Adjust `--s2g-space-1` on the wrapper to change the gap.
 

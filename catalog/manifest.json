@@ -7,6 +7,12 @@
       "spec": "dialog.md"
     },
     {
+      "name": "Card",
+      "useWhen": "Group related content under a heading with optional actions.",
+      "selector": ".s2g-card",
+      "spec": "card.md"
+    },
+    {
       "name": "EmptyState",
       "useWhen": "Explain why a list is empty or a search has no matches and offer an optional action.",
       "selector": ".s2g-empty-state",
@@ -31,10 +37,22 @@
       "spec": "button.md"
     },
     {
+      "name": "ActionMenu",
+      "useWhen": "Group less frequent actions behind a single button.",
+      "selector": ".s2g-action-menu",
+      "spec": "action-menu.md"
+    },
+    {
       "name": "TextField",
       "useWhen": "Enter or edit a single line of text, such as a project name.",
       "selector": ".s2g-text-field",
       "spec": "text-field.md"
+    },
+    {
+      "name": "PasswordField",
+      "useWhen": "Show or hide a password while typing without losing your place.",
+      "selector": ".s2g-password-field",
+      "spec": "password-field.md"
     },
     {
       "name": "SearchField",
@@ -62,15 +80,27 @@
     },
     {
       "name": "FormField",
-      "useWhen": "Pair a TextField, FileInput, SearchField, Textarea or Select with a label, instructions and validation errors.",
+      "useWhen": "Pair a TextField, PasswordField, SearchField, FileInput, Textarea or Select with a label, instructions and validation errors.",
       "selector": ".s2g-form-field",
       "spec": "form-field.md"
+    },
+    {
+      "name": "ErrorSummary",
+      "useWhen": "List form errors after submission and jump to each field without losing edits.",
+      "selector": ".s2g-error-summary",
+      "spec": "error-summary.md"
     },
     {
       "name": "Switch",
       "useWhen": "Turn a setting on or off immediately, such as email notifications.",
       "selector": ".s2g-switch",
       "spec": "switch.md"
+    },
+    {
+      "name": "Slider",
+      "useWhen": "Adjust a numeric setting within a range and see its current value.",
+      "selector": ".s2g-slider",
+      "spec": "slider.md"
     },
     {
       "name": "Breadcrumbs",
@@ -83,6 +113,12 @@
       "useWhen": "Navigate to a destination in a sidebar, optionally showing a count.",
       "selector": ".s2g-sidebar-item",
       "spec": "sidebar-item.md"
+    },
+    {
+      "name": "Pagination",
+      "useWhen": "Browse pages of a list or table, or jump directly to a page by number.",
+      "selector": ".s2g-pagination",
+      "spec": "pagination.md"
     },
     {
       "name": "Tabs",
