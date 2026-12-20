@@ -1,0 +1,47 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-skeleton {
+  inline-size: var(--s2g-skeleton-width, 100%);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 1lh;
+  border-radius: var(--s2g-skeleton-radius, var(--s2g-radius-xs));
+
+  &:not([hidden]) {
+    display: grid;
+  }
+
+  &::before {
+    content: '';
+    border-radius: inherit;
+    background: var(--s2g-skeleton-fill, var(--s2g-border-strong));
+  }
+
+  &:not([data-variant='image'])::before {
+    align-self: center;
+    block-size: min(0.75em, 1lh);
+  }
+
+  &[data-variant='image'] {
+    block-size: auto;
+    aspect-ratio: var(--s2g-skeleton-ratio, 16 / 9);
+    border-radius: var(--s2g-skeleton-radius, var(--s2g-radius-md));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: s2g-skeleton-pulse 2s ease-in-out 2;
+  }
+
+  @media (forced-colors: active) {
+    animation: none;
+
+    &::before {
+      outline: var(--s2g-border-width) solid CanvasText;
+      outline-offset: calc(-1 * var(--s2g-border-width));
+    }
+  }
+}
+
+@keyframes s2g-skeleton-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
