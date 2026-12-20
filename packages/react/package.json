@@ -33,6 +33,10 @@
       "types": "./dist/progress.d.ts",
       "import": "./dist/progress.js"
     },
+    "./skeleton": {
+      "types": "./dist/skeleton.d.ts",
+      "import": "./dist/skeleton.js"
+    },
     "./notice": {
       "types": "./dist/notice.d.ts",
       "import": "./dist/notice.js"

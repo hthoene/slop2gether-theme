@@ -3,6 +3,7 @@ export { Tooltip, type TooltipProps } from './tooltip.js';
 export { Card, type CardProps } from './card.js';
 export { EmptyState, type EmptyStateProps } from './empty-state.js';
 export { Progress, type ProgressProps } from './progress.js';
+export { Skeleton, type SkeletonProps } from './skeleton.js';
 export { Notice, type NoticeProps } from './notice.js';
 export { Button, type ButtonProps } from './button.js';
 export { ActionMenu, type ActionMenuItem, type ActionMenuProps } from './action-menu.js';

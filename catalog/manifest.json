@@ -31,6 +31,12 @@
       "spec": "progress.md"
     },
     {
+      "name": "Skeleton",
+      "useWhen": "Reserve space for text and images while content loads.",
+      "selector": ".s2g-skeleton",
+      "spec": "skeleton.md"
+    },
+    {
       "name": "Notice",
       "useWhen": "Show information, a warning or an error next to the content it affects.",
       "selector": ".s2g-notice",
