@@ -13,6 +13,18 @@
       "spec": "text-field.md"
     },
     {
+      "name": "Textarea",
+      "useWhen": "Write or edit multiple lines of text, such as a project description.",
+      "selector": ".s2g-textarea",
+      "spec": "textarea.md"
+    },
+    {
+      "name": "Select",
+      "useWhen": "Choose from a predefined list in a native dropdown when space is limited.",
+      "selector": ".s2g-select",
+      "spec": "select.md"
+    },
+    {
       "name": "Switch",
       "useWhen": "Turn a setting on or off immediately, such as email notifications.",
       "selector": ".s2g-switch",

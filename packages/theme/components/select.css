@@ -1,0 +1,6 @@
+@import './text-field.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-select {
+  display: block;
+  text-overflow: ellipsis;
+}
