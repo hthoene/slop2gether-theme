@@ -1,4 +1,5 @@
 export { Dialog, type DialogProps } from './dialog.js';
+export { Tooltip, type TooltipProps } from './tooltip.js';
 export { Card, type CardProps } from './card.js';
 export { EmptyState, type EmptyStateProps } from './empty-state.js';
 export { Progress, type ProgressProps } from './progress.js';

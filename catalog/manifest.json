@@ -7,6 +7,12 @@
       "spec": "dialog.md"
     },
     {
+      "name": "Tooltip",
+      "useWhen": "Show a short hint on hover or keyboard focus. Press Escape to dismiss it.",
+      "selector": ".s2g-tooltip",
+      "spec": "tooltip.md"
+    },
+    {
       "name": "Card",
       "useWhen": "Group related content under a heading with optional actions.",
       "selector": ".s2g-card",

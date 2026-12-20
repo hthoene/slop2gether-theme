@@ -1,0 +1,39 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-tooltip {
+  display: none;
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(var(--s2g-tooltip-width, 18rem), 100% - 2 * var(--s2g-space-2));
+  margin: 0;
+  padding: var(--s2g-space-2) 0 0;
+  border: none;
+  background: transparent;
+  color: var(--s2g-on-primary);
+  font: inherit;
+  font-size: var(--s2g-font-size-sm);
+  font-weight: var(--s2g-weight-medium);
+  line-height: var(--s2g-line-height);
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  &:popover-open {
+    display: block;
+  }
+
+  &[data-side='above'] {
+    padding: 0 0 var(--s2g-space-2);
+  }
+
+  & > span {
+    display: block;
+    padding: var(--s2g-space-2) var(--s2g-space-3);
+    border-radius: var(--s2g-radius-sm);
+    background: var(--s2g-primary);
+    text-wrap: pretty;
+
+    @media (forced-colors: active) {
+      border: var(--s2g-border-width) solid CanvasText;
+    }
+  }
+}

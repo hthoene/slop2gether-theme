@@ -1,5 +1,6 @@
 @import './base.css';
 @import './components/dialog.css';
+@import './components/tooltip.css';
 @import './components/card.css';
 @import './components/empty-state.css';
 @import './components/progress.css';
