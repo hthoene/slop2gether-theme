@@ -6,6 +6,7 @@
 @import './components/button.css';
 @import './components/text-field.css';
 @import './components/search-field.css';
+@import './components/file-input.css';
 @import './components/textarea.css';
 @import './components/select.css';
 @import './components/form-field.css';
@@ -15,5 +16,6 @@
 @import './components/sidebar-item.css';
 @import './components/pagination.css';
 @import './components/tabs.css';
+@import './components/badge.css';
 @import './components/data-table.css';
 @import './components/disclosure.css';

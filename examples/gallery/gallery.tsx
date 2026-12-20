@@ -1,6 +1,6 @@
 import { useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Button, Select } from '@slop2gether/react';
+import { Button, EmptyState, SearchField, Select } from '@slop2gether/react';
 import { components } from '../../catalog/manifest.json';
 import { ProgressDemo } from './progress';
 import {
@@ -11,9 +11,11 @@ import {
   SidebarDemo,
   TabsDemo,
 } from './actions';
+import { BadgeDemo } from './badge';
 import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
 import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
+import { FileInputDemo } from './file-input';
 import { NoticeDemo } from './notice';
 import { PaginationDemo } from './pagination';
 import { SearchFieldDemo } from './search-field';
@@ -41,6 +43,11 @@ const examples: Record<string, Example> = {
     group: 'Fields',
     render: SearchFieldDemo,
     icon: 'M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M15 15l6 6',
+  },
+  FileInput: {
+    group: 'Fields',
+    render: FileInputDemo,
+    icon: 'M14 3H5v18h14V8z M14 3v5h5 M9 13h6 M9 17h4',
   },
   Textarea: {
     group: 'Fields',
@@ -85,6 +92,11 @@ const examples: Record<string, Example> = {
     group: 'Feedback',
     render: NoticeDemo,
     icon: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 8v.1 M12 12v4',
+  },
+  Badge: {
+    group: 'Data',
+    render: BadgeDemo,
+    icon: 'M3 3h9l9 9-9 9-9-9z M8 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2',
   },
   DataTable: {
     group: 'Data',
@@ -149,16 +161,58 @@ function Filters({ filter, change }: { filter: string; change: (group: string) =
       {groups.map((group) => (
         <button key={group} aria-pressed={group === filter} onClick={() => change(group)}>
           {group}
-          {group === 'All' && <span>{cards.length}</span>}
         </button>
       ))}
     </div>
   );
 }
 
+type ResultsProps = { query: string; width: string; reset: number };
+
+function Results({ query, width, reset }: ResultsProps) {
+  const [filter, setFilter] = useState('All');
+  const term = query.trim().toLowerCase();
+  const matches = new Set(
+    cards.filter(
+      ({ name, useWhen, group }) =>
+        (filter === 'All' || group === filter) &&
+        (name.toLowerCase().includes(term) || useWhen.toLowerCase().includes(term)),
+    ),
+  );
+
+  return (
+    <>
+      <div className="bar categories">
+        <Filters filter={filter} change={setFilter} />
+        <p role="status">
+          {matches.size} of {cards.length} components
+        </p>
+      </div>
+      {matches.size === 0 && (
+        <EmptyState
+          heading="No matching components"
+          description="Try another search or category."
+        />
+      )}
+      <div className="cards" data-width={width} key={reset}>
+        {cards.map((card) => (
+          <article key={card.name} hidden={!matches.has(card)}>
+            <h2>
+              <Icon path={card.icon} />
+              {card.name}
+            </h2>
+            <p>{card.useWhen}</p>
+            <card.render />
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function Gallery() {
   const [mode, setMode] = useState('keynote');
-  const [filter, setFilter] = useState('All');
+  const [query, setQuery] = useState('');
   const [width, setWidth] = useState('auto');
   const [reset, setReset] = useState(0);
 
@@ -167,7 +221,13 @@ function Gallery() {
       <main>
         <Header mode={mode} change={setMode} />
         <div className="bar tools">
-          <Filters filter={filter} change={setFilter} />
+          <SearchField
+            aria-label="Search components by name or purpose"
+            placeholder="Search by name or purpose"
+            clearLabel="Clear component search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
           <div className="row">
             <Select
               aria-label="Maximum card width"
@@ -184,18 +244,7 @@ function Gallery() {
             </Button>
           </div>
         </div>
-        <div className="cards" data-width={width} key={reset}>
-          {cards.map(({ name, useWhen, group, icon, render: Demo }) => (
-            <article key={name} hidden={filter !== 'All' && filter !== group}>
-              <h2>
-                <Icon path={icon} />
-                {name}
-              </h2>
-              <p>{useWhen}</p>
-              <Demo />
-            </article>
-          ))}
-        </div>
+        <Results query={query} width={width} reset={reset} />
       </main>
     </div>
   );
