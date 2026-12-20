@@ -30,6 +30,7 @@ export { Breadcrumbs, type BreadcrumbLink, type BreadcrumbsProps } from './bread
 export { SidebarItem, type SidebarItemProps } from './sidebar-item.js';
 export { Pagination, type PaginationProps } from './pagination.js';
 export { Tabs, type TabItem, type TabsProps } from './tabs.js';
+export { Avatar, type AvatarProps } from './avatar.js';
 export { Badge, type BadgeProps } from './badge.js';
 export {
   DataTable,
