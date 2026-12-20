@@ -100,8 +100,8 @@ h1 {
   background: var(--s2g-surface-sunken);
 
   & button[aria-pressed='true'] {
-    background: var(--s2g-surface-raised);
-    color: var(--s2g-text);
+    background: var(--s2g-primary-hover);
+    color: var(--s2g-on-primary);
   }
 }
 
