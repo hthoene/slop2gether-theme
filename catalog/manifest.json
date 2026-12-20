@@ -25,6 +25,12 @@
       "spec": "sidebar-item.md"
     },
     {
+      "name": "Tabs",
+      "useWhen": "Switch between related views in place while preserving unfinished input.",
+      "selector": ".s2g-tabs",
+      "spec": "tabs.md"
+    },
+    {
       "name": "Checkbox",
       "useWhen": "Confirm a choice or select any number of options in a form.",
       "selector": ".s2g-checkbox",
