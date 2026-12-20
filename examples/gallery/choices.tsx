@@ -1,0 +1,74 @@
+import { useState } from 'react';
+import { Checkbox, Radio, Switch } from '@slop2gether/react';
+
+export function SwitchDemo() {
+  return (
+    <div className="settings">
+      <label>
+        Email updates <Switch defaultChecked />
+      </label>
+      <label>
+        Weekly digest <Switch />
+      </label>
+      <label>
+        SMS (no phone number) <Switch disabled />
+      </label>
+    </div>
+  );
+}
+
+export function CheckboxDemo() {
+  const options = ['Notes', 'Attachments'];
+  const [selected, setSelected] = useState([options[0]]);
+  const all = selected.length === options.length;
+  return (
+    <fieldset className="s2g-choice-group">
+      <legend>Include in export</legend>
+      <label className="s2g-choice">
+        <Checkbox
+          checked={all}
+          ref={(input) => {
+            if (input) input.indeterminate = !all && selected.length > 0;
+          }}
+          onChange={() => setSelected(all ? [] : options)}
+        />
+        Select all
+      </label>
+      {options.map((option) => (
+        <label key={option} className="s2g-choice">
+          <Checkbox
+            checked={selected.includes(option)}
+            onChange={(event) =>
+              setSelected(
+                event.target.checked
+                  ? [...selected, option]
+                  : selected.filter((item) => item !== option),
+              )
+            }
+          />
+          {option}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+export function RadioDemo() {
+  return (
+    <fieldset className="s2g-choice-group">
+      <legend>Export format</legend>
+      <label className="s2g-choice">
+        <Radio name="format" value="pdf" defaultChecked />
+        PDF document
+      </label>
+      <label className="s2g-choice">
+        <Radio name="format" value="md" />
+        Markdown
+      </label>
+      <label className="s2g-choice">
+        <Radio name="format" value="html" disabled />
+        HTML (coming soon)
+      </label>
+    </fieldset>
+  );
+}

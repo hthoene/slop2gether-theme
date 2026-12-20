@@ -1,0 +1,174 @@
+import { useState, type ComponentType } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Button, Select } from '@slop2gether/react';
+import { components } from '../../catalog/manifest.json';
+import {
+  ButtonDemo,
+  DialogDemo,
+  DisclosureDemo,
+  EmptyStateDemo,
+  SidebarDemo,
+  TabsDemo,
+} from './actions';
+import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
+import { FieldDemo, FormFieldDemo } from './fields';
+
+type Example = { group: string; render: ComponentType; icon: string };
+
+const examples: Record<string, Example> = {
+  Button: {
+    group: 'Actions',
+    render: ButtonDemo,
+    icon: 'M8 3v3 M3 8h3 M4 4l2 2 M9 9l12 5-5 2-2 5z',
+  },
+  Switch: {
+    group: 'Choices',
+    render: SwitchDemo,
+    icon: 'M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6 M16 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4',
+  },
+  Checkbox: { group: 'Choices', render: CheckboxDemo, icon: 'M4 4h16v16H4z M8 12l3 3 5-6' },
+  TextField: {
+    group: 'Fields',
+    render: () => <FieldDemo type="TextField" />,
+    icon: 'M5 8V5h14v3 M12 5v14 M9 19h6',
+  },
+  Textarea: {
+    group: 'Fields',
+    render: () => <FieldDemo type="Textarea" />,
+    icon: 'M4 6h16M4 12h16M4 18h10',
+  },
+  Select: {
+    group: 'Fields',
+    render: () => <FieldDemo type="Select" />,
+    icon: 'M4 5h16v14H4z M9 11l3 3 3-3',
+  },
+  Radio: {
+    group: 'Choices',
+    render: RadioDemo,
+    icon: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  },
+  SidebarItem: { group: 'Navigation', render: SidebarDemo, icon: 'M3 5h18v14H3z M9 5v14' },
+  Tabs: { group: 'Navigation', render: TabsDemo, icon: 'M3 19V5h8v4h10v10z M15 5h5' },
+  FormField: { group: 'Fields', render: FormFieldDemo, icon: 'M3 4h9 M3 9h18v7H3z M3 20h9' },
+  Dialog: { group: 'Actions', render: DialogDemo, icon: 'M3 4h18v16H3z M3 9h18 M13 16h4' },
+  Disclosure: {
+    group: 'Navigation',
+    render: DisclosureDemo,
+    icon: 'M4 5h16M8 10l4 4 4-4 M4 19h16',
+  },
+  EmptyState: {
+    group: 'Feedback',
+    render: EmptyStateDemo,
+    icon: 'M3 14l4-9h10l4 9v5H3z M3 14h6l1 2h4l1-2h6',
+  },
+};
+
+const cards = Object.entries(examples).flatMap(([name, example]) => {
+  const component = components.find((entry) => entry.name === name);
+  return component ? [{ ...component, ...example }] : [];
+});
+const groups = ['All', ...new Set(cards.map(({ group }) => group))];
+
+function Icon({ path }: { path: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={path} />
+    </svg>
+  );
+}
+
+function Header({ mode, change }: { mode: string; change: (mode: string) => void }) {
+  return (
+    <header className="bar">
+      <div>
+        <strong>Slop2gether</strong>
+        <h1>Component gallery</h1>
+      </div>
+      <div className="segments" role="group" aria-label="Theme">
+        <button aria-pressed={mode === 'keynote'} onClick={() => change('keynote')}>
+          <Icon path="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+          Keynote
+        </button>
+        <button aria-pressed={mode === 'daylight'} onClick={() => change('daylight')}>
+          <Icon
+            path={
+              'M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0 ' +
+              'M12 2v1m0 18v1M2 12h1m18 0h1M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1'
+            }
+          />
+          Daylight
+        </button>
+      </div>
+    </header>
+  );
+}
+
+function Filters({ filter, change }: { filter: string; change: (group: string) => void }) {
+  return (
+    <div className="filters" role="group" aria-label="Filter components">
+      {groups.map((group) => (
+        <button key={group} aria-pressed={group === filter} onClick={() => change(group)}>
+          {group}
+          {group === 'All' && <span>{cards.length}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Gallery() {
+  const [mode, setMode] = useState('keynote');
+  const [filter, setFilter] = useState('All');
+  const [width, setWidth] = useState('auto');
+  const [reset, setReset] = useState(0);
+
+  return (
+    <div data-s2g-theme={mode}>
+      <main>
+        <Header mode={mode} change={setMode} />
+        <div className="bar tools">
+          <Filters filter={filter} change={setFilter} />
+          <div className="row">
+            <Select
+              aria-label="Maximum card width"
+              value={width}
+              onChange={(e) => setWidth(e.target.value)}
+            >
+              <option value="auto">Auto width</option>
+              <option value="320">320 px</option>
+              <option value="240">240 px</option>
+            </Select>
+            <Button onClick={() => setReset(reset + 1)}>
+              <Icon path="M3 5v6h6 M3 11a9 9 0 1 1 2 7" />
+              Reset all
+            </Button>
+          </div>
+        </div>
+        <div className="cards" data-width={width} key={reset}>
+          {cards.map(({ name, useWhen, group, icon, render: Demo }) => (
+            <article key={name} hidden={filter !== 'All' && filter !== group}>
+              <h2>
+                <Icon path={icon} />
+                {name}
+              </h2>
+              <p>{useWhen}</p>
+              <Demo />
+            </article>
+          ))}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+createRoot(document.getElementById('gallery')!).render(<Gallery />);
