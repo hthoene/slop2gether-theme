@@ -65,6 +65,19 @@ function ListNavigation({ current }: { current: string }) {
 
 type Sender = { name: string; email: string };
 
+function SenderActions({ saveCount }: { saveCount: number }) {
+  return (
+    <footer>
+      <span role="status">{saveCount > 0 && <span key={saveCount}>Changes saved</span>}</span>
+      <Button type="reset">Reset</Button>
+      <Button variant="primary" type="submit" data-saved={saveCount > 0}>
+        <span>Save changes</span>
+        <span aria-hidden="true">Saved</span>
+      </Button>
+    </footer>
+  );
+}
+
 function SenderForm({ sender, onSave }: { sender: Sender; onSave: (sender: Sender) => void }) {
   const [draft, setDraft] = useState(sender);
   const [saveCount, setSaveCount] = useState(0);
@@ -108,16 +121,7 @@ function SenderForm({ sender, onSave }: { sender: Sender; onSave: (sender: Sende
           onChange={(event) => setDraft({ ...draft, email: event.currentTarget.value })}
         />
       </label>
-      <footer>
-        <span role="status">
-          {saveCount > 0 && <span key={saveCount}>Changes saved</span>}
-        </span>
-        <Button type="reset">Reset</Button>
-        <Button variant="primary" type="submit" data-saved={saveCount > 0}>
-          <span>Save changes</span>
-          <span aria-hidden="true">Saved</span>
-        </Button>
-      </footer>
+      <SenderActions saveCount={saveCount} />
     </form>
   );
 }
