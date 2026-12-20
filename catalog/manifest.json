@@ -79,6 +79,12 @@
       "spec": "select.md"
     },
     {
+      "name": "Combobox",
+      "useWhen": "Type to filter a long list and choose a single matching option.",
+      "selector": ".s2g-combobox",
+      "spec": "combobox.md"
+    },
+    {
       "name": "FormField",
       "useWhen": "Pair a TextField, PasswordField, SearchField, FileInput, Textarea or Select with a label, instructions and validation errors.",
       "selector": ".s2g-form-field",

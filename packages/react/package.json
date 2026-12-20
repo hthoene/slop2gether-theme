@@ -65,6 +65,10 @@
       "types": "./dist/select.d.ts",
       "import": "./dist/select.js"
     },
+    "./combobox": {
+      "types": "./dist/combobox.d.ts",
+      "import": "./dist/combobox.js"
+    },
     "./form-field": {
       "types": "./dist/form-field.d.ts",
       "import": "./dist/form-field.js"
