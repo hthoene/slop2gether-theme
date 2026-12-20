@@ -12,6 +12,7 @@ import {
 } from './actions';
 import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
 import { FieldDemo, FormFieldDemo } from './fields';
+import { NoticeDemo } from './notice';
 
 type Example = { group: string; render: ComponentType; icon: string };
 
@@ -60,6 +61,11 @@ const examples: Record<string, Example> = {
     group: 'Feedback',
     render: EmptyStateDemo,
     icon: 'M3 14l4-9h10l4 9v5H3z M3 14h6l1 2h4l1-2h6',
+  },
+  Notice: {
+    group: 'Feedback',
+    render: NoticeDemo,
+    icon: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 8v.1 M12 12v4',
   },
 };
 
