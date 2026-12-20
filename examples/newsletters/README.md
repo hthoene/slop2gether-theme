@@ -2,8 +2,9 @@
 
 From the repository root, run `npm ci --ignore-scripts` and `npm run example`. Open
 `examples/newsletters/dist/keynote.html` or `daylight.html` directly. Both pages render the
-same React tree. Use **Dark mode** to switch without losing edits. **Save changes** keeps sender
-details per list until reload. Switching lists discards unsaved edits.
+same React tree. Each list keeps its own draft when you switch lists or toggle **Dark mode**.
+**Save changes** updates only the current list. **Reset** restores its last saved details or
+the initial values if you haven't saved yet. Reloading the page clears both drafts and saves.
 
 ## Reuse in a React app
 
