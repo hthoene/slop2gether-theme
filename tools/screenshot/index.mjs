@@ -1,9 +1,9 @@
-import { mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, sep } from 'node:path';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { withChromium } from './chromium.mjs';
-import { capture, localPage } from './page.mjs';
+import { temporaryRoot, withChromium } from '../browser/chromium.mjs';
+import { localPage } from '../browser/page.mjs';
+import { capture } from './page.mjs';
 
 const help = `Usage: node tools/screenshot/index.mjs <relative-html-path> [selector] [options]
 
@@ -64,10 +64,7 @@ async function main() {
     selector,
   };
   const page = localPage(file);
-  const temp = realpathSync(tmpdir());
-  if (temp === process.cwd() || temp.startsWith(process.cwd() + sep)) {
-    throw new Error('Set TMPDIR to a directory outside the project.');
-  }
+  const temp = temporaryRoot();
   const png = await withChromium(temp, values['no-sandbox'], (browser) =>
     capture(browser, page, options),
   );

@@ -22,14 +22,40 @@ Use a button for a command. Use a link when the user can navigate to a URL.
   `aria-hidden="true"`. Set `disabled` while a repeat action would be unsafe. Disabled buttons leave
   the tab order, so put any explanation in visible text outside the button.
 
+## Loading
+
+Set `disabled` and `aria-busy="true"` together while an action is pending. Native disabling blocks
+repeat activation. The indicator covers the original content, so the accessible name, width and
+wrapped height stay the same. Keep the label and icons in place. The ring stays still with reduced
+motion.
+
+```html
+<div data-s2g-theme="daylight">
+  <button class="s2g-button" type="button" data-variant="primary" disabled aria-busy="true">
+    Save draft
+  </button>
+  <span role="status">Saving draft…</span>
+</div>
+```
+
+Keep a status region mounted outside the busy button and update its text for announcements even
+after focus leaves. Guard the action itself if other controls can trigger it. On success or failure,
+clear the busy state, restore the previous disabled state and report the outcome.
+
 ## React
 
 ```tsx
 import { Button } from '@slop2gether/react/button';
 
-<Button variant="primary" type="submit">
-  Save draft
-</Button>;
+export function SaveButton({ saving }: { saving: boolean }) {
+  return (
+    <Button variant="primary" type="submit" loading={saving}>
+      Save draft
+    </Button>
+  );
+}
 ```
 
 Defaults to `variant="secondary"` and `type="button"`. Pass text and icons as children.
+Set `loading` from the form's pending state. While true it sets both `disabled` and `aria-busy`.
+When false or omitted, the supplied native attributes apply.

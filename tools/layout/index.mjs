@@ -1,0 +1,83 @@
+import { existsSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+import { SandboxUnavailableError, temporaryRoot, withChromium } from '../browser/chromium.mjs';
+import { localPage, withPage } from '../browser/page.mjs';
+import { LayoutProbe } from './probe.mjs';
+
+const submit = 'form button[type="submit"]';
+const newsletter = {
+  directory: 'examples/newsletters/dist',
+  bundle: 'client.bundle.js',
+  widths: [320, 390, 768, 1280],
+  height: 800,
+  trigger: submit,
+  stable: [submit, 'form button[type="reset"]'],
+  states: [
+    {
+      ready: submit + '[data-saved="false"]',
+      active: submit + '[data-saved="true"]',
+      restore: true,
+    },
+    { ready: 'form [role="status"]:empty', active: 'form [role="status"]:not(:empty)' },
+  ],
+};
+
+async function measure(call, scenario) {
+  const { result, exceptionDetails } = await call('Runtime.evaluate', {
+    expression: `new (${LayoutProbe})(${JSON.stringify(scenario)}).run()`,
+    awaitPromise: true,
+    returnByValue: true,
+  });
+  if (exceptionDetails)
+    throw new Error(exceptionDetails.exception?.description || exceptionDetails.text);
+  return result.value;
+}
+
+async function checkWidth(browser, scenario, width) {
+  for (const mode of ['keynote', 'daylight']) {
+    const file = `${scenario.directory}/${mode}.html`;
+    const page = localPage(file, scenario.bundle);
+    for (const motion of ['no-preference', 'reduce']) {
+      const label = `${file} ${width}x${scenario.height} motion=${motion}`;
+      const options = { ...scenario, width, mode, motion };
+      try {
+        const issues = await withPage(browser, page, options, (call) => measure(call, options));
+        if (!issues.length) console.log(`OK ${label}`);
+        for (const issue of issues) {
+          console.error(`${label}: ${issue}`);
+          process.exitCode = 1;
+        }
+      } catch (error) {
+        console.error(`${label}: ${error.message}`);
+        process.exitCode = 1;
+      }
+    }
+  }
+}
+
+async function runWidth(temp, noSandbox, scenario, width) {
+  const check = (browser) => checkWidth(browser, scenario, width);
+  try {
+    await withChromium(temp, noSandbox, check, process.env.CHROME_BIN);
+  } catch (error) {
+    if (!(error instanceof SandboxUnavailableError) || !existsSync('/.dockerenv')) throw error;
+    console.warn(`${width}px: Chromium sandbox unavailable in Docker. Using --no-sandbox.`);
+    await withChromium(temp, true, check, process.env.CHROME_BIN);
+  }
+}
+
+async function run(scenario) {
+  const { values } = parseArgs({ options: { 'no-sandbox': { type: 'boolean' } } });
+  const temp = temporaryRoot();
+  const results = await Promise.allSettled(
+    scenario.widths.map((width) => runWidth(temp, values['no-sandbox'], scenario, width)),
+  );
+  for (const [index, result] of results.entries()) {
+    if (result.status === 'rejected') {
+      console.error(`${scenario.widths[index]}px: ${result.reason.message}`);
+      process.exitCode = 1;
+    }
+  }
+}
+
+await run(newsletter);

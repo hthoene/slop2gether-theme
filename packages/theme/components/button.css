@@ -44,4 +44,49 @@
   &:enabled:active {
     border-color: currentColor;
   }
+
+  &:disabled[aria-busy='true'] {
+    position: relative;
+    isolation: isolate;
+    opacity: 1;
+    cursor: progress;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    &::before {
+      background: inherit;
+      border-radius: inherit;
+    }
+
+    &::after {
+      box-sizing: border-box;
+      margin: auto;
+      inline-size: var(--s2g-icon-size);
+      block-size: var(--s2g-icon-size);
+      border: calc(2 * var(--s2g-border-width)) solid currentColor;
+      border-block-start-color: transparent;
+      border-radius: var(--s2g-radius-pill);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: s2g-button-spin 800ms linear infinite;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        color: ButtonText;
+      }
+    }
+  }
+}
+
+@keyframes s2g-button-spin {
+  to {
+    transform: rotate(1turn);
+  }
 }

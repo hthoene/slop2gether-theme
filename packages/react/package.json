@@ -33,6 +33,18 @@
       "types": "./dist/text-field.d.ts",
       "import": "./dist/text-field.js"
     },
+    "./textarea": {
+      "types": "./dist/textarea.d.ts",
+      "import": "./dist/textarea.js"
+    },
+    "./select": {
+      "types": "./dist/select.d.ts",
+      "import": "./dist/select.js"
+    },
+    "./form-field": {
+      "types": "./dist/form-field.d.ts",
+      "import": "./dist/form-field.js"
+    },
     "./switch": {
       "types": "./dist/switch.d.ts",
       "import": "./dist/switch.js"
@@ -40,6 +52,14 @@
     "./sidebar-item": {
       "types": "./dist/sidebar-item.d.ts",
       "import": "./dist/sidebar-item.js"
+    },
+    "./tabs": {
+      "types": "./dist/tabs.d.ts",
+      "import": "./dist/tabs.js"
+    },
+    "./disclosure": {
+      "types": "./dist/disclosure.d.ts",
+      "import": "./dist/disclosure.js"
     },
     "./checkbox": {
       "types": "./dist/checkbox.d.ts",
