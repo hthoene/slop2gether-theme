@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, Radio, Switch } from '@slop2gether/react';
+import { Checkbox, Radio, SegmentedControl, Switch } from '@slop2gether/react';
 
 export function SwitchDemo() {
   return (
@@ -70,5 +70,27 @@ export function RadioDemo() {
         HTML (coming soon)
       </label>
     </fieldset>
+  );
+}
+
+const ranges = [
+  { value: 'day', label: 'Today', downloads: 12 },
+  { value: 'week', label: 'Last 7 days', downloads: 86 },
+  { value: 'month', label: 'Last 30 days', downloads: 347 },
+];
+
+export function SegmentedControlDemo() {
+  const [range, setRange] = useState('week');
+  const selected = ranges.find((item) => item.value === range);
+  return (
+    <>
+      <SegmentedControl
+        label="Download period"
+        items={ranges}
+        value={range}
+        onValueChange={setRange}
+      />
+      <p role="status">{selected?.downloads} downloads</p>
+    </>
   );
 }

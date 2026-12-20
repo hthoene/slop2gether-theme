@@ -12,6 +12,11 @@ export { FormField, type FormFieldProps } from './form-field.js';
 export { Switch, type SwitchProps } from './switch.js';
 export { Checkbox, type CheckboxProps } from './checkbox.js';
 export { Radio, type RadioProps } from './radio.js';
+export {
+  SegmentedControl,
+  type SegmentItem,
+  type SegmentedControlProps,
+} from './segmented-control.js';
 export { SidebarItem, type SidebarItemProps } from './sidebar-item.js';
 export { Tabs, type TabItem, type TabsProps } from './tabs.js';
 export { Badge, type BadgeProps } from './badge.js';

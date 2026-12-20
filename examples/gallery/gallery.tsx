@@ -1,6 +1,6 @@
 import { useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Button, EmptyState, SearchField, Select } from '@slop2gether/react';
+import { Button, EmptyState, SearchField, SegmentedControl, Select } from '@slop2gether/react';
 import { components } from '../../catalog/manifest.json';
 import { ProgressDemo } from './progress';
 import {
@@ -12,7 +12,7 @@ import {
   TabsDemo,
 } from './actions';
 import { BadgeDemo } from './badge';
-import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
+import { CheckboxDemo, RadioDemo, SegmentedControlDemo, SwitchDemo } from './choices';
 import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
 import { FileInputDemo } from './file-input';
@@ -62,6 +62,11 @@ const examples: Record<string, Example> = {
     group: 'Choices',
     render: RadioDemo,
     icon: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  },
+  SegmentedControl: {
+    group: 'Choices',
+    render: SegmentedControlDemo,
+    icon: 'M6 6h12a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4 M9 6v12 M15 6v12',
   },
   SidebarItem: { group: 'Navigation', render: SidebarDemo, icon: 'M3 5h18v14H3z M9 5v14' },
   Tabs: { group: 'Navigation', render: TabsDemo, icon: 'M3 19V5h8v4h10v10z M15 5h5' },
@@ -130,21 +135,36 @@ function Header({ mode, change }: { mode: string; change: (mode: string) => void
         <strong>Slop2gether</strong>
         <h1>Component gallery</h1>
       </div>
-      <div className="segments" role="group" aria-label="Theme">
-        <button aria-pressed={mode === 'keynote'} onClick={() => change('keynote')}>
-          <Icon path="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
-          Keynote
-        </button>
-        <button aria-pressed={mode === 'daylight'} onClick={() => change('daylight')}>
-          <Icon
-            path={
-              'M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0 ' +
-              'M12 2v1m0 18v1M2 12h1m18 0h1M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1'
-            }
-          />
-          Daylight
-        </button>
-      </div>
+      <SegmentedControl
+        label="Theme"
+        value={mode}
+        onValueChange={change}
+        items={[
+          {
+            value: 'keynote',
+            label: (
+              <>
+                <Icon path="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+                Keynote
+              </>
+            ),
+          },
+          {
+            value: 'daylight',
+            label: (
+              <>
+                <Icon
+                  path={
+                    'M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0 ' +
+                    'M12 2v1m0 18v1M2 12h1m18 0h1M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1'
+                  }
+                />
+                Daylight
+              </>
+            ),
+          },
+        ]}
+      />
     </header>
   );
 }
