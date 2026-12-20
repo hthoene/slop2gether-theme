@@ -23,19 +23,26 @@ const notices = [
 ] as const;
 
 export function NoticeDemo() {
-  const [variant, setVariant] = useState<string>(notices[0].variant);
-  const selected = notices.find((notice) => notice.variant === variant) ?? notices[0];
+  const [selected, setSelected] = useState('all');
+  const visible = notices.filter(({ variant }) => selected === 'all' || selected === variant);
   return (
     <>
       <SegmentedControl
         label="Notice type"
-        value={variant}
-        onValueChange={setVariant}
-        items={notices.map((notice) => ({ value: notice.variant, label: notice.name }))}
+        value={selected}
+        onValueChange={setSelected}
+        items={[
+          { value: 'all', label: 'All' },
+          ...notices.map((notice) => ({ value: notice.variant, label: notice.name })),
+        ]}
       />
-      <Notice variant={selected.variant} label={selected.label} role="status">
-        {selected.message}
-      </Notice>
+      <div className="field-demo" role="status">
+        {visible.map(({ variant, label, message }) => (
+          <Notice key={variant} variant={variant} label={label}>
+            {message}
+          </Notice>
+        ))}
+      </div>
     </>
   );
 }

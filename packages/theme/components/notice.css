@@ -1,15 +1,22 @@
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-notice {
   --s2g-notice-variant-color: var(--s2g-accent-text);
+  --s2g-notice-tint: var(--s2g-notice-color, var(--s2g-notice-variant-color));
+  --s2g-notice-fold: var(--s2g-space-5);
 
+  position: relative;
   box-sizing: border-box;
   min-inline-size: 0;
   padding: var(--s2g-notice-padding, var(--s2g-space-3) var(--s2g-space-4));
-  border: var(--s2g-border-width) solid var(--s2g-border);
-  border-inline-start: var(--s2g-space-1) solid
-    var(--s2g-notice-color, var(--s2g-notice-variant-color));
-  border-radius: var(--s2g-radius-sm);
-  background: var(--s2g-surface);
-  color: var(--s2g-text);
+  border-radius: var(--s2g-radius-sm) 0 var(--s2g-radius-sm) var(--s2g-radius-sm);
+  background: color-mix(in srgb, var(--s2g-notice-tint) 10%, var(--s2g-surface));
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--s2g-notice-fold)) 0,
+    100% var(--s2g-notice-fold),
+    100% 100%,
+    0 100%
+  );
+  color: var(--s2g-text-secondary);
   overflow-wrap: anywhere;
 
   &[data-variant='warning'] {
@@ -20,10 +27,22 @@
     --s2g-notice-variant-color: var(--s2g-danger);
   }
 
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--s2g-notice-fold);
+    height: var(--s2g-notice-fold);
+    border-bottom-left-radius: var(--s2g-radius-xs);
+    background: color-mix(in srgb, var(--s2g-notice-tint) 78%, var(--s2g-surface));
+  }
+
   & > .s2g-notice-label {
     display: block;
     margin-block-end: var(--s2g-space-1);
-    color: var(--s2g-notice-color, var(--s2g-notice-variant-color));
+    padding-right: var(--s2g-notice-fold);
+    color: var(--s2g-text);
     font-weight: var(--s2g-weight-semibold);
   }
 }
