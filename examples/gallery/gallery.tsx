@@ -1,6 +1,6 @@
 import { useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Button, Select } from '@slop2gether/react';
+import { Button, EmptyState, SearchField, Select } from '@slop2gether/react';
 import { components } from '../../catalog/manifest.json';
 import { ProgressDemo } from './progress';
 import {
@@ -149,16 +149,58 @@ function Filters({ filter, change }: { filter: string; change: (group: string) =
       {groups.map((group) => (
         <button key={group} aria-pressed={group === filter} onClick={() => change(group)}>
           {group}
-          {group === 'All' && <span>{cards.length}</span>}
         </button>
       ))}
     </div>
   );
 }
 
+type ResultsProps = { query: string; width: string; reset: number };
+
+function Results({ query, width, reset }: ResultsProps) {
+  const [filter, setFilter] = useState('All');
+  const term = query.trim().toLowerCase();
+  const matches = new Set(
+    cards.filter(
+      ({ name, useWhen, group }) =>
+        (filter === 'All' || group === filter) &&
+        (name.toLowerCase().includes(term) || useWhen.toLowerCase().includes(term)),
+    ),
+  );
+
+  return (
+    <>
+      <div className="bar categories">
+        <Filters filter={filter} change={setFilter} />
+        <p role="status">
+          {matches.size} of {cards.length} components
+        </p>
+      </div>
+      {matches.size === 0 && (
+        <EmptyState
+          heading="No matching components"
+          description="Try another search or category."
+        />
+      )}
+      <div className="cards" data-width={width} key={reset}>
+        {cards.map((card) => (
+          <article key={card.name} hidden={!matches.has(card)}>
+            <h2>
+              <Icon path={card.icon} />
+              {card.name}
+            </h2>
+            <p>{card.useWhen}</p>
+            <card.render />
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function Gallery() {
   const [mode, setMode] = useState('keynote');
-  const [filter, setFilter] = useState('All');
+  const [query, setQuery] = useState('');
   const [width, setWidth] = useState('auto');
   const [reset, setReset] = useState(0);
 
@@ -167,7 +209,13 @@ function Gallery() {
       <main>
         <Header mode={mode} change={setMode} />
         <div className="bar tools">
-          <Filters filter={filter} change={setFilter} />
+          <SearchField
+            aria-label="Search components by name or purpose"
+            placeholder="Search by name or purpose"
+            clearLabel="Clear component search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
           <div className="row">
             <Select
               aria-label="Maximum card width"
@@ -184,18 +232,7 @@ function Gallery() {
             </Button>
           </div>
         </div>
-        <div className="cards" data-width={width} key={reset}>
-          {cards.map(({ name, useWhen, group, icon, render: Demo }) => (
-            <article key={name} hidden={filter !== 'All' && filter !== group}>
-              <h2>
-                <Icon path={icon} />
-                {name}
-              </h2>
-              <p>{useWhen}</p>
-              <Demo />
-            </article>
-          ))}
-        </div>
+        <Results query={query} width={width} reset={reset} />
       </main>
     </div>
   );
