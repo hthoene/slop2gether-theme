@@ -2,4 +2,6 @@
 @import './components/button.css';
 @import './components/text-field.css';
 @import './components/switch.css';
+@import './components/checkbox.css';
+@import './components/radio.css';
 @import './components/sidebar-item.css';
