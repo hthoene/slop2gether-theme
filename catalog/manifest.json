@@ -13,6 +13,12 @@
       "spec": "empty-state.md"
     },
     {
+      "name": "Notice",
+      "useWhen": "Show information, a warning or an error next to the content it affects.",
+      "selector": ".s2g-notice",
+      "spec": "notice.md"
+    },
+    {
       "name": "Button",
       "useWhen": "Run an action or submit a form, with an optional loading state while waiting.",
       "selector": ".s2g-button",
