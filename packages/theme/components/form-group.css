@@ -1,0 +1,14 @@
+@import './form-field.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-form-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  & > legend {
+    max-inline-size: 100%;
+    padding: 0;
+    margin-block-end: var(--s2g-space-1);
+    font-weight: var(--s2g-weight-semibold);
+  }
+}

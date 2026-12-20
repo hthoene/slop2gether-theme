@@ -91,6 +91,12 @@
       "spec": "form-field.md"
     },
     {
+      "name": "FormGroup",
+      "useWhen": "Give related controls a shared label, hint and validation error.",
+      "selector": ".s2g-form-group",
+      "spec": "form-group.md"
+    },
+    {
       "name": "ErrorSummary",
       "useWhen": "List form errors after submission and jump to each field without losing edits.",
       "selector": ".s2g-error-summary",

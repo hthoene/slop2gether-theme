@@ -14,6 +14,7 @@
 @import './components/select.css';
 @import './components/combobox.css';
 @import './components/form-field.css';
+@import './components/form-group.css';
 @import './components/error-summary.css';
 @import './components/switch.css';
 @import './components/slider.css';

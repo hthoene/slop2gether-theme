@@ -1,11 +1,12 @@
-:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-form-field {
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight'])
+  :is(.s2g-form-field, .s2g-form-group) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s2g-space-1);
   min-inline-size: 0;
   overflow-wrap: anywhere;
 
-  & > label {
+  &:where(.s2g-form-field) > label {
     font-weight: var(--s2g-weight-semibold);
   }
 
