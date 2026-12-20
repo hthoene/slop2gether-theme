@@ -11,6 +11,7 @@ import {
   SidebarDemo,
   TabsDemo,
 } from './actions';
+import { BadgeDemo } from './badge';
 import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
 import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
@@ -79,6 +80,11 @@ const examples: Record<string, Example> = {
     group: 'Feedback',
     render: NoticeDemo,
     icon: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 8v.1 M12 12v4',
+  },
+  Badge: {
+    group: 'Data',
+    render: BadgeDemo,
+    icon: 'M3 3h9l9 9-9 9-9-9z M8 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2',
   },
   DataTable: {
     group: 'Data',
