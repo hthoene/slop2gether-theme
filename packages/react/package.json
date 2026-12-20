@@ -21,6 +21,10 @@
       "types": "./dist/empty-state.d.ts",
       "import": "./dist/empty-state.js"
     },
+    "./notice": {
+      "types": "./dist/notice.d.ts",
+      "import": "./dist/notice.js"
+    },
     "./button": {
       "types": "./dist/button.d.ts",
       "import": "./dist/button.js"
