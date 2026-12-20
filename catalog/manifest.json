@@ -139,6 +139,12 @@
       "spec": "tabs.md"
     },
     {
+      "name": "Avatar",
+      "useWhen": "Show a person’s picture or their initials if the picture is missing or fails to load.",
+      "selector": ".s2g-avatar",
+      "spec": "avatar.md"
+    },
+    {
       "name": "Badge",
       "useWhen": "Label an item’s status or category in a list, table or detail view.",
       "selector": ".s2g-badge",

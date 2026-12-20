@@ -1,0 +1,29 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-avatar {
+  --s2g-avatar-diameter: var(--s2g-avatar-size, var(--s2g-space-10));
+
+  box-sizing: border-box;
+  flex: none;
+  inline-size: var(--s2g-avatar-diameter);
+  block-size: var(--s2g-avatar-diameter);
+  overflow: hidden;
+  border-radius: var(--s2g-avatar-radius, var(--s2g-radius-pill));
+  background: var(--s2g-avatar-background, var(--s2g-accent-soft));
+  color: var(--s2g-avatar-color, var(--s2g-accent-text));
+  font-size: calc(var(--s2g-avatar-diameter) * 0.375);
+  font-weight: var(--s2g-weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+
+  &:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  & > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+}
