@@ -73,6 +73,12 @@
       "spec": "tabs.md"
     },
     {
+      "name": "DataTable",
+      "useWhen": "Compare values across rows and columns, even in narrow spaces.",
+      "selector": ".s2g-data-table",
+      "spec": "data-table.md"
+    },
+    {
       "name": "Disclosure",
       "useWhen": "Expand or collapse a section independently while keeping unfinished input.",
       "selector": ".s2g-disclosure",
