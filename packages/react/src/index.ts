@@ -10,6 +10,7 @@ export { FormField, type FormFieldProps } from './form-field.js';
 export { Switch, type SwitchProps } from './switch.js';
 export { Checkbox, type CheckboxProps } from './checkbox.js';
 export { Radio, type RadioProps } from './radio.js';
+export { Breadcrumbs, type BreadcrumbLink, type BreadcrumbsProps } from './breadcrumbs.js';
 export { SidebarItem, type SidebarItemProps } from './sidebar-item.js';
 export { Tabs, type TabItem, type TabsProps } from './tabs.js';
 export { DataTable, type DataTableProps } from './data-table.js';

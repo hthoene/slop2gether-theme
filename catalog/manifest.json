@@ -61,6 +61,12 @@
       "spec": "switch.md"
     },
     {
+      "name": "Breadcrumbs",
+      "useWhen": "Show the current page in a hierarchy and link back to each parent.",
+      "selector": ".s2g-breadcrumbs",
+      "spec": "breadcrumbs.md"
+    },
+    {
       "name": "SidebarItem",
       "useWhen": "Navigate to a destination in a sidebar, optionally showing a count.",
       "selector": ".s2g-sidebar-item",
