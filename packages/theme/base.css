@@ -10,7 +10,7 @@
   font-weight: var(--s2g-weight-normal);
   line-height: var(--s2g-line-height);
 
-  & :is(.s2g-button, .s2g-text-field, .s2g-switch, .s2g-sidebar-item) {
+  & :is(.s2g-button, .s2g-text-field, .s2g-textarea, .s2g-select, .s2g-switch, .s2g-sidebar-item) {
     box-sizing: border-box;
     margin: 0;
     font: inherit;
