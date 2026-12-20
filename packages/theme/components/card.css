@@ -1,0 +1,49 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-card {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--s2g-card-padding, var(--s2g-space-5));
+  border: var(--s2g-border-width) solid var(--s2g-border);
+  border-radius: var(--s2g-card-radius, var(--s2g-radius-lg));
+  background: var(--s2g-card-background, var(--s2g-surface));
+  color: var(--s2g-text);
+  overflow-wrap: anywhere;
+
+  &:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2g-card-gap, var(--s2g-space-3));
+  }
+
+  & > .s2g-card-title {
+    margin: 0;
+    font-size: var(--s2g-font-size-lg);
+    font-weight: var(--s2g-weight-semibold);
+    line-height: var(--s2g-line-height-tight);
+    letter-spacing: -0.02em;
+  }
+
+  & > .s2g-card-body {
+    flex-grow: 1;
+    color: var(--s2g-text-secondary);
+
+    & > :where(p:first-child) {
+      margin-block-start: 0;
+    }
+
+    & > :where(p:last-child) {
+      margin-block-end: 0;
+    }
+  }
+
+  & > .s2g-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2g-space-2);
+
+    & > * {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+  }
+}

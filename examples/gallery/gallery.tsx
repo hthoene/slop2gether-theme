@@ -14,6 +14,7 @@ import {
 import { ActionMenuDemo } from './action-menu';
 import { BadgeDemo } from './badge';
 import { BreadcrumbsDemo } from './breadcrumbs';
+import { CardDemo } from './card';
 import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
 import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
@@ -99,6 +100,11 @@ const examples: Record<string, Example> = {
     group: 'Feedback',
     render: ProgressDemo,
     icon: 'M6 8h12a4 4 0 0 1 0 8H6a4 4 0 0 1 0-8 M6 12h7',
+  },
+  Card: {
+    group: 'Layout',
+    render: CardDemo,
+    icon: 'M3 4h18v16H3z M7 8h6 M7 12h10 M7 16h4',
   },
   EmptyState: {
     group: 'Feedback',
