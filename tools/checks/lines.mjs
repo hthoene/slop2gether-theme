@@ -11,7 +11,7 @@ function codeWidth(line) {
   return [...code].length;
 }
 
-for (const file of globSync('**/*.{js,mjs,cjs,css,html}', { exclude: ignored })) {
+for (const file of globSync('**/*.{js,mjs,cjs,ts,tsx,css,html}', { exclude: ignored })) {
   const lines = readFileSync(file, 'utf8').replace(/\n$/, '').split('\n');
 
   if (lines.length > maxLines) {

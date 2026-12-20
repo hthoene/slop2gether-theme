@@ -21,3 +21,17 @@ the user submits a form, use a regular checkbox.
 - **Persistence** — Apply the setting on change. If saving fails, restore the previous state and
   announce the error in a live region. Use native `disabled` for an unavailable setting and explain
   why beside it.
+
+## React
+
+```tsx
+import { Switch } from '@slop2gether/react/switch';
+
+<label>
+  <Switch name="notifications" defaultChecked />
+  Email notifications
+</label>;
+```
+
+Wrap the input in a label or associate one by ID. For controlled state, pass `checked` and
+update it from `event.currentTarget.checked` in `onChange`.
