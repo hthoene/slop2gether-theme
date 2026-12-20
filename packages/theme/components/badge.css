@@ -1,0 +1,37 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-badge {
+  --s2g-badge-variant-color: var(--s2g-text-secondary);
+
+  display: inline-block;
+  box-sizing: border-box;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: var(--s2g-badge-padding, var(--s2g-space-1) var(--s2g-space-2));
+  border-radius: var(--s2g-badge-radius, var(--s2g-radius-xs));
+  color: var(
+    --s2g-badge-color,
+    color-mix(in srgb, var(--s2g-badge-variant-color) 80%, var(--s2g-text))
+  );
+  background: var(--s2g-badge-background, color-mix(in srgb, currentColor 10%, var(--s2g-surface)));
+  font-size: var(--s2g-font-size-sm);
+  font-weight: var(--s2g-weight-semibold);
+  line-height: var(--s2g-line-height-tight);
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  &[data-variant='info'] {
+    --s2g-badge-variant-color: var(--s2g-accent-text);
+  }
+
+  &[data-variant='success'] {
+    --s2g-badge-variant-color: var(--s2g-success);
+  }
+
+  &[data-variant='warning'] {
+    --s2g-badge-variant-color: var(--s2g-attention-text);
+  }
+
+  &[data-variant='error'] {
+    --s2g-badge-variant-color: var(--s2g-danger);
+  }
+}
