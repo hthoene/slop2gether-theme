@@ -7,6 +7,12 @@
       "spec": "dialog.md"
     },
     {
+      "name": "Tooltip",
+      "useWhen": "Show a short hint on hover or keyboard focus. Press Escape to dismiss it.",
+      "selector": ".s2g-tooltip",
+      "spec": "tooltip.md"
+    },
+    {
       "name": "EmptyState",
       "useWhen": "Explain why a list is empty or a search has no matches and offer an optional action.",
       "selector": ".s2g-empty-state",
