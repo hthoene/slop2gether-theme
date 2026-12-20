@@ -31,6 +31,12 @@
       "spec": "tabs.md"
     },
     {
+      "name": "Disclosure",
+      "useWhen": "Expand or collapse a section independently while keeping unfinished input.",
+      "selector": ".s2g-disclosure",
+      "spec": "disclosure.md"
+    },
+    {
       "name": "Checkbox",
       "useWhen": "Confirm a choice or select any number of options in a form.",
       "selector": ".s2g-checkbox",
