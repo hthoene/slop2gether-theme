@@ -9,6 +9,9 @@ Use the theme entry point or load the shared tokens and just the components you 
 Set `data-s2g-theme="keynote"` or `data-s2g-theme="daylight"` on a container.
 Override public `--s2g-` tokens on that container to customize a section independently.
 
+Try the [newsletter settings example](examples/newsletters/) to switch between both modes,
+navigate subscriber lists and edit sender details with React.
+
 ## Development
 
 Use Node.js 24 (24.15 or later) and npm at the repository root.

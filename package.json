@@ -11,14 +11,18 @@
     "lint:js": "eslint .",
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
     "lint:lines": "node tools/checks/lines.mjs",
-    "build": "npm run build --workspace @slop2gether/react"
+    "build": "npm run build --workspace @slop2gether/react",
+    "example": "npm run build && tsc -p examples/newsletters && node examples/newsletters/render.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "globals": "17.15.0",
     "npm-run-all2": "9.1.0",
     "prettier": "3.10.3",
+    "react-dom": "19.3.1",
     "stylelint": "18.2.0",
     "stylelint-config-recommended": "19.1.0",
     "typescript": "6.0.3",
