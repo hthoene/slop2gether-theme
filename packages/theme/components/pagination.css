@@ -1,0 +1,96 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-pagination {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2g-space-1);
+  inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--s2g-text-secondary);
+  font-variant-numeric: tabular-nums;
+
+  & > span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2g-space-2);
+    min-inline-size: 0;
+    margin-inline: var(--s2g-space-1);
+    overflow-wrap: anywhere;
+  }
+
+  & :is(button, input) {
+    box-sizing: border-box;
+    min-inline-size: var(--s2g-control-height);
+    min-block-size: var(--s2g-control-height);
+    margin: 0;
+    padding: var(--s2g-space-1);
+    border: 0;
+    border-radius: var(--s2g-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: var(--s2g-focus-offset);
+    }
+  }
+
+  & input {
+    appearance: textfield;
+    inline-size: 5ch;
+    max-inline-size: 100%;
+    background: var(--s2g-primary);
+    color: var(--s2g-on-primary);
+    font-weight: var(--s2g-weight-semibold);
+    text-align: center;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+    }
+
+    @media (forced-colors: active) {
+      border: var(--s2g-border-width) solid currentColor;
+    }
+  }
+
+  & button {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+
+    & > svg {
+      inline-size: var(--s2g-icon-size);
+      block-size: var(--s2g-icon-size);
+    }
+
+    &[aria-disabled='true'] {
+      color: var(--s2g-text-muted);
+      cursor: not-allowed;
+
+      & > svg {
+        opacity: 0.75;
+      }
+    }
+
+    &:nth-child(-n + 2):dir(ltr) > svg,
+    &:nth-last-child(-n + 2):dir(rtl) > svg {
+      transform: scaleX(-1);
+    }
+
+    &:not([aria-disabled='true']):hover {
+      background: var(--s2g-surface-sunken);
+      color: var(--s2g-text);
+    }
+
+    @container (width < 18rem) {
+      &:first-child,
+      &:last-child {
+        display: none;
+      }
+    }
+  }
+}

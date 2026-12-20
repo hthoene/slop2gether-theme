@@ -69,6 +69,10 @@
       "types": "./dist/sidebar-item.d.ts",
       "import": "./dist/sidebar-item.js"
     },
+    "./pagination": {
+      "types": "./dist/pagination.d.ts",
+      "import": "./dist/pagination.js"
+    },
     "./tabs": {
       "types": "./dist/tabs.d.ts",
       "import": "./dist/tabs.js"

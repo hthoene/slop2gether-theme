@@ -18,6 +18,7 @@ import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
 import { FileInputDemo } from './file-input';
 import { NoticeDemo } from './notice';
+import { PaginationDemo } from './pagination';
 import { SearchFieldDemo } from './search-field';
 
 type Example = { group: string; render: ComponentType; icon: string };
@@ -70,6 +71,11 @@ const examples: Record<string, Example> = {
     icon: 'M3 12h3 M10 8l4 4-4 4 M18 12h3',
   },
   SidebarItem: { group: 'Navigation', render: SidebarDemo, icon: 'M3 5h18v14H3z M9 5v14' },
+  Pagination: {
+    group: 'Navigation',
+    render: PaginationDemo,
+    icon: 'M6 8l-4 4 4 4 M18 8l4 4-4 4 M10 9l2-1v8 M10 16h4',
+  },
   Tabs: { group: 'Navigation', render: TabsDemo, icon: 'M3 19V5h8v4h10v10z M15 5h5' },
   FormField: { group: 'Fields', render: FormFieldDemo, icon: 'M3 4h9 M3 9h18v7H3z M3 20h9' },
   Dialog: { group: 'Actions', render: DialogDemo, icon: 'M3 4h18v16H3z M3 9h18 M13 16h4' },
