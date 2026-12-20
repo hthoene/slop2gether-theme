@@ -1,0 +1,113 @@
+# Dialog
+
+Use a modal dialog for a decision or a short form. Keep longer workflows on a page. Load the
+theme or combine the base and dialog styles with the [Button](button.md) and
+[TextField](text-field.md) styles used below.
+
+## Confirm an action
+
+```html
+<div data-s2g-theme="daylight">
+  <button class="s2g-button" id="pause" type="button">Pause delivery</button>
+  <dialog class="s2g-dialog" id="confirm" aria-labelledby="question" aria-describedby="impact">
+    <h2 class="s2g-dialog-title" id="question">Pause delivery?</h2>
+    <p class="s2g-dialog-description" id="impact">
+      Studio notes will stop sending to 348 subscribers. You can resume delivery at any time.
+    </p>
+    <div class="s2g-dialog-actions">
+      <button class="s2g-button" id="cancel" type="button" autofocus>Cancel</button>
+      <button class="s2g-button" id="accept" type="button" data-variant="primary">
+        Pause delivery
+      </button>
+    </div>
+  </dialog>
+  <p role="status" id="delivery">Delivery is active.</p>
+</div>
+<script type="module">
+  const dialog = document.querySelector('#confirm');
+  document.querySelector('#pause').onclick = () => dialog.showModal();
+  document.querySelector('#cancel').onclick = () => dialog.close();
+  document.querySelector('#accept').onclick = () => {
+    document.querySelector('#delivery').textContent = 'Delivery is paused.';
+    dialog.close();
+  };
+</script>
+```
+
+- **Opening** — Keep the dialog inside the themed container. Call `showModal()` from the trigger.
+  Setting `open` directly skips modal behavior. The browser makes the rest of the page inert.
+- **Focus** — Name the dialog with its visible heading. Reference a short explanation with
+  `aria-describedby`. Put the safe action first for confirmations and the first field first for
+  forms. Tab and Shift+Tab move between controls. Enter and Space activate focused buttons.
+  Closing returns focus to the previously focused element. If the trigger disappears, move focus
+  to the next logical control.
+- **Closing** — Include a visible way out. Escape requests cancellation. A backdrop click leaves
+  the dialog open. Run the action only from its own button or form submission. The `close` event
+  also fires after cancellation.
+- **Layout** — The dialog scrolls as a unit, actions wrap in reading order and there is no
+  motion. Set `--s2g-dialog-width` (default `28rem`), `--s2g-radius-xl` or `--s2g-dialog-backdrop`
+  locally. Keep enough contrast between the dialog and its surroundings.
+
+## Edit a draft in React
+
+```tsx
+import { useId, useRef, useState } from 'react';
+import { Dialog } from '@slop2gether/react/dialog';
+import { Button, TextField } from '@slop2gether/react';
+
+export function EditSender() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useId();
+  const hint = useId();
+  const [sender, setSender] = useState('North Studio');
+  const [draft, setDraft] = useState(sender);
+
+  return (
+    <div data-s2g-theme="keynote">
+      <p>Sender name: {sender}</p>
+      <Button onClick={() => dialog.current?.showModal()}>Edit sender</Button>
+      <Dialog ref={dialog} aria-labelledby={title} aria-describedby={hint}>
+        <h2 className="s2g-dialog-title" id={title}>
+          Edit sender
+        </h2>
+        <p className="s2g-dialog-description" id={hint}>
+          Unsaved edits stay here until you leave this page.
+        </p>
+        <form
+          className="s2g-dialog-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSender(draft);
+            dialog.current?.close();
+          }}
+        >
+          <label className="s2g-dialog-field">
+            Sender name
+            <TextField
+              required
+              name="sender"
+              value={draft}
+              onChange={(event) => setDraft(event.currentTarget.value)}
+            />
+          </label>
+          <div className="s2g-dialog-actions">
+            <Button onClick={() => dialog.current?.close()}>Close</Button>
+            <Button type="submit" variant="primary">
+              Save changes
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </div>
+  );
+}
+```
+
+The forwarded ref targets the native dialog. Keep it mounted. Escape and Close preserve the
+draft. Store drafts by record ID above any view that can unmount. If closing would lose edits,
+call `preventDefault()` in `onCancel` and route both Escape and the close button through the same
+discard confirmation. Only clear the draft after an explicit discard or successful save.
+
+For remote saves, prevent duplicate submissions and wait for success before calling `close()`.
+Keep errors visible beside the fields and retain the draft on failure. Avoid `method="dialog"`
+when saving asynchronously because it closes the dialog on submission.

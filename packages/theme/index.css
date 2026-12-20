@@ -1,4 +1,5 @@
 @import './base.css';
+@import './components/dialog.css';
 @import './components/button.css';
 @import './components/text-field.css';
 @import './components/switch.css';
