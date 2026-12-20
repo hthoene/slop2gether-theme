@@ -25,6 +25,12 @@
       "spec": "button.md"
     },
     {
+      "name": "ActionMenu",
+      "useWhen": "Group less frequent actions behind a single button.",
+      "selector": ".s2g-action-menu",
+      "spec": "action-menu.md"
+    },
+    {
       "name": "TextField",
       "useWhen": "Enter or edit a single line of text, such as a project name.",
       "selector": ".s2g-text-field",

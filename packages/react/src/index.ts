@@ -2,6 +2,7 @@ export { Dialog, type DialogProps } from './dialog.js';
 export { EmptyState, type EmptyStateProps } from './empty-state.js';
 export { Notice, type NoticeProps } from './notice.js';
 export { Button, type ButtonProps } from './button.js';
+export { ActionMenu, type ActionMenuItem, type ActionMenuProps } from './action-menu.js';
 export { TextField, type TextFieldProps } from './text-field.js';
 export { SearchField, type SearchFieldProps } from './search-field.js';
 export { Textarea, type TextareaProps } from './textarea.js';

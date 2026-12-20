@@ -10,6 +10,7 @@ import {
   SidebarDemo,
   TabsDemo,
 } from './actions';
+import { ActionMenuDemo } from './action-menu';
 import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
 import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
@@ -22,6 +23,11 @@ const examples: Record<string, Example> = {
     group: 'Actions',
     render: ButtonDemo,
     icon: 'M8 3v3 M3 8h3 M4 4l2 2 M9 9l12 5-5 2-2 5z',
+  },
+  ActionMenu: {
+    group: 'Actions',
+    render: ActionMenuDemo,
+    icon: 'M3 5h18v14H3z M7 12h.2 M12 12h.2 M17 12h.2',
   },
   Switch: {
     group: 'Choices',
