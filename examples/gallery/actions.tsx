@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Disclosure, FormField, SidebarItem, Tabs, TextField } from '@slop2gether/react';
+import {
+  Button,
+  Dialog,
+  Disclosure,
+  FormField,
+  SidebarItem,
+  Tabs,
+  TextField,
+} from '@slop2gether/react';
 
 export function ButtonDemo() {
   const [copies, setCopies] = useState(1);
@@ -94,7 +102,7 @@ export function DialogDemo() {
     <>
       <Button onClick={() => dialog.current?.showModal()}>Edit title</Button>
       <p role="status">Title: {title}</p>
-      <dialog className="s2g-dialog" ref={dialog} aria-labelledby="edit-title">
+      <Dialog ref={dialog} aria-labelledby="edit-title">
         <h2 className="s2g-dialog-title" id="edit-title">
           Edit title
         </h2>
@@ -106,17 +114,20 @@ export function DialogDemo() {
             dialog.current?.close();
           }}
         >
-          <FormField label="Title" hint="Close or press Escape to keep your draft.">
+          <FormField
+            label="Title"
+            hint="Click or tap outside, press Escape or choose Close to keep your draft."
+          >
             <TextField value={draft} required onChange={(event) => setDraft(event.target.value)} />
           </FormField>
           <div className="s2g-dialog-actions">
-            <Button onClick={() => dialog.current?.close()}>Close</Button>
+            <Button onClick={() => dialog.current?.requestClose()}>Close</Button>
             <Button type="submit" variant="primary" disabled={!draft.trim()}>
               Save
             </Button>
           </div>
         </form>
-      </dialog>
+      </Dialog>
     </>
   );
 }

@@ -9,7 +9,13 @@ theme or combine the base and dialog styles with the [Button](button.md) and
 ```html
 <div data-s2g-theme="daylight">
   <button class="s2g-button" id="pause" type="button">Pause delivery</button>
-  <dialog class="s2g-dialog" id="confirm" aria-labelledby="question" aria-describedby="impact">
+  <dialog
+    class="s2g-dialog"
+    id="confirm"
+    closedby="any"
+    aria-labelledby="question"
+    aria-describedby="impact"
+  >
     <h2 class="s2g-dialog-title" id="question">Pause delivery?</h2>
     <p class="s2g-dialog-description" id="impact">
       Studio notes will stop sending to 348 subscribers. You can resume delivery at any time.
@@ -26,7 +32,7 @@ theme or combine the base and dialog styles with the [Button](button.md) and
 <script type="module">
   const dialog = document.querySelector('#confirm');
   document.querySelector('#pause').onclick = () => dialog.showModal();
-  document.querySelector('#cancel').onclick = () => dialog.close();
+  document.querySelector('#cancel').onclick = () => dialog.requestClose();
   document.querySelector('#accept').onclick = () => {
     document.querySelector('#delivery').textContent = 'Delivery is paused.';
     dialog.close();
@@ -41,9 +47,11 @@ theme or combine the base and dialog styles with the [Button](button.md) and
   forms. Tab and Shift+Tab move between controls. Enter and Space activate focused buttons.
   Closing returns focus to the previously focused element. If the trigger disappears, move focus
   to the next logical control.
-- **Closing** — Include a visible way out. Escape requests cancellation. A backdrop click leaves
-  the dialog open. Run the action only from its own button or form submission. The `close` event
-  also fires after cancellation.
+- **Closing** — Use `closedby="any"` (the React default) so a click or tap on the backdrop requests
+  cancellation like Escape. The gesture must start and end outside the dialog. Clicking its padding
+  or dragging out from the content keeps it open. Include a visible button using `requestClose()`.
+  Run the action only from its own button or form submission. The `close` event also fires after
+  cancellation.
 - **Layout** — The dialog scrolls as a unit, actions wrap in reading order and there is no
   motion. Set `--s2g-dialog-width` (default `28rem`), `--s2g-radius-xl` or `--s2g-dialog-backdrop`
   locally. Keep enough contrast between the dialog and its surroundings.
@@ -91,7 +99,7 @@ export function EditSender() {
             />
           </label>
           <div className="s2g-dialog-actions">
-            <Button onClick={() => dialog.current?.close()}>Close</Button>
+            <Button onClick={() => dialog.current?.requestClose()}>Close</Button>
             <Button type="submit" variant="primary">
               Save changes
             </Button>
@@ -103,10 +111,11 @@ export function EditSender() {
 }
 ```
 
-The forwarded ref targets the native dialog. Keep it mounted. Escape and Close preserve the
-draft. Store drafts by record ID above any view that can unmount. If closing would lose edits,
-call `preventDefault()` in `onCancel` and route both Escape and the close button through the same
-discard confirmation. Only clear the draft after an explicit discard or successful save.
+The forwarded ref targets the native dialog. Keep it mounted so reopening after a backdrop click,
+Escape or Close restores the draft. Store drafts by record ID above any view that can unmount.
+If closing would lose edits, call `preventDefault()` in `onCancel` to keep the dialog open for all
+three cancellation paths. Calling `close()` directly bypasses this guard. Only clear the draft
+after an explicit discard or successful save.
 
 For remote saves, prevent duplicate submissions and wait for success before calling `close()`.
 Keep errors visible beside the fields and retain the draft on failure. Avoid `method="dialog"`
