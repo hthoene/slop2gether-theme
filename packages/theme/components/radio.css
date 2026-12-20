@@ -1,0 +1,17 @@
+@import './choice.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-radio {
+  border-radius: var(--s2g-radius-pill);
+
+  @media (forced-colors: none) {
+    appearance: none;
+
+    &:checked::before {
+      content: '';
+      inline-size: 50%;
+      block-size: 50%;
+      border-radius: inherit;
+      background: currentColor;
+    }
+  }
+}

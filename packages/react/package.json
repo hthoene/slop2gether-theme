@@ -28,6 +28,14 @@
     "./sidebar-item": {
       "types": "./dist/sidebar-item.d.ts",
       "import": "./dist/sidebar-item.js"
+    },
+    "./checkbox": {
+      "types": "./dist/checkbox.d.ts",
+      "import": "./dist/checkbox.js"
+    },
+    "./radio": {
+      "types": "./dist/radio.d.ts",
+      "import": "./dist/radio.js"
     }
   },
   "scripts": {

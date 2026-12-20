@@ -23,6 +23,18 @@
       "useWhen": "Navigate to a destination in a sidebar, optionally showing a count.",
       "selector": ".s2g-sidebar-item",
       "spec": "sidebar-item.md"
+    },
+    {
+      "name": "Checkbox",
+      "useWhen": "Confirm a choice or select any number of options in a form.",
+      "selector": ".s2g-checkbox",
+      "spec": "checkbox.md"
+    },
+    {
+      "name": "Radio",
+      "useWhen": "Choose one option from a group of mutually exclusive choices.",
+      "selector": ".s2g-radio",
+      "spec": "radio.md"
     }
   ]
 }
