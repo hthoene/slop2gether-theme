@@ -1,8 +1,9 @@
 # FormField
 
-Pair one [TextField](text-field.md), [Textarea](textarea.md) or [Select](select.md) with a visible
-label and optional instructions and errors. Load `components/form-field.css` alongside the base
-and the chosen control's CSS. This example shows a conflict after saving a project.
+Pair one [TextField](text-field.md), [SearchField](search-field.md), [Textarea](textarea.md) or
+[Select](select.md) with a visible label and optional instructions and errors. Load
+`components/form-field.css` alongside the base and the chosen control's CSS. This example shows
+a conflict after saving a project.
 
 ```html
 <div data-s2g-theme="daylight">

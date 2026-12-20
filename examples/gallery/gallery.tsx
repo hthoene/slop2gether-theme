@@ -11,8 +11,10 @@ import {
   TabsDemo,
 } from './actions';
 import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
+import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
 import { NoticeDemo } from './notice';
+import { SearchFieldDemo } from './search-field';
 
 type Example = { group: string; render: ComponentType; icon: string };
 
@@ -32,6 +34,11 @@ const examples: Record<string, Example> = {
     group: 'Fields',
     render: () => <FieldDemo type="TextField" />,
     icon: 'M5 8V5h14v3 M12 5v14 M9 19h6',
+  },
+  SearchField: {
+    group: 'Fields',
+    render: SearchFieldDemo,
+    icon: 'M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M15 15l6 6',
   },
   Textarea: {
     group: 'Fields',
@@ -66,6 +73,11 @@ const examples: Record<string, Example> = {
     group: 'Feedback',
     render: NoticeDemo,
     icon: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 8v.1 M12 12v4',
+  },
+  DataTable: {
+    group: 'Data',
+    render: DataTableDemo,
+    icon: 'M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11',
   },
 };
 
