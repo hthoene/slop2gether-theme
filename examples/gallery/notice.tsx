@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Notice } from '@slop2gether/react';
+import { Notice, SegmentedControl } from '@slop2gether/react';
 
 const notices = [
   {
@@ -23,20 +23,16 @@ const notices = [
 ] as const;
 
 export function NoticeDemo() {
-  const [selected, setSelected] = useState<(typeof notices)[number]>(notices[0]);
+  const [variant, setVariant] = useState<string>(notices[0].variant);
+  const selected = notices.find((notice) => notice.variant === variant) ?? notices[0];
   return (
     <>
-      <div className="segments" role="group" aria-label="Notice type">
-        {notices.map((notice) => (
-          <button
-            key={notice.variant}
-            aria-pressed={notice === selected}
-            onClick={() => setSelected(notice)}
-          >
-            {notice.name}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        label="Notice type"
+        value={variant}
+        onValueChange={setVariant}
+        items={notices.map((notice) => ({ value: notice.variant, label: notice.name }))}
+      />
       <Notice variant={selected.variant} label={selected.label} role="status">
         {selected.message}
       </Notice>

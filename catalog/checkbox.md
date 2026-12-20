@@ -32,7 +32,7 @@ mutually exclusive options and Switch for a setting that takes effect immediatel
 - **Submission** — Give related inputs a shared name and distinct values. Read all checked values
   with `formData.getAll('include')`. Unchecked and disabled inputs are omitted. Use `required`
   for a mandatory checkbox. To require at least one of several, validate the group in the app
-  and associate a visible error with the group using `aria-describedby`.
+  and use [FormGroup](form-group.md) to associate a shared hint and error.
 - **Select all** — For a parent checkbox, set the input's `indeterminate` DOM property when only
   some children are selected. Recompute it and `checked` when the selection changes. The mixed
   state affects presentation and accessibility. Only `checked` determines submission.
