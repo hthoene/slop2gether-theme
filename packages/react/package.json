@@ -21,6 +21,10 @@
       "types": "./dist/text-field.d.ts",
       "import": "./dist/text-field.js"
     },
+    "./search-field": {
+      "types": "./dist/search-field.d.ts",
+      "import": "./dist/search-field.js"
+    },
     "./textarea": {
       "types": "./dist/textarea.d.ts",
       "import": "./dist/textarea.js"
