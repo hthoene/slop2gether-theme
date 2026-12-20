@@ -78,8 +78,14 @@ function SenderActions({ saveCount }: { saveCount: number }) {
   );
 }
 
-function SenderForm({ sender, onSave }: { sender: Sender; onSave: (sender: Sender) => void }) {
-  const [draft, setDraft] = useState(sender);
+type SenderFormProps = {
+  sender: Sender;
+  draft: Sender;
+  onEdit: (draft: Sender) => void;
+  onSave: (sender: Sender) => void;
+};
+
+function SenderForm({ sender, draft, onEdit, onSave }: SenderFormProps) {
   const [saveCount, setSaveCount] = useState(0);
 
   useEffect(() => {
@@ -98,7 +104,7 @@ function SenderForm({ sender, onSave }: { sender: Sender; onSave: (sender: Sende
       }}
       onReset={(event) => {
         event.preventDefault();
-        setDraft(sender);
+        onEdit(sender);
         setSaveCount(0);
       }}
     >
@@ -108,7 +114,7 @@ function SenderForm({ sender, onSave }: { sender: Sender; onSave: (sender: Sende
           name="sender"
           required
           value={draft.name}
-          onChange={(event) => setDraft({ ...draft, name: event.currentTarget.value })}
+          onChange={(event) => onEdit({ ...draft, name: event.currentTarget.value })}
         />
       </label>
       <label>
@@ -118,7 +124,7 @@ function SenderForm({ sender, onSave }: { sender: Sender; onSave: (sender: Sende
           type="email"
           required
           value={draft.email}
-          onChange={(event) => setDraft({ ...draft, email: event.currentTarget.value })}
+          onChange={(event) => onEdit({ ...draft, email: event.currentTarget.value })}
         />
       </label>
       <SenderActions saveCount={saveCount} />
@@ -129,6 +135,7 @@ function SenderForm({ sender, onSave }: { sender: Sender; onSave: (sender: Sende
 export function Newsletters({ initialMode }: { initialMode: 'keynote' | 'daylight' }) {
   const [dark, setDark] = useState(initialMode === 'keynote');
   const [senders, setSenders] = useState<Record<string, Sender>>({});
+  const [drafts, setDrafts] = useState<Record<string, Sender>>({});
   const list = useCurrentList();
   const sender = senders[list.id] ?? { name: 'North Studio', email: list.id + '@north.example' };
   return (
@@ -158,7 +165,9 @@ export function Newsletters({ initialMode }: { initialMode: 'keynote' | 'dayligh
           <SenderForm
             key={list.id}
             sender={sender}
-            onSave={(value) => setSenders({ ...senders, [list.id]: value })}
+            draft={drafts[list.id] ?? sender}
+            onEdit={(value) => setDrafts((prev) => ({ ...prev, [list.id]: value }))}
+            onSave={(value) => setSenders((prev) => ({ ...prev, [list.id]: value }))}
           />
         </main>
       </div>
