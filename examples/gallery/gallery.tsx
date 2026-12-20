@@ -12,6 +12,7 @@ import {
   TabsDemo,
 } from './actions';
 import { BadgeDemo } from './badge';
+import { BreadcrumbsDemo } from './breadcrumbs';
 import { CheckboxDemo, RadioDemo, SegmentedControlDemo, SwitchDemo } from './choices';
 import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
@@ -67,6 +68,11 @@ const examples: Record<string, Example> = {
     group: 'Choices',
     render: SegmentedControlDemo,
     icon: 'M6 6h12a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4 M9 6v12 M15 6v12',
+  },
+  Breadcrumbs: {
+    group: 'Navigation',
+    render: BreadcrumbsDemo,
+    icon: 'M3 12h3 M10 8l4 4-4 4 M18 12h3',
   },
   SidebarItem: { group: 'Navigation', render: SidebarDemo, icon: 'M3 5h18v14H3z M9 5v14' },
   Tabs: { group: 'Navigation', render: TabsDemo, icon: 'M3 19V5h8v4h10v10z M15 5h5' },

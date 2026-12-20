@@ -17,6 +17,7 @@ export {
   type SegmentItem,
   type SegmentedControlProps,
 } from './segmented-control.js';
+export { Breadcrumbs, type BreadcrumbLink, type BreadcrumbsProps } from './breadcrumbs.js';
 export { SidebarItem, type SidebarItemProps } from './sidebar-item.js';
 export { Tabs, type TabItem, type TabsProps } from './tabs.js';
 export { Badge, type BadgeProps } from './badge.js';

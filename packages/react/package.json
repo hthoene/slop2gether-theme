@@ -61,6 +61,10 @@
       "types": "./dist/switch.d.ts",
       "import": "./dist/switch.js"
     },
+    "./breadcrumbs": {
+      "types": "./dist/breadcrumbs.d.ts",
+      "import": "./dist/breadcrumbs.js"
+    },
     "./sidebar-item": {
       "types": "./dist/sidebar-item.d.ts",
       "import": "./dist/sidebar-item.js"
