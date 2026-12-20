@@ -1,0 +1,20 @@
+# Button
+
+Use a button for a command. Use a link when the user can navigate to a URL.
+
+```html
+<div data-s2g-theme="keynote">
+  <button class="s2g-button" type="button" data-variant="secondary">Preview</button>
+  <button class="s2g-button" type="button" data-variant="primary">Save draft</button>
+</div>
+```
+
+- **Hierarchy** — Give the main action in a group `primary`. Use `secondary` for supporting actions.
+  The primary pill stays light in Keynote and dark in Daylight, including on hover. Reserve violet
+  for accents. A global hover rule must preserve the pill's contrast.
+- **Activation** — Bind commands to `click`. Tab moves focus to the button. Enter and Space activate
+  it natively. Extra key handlers can fire the command twice. Use `type="submit"` for form submission
+  and handle the form's `submit` event.
+- **Feedback** — Name the outcome with a visible verb. Hide decorative icons with
+  `aria-hidden="true"`. Set `disabled` while a repeat action would be unsafe. Disabled buttons leave
+  the tab order, so put any explanation in visible text outside the button.

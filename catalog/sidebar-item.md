@@ -1,0 +1,29 @@
+# SidebarItem
+
+Use a link for a sidebar destination. Use a button for commands such as creating a folder.
+
+```html
+<nav data-s2g-theme="daylight" aria-label="Mail">
+  <a class="s2g-sidebar-item" href="/inbox" aria-current="page">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m4 6 8 6 8-6" />
+    </svg>
+    <span>Inbox</span>
+    <span class="s2g-sidebar-count">12</span>
+  </a>
+  <a class="s2g-sidebar-item" href="/drafts"><span>Drafts</span></a>
+</nav>
+```
+
+- **Navigation** — Supply real destinations. Tab moves between links and Enter follows the focused
+  link. Preserve opening in a new tab. Move `aria-current="page"` with the route, keeping it on
+  only the current destination in the group. Focus can move independently.
+- **Content** — Keep the label in its own span. The leading icon and trailing count are optional.
+  Hide decorative icons from assistive technology. If the count needs context, give the link a
+  name including the visible label and meaning, such as `aria-label="Inbox, 12 unread messages"`.
+  Update it with the count.
+- **Alignment** — Keep tabular digits on the count. Both spans use
+  `text-box: trim-both cap alphabetic` to center capital letters and digits against the icon.
+  Browsers without support center the normal line boxes. Avoid pixel offsets that break with
+  different fonts or zoom levels.
