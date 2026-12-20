@@ -31,6 +31,12 @@
       "spec": "text-field.md"
     },
     {
+      "name": "SearchField",
+      "useWhen": "Filter results by typing and clear the query without leaving the field.",
+      "selector": ".s2g-search-field",
+      "spec": "search-field.md"
+    },
+    {
       "name": "Textarea",
       "useWhen": "Write or edit multiple lines of text, such as a project description.",
       "selector": ".s2g-textarea",
@@ -44,7 +50,7 @@
     },
     {
       "name": "FormField",
-      "useWhen": "Pair a TextField, Textarea or Select with a label, instructions and validation errors.",
+      "useWhen": "Pair a TextField, SearchField, Textarea or Select with a label, instructions and validation errors.",
       "selector": ".s2g-form-field",
       "spec": "form-field.md"
     },
@@ -71,6 +77,12 @@
       "useWhen": "Switch between related views in place while preserving unfinished input.",
       "selector": ".s2g-tabs",
       "spec": "tabs.md"
+    },
+    {
+      "name": "DataTable",
+      "useWhen": "Compare values across rows and columns, even in narrow spaces.",
+      "selector": ".s2g-data-table",
+      "spec": "data-table.md"
     },
     {
       "name": "Disclosure",
