@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react';
+import { useLayoutEffect, useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Button, EmptyState, SearchField, Select } from '@slop2gether/react';
 import { components } from '../../catalog/manifest.json';
@@ -11,13 +11,16 @@ import {
   SidebarDemo,
   TabsDemo,
 } from './actions';
+import { ActionMenuDemo } from './action-menu';
 import { BadgeDemo } from './badge';
+import { BreadcrumbsDemo } from './breadcrumbs';
 import { CardDemo } from './card';
 import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
 import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
 import { FileInputDemo } from './file-input';
 import { NoticeDemo } from './notice';
+import { PaginationDemo } from './pagination';
 import { SearchFieldDemo } from './search-field';
 
 type Example = { group: string; render: ComponentType; icon: string };
@@ -27,6 +30,11 @@ const examples: Record<string, Example> = {
     group: 'Actions',
     render: ButtonDemo,
     icon: 'M8 3v3 M3 8h3 M4 4l2 2 M9 9l12 5-5 2-2 5z',
+  },
+  ActionMenu: {
+    group: 'Actions',
+    render: ActionMenuDemo,
+    icon: 'M3 5h18v14H3z M7 12h.2 M12 12h.2 M17 12h.2',
   },
   Switch: {
     group: 'Choices',
@@ -38,6 +46,11 @@ const examples: Record<string, Example> = {
     group: 'Fields',
     render: () => <FieldDemo type="TextField" />,
     icon: 'M5 8V5h14v3 M12 5v14 M9 19h6',
+  },
+  PasswordField: {
+    group: 'Fields',
+    render: () => <FieldDemo type="PasswordField" />,
+    icon: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
   },
   SearchField: {
     group: 'Fields',
@@ -64,7 +77,17 @@ const examples: Record<string, Example> = {
     render: RadioDemo,
     icon: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
   },
+  Breadcrumbs: {
+    group: 'Navigation',
+    render: BreadcrumbsDemo,
+    icon: 'M3 12h3 M10 8l4 4-4 4 M18 12h3',
+  },
   SidebarItem: { group: 'Navigation', render: SidebarDemo, icon: 'M3 5h18v14H3z M9 5v14' },
+  Pagination: {
+    group: 'Navigation',
+    render: PaginationDemo,
+    icon: 'M6 8l-4 4 4 4 M18 8l4 4-4 4 M10 9l2-1v8 M10 16h4',
+  },
   Tabs: { group: 'Navigation', render: TabsDemo, icon: 'M3 19V5h8v4h10v10z M15 5h5' },
   FormField: { group: 'Fields', render: FormFieldDemo, icon: 'M3 4h9 M3 9h18v7H3z M3 20h9' },
   Dialog: { group: 'Actions', render: DialogDemo, icon: 'M3 4h18v16H3z M3 9h18 M13 16h4' },
@@ -107,7 +130,8 @@ const examples: Record<string, Example> = {
 
 const cards = Object.entries(examples).flatMap(([name, example]) => {
   const component = components.find((entry) => entry.name === name);
-  return component ? [{ ...component, ...example }] : [];
+  const id = 'example-' + name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  return component ? [{ ...component, ...example, id }] : [];
 });
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];
 
@@ -167,19 +191,61 @@ function Filters({ filter, change }: { filter: string; change: (group: string) =
   );
 }
 
-type ResultsProps = { query: string; width: string; reset: number };
+type Card = (typeof cards)[number];
 
-function Results({ query, width, reset }: ResultsProps) {
-  const [filter, setFilter] = useState('All');
+function matchesSearch({ name, useWhen }: Card, query: string) {
   const term = query.trim().toLowerCase();
+  return name.toLowerCase().includes(term) || useWhen.toLowerCase().includes(term);
+}
+
+function useGalleryFilters() {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('All');
+  const [target, setTarget] = useState<Card>();
   const matches = new Set(
     cards.filter(
-      ({ name, useWhen, group }) =>
-        (filter === 'All' || group === filter) &&
-        (name.toLowerCase().includes(term) || useWhen.toLowerCase().includes(term)),
+      (card) => (filter === 'All' || card.group === filter) && matchesSearch(card, query),
     ),
   );
+  const hidden = target && !matches.has(target);
 
+  useLayoutEffect(() => {
+    function followLink() {
+      const card = cards.find(({ id }) => id === location.hash.slice(1));
+      setTarget(card);
+      if (!card) return;
+      setFilter((group) => (group === card.group ? group : 'All'));
+      setQuery((text) => (matchesSearch(card, text) ? text : ''));
+    }
+
+    followLink();
+    window.addEventListener('hashchange', followLink);
+    return () => window.removeEventListener('hashchange', followLink);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!target) return;
+    if (hidden) {
+      history.replaceState(history.state, '', location.href.split('#')[0]);
+      setTarget(undefined);
+      return;
+    }
+    const article = document.getElementById(target.id);
+    article?.focus({ preventScroll: true });
+    article?.scrollIntoView();
+  }, [target, hidden]);
+
+  return { query, setQuery, filter, setFilter, matches, target };
+}
+
+type ResultsProps = {
+  filters: ReturnType<typeof useGalleryFilters>;
+  width: string;
+  reset: number;
+};
+
+function Results({ filters, width, reset }: ResultsProps) {
+  const { filter, setFilter, matches, target } = filters;
   return (
     <>
       <div className="bar categories">
@@ -196,10 +262,17 @@ function Results({ query, width, reset }: ResultsProps) {
       )}
       <div className="cards" data-width={width} key={reset}>
         {cards.map((card) => (
-          <article key={card.name} hidden={!matches.has(card)}>
+          <article key={card.name} id={card.id} tabIndex={-1} hidden={!matches.has(card)}>
             <h2>
-              <Icon path={card.icon} />
-              {card.name}
+              <a
+                href={'#' + card.id}
+                title={`Link to ${card.name} example`}
+                aria-current={target === card ? 'location' : undefined}
+              >
+                <Icon path={card.icon} />
+                {card.name}
+                <Icon path="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2" />
+              </a>
             </h2>
             <p>{card.useWhen}</p>
             <card.render />
@@ -212,7 +285,7 @@ function Results({ query, width, reset }: ResultsProps) {
 
 function Gallery() {
   const [mode, setMode] = useState('keynote');
-  const [query, setQuery] = useState('');
+  const filters = useGalleryFilters();
   const [width, setWidth] = useState('auto');
   const [reset, setReset] = useState(0);
 
@@ -225,8 +298,8 @@ function Gallery() {
             aria-label="Search components by name or purpose"
             placeholder="Search by name or purpose"
             clearLabel="Clear component search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            value={filters.query}
+            onChange={(event) => filters.setQuery(event.target.value)}
           />
           <div className="row">
             <Select
@@ -244,7 +317,7 @@ function Gallery() {
             </Button>
           </div>
         </div>
-        <Results query={query} width={width} reset={reset} />
+        <Results filters={filters} width={width} reset={reset} />
       </main>
     </div>
   );

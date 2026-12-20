@@ -37,10 +37,22 @@
       "spec": "button.md"
     },
     {
+      "name": "ActionMenu",
+      "useWhen": "Group less frequent actions behind a single button.",
+      "selector": ".s2g-action-menu",
+      "spec": "action-menu.md"
+    },
+    {
       "name": "TextField",
       "useWhen": "Enter or edit a single line of text, such as a project name.",
       "selector": ".s2g-text-field",
       "spec": "text-field.md"
+    },
+    {
+      "name": "PasswordField",
+      "useWhen": "Show or hide a password while typing without losing your place.",
+      "selector": ".s2g-password-field",
+      "spec": "password-field.md"
     },
     {
       "name": "SearchField",
@@ -68,7 +80,7 @@
     },
     {
       "name": "FormField",
-      "useWhen": "Pair a TextField, FileInput, SearchField, Textarea or Select with a label, instructions and validation errors.",
+      "useWhen": "Pair a TextField, PasswordField, SearchField, FileInput, Textarea or Select with a label, instructions and validation errors.",
       "selector": ".s2g-form-field",
       "spec": "form-field.md"
     },
@@ -79,10 +91,22 @@
       "spec": "switch.md"
     },
     {
+      "name": "Breadcrumbs",
+      "useWhen": "Show the current page in a hierarchy and link back to each parent.",
+      "selector": ".s2g-breadcrumbs",
+      "spec": "breadcrumbs.md"
+    },
+    {
       "name": "SidebarItem",
       "useWhen": "Navigate to a destination in a sidebar, optionally showing a count.",
       "selector": ".s2g-sidebar-item",
       "spec": "sidebar-item.md"
+    },
+    {
+      "name": "Pagination",
+      "useWhen": "Browse pages of a list or table, or jump directly to a page by number.",
+      "selector": ".s2g-pagination",
+      "spec": "pagination.md"
     },
     {
       "name": "Tabs",

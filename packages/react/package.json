@@ -37,9 +37,17 @@
       "types": "./dist/button.d.ts",
       "import": "./dist/button.js"
     },
+    "./action-menu": {
+      "types": "./dist/action-menu.d.ts",
+      "import": "./dist/action-menu.js"
+    },
     "./text-field": {
       "types": "./dist/text-field.d.ts",
       "import": "./dist/text-field.js"
+    },
+    "./password-field": {
+      "types": "./dist/password-field.d.ts",
+      "import": "./dist/password-field.js"
     },
     "./search-field": {
       "types": "./dist/search-field.d.ts",
@@ -65,9 +73,17 @@
       "types": "./dist/switch.d.ts",
       "import": "./dist/switch.js"
     },
+    "./breadcrumbs": {
+      "types": "./dist/breadcrumbs.d.ts",
+      "import": "./dist/breadcrumbs.js"
+    },
     "./sidebar-item": {
       "types": "./dist/sidebar-item.d.ts",
       "import": "./dist/sidebar-item.js"
+    },
+    "./pagination": {
+      "types": "./dist/pagination.d.ts",
+      "import": "./dist/pagination.js"
     },
     "./tabs": {
       "types": "./dist/tabs.d.ts",
