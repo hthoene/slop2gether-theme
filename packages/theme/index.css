@@ -23,5 +23,6 @@
 @import './components/pagination.css';
 @import './components/tabs.css';
 @import './components/badge.css';
+@import './components/active-filters.css';
 @import './components/data-table.css';
 @import './components/disclosure.css';

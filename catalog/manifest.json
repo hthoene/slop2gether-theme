@@ -133,6 +133,12 @@
       "spec": "badge.md"
     },
     {
+      "name": "ActiveFilters",
+      "useWhen": "Show active filters and let people remove them one at a time.",
+      "selector": ".s2g-active-filters",
+      "spec": "active-filters.md"
+    },
+    {
       "name": "DataTable",
       "useWhen": "Compare values across rows and columns, even in narrow spaces.",
       "selector": ".s2g-data-table",
