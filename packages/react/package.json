@@ -69,6 +69,10 @@
       "types": "./dist/form-field.d.ts",
       "import": "./dist/form-field.js"
     },
+    "./form-group": {
+      "types": "./dist/form-group.d.ts",
+      "import": "./dist/form-group.js"
+    },
     "./error-summary": {
       "types": "./dist/error-summary.d.ts",
       "import": "./dist/error-summary.js"

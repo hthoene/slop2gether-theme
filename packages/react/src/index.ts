@@ -12,6 +12,7 @@ export { FileInput, type FileInputProps } from './file-input.js';
 export { Textarea, type TextareaProps } from './textarea.js';
 export { Select, type SelectProps } from './select.js';
 export { FormField, type FormFieldProps } from './form-field.js';
+export { FormGroup, type FormGroupProps } from './form-group.js';
 export { ErrorSummary, type ErrorSummaryProps, type FieldError } from './error-summary.js';
 export { Switch, type SwitchProps } from './switch.js';
 export { Slider, type SliderProps } from './slider.js';
