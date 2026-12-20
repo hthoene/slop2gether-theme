@@ -119,7 +119,7 @@ h1 {
 .categories {
   margin-block-end: var(--s2g-space-5);
 
-  & [role='status'] {
+  & > p {
     color: var(--s2g-text-secondary);
     font-size: var(--s2g-font-size-sm);
     font-variant-numeric: tabular-nums;
