@@ -7,6 +7,12 @@
       "spec": "dialog.md"
     },
     {
+      "name": "EmptyState",
+      "useWhen": "Explain why a list is empty or a search has no matches and offer an optional action.",
+      "selector": ".s2g-empty-state",
+      "spec": "empty-state.md"
+    },
+    {
       "name": "Button",
       "useWhen": "Run an action or submit a form, with an optional loading state while waiting.",
       "selector": ".s2g-button",
