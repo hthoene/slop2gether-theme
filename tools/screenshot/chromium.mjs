@@ -1,0 +1,87 @@
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+
+function launch(profile, noSandbox) {
+  return spawn(
+    'chromium',
+    [
+      '--headless',
+      ...(noSandbox ? ['--no-sandbox'] : []),
+      '--disable-dev-shm-usage',
+      '--disable-background-networking',
+      '--disable-extensions',
+      '--no-first-run',
+      '--no-proxy-server',
+      '--host-resolver-rules=MAP * ~NOTFOUND',
+      '--hide-scrollbars',
+      '--remote-debugging-pipe',
+      '--user-data-dir=' + profile,
+      'about:blank',
+    ],
+    {
+      cwd: profile,
+      env: { HOME: profile, PATH: '/usr/bin:/bin' },
+      stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'],
+    },
+  );
+}
+
+// DevTools pipe messages are NUL-delimited and can span multiple reads.
+function connect(chrome, fail) {
+  const pending = new Map();
+  const events = new Map();
+  let id = 0;
+  let buffer = '';
+  const [, , , input, output] = chrome.stdio;
+  input.on('error', fail);
+  output.on('error', fail);
+  output.setEncoding('utf8').on('data', (chunk) => {
+    const messages = (buffer + chunk).split('\0');
+    buffer = messages.pop();
+    for (const message of messages) {
+      const { id, result, error, method, params } = JSON.parse(message);
+      const handler = events.get(method);
+      if (handler) Promise.try(handler, params).catch(fail);
+      const job = pending.get(id);
+      if (!job) continue;
+      pending.delete(id);
+      if (error) job.reject(new Error(error.message));
+      else job.resolve(result);
+    }
+  });
+
+  return {
+    on: (method, handler) => events.set(method, handler),
+    call(method, params = {}, sessionId) {
+      const job = Promise.withResolvers();
+      pending.set(++id, job);
+      input.write(JSON.stringify({ id, sessionId, method, params }) + '\0');
+      return job.promise;
+    },
+  };
+}
+
+export async function withChromium(temp, noSandbox, run) {
+  const profile = mkdtempSync(join(temp, 'ui-profile-'));
+  const chrome = launch(profile, noSandbox);
+  const failure = Promise.withResolvers();
+  const closed = new Promise((resolve) => chrome.once('close', resolve));
+  chrome.on('error', failure.reject);
+  chrome.once('exit', () => {
+    const hint = noSandbox ? '' : ' Check sandbox support. See --help for isolated containers.';
+    failure.reject(new Error('Chromium exited unexpectedly.' + hint));
+  });
+  const timer = setTimeout(() => {
+    failure.reject(new Error('Chromium timed out.'));
+    chrome.kill('SIGKILL');
+  }, 20000);
+  try {
+    return await Promise.race([failure.promise, run(connect(chrome, failure.reject))]);
+  } finally {
+    chrome.kill();
+    await closed;
+    clearTimeout(timer);
+    rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+  }
+}
