@@ -23,10 +23,13 @@ const notices = [
 ] as const;
 
 export function NoticeDemo() {
-  const [selected, setSelected] = useState<(typeof notices)[number]>(notices[0]);
+  const [selected, setSelected] = useState<(typeof notices)[number] | null>(null);
   return (
     <>
       <div className="segments" role="group" aria-label="Notice type">
+        <button aria-pressed={!selected} onClick={() => setSelected(null)}>
+          All
+        </button>
         {notices.map((notice) => (
           <button
             key={notice.variant}
@@ -37,9 +40,13 @@ export function NoticeDemo() {
           </button>
         ))}
       </div>
-      <Notice variant={selected.variant} label={selected.label} role="status">
-        {selected.message}
-      </Notice>
+      <div className="field-demo" role="status">
+        {(selected ? [selected] : notices).map(({ variant, label, message }) => (
+          <Notice key={variant} variant={variant} label={label}>
+            {message}
+          </Notice>
+        ))}
+      </div>
     </>
   );
 }
