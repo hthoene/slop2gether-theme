@@ -18,6 +18,10 @@ the user submits a form, use a regular checkbox.
 - **Interaction** — Tab focuses the input. Space or a click on the label toggles it. Keep the label
   stable so the setting has the same accessible name in both states. A second click handler on the
   label can toggle twice.
+- **Narrow layouts** — For a row, make the wrapping label a flex container with
+  `align-items: center` and `gap: var(--s2g-space-2)`. Keep the switch as a direct child so the
+  text can wrap beside the fixed track. For a separate label, apply `overflow-wrap: anywhere`
+  to the text and allow its column to shrink with `min-inline-size: 0`.
 - **Persistence** — Apply the setting on change. If saving fails, restore the previous state and
   announce the error in a live region. Use native `disabled` for an unavailable setting and explain
   why beside it.

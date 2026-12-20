@@ -21,6 +21,10 @@ required field after an unsuccessful submission.
 
 - **Label** — Match the label's `for` to a unique input ID. Keep the label visible during editing.
   A placeholder can show a sample value but disappears as the user types.
+- **Narrow layouts** — Put the label immediately before the input or wrap it around the input
+  so long words can break. Set `min-inline-size: 0` on any enclosing flex or grid item and
+  `overflow-wrap: anywhere` on hints and errors. Keep the input single-line so a long value
+  scrolls inside the field as the caret moves.
 - **Editing** — Choose the native type that fits the value, such as `email` for an address. Preserve
   Tab navigation, cursor keys, selection, paste and native form submission. Use `readonly` for a
   value users can still focus and copy. A `disabled` field skips focus and form submission.

@@ -44,3 +44,9 @@
     }
   }
 }
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) label:where(:has(> .s2g-switch)) {
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

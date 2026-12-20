@@ -4,6 +4,7 @@
   gap: var(--s2g-space-2);
   min-block-size: var(--s2g-control-height);
   min-inline-size: 0;
+  max-inline-size: 100%;
   padding-block: var(--s2g-space-1);
   padding-inline: var(--s2g-space-2);
   border: 0;
@@ -11,6 +12,7 @@
   background: transparent;
   color: var(--s2g-text-secondary);
   text-align: start;
+  white-space: normal;
   text-decoration: none;
   cursor: pointer;
 
@@ -28,7 +30,9 @@
 
   & > .s2g-sidebar-count {
     flex: none;
+    max-inline-size: 40%;
     margin-inline-start: auto;
+    text-align: end;
     color: var(--s2g-text-muted);
     font-variant-numeric: tabular-nums;
   }
