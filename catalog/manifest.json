@@ -2,7 +2,7 @@
   "components": [
     {
       "name": "Button",
-      "useWhen": "Run an action or submit a form, such as saving a draft.",
+      "useWhen": "Run an action or submit a form, with an optional loading state while waiting.",
       "selector": ".s2g-button",
       "spec": "button.md"
     },
