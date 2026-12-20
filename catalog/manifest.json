@@ -2,7 +2,7 @@
   "components": [
     {
       "name": "Dialog",
-      "useWhen": "Ask for confirmation or edit a few fields without leaving the current view.",
+      "useWhen": "Ask for confirmation or edit a short draft that survives dismissal.",
       "selector": ".s2g-dialog",
       "spec": "dialog.md"
     },
