@@ -1,6 +1,7 @@
 @import './base.css';
 @import './components/dialog.css';
 @import './components/empty-state.css';
+@import './components/progress.css';
 @import './components/notice.css';
 @import './components/button.css';
 @import './components/text-field.css';
