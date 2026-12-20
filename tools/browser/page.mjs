@@ -86,12 +86,16 @@ function serve(call, page, { requestId, request, resourceType }) {
 }
 
 export async function withPage(browser, page, options, visit) {
-  const { targetId } = await browser.call('Target.createTarget', { url: 'about:blank' });
+  // Separate windows keep animation frames running for concurrent layout probes.
+  const { targetId } = await browser.call('Target.createTarget', {
+    url: 'about:blank',
+    newWindow: options.newWindow,
+  });
   const { sessionId } = await browser.call('Target.attachToTarget', { targetId, flatten: true });
   const call = (method, params) => browser.call(method, params, sessionId);
   const loaded = Promise.withResolvers();
-  browser.on('Page.loadEventFired', loaded.resolve);
-  browser.on('Fetch.requestPaused', (request) => serve(call, page, request));
+  browser.on(sessionId, 'Page.loadEventFired', loaded.resolve);
+  browser.on(sessionId, 'Fetch.requestPaused', (request) => serve(call, page, request));
   await call('Page.enable');
   await call('Emulation.setDeviceMetricsOverride', {
     width: options.width,

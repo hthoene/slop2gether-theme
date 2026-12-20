@@ -22,8 +22,15 @@ jobs:
       - run: npm ci --ignore-scripts
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
-          path: packages/react/dist
-          key: react-${{ runner.os }}-${{ hashFiles('package-lock.json', 'packages/react/tsconfig.json', 'packages/react/src/**') }}
+          path: |
+            packages/react/dist
+            examples/newsletters/dist
+          key: >-
+            typescript-${{ runner.os }}-${{ hashFiles(
+              'package-lock.json', 'packages/react/package.json',
+              'packages/react/tsconfig.json', 'packages/react/src/**',
+              'examples/newsletters/package.json', 'examples/newsletters/tsconfig.json',
+              'examples/newsletters/*.tsx') }}
       - run: npm run check
         env:
           CHROME_BIN: /usr/bin/google-chrome

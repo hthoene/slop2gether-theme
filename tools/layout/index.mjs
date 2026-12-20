@@ -33,26 +33,33 @@ async function measure(call, scenario) {
   return result.value;
 }
 
+async function checkPage(browser, page, options) {
+  const { file, width, height, motion } = options;
+  const label = `${file} ${width}x${height} motion=${motion}`;
+  try {
+    const visit = (call) => measure(call, options);
+    const issues = await withPage(browser, page, { ...options, newWindow: true }, visit);
+    if (!issues.length) console.log(`OK ${label}`);
+    for (const issue of issues) {
+      console.error(`${label}: ${issue}`);
+      process.exitCode = 1;
+    }
+  } catch (error) {
+    console.error(`${label}: ${error.message}`);
+    process.exitCode = 1;
+  }
+}
+
 async function checkWidth(browser, scenario, width) {
+  const checks = [];
   for (const mode of ['keynote', 'daylight']) {
     const file = `${scenario.directory}/${mode}.html`;
     const page = localPage(file, scenario.bundle);
     for (const motion of ['no-preference', 'reduce']) {
-      const label = `${file} ${width}x${scenario.height} motion=${motion}`;
-      const options = { ...scenario, width, mode, motion };
-      try {
-        const issues = await withPage(browser, page, options, (call) => measure(call, options));
-        if (!issues.length) console.log(`OK ${label}`);
-        for (const issue of issues) {
-          console.error(`${label}: ${issue}`);
-          process.exitCode = 1;
-        }
-      } catch (error) {
-        console.error(`${label}: ${error.message}`);
-        process.exitCode = 1;
-      }
+      checks.push(checkPage(browser, page, { ...scenario, file, width, mode, motion }));
     }
   }
+  await Promise.all(checks);
 }
 
 async function runWidth(temp, noSandbox, scenario, width) {
