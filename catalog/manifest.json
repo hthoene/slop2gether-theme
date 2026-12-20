@@ -13,6 +13,12 @@
       "spec": "empty-state.md"
     },
     {
+      "name": "Progress",
+      "useWhen": "Show how much work is complete or that a task is still running.",
+      "selector": ".s2g-progress",
+      "spec": "progress.md"
+    },
+    {
       "name": "Notice",
       "useWhen": "Show information, a warning or an error next to the content it affects.",
       "selector": ".s2g-notice",
