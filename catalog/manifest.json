@@ -1,6 +1,12 @@
 {
   "components": [
     {
+      "name": "Dialog",
+      "useWhen": "Ask for confirmation or edit a few fields without leaving the current view.",
+      "selector": ".s2g-dialog",
+      "spec": "dialog.md"
+    },
+    {
       "name": "Button",
       "useWhen": "Run an action or submit a form, with an optional loading state while waiting.",
       "selector": ".s2g-button",

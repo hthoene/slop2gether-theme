@@ -84,7 +84,7 @@ Each React module exports the component and its matching props type, such as `Bu
 You can also import components together from the package root.
 
 ```tsx
-import { Button, SidebarItem, Tabs, Switch, TextField } from '@slop2gether/react';
+import { Button, Dialog, SidebarItem, Switch, Tabs, TextField } from '@slop2gether/react';
 ```
 
 Native attributes, handlers and refs target the underlying element. Use `className` for
