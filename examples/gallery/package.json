@@ -1,6 +1,6 @@
 {
   "private": true,
   "scripts": {
-    "build": "npm --prefix ../.. run build && tsc && esbuild gallery.tsx gallery.css --bundle --minify --outdir=dist && cp index.html dist/"
+    "build": "npm --prefix ../.. run build && node examples.mjs && tsc && esbuild gallery.tsx gallery.css --inject:dist/examples.ts --bundle --minify --outdir=dist && rm dist/examples.ts && cp index.html dist/"
   }
 }

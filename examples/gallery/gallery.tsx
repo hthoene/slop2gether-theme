@@ -20,7 +20,9 @@ import { FileInputDemo } from './file-input';
 import { NoticeDemo } from './notice';
 import { SearchFieldDemo } from './search-field';
 
-type Example = { group: string; render: ComponentType; icon: string };
+export type Example = { group: string; render: ComponentType; icon: string };
+
+declare const extraExamples: Record<string, Example>;
 
 const examples: Record<string, Example> = {
   Button: {
@@ -103,6 +105,7 @@ const examples: Record<string, Example> = {
     render: DataTableDemo,
     icon: 'M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11',
   },
+  ...extraExamples,
 };
 
 const cards = Object.entries(examples).flatMap(([name, example]) => {

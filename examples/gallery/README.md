@@ -7,7 +7,22 @@ Filter by group and switch between Keynote and Daylight while editing. The width
 card at the chosen width. Cards shrink further when space is limited. Reset all restores every
 example, including hidden ones. Reloading also clears the gallery settings.
 
-To add a demo, export a React component alongside the other examples and register it in
-`gallery.tsx` under its exact name from [the manifest](../../catalog/manifest.json). The gallery
-uses the manifest for descriptions and shows only registered examples present in that catalog.
-Keep demo state inside the example and use the public package exports.
+## Add a demo
+
+Create `<Name>.example.tsx` here using the exact component name from
+[the manifest](../../catalog/manifest.json). For example, a new `Rating` entry could use
+`Rating.example.tsx` with this default export alongside its demo function.
+
+```tsx
+import type { Example } from './gallery';
+
+export default {
+  group: 'Fields',
+  render: RatingDemo,
+  icon: 'M12 3l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z',
+} satisfies Example;
+```
+
+Keep state inside the demo and use public package exports. Run the gallery build to discover
+new files. They appear in filename order after the existing demos in `gallery.tsx`. Leave that
+list unchanged. The gallery uses the manifest for descriptions and only shows catalog entries.
