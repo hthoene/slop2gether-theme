@@ -18,3 +18,15 @@ Use a button for a command. Use a link when the user can navigate to a URL.
 - **Feedback** — Name the outcome with a visible verb. Hide decorative icons with
   `aria-hidden="true"`. Set `disabled` while a repeat action would be unsafe. Disabled buttons leave
   the tab order, so put any explanation in visible text outside the button.
+
+## React
+
+```tsx
+import { Button } from '@slop2gether/react/button';
+
+<Button variant="primary" type="submit">
+  Save draft
+</Button>;
+```
+
+Defaults to `variant="secondary"` and `type="button"`. Pass text and icons as children.

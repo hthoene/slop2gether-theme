@@ -6,11 +6,12 @@
   },
   "scripts": {
     "check": "npm run check:quick",
-    "check:quick": "run-p --continue-on-error format:check lint:*",
+    "check:quick": "run-p --continue-on-error format:check lint:* build",
     "format:check": "prettier --check .",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
-    "lint:lines": "node tools/checks/lines.mjs"
+    "lint:lines": "node tools/checks/lines.mjs",
+    "build": "npm run build --workspace @slop2gether/react"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -19,6 +20,11 @@
     "npm-run-all2": "9.1.0",
     "prettier": "3.10.3",
     "stylelint": "18.2.0",
-    "stylelint-config-recommended": "19.1.0"
-  }
+    "stylelint-config-recommended": "19.1.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

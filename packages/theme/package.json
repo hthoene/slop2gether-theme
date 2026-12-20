@@ -1,0 +1,18 @@
+{
+  "name": "@slop2gether/theme",
+  "version": "0.1.0",
+  "private": true,
+  "files": [
+    "*.css",
+    "components/*.css",
+    "modes/*.css"
+  ],
+  "exports": {
+    ".": "./index.css",
+    "./index.css": "./index.css",
+    "./base.css": "./base.css",
+    "./tokens.css": "./tokens.css",
+    "./modes/*.css": "./modes/*.css",
+    "./components/*.css": "./components/*.css"
+  }
+}

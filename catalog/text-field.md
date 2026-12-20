@@ -27,3 +27,17 @@ required field after an unsuccessful submission.
 - **Validation** — Start without an error. On validation failure, keep the value, mark the field
   invalid and describe the fix in text. Focus the first invalid field after submission. Once valid,
   remove the error, its ID from `aria-describedby` and `aria-invalid`. Keep any hint IDs.
+
+## React
+
+```tsx
+import { TextField } from '@slop2gether/react/text-field';
+
+<>
+  <label htmlFor="project-name">Project name (required)</label>
+  <TextField id="project-name" name="projectName" required />
+</>;
+```
+
+The default type is `text`. Pass `defaultValue` for an initial value or `value` with `onChange`
+for controlled editing. Associate hints and errors using the same IDs as in HTML.

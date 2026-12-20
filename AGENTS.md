@@ -12,14 +12,37 @@
    action visual priority. Keep focus visible and explain errors in text. Check both modes,
    keyboard operation, narrow layouts and long translated labels.
 
+### Install local packages
+
+Both packages are local to this repository. From its root, use Node 24.15+ (24.x) and npm.
+The build emits ES modules and type declarations for React. The CSS needs no build.
+
+```sh
+npm ci --ignore-scripts
+npm run build
+npm pack --workspaces
+```
+
+In the consuming project, replace the path with the checkout location. For plain HTML or other
+frameworks, install only the theme archive. For React, install both into a React 18 or 19 app
+with matching `@types/react` for TypeScript.
+
+```sh
+npm install /path/to/checkout/slop2gether-theme-0.1.0.tgz /path/to/checkout/slop2gether-react-0.1.0.tgz
+```
+
+Inside this repository, npm links the workspaces directly. Run the build after changing React
+sources. Keep generated files and local archives out of commits.
+
 ### Use one component and adjust it locally
 
-With the theme sources available, resolve these imports from `packages/theme/`. Load the base
-once and add just the component styles you use. For the entire set, import `./index.css` alone.
+With a bundler that resolves npm packages in CSS, load the base once and add the component
+styles you use. For the entire set, use `@import '@slop2gether/theme';` alone. With a static
+server, serve the theme package directory intact and link its `index.css` or the individual files.
 
 ```css
-@import './base.css';
-@import './components/button.css';
+@import '@slop2gether/theme/base.css';
+@import '@slop2gether/theme/components/button.css';
 
 .project-area .s2g-button {
   --s2g-space-3: 1.25rem;
@@ -32,8 +55,32 @@ once and add just the component styles you use. For the entire set, import `./in
 </div>
 ```
 
-The override increases the button's inline padding inside this area. Buttons elsewhere keep their
-spacing. To add another component, use the same filename as its spec with `.css` under `components/`.
+The override increases the button's inline padding inside this area. Both HTML and React use the
+same styles. React components leave CSS loading to the app.
+
+```tsx
+import { Button } from '@slop2gether/react/button';
+
+export function SaveAction() {
+  return (
+    <div className="project-area" data-s2g-theme="keynote">
+      <Button variant="primary">Save draft</Button>
+    </div>
+  );
+}
+```
+
+Use the spec filename without `.md` as the component name in
+`@slop2gether/theme/components/<name>.css` and `@slop2gether/react/<name>`.
+Each React module exports the component and its matching props type, such as `ButtonProps`.
+All four are also available together.
+
+```tsx
+import { Button, SidebarItem, Switch, TextField } from '@slop2gether/react';
+```
+
+Native attributes, handlers and refs target the underlying element. Use `className` for
+additional classes or `style={{ '--s2g-space-3': '1.25rem' }}` for a local token override.
 
 ## Contribute to this repository
 

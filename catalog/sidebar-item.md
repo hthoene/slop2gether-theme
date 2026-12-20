@@ -27,3 +27,16 @@ Use a link for a sidebar destination. Use a button for commands such as creating
   `text-box: trim-both cap alphabetic` to center capital letters and digits against the icon.
   Browsers without support center the normal line boxes. Avoid pixel offsets that break with
   different fonts or zoom levels.
+
+## React
+
+```tsx
+import { SidebarItem } from '@slop2gether/react/sidebar-item';
+
+<SidebarItem href="/inbox" aria-current="page" count={12} aria-label="Inbox, 12 unread messages">
+  Inbox
+</SidebarItem>;
+```
+
+Pass a decorative SVG with `aria-hidden="true"` as `icon`. Use the children for the label.
+Omit `count` to hide the count. Zero stays visible.
