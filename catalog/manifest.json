@@ -97,6 +97,12 @@
       "spec": "switch.md"
     },
     {
+      "name": "Slider",
+      "useWhen": "Adjust a numeric setting within a range and see its current value.",
+      "selector": ".s2g-slider",
+      "spec": "slider.md"
+    },
+    {
       "name": "Breadcrumbs",
       "useWhen": "Show the current page in a hierarchy and link back to each parent.",
       "selector": ".s2g-breadcrumbs",

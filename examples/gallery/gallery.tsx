@@ -16,6 +16,7 @@ import { BadgeDemo } from './badge';
 import { BreadcrumbsDemo } from './breadcrumbs';
 import { CardDemo } from './card';
 import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
+import { SliderDemo } from './slider';
 import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
 import { ErrorSummaryDemo } from './error-summary';
@@ -41,6 +42,11 @@ const examples: Record<string, Example> = {
     group: 'Choices',
     render: SwitchDemo,
     icon: 'M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6 M16 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4',
+  },
+  Slider: {
+    group: 'Choices',
+    render: SliderDemo,
+    icon: 'M3 12h8 M19 12h2 M11 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
   },
   Checkbox: { group: 'Choices', render: CheckboxDemo, icon: 'M4 4h16v16H4z M8 12l3 3 5-6' },
   TextField: {
