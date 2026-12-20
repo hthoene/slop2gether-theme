@@ -7,6 +7,12 @@
       "spec": "dialog.md"
     },
     {
+      "name": "Card",
+      "useWhen": "Group related content under a heading with optional actions.",
+      "selector": ".s2g-card",
+      "spec": "card.md"
+    },
+    {
       "name": "EmptyState",
       "useWhen": "Explain why a list is empty or a search has no matches and offer an optional action.",
       "selector": ".s2g-empty-state",
