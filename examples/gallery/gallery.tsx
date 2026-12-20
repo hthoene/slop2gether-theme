@@ -2,6 +2,7 @@ import { useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Button, Select } from '@slop2gether/react';
 import { components } from '../../catalog/manifest.json';
+import { ProgressDemo } from './progress';
 import {
   ButtonDemo,
   DialogDemo,
@@ -63,6 +64,11 @@ const examples: Record<string, Example> = {
     group: 'Navigation',
     render: DisclosureDemo,
     icon: 'M4 5h16M8 10l4 4 4-4 M4 19h16',
+  },
+  Progress: {
+    group: 'Feedback',
+    render: ProgressDemo,
+    icon: 'M6 8h12a4 4 0 0 1 0 8H6a4 4 0 0 1 0-8 M6 12h7',
   },
   EmptyState: {
     group: 'Feedback',

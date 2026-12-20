@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, CSSProperties } from 'react';
 
 export type ControlProps<
-  Tag extends 'a' | 'button' | 'dialog' | 'div' | 'input' | 'select' | 'textarea',
+  Tag extends 'a' | 'button' | 'dialog' | 'div' | 'input' | 'progress' | 'select' | 'textarea',
 > = ComponentPropsWithoutRef<Tag> & {
   style?: CSSProperties & { [token: `--s2g-${string}`]: string | number };
 };
