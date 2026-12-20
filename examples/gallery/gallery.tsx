@@ -16,6 +16,7 @@ import { BreadcrumbsDemo } from './breadcrumbs';
 import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
 import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
+import { ErrorSummaryDemo } from './error-summary';
 import { FileInputDemo } from './file-input';
 import { NoticeDemo } from './notice';
 import { SearchFieldDemo } from './search-field';
@@ -72,6 +73,11 @@ const examples: Record<string, Example> = {
   SidebarItem: { group: 'Navigation', render: SidebarDemo, icon: 'M3 5h18v14H3z M9 5v14' },
   Tabs: { group: 'Navigation', render: TabsDemo, icon: 'M3 19V5h8v4h10v10z M15 5h5' },
   FormField: { group: 'Fields', render: FormFieldDemo, icon: 'M3 4h9 M3 9h18v7H3z M3 20h9' },
+  ErrorSummary: {
+    group: 'Fields',
+    render: ErrorSummaryDemo,
+    icon: 'M4 5v8 M4 17v.5 M9 5h11 M9 11h11 M9 17h8',
+  },
   Dialog: { group: 'Actions', render: DialogDemo, icon: 'M3 4h18v16H3z M3 9h18 M13 16h4' },
   Disclosure: {
     group: 'Navigation',
