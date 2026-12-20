@@ -1,0 +1,54 @@
+@import './text-field.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-search-field {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+
+  & > button {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: var(--s2g-control-height);
+    display: grid;
+    place-items: center;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--s2g-text-muted);
+    cursor: pointer;
+
+    & > svg {
+      inline-size: var(--s2g-icon-size);
+      block-size: var(--s2g-icon-size);
+      padding: var(--s2g-space-1);
+      border-radius: var(--s2g-radius-pill);
+    }
+
+    &:is(:hover, :focus-visible) > svg {
+      background: var(--s2g-surface-sunken);
+      color: var(--s2g-text);
+    }
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: calc(-1 * var(--s2g-space-1));
+      border-radius: var(--s2g-radius-sm);
+    }
+  }
+
+  & > .s2g-text-field {
+    display: block;
+    appearance: none;
+    padding-inline-end: calc(var(--s2g-control-height) + var(--s2g-space-1));
+
+    &::-webkit-search-cancel-button {
+      appearance: none;
+    }
+
+    &:is(:placeholder-shown, :read-only, :disabled) + button {
+      display: none;
+    }
+  }
+}
