@@ -1,0 +1,42 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-error-summary {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--s2g-error-summary-padding, var(--s2g-space-3) var(--s2g-space-4));
+  border: var(--s2g-border-width) solid var(--s2g-danger);
+  border-radius: var(--s2g-radius-sm);
+  background: var(--s2g-danger-soft);
+  color: var(--s2g-text);
+  overflow-wrap: anywhere;
+
+  & > strong {
+    font-weight: var(--s2g-weight-semibold);
+  }
+
+  & > ul {
+    margin: var(--s2g-space-1) 0 0;
+    padding-inline-start: var(--s2g-space-4);
+  }
+
+  & li::marker {
+    color: var(--s2g-danger);
+  }
+
+  & a {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--s2g-control-height);
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      text-decoration-thickness: var(--s2g-focus-width);
+    }
+  }
+
+  &:focus,
+  & a:focus-visible {
+    outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+    outline-offset: var(--s2g-focus-offset);
+  }
+}

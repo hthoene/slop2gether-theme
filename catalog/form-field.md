@@ -34,7 +34,8 @@ a conflict after saving a project.
   `aria-invalid="true"` and explain what went wrong and how to fix it. Add the error ID after
   any hint ID. When valid, remove the error, its reference and the invalid state together.
 - **Focus** — Keep native Tab order and label activation. After a failed submission, focus the
-  first invalid control once the messages are rendered. Avoid moving focus during editing.
+  first invalid control or the [ErrorSummary](error-summary.md) once the messages are rendered.
+  Avoid moving focus during editing.
 - **Layout** — Labels and messages wrap to the available width. Leave room for multiple lines.
   Adjust `--s2g-space-1` on the wrapper to change the gap.
 

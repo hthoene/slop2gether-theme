@@ -1,0 +1,85 @@
+# ErrorSummary
+
+List validation errors above the fields after a failed submission. Load
+`components/error-summary.css` with the base, [FormField](form-field.md) and control styles.
+
+```html
+<div data-s2g-theme="daylight">
+  <form>
+    <div class="s2g-error-summary" role="region" aria-labelledby="errors-title" tabindex="-1">
+      <strong id="errors-title">Check 2 fields</strong>
+      <ul>
+        <li><a href="#project">Enter a project name.</a></li>
+        <li><a href="#email">Enter a valid email address.</a></li>
+      </ul>
+    </div>
+    <div class="s2g-form-field">
+      <label for="project">Project name (required)</label>
+      <input
+        class="s2g-text-field"
+        id="project"
+        name="project"
+        required
+        aria-invalid="true"
+        aria-describedby="project-error"
+      />
+      <div class="s2g-form-field-error" id="project-error">Enter a project name.</div>
+    </div>
+    <div class="s2g-form-field">
+      <label for="email">Email (required)</label>
+      <input
+        class="s2g-text-field"
+        id="email"
+        name="email"
+        type="email"
+        value="team@"
+        required
+        aria-invalid="true"
+        aria-describedby="email-error"
+      />
+      <div class="s2g-form-field-error" id="email-error">Enter a valid email address.</div>
+    </div>
+    <button class="s2g-button" type="submit">Save project</button>
+  </form>
+</div>
+```
+
+- **Errors** — Use one link per invalid control in form order. Name the field and the fix in
+  each link. Repeat the message beside the field and point the link to the control's unique ID.
+- **Focus** — After rendering each failed submission, call `focus()` on the summary. Its heading
+  names the region. Tab and Shift+Tab move between links and Enter focuses the linked field.
+  Keep targets visible and enabled. Avoid moving focus as the user types.
+- **Recovery** — Keep the form mounted and preserve all values. Remove resolved errors from
+  both locations and remove the summary when no errors remain.
+- **Layout** — Links wrap and use the theme's control height as a minimum. Set
+  `--s2g-error-summary-padding` to adjust the inset locally.
+
+## React
+
+```tsx
+import { ErrorSummary, FormField, TextField } from '@slop2gether/react';
+
+const errors = [
+  { fieldId: 'project', message: 'Enter a project name.' },
+  { fieldId: 'email', message: 'Enter a valid email address.' },
+];
+
+export function ProjectFields() {
+  return (
+    <>
+      <ErrorSummary heading="Check 2 fields" errors={errors} />
+      <FormField label="Project name (required)" error={errors[0].message}>
+        <TextField id="project" required />
+      </FormField>
+      <FormField label="Email (required)" error={errors[1].message}>
+        <TextField id="email" type="email" defaultValue="team@" required />
+      </FormField>
+    </>
+  );
+}
+```
+
+Supply the heading and a list of `FieldError` objects. Match each `fieldId` to the input's
+explicit ID. An empty list renders nothing. The ref and native props target the region.
+Activating a link focuses the control without changing the URL fragment. See the
+[interactive form](../examples/gallery/error-summary.tsx) for validation and focus on submission.

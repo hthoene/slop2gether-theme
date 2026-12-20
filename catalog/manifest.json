@@ -85,6 +85,12 @@
       "spec": "form-field.md"
     },
     {
+      "name": "ErrorSummary",
+      "useWhen": "List form errors after submission and jump to each field without losing edits.",
+      "selector": ".s2g-error-summary",
+      "spec": "error-summary.md"
+    },
+    {
       "name": "Switch",
       "useWhen": "Turn a setting on or off immediately, such as email notifications.",
       "selector": ".s2g-switch",
