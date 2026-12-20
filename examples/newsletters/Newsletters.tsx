@@ -67,19 +67,26 @@ type Sender = { name: string; email: string };
 
 function SenderForm({ sender, onSave }: { sender: Sender; onSave: (sender: Sender) => void }) {
   const [draft, setDraft] = useState(sender);
-  const [status, setStatus] = useState('');
+  const [saveCount, setSaveCount] = useState(0);
+
+  useEffect(() => {
+    if (!saveCount) return;
+    const timer = window.setTimeout(() => setSaveCount(0), 2000);
+    return () => window.clearTimeout(timer);
+  }, [saveCount]);
+
   return (
     <form
-      onChange={() => setStatus('')}
+      onChange={() => setSaveCount(0)}
       onSubmit={(event) => {
         event.preventDefault();
         onSave(draft);
-        setStatus('Changes saved');
+        setSaveCount((count) => count + 1);
       }}
       onReset={(event) => {
         event.preventDefault();
         setDraft(sender);
-        setStatus('');
+        setSaveCount(0);
       }}
     >
       <label>
@@ -102,10 +109,13 @@ function SenderForm({ sender, onSave }: { sender: Sender; onSave: (sender: Sende
         />
       </label>
       <footer>
-        <span role="status">{status}</span>
+        <span role="status">
+          {saveCount > 0 && <span key={saveCount}>Changes saved</span>}
+        </span>
         <Button type="reset">Reset</Button>
-        <Button variant="primary" type="submit">
-          Save changes
+        <Button variant="primary" type="submit" data-saved={saveCount > 0}>
+          <span>Save changes</span>
+          <span aria-hidden="true">Saved</span>
         </Button>
       </footer>
     </form>
