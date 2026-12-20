@@ -29,6 +29,10 @@
       "types": "./dist/select.d.ts",
       "import": "./dist/select.js"
     },
+    "./form-field": {
+      "types": "./dist/form-field.d.ts",
+      "import": "./dist/form-field.js"
+    },
     "./switch": {
       "types": "./dist/switch.d.ts",
       "import": "./dist/switch.js"

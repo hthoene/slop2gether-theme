@@ -3,23 +3,29 @@
 Use a native select to choose from a predefined list in a compact space. For a few choices that
 should all be visible, use [Radio](radio.md). This example shows a missing selection after submission.
 
+Use [FormField](form-field.md) for the label and messages. Include its CSS with the control styles.
+
 ```html
-<div data-s2g-theme="keynote" style="min-inline-size: 0; overflow-wrap: anywhere">
-  <label for="audience">Audience (required)</label>
-  <select
-    class="s2g-select"
-    id="audience"
-    name="audience"
-    required
-    aria-invalid="true"
-    aria-describedby="audience-hint audience-error"
-  >
-    <option value="">Choose an audience</option>
-    <option value="team">Team only</option>
-    <option value="everyone">Everyone</option>
-  </select>
-  <div id="audience-hint">This controls who can read the summary.</div>
-  <div id="audience-error" style="color: var(--s2g-danger)">Choose who can read the summary.</div>
+<div data-s2g-theme="keynote">
+  <div class="s2g-form-field">
+    <label for="audience">Audience (required)</label>
+    <select
+      class="s2g-select"
+      id="audience"
+      name="audience"
+      required
+      aria-invalid="true"
+      aria-describedby="audience-hint audience-error"
+    >
+      <option value="">Choose an audience</option>
+      <option value="team">Team only</option>
+      <option value="everyone">Everyone</option>
+    </select>
+    <div class="s2g-form-field-hint" id="audience-hint">
+      This controls who can read the summary.
+    </div>
+    <div class="s2g-form-field-error" id="audience-error">Choose who can read the summary.</div>
+  </div>
 </div>
 ```
 
@@ -34,18 +40,16 @@ should all be visible, use [Radio](radio.md). This example shows a missing selec
 ## React
 
 ```tsx
-import { Select } from '@slop2gether/react/select';
+import { FormField, Select } from '@slop2gether/react';
 
-<>
-  <label htmlFor="audience">Audience (required)</label>
-  <Select id="audience" name="audience" defaultValue="" required aria-describedby="audience-hint">
+<FormField label="Audience (required)" hint="This controls who can read the summary.">
+  <Select name="audience" defaultValue="" required>
     <option value="">Choose an audience</option>
     <option value="team">Team only</option>
     <option value="everyone">Everyone</option>
   </Select>
-  <div id="audience-hint">This controls who can read the summary.</div>
-</>;
+</FormField>;
 ```
 
 Set `defaultValue` on the select for an initial choice or pass `value` with `onChange` for a
-controlled selection. Associate errors as in HTML.
+controlled selection. Pass a validation message to FormField via `error`.

@@ -3,19 +3,23 @@
 Use a single-line input for a short value. Use a textarea for paragraphs. This example shows a
 required field after an unsuccessful submission.
 
+Use [FormField](form-field.md) for the label and messages. Include its CSS with the control styles.
+
 ```html
 <div data-s2g-theme="daylight">
-  <label for="project-name">Project name (required)</label>
-  <input
-    class="s2g-text-field"
-    id="project-name"
-    name="projectName"
-    type="text"
-    required
-    aria-invalid="true"
-    aria-describedby="project-name-error"
-  />
-  <p id="project-name-error">Enter a project name.</p>
+  <div class="s2g-form-field">
+    <label for="project-name">Project name (required)</label>
+    <input
+      class="s2g-text-field"
+      id="project-name"
+      name="projectName"
+      type="text"
+      required
+      aria-invalid="true"
+      aria-describedby="project-name-error"
+    />
+    <div class="s2g-form-field-error" id="project-name-error">Enter a project name.</div>
+  </div>
 </div>
 ```
 
@@ -31,13 +35,12 @@ required field after an unsuccessful submission.
 ## React
 
 ```tsx
-import { TextField } from '@slop2gether/react/text-field';
+import { FormField, TextField } from '@slop2gether/react';
 
-<>
-  <label htmlFor="project-name">Project name (required)</label>
+<FormField label="Project name (required)">
   <TextField id="project-name" name="projectName" required />
-</>;
+</FormField>;
 ```
 
 The default type is `text`. Pass `defaultValue` for an initial value or `value` with `onChange`
-for controlled editing. Associate hints and errors using the same IDs as in HTML.
+for controlled editing. Pass optional `hint` and `error` messages to FormField.
