@@ -1,0 +1,45 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(50%);
+  align-items: center;
+  gap: var(--s2g-space-2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--s2g-weight-medium);
+
+  & > [aria-hidden='true'] {
+    min-inline-size: 5ch;
+    padding: var(--s2g-space-1) var(--s2g-space-2);
+    border-radius: var(--s2g-radius-xs);
+    background: var(--s2g-accent-soft);
+    color: var(--s2g-accent-text);
+    font-weight: var(--s2g-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  & > input {
+    grid-column: 1 / -1;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--s2g-control-height);
+    margin: 0;
+    accent-color: var(--s2g-accent-text);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: var(--s2g-focus-offset);
+      border-radius: var(--s2g-radius-xs);
+    }
+  }
+
+  &:has(> input:disabled) {
+    opacity: 0.6;
+
+    & > input {
+      cursor: not-allowed;
+    }
+  }
+}

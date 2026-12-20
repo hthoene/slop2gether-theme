@@ -69,6 +69,10 @@
       "types": "./dist/switch.d.ts",
       "import": "./dist/switch.js"
     },
+    "./slider": {
+      "types": "./dist/slider.d.ts",
+      "import": "./dist/slider.js"
+    },
     "./breadcrumbs": {
       "types": "./dist/breadcrumbs.d.ts",
       "import": "./dist/breadcrumbs.js"
