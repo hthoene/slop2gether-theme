@@ -46,6 +46,11 @@ const examples: Record<string, Example> = {
     render: () => <FieldDemo type="TextField" />,
     icon: 'M5 8V5h14v3 M12 5v14 M9 19h6',
   },
+  PasswordField: {
+    group: 'Fields',
+    render: () => <FieldDemo type="PasswordField" />,
+    icon: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+  },
   SearchField: {
     group: 'Fields',
     render: SearchFieldDemo,

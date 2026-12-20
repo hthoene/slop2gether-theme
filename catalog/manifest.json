@@ -43,6 +43,12 @@
       "spec": "text-field.md"
     },
     {
+      "name": "PasswordField",
+      "useWhen": "Show or hide a password while typing without losing your place.",
+      "selector": ".s2g-password-field",
+      "spec": "password-field.md"
+    },
+    {
       "name": "SearchField",
       "useWhen": "Filter results by typing and clear the query without leaving the field.",
       "selector": ".s2g-search-field",
@@ -68,7 +74,7 @@
     },
     {
       "name": "FormField",
-      "useWhen": "Pair a TextField, FileInput, SearchField, Textarea or Select with a label, instructions and validation errors.",
+      "useWhen": "Pair a TextField, PasswordField, SearchField, FileInput, Textarea or Select with a label, instructions and validation errors.",
       "selector": ".s2g-form-field",
       "spec": "form-field.md"
     },

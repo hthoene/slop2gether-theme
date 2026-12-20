@@ -41,6 +41,10 @@
       "types": "./dist/text-field.d.ts",
       "import": "./dist/text-field.js"
     },
+    "./password-field": {
+      "types": "./dist/password-field.d.ts",
+      "import": "./dist/password-field.js"
+    },
     "./search-field": {
       "types": "./dist/search-field.d.ts",
       "import": "./dist/search-field.js"
