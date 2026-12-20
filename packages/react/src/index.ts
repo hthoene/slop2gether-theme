@@ -5,6 +5,7 @@ export { Notice, type NoticeProps } from './notice.js';
 export { Button, type ButtonProps } from './button.js';
 export { TextField, type TextFieldProps } from './text-field.js';
 export { SearchField, type SearchFieldProps } from './search-field.js';
+export { FileInput, type FileInputProps } from './file-input.js';
 export { Textarea, type TextareaProps } from './textarea.js';
 export { Select, type SelectProps } from './select.js';
 export { FormField, type FormFieldProps } from './form-field.js';
