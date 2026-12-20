@@ -46,14 +46,16 @@
     overflow-wrap: anywhere;
     cursor: pointer;
 
-    &:is(:hover, :focus-visible) {
+    &:focus-visible {
       background: var(--s2g-accent-soft);
       color: var(--s2g-accent-text);
+      outline: var(--s2g-focus-width) solid currentColor;
+      outline-offset: calc(-1 * var(--s2g-focus-width));
     }
 
-    &:focus-visible {
-      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
-      outline-offset: calc(-1 * var(--s2g-focus-width));
+    &:hover:not([aria-disabled='true']) {
+      background: var(--s2g-accent);
+      color: var(--s2g-on-accent);
     }
 
     &[aria-disabled='true'] {
