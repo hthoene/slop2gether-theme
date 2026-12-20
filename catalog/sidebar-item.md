@@ -23,6 +23,9 @@ Use a link for a sidebar destination. Use a button for commands such as creating
   Hide decorative icons from assistive technology. If the count needs context, give the link a
   name including the visible label and meaning, such as `aria-label="Inbox, 12 unread messages"`.
   Update it with the count.
+- **Narrow layouts** — Let rows grow with their labels. The count takes up to 40% of the inner
+  width and wraps at the trailing edge. Prefer a short count such as `99+` for large totals and
+  include the exact total in the accessible name. Omit decorative icons first when space is tight.
 - **Alignment** — Keep tabular digits on the count. Both spans use
   `text-box: trim-both cap alphabetic` to center capital letters and digits against the icon.
   Browsers without support center the normal line boxes. Avoid pixel offsets that break with
