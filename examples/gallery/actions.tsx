@@ -1,22 +1,33 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Disclosure, FormField, SidebarItem, Tabs, TextField } from '@slop2gether/react';
 
 export function ButtonDemo() {
   const [copies, setCopies] = useState(1);
+  const [adding, setAdding] = useState(false);
+
+  useEffect(() => {
+    if (!adding) return;
+    const timer = window.setTimeout(() => {
+      setCopies((count) => count + 1);
+      setAdding(false);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [adding]);
+
   return (
     <>
       <div className="row">
-        <Button variant="primary" onClick={() => setCopies(copies + 1)}>
+        <Button variant="primary" loading={adding} onClick={() => setAdding(true)}>
           Add copy
         </Button>
-        <Button onClick={() => setCopies(copies - 1)} disabled={copies === 0}>
+        <Button onClick={() => setCopies(copies - 1)} disabled={adding || copies === 0}>
           Remove
         </Button>
-        <Button onClick={() => setCopies(0)} disabled={copies === 0}>
+        <Button onClick={() => setCopies(0)} disabled={adding || copies === 0}>
           Clear
         </Button>
       </div>
-      <p role="status">Copies: {copies}</p>
+      <p role="status">{adding ? 'Adding copy…' : `Copies: ${copies}`}</p>
     </>
   );
 }
