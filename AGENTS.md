@@ -73,10 +73,10 @@ export function SaveAction() {
 Use the spec filename without `.md` as the component name in
 `@slop2gether/theme/components/<name>.css` and `@slop2gether/react/<name>`.
 Each React module exports the component and its matching props type, such as `ButtonProps`.
-All four are also available together.
+You can also import components together from the package root.
 
 ```tsx
-import { Button, SidebarItem, Switch, TextField } from '@slop2gether/react';
+import { Button, SidebarItem, Tabs, Switch, TextField } from '@slop2gether/react';
 ```
 
 Native attributes, handlers and refs target the underlying element. Use `className` for

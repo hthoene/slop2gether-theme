@@ -37,6 +37,10 @@
       "types": "./dist/sidebar-item.d.ts",
       "import": "./dist/sidebar-item.js"
     },
+    "./tabs": {
+      "types": "./dist/tabs.d.ts",
+      "import": "./dist/tabs.js"
+    },
     "./checkbox": {
       "types": "./dist/checkbox.d.ts",
       "import": "./dist/checkbox.js"
