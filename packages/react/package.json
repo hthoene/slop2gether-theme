@@ -33,6 +33,10 @@
       "types": "./dist/button.d.ts",
       "import": "./dist/button.js"
     },
+    "./action-menu": {
+      "types": "./dist/action-menu.d.ts",
+      "import": "./dist/action-menu.js"
+    },
     "./text-field": {
       "types": "./dist/text-field.d.ts",
       "import": "./dist/text-field.js"
