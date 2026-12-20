@@ -137,12 +137,30 @@
   }
 
   & [role='status'] {
-    margin-inline-end: auto;
-    color: var(--s2g-success);
+    position: absolute;
+    clip-path: inset(50%);
   }
 
   & .s2g-button {
     --s2g-space-3: var(--s2g-space-5);
+  }
+
+  & button[type='submit'] {
+    display: inline-grid;
+    place-items: center;
+
+    & span {
+      grid-area: 1 / 1;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity 150ms ease;
+      }
+    }
+
+    &[data-saved='false'] span:last-child,
+    &[data-saved='true'] span:first-child {
+      opacity: 0;
+    }
   }
 }
 
