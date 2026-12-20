@@ -31,7 +31,7 @@ function launch(profile, noSandbox, executable) {
     {
       cwd: profile,
       env: { HOME: profile, PATH: '/usr/bin:/bin' },
-      stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'],
+      stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'],
     },
   );
 }
@@ -71,9 +71,7 @@ function connect(chrome, fail) {
   };
 }
 
-export async function withChromium(temp, noSandbox, run, executable = 'chromium') {
-  const profile = mkdtempSync(join(temp, 'ui-profile-'));
-  const chrome = launch(profile, noSandbox, executable);
+async function runBrowser(chrome, noSandbox, run) {
   const failure = Promise.withResolvers();
   const closed = new Promise((resolve) => chrome.once('close', resolve));
   chrome.on('error', failure.reject);
@@ -91,6 +89,26 @@ export async function withChromium(temp, noSandbox, run, executable = 'chromium'
     chrome.kill();
     await closed;
     clearTimeout(timer);
+  }
+}
+
+export class SandboxUnavailableError extends Error {}
+
+export async function withChromium(temp, noSandbox, run, executable = 'chromium') {
+  const profile = mkdtempSync(join(temp, 'ui-profile-'));
+  let startup = '';
+  try {
+    const chrome = launch(profile, noSandbox, executable);
+    chrome.stderr.setEncoding('utf8').on('data', (chunk) => {
+      if (startup.length < 4096) startup += chunk;
+    });
+    return await runBrowser(chrome, noSandbox, run);
+  } catch (error) {
+    if (!noSandbox && startup.includes('No usable sandbox!')) {
+      throw new SandboxUnavailableError('Chromium has no usable sandbox.', { cause: error });
+    }
+    throw error;
+  } finally {
     rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
   }
 }

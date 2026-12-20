@@ -39,8 +39,10 @@ Run `npm run check:layout` with Chromium installed as `chromium` or set `CHROME_
 absolute Chrome executable path. The command builds the newsletter example, then checks both
 themes at 320, 390, 768 and 1280 CSS pixels with normal and reduced motion. Use only trusted
 local examples. The browser loads the specified sibling script bundle and local assets through
-request interception. Static screenshots still block scripts. Only in an isolated container
-without sandbox support, use `npm run check:layout -- --no-sandbox`.
+request interception. Static screenshots still block scripts. In Docker, the layout check retries
+without the browser sandbox only when Chromium reports no usable sandbox. Run it in an isolated
+container. For other isolated containers without sandbox support, use
+`npm run check:layout -- --no-sandbox`.
 
 The check compares each action's position and size against its initial bounds on every animation
 frame through confirmation and recovery. It reports changes over 0.5 CSS pixels, horizontal

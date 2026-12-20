@@ -1,5 +1,6 @@
+import { existsSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { temporaryRoot, withChromium } from '../browser/chromium.mjs';
+import { SandboxUnavailableError, temporaryRoot, withChromium } from '../browser/chromium.mjs';
 import { localPage, withPage } from '../browser/page.mjs';
 import { LayoutProbe } from './probe.mjs';
 
@@ -54,18 +55,22 @@ async function checkWidth(browser, scenario, width) {
   }
 }
 
+async function runWidth(temp, noSandbox, scenario, width) {
+  const check = (browser) => checkWidth(browser, scenario, width);
+  try {
+    await withChromium(temp, noSandbox, check, process.env.CHROME_BIN);
+  } catch (error) {
+    if (!(error instanceof SandboxUnavailableError) || !existsSync('/.dockerenv')) throw error;
+    console.warn(`${width}px: Chromium sandbox unavailable in Docker. Using --no-sandbox.`);
+    await withChromium(temp, true, check, process.env.CHROME_BIN);
+  }
+}
+
 async function run(scenario) {
   const { values } = parseArgs({ options: { 'no-sandbox': { type: 'boolean' } } });
   const temp = temporaryRoot();
   const results = await Promise.allSettled(
-    scenario.widths.map((width) =>
-      withChromium(
-        temp,
-        values['no-sandbox'],
-        (browser) => checkWidth(browser, scenario, width),
-        process.env.CHROME_BIN,
-      ),
-    ),
+    scenario.widths.map((width) => runWidth(temp, values['no-sandbox'], scenario, width)),
   );
   for (const [index, result] of results.entries()) {
     if (result.status === 'rejected') {
