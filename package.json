@@ -1,0 +1,24 @@
+{
+  "name": "slop2gether-theme",
+  "private": true,
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "scripts": {
+    "check": "npm run check:quick",
+    "check:quick": "run-p --continue-on-error format:check lint:*",
+    "format:check": "prettier --check .",
+    "lint:js": "eslint .",
+    "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
+    "lint:lines": "node tools/checks/lines.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "npm-run-all2": "9.1.0",
+    "prettier": "3.10.3",
+    "stylelint": "18.2.0",
+    "stylelint-config-recommended": "19.1.0"
+  }
+}
