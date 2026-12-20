@@ -1,0 +1,8 @@
+@import './text-field.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-textarea {
+  display: block;
+  line-height: var(--s2g-line-height);
+  resize: vertical;
+  resize: block;
+}
