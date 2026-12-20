@@ -5,15 +5,15 @@
     "node": "^24.15.0"
   },
   "scripts": {
-    "check": "run-p --continue-on-error format:check lint:* check:layout",
-    "check:layout": "npm run example && node tools/layout/index.mjs",
-    "check:quick": "run-p --continue-on-error format:check lint:* build",
+    "check": "run-p --node-run --continue-on-error format:check lint:* check:layout",
+    "check:layout": "node --run example && node tools/layout/index.mjs",
+    "check:quick": "run-p --node-run --continue-on-error format:check lint:* build",
     "format:check": "prettier --check .",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
     "lint:lines": "node tools/checks/lines.mjs",
-    "build": "npm run build --workspace @slop2gether/react",
-    "example": "npm run build && tsc -p examples/newsletters && node examples/newsletters/render.mjs"
+    "build": "cd packages/react && node --run build",
+    "example": "node --run build && tsc -p examples/newsletters && node examples/newsletters/render.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

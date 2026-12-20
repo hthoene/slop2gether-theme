@@ -49,8 +49,8 @@ function connect(chrome, fail) {
     const messages = (buffer + chunk).split('\0');
     buffer = messages.pop();
     for (const message of messages) {
-      const { id, result, error, method, params } = JSON.parse(message);
-      const handler = events.get(method);
+      const { id, result, error, method, params, sessionId } = JSON.parse(message);
+      const handler = events.get(`${sessionId}:${method}`);
       if (handler) Promise.try(handler, params).catch(fail);
       const job = pending.get(id);
       if (!job) continue;
@@ -61,7 +61,7 @@ function connect(chrome, fail) {
   });
 
   return {
-    on: (method, handler) => events.set(method, handler),
+    on: (sessionId, method, handler) => events.set(`${sessionId}:${method}`, handler),
     call(method, params = {}, sessionId) {
       const job = Promise.withResolvers();
       pending.set(++id, job);

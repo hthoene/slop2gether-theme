@@ -2,6 +2,7 @@ import { useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Button, Select } from '@slop2gether/react';
 import { components } from '../../catalog/manifest.json';
+import { ProgressDemo } from './progress';
 import {
   ButtonDemo,
   DialogDemo,
@@ -14,6 +15,7 @@ import { BadgeDemo } from './badge';
 import { CheckboxDemo, RadioDemo, SwitchDemo } from './choices';
 import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
+import { NoticeDemo } from './notice';
 import { SearchFieldDemo } from './search-field';
 
 type Example = { group: string; render: ComponentType; icon: string };
@@ -64,10 +66,20 @@ const examples: Record<string, Example> = {
     render: DisclosureDemo,
     icon: 'M4 5h16M8 10l4 4 4-4 M4 19h16',
   },
+  Progress: {
+    group: 'Feedback',
+    render: ProgressDemo,
+    icon: 'M6 8h12a4 4 0 0 1 0 8H6a4 4 0 0 1 0-8 M6 12h7',
+  },
   EmptyState: {
     group: 'Feedback',
     render: EmptyStateDemo,
     icon: 'M3 14l4-9h10l4 9v5H3z M3 14h6l1 2h4l1-2h6',
+  },
+  Notice: {
+    group: 'Feedback',
+    render: NoticeDemo,
+    icon: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 8v.1 M12 12v4',
   },
   Badge: {
     group: 'Data',
