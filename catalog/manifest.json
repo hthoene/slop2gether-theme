@@ -13,6 +13,12 @@
       "spec": "empty-state.md"
     },
     {
+      "name": "Progress",
+      "useWhen": "Show how much work is complete or that a task is still running.",
+      "selector": ".s2g-progress",
+      "spec": "progress.md"
+    },
+    {
       "name": "Notice",
       "useWhen": "Show information, a warning or an error next to the content it affects.",
       "selector": ".s2g-notice",
@@ -43,6 +49,12 @@
       "spec": "search-field.md"
     },
     {
+      "name": "FileInput",
+      "useWhen": "Choose one or more files and read their full names, even in a narrow form.",
+      "selector": ".s2g-file-input",
+      "spec": "file-input.md"
+    },
+    {
       "name": "Textarea",
       "useWhen": "Write or edit multiple lines of text, such as a project description.",
       "selector": ".s2g-textarea",
@@ -56,7 +68,7 @@
     },
     {
       "name": "FormField",
-      "useWhen": "Pair a TextField, SearchField, Textarea or Select with a label, instructions and validation errors.",
+      "useWhen": "Pair a TextField, FileInput, SearchField, Textarea or Select with a label, instructions and validation errors.",
       "selector": ".s2g-form-field",
       "spec": "form-field.md"
     },
@@ -65,6 +77,12 @@
       "useWhen": "Turn a setting on or off immediately, such as email notifications.",
       "selector": ".s2g-switch",
       "spec": "switch.md"
+    },
+    {
+      "name": "Breadcrumbs",
+      "useWhen": "Show the current page in a hierarchy and link back to each parent.",
+      "selector": ".s2g-breadcrumbs",
+      "spec": "breadcrumbs.md"
     },
     {
       "name": "SidebarItem",
@@ -77,6 +95,12 @@
       "useWhen": "Switch between related views in place while preserving unfinished input.",
       "selector": ".s2g-tabs",
       "spec": "tabs.md"
+    },
+    {
+      "name": "Badge",
+      "useWhen": "Label an item’s status or category in a list, table or detail view.",
+      "selector": ".s2g-badge",
+      "spec": "badge.md"
     },
     {
       "name": "DataTable",
