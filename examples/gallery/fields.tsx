@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { FormField, Select, Textarea, TextField } from '@slop2gether/react';
+import { FormField, PasswordField, Select, Textarea, TextField } from '@slop2gether/react';
 
 const fields = {
   TextField: { label: 'Project name', error: 'This name is taken. Try another.' },
+  PasswordField: { label: 'Demo password', error: 'Choose a different password.' },
   Textarea: { label: 'Description', error: 'Add more detail before publishing.' },
   Select: { label: 'Visibility', error: 'Choose a different audience.' },
 };
@@ -14,6 +15,7 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
     disabled: state === 'Disabled',
     onChange: () => setState('Editable'),
   };
+  const textProps = { ...props, readOnly: state === 'Read only' };
   return (
     <div className="field-demo">
       <label className="row">
@@ -29,16 +31,17 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
           <option>Disabled</option>
         </Select>
       </label>
-      <FormField label={label} error={state === 'Error' ? error : null}>
+      <FormField
+        label={label}
+        hint={type === 'PasswordField' ? 'Use fictional data only.' : undefined}
+        error={state === 'Error' ? error : null}
+      >
         {type === 'TextField' ? (
-          <TextField {...props} readOnly={state === 'Read only'} defaultValue="Studio notes" />
+          <TextField {...textProps} defaultValue="Studio notes" />
+        ) : type === 'PasswordField' ? (
+          <PasswordField {...textProps} autoComplete="new-password" defaultValue="Studio-42" />
         ) : type === 'Textarea' ? (
-          <Textarea
-            {...props}
-            readOnly={state === 'Read only'}
-            defaultValue="Weekly sketches and ideas."
-            rows={2}
-          />
+          <Textarea {...textProps} defaultValue="Weekly sketches and ideas." rows={2} />
         ) : (
           <Select {...props} defaultValue="Team only">
             <option>Only me</option>

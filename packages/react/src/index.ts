@@ -4,6 +4,7 @@ export { Progress, type ProgressProps } from './progress.js';
 export { Notice, type NoticeProps } from './notice.js';
 export { Button, type ButtonProps } from './button.js';
 export { TextField, type TextFieldProps } from './text-field.js';
+export { PasswordField, type PasswordFieldProps } from './password-field.js';
 export { SearchField, type SearchFieldProps } from './search-field.js';
 export { Textarea, type TextareaProps } from './textarea.js';
 export { Select, type SelectProps } from './select.js';

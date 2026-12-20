@@ -5,6 +5,7 @@
 @import './components/notice.css';
 @import './components/button.css';
 @import './components/text-field.css';
+@import './components/password-field.css';
 @import './components/search-field.css';
 @import './components/textarea.css';
 @import './components/select.css';
