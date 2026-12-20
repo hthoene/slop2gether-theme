@@ -12,6 +12,14 @@
    action visual priority. Keep focus visible and explain errors in text. Check both modes,
    keyboard operation, narrow layouts and long translated labels.
 
+### Preserve edits during navigation
+
+Keep drafts above views that unmount during navigation. Key each draft by a stable record ID
+and keep the last saved values separately. Scope save, reset and success feedback to the active
+record. In the [newsletter example](examples/newsletters/Newsletters.tsx), switching lists keeps
+drafts in memory until reload. The application owns durable storage and should confirm a save
+only after it succeeds.
+
 ### Install local packages
 
 Both packages are local to this repository. From its root, use Node 24.15+ (24.x) and npm.
@@ -76,7 +84,7 @@ Each React module exports the component and its matching props type, such as `Bu
 You can also import components together from the package root.
 
 ```tsx
-import { Dialog, Button, SidebarItem, Switch, TextField } from '@slop2gether/react';
+import { Button, Dialog, SidebarItem, Switch, Tabs, TextField } from '@slop2gether/react';
 ```
 
 Native attributes, handlers and refs target the underlying element. Use `className` for

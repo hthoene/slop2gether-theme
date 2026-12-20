@@ -19,6 +19,24 @@
       "spec": "text-field.md"
     },
     {
+      "name": "Textarea",
+      "useWhen": "Write or edit multiple lines of text, such as a project description.",
+      "selector": ".s2g-textarea",
+      "spec": "textarea.md"
+    },
+    {
+      "name": "Select",
+      "useWhen": "Choose from a predefined list in a native dropdown when space is limited.",
+      "selector": ".s2g-select",
+      "spec": "select.md"
+    },
+    {
+      "name": "FormField",
+      "useWhen": "Pair a TextField, Textarea or Select with a label, instructions and validation errors.",
+      "selector": ".s2g-form-field",
+      "spec": "form-field.md"
+    },
+    {
       "name": "Switch",
       "useWhen": "Turn a setting on or off immediately, such as email notifications.",
       "selector": ".s2g-switch",
@@ -29,6 +47,18 @@
       "useWhen": "Navigate to a destination in a sidebar, optionally showing a count.",
       "selector": ".s2g-sidebar-item",
       "spec": "sidebar-item.md"
+    },
+    {
+      "name": "Tabs",
+      "useWhen": "Switch between related views in place while preserving unfinished input.",
+      "selector": ".s2g-tabs",
+      "spec": "tabs.md"
+    },
+    {
+      "name": "Disclosure",
+      "useWhen": "Expand or collapse a section independently while keeping unfinished input.",
+      "selector": ".s2g-disclosure",
+      "spec": "disclosure.md"
     },
     {
       "name": "Checkbox",
