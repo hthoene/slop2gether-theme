@@ -12,6 +12,9 @@ Use a button for a command. Use a link when the user can navigate to a URL.
 - **Hierarchy** — Give the main action in a group `primary`. Use `secondary` for supporting actions.
   The primary pill stays light in Keynote and dark in Daylight, including on hover. Reserve violet
   for accents. A global hover rule must preserve the pill's contrast.
+- **Narrow layouts** — Let action rows wrap with `flex-wrap: wrap` and leave room for the focus
+  outline. Allow the pill to grow taller for longer labels. A direct SVG without dimensions uses
+  `--s2g-icon-size`. Keep icons small so the text has room to wrap beside them.
 - **Activation** — Bind commands to `click`. Tab moves focus to the button. Enter and Space activate
   it natively. Extra key handlers can fire the command twice. Use `type="submit"` for form submission
   and handle the form's `submit` event.
