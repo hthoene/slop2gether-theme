@@ -2,7 +2,7 @@
 
 Keep the primary action visible. Group a short list of related commands under a descriptive
 button. Use Select for choosing a value and links for navigation. Load `base.css` and
-`components/action-menu.css` (includes button and shortcut styles), or the full theme.
+`components/action-menu.css` (includes button, divider and shortcut styles), or the full theme.
 
 ```html
 <div data-s2g-theme="keynote">
@@ -25,6 +25,7 @@ button. Use Select for choosing a value and links for navigation. Load `base.css
       <button type="button" role="menuitemcheckbox" aria-checked="true" tabindex="-1">
         Show comments
       </button>
+      <hr class="s2g-divider" />
       <button type="button" role="menuitem" tabindex="-1">Duplicate</button>
       <button
         type="button"
@@ -57,6 +58,13 @@ behavior in your application before exposing menu roles. React supplies it below
   button before running the command. Escape dismisses the menu. Tab and Shift+Tab close and
   continue from the button in page order. Respect focus moving to another control on outside
   interaction.
+
+## Separate groups
+
+Place a [divider](divider.md) between groups of actions at any menu level. Leave it out of the
+tab order and target only buttons for keyboard navigation and activation. In React, set
+`separatorBefore: true` on the first action of each new group. The first action on a level
+ignores this flag, even when a Back button precedes it.
 
 ## Toggle settings
 
@@ -94,7 +102,7 @@ export function DraftActions() {
         style={{ '--s2g-action-menu-width': '15rem' }}
         items={[
           { value: 'comments', label: 'Show comments', checked: comments },
-          { value: 'duplicate', label: 'Duplicate' },
+          { value: 'duplicate', label: 'Duplicate', separatorBefore: true },
           {
             value: 'export',
             label: 'Export as',

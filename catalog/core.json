@@ -56,7 +56,7 @@
     },
     {
       "name": "ActionMenu",
-      "useWhen": "Group less frequent actions behind a button and toggle settings in the menu or its submenus.",
+      "useWhen": "Group actions and toggle settings behind a button with optional dividers in menus and submenus.",
       "selector": ".s2g-action-menu",
       "spec": "action-menu.md"
     },

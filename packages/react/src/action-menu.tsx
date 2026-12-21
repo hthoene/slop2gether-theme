@@ -1,4 +1,5 @@
 import {
+  Fragment,
   forwardRef,
   useEffect,
   useId,
@@ -9,11 +10,13 @@ import {
 } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { Divider } from './divider.js';
 import { KeyboardShortcut } from './keyboard-shortcut.js';
 
 export type ActionMenuItem = {
   value: string;
   label: string;
+  separatorBefore?: boolean;
   shortcut?: readonly string[];
   checked?: boolean;
   children?: readonly ActionMenuItem[];
@@ -242,7 +245,6 @@ function renderCommand(
   const unavailable = children?.length === 0 || disabled;
   return (
     <button
-      key={value}
       value={value}
       type="button"
       role={toggle ? 'menuitemcheckbox' : 'menuitem'}
@@ -296,7 +298,12 @@ export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function A
             {parent.backLabel ?? 'Back'}
           </button>
         )}
-        {commands.map((item) => renderCommand(item, controls, onAction))}
+        {commands.map((item, index) => (
+          <Fragment key={item.value}>
+            {index > 0 && item.separatorBefore && <Divider />}
+            {renderCommand(item, controls, onAction)}
+          </Fragment>
+        ))}
       </div>
     </div>
   );

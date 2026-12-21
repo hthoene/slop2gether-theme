@@ -3,7 +3,7 @@ import { ActionMenu } from '@slop2gether/react/action-menu';
 
 const formats = [
   { value: 'pdf', label: 'PDF document' },
-  { value: 'md', label: 'Markdown' },
+  { value: 'md', label: 'Markdown', separatorBefore: true },
   { value: 'txt', label: 'Plain text' },
 ];
 
@@ -38,7 +38,7 @@ export function ActionMenuDemo() {
               { value: 'date', label: 'Show date', checked: date },
             ],
           },
-          { value: 'export', label: 'Export as', children: formats },
+          { value: 'export', label: 'Export as', separatorBefore: true, children: formats },
           {
             value: 'reset',
             label: 'Reset settings',
