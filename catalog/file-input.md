@@ -23,7 +23,11 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
   </form>
 </div>
 <script type="module">
-  import { formatFileSize, getFileCountError } from '@slop2gether/theme/components/file-input.mjs';
+  import {
+    clearFileSelection,
+    formatFileSize,
+    getFileCountError,
+  } from '@slop2gether/theme/components/file-input.mjs';
 
   const picker = document.getElementById('attachments');
   const countError = document.getElementById('attachments-count');
@@ -31,6 +35,12 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
   names.setAttribute('role', 'list');
   names.setAttribute('aria-live', 'polite');
   countError.after(names);
+
+  const clearAll = document.createElement('button');
+  clearAll.type = 'button';
+  clearAll.className = 's2g-button';
+  clearAll.textContent = 'Clear all attachments';
+  clearAll.addEventListener('click', () => clearFileSelection(picker));
 
   function removeFile(index) {
     if (picker.matches(':disabled')) return;
@@ -56,6 +66,12 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
     if (message) picker.setAttribute('aria-invalid', 'true');
     else picker.removeAttribute('aria-invalid');
 
+    if (picker.multiple && picker.files.length) {
+      clearAll.disabled = picker.disabled;
+      names.before(clearAll);
+    } else {
+      clearAll.remove();
+    }
     clearPreviews();
     names.replaceChildren(
       ...Array.from(picker.files, (file, index) => {
@@ -103,6 +119,10 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
 - **Removal** — With `multiple`, give each file a separate button outside the picker. Remove by
   position so duplicate filenames work. Assign the remaining files in order to `input.files`
   before notifying listeners. This keeps the list, required validation and form data in sync.
+- **Clear all** — Optionally place a button before the list when a multiple picker has files.
+  `clearFileSelection(picker)` empties only that input, returns focus to it and dispatches bubbling
+  `input` and `change` events. It ignores disabled, empty and single-file pickers. A required
+  picker still needs a new selection.
 - **Keyboard** — Tab to the input and press Space or Enter to open the system picker. Keep the
   visible label linked to the input. Tab to a remove button and press Space or Enter. Focus
   moves to the next file, the previous file at the end, or the picker when the list is empty.
@@ -211,6 +231,7 @@ export function Attachments() {
       <FileInput
         name="attachments"
         multiple
+        clearAllLabel="Clear all attachments"
         previewImages
         showFileSize
         showTotalSize
@@ -233,6 +254,10 @@ export function Attachments() {
 Set `dropLabel` to a localized instruction to enable the drop zone. Omit it for the compact
 picker. With `multiple`, FileInput includes remove buttons. Use `removeLabel(name, index)` to
 localize their accessible names. The index starts at zero.
+
+Pass a localized `clearAllLabel` to offer a single action for clearing all files in this field.
+The button appears only with `multiple` and a nonempty selection. Other form fields keep their
+values. The same `onChange` handler receives the empty file list.
 
 Set `previewImages` to show local thumbnails beside filenames for single or multiple selections.
 FileInput releases the object URLs on removal, replacement, reset, disabling previews or unmount.

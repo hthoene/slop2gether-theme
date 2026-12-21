@@ -7,7 +7,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { formatFileSize, getFileCountError } from '@slop2gether/theme/components/file-input.mjs';
+import {
+  clearFileSelection,
+  formatFileSize,
+  getFileCountError,
+} from '@slop2gether/theme/components/file-input.mjs';
+import { Button } from './button.js';
 import type { ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
 
@@ -30,6 +35,7 @@ export type FileInputProps = FileValidation &
     showTotalSize?: boolean;
     totalSizeLabel?: string;
     locale?: string;
+    clearAllLabel?: string;
     removeLabel?: (name: string, index: number) => string;
   };
 
@@ -201,6 +207,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     showTotalSize,
     totalSizeLabel = 'Total size',
     locale,
+    clearAllLabel,
     removeLabel = (name) => `Remove ${name}`,
     validateAccept,
     maxFiles,
@@ -250,6 +257,11 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
         <span className="s2g-file-error" id={countId} role="status">
           {countError}
         </span>
+      )}
+      {props.multiple && clearAllLabel && rows.length > 0 && (
+        <Button disabled={props.disabled} onClick={() => clearFileSelection(input.current!)}>
+          {clearAllLabel}
+        </Button>
       )}
       <ul role="list" aria-live="polite">
         {rows.map(({ file, id, error }, index) => (
