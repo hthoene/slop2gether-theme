@@ -82,5 +82,6 @@ npm exec --offline -- s2g-component-imports --json Button TextField
 
 Copy the first block into your stylesheet and the second into your React module. The command
 prints the base stylesheet once and lists each selected component once in catalog order.
-With `--json`, it returns a single object with the same blocks as `css` and `react` strings.
+Use `--css` for the stylesheet imports alone or `--react` for the module imports alone.
+With `--json`, the object contains only the requested keys (`css` and `react` by default).
 Unknown names are listed on stderr with exit code 1 and no partial output.

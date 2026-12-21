@@ -31,11 +31,15 @@ function suggestNames(unknown, components) {
 export function printComponentImports(command, components) {
   const remaining = new Set(process.argv.slice(2));
   const json = remaining.delete('--json');
-  if (!remaining.size || remaining.has('--help') || remaining.has('-h')) {
-    const print = remaining.size ? console.log : console.error;
-    print(`Usage: ${command} [--json] <ComponentName> [ComponentName ...]`);
+  const cssOnly = remaining.delete('--css');
+  const reactOnly = remaining.delete('--react');
+  const help = remaining.has('--help') || remaining.has('-h');
+  if (help || !remaining.size || (cssOnly && reactOnly)) {
+    const print = help ? console.log : console.error;
+    print(`Usage: ${command} [--css | --react] [--json] <ComponentName> [ComponentName ...]`);
+    print('Choose --css or --react for a single block. Omit both to print both blocks.');
     print(`Example: ${command} Button TextField`);
-    process.exitCode = remaining.size ? 0 : 2;
+    process.exitCode = help ? 0 : 2;
     return;
   }
 
@@ -55,6 +59,7 @@ export function printComponentImports(command, components) {
     return;
   }
 
-  const imports = formatComponentImports(selected);
-  console.log(json ? JSON.stringify(imports) : `${imports.css}\n\n${imports.react}`);
+  const { css, react } = formatComponentImports(selected);
+  const blocks = cssOnly ? { css } : reactOnly ? { react } : { css, react };
+  console.log(json ? JSON.stringify(blocks) : Object.values(blocks).join('\n\n'));
 }
