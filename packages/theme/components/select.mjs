@@ -2,6 +2,10 @@ import { positionPopover } from './popover.mjs';
 
 let sequence = 0;
 
+function isReadOnly(select) {
+  return select.getAttribute('aria-readonly') === 'true';
+}
+
 function choices(select) {
   return Array.from(select.options).filter(
     (option) => !option.closest('[hidden]') && !option.matches(':disabled'),
@@ -66,6 +70,7 @@ function keyboard(select, button, controls) {
   let prefix = '';
   let last = 0;
   button.onkeydown = (event) => {
+    if (isReadOnly(select)) return;
     if (event.ctrlKey || event.metaKey || event.isComposing || event.defaultPrevented) return;
     const { key } = event;
     const { active, move, open, close, choose } = controls;
@@ -140,6 +145,7 @@ function picker(select, button, list) {
   }
   function show() {
     button.focus({ preventScroll: true });
+    if (isReadOnly(select)) return;
     renderList(select, list);
     list.hidden = false;
     list.showPopover?.();
@@ -150,7 +156,7 @@ function picker(select, button, list) {
   }
   function choose(option) {
     close();
-    commit(select, button, option);
+    if (!isReadOnly(select)) commit(select, button, option);
   }
   const active = () => (stop ? current : select.selectedOptions[0]);
   const open = () => !!stop;
@@ -164,7 +170,7 @@ function picker(select, button, list) {
   };
   function update() {
     if (!stop) return;
-    if (select.matches(':disabled')) return close();
+    if (isReadOnly(select) || select.matches(':disabled')) return close();
     renderList(select, list);
     const enabled = choices(select);
     move(enabled.includes(current) ? current : enabled[0]);
@@ -180,6 +186,7 @@ function sync(select, button, list) {
   button.disabled = select.disabled;
   button.textContent = select.selectedOptions[0]?.label ?? '';
   button.setAttribute('aria-required', String(select.required));
+  button.setAttribute('aria-readonly', String(isReadOnly(select)));
   for (const name of ['aria-invalid', 'aria-describedby', 'aria-errormessage', 'dir', 'title']) {
     copy(button, name, select.getAttribute(name));
   }
@@ -234,7 +241,7 @@ function mount(select) {
   button.setAttribute('aria-controls', list.id);
   const tabIndex = select.getAttribute('tabindex');
   const hidden = select.getAttribute('aria-hidden');
-  const focused = doc.activeElement === select;
+  const focused = select.contains(doc.activeElement);
   select.after(button, list);
   select.dataset.s2gProxy = '';
   select.tabIndex = -1;
@@ -274,7 +281,7 @@ export function connectSelect(select) {
   const native = win.CSS.supports('(appearance: base-select) and selector(::picker(select))');
   let fallback;
   function update() {
-    if (select.multiple || select.size > 1 || (native && !colors.matches)) {
+    if (select.multiple || select.size > 1 || (native && !colors.matches && !isReadOnly(select))) {
       fallback?.destroy();
       fallback = undefined;
     } else if (fallback) fallback.update();

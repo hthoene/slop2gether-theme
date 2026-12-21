@@ -92,7 +92,7 @@
     },
     {
       "name": "Select",
-      "useWhen": "Choose from a predefined list in a themed dropdown when space is limited.",
+      "useWhen": "Choose from a predefined list in a compact themed dropdown. A read-only selection stays focusable and submits with the form.",
       "selector": ".s2g-select",
       "spec": "select.md"
     },

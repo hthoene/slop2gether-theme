@@ -39,6 +39,10 @@ provides a themed listbox in other browsers and uses system colors in forced col
 - **Selection** — Match the visible label to a unique ID. Give each option a stable value.
   An empty first value keeps the required dropdown invalid until the user chooses. Disabled controls
   skip focus and submission. Multiple and multi-row selects stay native.
+- **Read only** — For a single-row dropdown, set `aria-readonly="true"` on the select and call
+  `picker.update()`. The helper closes any open list without committing the highlighted option.
+  The selection stays focusable and the named select still submits its value. Remove the attribute
+  and update again to allow changes. The attribute alone cannot prevent edits without the helper.
 - **Interaction** — Click, tap or press Space to open. Use arrow keys, Home, End or type a prefix.
   In the fallback list, Enter or Space commits the focused option. Escape or Tab dismisses without
   committing. The checkmark stays on the current choice until you commit.
@@ -66,4 +70,5 @@ import { FormField, Select } from '@slop2gether/react';
 
 React connects and updates the picker automatically. The ref and change events target the select.
 Set `defaultValue` on the select for an initial choice or pass `value` with `onChange` for a
-controlled selection. Pass a validation message to FormField via `error`.
+controlled selection. Set `readOnly` to lock a single-row selection and keep its form value.
+Pass a validation message to FormField via `error`.

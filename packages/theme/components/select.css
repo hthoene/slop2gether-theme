@@ -58,7 +58,7 @@
 
   @supports (appearance: base-select) and selector(::picker(select)) {
     :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight'])
-      select.s2g-select:not([multiple]):is(:not([size]), [size='0'], [size='1']) {
+      select.s2g-select:not([data-s2g-proxy], [multiple]):is(:not([size]), [size='0'], [size='1']) {
       display: flex;
       align-items: center;
       overflow: clip;
@@ -146,6 +146,12 @@
     white-space: nowrap;
     text-align: start;
 
+    &:enabled[aria-readonly='true'] {
+      padding-inline-end: var(--s2g-space-3);
+      background: var(--s2g-surface-sunken);
+      cursor: default;
+    }
+
     @media (forced-colors: active) {
       display: flex;
       align-items: center;
@@ -153,7 +159,7 @@
       background: ButtonFace;
       color: ButtonText;
 
-      &::after {
+      &:not([aria-readonly='true'])::after {
         content: '▾';
       }
     }
