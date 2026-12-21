@@ -1,5 +1,5 @@
 export function formatFileSize(
   bytes: number,
   locale?: string,
-  options?: { showBytes?: boolean },
+  options?: { binary?: boolean; showBytes?: boolean },
 ): string;

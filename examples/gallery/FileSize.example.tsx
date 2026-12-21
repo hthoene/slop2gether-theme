@@ -14,6 +14,7 @@ const initialBytes = 2_456_789;
 
 function FileSizeDemo() {
   const [locale, setLocale] = useState('en-US');
+  const [units, setUnits] = useState('decimal');
   const [bytes, setBytes] = useState(initialBytes);
   const [showBytes, setShowBytes] = useState(true);
   const valid = Number.isSafeInteger(bytes) && bytes >= 0;
@@ -28,6 +29,15 @@ function FileSizeDemo() {
           { value: 'en-US', label: 'English' },
           { value: 'de-DE', label: 'Deutsch' },
           { value: 'ar-EG', label: 'العربية' },
+        ]}
+      />
+      <SegmentedControl
+        label="Units"
+        value={units}
+        onValueChange={setUnits}
+        items={[
+          { value: 'decimal', label: 'Decimal' },
+          { value: 'binary', label: 'Binary' },
         ]}
       />
       <FormField
@@ -51,7 +61,16 @@ function FileSizeDemo() {
       </SettingRow>
       <Metric
         label="Download size"
-        value={valid ? <FileSize bytes={bytes} locale={locale} showBytes={showBytes} /> : null}
+        value={
+          valid ? (
+            <FileSize
+              bytes={bytes}
+              locale={locale}
+              binary={units === 'binary'}
+              showBytes={showBytes}
+            />
+          ) : null
+        }
       />
     </div>
   );
