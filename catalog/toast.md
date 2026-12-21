@@ -92,7 +92,7 @@ can still change `open`, enqueue messages or call `dismissAll()`. Set the prop t
 `"false"` to resume interaction with the current queue.
 
 The toast keeps its space when closed, wraps long text and moves the controls below it when needed.
-Override `--s2g-notice-color` for the tint and folded corner. Reduced motion disables the fade.
+Override `--s2g-notice-color` to recolor the information icon. Reduced motion disables the fade.
 
 ## Queue multiple messages
 

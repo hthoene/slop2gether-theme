@@ -58,7 +58,8 @@ List validation errors above the fields after a failed submission. Load
 - **Recovery** — Keep the form mounted and preserve all values. Remove resolved errors from
   both locations and remove the summary when no errors remain.
 - **Layout** — Links wrap and use the theme's control height as a minimum. Set
-  `--s2g-error-summary-padding` to adjust the inset locally.
+  `--s2g-error-summary-padding` to adjust the inset locally. The decorative error icon uses
+  `--s2g-danger` by default. Override `--s2g-notice-color` to change just the icon.
 
 ## React
 
