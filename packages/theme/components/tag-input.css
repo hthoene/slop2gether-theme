@@ -43,6 +43,22 @@
     margin-block-start: var(--s2g-tag-input-gap, var(--s2g-space-2));
   }
 
+  & li:has([data-error]) > :is(button, [data-readonly]) {
+    background: var(--s2g-surface-raised);
+    border-color: var(--s2g-danger);
+    color: var(--s2g-danger);
+
+    &:enabled:hover {
+      background: var(--s2g-surface-sunken);
+    }
+  }
+
+  & [data-error] {
+    display: block;
+    margin-block-start: var(--s2g-space-1);
+    font-size: var(--s2g-font-size-sm);
+  }
+
   & .s2g-active-filters[data-editable] {
     & > li[data-editing] {
       flex: 1 1 20em;

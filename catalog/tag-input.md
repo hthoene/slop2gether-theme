@@ -59,6 +59,10 @@ Wire the controls in your application.
   Set `aria-invalid="true"` and append the message ID to that input’s `aria-describedby`.
   Clear the message and restore previous attributes when the conflict ends. Exclude the
   tag being edited from the comparison.
+- To explain an invalid tag, append a `<span data-error id="tag-error-1" dir="auto">` with
+  the reason inside its label. Give each message a unique ID and reference it from both
+  buttons with `aria-describedby`. While editing, link the input to the current reason
+  as for a duplicate.
 - On Add or Enter, append the tag, clear the draft and focus the input. Prevent Enter from
   submitting the form. Leave Enter alone during input method composition.
 - To support lists, intercept paste only when the plain text contains a line break or
@@ -117,6 +121,7 @@ export function ArticleTags() {
     >
       <TagInput
         editable
+        tagError={(tag) => (tag.length < 2 ? 'Use at least two characters.' : null)}
         ignoreCase
         pasteLines
         pasteFeedback
@@ -138,6 +143,12 @@ Enable `editable` for separate edit and remove buttons. By default the entire ta
 as in [ActiveFilters](active-filters.md). Only saving a valid change calls `onValueChange`
 during editing. Moving focus leaves edits open. Localize `editLabel={(tag) => ...}`,
 `saveLabel` and `cancelLabel`.
+
+Return a localized message from `tagError(tag)` for each invalid tag and `null` or `undefined`
+for valid ones. The message appears with the tag, including in read-only mode. While editing,
+the callback receives the trimmed, nonempty draft. Duplicate warnings take priority.
+These messages leave adding, pasting, saving and form values intact. Check the committed
+values in your submit handler before accepting the list.
 
 Set `readOnly` to show only committed tags and keep the input focusable, the list expandable
 and the tags included in form submissions. Translate the “Read only” placeholder with

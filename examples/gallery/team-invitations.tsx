@@ -7,15 +7,18 @@ const roles = [
   { name: 'Admin', hint: 'Can edit projects and manage team access.' },
 ];
 
-function addressError(emails: string[]) {
+function addressError(email: string) {
   const field = document.createElement('input');
   field.type = 'email';
+  field.value = email;
+  if (!field.validity.valid) return 'Use a format like name@example.com.';
+  if (!email.split('@')[1]?.includes('.')) return 'Add a domain ending like .com.';
+  return null;
+}
+
+function duplicateError(emails: string[]) {
   const seen = new Set<string>();
   for (const email of emails) {
-    field.value = email;
-    if (!field.validity.valid || !email.split('@')[1]?.includes('.')) {
-      return `Select “${email}” to correct it. Use a format like name@example.com.`;
-    }
     const key = email.toLowerCase();
     if (seen.has(key)) return `“${email}” is listed twice. Edit or remove one copy.`;
     seen.add(key);
@@ -37,7 +40,7 @@ function useInvitations(initialEmails: string[]) {
 
   function changeEmails(next: string[]) {
     setEmails(next);
-    setError(addressError(next));
+    setError(duplicateError(next));
     clearFeedback();
   }
 
@@ -58,7 +61,14 @@ function useInvitations(initialEmails: string[]) {
       draft.focus();
       return;
     }
-    const issue = emails.length ? addressError(emails) : 'Add at least one email address.';
+    if (emails.some(addressError)) {
+      const invalid = event.currentTarget.querySelector<HTMLButtonElement>(
+        'button:has([data-error])',
+      );
+      (invalid ?? draft).focus();
+      return;
+    }
+    const issue = emails.length ? duplicateError(emails) : 'Add at least one email address.';
     setError(issue);
     if (issue) draft.focus();
     else setComplete(true);
@@ -90,6 +100,7 @@ function RecipientField({
       <TagInput
         ref={input}
         editable
+        tagError={addressError}
         ignoreCase
         duplicateMessage="This address is already listed."
         pasteLines
@@ -147,7 +158,7 @@ export function TeamInvitationsDemo() {
   return (
     <Stack style={{ paddingBlockEnd: 'var(--s2g-space-4)' }}>
       <CopyButton
-        text={'maya@example.com, sam@example.com; Alex@example.com\njo@example.com'}
+        text={'maya@example.com, sam.example.com; Alex@example.com\njo@example'}
         successMessage="List copied"
         errorMessage="Copy failed."
       >
