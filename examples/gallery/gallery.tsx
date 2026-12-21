@@ -15,7 +15,7 @@ import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
 import { components } from '../../catalog/manifest.json';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { SettingsPage } from './settings-page';
-import { CodeExamples, ComponentImports } from './component-imports';
+import { CodeExamples, ComponentImports, exampleVariables } from './component-imports';
 import { ProgressDemo } from './progress';
 import {
   ButtonDemo,
@@ -181,7 +181,11 @@ const cards = [
     icon: 'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10 M7 4h4v4H7z M13 10h4v4h-4z M7 16h4v4H7z',
     render: SettingsPage,
   },
-];
+].map((card) => {
+  const variables = exampleVariables(card.name).map(({ name }) => name);
+  const searchText = [card.name, card.selector, card.useWhen, ...variables].join(' ').toLowerCase();
+  return { ...card, searchText };
+});
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];
 
 function Icon({ path }: { path: string }) {
@@ -270,9 +274,8 @@ function searchTerms(query: string) {
   return query.trim().toLowerCase().split(/\s+/);
 }
 
-function matchesSearch({ name, selector, useWhen }: Card, terms: string[]) {
-  const text = `${name} ${selector} ${useWhen}`.toLowerCase();
-  return terms.every((term) => text.includes(term));
+function matchesSearch({ searchText }: Card, terms: string[]) {
+  return terms.every((term) => searchText.includes(term));
 }
 
 function linkedCard() {
@@ -465,8 +468,8 @@ function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
   return (
     <div className="row gallery-search">
       <SearchField
-        aria-label="Search examples by name, purpose or CSS class"
-        placeholder="Name, purpose or CSS class"
+        aria-label="Search examples by name, purpose, CSS class or CSS variable"
+        placeholder="Name, purpose, CSS class or variable"
         clearLabel="Clear example search"
         value={filters.query}
         onChange={(event) => filters.setQuery(event.target.value)}
