@@ -62,7 +62,7 @@
       }
     }
 
-    & > li:not([data-editing]) {
+    & > li:not([data-editing], [role='none']) {
       display: flex;
 
       & > button:first-child {

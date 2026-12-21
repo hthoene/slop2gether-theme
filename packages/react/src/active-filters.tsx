@@ -1,4 +1,5 @@
-import { forwardRef, type RefObject, useRef, useState } from 'react';
+import { forwardRef, type RefObject, useRef } from 'react';
+import { useFilterDisclosure, type FilterDisclosureOptions } from './filter-disclosure.js';
 import { classes, type ControlProps } from './control.js';
 
 export type ActiveFilter = {
@@ -7,19 +8,17 @@ export type ActiveFilter = {
   fixed?: boolean;
 };
 
-export type ActiveFiltersProps = Omit<ControlProps<'ul'>, 'children'> & {
-  'aria-label': string;
-  filters: readonly ActiveFilter[];
-  maxVisible?: number;
-  moreLabel?: (count: number) => string;
-  collapseLabel?: string;
-  onRemove: (id: string) => void;
-  onClearAll?: (remaining: ActiveFilter[]) => void;
-  fixedLabel?: (filter: ActiveFilter) => string;
-  clearAllLabel?: string;
-  emptyFocusRef: RefObject<HTMLElement | null>;
-  removeLabel?: (filter: ActiveFilter) => string;
-};
+export type ActiveFiltersProps = Omit<ControlProps<'ul'>, 'children'> &
+  Partial<FilterDisclosureOptions> & {
+    'aria-label': string;
+    filters: readonly ActiveFilter[];
+    onRemove: (id: string) => void;
+    onClearAll?: (remaining: ActiveFilter[]) => void;
+    fixedLabel?: (filter: ActiveFilter) => string;
+    clearAllLabel?: string;
+    emptyFocusRef: RefObject<HTMLElement | null>;
+    removeLabel?: (filter: ActiveFilter) => string;
+  };
 
 function removalTarget(filters: readonly ActiveFilter[], index: number, visible: number) {
   return (
@@ -39,7 +38,7 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
   function ActiveFilters(
     {
       filters,
-      maxVisible = filters.length,
+      maxVisible,
       moreLabel = defaultMoreLabel,
       collapseLabel = 'Show fewer filters',
       onRemove,
@@ -53,25 +52,24 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
     },
     ref,
   ) {
-    const [expanded, setExpanded] = useState(false);
     const focusFilter = useRef<string | null>(null);
-    const toggle = useRef<HTMLButtonElement>(null);
-    const limit = Number.isSafeInteger(maxVisible) && maxVisible > 0 ? maxVisible : filters.length;
-    const extra = filters.length - limit;
-    if (expanded && extra <= 0) setExpanded(false);
+    const { visibleCount, withToggle, toggle, collapse } = useFilterDisclosure(filters.length, {
+      maxVisible,
+      moreLabel,
+      collapseLabel,
+    });
     if (!filters.length) return null;
-    const visible = expanded || extra <= 0 ? filters : filters.slice(0, limit);
     const fixed = filters.filter((filter) => filter.fixed);
 
     function remove(filter: ActiveFilter, index: number) {
-      const target = removalTarget(filters, index, visible.length);
+      const target = removalTarget(filters, index, visibleCount);
       if (target) focusFilter.current = target.id;
       else if (filters.length - fixed.length > 1) toggle.current?.focus();
       else emptyFocusRef.current?.focus();
       onRemove(filter.id);
     }
 
-    const items = visible.map((filter, index) => (
+    const items = filters.slice(0, visibleCount).map((filter, index) => (
       <li key={`filter-${filter.id}`}>
         {filter.fixed ? (
           <span data-fixed="">
@@ -107,34 +105,16 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
         )}
       </li>
     ));
-    if (extra > 0) {
-      items.splice(
-        limit,
-        0,
-        <li key="toggle" role="none">
-          <button
-            type="button"
-            ref={toggle}
-            aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}
-          >
-            <span aria-hidden={expanded}>{moreLabel(extra)}</span>
-            <span aria-hidden={!expanded}>{collapseLabel}</span>
-          </button>
-        </li>,
-      );
-    }
-
     return (
       <ul {...props} className={classes('s2g-active-filters', className)} role="list" ref={ref}>
-        {items}
+        {withToggle(items)}
         {onClearAll && fixed.length < filters.length && (
           <li role="none">
             <button
               type="button"
               data-clear-all=""
               onClick={() => {
-                setExpanded(false);
+                collapse();
                 emptyFocusRef.current?.focus();
                 onClearAll(fixed);
               }}

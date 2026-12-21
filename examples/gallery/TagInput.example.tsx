@@ -13,7 +13,7 @@ const sample = [
 ].join('\n');
 
 function TagInputDemo() {
-  const [tags, setTags] = useState(['Typography', 'Color', 'Icons']);
+  const [tags, setTags] = useState(['Typography', 'Color', 'Icons', 'Spacing', 'Motion']);
   const [ignoreCase, setIgnoreCase] = useState(true);
   return (
     <div className="field-demo">
@@ -26,7 +26,7 @@ function TagInputDemo() {
       </CopyButton>
       <FormField
         label="Article tags"
-        hint="Add “color”, rename “Color” to “COLOR” or paste the list. Up to five tags, 40 characters each."
+        hint="Select a tag to rename it. Folding the list keeps edits. Up to seven tags, 40 characters each."
       >
         <TagInput
           editable
@@ -34,7 +34,8 @@ function TagInputDemo() {
           duplicateMessage="This article already has that tag."
           pasteLines
           pasteFeedback
-          maxTags={5}
+          maxVisible={2}
+          maxTags={7}
           maxLength={40}
           name="tags"
           value={tags}

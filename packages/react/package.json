@@ -22,6 +22,7 @@
     "./field-reveal": null,
     "./character-count": null,
     "./tag-paste": null,
+    "./filter-disclosure": null,
     "./*": {
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js"
