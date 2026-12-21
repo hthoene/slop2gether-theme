@@ -6,6 +6,7 @@ const channels = [
   { id: 'search', label: 'Organic search', april: 840, may: 620 },
   { id: 'newsletter', label: 'Email newsletter', april: -320, may: 950 },
   { id: 'links', label: 'Partner referrals', april: -320, may: null },
+  { id: 'direct', label: 'Direct traffic', april: 210, may: 210 },
   { id: 'social', label: 'Social media', april: 180, may: 0 },
 ];
 
@@ -34,6 +35,7 @@ function BarChartDemo() {
   const [showRange, setShowRange] = useState(true);
   const [showZero, setShowZero] = useState(true);
   const [highlightExtremes, setHighlightExtremes] = useState(true);
+  const [showDifference, setShowDifference] = useState(false);
   const [target, setTarget] = useState(500);
 
   return (
@@ -77,6 +79,14 @@ function BarChartDemo() {
             onChange={(event) => setHighlightExtremes(event.currentTarget.checked)}
           />
         </label>
+        <label className="row">
+          Show difference
+          <Switch
+            checked={showDifference}
+            disabled={month !== 'Compare'}
+            onChange={(event) => setShowDifference(event.currentTarget.checked)}
+          />
+        </label>
       </div>
       <Slider
         label="Monthly goal"
@@ -95,6 +105,8 @@ function BarChartDemo() {
         max={1000}
         zeroLine={showZero}
         highlightExtremes={highlightExtremes}
+        showDifference={showDifference}
+        formatDifference={formatVisits}
         target={showTarget ? { label: 'Target', value: target } : undefined}
         targetRange={
           showRange
