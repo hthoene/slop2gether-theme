@@ -125,8 +125,9 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     fixedValues,
   );
 
-  const showLimit = !readOnly && maxSelections !== undefined && filters.length >= maxSelections;
-  const placeholder = readOnly
+  const locked = readOnly || field['aria-disabled'] === true || field['aria-disabled'] === 'true';
+  const showLimit = !locked && maxSelections !== undefined && filters.length >= maxSelections;
+  const placeholder = locked
     ? readOnlyLabel
     : showLimit
       ? `${filters.length} / ${maxSelections}`
@@ -153,7 +154,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
       <Combobox
         {...field}
         ref={input}
-        readOnly={readOnly || showLimit}
+        readOnly={locked || showLimit}
         placeholder={placeholder}
         aria-describedby={
           countLabel || showLimit ? [description, statusId].filter(Boolean).join(' ') : description
@@ -172,7 +173,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
         <ActiveFilters
           aria-label={selectedLabel}
           filters={filters}
-          readOnly={readOnly}
+          readOnly={locked}
           maxVisible={maxVisible}
           moreLabel={moreLabel}
           collapseLabel={collapseLabel}

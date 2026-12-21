@@ -37,6 +37,7 @@ export type ComboboxProps = Pick<
   | 'aria-label'
   | 'aria-labelledby'
   | 'aria-describedby'
+  | 'aria-disabled'
   | 'aria-invalid'
   | 'onFocus'
   | 'onBlur'
@@ -297,8 +298,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     onValueChange,
     ...field
   } = props;
-  const { disabled, form } = field;
-  const locked = disabled || field.readOnly;
+  const { disabled, form, 'aria-disabled': ariaDisabled } = field;
+  const readOnly = field.readOnly || ariaDisabled === true || ariaDisabled === 'true';
+  const locked = disabled || readOnly;
   const source = { options, loadOptions, searchMode, ignoreAccents, minQueryLength, debounceMs };
   const controls = useCombobox({ ...source, value, onValueChange, disabled: locked });
   const labels = {
@@ -316,7 +318,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
 
   return (
     <div className={classes('s2g-combobox', className)} style={style}>
-      <SearchInput controls={controls} field={field} />
+      <SearchInput controls={controls} field={{ ...field, readOnly }} />
       {clearLabel?.trim() && value && !locked && (
         <button
           type="button"

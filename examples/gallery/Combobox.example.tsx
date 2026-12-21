@@ -42,6 +42,7 @@ function formatAirports(total: number, available: number) {
 }
 
 function ComboboxDemo() {
+  const [locked, setLocked] = useState(false);
   const [departure, setDeparture] = useState('PDX');
   const [destination, setDestination] = useState('');
   const [ignoreAccents, setIgnoreAccents] = useState(false);
@@ -67,18 +68,29 @@ function ComboboxDemo() {
 
   return (
     <div className="field-demo">
-      <label className="row">
-        Ignore accents
-        <Switch
-          checked={ignoreAccents}
-          onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
-        />
-      </label>
+      <div className="row">
+        <label className="row">
+          Lock airports
+          <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+        </label>
+        <label className="row">
+          Ignore accents
+          <Switch
+            checked={ignoreAccents}
+            onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+          />
+        </label>
+      </div>
       <FormField
         label="Departure airport"
-        hint="Try “London flights” or ignore accents for “Malaga”. ↓ skips unavailable airports. Enter selects."
+        hint={
+          locked
+            ? 'Airports are locked. You can still focus each field and copy its value.'
+            : 'Try “London flights” or ignore accents for “Malaga”. ↓ skips unavailable airports. Enter selects.'
+        }
       >
         <Combobox
+          aria-disabled={locked}
           options={destinations}
           searchMode="words"
           ignoreAccents={ignoreAccents}
@@ -92,14 +104,17 @@ function ComboboxDemo() {
         />
       </FormField>
       <p role="status">Departure code: {departure || 'None selected'}</p>
-      <p>
-        Try “London” in either field to see why Gatwick is unavailable. Destination searches start
-        after a 300 ms pause. Try “Paris” for a one-time failure, then press Enter or tap Retry. Try
-        “zzz” for no matches.
-      </p>
+      {!locked && (
+        <p>
+          Try “London” in either field to see why Gatwick is unavailable. Destination searches start
+          after a 300 ms pause. Try “Paris” for a one-time failure, then press Enter or tap Retry.
+          Try “zzz” for no matches.
+        </p>
+      )}
       <p>Last airport request: {lastQuery || 'None'}</p>
       <FormField label="Destination airport">
         <Combobox
+          aria-disabled={locked}
           options={destinations.slice(0, 3)}
           ignoreAccents={ignoreAccents}
           loadOptions={loadAirports}

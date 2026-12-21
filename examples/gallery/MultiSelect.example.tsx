@@ -71,6 +71,7 @@ const topicLimit = 7;
 const speakerLimit = 2;
 
 function MultiSelectDemo() {
+  const [locked, setLocked] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
   const [limitTopics, setLimitTopics] = useState(false);
   const [submitted, setSubmitted] = useState('');
@@ -112,6 +113,10 @@ function MultiSelectDemo() {
     >
       <div className="row">
         <label className="row">
+          Lock selections
+          <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+        </label>
+        <label className="row">
           Read only
           <Switch
             checked={readOnly}
@@ -136,12 +141,15 @@ function MultiSelectDemo() {
       <FormField
         label="Topics"
         hint={
-          !readOnly && (!limitTopics || selected.length < topicLimit)
-            ? 'Try “systems full” or ignore accents for “resume”. Space removes the focused topic.'
-            : undefined
+          locked
+            ? 'Selections are locked. You can still review all topics and submit the form.'
+            : !readOnly && (!limitTopics || selected.length < topicLimit)
+              ? 'Try “systems full” or ignore accents for “resume”. Space removes the focused topic.'
+              : undefined
         }
       >
         <MultiSelect
+          aria-disabled={locked}
           readOnly={readOnly}
           options={topics}
           searchMode="words"
@@ -170,12 +178,13 @@ function MultiSelectDemo() {
       <FormField
         label="Guest speakers"
         hint={
-          !readOnly && guests.length < speakerLimit
+          !locked && !readOnly && guests.length < speakerLimit
             ? '“Sam” fails once. Tap Retry or press Enter. Try “Lee” or ignore accents for “Jose”.'
             : undefined
         }
       >
         <MultiSelect
+          aria-disabled={locked}
           readOnly={readOnly}
           options={speakers.slice(0, 3)}
           maxSelections={speakerLimit}
