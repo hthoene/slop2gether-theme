@@ -1,5 +1,26 @@
 # Slop2gether for web projects
 
+## Design for the task
+
+Read the [UX guide](UX.md) before choosing a layout or changing a workflow. It includes
+component choices, examples, accessibility guidance, sources and a short delivery checklist.
+
+- Name the visitor's goal and the information needed to act. Walk the existing path first.
+  Keep frequent, safe actions directly available. Offer separate links for a few downloads.
+  Explain any extra step that remains, such as a check before an irreversible action.
+- Put facts people compare in the same view. Keep units, labels and conditions together,
+  including on phones. Reserve tabs for views that people use independently.
+- For content sites, begin with the story, reading order and meaningful imagery. Use plain
+  headings, prose, lists and figures where they serve the reader. Include controls only
+  when there is a task for them. Judge the entire page as well as each example in isolation.
+- Before visual design, consult current examples and guidance on common generated layouts.
+  Look for interchangeable copy, repeated promotional panels and decorative badges. Use
+  the subject to set the hierarchy. Keep logos and theme icons free of gradients.
+- Prefer stable content. Any automatic image sequence needs a visible pause control,
+  a manual alternative and a static start for reduced motion. Keep actions still.
+- Try the result with a keyboard and touch, at narrow widths and in both modes. Keep edits,
+  selection and focus intact. Check a realistic failure and a way back.
+
 ## Use the theme
 
 1. From the repository root, run `node tools/find-component.mjs choose several`. Replace
@@ -181,7 +202,9 @@ additional classes or `style={{ '--s2g-card-padding': '1.25rem' }}` on a Card fo
 
 ## Contribute to this repository
 
-- Write in English. Keep the CSS framework independent and use the same token names in both modes.
+- Write in English. Keep public examples independent of private projects, assets and data.
+  Describe the technical change and its reason in commits. Omit internal workflow details.
+- Keep the CSS framework independent and use the same token names in both modes.
 - Update the matching spec and catalog entry with any public markup or behavior change. Keep
   examples self-contained and preserve native keyboard interactions and accessible names.
 - Use Node 24 and npm. Format with Prettier defaults plus single quotes and a print width of 100

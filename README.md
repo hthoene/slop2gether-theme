@@ -5,6 +5,9 @@ The framework-independent CSS lives in `packages/theme/` and React bindings in `
 See the [local installation and imports](AGENTS.md#install-local-packages) and
 [core catalog](catalog/core.json) with [individual component entries](catalog/entries/).
 
+Start with the [UX guide](UX.md) for website composition, direct actions, comparisons,
+accessible interaction and practical examples. See [AGENTS.md](AGENTS.md) for the repository workflow.
+
 ## Studio
 
 Studio uses local Mona Sans, tabular figures and a Graphite accent on dark Keynote or
