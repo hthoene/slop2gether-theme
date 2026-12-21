@@ -14,6 +14,7 @@ const recording = path.length - 1;
 export function BreadcrumbsDemo() {
   const [level, setLevel] = useState(recording);
   const [compact, setCompact] = useState(false);
+  const [locked, setLocked] = useState(false);
   const [width, setWidth] = useState(510);
   const action = useRef<HTMLButtonElement>(null);
 
@@ -32,6 +33,10 @@ export function BreadcrumbsDemo() {
         Limit to two parents
         <Switch checked={compact} onChange={(event) => setCompact(event.currentTarget.checked)} />
       </label>
+      <label className="row">
+        Disable Field recordings and Iceland
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <Breadcrumbs
         aria-label="Recording location"
         aria-live="polite"
@@ -44,6 +49,7 @@ export function BreadcrumbsDemo() {
         parents={path.slice(0, level).map((label, index) => ({
           label,
           href: `#recording-level-${index}`,
+          'aria-disabled': locked && (index === 2 || index === 4),
           onClick(event) {
             event.preventDefault();
             setLevel(index);
