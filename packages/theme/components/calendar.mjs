@@ -175,11 +175,20 @@ export function calendarMonth(cursor, options = {}) {
   };
 }
 
-export function nextCalendarRange(range, date, isDateDisabled) {
+function isDayLimit(days) {
+  return Number.isInteger(days) && days > 0;
+}
+
+export function nextCalendarRange(range, date, isDateDisabled, { minDays, maxDays } = {}) {
   if (isDateDisabled?.(date)) return range;
   const restart = { start: date, end: '' };
   if (!range.start || range.end) return restart;
   const [start, end] = date < range.start ? [date, range.start] : [range.start, date];
+  if (minDays !== undefined || maxDays !== undefined) {
+    const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
+    if (isDayLimit(minDays) && days < minDays) return restart;
+    if (isDayLimit(maxDays) && days > maxDays) return restart;
+  }
   if (isDateDisabled) {
     const day = new Date(start);
     const stop = Date.parse(end);

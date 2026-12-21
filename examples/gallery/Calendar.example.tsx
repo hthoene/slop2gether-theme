@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { Calendar, SegmentedControl, Switch, type CalendarProps } from '@slop2gether/react';
+import {
+  Calendar,
+  SegmentedControl,
+  SettingRow,
+  Switch,
+  type CalendarProps,
+} from '@slop2gether/react';
 import { localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
 import type { Example } from './gallery';
 
@@ -64,6 +70,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
   const { locale, dir } = calendar;
   const today = localCalendarDate();
   const [date, setDate] = useState(today.slice(0, 8) + (today.endsWith('-16') ? '17' : '16'));
+  const [limited, setLimited] = useState(false);
   const [range, setRange] = useState({ start: '2027-06-09', end: '' });
   const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
   const meeting =
@@ -84,15 +91,28 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
   return (
     <>
       {mode === 'range' ? (
-        <Calendar
-          mode="range"
-          label={period}
-          {...calendar}
-          dayMarker={dayMarker}
-          isDateDisabled={(day) => day === '2027-06-22'}
-          value={range}
-          onValueChange={setRange}
-        />
+        <>
+          <SettingRow
+            label="Limit new ranges to 3–7 days"
+            description="Both dates count. A shorter or longer choice starts a new range at the second date."
+          >
+            <Switch
+              checked={limited}
+              onChange={(event) => setLimited(event.currentTarget.checked)}
+            />
+          </SettingRow>
+          <Calendar
+            mode="range"
+            label={period}
+            {...calendar}
+            minDays={limited ? 3 : undefined}
+            maxDays={limited ? 7 : undefined}
+            dayMarker={dayMarker}
+            isDateDisabled={(day) => day === '2027-06-22'}
+            value={range}
+            onValueChange={setRange}
+          />
+        </>
       ) : (
         <Calendar
           label={label}

@@ -102,7 +102,11 @@ export function Stay() {
 
 - The first activation sets `start` and clears `end`. Browse freely, then select another
   day to finish. Earlier dates swap the endpoints. Select the same day twice for a one-day
-  range. The next activation starts over. Use `defaultValue` for uncontrolled ranges.
+  range when permitted. The next activation starts over. Use `defaultValue` for uncontrolled ranges.
+- Set `minDays`, `maxDays` or both to positive integers. Count both dates in either direction,
+  including across months. For example, February 28 through March 1, 2028 meets `minDays={3}`.
+  If a range is too short or too long, it has no preview and the second date becomes the
+  new start. Changing limits leaves existing values intact.
 - With a start pending, hover over a day or move keyboard focus to preview the range.
   Dashed edges distinguish the preview from the selection. Only activation changes the
   value or calls `onValueChange`. Read-only calendars omit the preview.
@@ -194,8 +198,9 @@ entry. Omit the column when `month.weekNumbers` is undefined.
 
 For ranges, set `aria-multiselectable="true"` on the grid. Import `nextCalendarRange` and
 `calendarRangePart` from the same module. Start with `range = { start: '', end: '' }`.
-On activation within bounds, assign `range = nextCalendarRange(range, date, isDateDisabled)`
-and update the output. For each day, use `calendarRangePart(range, date)` as the cell's
+On activation within bounds, assign `range = nextCalendarRange(range, date, isDateDisabled, limits)`
+and update the output. Pass the same optional limits object (for example, `{ minDays: 3, maxDays: 7 }`)
+for preview and selection. For each day, use `calendarRangePart(range, date)` as the cell's
 `data-range` (`start`, `middle`, `end` or `single` for a pending start or one-day range).
 Mark all these cells `aria-selected="true"`. For an undefined result remove `data-range`
 and set `aria-selected="false"`.
