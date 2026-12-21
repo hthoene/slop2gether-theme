@@ -249,7 +249,10 @@ import { FileInput, FormField } from '@slop2gether/react';
 
 export function Attachments() {
   return (
-    <FormField label="Attachments" hint="PDF or PNG files, 2 MB each and 3 MB total.">
+    <FormField
+      label="Attachments"
+      hint="Nonempty PDF or PNG files, up to 2 MB each and 3 MB total."
+    >
       <FileInput
         name="attachments"
         multiple
@@ -266,9 +269,11 @@ export function Attachments() {
         validateAccept
         fileCount
         maxFiles={3}
+        minFileSize={1}
         maxFileSize={2_000_000}
         maxTotalSize={3_000_000}
         formatError="Choose a PDF or PNG file."
+        minSizeError="Choose a nonempty file."
         sizeError="File exceeds the 2 MB limit."
         totalSizeError="Remove files to stay within the 3 MB total limit."
         dropLabel="Drop files here or choose files"
@@ -290,8 +295,8 @@ Pass a localized `duplicateHint` with `multiple` to flag possible duplicates. Om
 disable the check. Hints update when files are added or removed, including with `appendFiles`.
 
 With `multiple`, pass a localized `removeInvalidLabel` to offer a button when files fail
-`validateAccept` or `maxFileSize`. Activating it removes only those files, returns focus to the
-picker and fires `input` and `change` once each. The remaining files keep their order, including
+`validateAccept`, `minFileSize` or `maxFileSize`. It removes only those files, returns focus to
+the picker and fires `input` and `change` once each. The remaining files keep their order, including
 possible duplicates. Count and total size limits are checked again and never trigger removal.
 
 For a single file, set `clearLabel="Remove cover image"` to show a button while a file is
@@ -309,8 +314,8 @@ FileInput releases the object URLs on removal, replacement, reset, disabling pre
 Set `showFileSize` for individual sizes and `showTotalSize` for the combined size of a nonempty
 selection, including invalid files. Both displays are optional and hidden by default. Change
 `locale` to reformat sizes in place and `totalSizeLabel` to translate “Total size”.
-The default errors for `maxFileSize` and `maxTotalSize` use `formatFileSize` with the same
-`locale` even when sizes are hidden. Custom error messages are displayed as supplied.
+Default errors for `minFileSize`, `maxFileSize` and `maxTotalSize` use `formatFileSize` with the
+same `locale` even when sizes are hidden. Custom error messages are displayed as supplied.
 
 With `maxTotalSize`, enable `showRemainingSize` independently of `showTotalSize`. It shows the
 full allowance before selection and after reset, zero bytes remaining at the exact limit, and
@@ -335,8 +340,10 @@ count error, then the total size error as each issue is resolved.
 
 All checks are optional. Set `validateAccept` to enforce the comma-separated `accept` hints.
 A filename extension, MIME type or wildcard such as `image/*` can match, ignoring case. Include
-extensions for files with no reported MIME type. Set `maxFileSize` in bytes per file, inclusive.
-Use `formatError` and `sizeError` to localize the messages. Both appear if both checks fail.
+extensions for files with no reported MIME type. Set `minFileSize` and `maxFileSize` independently
+in bytes per file. Both limits are inclusive. Use `minFileSize={1}` to reject empty files.
+Use `formatError`, `minSizeError` and `sizeError` to localize the format, minimum and maximum
+size messages. Format and size errors appear together if both checks fail.
 Invalid files block native submission but remain in `input.files` and `FormData` until removed
 or replaced. Call `form.reportValidity()` before sending form data manually.
 
