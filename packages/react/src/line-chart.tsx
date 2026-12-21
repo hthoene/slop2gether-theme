@@ -20,6 +20,7 @@ export type LineChartProps = Omit<ControlProps<'figure'>, 'children'> & {
   missingLabel?: string;
   target?: { label: string; value: number };
   targetRange?: TargetRange;
+  zeroLine?: boolean;
   min?: number;
   max?: number;
   formatValue?: (value: number) => string;
@@ -125,21 +126,28 @@ function Plot({
   targetY,
   targetRange,
   formatValue,
+  zeroLine,
 }: ChartData & {
+  zeroLine?: boolean;
   formatValue: (value: number) => string;
 }) {
   if (lines.every(({ readings }) => !readings.size)) return null;
 
+  const zeroY = zeroLine && lower < 0 && upper > 0 ? position(0, upper, lower) : undefined;
+  const fraction = upper / (upper - lower);
+  const axis = zeroY ? { gridTemplateRows: `${fraction}fr auto ${1 - fraction}fr` } : undefined;
+
   return (
     <div aria-hidden="true">
-      <div>
+      <div data-zero={zeroY && ''} style={axis}>
         <bdi>{formatValue(upper)}</bdi>
+        {zeroY && <bdi>{formatValue(0)}</bdi>}
         {upper !== lower && <bdi>{formatValue(lower)}</bdi>}
       </div>
       <svg>
         <g>
           <line x2="100%" />
-          <line x2="100%" y1="50%" y2="50%" />
+          {!zeroY && <line x2="100%" y1="50%" y2="50%" />}
           <line x2="100%" y1="100%" y2="100%" />
         </g>
         {targetRange && (
@@ -150,6 +158,7 @@ function Plot({
             height={position(targetRange.upper - targetRange.lower, 0, upper - lower)}
           />
         )}
+        {zeroY && zeroY !== targetY && <line data-zero="" x2="100%" y1={zeroY} y2={zeroY} />}
         {targetY && <line data-target="" x2="100%" y1={targetY} y2={targetY} />}
         {lines.map(({ label, readings }, index) => (
           <SeriesLine
@@ -220,6 +229,7 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     series,
     target,
     targetRange,
+    zeroLine,
     min = Infinity,
     max = -Infinity,
     formatValue = String,
@@ -266,7 +276,7 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
           </span>
         </p>
       )}
-      <Plot {...data} formatValue={formatValue} />
+      <Plot {...data} zeroLine={zeroLine} formatValue={formatValue} />
       {series ? (
         <Comparison {...data} label={label} timeLabel={timeLabel} display={display} />
       ) : (

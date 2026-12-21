@@ -10,6 +10,9 @@ beside the target label and formatted value outside the plot so the text stays r
 For a target range, draw an outlined band behind the readings and target line. Repeat the
 outline beside the range label and both formatted limits so the range is clear without color.
 
+When the scale crosses zero, you can replace the middle guide with a solid zero line.
+For example, on a scale from −4 to 8, zero sits two thirds of the way down the plot.
+
 ## HTML
 
 Load `base.css` and `components/line-chart.css`. Hide the decorative plot and legend samples
@@ -17,6 +20,12 @@ from assistive technology. Position points by elapsed time and distance down fro
 bound as percentages of the shared ranges. Connect adjacent readings only. Use matching
 `data-series` numbers on plot groups and legend samples. Keep row and column headers in a
 focusable scroll region so the values remain accessible on narrow screens.
+
+For the optional zero line, replace the middle guide with a `<line data-zero="" x2="100%">`
+after the range band. Set both y coordinates to the position of zero. If the target is zero,
+use its dotted line alone. Add `data-zero` to the vertical axis container, insert a formatted
+zero between the two bounds and set `grid-template-rows` in proportion to their magnitudes
+(e.g. `2fr auto 1fr` for −4 to 8).
 
 ```html
 <div data-s2g-theme="keynote">
@@ -148,6 +157,9 @@ export function Temperature() {
 - Optional finite `min` and `max` extend the shared vertical scale. The range always includes
   all finite values. A constant value with no extra range is centered. Use `formatValue`
   for readings and scale labels.
+- Enable `zeroLine` to mark zero with a line and a `formatValue(0)` axis label when the
+  shared scale spans negative and positive values. It never extends the scale. Override
+  `--s2g-line-chart-zero` to change the line and label color.
 - Pass `target={{ label, value }}` with either data format. A finite target extends the scale
   when needed and uses the same `formatValue` as readings. Nonfinite targets are ignored.
   Set `--s2g-line-chart-target` to change the line and its legend sample together.
