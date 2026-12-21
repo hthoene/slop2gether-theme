@@ -15,6 +15,7 @@ export type DateFieldCalendarOptions = DateFieldWeekOptions & {
   closeLabel?: string;
   todayLabel?: string;
   showEventList?: boolean;
+  getEmptyFocusDate?: () => string | undefined;
   getRange?: () => CalendarRange | undefined;
   dayMarker?: (date: string) => string | undefined;
 };

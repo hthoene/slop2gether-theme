@@ -204,7 +204,9 @@ function renderCalendar(input, panel, calendarOptions = {}) {
     if (focus) active.focus();
     else active.autofocus = true;
   }
-  browse(isCalendarDate(input.value) ? input.value : localCalendarDate(), false);
+  const fallback = input.value ? undefined : calendarOptions.getEmptyFocusDate?.();
+  const cursor = isCalendarDate(input.value) ? input.value : localCalendarDate();
+  browse(fallback && !error(fallback) ? fallback : cursor, false);
   panel.append(calendar);
 }
 

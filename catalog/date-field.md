@@ -53,6 +53,10 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   Page Up/Down for months, Shift with Page Up/Down for years and Home/End for week edges.
   Click, tap, Enter or Space selects.
   Use Close calendar, Escape, Tab out or tap outside to keep even a partial draft.
+- To focus a specific day when the input is empty, pass `getEmptyFocusDate` as a React prop
+  or in the fourth argument to `connectDateField`. Return an available `YYYY-MM-DD` date
+  on opening. Missing, invalid or unavailable dates keep the default focus. Moving focus
+  leaves the input empty and the day unselected.
 - To highlight a range, pass `getRange` as a React prop or in the fourth argument to
   `connectDateField`. On opening, return the current `{ start, end }` date strings or
   `undefined` if custom range rules fail. Both dates must be valid, ordered and available,

@@ -42,7 +42,7 @@ function isWeekend(date: string) {
 function DateRangeFieldDemo() {
   const { german, control, options } = useDatePickerLanguage();
   const weeks = useDatePickerWeeks();
-  const [range, setRange] = useState({ start: '2027-06-11', end: '2027-06-14' });
+  const [range, setRange] = useState({ start: '2027-06-11', end: '' });
   const [weekdaysOnly, setWeekdaysOnly] = useState(true);
   const [checkInterior, setCheckInterior] = useState(false);
   const [minimum, setMinimum] = useState(true);
@@ -55,6 +55,12 @@ function DateRangeFieldDemo() {
   const { error } = getDateLimits({ max }, isDateDisabled, options.validationMessages);
   const startError = error(range.start);
   const endError = error(range.end);
+
+  const labels = german ? germanRange : englishRange;
+  const emptyHint = german
+    ? 'Öffne den Kalender des leeren Felds. Der Fokus liegt auf dem anderen Datum.'
+    : 'Open the empty field’s calendar to focus the other date. Swap dates to try both directions.';
+  const hasOneDate = !startError && !endError && Boolean(range.start) !== Boolean(range.end);
 
   const presets = [
     {
@@ -141,7 +147,8 @@ function DateRangeFieldDemo() {
               readOnly={readOnly}
               {...weeks.options}
               {...options}
-              {...(german ? germanRange : englishRange)}
+              {...labels}
+              hint={hasOneDate ? emptyHint : labels.hint}
               showEventList
               max={max}
               aria-describedby={startError || endError ? errorId : undefined}
