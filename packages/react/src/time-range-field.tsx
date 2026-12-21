@@ -115,17 +115,28 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       maxMinutes,
     };
     const range = { ...value, ...rules };
-    const { state, durationMs } = getTimeRangeDetails(range);
+    const details = getTimeRangeDetails(range);
+    const { state } = details;
     const getEmptyPickerTime = () => getTimeRangeSuggestion(range);
     let error = '';
     if (state === 'orderError') error = orderError;
     if (state === 'tooShort') error = minMinutesError;
     if (state === 'tooLong') error = maxMinutesError;
     if (state === 'disabledTime') error = disabledTimeError;
-    const format = typeof duration === 'function' ? duration : durationLabel;
-    const hint = state === 'overnight' ? overnightHint : '';
-    const label = duration && durationMs !== null ? format(durationMs) : '';
-    const message = error || [hint, label].filter(Boolean).join(' ');
+    function describe({ state, durationMs }: typeof details) {
+      const format = typeof duration === 'function' ? duration : durationLabel;
+      const hint = state === 'overnight' ? overnightHint : '';
+      const label = duration && durationMs !== null ? format(durationMs) : '';
+      return [hint, label].filter(Boolean).join(' ');
+    }
+    function preview(endpoint: keyof TimeRange) {
+      if (!duration) return;
+      return (time: string) => {
+        const proposal = getTimeRangeDetails({ ...range, [endpoint]: time });
+        return proposal.durationMs === null ? '' : describe(proposal);
+      };
+    }
+    const message = error || describe(details);
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-time-range-field', className)}>
@@ -144,6 +155,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
             <TimeField
               {...fieldProps}
               getEmptyPickerTime={getEmptyPickerTime}
+              getPickerPreview={preview('start')}
               name={startName}
               pickerLabel={startPickerLabel}
               value={value.start}
@@ -154,6 +166,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
             <TimeField
               {...fieldProps}
               getEmptyPickerTime={getEmptyPickerTime}
+              getPickerPreview={preview('end')}
               name={endName}
               pickerLabel={endPickerLabel}
               value={value.end}

@@ -70,4 +70,5 @@ export function connectTimeField(
   pickerLabels?: TimePickerLabels,
   validationMessages?: TimeValidationMessages,
   getEmptyPickerTime?: () => string | undefined,
+  getPickerPreview?: (time: string) => string,
 ): () => void;
