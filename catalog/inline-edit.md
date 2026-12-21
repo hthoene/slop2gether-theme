@@ -1,0 +1,93 @@
+# InlineEdit
+
+Use for a single text value with explicit save and cancel actions. Load the base and
+`components/inline-edit.css`, which includes [Button](button.md), [FormField](form-field.md)
+and [TextField](text-field.md). Adjust `--s2g-inline-edit-gap` locally for action spacing.
+
+## Saved value
+
+```html
+<div data-s2g-theme="keynote">
+  <div class="s2g-inline-edit" role="group" aria-label="Team name">
+    <strong>Team name</strong>
+    <div>
+      <span id="team-name">Garden Club</span>
+      <button class="s2g-button" type="button" aria-describedby="team-name">Edit</button>
+    </div>
+  </div>
+</div>
+```
+
+## Editing
+
+On Edit, replace the contents of the group, copy the saved value into the input and focus it.
+Use unique IDs. This example shows a failed attempt. Omit the error message, its description ID
+and `aria-invalid` until validation fails.
+
+```html
+<div data-s2g-theme="keynote">
+  <div class="s2g-inline-edit" role="group" aria-label="Team name">
+    <div class="s2g-form-field" aria-live="polite">
+      <label for="team-draft">Team name</label>
+      <input
+        class="s2g-text-field"
+        id="team-draft"
+        value="Ga"
+        aria-invalid="true"
+        aria-describedby="team-hint team-error"
+      />
+      <div class="s2g-form-field-hint" id="team-hint">Use at least three characters.</div>
+      <div class="s2g-form-field-error" id="team-error">Enter a longer team name.</div>
+    </div>
+    <div>
+      <button class="s2g-button" type="button" data-variant="primary">Save</button>
+      <button class="s2g-button" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+```
+
+- **Save** — Validate on Save or Enter in the input. Prevent the surrounding form from submitting.
+  Keep the draft and focus the field on failure. Replace the saved value only after success.
+- **Cancel** — Cancel or Escape anywhere in the editor discards the draft. Consume Escape so
+  an enclosing dialog stays open. Ignore shortcuts during text composition.
+- **Focus** — Allow Tab to leave without saving or discarding. After saving or canceling,
+  restore the saved view and focus Edit.
+
+## React
+
+```tsx
+import { useState } from 'react';
+import { InlineEdit } from '@slop2gether/react/inline-edit';
+
+export function TeamName() {
+  const [name, setName] = useState('Garden Club');
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  return (
+    <InlineEdit
+      label="Team name"
+      value={name}
+      draft={draft}
+      error={error}
+      onDraftChange={(next) => {
+        setDraft(next);
+        setError(null);
+      }}
+      onSave={(next) => {
+        if (!next.trim()) return setError('Enter a team name.');
+        setName(next.trim());
+        setDraft(null);
+      }}
+    />
+  );
+}
+```
+
+`draft={null}` shows the saved value. Every string, including an empty one, keeps the editor open.
+`onDraftChange` receives the saved value on Edit, each input change and `null` on cancellation.
+Keep this state above views that unmount. For remote saves, set `saving` while pending to lock
+the draft and actions. On failure, clear `saving`, set `error` and leave both values untouched.
+Localize `editLabel`, `saveLabel`, `cancelLabel` and the optional `hint`. The ref and native
+attributes target the group.
