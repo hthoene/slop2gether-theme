@@ -196,7 +196,11 @@
       transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
     }
 
-    &:hover {
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+    }
+
+    &:not([aria-disabled='true']):hover {
       background: var(--s2g-accent-soft);
       color: var(--s2g-accent-text);
     }
@@ -333,7 +337,13 @@
       border-inline: var(--s2g-border-width) solid currentcolor;
     }
 
-    &:is(:hover, :focus-visible, :active) {
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+      touch-action: auto;
+    }
+
+    &:focus-visible,
+    &:not([aria-disabled='true']):is(:hover, :active) {
       color: var(--s2g-accent-text);
       background: var(--s2g-accent-soft);
     }

@@ -91,13 +91,26 @@ function columnSize({ minWidth = 96, maxWidth = 640, width, ...props }: ColumnRe
   };
 }
 
-function ColumnResizer({ label, width, minWidth, maxWidth, onWidthChange }: ColumnResize) {
+function isHeaderDisabled(props: TableColumnHeaderProps) {
+  return props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+}
+
+function ColumnResizer({
+  label,
+  width,
+  minWidth,
+  maxWidth,
+  onWidthChange,
+  disabled,
+}: ColumnResize & { disabled: boolean }) {
   const handle = useRef<HTMLSpanElement>(null);
   const change = useRef(onWidthChange);
   useLayoutEffect(() => {
     change.current = onWidthChange;
   }, [onWidthChange]);
-  useLayoutEffect(() => connectColumnResize(handle.current!, (next) => change.current(next)), []);
+  useLayoutEffect(() => {
+    if (!disabled) return connectColumnResize(handle.current!, (next) => change.current(next));
+  }, [disabled]);
 
   return (
     <span
@@ -105,6 +118,7 @@ function ColumnResizer({ label, width, minWidth, maxWidth, onWidthChange }: Colu
       role="separator"
       tabIndex={0}
       aria-label={label}
+      aria-disabled={disabled || undefined}
       aria-orientation="vertical"
       aria-valuemin={minWidth}
       aria-valuemax={maxWidth}
@@ -130,7 +144,7 @@ export const TableColumnHeader = forwardRef<HTMLTableCellElement, TableColumnHea
         ref={ref}
       >
         {children}
-        {size && <ColumnResizer {...size} />}
+        {size && <ColumnResizer {...size} disabled={isHeaderDisabled(props)} />}
       </th>
     );
   },
@@ -157,6 +171,7 @@ export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderPro
     { children, direction, sortHints, onSortChange, onSortClear, className, ...props },
     ref,
   ) {
+    const disabled = isHeaderDisabled(props);
     const nextDirection = direction === 'ascending' ? 'descending' : 'ascending';
     const clear = direction === 'descending' ? onSortClear : undefined;
     const action = clear ? 'clear' : nextDirection;
@@ -175,8 +190,11 @@ export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderPro
       >
         <button
           type="button"
-          aria-description={sortHints?.[action] ?? defaultSortHints[action]}
-          onClick={sort}
+          aria-disabled={disabled || undefined}
+          aria-description={
+            disabled ? undefined : (sortHints?.[action] ?? defaultSortHints[action])
+          }
+          onClick={disabled ? undefined : sort}
         >
           {children}
           <span aria-hidden="true" />
