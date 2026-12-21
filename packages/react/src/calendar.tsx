@@ -12,16 +12,16 @@ import {
   calendarMonth,
   calendarRangeDays,
   calendarRangePart,
+  formatDayCount,
   localCalendarDate,
   nextCalendarRange,
   type CalendarOptions,
   type CalendarRange,
   type CalendarRangeLimits,
+  type DayCount,
 } from '@slop2gether/theme/components/calendar.mjs';
 import { connectCalendarNavigation } from '@slop2gether/theme/components/calendar-navigation.mjs';
 import { classes, type ControlProps } from './control.js';
-
-type DayCount = boolean | ((days: number, preview: boolean) => string);
 
 type Selection<T> = {
   value?: T;
@@ -57,10 +57,6 @@ function MonthArrow({ target }: { target: GridProps['month']['previous'] }) {
       </svg>
     </button>
   );
-}
-
-function formatDayCount(days: number, preview: boolean) {
-  return `${preview ? 'Preview · ' : ''}${days} calendar ${days === 1 ? 'day' : 'days'}`;
 }
 
 type CalendarViewProps = GridProps &

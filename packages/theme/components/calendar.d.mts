@@ -44,6 +44,9 @@ export type CalendarRange = { start: string; end: string };
 
 export type CalendarRangeLimits = { minDays?: number; maxDays?: number };
 
+export type DayCount = boolean | ((days: number, preview: boolean) => string);
+
+export function formatDayCount(days: number, preview: boolean): string;
 export function calendarRangeDays(range: CalendarRange): number | undefined;
 export function nextCalendarRange(
   range: CalendarRange,
