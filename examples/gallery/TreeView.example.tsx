@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Button,
+  CopyButton,
   SegmentedControl,
   Stack,
   Switch,
@@ -92,7 +93,7 @@ function filePath(items: readonly TreeViewItem[], id: string): string | undefine
   for (const item of items) {
     if (item.id === id) return item.label;
     const child = item.children && filePath(item.children, id);
-    if (child) return `${item.label} / ${child}`;
+    if (child) return `${item.label}/${child}`;
   }
 }
 
@@ -103,6 +104,7 @@ function TreeViewDemo() {
   const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
   const [selectedId, setSelectedId] = useState(cover.id);
+  const selectedPath = filePath(issues, selectedId);
   return (
     <Stack gap="small">
       <Typography variant="caption">
@@ -151,9 +153,16 @@ function TreeViewDemo() {
         selectedId={selectedId}
         onSelectionChange={(item) => setSelectedId(item.id)}
       />
-      <Typography variant="caption">
-        <bdi>Selected · {filePath(issues, selectedId)}</bdi>
-      </Typography>
+      {selectedPath && (
+        <div className="row">
+          <Typography variant="caption">
+            Selected · <bdi>{selectedPath}</bdi>
+          </Typography>
+          <CopyButton text={selectedPath} successMessage="Path copied" errorMessage="Copy failed.">
+            Copy path
+          </CopyButton>
+        </div>
+      )}
       <div className="row">
         <Button onClick={() => setSaved(expanded)}>Save view</Button>
         <Button onClick={() => setExpanded(saved)}>Restore view</Button>
