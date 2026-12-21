@@ -50,6 +50,7 @@ function DateFieldDemo() {
       >
         <DateField
           {...weeks.options}
+          todayLabel="Today"
           name="visit"
           presets={visitDates}
           dayMarker={visitEvent}

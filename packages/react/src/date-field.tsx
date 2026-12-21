@@ -94,6 +94,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       pickerLabel,
       validationError,
       presets,
+      todayLabel,
       dayMarker,
       weekStartsOn,
       showWeekNumbers,
@@ -104,11 +105,20 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
     useEffect(
       () =>
         connectDateField(input.current!, pickerLabel, isDateDisabled, {
+          todayLabel,
           dayMarker,
           weekStartsOn,
           showWeekNumbers,
         }),
-      [pickerLabel, props.form, isDateDisabled, dayMarker, weekStartsOn, showWeekNumbers],
+      [
+        pickerLabel,
+        props.form,
+        isDateDisabled,
+        todayLabel,
+        dayMarker,
+        weekStartsOn,
+        showWeekNumbers,
+      ],
     );
     useEffect(() => validateDateField(input.current!));
 
