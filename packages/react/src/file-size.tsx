@@ -5,11 +5,12 @@ import { classes, type ControlProps } from './control.js';
 export type FileSizeProps = Omit<ControlProps<'bdi'>, 'children'> & {
   bytes: number;
   locale?: string;
+  binary?: boolean;
   showBytes?: boolean;
 };
 
 export const FileSize = forwardRef<HTMLElement, FileSizeProps>(function FileSize(
-  { bytes, locale, showBytes, className, ...props },
+  { bytes, locale, binary, showBytes, className, ...props },
   ref,
 ) {
   return (
@@ -20,7 +21,7 @@ export const FileSize = forwardRef<HTMLElement, FileSizeProps>(function FileSize
       ref={ref}
       className={classes('s2g-file-size', className)}
     >
-      {formatFileSize(bytes, locale, { showBytes })}
+      {formatFileSize(bytes, locale, { binary, showBytes })}
     </bdi>
   );
 });
