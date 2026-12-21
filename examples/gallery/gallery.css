@@ -155,6 +155,7 @@ h1 {
       #example-resizable-panels,
       #example-page-header,
       #example-list-detail,
+      #example-metrics-dashboard,
       #example-workspace-settings
     ) {
     grid-column: 1 / -1;
@@ -306,7 +307,7 @@ article {
   }
 }
 
-#example-list-detail .component-examples {
+:is(#example-list-detail, #example-metrics-dashboard) .component-examples {
   margin-block-start: var(--s2g-space-4);
 }
 

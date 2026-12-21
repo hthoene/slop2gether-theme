@@ -32,6 +32,7 @@ if (import.meta.main) {
   const templates = {
     'Workspace settings': 'settings-page.tsx',
     'List and detail': 'list-detail.tsx',
+    'Metrics dashboard': 'metrics-dashboard.tsx',
     'Searchable list': 'searchable-list.tsx',
   };
   for (const [name, file] of Object.entries(templates)) {

@@ -46,6 +46,15 @@ Copy [ListDetail](list-detail.tsx) from **Code examples** into a themed React ap
 `workshops` with stable, unique IDs. Keep the list mounted while viewing details to preserve
 its scroll position. The layout switches to a single pane below 560 px of container width.
 
+## Metrics dashboard template
+
+Choose **Templates** or open `#example-metrics-dashboard`. Switch months to compare orders
+on a shared chart scale. At **320 px**, scroll the table horizontally to see conversion rates.
+
+Copy [MetricsDashboard](metrics-dashboard.tsx) from **Code examples** into a themed React app.
+Pass `periods` with unique labels and one row per traffic source in each period's `channels`.
+Overall conversion divides total orders by total visits. A dash indicates zero visits.
+
 ## Follow the system in another app
 
 With the theme CSS loaded, subscribe to the current mode and subsequent changes. The callback
