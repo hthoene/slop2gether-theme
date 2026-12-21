@@ -156,7 +156,7 @@
       block-size: var(--s2g-icon-size);
     }
 
-    &[aria-disabled='true'] {
+    &[aria-disabled='true']:where(:not([aria-current])) {
       color: var(--s2g-text-muted);
       cursor: not-allowed;
 

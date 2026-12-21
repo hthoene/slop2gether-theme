@@ -41,8 +41,10 @@ const defaults = {
 
 function PageSize({
   size,
+  locked,
   label = 'Items per page',
 }: {
+  locked: boolean;
   size: NonNullable<PaginationProps['pageSize']>;
   label?: string;
 }) {
@@ -52,8 +54,11 @@ function PageSize({
       <label htmlFor={id}>{label}</label>
       <Select
         id={id}
+        aria-disabled={locked}
         value={size.value}
-        onChange={(event) => size.onChange(Number(event.currentTarget.value))}
+        onChange={(event) => {
+          if (!locked) size.onChange(Number(event.currentTarget.value));
+        }}
       >
         {size.options.map((option) => (
           <option key={option} value={option}>
@@ -66,11 +71,12 @@ function PageSize({
 }
 
 function PageNumber({
+  locked,
   page,
   pageCount,
   onPageChange,
   labels,
-}: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange' | 'labels'>) {
+}: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange' | 'labels'> & { locked: boolean }) {
   const [draft, setDraft] = useState<string>();
   const [invalid, setInvalid] = useState(false);
   const errorId = useId();
@@ -90,6 +96,8 @@ function PageNumber({
           min={1}
           max={pageCount}
           required
+          aria-disabled={locked}
+          readOnly={locked}
           aria-label={labels?.page ?? defaults.page}
           aria-current="page"
           aria-invalid={invalid || undefined}
@@ -97,7 +105,9 @@ function PageNumber({
           value={draft ?? page}
           style={{ width: `calc(${String(pageCount).length}ch + var(--s2g-space-5))` }}
           onFocus={(event) => event.currentTarget.select()}
-          onChange={(event) => edit(event.currentTarget.value)}
+          onChange={(event) => {
+            if (!locked) edit(event.currentTarget.value);
+          }}
           onBlur={() => edit()}
           onKeyDown={(event) => {
             if (event.nativeEvent.isComposing || !['Enter', 'Escape'].includes(event.key)) return;
@@ -106,6 +116,7 @@ function PageNumber({
             event.stopPropagation();
             const field = event.currentTarget;
             if (event.key === 'Enter') {
+              if (locked) return;
               if (!field.validity.valid) {
                 setInvalid(true);
                 return;
@@ -184,12 +195,15 @@ function PageControl({
 }
 
 function PageNumbers({
+  locked,
   page,
   pageCount,
   onPageChange,
   pageHref,
   pageLabel = (number) => `Page ${number}`,
-}: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange' | 'pageHref' | 'pageLabel'>) {
+}: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange' | 'pageHref' | 'pageLabel'> & {
+  locked: boolean;
+}) {
   const pages = useRef<HTMLSpanElement>(null);
   useClientLayoutEffect(() => connectPageNumbers(pages.current!), [!!pageHref]);
   return (
@@ -201,6 +215,7 @@ function PageNumbers({
               key={item}
               target={item}
               current={item === page}
+              unavailable={locked}
               label={pageLabel(item)}
               pageHref={pageHref}
               onPageChange={onPageChange}
@@ -237,13 +252,15 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
   if (pageCount === 1 && !pageSize) return null;
   const current = Number.isSafeInteger(page) ? Math.min(pageCount, Math.max(1, page)) : 1;
 
+  const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+
   function arrow(direction: Direction, target: number) {
     const unavailable = target < 1 || target > pageCount || target === current;
     const edge = direction === 'first' || direction === 'last';
     return (
       <PageControl
         target={target}
-        unavailable={unavailable}
+        unavailable={locked || unavailable}
         label={labels?.[direction] ?? defaults[direction]}
         pageHref={pageHref}
         onPageChange={onPageChange}
@@ -270,6 +287,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
       {arrow('previous', current - 1)}
       {showPageNumbers && (
         <PageNumbers
+          locked={locked}
           page={current}
           pageCount={pageCount}
           onPageChange={onPageChange}
@@ -278,6 +296,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
         />
       )}
       <PageNumber
+        locked={locked}
         page={current}
         pageCount={pageCount}
         onPageChange={onPageChange}
@@ -290,7 +309,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
 
   return (
     <nav {...props} className={classes('s2g-pagination', className)} ref={ref}>
-      {pageSize && <PageSize size={pageSize} label={labels?.pageSize} />}
+      {pageSize && <PageSize locked={locked} size={pageSize} label={labels?.pageSize} />}
       {pageCount > 1 &&
         (pageSize ? <div className="s2g-pagination-controls">{controls}</div> : controls)}
     </nav>

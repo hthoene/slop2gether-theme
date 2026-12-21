@@ -147,6 +147,9 @@ export function Archive({ issues }: { issues: string[] }) {
 }
 ```
 
+Set `aria-disabled="true"` on `Pagination` to lock the page and page size while keeping the
+controls focusable. The field becomes read-only and links lose their destinations until unlocked.
+
 The optional `pageSize` is controlled. Supply distinct positive integer options including the
 current value. Its `onChange` receives the new size. The example keeps the first visible issue
 on the new page. Translate “Items per page” with `labels.pageSize`.

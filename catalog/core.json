@@ -170,7 +170,7 @@
     },
     {
       "name": "Pagination",
-      "useWhen": "Browse a list or table with links or buttons, jump to a page or choose how many items to show per page.",
+      "useWhen": "Browse a list or table with links or buttons, jump to a page or change the page size. Lock both values without losing focus.",
       "selector": ".s2g-pagination",
       "spec": "pagination.md"
     },
