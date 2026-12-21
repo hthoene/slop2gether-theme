@@ -17,6 +17,7 @@ import {
 import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 import { Button } from './button.js';
 import type { ControlProps } from './control.js';
+import { CopyButton } from './copy-button.js';
 import { FileSize } from './file-size.js';
 import { FormField } from './form-field.js';
 import { Highlight } from './highlight.js';
@@ -62,6 +63,9 @@ export type FileInputProps = FileValidation &
     ignoreAccents?: boolean;
     clearSearchLabel?: string;
     formatResults?: (count: number) => string;
+    copyInvalidLabel?: string;
+    copySuccessMessage?: string;
+    copyErrorMessage?: string;
     removeInvalidLabel?: string;
     undoRemovalLabel?: string;
     removeLabel?: (name: string, index: number) => string;
@@ -357,6 +361,9 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     ignoreAccents,
     clearSearchLabel,
     formatResults,
+    copyInvalidLabel,
+    copySuccessMessage,
+    copyErrorMessage,
     removeInvalidLabel,
     undoRemovalLabel,
     removeLabel = (name) => `Remove ${name}`,
@@ -438,6 +445,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   if (filter && !available.some(({ type, present }) => type === filter && present)) setFilter(null);
   const errorTarget = useRef<HTMLLIElement>(null);
   const jumpId = props.multiple && firstErrorLabel?.trim() ? firstErrorId : undefined;
+  const showCopyInvalid = props.multiple && copyInvalidLabel?.trim() && firstErrorId;
   const showRemoveInvalid =
     props.multiple && removeInvalidLabel && firstErrorId && filter !== 'duplicates';
   const actionLabel = props.multiple ? clearAllLabel : clearLabel?.trim();
@@ -516,6 +524,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       {(available.length > 0 ||
         showSort ||
         jumpId ||
+        showCopyInvalid ||
         showRemoveInvalid ||
         showClear ||
         selection.undoRemoval) && (
@@ -549,6 +558,19 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
             <Button disabled={props.disabled} onClick={() => errorTarget.current?.focus()}>
               {firstErrorLabel}
             </Button>
+          )}
+          {showCopyInvalid && (
+            <CopyButton
+              disabled={props.disabled}
+              text={visible
+                .filter((row) => row.error)
+                .map(({ file }) => file.name)
+                .join('\n')}
+              successMessage={copySuccessMessage}
+              errorMessage={copyErrorMessage}
+            >
+              {copyInvalidLabel}
+            </CopyButton>
           )}
           {showRemoveInvalid && (
             <Button
