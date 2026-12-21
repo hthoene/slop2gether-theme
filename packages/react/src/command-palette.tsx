@@ -68,7 +68,10 @@ function matchCommands(
     byGroup.set(name, actions);
     if (recent.has(item.value)) continue;
     if (
-      patterns.every((pattern) => pattern.test(item.label) || pattern.test(item.keywords ?? ''))
+      patterns.every(
+        (pattern) =>
+          pattern.test(name) || pattern.test(item.label) || pattern.test(item.keywords ?? ''),
+      )
     ) {
       actions.push(item);
     }
@@ -174,6 +177,10 @@ function CommandResults({
 }: CommandControls & { recentLabel: string; emptyMessage: string; unavailableLabel: string }) {
   const { active, selected, groups, matches, terms, run } = commands;
 
+  function highlight(text: string) {
+    return terms.length ? <Highlight query={terms}>{text}</Highlight> : text;
+  }
+
   function option(item: CommandPaletteItem, index: number) {
     return (
       <div
@@ -186,7 +193,7 @@ function CommandResults({
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => run(item)}
       >
-        {terms.length ? <Highlight query={terms}>{item.label}</Highlight> : item.label}
+        {highlight(item.label)}
         {item.disabled ? (
           <small aria-hidden="true">{unavailableLabel}</small>
         ) : (
@@ -209,7 +216,7 @@ function CommandResults({
               role="group"
               aria-labelledby={heading}
             >
-              <h3 id={heading}>{name ?? recentLabel}</h3>
+              <h3 id={heading}>{highlight(name ?? recentLabel)}</h3>
               {options}
             </div>
           );

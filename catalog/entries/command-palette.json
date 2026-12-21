@@ -1,6 +1,6 @@
 {
   "name": "CommandPalette",
-  "useWhen": "Search actions in any word order and highlight matches. Show groups, shortcuts and recent commands. Skip disabled commands during keyboard navigation.",
+  "useWhen": "Search actions by group, label and keywords in any order. Highlight matches in headings and labels. Show shortcuts and recent commands. Skip disabled commands during keyboard navigation.",
   "selector": ".s2g-command-palette",
   "spec": "command-palette.md"
 }

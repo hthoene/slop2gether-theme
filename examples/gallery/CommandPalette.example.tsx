@@ -13,7 +13,7 @@ const actions = [
     value: 'All',
     group: 'Filter by status',
     label: 'Show all issues',
-    keywords: 'reset filter',
+    keywords: 'reset',
     shortcut: ['Alt', '1'],
   },
   { value: 'Draft', group: 'Filter by status', label: 'Show drafts', shortcut: ['Alt', '2'] },
@@ -30,7 +30,7 @@ const actions = [
     keywords: 'published',
     shortcut: ['Alt', '4'],
   },
-  { value: 'reverse', group: 'Sort', label: 'Reverse issue order', keywords: 'sort' },
+  { value: 'reverse', group: 'Sort', label: 'Reverse issue order' },
 ];
 
 function CommandPaletteDemo() {
@@ -53,7 +53,10 @@ function CommandPaletteDemo() {
 
   return (
     <>
-      <p>Try “issues show” in either order. Add “published” to find only sent issues.</p>
+      <p>
+        Try “status” to see the whole group. Add “issues” and the keyword “published” in any order
+        to find only sent issues.
+      </p>
       <Button
         aria-haspopup="dialog"
         onClick={(event) => {
