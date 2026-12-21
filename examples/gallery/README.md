@@ -37,8 +37,10 @@ connect the controls and progress updates to your upload service.
 
 ## Searchable list template
 
-Choose **Templates** or open `#example-searchable-list`. Search for `designer`, select **Error**
-and choose **Retry** to see the same two matches after loading. Try `writer` for no matches.
+Choose **Templates** or open `#example-searchable-list`. Search for `designer Maya` to see both
+terms highlighted. Each member must match every term in their name or role, in any order and
+regardless of case. Select **Error** and choose **Retry** to return focus to the search field
+and see the same match after loading. Try `writer` for no matches.
 Select **Empty** to see a team without members, or **Loading** to inspect the placeholders.
 
 Copy [SearchableList](searchable-list.tsx) from **Code examples** into a themed React app.
