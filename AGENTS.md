@@ -44,10 +44,15 @@ with matching `@types/react` for TypeScript.
 npm install /path/to/checkout/slop2gether-theme-0.1.0.tgz /path/to/checkout/slop2gether-react-0.1.0.tgz
 ```
 
-In the consuming project, open `node_modules/@slop2gether/theme/catalog/manifest.json`.
-Match `name`, `selector` or `useWhen`, then open the entry's `spec` relative to the manifest.
-For example, Button points to `button.md` in the same directory. Only gallery examples link
-back to GitHub.
+In the consuming project, [search the installed theme offline](packages/theme/README.md).
+Open the spec path printed for each matching component. For the full list, read
+`node_modules/@slop2gether/theme/catalog/manifest.json` and resolve each `spec` relative to it.
+Only gallery examples link back to GitHub.
+
+```sh
+npm exec --offline -- s2g-find-component choose several
+npm exec --offline -- s2g-find-token border control
+```
 
 Inside this repository, npm links the workspaces directly. Run the build after changing React
 sources. Keep generated files and local archives out of commits.

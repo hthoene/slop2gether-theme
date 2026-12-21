@@ -2,7 +2,12 @@
   "name": "@slop2gether/theme",
   "version": "0.1.0",
   "private": true,
+  "bin": {
+    "s2g-find-component": "bin/find-component.mjs",
+    "s2g-find-token": "bin/find-token.mjs"
+  },
   "files": [
+    "bin/*.mjs",
     "*.css",
     "catalog/manifest.json",
     "catalog/*.md",
