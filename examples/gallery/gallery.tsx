@@ -16,6 +16,7 @@ import componentAliases from '../../packages/theme/bin/component-aliases.json';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { ListDetailDemo } from './list-detail';
 import { MetricsDashboardDemo } from './metrics-dashboard';
+import { MultiStepForm } from './multi-step-form';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import {
@@ -220,6 +221,17 @@ const cards = [
       'Choose a month to see visits, orders and conversion across all traffic sources and for each source.',
     icon: 'M3 3v18h18 M7 17v-6h2v6z M12 17V5h2v12z M17 17V8h2v9z',
     render: MetricsDashboardDemo,
+  },
+  {
+    name: 'Multi-step form',
+    group: 'Templates',
+    id: 'example-multi-step-form',
+    selector:
+      'MultiStepForm FormSteps ResponsiveGrid FormField TextField Select Textarea Card DescriptionList summary wizard',
+    useWhen:
+      'Register for a workshop with sample details. Review and edit your answers before submitting locally.',
+    icon: 'M6 3h12v18H6z M9 7h6 M9 11h6 M9 15l2 2 4-4',
+    render: MultiStepForm,
   },
 ].map((card) => {
   const variables = exampleVariables(card.name).map(({ name }) => name);
