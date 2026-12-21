@@ -87,6 +87,14 @@
   & [role='status'] {
     margin: 0;
     color: var(--s2g-text-muted);
+
+    &[data-state='loading'] {
+      color: var(--s2g-text-secondary);
+    }
+
+    &[data-state='error'] {
+      color: var(--s2g-danger);
+    }
   }
 
   & [role='option'],

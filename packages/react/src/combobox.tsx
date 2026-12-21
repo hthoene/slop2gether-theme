@@ -7,10 +7,18 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
+import {
+  resultMessage,
+  useSuggestions,
+  type ComboboxOption,
+  type ComboboxSource,
+  type ResultLabels,
+  type ResultsSnapshot,
+} from './combobox-options.js';
 import { classes, type ControlProps } from './control.js';
 import { TextField, type TextFieldProps } from './text-field.js';
 
-export type ComboboxOption = { value: string; label: string };
+export type { ComboboxOption } from './combobox-options.js';
 
 export type ComboboxProps = Pick<
   ControlProps<'input'>,
@@ -27,14 +35,13 @@ export type ComboboxProps = Pick<
   | 'aria-invalid'
   | 'onFocus'
   | 'onBlur'
-> & {
-  options: readonly ComboboxOption[];
-  value: string;
-  onValueChange: (value: string) => void;
-  listLabel?: string;
-  toggleLabel?: string;
-  emptyMessage?: string;
-};
+> &
+  ComboboxSource &
+  ResultLabels & {
+    value: string;
+    onValueChange: (value: string) => void;
+    toggleLabel?: string;
+  };
 
 function trackPopup(input: HTMLInputElement, popup: HTMLDivElement) {
   popup.style.removeProperty('--_s2g-available');
@@ -77,8 +84,6 @@ function trackPopup(input: HTMLInputElement, popup: HTMLDivElement) {
   };
 }
 
-type ResultsSnapshot = { matches: readonly ComboboxOption[]; active: number };
-
 function usePopup(open: boolean, active: number, query?: string) {
   const input = useRef<HTMLInputElement>(null);
   const popup = useRef<HTMLDivElement>(null);
@@ -110,20 +115,20 @@ function usePopup(open: boolean, active: number, query?: string) {
   return { input, popup, listId, activeId, leaving, setLeaving };
 }
 
-function useCombobox({ options, value, disabled, onValueChange }: ComboboxProps) {
+function useCombobox(props: ComboboxProps) {
+  const { options, value, disabled, onValueChange, loadOptions } = props;
+  const [chosen, setChosen] = useState<ComboboxOption>();
   const [search, setSearch] = useState<{ query?: string; active: number }>();
   const open = !!search;
   const query = search?.query;
   const selected = options.findIndex((option) => option.value === value);
-  const term = query?.trim().toLocaleLowerCase();
-  const matches = term
-    ? options.filter(({ label }) => label.toLocaleLowerCase().includes(term))
-    : options;
+  const { matches, state } = useSuggestions(props, query);
+  const label = options[selected]?.label ?? (chosen?.value === value ? chosen.label : '');
   const active = open && matches[search.active] ? search.active : -1;
   const { leaving, setLeaving, ...refs } = usePopup(open, active, query);
 
   function close() {
-    if (open) setLeaving({ matches, active });
+    if (open) setLeaving({ matches, active, state });
     setSearch(undefined);
   }
 
@@ -133,6 +138,7 @@ function useCombobox({ options, value, disabled, onValueChange }: ComboboxProps)
 
   function choose(option: ComboboxOption) {
     close();
+    if (loadOptions) setChosen(option);
     if (value !== option.value) onValueChange(option.value);
   }
 
@@ -144,11 +150,11 @@ function useCombobox({ options, value, disabled, onValueChange }: ComboboxProps)
 
   return {
     ...refs,
-    results: open ? { matches, active } : leaving,
+    results: open ? { matches, active, state } : leaving,
     open,
     active,
     matches,
-    text: query ?? options[selected]?.label ?? '',
+    text: query ?? label,
     close,
     choose,
     show,
@@ -175,6 +181,7 @@ function navigate(event: KeyboardEvent<HTMLInputElement>, controls: Controls) {
     case 'ArrowDown':
     case 'ArrowUp': {
       if (!open) show();
+      if (!matches.length) break;
       const last = matches.length - 1;
       if (event.key === 'ArrowDown') move(active >= last ? 0 : active + 1);
       else move(active <= 0 ? last : active - 1);
@@ -186,15 +193,13 @@ function navigate(event: KeyboardEvent<HTMLInputElement>, controls: Controls) {
   event.preventDefault();
 }
 
-function Results({
-  controls,
-  listLabel = 'Options',
-  emptyMessage = 'No matches. Try a different search.',
-}: Pick<ComboboxProps, 'listLabel' | 'emptyMessage'> & { controls: Controls }) {
+function Results({ controls, labels }: { controls: Controls; labels: ResultLabels }) {
   const { popup, listId, choose, results } = controls;
+  const { listLabel = 'Options' } = labels;
+  const state = results?.state;
   return (
     <div ref={popup} popover="manual" tabIndex={-1} onMouseDown={(event) => event.preventDefault()}>
-      <div role="listbox" id={listId} aria-label={listLabel}>
+      <div role="listbox" id={listId} aria-label={listLabel} aria-busy={state === 'loading'}>
         {results?.matches.map((option, index) => (
           <div
             role="option"
@@ -207,7 +212,9 @@ function Results({
           </div>
         ))}
       </div>
-      <div role="status">{results && !results.matches.length && emptyMessage}</div>
+      <div role="status" data-state={state}>
+        {resultMessage(results, labels)}
+      </div>
     </div>
   );
 }
@@ -250,13 +257,17 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     toggleLabel = 'Toggle options',
     listLabel,
     emptyMessage,
+    loadingMessage,
+    errorMessage,
+    loadOptions,
     options,
     value,
     onValueChange,
     ...field
   } = props;
   const { disabled, form } = field;
-  const controls = useCombobox({ options, value, onValueChange, disabled });
+  const controls = useCombobox({ options, value, onValueChange, disabled, loadOptions });
+  const labels = { listLabel, emptyMessage, loadingMessage, errorMessage };
   const { input, listId, open, close, show } = controls;
   useImperativeHandle(ref, () => input.current!, []);
 
@@ -282,7 +293,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           />
         </svg>
       </button>
-      <Results controls={controls} listLabel={listLabel} emptyMessage={emptyMessage} />
+      <Results controls={controls} labels={labels} />
       {name && <input type="hidden" name={name} value={value} form={form} disabled={disabled} />}
     </div>
   );
