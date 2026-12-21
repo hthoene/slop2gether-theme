@@ -31,6 +31,7 @@ if (import.meta.main) {
   );
   const templates = {
     'Workspace settings': 'settings-page.tsx',
+    'Activity history': 'activity-history.tsx',
     'File upload': 'file-upload.tsx',
     'Keyboard shortcuts': 'keyboard-shortcuts.tsx',
     'List and detail': 'list-detail.tsx',
