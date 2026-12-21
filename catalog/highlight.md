@@ -29,6 +29,10 @@ Insert the returned parts as text so punctuation and HTML characters stay litera
 </script>
 ```
 
+To filter many results, create `const pattern = highlightPattern(query)` once for a nonempty
+query. Import it from the same module and call `pattern.test(text)` on each candidate to
+apply the same matching rules before rendering.
+
 ## React
 
 ```tsx

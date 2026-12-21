@@ -1,5 +1,6 @@
 @import './button.css';
 @import './form-field.css';
+@import './highlight.css';
 @import './search-field.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-tree-search {

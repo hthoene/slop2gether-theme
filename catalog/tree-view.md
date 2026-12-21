@@ -56,7 +56,8 @@ In plain HTML, implement these interactions before exposing the tree.
 ### Optional name filter
 
 Wrap a labeled [SearchField](search-field.md), an initially empty `<div role="status"></div>`
-and the tree in `<div class="s2g-tree-search">`. The tree stylesheet includes the field styles.
+and the tree in `<div class="s2g-tree-search">`. The tree stylesheet includes the field
+and [Highlight](highlight.md) styles.
 Keep the entire data set available, including children of collapsed folders.
 Below 15em, the searchable tree hides decorative icons to leave room for file names.
 
@@ -70,7 +71,10 @@ const filter = filterTree(items, query);
   Call on input. A blank query returns `undefined`. Otherwise, `matches` contains IDs whose
   names include the trimmed query, ignoring case. `branches` contains their ancestor IDs.
 - Render the union in tree order. Set `data-match` on each matching `.s2g-tree-row`.
-  Only show toggles for branches in the filtered tree. Start each search with these paths
+  Use `splitHighlights(label, query.trim())` from [Highlight](highlight.md) to mark each
+  occurrence inside the label's `bdi`. Keep the full name in `aria-label`. Leave ancestors
+  unmarked unless their own names match.
+- Only show toggles for branches in the filtered tree. Start each search with these paths
   open and keep changes to their expansion separate from the original tree.
 - Announce the number of matches in the status region. With no matches, hide the tree
   and show a message there. Filtering never selects a row or clears a hidden selection.
@@ -139,7 +143,7 @@ query returns to the latest controlled or internally stored set.
 Set `expansionControls` to show both actions. Use `expandAllLabel` and `collapseAllLabel`
 to translate their labels. The actions work with or without a search field.
 
-Supply `searchLabel` to enable the search field.
+Supply `searchLabel` to enable the search field and highlight matches in item names.
 Use `clearLabel` and `formatResults(count)` to localize the clear button and the status
 message, including the zero-match case.
 
