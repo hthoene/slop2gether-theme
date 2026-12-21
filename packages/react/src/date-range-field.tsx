@@ -14,7 +14,7 @@ export type DateRange = { start: string; end: string };
 export type DateRangePreset = DateRange & { label: string; disabledReason?: string };
 
 export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
-  DateFieldCalendarOptions & {
+  Omit<DateFieldCalendarOptions, 'getRange'> & {
     value: DateRange;
     onValueChange: (range: DateRange) => void;
     presets?: readonly DateRangePreset[];
@@ -119,7 +119,10 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
     ref,
   ) {
     const messageId = useId();
+    const rules = { min, max, minDays, maxDays, isDateDisabled, checkInteriorDates };
+    const { issue, days } = getRangeDetails(value, rules);
     const fieldProps = {
+      getRange: () => (issue ? undefined : value),
       form: group.form,
       lang: group.lang,
       min,
@@ -135,11 +138,6 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       weekStartsOn,
       showWeekNumbers,
     };
-    const rules = { min, max, minDays, maxDays, isDateDisabled, checkInteriorDates };
-    const { issue, days } = getRangeDetails(
-      value,
-      dayCount || checkInteriorDates ? rules : { minDays, maxDays },
-    );
     let error = '';
     if (issue === 'order') error = orderError;
     if (issue === 'tooShort') error = minDaysError;
