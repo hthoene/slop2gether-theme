@@ -21,7 +21,7 @@ top of the scale. Connect neighbors only. Draw isolated readings with
         <span
           class="s2g-sparkline"
           role="img"
-          aria-label="Orders rose from 4 to 9 over six days. Day three is missing. Target 7. Range 6–8. Lowest 4. Highest 9"
+          aria-label="Orders rose from 4 to 9 over six days. Day three is missing. Target 7. vs target +2. Range 6–8. Lowest 4. Highest 9"
         >
           <svg aria-hidden="true">
             <rect data-target-range="" width="100%" y="20%" height="40%"></rect>
@@ -37,6 +37,7 @@ top of the scale. Connect neighbors only. Draw isolated readings with
             </svg>
             <circle data-latest="" cx="100%" cy="0%" r="3"></circle>
           </svg>
+          <span data-target-difference=""><bdi>vs target</bdi> <bdi>+2</bdi></span>
         </span>
       </span>
       <span class="s2g-metric-comparison">Target 7 · Range 6–8</span>
@@ -61,6 +62,8 @@ export function OrdersToday() {
           9{' '}
           <Sparkline
             values={[4, 6, null, 8, 7, 9]}
+            showTargetDifference
+            targetDifferenceLabel="vs target"
             highlightLatest
             highlightExtremes
             targetRange={{ label: 'Range', lower: 6, upper: 8 }}
@@ -105,6 +108,13 @@ export function OrdersToday() {
   Use `formatValue` to include units or localize the number. Show the target beside the metric
   for sighted readers. In HTML, place the `data-target` line before the readings and include it in
   `aria-label`. Override `--s2g-sparkline-target` (default `--s2g-text`) to change its color.
+- Enable `showTargetDifference` to show the last finite reading minus the target beside the
+  curve and in the image name. Trailing gaps are skipped even when `highlightLatest` is off.
+  A zero target is valid. An exact match shows `0`. A missing or nonfinite target or nonfinite
+  result hides the difference. The scale stays unchanged. Set `targetDifferenceLabel` to
+  translate “vs {target label}” and `formatTargetDifference` to format the signed number
+  (by default `+2`, `0` or `-2`). In HTML, put `data-target-difference` after the SVG and
+  include the same comparison in `aria-label`.
 - Pass `targetRange={{ label, lower, upper }}` alone or with `target` to shade a band behind
   the lines. Both limits must be finite with `lower < upper`. React ignores invalid ranges.
   Valid limits extend the scale as needed and appear with the range label in the image name
