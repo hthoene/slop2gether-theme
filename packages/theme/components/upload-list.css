@@ -113,16 +113,6 @@
       outline-offset: var(--s2g-focus-offset);
     }
 
-    & > .s2g-copy-button {
-      & > .s2g-button {
-        flex: 1 1 auto;
-      }
-
-      & > [role='status'] {
-        font-size: var(--s2g-font-size-sm);
-      }
-    }
-
     & > .s2g-button,
     & > .s2g-copy-button > .s2g-button {
       min-inline-size: 0;
@@ -132,6 +122,16 @@
         border-color: var(--s2g-border-control);
         opacity: 0.6;
         cursor: not-allowed;
+      }
+    }
+
+    & > .s2g-copy-button {
+      & > .s2g-button {
+        flex: 1 1 auto;
+      }
+
+      & > [role='status'] {
+        font-size: var(--s2g-font-size-sm);
       }
     }
 
