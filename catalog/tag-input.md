@@ -11,10 +11,17 @@ text field, button and active filter styles.
   <label for="tag">Article tags</label>
   <fieldset class="s2g-tag-input">
     <div>
-      <input id="tag" class="s2g-text-field" autocomplete="off" placeholder="New tag" />
+      <input
+        id="tag"
+        class="s2g-text-field"
+        autocomplete="off"
+        placeholder="New tag"
+        aria-describedby="tag-count"
+      />
       <button type="button" class="s2g-button" disabled>Add</button>
       <div id="tag-duplicate" role="status" dir="auto"></div>
     </div>
+    <div id="tag-count" role="status"><bdi>1 of 5 tags</bdi></div>
     <div aria-live="polite">
       <ul class="s2g-active-filters" role="list" aria-label="Article tags" data-editable="true">
         <li>
@@ -64,6 +71,8 @@ Wire the controls in your application.
 - Stop adding at the tag limit, even during paste. Make only the new tag input read-only and
   disable Add. Announce the limit in a `role="status"` element after the list and append
   its ID to the input’s `aria-describedby` until space is available again.
+- For a running count, link a separate status to the input with `aria-describedby` alongside
+  any hints. Update it from the committed tags, including those hidden when collapsed.
 - Activate a tag label to replace its list item with the editor below. Focus and select its text.
   Use the same length limit and trimming as for Add. Disable Save for blank, unchanged or duplicate
   values. Save or Enter replaces just that tag in place. Cancel or Escape keeps the original.
@@ -101,7 +110,7 @@ export function ArticleTags() {
   return (
     <FormField
       label="Article tags"
-      hint="Up to five tags. Press Enter, tap Add or paste one per line. Select a tag to edit or × to remove."
+      hint="Press Enter, tap Add or paste one per line. Select a tag to edit or × to remove."
     >
       <TagInput
         editable
@@ -110,6 +119,7 @@ export function ArticleTags() {
         pasteFeedback
         maxLength={40}
         maxTags={5}
+        tagCount
         maxVisible={2}
         name="tags"
         value={tags}
@@ -156,6 +166,10 @@ Pass a nonnegative integer as `maxTags` to cap additions. Omit it for unlimited 
 Pasting keeps the first valid new tags that fit, in order. At or above the limit, the
 draft stays intact and read-only. You can still edit and remove tags. Lowering the limit
 never discards existing values. Use `limitMessage` to localize the announcement.
+
+Enable `tagCount` with `maxTags` to show “1 of 5 tags” below the input. The counter uses
+`value.length`, so drafts and skipped paste entries never increase it. To translate the
+text, pass a function such as `tagCount={(count, limit) => count + " of " + limit + " selected"}`.
 
 Pass unique, trimmed, nonempty strings in display order. Read committed tags with
 `formData.getAll('tags')`. Reset the array and change the component key to discard a draft

@@ -51,6 +51,7 @@ export type TagInputProps = EditorProps &
   Pick<ControlProps<'input'>, 'name' | 'className' | 'style'> & {
     editable?: boolean;
     maxTags?: number;
+    tagCount?: boolean | ((count: number, maxTags: number) => string);
     limitMessage?: string;
   };
 
@@ -328,6 +329,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     pasteSeparators,
     pasteFeedback,
     maxTags,
+    tagCount,
     maxVisible,
     moreLabel,
     collapseLabel,
@@ -343,6 +345,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
   ref,
 ) {
   const limitId = useId();
+  const countId = useId();
   const remaining = (maxTags ?? Infinity) - value.length;
   const { onPaste, clearFeedback, feedback } = useTagPaste(
     { pasteLines, pasteSeparators, pasteFeedback, ignoreCase },
@@ -356,7 +359,8 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
   }
 
   const atLimit = remaining <= 0;
-  const description = field['aria-describedby'];
+  const showCount = tagCount && maxTags !== undefined;
+  const descriptions = [field['aria-describedby'], showCount && countId, atLimit && limitId];
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
   return (
@@ -374,10 +378,19 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         onPaste={onPaste}
         onInput={clearFeedback}
         placeholder={atLimit ? `${value.length} / ${maxTags}` : field.placeholder}
-        aria-describedby={atLimit ? [description, limitId].filter(Boolean).join(' ') : description}
+        aria-describedby={descriptions.filter(Boolean).join(' ') || undefined}
         value={value}
         onValueChange={updateTags}
       />
+      {showCount && (
+        <div id={countId} role="status">
+          <bdi>
+            {typeof tagCount === 'function'
+              ? tagCount(value.length, maxTags)
+              : `${value.length} of ${maxTags} ${maxTags === 1 ? 'tag' : 'tags'}`}
+          </bdi>
+        </div>
+      )}
       <div aria-live="polite">
         <TagList
           input={input}
