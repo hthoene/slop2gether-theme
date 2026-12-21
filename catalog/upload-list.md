@@ -71,6 +71,8 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
   each row action's accessible name. On cancel, set `data-status="canceled"`, replace the status
   text with “Canceled”, remove progress and change the same button to “Retry”. On completion,
   move focus from the disappearing button to its list item only if the button still has focus.
+- For files waiting to start, set `data-status="queued"`, show “Queued” and offer only
+  “Cancel”. Add the progress bar when the transfer starts.
 - For pausable uploads, put “Pause” before “Cancel”. On pause, change the status from
   `uploading` to `paused`, show “Paused” and change the same button to “Resume”. Keep the
   last progress value and percentage until the upload resumes. The theme stops the animation
@@ -116,6 +118,10 @@ Pass a stable, unique `id` and display `name` for every `UploadItem`. Disambigua
 in the display text. Set `size` to the file size in bytes and keep it through status changes.
 Omit it for unknown sizes. Pass `locale` to the list to format sizes like FileInput.
 
+Set `status: 'queued'` before a transfer starts. Customize the waiting message with `labels.queued`.
+When `onCancel` receives a queued ID, remove it from the application's queue and mark the row
+`'canceled'` so it can be retried.
+
 Use `status: 'uploading'` or `'paused'` with optional numeric `progress` from 0 to 100,
 `'failed'` with an `error` message, `'canceled'` or `'completed'`. Override any status label,
 `pause`, `resume`, `cancel`, `retry`, `retryFailed` or `clearCompleted` through `labels`. The ref and native
@@ -133,6 +139,7 @@ Each optional batch action calls its handler once with matching IDs in list orde
   Filter those IDs out of the displayed items without deleting files or changing transfers.
 
 The application owns the files, transfer and state. `onCancel` and `onRetry` receive one ID.
-Abort only that request on cancel. Retry with a fresh request and reset its progress. Ignore
-late events from previous attempts. The [gallery simulation](../examples/gallery/UploadList.example.tsx)
-advances active rows on demand without sending files.
+For a transfer in progress, abort only that request on cancel.
+Retry with a fresh request and reset its progress. Ignore late events from previous attempts.
+The [gallery simulation](../examples/gallery/UploadList.example.tsx)
+starts queued files and advances active rows on demand without sending files.

@@ -4,6 +4,7 @@ import type { Example } from './gallery';
 
 const initial: UploadItem[] = [
   { id: 'cover', name: 'Spring cover.jpg', size: 2_400_000, status: 'uploading', progress: 68 },
+  { id: 'program', name: 'Program.pdf', size: 540_000, status: 'queued' },
   { id: 'guide', name: 'Audio guide.mp3', size: 8_100_000, status: 'paused', progress: 35 },
   { id: 'notes', name: 'Studio notes.pdf', size: 840_000, status: 'completed' },
   {
@@ -18,6 +19,7 @@ const initial: UploadItem[] = [
 ];
 
 function advance(item: UploadItem): UploadItem {
+  if (item.status === 'queued') return { ...item, status: 'uploading', progress: 0 };
   if (item.status !== 'uploading') return item;
   const progress = (item.progress ?? 0) + 25;
   if (progress >= 100)
@@ -28,7 +30,7 @@ function advance(item: UploadItem): UploadItem {
 function UploadListDemo() {
   const [items, setItems] = useState(initial);
   const simulation = useRef<HTMLButtonElement>(null);
-  const active = items.some((item) => item.status === 'uploading');
+  const canAdvance = items.some((item) => item.status === 'uploading' || item.status === 'queued');
 
   function update(ids: string[], status: 'canceled' | 'uploading' | 'paused') {
     const selected = new Set(ids);
@@ -61,8 +63,8 @@ function UploadListDemo() {
         onRetryFailed={(ids) => update(ids, 'uploading')}
         onClearCompleted={clearCompleted}
       />
-      <Button ref={simulation} onClick={() => setItems(active ? items.map(advance) : initial)}>
-        {active ? 'Advance simulated uploads' : 'Restart simulation'}
+      <Button ref={simulation} onClick={() => setItems(canAdvance ? items.map(advance) : initial)}>
+        {canAdvance ? 'Advance simulated uploads' : 'Restart simulation'}
       </Button>
       <span>Local simulation only. No files are sent or deleted.</span>
     </div>
