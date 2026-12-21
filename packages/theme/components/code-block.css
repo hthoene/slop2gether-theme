@@ -41,14 +41,22 @@
       line-height: var(--s2g-line-height);
       white-space: pre;
 
-      &:has(> [data-line]) {
+      &:has(> [data-line], > mark) {
+        display: grid;
+      }
+
+      & > mark {
+        background: color-mix(in srgb, var(--s2g-accent) 18%, var(--s2g-surface-sunken));
+        color: inherit;
+      }
+
+      & > [data-line] {
         --_s2g-number-width: calc(var(--s2g-code-digits, 2) * 1ch);
 
         position: relative;
-        display: block;
         padding-inline-start: calc(var(--_s2g-number-width) + var(--s2g-space-3));
 
-        & > [data-line]::before {
+        &::before {
           content: attr(data-line) / '';
           position: absolute;
           inset-inline-start: 0;
@@ -57,6 +65,10 @@
           text-align: end;
           user-select: none;
         }
+      }
+
+      & > mark[data-line]::before {
+        color: var(--s2g-accent-text);
       }
     }
   }

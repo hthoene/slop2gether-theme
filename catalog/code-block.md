@@ -18,8 +18,8 @@ Load the base and `components/code-block.css`, which includes [Checkbox](checkbo
       aria-labelledby="styles-label"
       dir="ltr"
     ><code id="styles"><span data-line="1">.workshop-card {
-</span><span data-line="2">  --s2g-card-padding: 1rem;
-</span><span data-line="3">}</span></code></pre>
+</span><mark data-line="2">  --s2g-card-padding: 1rem;
+</mark><span data-line="3">}</span></code></pre>
     <span class="s2g-copy-button">
       <button class="s2g-button" type="button" aria-describedby="styles-result">Copy CSS</button>
       <span
@@ -39,9 +39,12 @@ Load the base and `components/code-block.css`, which includes [Checkbox](checkbo
 - **Source** — Insert dynamic snippets as plain text with `code.textContent`. Preserve spaces,
   tabs and line breaks. Set `--s2g-code-tab-size` to change the displayed tab width (default 4).
 - **Line numbers** — For numbered code, wrap each source line including its line break in a
-  span with `data-line` set to its number. Include blank lines and add no whitespace between
+  `span` with `data-line` set to its number. Include blank lines and add no whitespace between
   spans. CSS displays each number once, even when the line wraps. Set `--s2g-code-digits` on
   `code` to the digit count of the largest number (default 2). Omit the spans for plain code.
+- **Highlights** — Use `mark` instead of `span` for each highlighted source line, including
+  every line in a range. Omit `data-line` on all lines to hide the numbers. Keep the line
+  wrappers so the highlight covers the full width and follows wrapped text.
 - **Wrapping** — Place the checkbox label immediately before `pre`. Click the label or focus
   the checkbox and press Space to toggle visual wrapping, even for long unbroken strings.
   Add `checked` to start wrapped. CSS keeps the original text intact.
@@ -63,6 +66,7 @@ export function Command({ command }: { command: string }) {
       label="Terminal"
       text={command}
       lineNumbers
+      highlightLines={[2, [4, 6]]}
       defaultWrap
       copyButtonProps={{ children: 'Copy command' }}
     />
@@ -71,6 +75,10 @@ export function Command({ command }: { command: string }) {
 ```
 
 Set `lineNumbers` to number source lines from 1 and size the column automatically.
+Use `highlightLines` with or without numbers. Each entry is a one-based line number or an
+inclusive `[start, end]` pair. The example highlights line 2 and lines 4 through 6. Blank
+lines count, wrapped continuations do not.
+
 Each block starts with horizontal scrolling unless you set `defaultWrap`. Use `wrapLabel` to
 translate “Wrap lines”. The same `text` string supplies the visible code and the clipboard.
 Use `copyButtonProps` to customize the button label, feedback messages and handlers.
