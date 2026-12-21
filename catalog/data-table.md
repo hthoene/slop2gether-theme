@@ -144,7 +144,9 @@ decorative span for the direction indicator. Here the rows are already ordered b
 
 ```html
 <th class="s2g-sortable-header" scope="col" data-numeric aria-sort="ascending">
-  <button type="button">Rows<span aria-hidden="true"></span></button>
+  <button type="button" aria-description="Sort descending">
+    Rows<span aria-hidden="true"></span>
+  </button>
 </th>
 ```
 
@@ -157,6 +159,8 @@ decorative span for the direction indicator. Here the rows are already ordered b
 
 In React, `SortableHeader` calls `onSortChange` with alternating directions by default.
 Pass `undefined` as the direction for inactive columns. Native props and the ref target the `th`.
+The button keeps the column name and describes the next action with `aria-description`.
+Translate any of the `ascending`, `descending` and `clear` messages through `sortHints`.
 
 To restore the original order on the third activation, provide `onSortClear`. It runs after
 descending order in place of `onSortChange`. Clear the active direction and render the filtered

@@ -169,6 +169,11 @@ function ReportHeaders({
   function sorting(column: Sort['column']) {
     return {
       direction: sort?.column === column ? sort.direction : undefined,
+      sortHints: {
+        ascending: 'Sort reports in ascending order',
+        descending: 'Sort reports in descending order',
+        clear: 'Restore original report order',
+      },
       onSortChange: (direction: SortDirection) => onSort({ column, direction }),
       onSortClear: () => onSort(),
     };
