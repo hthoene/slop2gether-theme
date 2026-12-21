@@ -8,7 +8,7 @@ const issues = Array.from({ length: 72 }, (_, index) => {
 
 export function PaginationDemo() {
   const [page, setPage] = useState(6);
-  const [numbered, setNumbered] = useState(true);
+  const [numbered, setNumbered] = useState(false);
   const start = (page - 1) * 3;
 
   return (
@@ -30,8 +30,9 @@ export function PaginationDemo() {
         onPageChange={setPage}
       />
       <p role="status">
-        Issues {start + 1}–{start + 3} of {issues.length}
+        Page {page} · Issues {start + 1}–{start + 3} of {issues.length}
       </p>
+      {!numbered && <p>Type a page and press Enter. Try 0 to see the valid range.</p>}
     </div>
   );
 }
