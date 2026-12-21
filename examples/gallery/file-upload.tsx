@@ -73,11 +73,16 @@ export function FileUpload() {
         aria-label="Simulated uploads"
         progressLabel="Files completed"
         items={items}
-        labels={{ uploading: 'Simulating upload', completed: 'Simulation complete' }}
+        labels={{
+          uploading: 'Simulating upload',
+          completed: 'Simulation complete',
+          remove: 'Dismiss',
+        }}
         onPause={(id) => update([id], 'paused')}
         onResume={(id) => update([id], 'uploading')}
         onCancel={(id) => update([id], 'canceled')}
         onRetry={(id) => update([id], 'uploading')}
+        onRemove={(id) => clearUploads([id])}
         onPauseAll={(ids) => update(ids, 'paused')}
         onResumeAll={(ids) => update(ids, 'uploading')}
         onCancelAll={(ids) => update(ids, 'canceled')}

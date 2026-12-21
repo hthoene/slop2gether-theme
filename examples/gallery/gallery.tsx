@@ -208,8 +208,7 @@ const templateCards = [
     id: 'example-file-upload',
     selector:
       'FileUpload FileInput FormField UploadList Stack attachments drop zone progress cancel retry',
-    useWhen:
-      'Pause, resume or cancel uploads in bulk. Retry a file. Clear completed or canceled uploads.',
+    useWhen: 'Pause, resume or cancel uploads in bulk. Retry a file or remove a finished entry.',
     icon: 'M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5',
     render: FileUpload,
   },
