@@ -151,7 +151,7 @@
     touch-action: auto;
   }
 
-  &:not([aria-disabled='true']) .s2g-reorderable-list-grip:hover {
+  &:not([aria-disabled='true']) .s2g-reorderable-list-grip:where(:hover) {
     background: var(--s2g-surface-sunken);
     color: var(--s2g-text);
   }
