@@ -1,3 +1,7 @@
+export function normalizeComponentName(query) {
+  return query.toLowerCase().replace(/[\s-]+/g, '');
+}
+
 function isOneEditAway(input, name) {
   if (Math.abs(input.length - name.length) > 1) return false;
   let index = 0;

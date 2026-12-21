@@ -1,7 +1,7 @@
 import console from 'node:console';
 import process from 'node:process';
+import { normalizeComponentName, suggestComponentNames } from './component-names.mjs';
 import { formatComponentImports } from './format-imports.mjs';
-import { suggestComponentNames } from './suggest-component-names.mjs';
 
 export function printComponentImports(command, components) {
   const remaining = new Set(process.argv.slice(2));
@@ -18,20 +18,26 @@ export function printComponentImports(command, components) {
     return;
   }
 
-  const selected = components.filter(({ name }) => remaining.delete(name));
+  const names = new Set(components.map(({ name }) => name.toLowerCase()));
+  const requested = new Set();
+  const unknownNames = [];
+  for (const input of remaining) {
+    const target = normalizeComponentName(input);
+    if (input.startsWith('-') || !names.has(target)) unknownNames.push(input);
+    else requested.add(target);
+  }
 
-  if (remaining.size) {
-    console.error(
-      `Unknown component names: ${[...remaining].join(', ')}. Use exact catalog names.`,
-    );
-    for (const unknown of remaining) {
-      const suggestion = suggestComponentNames(unknown, components);
+  if (unknownNames.length) {
+    console.error(`Unknown component names: ${unknownNames.join(', ')}. Use exact catalog names.`);
+    for (const unknown of unknownNames) {
+      const suggestion = suggestComponentNames(normalizeComponentName(unknown), components);
       if (suggestion) console.error(`${unknown}: ${suggestion}`);
     }
     process.exitCode = 1;
     return;
   }
 
+  const selected = components.filter(({ name }) => requested.has(name.toLowerCase()));
   const { css, react } = formatComponentImports(selected);
   const blocks = cssOnly ? { css } : reactOnly ? { react } : { css, react };
   console.log(json ? JSON.stringify(blocks) : Object.values(blocks).join('\n\n'));

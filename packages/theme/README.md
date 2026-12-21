@@ -92,7 +92,8 @@ An unknown name or missing example returns exit code 1 with a message on stderr 
 
 ## Generate CSS and React imports
 
-Pass exact component names from the search results as separate arguments.
+Pass each catalog name as a separate argument. Matching ignores case, hyphens and whitespace,
+so `TextField`, `textfield`, `text-field` and `"text field"` all select the same component.
 
 ```sh
 npm exec --offline -- s2g-component-imports Button TextField
