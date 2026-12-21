@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { FormField, NumberField } from '@slop2gether/react';
+import { FormField, NumberField, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function NumberFieldDemo() {
+  const [locked, setLocked] = useState(false);
   const [countInvalid, setCountInvalid] = useState(false);
   const [weightInvalid, setWeightInvalid] = useState(false);
 
@@ -14,6 +15,7 @@ function NumberFieldDemo() {
         error={countInvalid ? 'Enter 0, 3, 6 or 9 parcels.' : null}
       >
         <NumberField
+          aria-disabled={locked}
           name="parcels"
           min={0}
           max={10}
@@ -30,6 +32,7 @@ function NumberFieldDemo() {
         error={weightInvalid ? 'Use quarter kilos within the range.' : null}
       >
         <NumberField
+          aria-disabled={locked}
           name="weight"
           unit="kg"
           min={0.25}
@@ -41,6 +44,10 @@ function NumberFieldDemo() {
           onChange={(event) => setWeightInvalid(!event.currentTarget.validity.valid)}
         />
       </FormField>
+      <label className="row">
+        Disable but keep focusable
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
     </div>
   );
 }
