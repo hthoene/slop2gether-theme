@@ -1,6 +1,6 @@
 {
   "name": "Highlight",
-  "useWhen": "Mark every match for a literal search term in result text, ignoring case.",
+  "useWhen": "Highlight a phrase or multiple search terms in result text, ignoring case.",
   "selector": ".s2g-highlight",
   "spec": "highlight.md"
 }

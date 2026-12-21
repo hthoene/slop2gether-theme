@@ -1,10 +1,10 @@
 import { forwardRef } from 'react';
-import { splitHighlights } from '@slop2gether/theme/components/highlight.mjs';
+import { splitHighlights, type HighlightQuery } from '@slop2gether/theme/components/highlight.mjs';
 import { classes, type ControlProps } from './control.js';
 
 export type HighlightProps = Omit<ControlProps<'span'>, 'children'> & {
   children: string;
-  query: string;
+  query: HighlightQuery;
 };
 
 export const Highlight = forwardRef<HTMLSpanElement, HighlightProps>(function Highlight(
