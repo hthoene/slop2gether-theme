@@ -12,7 +12,7 @@ npm exec --offline -- s2g-find-token border control
 
 - Use `s2g-find-component --list` to see every component and its purpose in catalog order.
   Or search by name, alias, CSS selector or purpose. Try `modal` for Dialog or `color picker`
-  for ColorField. Open the path in the third column for markup, supported states and keyboard behavior.
+  for ColorField. Use `--spec` with a matching name for markup, supported states and keyboard behavior.
 - Use `s2g-find-token --list` to see every public theme variable in declaration order.
   Or search by name with or without the `--s2g-` prefix. Results show shared and mode-specific
   defaults and any conditions that apply. Use `--component` for component-specific variables.
@@ -56,6 +56,19 @@ Look up imported components separately.
 For local variables, `scope` is the component name and `conditions` can include nested selectors.
 Values preserve CSS declarations and `var()` fallbacks. An input without a CSS default has an
 empty `values` array. Unknown components and components with no variables return exit code 1.
+
+## Read a complete catalog entry
+
+Pass one catalog name to `--spec` to print the full Markdown file, including rules and examples.
+Names ignore case, spaces and hyphens.
+
+```sh
+npm exec --offline -- s2g-find-component --spec Button
+npm exec --offline -- s2g-find-component --json --spec data-table
+```
+
+With `--json`, the single component in the result array includes the full text in `markdown`.
+The `spec` field still gives the file path.
 
 ## Read code examples offline
 
