@@ -425,6 +425,11 @@ Pass a localized `allOptionalLabel` to show a group checkbox when there are opti
 It counts only optional columns and shows a mixed state when some are visible. Activate it
 to show all optional columns, or to hide them if all are already visible.
 
+Set `aria-disabled` to `true` or `"true"` on `TableColumnPicker` to lock column visibility.
+Optional checkboxes and the group checkbox stay focusable and keep their checked or mixed
+state. Activating them does not call `onVisibilityChange`. Use native `disabled` to remove
+the entire group from the tab order.
+
 Each change to an optional column calls `onVisibilityChange` with a new set that includes
 all essential IDs. Render essential columns unconditionally, including on the first render.
 Filter optional columns once so headings and cells always follow the same order.

@@ -350,6 +350,7 @@ export function TableColumnPicker<Id extends string>({
       {allOptionalLabel && optionalIds.length > 0 && (
         <label className="s2g-choice">
           <Checkbox
+            aria-disabled={props['aria-disabled']}
             checked={allVisible}
             indeterminate={mixed}
             onChange={(event) => toggle(optionalIds, event.currentTarget.checked)}
@@ -360,6 +361,7 @@ export function TableColumnPicker<Id extends string>({
       {columns.map((column) => (
         <label key={column.id} className="s2g-choice">
           <Checkbox
+            aria-disabled={column.alwaysVisible ? undefined : props['aria-disabled']}
             checked={column.alwaysVisible || visibleColumns.has(column.id)}
             disabled={column.alwaysVisible}
             onChange={(event) => toggle([column.id], event.currentTarget.checked)}
