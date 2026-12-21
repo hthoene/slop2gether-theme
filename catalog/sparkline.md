@@ -29,6 +29,7 @@ top of the scale. Connect neighbors only. Draw isolated readings with
             <line x1="0%" y1="100%" x2="20%" y2="60%"></line>
             <line x1="60%" y1="20%" x2="80%" y2="40%"></line>
             <line x1="80%" y1="40%" x2="100%" y2="0%"></line>
+            <circle data-latest="" cx="100%" cy="0%" r="3"></circle>
           </svg>
         </span>
       </span>
@@ -54,6 +55,7 @@ export function OrdersToday() {
           9{' '}
           <Sparkline
             values={[4, 6, null, 8, 7, 9]}
+            highlightLatest
             targetRange={{ label: 'Range', lower: 6, upper: 8 }}
             target={{ label: 'Target', value: 7 }}
             label="Orders rose from 4 to 9 over six days. Day three is missing."
@@ -70,6 +72,11 @@ export function OrdersToday() {
 - Pass `values` in chronological order, one slot per interval from left to right.
   Use `null` for missing readings. Nonfinite numbers also leave gaps. If no finite values
   remain, React renders nothing. Show a visible message when data is unavailable.
+- Enable `highlightLatest` to ring the last finite reading at its original time slot.
+  If later readings are missing, indicate the age of the value beside the metric and in
+  the image label. In HTML, draw the `data-latest` circle last, replacing the regular dot
+  for an isolated reading. Override `--s2g-sparkline-latest` to change the ring color
+  (defaults to the trend color).
 - By default each line spans its own minimum and maximum. A flat series sits at mid-height
   when the bounds coincide. A single slot is centered horizontally.
 - Set the same `min` and `max` on related trends to compare changes in the same units.

@@ -16,6 +16,17 @@
     overflow: visible;
     fill: currentColor;
 
+    & > circle[data-latest] {
+      fill: var(--s2g-surface);
+      stroke: var(--s2g-sparkline-latest, currentColor);
+      stroke-width: 2px;
+
+      @media (forced-colors: active) {
+        fill: Canvas;
+        stroke: CanvasText;
+      }
+    }
+
     & > rect[data-target-range] {
       color: var(--s2g-sparkline-target-range, var(--s2g-text-secondary));
       fill: currentColor;
