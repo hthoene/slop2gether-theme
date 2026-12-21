@@ -7,9 +7,11 @@ import {
   FormField,
   Highlight,
   SearchField,
+  SettingRow,
   Stack,
+  Switch,
 } from '@slop2gether/react';
-import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 
 type Workshop = {
   id: string;
@@ -65,16 +67,18 @@ function useCompactLayout() {
 export function ListDetail({ workshops }: { workshops: Workshop[] }) {
   const { container, compact } = useCompactLayout();
   const [query, setQuery] = useState('');
+  const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [selectedId, setSelectedId] = useState(workshops[0]?.id);
   const [open, setOpen] = useState(false);
   const current = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const wasShowingDetail = useRef(false);
   const terms = query.match(/\S+/g) ?? [];
-  const patterns = terms.map(highlightPattern);
+  const matchers = terms.map((term) => createHighlightMatcher(term, { ignoreAccents }));
+  const marking = { query: terms, ignoreAccents };
   const matches = workshops.filter(({ title, location, host }) =>
-    patterns.every(
-      (pattern) => pattern.test(title) || pattern.test(location) || pattern.test(host),
+    matchers.every(
+      (matcher) => matcher.test(title) || matcher.test(location) || matcher.test(host),
     ),
   );
   const selected = matches.find(({ id }) => id === selectedId) ?? matches[0];
@@ -99,6 +103,15 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
             }}
           />
         </FormField>
+        <SettingRow label="Ignore accents">
+          <Switch
+            checked={ignoreAccents}
+            onChange={(event) => {
+              setIgnoreAccents(event.currentTarget.checked);
+              setOpen(false);
+            }}
+          />
+        </SettingRow>
         <Stack
           gap="small"
           role="group"
@@ -126,16 +139,16 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
                 setOpen(compact);
               }}
             >
-              <Highlight query={terms}>{workshop.title}</Highlight>
+              <Highlight {...marking}>{workshop.title}</Highlight>
               <span
                 style={{
                   fontSize: 'var(--s2g-font-size-sm)',
                   fontWeight: 'var(--s2g-weight-normal)',
                 }}
               >
-                <Highlight query={terms}>{workshop.location}</Highlight>
+                <Highlight {...marking}>{workshop.location}</Highlight>
                 {' · '}
-                <Highlight query={terms}>{workshop.host}</Highlight>
+                <Highlight {...marking}>{workshop.host}</Highlight>
               </span>
             </Button>
           ))}
@@ -163,6 +176,14 @@ const workshops = [
     time: 'Sat, 9 am',
     host: 'Maya Chen',
     seats: 4,
+  },
+  {
+    id: 'macrame',
+    title: 'Macramé',
+    location: 'Café terrace',
+    time: 'Sat, 9:30 am',
+    host: 'Inés Ruiz',
+    seats: 2,
   },
   {
     id: 'ink',
