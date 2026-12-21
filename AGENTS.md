@@ -82,7 +82,8 @@ Use `node tools/find-token.mjs --component Card` to see the component's public C
 their defaults and the theme tokens used in its stylesheet. Before changing a variable, run
 `node tools/find-component.mjs --token --s2g-surface` with its exact name to find components
 that use it directly in their own stylesheets. Run `node tools/find-component.mjs --imports PageHeader`
-to see which component stylesheets it loads directly and indirectly.
+to see which component stylesheets it loads directly and indirectly. Before editing Button's
+stylesheet, run `node tools/find-component.mjs --imported-by Button` to see which components load it.
 
 Run `node tools/component-imports.mjs Button TextField` to generate both import blocks from
 catalog names. `TextField`, `textfield` and `text-field` all match once. After local installation, use

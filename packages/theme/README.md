@@ -96,6 +96,11 @@ component result includes its own `stylesheet` and two arrays of package-relativ
 `direct` and `indirect`. Each imported file appears once, with direct imports taking precedence.
 A component without imports returns two empty arrays.
 
+Run `npm exec --offline -- s2g-find-component --imported-by Button` to see which components
+load Button's stylesheet. With `--json`, `direct` and `indirect` contain component names
+such as `ActionMenu` and `PageHeader`, respectively. Each name appears once, with direct
+imports taking precedence.
+
 ## Read a complete catalog entry
 
 Pass one catalog name to `--spec` to print the full Markdown file, including rules and examples.
