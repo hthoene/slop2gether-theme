@@ -20,6 +20,7 @@ import { KeyboardShortcutsDemo } from './keyboard-shortcuts';
 import { ListDetailDemo } from './list-detail';
 import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MultiStepForm } from './multi-step-form';
+import { NotificationInboxDemo } from './notification-inbox';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
@@ -224,6 +225,16 @@ const cards = [
     useWhen: 'Search for “Theo” and choose 4–5 Mar to find his edits. Try 6 Mar for no matches.',
     icon: 'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2',
     render: ActivityHistoryDemo,
+  },
+  {
+    name: 'Notification inbox',
+    group: 'Templates',
+    id: 'example-notification-inbox',
+    selector:
+      'NotificationInbox notifications unread SegmentedControl Avatar Badge Button EmptyState Stack',
+    useWhen: 'Choose Unread to see new messages. Mark one or all as read, then return to All.',
+    icon: 'M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3z M9 20a4 4 0 0 0 6 0',
+    render: NotificationInboxDemo,
   },
   {
     name: 'List and detail',
