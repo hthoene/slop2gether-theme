@@ -53,12 +53,13 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
   const calendar = {
     weekStartsOn: 1,
     showWeekNumbers: true,
+    closeLabel: 'Close calendar',
     todayLabel: 'Today',
     showEventList: true,
     dayMarker: (date) => (date === '2027-06-11' ? 'Team meeting' : undefined),
   };
-  connectDateField(start, undefined, isWeekend, calendar);
-  connectDateField(end, undefined, isWeekend, calendar);
+  connectDateField(start, 'Open start date calendar', isWeekend, calendar);
+  connectDateField(end, 'Open end date calendar', isWeekend, calendar);
   function checkOrder() {
     const reversed =
       isCalendarDate(start.value) && isCalendarDate(end.value) && start.value > end.value;
@@ -76,6 +77,10 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
 - Tab through the inputs and their calendar buttons in order. See [DateField](date-field.md)
   for typing, picking, keyboard shortcuts and dismissal. Open either calendar heading
   to jump to a year and month while keeping both drafts. Use unique IDs for each range.
+- Set `lang` on DateRangeField for both inputs and calendars. Use `startPickerLabel` and
+  `endPickerLabel` to distinguish the opening buttons and dialogs, and `closeLabel` for both
+  close buttons. Changing language keeps both drafts. In HTML set `lang` on each input and
+  pass distinct opening labels to `connectDateField`.
 - Both calendars use the same `weekStartsOn` and `showWeekNumbers` props in React.
   In HTML pass the same options to both connections. The default follows the locale and
   hides week numbers. Enable `showWeekNumbers` with `weekStartsOn={1}` for ISO weeks.
@@ -109,6 +114,9 @@ export function ReportingPeriod() {
       dayCount
       weekStartsOn={1}
       showWeekNumbers
+      startPickerLabel="Open start date calendar"
+      endPickerLabel="Open end date calendar"
+      closeLabel="Close calendar"
       todayLabel="Today"
       showEventList
       dayMarker={(date) => (date === '2027-06-11' ? 'Team meeting' : undefined)}

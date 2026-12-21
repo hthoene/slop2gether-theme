@@ -78,6 +78,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       validationError,
       presets,
       clearLabel,
+      closeLabel,
       todayLabel,
       dayMarker,
       showEventList,
@@ -90,6 +91,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
     useEffect(
       () =>
         connectDateField(input.current!, pickerLabel, isDateDisabled, {
+          closeLabel,
           todayLabel,
           dayMarker,
           showEventList,
@@ -98,6 +100,8 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
         }),
       [
         pickerLabel,
+        closeLabel,
+        props.lang,
         props.form,
         isDateDisabled,
         todayLabel,

@@ -1,18 +1,45 @@
 import { useState } from 'react';
 import { Button, DateRangeField, Switch } from '@slop2gether/react';
+import { useDatePickerLanguage } from './date-picker-language';
 import { useDatePickerWeeks } from './date-picker-weeks';
 import { ChoiceForm } from './choices';
 import type { Example } from './gallery';
 
-function teamMeeting(date: string) {
-  return new Date(date).getUTCDay() === 5 ? 'Team meeting' : undefined;
+function hasMeeting(date: string) {
+  return new Date(date).getUTCDay() === 5;
 }
+
+const englishRange = {
+  legend: 'Reporting period through June 30, 2027',
+  hint: 'The count includes both dates and any weekends in between.',
+  clearLabel: 'Clear dates',
+  dayCount: true,
+  disabledDateError: 'This period includes a weekend. Choose dates within one workweek.',
+  dayMarker: (date: string) => (hasMeeting(date) ? 'Team meeting' : undefined),
+};
+
+const germanRange = {
+  legend: 'Berichtszeitraum bis 30. Juni 2027',
+  hint: 'Die Dauer umfasst beide Daten und alle Wochenenden dazwischen.',
+  startLabel: 'Anfangsdatum',
+  endLabel: 'Enddatum',
+  startPickerLabel: 'Kalender für Anfangsdatum öffnen',
+  endPickerLabel: 'Kalender für Enddatum öffnen',
+  clearLabel: 'Zeitraum löschen',
+  dayCount: (days: number) => `${days} ${days === 1 ? 'Kalendertag' : 'Kalendertage'}`,
+  orderError: 'Das Enddatum darf nicht vor dem Anfangsdatum liegen.',
+  minDaysError: 'Wähle mindestens 3 Kalendertage.',
+  maxDaysError: 'Wähle höchstens 7 Kalendertage.',
+  disabledDateError: 'Wähle einen Zeitraum ohne Wochenende.',
+  dayMarker: (date: string) => (hasMeeting(date) ? 'Teambesprechung' : undefined),
+};
 
 function isWeekend(date: string) {
   return [0, 6].includes(new Date(date).getUTCDay());
 }
 
 function DateRangeFieldDemo() {
+  const { german, control, options } = useDatePickerLanguage();
   const weeks = useDatePickerWeeks();
   const [range, setRange] = useState({ start: '2027-06-11', end: '2027-06-14' });
   const [weekdaysOnly, setWeekdaysOnly] = useState(true);
@@ -23,9 +50,10 @@ function DateRangeFieldDemo() {
   return (
     <div className="field-demo">
       {weeks.control}
+      {control}
       <span>
         <span aria-hidden="true">━ </span>
-        Team meeting
+        {german ? <span lang="de">Teambesprechung</span> : 'Team meeting'}
       </span>
       <div className="row">
         <label className="row">
@@ -58,27 +86,26 @@ function DateRangeFieldDemo() {
             <DateRangeField
               readOnly={readOnly}
               {...weeks.options}
-              todayLabel="Today"
-              legend="Reporting period through June 30, 2027"
-              hint="The count includes both dates and any weekends in between."
+              {...options}
+              {...(german ? germanRange : englishRange)}
               showEventList
-              dayMarker={teamMeeting}
-              dayCount
               max="2027-06-30"
               minDays={minimum ? 3 : undefined}
               maxDays={limited ? 7 : undefined}
               isDateDisabled={weekdaysOnly ? isWeekend : undefined}
               checkInteriorDates={checkInterior}
-              disabledDateError="This period includes a weekend. Choose dates within one workweek."
-              clearLabel="Clear dates"
               presets={[
-                { label: 'Fri–Mon', start: '2027-06-11', end: '2027-06-14' },
-                { label: 'Sat–Mon', start: '2027-06-12', end: '2027-06-14' },
-                { label: 'Fri–Thu', start: '2027-06-11', end: '2027-06-17' },
-                { label: 'Mon–Tue', start: '2027-06-14', end: '2027-06-15' },
-                { label: 'Mon–Fri', start: '2027-06-14', end: '2027-06-18' },
-                { label: 'Mon–Sun', start: '2027-06-14', end: '2027-06-20' },
-                { label: 'Full month', start: '2027-06-01', end: '2027-06-30' },
+                { label: german ? 'Fr–Mo' : 'Fri–Mon', start: '2027-06-11', end: '2027-06-14' },
+                { label: german ? 'Sa–Mo' : 'Sat–Mon', start: '2027-06-12', end: '2027-06-14' },
+                { label: german ? 'Fr–Do' : 'Fri–Thu', start: '2027-06-11', end: '2027-06-17' },
+                { label: german ? 'Mo–Di' : 'Mon–Tue', start: '2027-06-14', end: '2027-06-15' },
+                { label: german ? 'Mo–Fr' : 'Mon–Fri', start: '2027-06-14', end: '2027-06-18' },
+                { label: german ? 'Mo–So' : 'Mon–Sun', start: '2027-06-14', end: '2027-06-20' },
+                {
+                  label: german ? 'Ganzer Monat' : 'Full month',
+                  start: '2027-06-01',
+                  end: '2027-06-30',
+                },
               ]}
               startName="from"
               endName="to"
