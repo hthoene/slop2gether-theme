@@ -49,17 +49,25 @@ async function searchSpeakers(query: string) {
   return speakers.filter(({ label }) => label.toLowerCase().includes(term));
 }
 
+const topicLimit = 3;
+const speakerLimit = 2;
+
 function MultiSelectDemo() {
   const [selected, setSelected] = useState(['Typography', 'Accessibility']);
   const [guests, setGuests] = useState(['nk']);
   return (
     <div className="field-demo">
       <FormField
-        label="Workshop topics"
-        hint="Try “design” or “research”. Press Tab to reach selected topics and Space to remove one."
+        label={`Topics (up to ${topicLimit})`}
+        hint={
+          selected.length < topicLimit
+            ? 'Try “design” or “research”. Tab to a topic and press Space to remove it.'
+            : undefined
+        }
       >
         <MultiSelect
           options={topics}
+          maxSelections={topicLimit}
           value={selected}
           onValueChange={setSelected}
           name="topics"
@@ -68,10 +76,17 @@ function MultiSelectDemo() {
           selectedLabel="Selected topics"
         />
       </FormField>
-      <p>Search for “Maya” or “Lee”. Try “zzz” for no matches or “error” for a failed search.</p>
-      <FormField label="Guest speakers">
+      <FormField
+        label={`Guest speakers (up to ${speakerLimit})`}
+        hint={
+          guests.length < speakerLimit
+            ? 'Search for “Maya” or “Lee”. Try “zzz” for no matches or “error” for a failed search.'
+            : undefined
+        }
+      >
         <MultiSelect
           options={speakers.slice(0, 2)}
+          maxSelections={speakerLimit}
           loadOptions={searchSpeakers}
           loadingMessage="Searching speakers…"
           emptyMessage="No more matches. Try another name."

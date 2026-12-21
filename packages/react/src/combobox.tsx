@@ -26,6 +26,7 @@ export type ComboboxProps = Pick<
   | 'id'
   | 'name'
   | 'disabled'
+  | 'readOnly'
   | 'form'
   | 'placeholder'
   | 'className'
@@ -123,7 +124,7 @@ function useCombobox(props: ComboboxProps) {
   const [search, setSearch] = useState<{ query?: string; active: number }>();
   const open = !!search;
   const query = search?.query;
-  const suggestions = useSuggestions(props, query);
+  const suggestions = useSuggestions(props, disabled ? undefined : query);
   const { matches } = suggestions;
   const selected = options.find((option) => option.value === value);
   const label = selected?.label ?? (chosen?.value === value ? chosen.label : '');
@@ -140,6 +141,7 @@ function useCombobox(props: ComboboxProps) {
   }, [disabled]);
 
   function choose(option: ComboboxOption) {
+    if (disabled) return;
     close();
     if (loadOptions) setChosen(option);
     if (value !== option.value) onValueChange(option.value);
@@ -230,10 +232,10 @@ function SearchInput({ controls, field }: { controls: Controls; field: TextField
         field.onFocus?.(event);
       }}
       onClick={() => {
-        if (!open) show();
+        if (!field.readOnly && !open) show();
       }}
-      onChange={(event) => controls.filter(event.currentTarget.value)}
-      onKeyDown={(event) => navigate(event, controls)}
+      onChange={field.readOnly ? undefined : (event) => controls.filter(event.currentTarget.value)}
+      onKeyDown={field.readOnly ? undefined : (event) => navigate(event, controls)}
       onBlur={(event) => {
         close();
         field.onBlur?.(event);
@@ -259,7 +261,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     ...field
   } = props;
   const { disabled, form } = field;
-  const controls = useCombobox({ options, value, onValueChange, disabled, loadOptions });
+  const locked = disabled || field.readOnly;
+  const controls = useCombobox({ options, value, onValueChange, disabled: locked, loadOptions });
   const labels = { listLabel, emptyMessage, loadingMessage, errorMessage };
   const { input, listId, open, close, show } = controls;
   useImperativeHandle(ref, () => input.current!, []);
@@ -272,7 +275,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
         aria-label={toggleLabel}
         aria-expanded={open}
         aria-controls={listId}
-        disabled={disabled}
+        disabled={locked}
         tabIndex={-1}
         onMouseDown={(event) => event.preventDefault()}
         onClick={open ? close : show}

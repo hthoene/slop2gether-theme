@@ -78,6 +78,10 @@ This example shows the closed state after adding Typography. Implement the popup
 - Tab to a selected item. Click, Space or Enter removes it and makes it available again.
   Follow [ActiveFilters](active-filters.md) for focus after removal. Focus the next item,
   the previous one at the end or the search field when the list empties. Omit an empty list.
+- At a selection limit, close the popup, stop loading suggestions, make the search input
+  read-only and disable the toggle. Keep removal buttons available. Link a visible
+  `role="status"` message directly inside the fieldset to the input with `aria-describedby`.
+  Restore search when the selection count drops below the limit.
 - Submit one hidden input per selection using the same name. Leave the search input unnamed.
   Disable the fieldset to prevent changes and exclude the values from submission.
 
@@ -97,6 +101,7 @@ export function Topics() {
           { value: 'color', label: 'Color theory', group: 'Visual design' },
           { value: 'motion', label: 'Motion design', group: 'Interaction' },
         ]}
+        maxSelections={2}
         name="topics"
         value={selected}
         onValueChange={setSelected}
@@ -122,6 +127,14 @@ The ref, label and field descriptions target the search input. Localize `selecte
 `emptyMessage`. Apply `className` and `style` to the fieldset. Adjust `--s2g-multi-select-gap`
 between search and selections, `--s2g-active-filters-gap` between items and
 `--s2g-combobox-height` for the popup.
+
+### Limit selections
+
+Pass a nonnegative integer as `maxSelections` to cap both local and loaded choices. Omit it
+for unlimited selections. At the limit the input shows the count, keeps focus and stops
+accepting searches. Tab to a choice and press Space to remove it. Customize `limitMessage`
+to explain how to make room in the user's language. Keep any existing choices when lowering
+the limit. They remain visible and submit until removed.
 
 ### Load suggestions as you type
 
