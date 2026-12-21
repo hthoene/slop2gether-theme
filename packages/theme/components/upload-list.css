@@ -38,7 +38,7 @@
         grid-template-columns: minmax(0, 1fr) fit-content(40%);
       }
 
-      &[role='presentation'] {
+      &[role='presentation']:has(> .s2g-button) {
         display: flex;
         flex-wrap: wrap;
         justify-content: flex-end;

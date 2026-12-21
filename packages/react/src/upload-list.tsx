@@ -33,6 +33,8 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   'aria-label': string;
   items: readonly UploadItem[];
   locale?: string;
+  progressLabel?: string;
+  formatProgress?: (completed: number, total: number) => string;
   onPause?: (id: string) => void;
   onResume?: (id: string) => void;
   onCancel: (id: string) => void;
@@ -133,6 +135,9 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   {
     items,
     locale,
+    progressLabel,
+    formatProgress = (completed, total) =>
+      `${completed.toLocaleString(locale)} of ${total.toLocaleString(locale)}`,
     onPause,
     onResume,
     onCancel,
@@ -149,13 +154,16 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
 ) {
   if (!items.length) return null;
   const text = { ...defaults, ...labels };
+  const completed =
+    progressLabel || onClearCompleted ? items.filter((item) => item.status === 'completed') : [];
 
   function batchAction(
     status: 'uploading' | 'paused' | 'failed' | 'completed',
     label: string,
     onAction: (ids: string[]) => void,
   ) {
-    const matches = items.filter((item) => item.status === status);
+    const matches =
+      status === 'completed' ? completed : items.filter((item) => item.status === status);
     return (
       <Button
         aria-disabled={matches.length === 0}
@@ -170,6 +178,16 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
 
   return (
     <ul role="list" {...props} className={classes('s2g-upload-list', className)} ref={ref}>
+      {progressLabel && (
+        <li role="presentation">
+          <Progress
+            label={progressLabel}
+            value={completed.length}
+            max={items.length}
+            formatValue={formatProgress}
+          />
+        </li>
+      )}
       {(onPauseAll || onResumeAll || onRetryFailed || onClearCompleted) && (
         <li role="presentation">
           {onPauseAll && batchAction('uploading', text.pauseAll, onPauseAll)}
