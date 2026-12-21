@@ -1,0 +1,65 @@
+import { forwardRef } from 'react';
+import { classes, type ControlProps } from './control.js';
+import { FormGroup, type FormGroupProps } from './form-group.js';
+import { Slider, type SliderProps } from './slider.js';
+
+export type SliderRange = { lower: number; upper: number };
+
+export type RangeSliderProps = Omit<FormGroupProps, 'children'> &
+  Pick<SliderProps, 'min' | 'max' | 'step' | 'formatValue'> & {
+    value: SliderRange;
+    onValueChange: (range: SliderRange) => void;
+    lowerLabel?: string;
+    upperLabel?: string;
+    lowerName?: string;
+    upperName?: string;
+  };
+
+export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(function RangeSlider(
+  {
+    value: { lower, upper },
+    onValueChange,
+    min = 0,
+    max = 100,
+    step,
+    formatValue,
+    lowerLabel = 'Minimum',
+    upperLabel = 'Maximum',
+    lowerName,
+    upperName,
+    className,
+    ...group
+  },
+  ref,
+) {
+  const scale: ControlProps<'div'>['style'] = {
+    '--s2g-range-lower': (lower - min) / (max - min),
+    '--s2g-range-upper': (upper - min) / (max - min),
+  };
+  const shared = { form: group.form, step, formatValue };
+
+  return (
+    <FormGroup {...group} className={classes('s2g-range-slider', className)} ref={ref}>
+      <div className="s2g-range-scale" style={scale}>
+        <Slider
+          {...shared}
+          label={lowerLabel}
+          name={lowerName}
+          min={min}
+          max={upper}
+          value={lower}
+          onChange={(event) => onValueChange({ lower: event.currentTarget.valueAsNumber, upper })}
+        />
+        <Slider
+          {...shared}
+          label={upperLabel}
+          name={upperName}
+          min={lower}
+          max={max}
+          value={upper}
+          onChange={(event) => onValueChange({ lower, upper: event.currentTarget.valueAsNumber })}
+        />
+      </div>
+    </FormGroup>
+  );
+});
