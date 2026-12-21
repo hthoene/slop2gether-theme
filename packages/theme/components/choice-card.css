@@ -1,0 +1,60 @@
+@import './radio.css';
+@import './checkbox.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) {
+  & .s2g-choice-card {
+    box-sizing: border-box;
+    gap: var(--s2g-space-3);
+    padding: var(--s2g-space-3);
+    border: var(--s2g-border-width) solid var(--s2g-border-strong);
+    border-radius: var(--s2g-radius-md);
+    background: var(--s2g-surface);
+
+    & > span {
+      display: grid;
+      min-inline-size: 0;
+      gap: var(--s2g-space-1);
+
+      & > strong {
+        font-weight: var(--s2g-weight-semibold);
+      }
+
+      & > span {
+        color: var(--s2g-text-secondary);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        border-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing),
+        background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+
+    &:hover:has(> input:enabled:not(:checked)) {
+      border-color: var(--s2g-border-control);
+      background: var(--s2g-surface-raised);
+    }
+
+    &:has(> input:checked) {
+      border-color: var(--s2g-accent);
+      background: var(--s2g-accent-soft);
+    }
+
+    &:has(> input:disabled) > span > span {
+      color: inherit;
+    }
+
+    &:has(> input:focus-visible) {
+      outline: var(--s2g-focus-width) solid var(--s2g-text);
+      outline-offset: var(--s2g-focus-offset);
+
+      & > input {
+        outline: none;
+      }
+    }
+  }
+
+  & .s2g-choice-group > .s2g-choice-card + .s2g-choice-card {
+    margin-block-start: var(--s2g-space-2);
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ChoiceCard",
+  "useWhen": "Compare options with descriptions and choose one radio card or several checkbox cards.",
+  "selector": ".s2g-choice-card",
+  "spec": "choice-card.md"
+}
