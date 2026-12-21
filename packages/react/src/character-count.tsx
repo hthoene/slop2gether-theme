@@ -1,7 +1,7 @@
 import { useEffect, useId, useImperativeHandle, useRef, useState, type ForwardedRef } from 'react';
 import type { ControlProps } from './control.js';
 
-type CountFormatter = (remaining: number) => string;
+export type CountFormatter = (remaining: number) => string;
 
 export type CharacterCountProps = {
   characterCount?:
@@ -27,17 +27,22 @@ function formatCount(remaining: number) {
   return `${count} ${unit} ${remaining < 0 ? 'over the limit' : 'left'}`;
 }
 
+function textLength(value: string) {
+  return value.length;
+}
+
 function useFieldLength(
   field: { readonly current: Field | null },
   track: boolean,
   { value, defaultValue, form }: LengthProps,
+  measure: typeof textLength,
 ) {
-  const [length, setLength] = useState(() => String(defaultValue ?? '').length);
+  const [length, setLength] = useState(() => measure(String(defaultValue ?? '')));
   useEffect(() => {
     const control = field.current!;
     if (!track) return;
     const owner = control.form;
-    const update = () => setLength(control.value.length);
+    const update = () => setLength(measure(control.value));
     const reset = () => setTimeout(update, 0);
     update();
     control.addEventListener('input', update);
@@ -46,22 +51,23 @@ function useFieldLength(
       control.removeEventListener('input', update);
       owner?.removeEventListener('reset', reset);
     };
-  }, [track, form]);
+  }, [track, form, measure]);
 
-  return value == null ? length : String(value).replace(/\r\n/g, '\n').length;
+  return value == null ? length : measure(String(value).replace(/\r\n/g, '\n'));
 }
 
 export function useCharacterCount<T extends Field>(
   ref: ForwardedRef<T>,
   enabled: CharacterCountProps['characterCount'],
   props: LengthProps,
+  { measure = textLength, announce = false } = {},
 ) {
   const { maxLength, 'aria-describedby': description } = props;
   const id = useId();
   const field = useRef<T>(null);
   useImperativeHandle(ref, () => field.current!, []);
   const active = enabled && maxLength != null && Number.isInteger(maxLength) && maxLength >= 0;
-  const length = useFieldLength(field, Boolean(active && props.value == null), props);
+  const length = useFieldLength(field, Boolean(active && props.value == null), props, measure);
   const attributes = { ref: field, 'aria-describedby': description };
   if (!active) return { attributes, counter: null };
 
@@ -81,11 +87,11 @@ export function useCharacterCount<T extends Field>(
         data-limit={remaining <= 0 || undefined}
       >
         <span role="status" dir="auto">
-          {warning ? (options.warning ?? 'Near limit') : remaining <= 0 && message}
+          {warning ? (options.warning ?? 'Near limit') : (announce || remaining <= 0) && message}
         </span>
         <span dir="auto" aria-live="off">
           {warning && ' · '}
-          {remaining > 0 && message}
+          {!announce && remaining > 0 && message}
         </span>
       </span>
     ),

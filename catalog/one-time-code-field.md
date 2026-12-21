@@ -44,12 +44,16 @@ TextField. Adjust `--s2g-one-time-code-spacing` locally to change the gap betwee
 import { FormField, OneTimeCodeField } from '@slop2gether/react';
 
 <FormField label="Verification code" hint="Enter all 6 digits.">
-  <OneTimeCodeField name="code" length={6} required />
+  <OneTimeCodeField name="code" length={6} characterCount required />
 </FormField>;
 ```
 
 Pass a positive integer as `length` (default 6). Use `defaultValue` for an initial string or
 control the field with `value` and `onChange`. The ref points to the input.
+
+Enable `characterCount` to show and announce how many digits or characters are left.
+To translate the message, pass a function that receives the remaining count and returns a string.
+Zero means the code is complete. Confirm a match only after checking the code.
 
 By default, `format="numeric"` keeps digits 0–9. Use `format="alphanumeric"` to also accept
 A–Z and a–z without changing case. Both formats convert Arabic-Indic, Persian and full-width
