@@ -30,7 +30,7 @@
     }
 
     &:not(:last-child) {
-      padding-block-end: var(--s2g-space-5);
+      padding-block-end: var(--s2g-space-4);
 
       &::after {
         content: '';
@@ -38,7 +38,7 @@
         inset-inline-start: calc((var(--s2g-space-2) - var(--s2g-border-width)) / 2);
         inset-block: calc(0.5lh + var(--s2g-space-2)) calc(var(--s2g-space-2) - 0.5lh);
         inline-size: var(--s2g-border-width);
-        background: var(--s2g-border-strong);
+        background: var(--s2g-border);
       }
     }
 
@@ -57,9 +57,9 @@
         box-sizing: border-box;
         max-inline-size: 100%;
         padding-inline: var(--s2g-space-2);
-        border-radius: var(--s2g-radius-pill);
-        background: var(--s2g-accent-soft);
-        color: var(--s2g-accent-text);
+        border-radius: var(--s2g-radius-xs);
+        background: var(--s2g-accent);
+        color: var(--s2g-on-accent);
         font-size: var(--s2g-font-size-sm);
       }
     }

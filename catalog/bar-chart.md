@@ -222,6 +222,8 @@ export function TrafficChange() {
   also display `missingLabel` (default `No data`). These readings do not affect the scale.
   Only finite values, including zero, go through `formatValue`. An empty array renders nothing.
 - Native attributes and the ref target the `dl`. Set `aria-labelledby` to a visible heading's ID
-  or provide an `aria-label`. Customize `--s2g-bar-chart-height`, `--s2g-bar-chart-track` and
+  or provide an `aria-label`. Customize `--s2g-bar-chart-height` (default `--s2g-space-2`),
+  `--s2g-bar-chart-track` and
   `--s2g-bar-chart-fill` on the chart or an ancestor. Use `[data-series="2"]` to set the fill of the
-  second series alone. Keep the bars distinct from the track.
+  second series alone. The first series follows `--s2g-accent-text`. Keep series labels visible
+  and check the bars against the track in both modes after changing the accent.

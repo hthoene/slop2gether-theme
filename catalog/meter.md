@@ -92,5 +92,5 @@ export function Storage({ used }: { used: number }) {
   for a spoken description. Native attributes and the ref target the read-only `meter`, which
   has no tab stop.
 - Customize `--s2g-meter-height` (default `--s2g-space-2`), `--s2g-meter-track` (default
-  `--s2g-border-strong`) and `--s2g-meter-fill` (default `--s2g-accent-text`) on the meter
+  `--s2g-border`) and `--s2g-meter-fill` (default `--s2g-accent-text`) on the meter
   or a parent. Keep the fill distinct from the track in both modes.

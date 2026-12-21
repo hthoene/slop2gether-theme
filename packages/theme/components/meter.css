@@ -40,7 +40,7 @@
   & > [data-marker],
   & > [data-threshold]::before {
     inline-size: 3px;
-    border-radius: var(--s2g-radius-pill);
+    border-radius: var(--s2g-radius-xs);
     background: var(--s2g-text);
     outline: var(--s2g-border-width) solid var(--s2g-surface);
 
@@ -98,8 +98,8 @@
     block-size: var(--s2g-meter-height, var(--s2g-space-2));
     overflow: hidden;
     border: 0;
-    border-radius: var(--s2g-radius-pill);
-    background: var(--s2g-meter-track, var(--s2g-border-strong));
+    border-radius: var(--s2g-radius-xs);
+    background: var(--s2g-meter-track, var(--s2g-border));
     color: var(--s2g-meter-fill, var(--s2g-accent-text));
 
     &::-webkit-meter-bar {
@@ -111,7 +111,7 @@
     &::-webkit-meter-suboptimum-value,
     &::-webkit-meter-even-less-good-value {
       background: currentColor;
-      border-radius: var(--s2g-radius-pill);
+      border-radius: var(--s2g-radius-xs);
 
       @media (prefers-reduced-motion: no-preference) {
         transition: width var(--s2g-motion-duration-fast) var(--s2g-motion-easing);

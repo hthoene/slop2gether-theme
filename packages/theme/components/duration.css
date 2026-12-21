@@ -1,5 +1,6 @@
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-duration {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: normal;
   overflow-wrap: anywhere;
 
   & > .s2g-duration-spoken {

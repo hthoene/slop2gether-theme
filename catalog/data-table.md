@@ -47,6 +47,7 @@ mark column headings with `scope="col"` and use `scope="row"` for the label that
   Left and Right. Tab continues to any links or controls inside the table.
 - Keep the identifying column first among the data columns. Text wraps even within long file names. Add `data-numeric`
   to the heading and cells of a numeric column for end alignment and tabular digits.
+  This also puts the sort chevrons before the label so they leave the end edge clear.
   Numeric body values stay together. Use regular text for long identifiers.
 - Set `--s2g-table-column-min` (default `8ch`) for text columns and `--s2g-table-inset` (default
   `var(--s2g-space-3)`) for inline padding. In a flex or grid layout, let containing items shrink

@@ -59,11 +59,16 @@ function Trend({
   const gaps = lag
     ? ' Last reading two days ago. No reading three days ago.'
     : ' No reading three days ago.';
-  const limits = showRanges ? ` · ${range.label} ${range.lower}–${range.upper}` : '';
+  const comparison = [
+    showTargets && `Target ${goal}`,
+    showRanges && `${range.label} ${range.lower}–${range.upper}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <Metric
       label={lag ? `${label} (${lag} days ago)` : label}
-      comparison={{ text: `Target ${goal}${limits}` }}
+      comparison={comparison ? { text: comparison } : undefined}
       value={
         <span className="row">
           {latest}

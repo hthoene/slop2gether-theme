@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Metric, Switch, type MetricProps } from '@slop2gether/react';
+import { FormattedNumber, Metric, Switch, type MetricProps } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const metrics: MetricProps[] = [
   {
     label: 'Newsletter subscribers',
-    value: '12,840',
+    value: <FormattedNumber value={12840} locale="en-US" />,
     comparison: { direction: 'up', text: 'Up 840 since last month' },
   },
   {

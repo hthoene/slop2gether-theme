@@ -5,6 +5,7 @@
   overflow-wrap: anywhere;
 
   & > dt {
+    font-size: var(--s2g-font-size-sm);
     font-weight: var(--s2g-weight-medium);
   }
 
@@ -23,7 +24,10 @@
     letter-spacing: -0.02em;
 
     &[data-missing] {
-      color: var(--s2g-text-secondary);
+      color: var(--s2g-text-muted);
+      font-size: var(--s2g-font-size-lg);
+      font-weight: var(--s2g-weight-medium);
+      letter-spacing: normal;
     }
   }
 
@@ -38,10 +42,10 @@
     & > [aria-hidden] {
       flex: none;
       inline-size: 1.5em;
-      border-radius: var(--s2g-radius-pill);
+      border-radius: var(--s2g-radius-xs);
       background: var(--s2g-accent-soft);
       color: var(--s2g-accent-text);
-      font-weight: var(--s2g-weight-bold);
+      font-weight: var(--s2g-weight-semibold);
       text-align: center;
     }
   }

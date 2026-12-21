@@ -1,20 +1,22 @@
 import { useState } from 'react';
-import { Badge, Checkbox, LoadMore, type LoadMoreProps } from '@slop2gether/react';
+import { Checkbox, Duration, LoadMore, type LoadMoreProps } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-const workshops = [
-  ['Sketching outdoors', '45 min'],
-  ['Mixing watercolors', '60 min'],
-  ['Linocut printing', '90 min'],
-  ['Drawing portraits', '60 min'],
-  ['Bookbinding', '90 min'],
-  ['Paper marbling', '45 min'],
-].map(([title, duration]) => ({
+const workshops = (
+  [
+    ['Sketching outdoors', 45],
+    ['Mixing watercolors', 60],
+    ['Linocut printing', 90],
+    ['Drawing portraits', 60],
+    ['Bookbinding', 90],
+    ['Paper marbling', 45],
+  ] as const
+).map(([title, minutes]) => ({
   id: title,
   content: (
-    <div className="row">
+    <div className="row" style={{ justifyContent: 'space-between' }}>
       {title}
-      <Badge>{duration}</Badge>
+      <Duration seconds={minutes * 60} locale="en-US" />
     </div>
   ),
 }));
