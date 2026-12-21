@@ -4,17 +4,36 @@ import { join } from 'node:path';
 import process from 'node:process';
 
 function readQuery(command, usage, example) {
-  const query = process.argv.slice(2).join(' ').trim().toLowerCase();
+  const args = process.argv.slice(2);
+  const json = args.includes('--json');
+  const query = args
+    .filter((arg) => arg !== '--json')
+    .join(' ')
+    .trim()
+    .toLowerCase();
   if (!query || query === '--help' || query === '-h') {
-    console.log(`Usage: ${command} <${usage}>`);
-    console.log(`Example: ${command} ${example}`);
+    const print = json && !query ? console.error : console.log;
+    print(`Usage: ${command} [--json] <${usage}>`);
+    print(`Example: ${command} ${example}`);
     process.exit(query ? 0 : 2);
   }
-  return query;
+  return { query, json };
+}
+
+function printMatches(matches, json, noMatches, format) {
+  if (!matches.length) {
+    console.error(noMatches);
+    process.exitCode = 1;
+  }
+  if (json) {
+    console.log(JSON.stringify(matches));
+    return;
+  }
+  for (const match of matches) console.log(format(match));
 }
 
 export function findComponent(command, components, catalog) {
-  const query = readQuery(command, 'name or purpose', 'choose several');
+  const { query, json } = readQuery(command, 'name or purpose', 'choose several');
   const terms = query.split(/\s+/);
   const target = query.replace(/[\s-]+/g, '');
 
@@ -29,16 +48,20 @@ export function findComponent(command, components, catalog) {
       const text = `${name} ${selector} ${useWhen}`.toLowerCase();
       return terms.every((term) => text.includes(term));
     })
-    .sort((a, b) => rank(a) - rank(b));
+    .sort((a, b) => rank(a) - rank(b))
+    .map(({ name, selector, spec, useWhen }) => ({
+      name,
+      selector,
+      spec: join(catalog, spec),
+      useWhen,
+    }));
 
-  if (!matches.length) {
-    console.error('No matching components. Try fewer words or a component name.');
-    process.exitCode = 1;
-  }
-
-  for (const { name, selector, spec, useWhen } of matches) {
-    console.log(`${name}\t${selector}\t${join(catalog, spec)}\t${useWhen}`);
-  }
+  printMatches(
+    matches,
+    json,
+    'No matching components. Try fewer words or a component name.',
+    ({ name, selector, spec, useWhen }) => [name, selector, spec, useWhen].join('\t'),
+  );
 }
 
 function readTokens(tokens, file, scope) {
@@ -57,15 +80,14 @@ function readTokens(tokens, file, scope) {
       if (!match) continue;
       const [, name, value] = match;
       const conditions = blocks.filter((block) => block.startsWith('@'));
-      const label = [scope, ...conditions].join(' ');
       if (!tokens.has(name)) tokens.set(name, []);
-      tokens.get(name).push(`${label}: ${value}`);
+      tokens.get(name).push({ scope, conditions, value });
     }
   }
 }
 
 export function findToken(command) {
-  const query = readQuery(command, 'token name or words', 'border control');
+  const { query, json } = readQuery(command, 'token name or words', 'border control');
   const tokens = new Map();
   readTokens(tokens, 'tokens.css', 'Shared');
   readTokens(tokens, 'modes/keynote.css', 'Keynote');
@@ -75,14 +97,18 @@ export function findToken(command) {
   const target = '--s2g-' + query.replace(/^--s2g-/, '').replace(/\s+/g, '-');
   const matches = [...tokens.keys()]
     .filter((name) => terms.every((term) => name.toLowerCase().includes(term)))
-    .sort((a, b) => Number(b === target) - Number(a === target));
+    .sort((a, b) => Number(b === target) - Number(a === target))
+    .map((name) => ({ name, values: tokens.get(name) }));
 
-  if (!matches.length) {
-    console.error('No matching tokens. Try fewer words or a token name.');
-    process.exitCode = 1;
-  }
-
-  for (const name of matches) {
-    console.log([name, ...tokens.get(name)].join('\t'));
-  }
+  printMatches(
+    matches,
+    json,
+    'No matching tokens. Try fewer words or a token name.',
+    ({ name, values }) => {
+      const labels = values.map(
+        ({ scope, conditions, value }) => `${[scope, ...conditions].join(' ')}: ${value}`,
+      );
+      return [name, ...labels].join('\t');
+    },
+  );
 }
