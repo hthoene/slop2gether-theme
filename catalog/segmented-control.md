@@ -16,7 +16,7 @@ between panels.
 
 - Give each group an accessible name and its own radio name. Use distinct values and mark one
   enabled radio as checked. Listen for changes on the inputs. Only the checked, enabled value
-  is submitted with the form.
+  is submitted with the form. Outside the form, set `form` on each radio to the form's ID.
 - Tab enters or leaves the group. Arrow keys move the selection and skip disabled options.
   Space selects the focused option. Keep the native inputs in their labels so the whole
   segment responds to clicks and shows the keyboard focus ring.
@@ -52,3 +52,7 @@ export function PeriodFilter() {
 For an uncontrolled group, omit `value` and set `defaultValue` or let the first enabled item
 start selected. Each item accepts `disabled`. Keep the selected value available if the options
 change. The component generates a unique radio name when you omit `name`.
+
+Pass `form={formId}` and a stable `name` to submit the selection from outside the form.
+The component forwards both to every radio. A native form reset restores the initial
+uncontrolled selection. For a controlled group, reset the state in the form's `onReset` handler.

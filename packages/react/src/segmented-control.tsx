@@ -14,6 +14,7 @@ export type SegmentedControlProps = Omit<
   label: string;
   items: readonly SegmentItem[];
   name?: string;
+  form?: string;
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -21,7 +22,7 @@ export type SegmentedControlProps = Omit<
 
 export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
   function SegmentedControl(
-    { label, items, name, value, defaultValue, onValueChange, className, ...props },
+    { label, items, name, form, value, defaultValue, onValueChange, className, ...props },
     ref,
   ) {
     const id = useId();
@@ -40,6 +41,7 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
             <input
               type="radio"
               name={name ?? id}
+              form={form}
               value={item.value}
               disabled={item.disabled}
               checked={value === undefined ? undefined : value === item.value}
