@@ -18,7 +18,7 @@ export function Visit() {
         label="Visit date"
         locale="en-GB"
         min="2028-02-01"
-        max="2028-03-31"
+        max="2032-03-31"
         isDateDisabled={(day) => day === '2028-02-18'}
         value={date}
         onValueChange={setDate}
@@ -39,6 +39,11 @@ export function Visit() {
 - Today has a dot, the selection a solid fill, keyboard focus an outline and unavailable
   dates a strike. Pass `today` to match a specific time zone or server render. The default
   is the local calendar day at render time.
+- Activate the month and year heading to jump. The side arrows page through nine years
+  at a time. Choose a year, then a month. Tab moves between groups and arrow keys move
+  within each group. Enter or Space activates the focused choice. Escape or the heading
+  returns to the original view. Choosing a month focuses the same day, clamped to the
+  month and date limits. Only activating a day changes the selection.
 - Tab through the month buttons and one day. Left and Right follow visual direction.
   Up and Down move a week. Home and End reach week boundaries. Page Up and Page Down
   move a month (Shift for a year), clamping to the last day of shorter months.
@@ -87,7 +92,9 @@ columns and six weeks. Leave cells outside the month empty to keep the grid heig
         <path d="m6 3 5 5-5 5" />
       </svg>
     </button>
-    <strong aria-live="polite" aria-atomic="true">February 2028</strong>
+    <button type="button" aria-expanded="false">
+      <strong aria-live="polite" aria-atomic="true">February 2028</strong>
+    </button>
     <button type="button" aria-label="March 2028">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
         <path d="m6 3 5 5-5 5" />
@@ -113,6 +120,7 @@ columns and six weeks. Leave cells outside the month empty to keep the grid heig
 
 ```js
 import { calendarMonth, localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
+import { connectCalendarNavigation } from '@slop2gether/theme/components/calendar-navigation.mjs';
 
 const today = localCalendarDate();
 const month = calendarMonth('2028-02-14', { locale: 'en-GB', min: '2028-02-01' });
@@ -123,7 +131,10 @@ Render `month.label`, `month.weekdays` and `month.weeks` using each item's `text
 `aria-current="date"`, the selection for `aria-selected` and `month.active` for `tabindex="0"`
 (-1 elsewhere). Mark unavailable buttons `aria-disabled="true"` and guard activation.
 Also set `disabled` on days with `outside: true` to enforce the bounds.
-Use `previous` and `next` for the month buttons' destination `date`, `label` and `disabled` state.
+Call `connectCalendarNavigation(header, month, browse)` on the div containing the three buttons.
+It handles both arrows and the month and year chooser. In `browse(date, focusDay)`, rebuild
+the view with that cursor and focus the active day if requested. Run the returned cleanup
+function before reconnecting for a new month or removing the header.
 For day keydowns, call `month.move(event.key, rtl, event.shiftKey)`. When it returns a date,
 prevent the default action, rebuild the month with that cursor and focus the active day.
 

@@ -1,4 +1,5 @@
 import { calendarMonth, localCalendarDate } from './calendar.mjs';
+import { connectCalendarNavigation } from './calendar-navigation.mjs';
 import { connectPopover } from './popover.mjs';
 
 export function isCalendarDate(value) {
@@ -84,32 +85,28 @@ function renderCalendar(input, panel) {
   calendar.innerHTML = `
     <div>
       <button type="button"></button>
-      <strong aria-live="polite" aria-atomic="true"></strong>
+      <button type="button" aria-expanded="false">
+        <strong aria-live="polite" aria-atomic="true"></strong>
+      </button>
       <button type="button"></button>
     </div>`;
-  const [previous, next] = calendar.querySelectorAll('button');
+  const header = calendar.firstElementChild;
+  const [previous, , next] = header.children;
   for (const button of [previous, next]) {
     button.innerHTML = `
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <path d="m6 3 5 5-5 5" />
       </svg>`;
   }
-  const heading = calendar.querySelector('strong');
+  let disconnect;
   const { min, max, error } = limits(input);
   const options = { min, max, locale: input.lang || undefined };
   calendar.lang = input.lang || new Intl.DateTimeFormat().resolvedOptions().locale;
 
   function browse(cursor, focus) {
     const month = calendarMonth(cursor, options);
-    heading.textContent = month.label;
-    for (const [button, target] of [
-      [previous, month.previous],
-      [next, month.next],
-    ]) {
-      button.ariaLabel = target.label;
-      button.ariaDisabled = String(target.disabled);
-      button.onclick = () => !target.disabled && browse(target.date, false);
-    }
+    disconnect?.();
+    disconnect = connectCalendarNavigation(header, month, browse);
     const grid = dayGrid(input, panel, month, browse, error);
     calendar.querySelector('table')?.remove();
     calendar.append(grid);

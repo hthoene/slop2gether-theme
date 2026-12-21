@@ -65,7 +65,8 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
 ```
 
 - Tab through the inputs and their calendar buttons in order. See [DateField](date-field.md)
-  for typing, picking, keyboard shortcuts and dismissal. Use unique IDs for each range.
+  for typing, picking, keyboard shortcuts and dismissal. Open either calendar heading
+  to jump to a year and month while keeping both drafts. Use unique IDs for each range.
 - The fields stack when they cannot fit side by side. Adjust `--s2g-date-range-min-width` per
   field and `--s2g-date-range-gap` on the group to tune wrapping and spacing.
 

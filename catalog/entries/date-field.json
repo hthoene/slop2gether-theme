@@ -1,6 +1,6 @@
 {
   "name": "DateField",
-  "useWhen": "Type a date or choose one in a themed calendar with optional start and end limits.",
+  "useWhen": "Type a date or jump to a month and year in a themed calendar with optional date limits.",
   "selector": ".s2g-date-field",
   "spec": "date-field.md"
 }
