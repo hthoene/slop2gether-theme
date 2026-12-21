@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 export type ComboboxOption = {
   value: string;
   label: string;
+  description?: string;
   keywords?: string;
   group?: string;
   disabled?: boolean;
@@ -133,7 +134,10 @@ export function ResultOptions({
         aria-selected={start + index === results.active}
         onClick={() => choose(option)}
       >
-        {option.label}
+        <span>
+          {option.label}
+          {option.description && <small>{option.description}</small>}
+        </span>
         {option.disabled && <small aria-hidden="true">{unavailableLabel}</small>}
       </div>
     ));

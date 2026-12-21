@@ -42,7 +42,9 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
       <div role="listbox" id="airports" aria-label="Destination airports">
         <div role="group" aria-labelledby="london">
           <h3 id="london">London</h3>
-          <div role="option" id="city" aria-selected="false">London City</div>
+          <div role="option" id="city" aria-selected="false">
+            <span>London City<small>LCY · East London</small></span>
+          </div>
           <div role="option" id="gatwick" aria-disabled="true" aria-selected="false">
             London Gatwick <small aria-hidden="true">Unavailable</small>
           </div>
@@ -59,6 +61,8 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
 - Open on input, click, tap or Up/Down. Keep both `aria-expanded` values synchronized.
   For static options, match the trimmed query anywhere in a label or its optional keywords,
   ignoring case. Highlight the first enabled match.
+- To distinguish similar options, put the label and a short `<small>` description in one
+  `<span>`. Keep both in the accessible name. Place any unavailable badge outside the span.
 - Keep unavailable matches visible with `aria-disabled="true"` and a visible label. Skip them
   on arrow navigation and ignore Enter, click and tap on them. If all matches are disabled,
   leave the list open with no highlight or `aria-activedescendant`.
@@ -91,7 +95,7 @@ export function Destination() {
         onValueChange={setAirport}
         listLabel="Destination airports"
         options={[
-          { value: 'LCY', label: 'London City', group: 'London' },
+          { value: 'LCY', label: 'London City', description: 'LCY · East London', group: 'London' },
           { value: 'LGW', label: 'London Gatwick', group: 'London', disabled: true },
           { value: 'LHR', label: 'London Heathrow', group: 'London' },
           {
@@ -118,6 +122,13 @@ input. Localize `listLabel`, `toggleLabel` and `emptyMessage`. The wrapper accep
 Set `disabled: true` on an individual option in `options` or `loadOptions` results to prevent
 selection. Localize the visible “Unavailable” text with `unavailableLabel`. Disabling an
 option does not clear a previously confirmed value.
+
+### Describe suggestions
+
+Set `description` on local or loaded options to show a second line in the list. For example,
+two options labelled “Portland” can show “Oregon” and “Maine” with distinct values `PDX` and
+`PWM`. Screen readers announce the label and description together. Selection still displays
+only the label and submits the value. Include the description in `keywords` to match it locally.
 
 ### Search local options
 

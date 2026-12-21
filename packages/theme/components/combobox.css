@@ -120,6 +120,16 @@
   & [role='option'] {
     cursor: pointer;
 
+    & > span > small {
+      display: block;
+      margin-block-start: var(--s2g-space-1);
+      font-size: var(--s2g-font-size-sm);
+    }
+
+    &:not([aria-selected='true'], [aria-disabled='true']) > span > small {
+      color: var(--s2g-text-secondary);
+    }
+
     &[aria-disabled='true'] {
       display: flex;
       flex-wrap: wrap;

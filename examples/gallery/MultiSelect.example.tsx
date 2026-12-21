@@ -44,7 +44,8 @@ const topics = [
 const speakers = [
   { value: 'nk', label: 'Nina Kim', group: 'Panelists' },
   { value: 'al', label: 'Avery Lee', group: 'Panelists', disabled: true },
-  { value: 'mp', label: 'Maya Patel', group: 'Panelists' },
+  { value: 'mp', label: 'Maya Patel', description: 'Toronto', group: 'Panelists' },
+  { value: 'mp2', label: 'Maya Patel', description: 'Bristol', group: 'Panelists' },
   { value: 'jl', label: 'Jordan Lee', group: 'Facilitators' },
   { value: 'mr', label: 'Maya Rivera', group: 'Facilitators' },
   { value: 'sl', label: 'Sam Lee', group: 'Facilitators' },
@@ -97,7 +98,7 @@ function MultiSelectDemo() {
         label={`Guest speakers (up to ${speakerLimit})`}
         hint={
           guests.length < speakerLimit
-            ? 'Type “Maya” and pause for 300 ms. Try “zzz” for no matches or “error” for a failure.'
+            ? 'Type “Maya” and pause for 300 ms to compare cities. Try “zzz” for no matches or “error” for a failure.'
             : undefined
         }
       >
