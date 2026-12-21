@@ -14,6 +14,7 @@ import {
 import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
 import { components } from '../../catalog/manifest.json';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
+import { ListDetailDemo } from './list-detail';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { CodeExamples, ComponentImports, exampleVariables } from './component-imports';
@@ -191,6 +192,16 @@ const cards = [
       'Search by name or role. Choose Error and retry without losing your search, or try “writer” for no matches.',
     icon: 'M3 5h18M3 12h6M3 19h6M12 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0M19 17l3 3',
     render: SearchableListDemo,
+  },
+  {
+    name: 'List and detail',
+    group: 'Templates',
+    id: 'example-list-detail',
+    selector: 'ListDetail SearchField Button Card Badge DescriptionList workshops',
+    useWhen:
+      'Search for “studio” and open a workshop. At 320 px, return to the same spot in the list.',
+    icon: 'M3 4h18v16H3z M11 4v16 M6 8h2 M6 12h2 M6 16h2 M14 8h4 M14 12h3',
+    render: ListDetailDemo,
   },
 ].map((card) => {
   const variables = exampleVariables(card.name).map(({ name }) => name);

@@ -154,6 +154,7 @@ h1 {
       #example-responsive-grid,
       #example-resizable-panels,
       #example-page-header,
+      #example-list-detail,
       #example-workspace-settings
     ) {
     grid-column: 1 / -1;
@@ -302,6 +303,10 @@ article {
   & pre > code {
     font-size: var(--s2g-font-size-sm);
   }
+}
+
+#example-list-detail .component-examples {
+  margin-block-start: var(--s2g-space-4);
 }
 
 #example-searchable-list {
