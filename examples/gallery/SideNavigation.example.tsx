@@ -11,19 +11,25 @@ const archived = [
   { id: 'exhibit', name: 'Exhibition', count: 5 },
 ];
 
+type Project = (typeof active)[number];
+
 function SideNavigationDemo() {
   const [project, setProject] = useState(active[0]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
-  function link(item: (typeof active)[number]) {
-    const hasDraft = Boolean(drafts[item.id]?.trim());
+  function hasDraft(item: Project) {
+    return Boolean(drafts[item.id]?.trim());
+  }
+
+  function link(item: Project) {
+    const dirty = hasDraft(item);
     return (
       <SidebarItem
         key={item.id}
         href={'#project-' + item.id}
         aria-current={item === project ? 'page' : undefined}
-        aria-label={`${item.name}, ${item.count} notes${hasDraft ? ', unsaved draft' : ''}`}
-        count={hasDraft ? `Draft · ${item.count}` : item.count}
+        aria-label={`${item.name}, ${item.count} notes${dirty ? ', unsaved draft' : ''}`}
+        count={dirty ? `Draft · ${item.count}` : item.count}
         onClick={(event) => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
@@ -35,15 +41,29 @@ function SideNavigationDemo() {
     );
   }
 
+  function group(summary: string, projects: Project[], open = false) {
+    const count = projects.filter(hasDraft).length;
+    return (
+      <Disclosure
+        summary={summary}
+        open={open}
+        dirty={count > 0}
+        unsavedLabel={
+          count === 1 ? '1 project with an unsaved draft' : `${count} projects with unsaved drafts`
+        }
+      >
+        {projects.map(link)}
+      </Disclosure>
+    );
+  }
+
   return (
     <SideNavigation
       label="Projects"
       items={
         <>
-          <Disclosure summary="In progress" open>
-            {active.map(link)}
-          </Disclosure>
-          <Disclosure summary="Archive">{archived.map(link)}</Disclosure>
+          {group('In progress', active, true)}
+          {group('Archive', archived)}
         </>
       }
     >
