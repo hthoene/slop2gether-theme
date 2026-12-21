@@ -6,7 +6,7 @@ import type { Example } from './gallery';
 import { useTimePickerLanguage } from './time-picker-language';
 
 const limits = { step: 900, disabledTimes: ['22:30', '23:00-01:00'] };
-const initial = { start: '22:00', end: '02:00' };
+const initial = { start: '22:00', end: '' };
 
 function TimeRangeFieldDemo() {
   const picker = useTimePickerLanguage();
@@ -99,6 +99,7 @@ function TimeRangeFieldDemo() {
         <Switch checked={duration} onChange={(event) => setDuration(event.currentTarget.checked)} />
       </label>
       {picker.control}
+      <span>Open the clock for an empty field to preview the shortest available shift.</span>
       <ChoiceForm label="Time range mode">
         {(readOnly) => (
           <>

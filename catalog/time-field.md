@@ -146,6 +146,10 @@ to `connectTimeField(input, trigger, panel, onEdit, pickerLabels)`. Use `undefin
 - Tap the clock or press Enter or Space on it. Tab through the columns and the Set button.
   Choose with a tap, Up, Down, Home or End. Only Set writes the time to the field.
   Escape, clicking outside or moving focus away keeps the original text.
+- To suggest a time when opening an empty field, pass `getEmptyPickerTime` in React or as
+  the seventh argument to `connectTimeField`. Return a 24-hour time or `undefined` for the
+  usual starting point. The picker selects the nearest available time and preserves partial
+  edits. [TimeRangeField](time-range-field.md) uses this to suggest a matching start or end.
 - Inclusive `min` and `max` can span midnight. Set `step` in seconds (default 60) from
   `min`, otherwise the initial value or midnight. Use `step="any"` to remove the step limit.
   The panel adds seconds or milliseconds when needed.

@@ -1,6 +1,10 @@
 import { forwardRef, useId, useState, type ReactNode } from 'react';
 import { formatDuration } from '@slop2gether/theme/components/duration.mjs';
-import { getTimeRangeDetails, isSameTime } from '@slop2gether/theme/components/time-field.mjs';
+import {
+  getTimeRangeDetails,
+  getTimeRangeSuggestion,
+  isSameTime,
+} from '@slop2gether/theme/components/time-field.mjs';
 import { classes } from './control.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
@@ -110,7 +114,9 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       minMinutes,
       maxMinutes,
     };
-    const { state, durationMs } = getTimeRangeDetails({ ...value, ...rules });
+    const range = { ...value, ...rules };
+    const { state, durationMs } = getTimeRangeDetails(range);
+    const getEmptyPickerTime = () => getTimeRangeSuggestion(range);
     let error = '';
     if (state === 'orderError') error = orderError;
     if (state === 'tooShort') error = minMinutesError;
@@ -137,6 +143,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
           <FormField label={startLabel}>
             <TimeField
               {...fieldProps}
+              getEmptyPickerTime={getEmptyPickerTime}
               name={startName}
               pickerLabel={startPickerLabel}
               value={value.start}
@@ -146,6 +153,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
           <FormField label={endLabel}>
             <TimeField
               {...fieldProps}
+              getEmptyPickerTime={getEmptyPickerTime}
               name={endName}
               pickerLabel={endPickerLabel}
               value={value.end}

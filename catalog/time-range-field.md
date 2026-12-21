@@ -104,6 +104,7 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
   import {
     connectTimeField,
     getTimeRangeDetails,
+    getTimeRangeSuggestion,
     validateTime,
   } from '@slop2gether/theme/components/time-field.mjs';
 
@@ -113,15 +114,8 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
   const start = document.querySelector('#from');
   const end = document.querySelector('#to');
   const message = document.querySelector('#shift-message');
-  connectTimeField(
-    start,
-    document.querySelector('#start-clock'),
-    document.querySelector('#start-times'),
-  );
-  connectTimeField(end, document.querySelector('#end-clock'), document.querySelector('#end-times'));
-
-  function checkRange() {
-    const { state, durationMs } = getTimeRangeDetails({
+  function readRange() {
+    return {
       start: start.value,
       end: end.value,
       stepBase: { start: start.defaultValue, end: end.defaultValue },
@@ -129,7 +123,25 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
       allowOvernight,
       minMinutes,
       maxMinutes,
-    });
+    };
+  }
+  for (const [field, id] of [
+    [start, 'start'],
+    [end, 'end'],
+  ]) {
+    connectTimeField(
+      field,
+      document.querySelector(`#${id}-clock`),
+      document.querySelector(`#${id}-times`),
+      undefined,
+      undefined,
+      undefined,
+      () => getTimeRangeSuggestion(readRange()),
+    );
+  }
+
+  function checkRange() {
+    const { state, durationMs } = getTimeRangeDetails(readRange());
     let error = '';
     if (state === 'orderError') error = 'Choose an end time at or after the start time.';
     if (state === 'tooShort') error = 'Choose a shift of at least 4 hours.';
@@ -191,6 +203,12 @@ export function SupportShift() {
 - Store both strings in `TimeRange` on every change, including partial edits. Only complete times
   are compared. Equal times count as zero minutes. An earlier end time blocks form submission
   by default. With `allowOvernight`, it counts as the next day and shows a hint if the range is valid.
+- With one valid time, the empty field's picker opens at the closest time that completes a
+  valid range. For example, with a 22:00 start and a four-hour minimum, the picker suggests
+  02:00 if overnight shifts are allowed and the break can be crossed. Only Set fills the field.
+  If the other time is missing or invalid, or no range fits, the picker opens as usual.
+  In HTML, call `getTimeRangeSuggestion` with the current range and the same rules as
+  `getTimeRangeDetails`. It returns a time string or `undefined`.
 - Pass optional `presets` as a list of `TimeRangePreset` objects with unique labels. Each button
   calls `onValueChange` once with both times and keeps both fields editable. The first matching
   available preset is marked current, even after typing or using a clock picker. Equivalent

@@ -25,6 +25,8 @@ export function getTimeRangeDetails(range: TimeRangeOptions): {
   durationMs: number | null;
 };
 
+export function getTimeRangeSuggestion(range: TimeRangeOptions): string | undefined;
+
 export function isTimeAvailable(
   value: string,
   options: TimeConstraints & { stepBase?: string },
@@ -67,4 +69,5 @@ export function connectTimeField(
   onEdit?: (value: string) => void,
   pickerLabels?: TimePickerLabels,
   validationMessages?: TimeValidationMessages,
+  getEmptyPickerTime?: () => string | undefined,
 ): () => void;
