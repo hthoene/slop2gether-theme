@@ -22,6 +22,8 @@ export type ResizablePanelsProps = Omit<ControlProps<'div'>, 'children'> & {
     panel: 'first' | 'second';
     collapseLabel: string;
     expandLabel: string;
+    dirty?: boolean;
+    unsavedLabel?: string;
     error?: string | null;
   };
   resetLabel?: string;
@@ -219,14 +221,17 @@ function usePanelToggle(
   if (!option) return { ...panels, toggle: undefined };
   if (atLimit) return { ...panels, toggle: null };
 
-  const { panel, collapseLabel, expandLabel } = option;
+  const { panel, collapseLabel, expandLabel, unsavedLabel = 'Unsaved changes' } = option;
   const label = collapsed ? expandLabel : collapseLabel;
-  const error = collapsed ? option.error?.trim() || undefined : undefined;
+  const dirty = collapsed ? option.dirty : undefined;
+  const error = collapsed ? option.error?.trim() : undefined;
+  const description = [dirty && unsavedLabel, error].filter(Boolean).join('. ');
   const toggle = (
     <Button
       aria-label={label}
-      aria-description={error}
-      title={error ? `${label} — ${error}` : label}
+      data-dirty={dirty}
+      aria-description={description || undefined}
+      title={description ? `${label} — ${description}` : label}
       aria-controls={panel === 'first' ? firstId : secondId}
       aria-expanded={!collapsed}
       onClick={() => setCollapsedPanel(collapsed ? undefined : panel)}
