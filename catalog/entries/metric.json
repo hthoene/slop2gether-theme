@@ -1,6 +1,6 @@
 {
   "name": "Metric",
-  "useWhen": "Show a key figure with a label and an optional comparison to a previous value.",
+  "useWhen": "Show a key figure with an optional comparison or a message for missing data.",
   "selector": ".s2g-metric",
   "spec": "metric.md"
 }
