@@ -155,17 +155,21 @@ export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderPro
 export type TableSelectionCellProps<Id extends string | number> = {
   label: string;
   selectedIds: ReadonlySet<Id>;
+  disabledIds?: ReadonlySet<Id>;
   onSelectionChange: (selection: Set<Id>) => void;
 } & ({ visibleIds: readonly Id[]; rowId?: never } | { rowId: Id; visibleIds?: never });
 
 export function TableSelectionCell<Id extends string | number>({
   label,
   selectedIds,
+  disabledIds,
   onSelectionChange,
   visibleIds,
   rowId,
 }: TableSelectionCellProps<Id>) {
-  const ids = visibleIds !== undefined ? visibleIds : [rowId];
+  const visible = visibleIds !== undefined ? visibleIds : [rowId];
+  const ids = visibleIds && disabledIds ? visible.filter((id) => !disabledIds.has(id)) : visible;
+  const disabled = !ids.length || (rowId !== undefined && disabledIds?.has(rowId));
   const checked = ids.length > 0 && ids.every((id) => selectedIds.has(id));
   const mixed = !checked && ids.some((id) => selectedIds.has(id));
   const Cell = visibleIds ? 'th' : 'td';
@@ -185,7 +189,7 @@ export function TableSelectionCell<Id extends string | number>({
         <Checkbox
           aria-label={label}
           checked={checked}
-          disabled={!ids.length}
+          disabled={disabled}
           indeterminate={mixed}
           onChange={(event) => toggle(event.currentTarget.checked)}
         />

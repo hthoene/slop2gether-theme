@@ -243,7 +243,11 @@ name that identifies its scope or matches the visible row label.
   <tr>
     <th class="s2g-table-selection" scope="col">
       <label>
-        <input class="s2g-checkbox" type="checkbox" aria-label="Select all visible exports" />
+        <input
+          class="s2g-checkbox"
+          type="checkbox"
+          aria-label="Select all unlocked exports on this page"
+        />
       </label>
     </th>
     <th scope="col">Report</th>
@@ -258,27 +262,48 @@ name that identifies its scope or matches the visible row label.
     </td>
     <th scope="row">Audience</th>
   </tr>
+  <tr>
+    <td class="s2g-table-selection">
+      <label>
+        <input
+          class="s2g-checkbox"
+          type="checkbox"
+          aria-label="Select Clicks"
+          value="clicks"
+          disabled
+        />
+      </label>
+    </td>
+    <th scope="row">Clicks (locked)</th>
+  </tr>
 </tbody>
 ```
 
 - Tab to a checkbox and press Space, or click its label. Checked rows are highlighted.
-- Track selected IDs across sorting, filtering and pagination. On each change, derive the header
-  state from the visible IDs alone. Disable it for an empty page. Set `checked` when all visible
-  rows are selected and the DOM property `indeterminate` when only some are selected.
-- Activating the mixed or unchecked header selects every visible row. Activating the checked
-  header clears those rows. Keep selections on other pages unchanged.
+- Disable the checkbox for a locked row and mark the row label as locked. Preserve the
+  checkbox's current state and keep other actions such as expanding details available.
+- Track selected IDs across sorting, filtering and pagination. Derive the header state from
+  visible, enabled rows only. Disable and uncheck the header if there are no such rows.
+  Otherwise set `checked` when all of them are selected and the DOM property `indeterminate`
+  when only some are selected.
+- Activating the mixed or unchecked header selects every visible, enabled row. Activating
+  the checked header clears those rows. Leave locked and off-page selections unchanged.
 
-In React, share a controlled set of IDs between the cells. Pass the current page's IDs to the
-header and the same stable ID used for each row's key to its cell. `TableSelectionCell` updates
-the native checkbox state and calls `onSelectionChange` with a new set.
+In React, pass the same `selectedIds` and optional `disabledIds` sets to every
+`TableSelectionCell`, including the header. Omit `disabledIds` to allow every row.
+Pass all current page IDs to the header and each row's stable key to its cell.
+`onSelectionChange` receives a new set.
 
 ```tsx
 import { useState } from 'react';
 import { DataTable, TableSelectionCell } from '@slop2gether/react/data-table';
 
-function Exports({ page }: { page: { id: string; report: string }[] }) {
+type ExportRow = { id: string; report: string; locked?: boolean };
+
+function Exports({ page }: { page: ExportRow[] }) {
   const [selectedIds, setSelectedIds] = useState(new Set<string>());
-  const selection = { selectedIds, onSelectionChange: setSelectedIds };
+  const disabledIds = new Set(page.filter((row) => row.locked).map((row) => row.id));
+  const selection = { selectedIds, disabledIds, onSelectionChange: setSelectedIds };
 
   return (
     <DataTable caption="Recent exports">
@@ -287,16 +312,16 @@ function Exports({ page }: { page: { id: string; report: string }[] }) {
           <TableSelectionCell
             {...selection}
             visibleIds={page.map(({ id }) => id)}
-            label="Select all visible exports"
+            label="Select all unlocked exports on this page"
           />
           <th scope="col">Report</th>
         </tr>
       </thead>
       <tbody>
-        {page.map(({ id, report }) => (
+        {page.map(({ id, report, locked }) => (
           <tr key={id}>
             <TableSelectionCell {...selection} rowId={id} label={`Select ${report}`} />
-            <th scope="row">{report}</th>
+            <th scope="row">{locked ? `${report} (locked)` : report}</th>
           </tr>
         ))}
       </tbody>

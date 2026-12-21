@@ -15,6 +15,7 @@ export const reports = [
   },
   {
     title: 'Clicks',
+    locked: true,
     file: 'outbound-link-clicks-2026-03.csv',
     rows: 5922,
     size: '680 KB',
