@@ -1,0 +1,6 @@
+{
+  "name": "PhotoEssay",
+  "useWhen": "Show a sequence of portrait and landscape images with optional captions in an article.",
+  "selector": ".s2g-photo-essay",
+  "spec": "photo-essay.md"
+}
