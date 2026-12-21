@@ -2,7 +2,52 @@ import { useState } from 'react';
 import { CodeBlock, CopyButton, Disclosure, SegmentedControl } from '@slop2gether/react';
 import { formatComponentImports } from '../../packages/theme/bin/format-imports.mjs';
 
-declare const catalogExamples: Record<string, { html: string[]; react: string[] }>;
+type CSSVariable = {
+  name: string;
+  values: { scope: string; conditions: string[]; value: string }[];
+};
+
+declare const catalogExamples: Record<
+  string,
+  { html: string[]; react: string[]; variables: CSSVariable[] }
+>;
+
+function ComponentVariables({ name }: { name: string }) {
+  const { variables } = catalogExamples[name];
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Disclosure
+      className="component-variables"
+      summary={`CSS variables & defaults (${variables.length})`}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      {!variables.length && <p>No public CSS variables found for {name}.</p>}
+      {open && variables.length > 0 && (
+        <ul aria-label={`CSS variables for ${name}`}>
+          {variables.map(({ name: variable, values }) => (
+            <li key={variable}>
+              <div>
+                <code>{variable}</code>
+                {!values.length && <p>No CSS default</p>}
+                {values.map(({ scope, conditions, value }, index) => (
+                  <p key={index}>
+                    {[scope, ...conditions].join(' ')}: <code>{value}</code>
+                  </p>
+                ))}
+              </div>
+              <CopyButton
+                text={variable}
+                aria-label={`Copy ${variable} for ${name}`}
+                errorMessage="Copy failed"
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </Disclosure>
+  );
+}
 
 function CodeExamples({ name }: { name: string }) {
   const { html, react } = catalogExamples[name];
@@ -74,6 +119,7 @@ export function ComponentImports({ name, spec }: ComponentImportsProps) {
         </CopyButton>
       </Disclosure>
       <CodeExamples name={name} />
+      <ComponentVariables name={name} />
     </>
   );
 }
