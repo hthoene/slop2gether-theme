@@ -20,7 +20,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Identify compatible TypeScript builds
+      - name: Identify compatible check caches
         id: build
         env:
           CONFIG: >-
@@ -29,17 +29,29 @@ jobs:
               'examples/newsletters/package.json', 'examples/newsletters/tsconfig.json') }}
         shell: bash
         run: |
-          # A changed file list can leave obsolete modules in dist after an incremental build.
-          paths=$(git ls-files -z packages/react/src 'examples/newsletters/*.tsx' | git hash-object --stdin)
-          echo "prefix=typescript-$RUNNER_OS-$CONFIG-$paths-" >> "$GITHUB_OUTPUT"
+          echo "prefix=checks-$RUNNER_OS-$CONFIG-" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: |
             packages/react/dist
             examples/newsletters/dist
-          key: >-
-            ${{ steps.build.outputs.prefix }}${{ hashFiles('packages/react/src/**', 'examples/newsletters/*.tsx') }}
+            node_modules/.cache/prettier
+            node_modules/.cache/typescript-sources
+          key: ${{ steps.build.outputs.prefix }}${{ github.sha }}
           restore-keys: ${{ steps.build.outputs.prefix }}
+      - name: Discard TypeScript outputs after source removals or renames
+        shell: bash
+        run: |
+          export LC_ALL=C
+          sources=node_modules/.cache/typescript-sources
+          mkdir -p node_modules/.cache
+          git ls-files packages/react/src 'examples/newsletters/*.tsx' | sort > "$sources.new"
+          touch "$sources"
+          comm -23 "$sources" "$sources.new" > "$RUNNER_TEMP/removed"
+          if [[ ! -s $sources || -s $RUNNER_TEMP/removed ]]; then
+            rm -rf packages/react/dist examples/newsletters/dist
+          fi
+          mv "$sources.new" "$sources"
       - run: npm run check
         env:
           CHROME_BIN: /usr/bin/google-chrome
