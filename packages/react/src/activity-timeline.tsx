@@ -5,7 +5,7 @@ export type ActivityTimelineItem = {
   id: string;
   dateTime: string;
   time: string;
-  event: string;
+  event: ReactNode;
   details?: ReactNode;
   isNew?: boolean;
 };

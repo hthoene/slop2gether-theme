@@ -48,9 +48,10 @@ Pass an array of members, `'loading'` or `'error'` as `members` and your load fu
 
 ## Activity history template
 
-Choose **Templates** or open `#example-activity-history`. Search for `Theo` and select **4–5 Mar**
-to see two days of edits. Switch to **6 Mar** for no matches. Remove individual filters or
-choose **Clear all filters** to restore the full timeline.
+Choose **Templates** or open `#example-activity-history`. Search for `notes draft` to see
+both terms highlighted across two days. Each event must contain every term in its title or
+details, in any order and regardless of case. Select **6 Mar** to see only the approval.
+Remove individual filters or choose **Clear all filters** to restore the full timeline.
 
 Copy [ActivityHistory](activity-history.tsx) from **Code examples** into a themed React app.
 Pass `events` with stable IDs, ISO timestamps including a time zone, event titles and optional

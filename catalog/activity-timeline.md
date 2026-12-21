@@ -61,8 +61,9 @@ import { ActivityTimeline } from '@slop2gether/react/activity-timeline';
 ```
 
 Supply a unique, stable `id` per event. The component preserves the supplied order, accepts React
-nodes for `details` and renders nothing for an empty array. Native attributes and the ref target
-the outer `ol`.
+nodes for `event` and `details` and renders nothing for an empty array. Keep `event` visible and
+inline inside `strong`. For example, use `Highlight` to mark search terms in both fields.
+Native attributes and the ref target the outer `ol`.
 
 Set `isNew: true` on individual items in either layout. Pass `newLabel` to the timeline to
 translate the label (default `New`). The application decides which items are new and when to

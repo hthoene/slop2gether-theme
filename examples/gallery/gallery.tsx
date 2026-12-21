@@ -221,8 +221,8 @@ const cards = [
     group: 'Templates',
     id: 'example-activity-history',
     selector:
-      'ActivityHistory ActivityTimeline SearchField DateRangeField ActiveFilters EmptyState',
-    useWhen: 'Search for “Theo” and choose 4–5 Mar to find his edits. Try 6 Mar for no matches.',
+      'ActivityHistory ActivityTimeline Highlight SearchField DateRangeField ActiveFilters EmptyState',
+    useWhen: 'Search for “notes draft” to find two events. Choose 6 Mar to see only the approval.',
     icon: 'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2',
     render: ActivityHistoryDemo,
   },
