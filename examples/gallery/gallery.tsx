@@ -232,8 +232,9 @@ const cards = [
     group: 'Templates',
     id: 'example-notification-inbox',
     selector:
-      'NotificationInbox notifications unread SegmentedControl Avatar Badge Button EmptyState Stack',
-    useWhen: 'Mark all as read. Undo restores the last batch and keeps later individual changes.',
+      'NotificationInbox notifications unread SearchField Highlight SegmentedControl Avatar Badge ' +
+      'Button EmptyState FormField Stack',
+    useWhen: 'Search for “studio notes”, choose Unread, mark the matches as read and try Undo.',
     icon: 'M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3z M9 20a4 4 0 0 0 6 0',
     render: NotificationInboxDemo,
   },

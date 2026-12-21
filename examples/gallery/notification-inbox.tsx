@@ -1,5 +1,16 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Avatar, Badge, Button, EmptyState, SegmentedControl, Stack } from '@slop2gether/react';
+import {
+  Avatar,
+  Badge,
+  Button,
+  EmptyState,
+  FormField,
+  Highlight,
+  SearchField,
+  SegmentedControl,
+  Stack,
+} from '@slop2gether/react';
+import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
 
 type Notification = { id: string; sender: string; message: string; read: boolean };
 type InboxProps = {
@@ -8,7 +19,15 @@ type InboxProps = {
   onMarkUnread: (ids: string[]) => void;
 };
 
-function NotificationRow({ item, onToggle }: { item: Notification; onToggle: () => void }) {
+function NotificationRow({
+  item,
+  terms,
+  onToggle,
+}: {
+  item: Notification;
+  terms: string[];
+  onToggle: () => void;
+}) {
   const action = item.read ? 'Mark as unread' : 'Mark as read';
   return (
     <Stack role="listitem" direction="row" justify="space-between" gap="small">
@@ -16,10 +35,14 @@ function NotificationRow({ item, onToggle }: { item: Notification; onToggle: () 
         <Avatar name={item.sender} aria-hidden="true" />
         <div style={{ flex: 1 }}>
           <Stack direction="row" gap="small">
-            <strong>{item.sender}</strong>
+            <strong>
+              <Highlight query={terms}>{item.sender}</Highlight>
+            </strong>
             {item.read ? <Badge>Read</Badge> : <Badge variant="info">Unread</Badge>}
           </Stack>
-          <div style={{ color: 'var(--s2g-text-secondary)' }}>{item.message}</div>
+          <div style={{ color: 'var(--s2g-text-secondary)' }}>
+            <Highlight query={terms}>{item.message}</Highlight>
+          </div>
         </div>
       </Stack>
       <Button
@@ -34,11 +57,15 @@ function NotificationRow({ item, onToggle }: { item: Notification; onToggle: () 
 }
 
 function InboxActions({
+  searching,
+  focusSearch,
   canMarkAll,
   canUndo,
   onMarkAll,
   onUndo,
 }: {
+  searching: boolean;
+  focusSearch: () => void;
   canMarkAll: boolean;
   canUndo: boolean;
   onMarkAll: () => void;
@@ -49,7 +76,8 @@ function InboxActions({
   const pendingFocus = useRef<HTMLButtonElement | null>(null);
 
   useLayoutEffect(() => {
-    pendingFocus.current?.focus();
+    if (pendingFocus.current?.disabled) focusSearch();
+    else pendingFocus.current?.focus();
     pendingFocus.current = null;
   });
 
@@ -64,11 +92,11 @@ function InboxActions({
           onMarkAll();
         }}
       >
-        Mark all as read
+        {searching ? 'Mark matches as read' : 'Mark all as read'}
       </Button>
       <Button
         ref={undo}
-        aria-label="Undo mark all as read"
+        aria-label="Undo last batch of notifications marked as read"
         disabled={!canUndo}
         onClick={() => {
           pendingFocus.current = markAll.current;
@@ -81,13 +109,48 @@ function InboxActions({
   );
 }
 
+function EmptyInbox({ searching, hasItems }: { searching: boolean; hasItems: boolean }) {
+  if (searching) {
+    return (
+      <EmptyState
+        headingAs="h3"
+        heading={hasItems ? 'No unread matches' : 'No matching notifications'}
+        description={
+          hasItems
+            ? 'Choose All to see matching notifications you’ve already read.'
+            : 'Try another sender or message, or clear the search.'
+        }
+      />
+    );
+  }
+  return (
+    <EmptyState
+      headingAs="h3"
+      heading={hasItems ? 'No unread notifications' : 'No notifications yet'}
+      description={
+        hasItems
+          ? 'You’re all caught up. Choose All to revisit earlier notifications.'
+          : 'New notifications will appear here.'
+      }
+    />
+  );
+}
+
 export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: InboxProps) {
+  const [query, setQuery] = useState('');
+  const search = useRef<HTMLInputElement>(null);
   const [view, setView] = useState('all');
   const [lastBatch, setLastBatch] = useState<string[]>([]);
   const filter = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const unread = notifications.filter((item) => !item.read);
-  const visible = view === 'all' ? notifications : unread;
+  const terms = query.match(/\S+/g) ?? [];
+  const searching = terms.length > 0;
+  const patterns = terms.map(highlightPattern);
+  const matches = notifications.filter(({ sender, message }) =>
+    patterns.every((pattern) => pattern.test(sender) || pattern.test(message)),
+  );
+  const unread = matches.filter((item) => !item.read);
+  const visible = view === 'all' ? matches : unread;
   const readIds = new Set(notifications.filter((item) => item.read).map((item) => item.id));
   const restorable = lastBatch.filter((id) => readIds.has(id));
 
@@ -116,6 +179,14 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
 
   return (
     <Stack gap="large">
+      <FormField label="Search notifications">
+        <SearchField
+          ref={search}
+          placeholder="Sender or message"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </FormField>
       <Stack direction="row" justify="space-between">
         <Stack direction="row" gap="small">
           <SegmentedControl
@@ -129,10 +200,16 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
             ]}
           />
           <div role="status" style={{ margin: 0 }}>
-            <Badge variant={unread.length ? 'info' : 'success'}>{`${unread.length} unread`}</Badge>
+            <Badge variant={unread.length ? 'info' : 'success'}>
+              {searching
+                ? `${visible.length} shown · ${unread.length} unread`
+                : `${unread.length} unread`}
+            </Badge>
           </div>
         </Stack>
         <InboxActions
+          searching={searching}
+          focusSearch={() => search.current?.focus()}
           canMarkAll={unread.length > 0}
           canUndo={restorable.length > 0}
           onMarkAll={markAll}
@@ -142,19 +219,16 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
       {visible.length ? (
         <Stack ref={list} role="list" aria-label="Notifications" gap="large">
           {visible.map((item) => (
-            <NotificationRow key={item.id} item={item} onToggle={() => toggle(item)} />
+            <NotificationRow
+              key={item.id}
+              item={item}
+              terms={terms}
+              onToggle={() => toggle(item)}
+            />
           ))}
         </Stack>
       ) : (
-        <EmptyState
-          headingAs="h3"
-          heading={notifications.length ? 'No unread notifications' : 'No notifications yet'}
-          description={
-            notifications.length
-              ? 'You’re all caught up. Choose All to revisit earlier notifications.'
-              : 'New notifications will appear here.'
-          }
-        />
+        <EmptyInbox searching={searching} hasItems={matches.length > 0} />
       )}
     </Stack>
   );
