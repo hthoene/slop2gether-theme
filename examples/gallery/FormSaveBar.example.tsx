@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Checkbox, FormField, FormSaveBar, TextField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
@@ -10,11 +10,13 @@ function useEventDraft() {
   const [failNext, setFailNext] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string>();
   const firstField = useRef<HTMLInputElement>(null);
   const dirty = saved.name !== draft.name || saved.venue !== draft.venue;
 
   function edit(next: typeof draft) {
     setDraft(next);
+    if (next.name) setNameError(undefined);
     setError(null);
   }
 
@@ -44,6 +46,8 @@ function useEventDraft() {
     edit,
     save,
     firstField,
+    nameError,
+    setNameError,
     failNext,
     setFailNext,
     bar: { dirty, saving, error, onDiscard },
@@ -51,19 +55,29 @@ function useEventDraft() {
 }
 
 function FormSaveBarDemo() {
-  const { draft, edit, save, firstField, failNext, setFailNext, bar } = useEventDraft();
+  const formId = useId();
+  const { draft, edit, save, firstField, nameError, setNameError, failNext, setFailNext, bar } =
+    useEventDraft();
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        void save();
-      }}
-    >
-      <div className="s2g-form-save-fields">
-        <FormField label="Event name">
+    <>
+      <form
+        id={formId}
+        className="s2g-form-save-fields"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
+        <FormField label="Event name (required)" error={nameError}>
           <TextField
             ref={firstField}
+            required
+            onInvalid={(event) => {
+              event.preventDefault();
+              setNameError('Enter an event name.');
+              event.currentTarget.focus();
+            }}
             value={draft.name}
             readOnly={bar.saving}
             onChange={(event) => edit({ ...draft, name: event.target.value })}
@@ -84,9 +98,9 @@ function FormSaveBarDemo() {
           />
           Fail next save
         </label>
-      </div>
-      <FormSaveBar {...bar} />
-    </form>
+      </form>
+      <FormSaveBar {...bar} form={formId} />
+    </>
   );
 }
 

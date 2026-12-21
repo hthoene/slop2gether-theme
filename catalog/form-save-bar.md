@@ -6,18 +6,16 @@ Keep a form's save status and actions together below its fields. Load the base a
 
 ```html
 <div data-s2g-theme="keynote">
-  <form>
-    <div class="s2g-form-save-fields">
-      <label>Venue <input class="s2g-text-field" name="venue" value="Riverside Park" /></label>
-    </div>
-    <div class="s2g-form-save-bar" data-state="unsaved">
-      <span role="status">Unsaved changes</span>
-      <div>
-        <button class="s2g-button" type="button">Discard</button>
-        <button class="s2g-button" type="submit" data-variant="primary">Save</button>
-      </div>
-    </div>
+  <form id="event" class="s2g-form-save-fields">
+    <label>Venue <input class="s2g-text-field" name="venue" value="Riverside Park" /></label>
   </form>
+  <div class="s2g-form-save-bar" data-state="unsaved">
+    <span role="status">Unsaved changes</span>
+    <div>
+      <button class="s2g-button" type="button">Discard</button>
+      <button class="s2g-button" type="submit" form="event" data-variant="primary">Save</button>
+    </div>
+  </div>
 </div>
 ```
 
@@ -48,6 +46,7 @@ successful edits. It never submits the form. Keep both values above views that u
 import { FormSaveBar } from '@slop2gether/react/form-save-bar';
 
 <FormSaveBar
+  form="event"
   dirty={draft !== saved}
   saving={saving}
   error={error}
@@ -59,6 +58,9 @@ import { FormSaveBar } from '@slop2gether/react/form-save-bar';
 />;
 ```
 
-Place the bar inside the form. Compare individual fields for object drafts. Pass a localized
-error string on failure and customize `savedLabel`, `unsavedLabel`, `savingLabel`, `discardLabel`
-and `saveLabel`. Native attributes and the ref target the bar.
+For a separate bar, pass the target form's unique ID as `form`. Only the Save button receives
+this attribute, so the browser validates the linked form before calling its submit handler.
+Omit `form` when the bar is inside the form. Other native attributes and the ref target the bar.
+
+Compare individual fields for object drafts. Pass a localized error string on failure and
+customize `savedLabel`, `unsavedLabel`, `savingLabel`, `discardLabel` and `saveLabel`.
