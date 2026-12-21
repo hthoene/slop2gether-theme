@@ -40,6 +40,7 @@ export type CommandPaletteProps = Omit<
   clearLabel?: string;
   closeLabel?: string;
   emptyMessage?: string;
+  formatResults?: (total: number, available: number) => string;
   unavailableLabel?: string;
   unavailableMessage?: string;
   hint?: string;
@@ -131,7 +132,19 @@ function useCommands(source: CommandSource, onAction: CommandPaletteProps['onAct
     setQuery(text);
     setValue(undefined);
   }
-  return { dialog, selected, groups, matches, terms, active, query, filter, navigate, run };
+  return {
+    dialog,
+    selected,
+    groups,
+    matches,
+    terms,
+    active,
+    available: enabled.length,
+    query,
+    filter,
+    navigate,
+    run,
+  };
 }
 
 type CommandControls = { id: string; commands: ReturnType<typeof useCommands> };
@@ -259,6 +272,7 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       clearLabel,
       closeLabel = 'Close',
       emptyMessage = 'No actions found. Try a different search.',
+      formatResults,
       unavailableLabel = 'Unavailable',
       unavailableMessage = 'All matches are unavailable.',
       hint = '↑ ↓ to navigate · Enter to run',
@@ -269,7 +283,9 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
   ) {
     const id = useId();
     const commands = useCommands({ items, recentValues, shortcutLabels }, onAction);
-    const { dialog, matches, active } = commands;
+    const { dialog, matches, available } = commands;
+    const unavailable = matches.length > 0 && available === 0;
+    const summary = matches.length ? formatResults?.(matches.length, available) : undefined;
     useImperativeHandle(ref, () => dialog.current!, []);
 
     return (
@@ -297,8 +313,12 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
           shortcutLabels={shortcutLabels}
         />
         <div className="s2g-command-footer">
-          <span id={id + '-hint'} aria-live="polite">
-            {matches.length > 0 && active < 0 ? unavailableMessage : hint}
+          <span>
+            <span aria-live="polite" aria-atomic="true">
+              {formatResults && <span className="s2g-command-count">{summary}</span>}
+              {unavailable && <span id={id + '-hint'}>{unavailableMessage}</span>}
+            </span>
+            {!unavailable && <span id={id + '-hint'}>{hint}</span>}
           </span>
           <Button onClick={() => dialog.current?.requestClose()}>{closeLabel}</Button>
         </div>

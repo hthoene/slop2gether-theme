@@ -104,6 +104,12 @@
     scroll-margin-block-start: var(--_s2g-command-row);
   }
 
+  & .s2g-command-count {
+    display: block;
+    min-block-size: 1lh;
+    color: var(--s2g-text);
+  }
+
   & .s2g-command-footer {
     display: flex;
     flex-wrap: wrap;
