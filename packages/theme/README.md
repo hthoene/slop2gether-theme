@@ -81,6 +81,21 @@ For local variables, `scope` is the component name and `conditions` can include 
 Values preserve CSS declarations and `var()` fallbacks. An input without a CSS default has an
 empty `values` array. Unknown components and components with no variables return exit code 1.
 
+## Inspect imported stylesheets
+
+Use `--imports` with a component name or a unique CSS class to follow local `@import` rules
+in the installed component stylesheets.
+
+```sh
+npm exec --offline -- s2g-find-component --imports PageHeader
+npm exec --offline -- s2g-find-component --imports .s2g-page-header --json
+```
+
+PageHeader imports ActionMenu directly and Button through ActionMenu. With `--json`, the
+component result includes its own `stylesheet` and two arrays of package-relative paths,
+`direct` and `indirect`. Each imported file appears once, with direct imports taking precedence.
+A component without imports returns two empty arrays.
+
 ## Read a complete catalog entry
 
 Pass one catalog name to `--spec` to print the full Markdown file, including rules and examples.
