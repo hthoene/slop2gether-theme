@@ -3,6 +3,13 @@ import { DateField, FormField, Switch } from '@slop2gether/react';
 import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
 import type { Example } from './gallery';
 
+const visitDates = [
+  { label: 'Tour · Jun 11', date: '2027-06-11' },
+  { label: 'Talk · Jun 16', date: '2027-06-16' },
+  { label: 'Lab · Jun 24', date: '2027-06-24' },
+  { label: 'Fair · Jul 1', date: '2027-07-01' },
+];
+
 function isClosed(date: string) {
   const day = new Date(date).getUTCDay();
   return day === 0 || day === 6 || date === '2027-06-16';
@@ -32,6 +39,7 @@ function DateFieldDemo() {
       >
         <DateField
           name="visit"
+          presets={visitDates}
           isDateDisabled={excludeClosed ? isClosed : undefined}
           min={limited ? '2027-06-01' : undefined}
           max={limited ? '2027-06-30' : undefined}

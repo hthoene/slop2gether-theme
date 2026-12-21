@@ -1,3 +1,5 @@
+@import './button.css';
+@import './stack.css';
 @import './text-field.css';
 @import './calendar.css';
 @import './popover.css';
@@ -6,8 +8,19 @@
   position: relative;
   min-inline-size: 0;
 
+  &:has(> .s2g-date-presets) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2g-space-2);
+
+    & > .s2g-date-presets > .s2g-button {
+      font-weight: var(--s2g-weight-medium);
+    }
+  }
+
   & > button {
     position: absolute;
+    grid-row: 1 / 2;
     inset-block: 0;
     inset-inline-end: 0;
   }
