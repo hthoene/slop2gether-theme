@@ -36,15 +36,39 @@ Use [FormField](form-field.md) for the label and messages. Include its CSS with 
   invalid and describe the fix in text. Focus the first invalid field after submission. Once valid,
   remove the error, its ID from `aria-describedby` and `aria-invalid`. Keep any hint IDs.
 
+## Optional character count
+
+Set `maxlength` on a text input and append the counter ID to `aria-describedby` alongside any
+hint and error IDs. Place this sibling after the input, outside the label.
+
+```html
+<span class="s2g-character-count" id="project-name-count">
+  <span>20 characters left</span>
+  <span role="status"></span>
+</span>
+```
+
+On initialization, input, programmatic edits and after a form reset, subtract `input.value.length`
+from `input.maxLength`. Native limits count UTF-16 code units, so some emoji use two or more.
+Update the first span while space remains. At zero, clear it, set `data-limit="true"` on the
+counter and put “Character limit reached” in the status. Clear the status and attribute when
+space returns. This keeps the count available on focus without announcing every keystroke.
+Reaching the limit is valid. For an overlong imported value, show how much to remove.
+
 ## React
 
 ```tsx
 import { FormField, TextField } from '@slop2gether/react';
 
 <FormField label="Project name (required)">
-  <TextField id="project-name" name="projectName" required />
+  <TextField id="project-name" name="projectName" required maxLength={20} characterCount />
 </FormField>;
 ```
 
 The default type is `text`. Pass `defaultValue` for an initial value or `value` with `onChange`
 for controlled editing. Pass optional `hint` and `error` messages to FormField.
+
+Enable `characterCount` with a nonnegative integer `maxLength`. Omit `characterCount` to keep
+the native limit alone. To localize the message, pass a function as `characterCount` receiving
+the remaining count (zero at the limit, negative for overlong values).
+The counter is inactive for `type="number"`, which has no native length limit.

@@ -1,7 +1,7 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { TextField, type TextFieldProps } from './text-field.js';
 
-export type SearchFieldProps = Omit<TextFieldProps, 'type'> & {
+export type SearchFieldProps = Omit<TextFieldProps, 'type' | 'characterCount'> & {
   clearLabel?: string;
 };
 

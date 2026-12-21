@@ -9,7 +9,7 @@ import {
 import { Button } from './button.js';
 import { TextField, type TextFieldProps } from './text-field.js';
 
-export type PasswordFieldProps = Omit<TextFieldProps, 'type'> & {
+export type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'characterCount'> & {
   showLabel?: string;
   hideLabel?: string;
 };

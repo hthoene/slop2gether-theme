@@ -37,11 +37,11 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
         error={state === 'Error' ? error : null}
       >
         {type === 'TextField' ? (
-          <TextField {...textProps} defaultValue="Studio notes" />
+          <TextField {...textProps} defaultValue="Studio notes" maxLength={20} characterCount />
         ) : type === 'PasswordField' ? (
           <PasswordField {...textProps} autoComplete="new-password" defaultValue="Studio-42" />
         ) : type === 'Textarea' ? (
-          <Textarea {...textProps} defaultValue="Weekly sketches and ideas." rows={2} />
+          <Textarea {...textProps} defaultValue="Weekly sketches." maxLength={40} characterCount />
         ) : (
           <Select {...props} defaultValue="Team only">
             <option>Only me</option>

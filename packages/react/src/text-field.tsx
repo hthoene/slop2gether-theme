@@ -1,15 +1,30 @@
 import { forwardRef } from 'react';
+import { useCharacterCount, type CharacterCountProps } from './character-count.js';
 import { classes, type ControlProps } from './control.js';
 
-export type TextFieldProps = Omit<ControlProps<'input'>, 'children' | 'type'> & {
-  type?: 'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number';
-};
+export type TextFieldProps = Omit<ControlProps<'input'>, 'children' | 'type'> &
+  CharacterCountProps & {
+    type?: 'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number';
+  };
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { type = 'text', className, ...props },
+  { type = 'text', className, characterCount, ...props },
   ref,
 ) {
+  const { attributes, counter } = useCharacterCount(
+    ref,
+    type !== 'number' && characterCount,
+    props,
+  );
   return (
-    <input {...props} ref={ref} type={type} className={classes('s2g-text-field', className)} />
+    <>
+      <input
+        {...props}
+        {...attributes}
+        type={type}
+        className={classes('s2g-text-field', className)}
+      />
+      {counter}
+    </>
   );
 });
