@@ -58,7 +58,7 @@ Place a named navigation region next to a list or table with a known page count.
   <span class="s2g-notice" data-variant="error" dir="auto">Enter a whole number from 1 to 24.</span>
   ```
 
-- **Layout** — Below 18rem of available width, the first and last buttons disappear. The field
+- **Layout** — Below 18rem of available width, the first and last arrows disappear. The field
   still reaches any page. Set its width for the longest page number. Override `--s2g-primary`
   and `--s2g-on-primary` together on the navigation to change the current page treatment locally.
 
@@ -70,8 +70,22 @@ mounting and call its returned cleanup on removal. It shows the numbers in place
 and outer arrows only when the full row fits.
 
 Show up to seven slots. Keep both ends and the immediate neighbors visible, with a noninteractive
-ellipsis for each omitted range. Mark the current button with `aria-current="page"` and ignore
+ellipsis for each omitted range. Mark the current page control with `aria-current="page"` and ignore
 repeat activation. Keep focus on the chosen page as the range shifts.
+
+## Page links
+
+When results have stable URLs, replace the number and arrow buttons with anchors. Include
+active filters and sorting in each URL. Keep the current page link copyable. For unavailable
+arrows, omit `href` and retain keyboard focus with `role="link"`, `tabindex="0"` and
+`aria-disabled="true"`. Enter follows an available link.
+
+```html
+<a role="link" tabindex="0" aria-label="Previous page" aria-disabled="true">‹</a>
+<a href="?page=1" aria-label="Page 1" aria-current="page">1</a>
+<a href="?page=2" aria-label="Page 2">2</a>
+<a href="?page=2" aria-label="Next page">›</a>
+```
 
 ## React
 
@@ -104,8 +118,14 @@ export function Archive({ issues }: { issues: string[] }) {
 }
 ```
 
-Set `showPageNumbers` to offer numbered buttons when they fit. Set `pageLabel` to translate
-number button names, for example `pageLabel={(number) => "Go to page " + number}`.
+Set `showPageNumbers` to offer page numbers when they fit. Set `pageLabel` to translate
+their accessible names, for example `pageLabel={(number) => "Go to page " + number}`.
+
+Pass `pageHref={(number) => "/archive?page=" + number}` to render links for numbers and
+arrows. Read the initial page from the URL so a copied link opens the same results. Plain
+clicks and Enter still use `onPageChange` for in-place navigation, including jumps from the
+field. Update the URL there if needed. Modified clicks, middle clicks and the context menu
+keep their browser behavior. Omit `pageHref` to use buttons.
 
 `page` is controlled. `onPageChange` receives a different, valid page number. Use the optional
 `labels` object to translate `first`, `previous`, `page`, `next` and `last`. Include the Enter

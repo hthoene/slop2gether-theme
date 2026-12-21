@@ -75,7 +75,7 @@
     display: none;
   }
 
-  & :is(button, input) {
+  & :is(a, button, input) {
     box-sizing: border-box;
     min-inline-size: var(--s2g-control-height);
     min-block-size: var(--s2g-control-height);
@@ -93,7 +93,7 @@
     }
   }
 
-  & :is(input, button[aria-current='page']) {
+  & :is(input, [aria-current='page']) {
     background: var(--s2g-primary);
     color: var(--s2g-on-primary);
     font-weight: var(--s2g-weight-semibold);
@@ -119,10 +119,11 @@
     }
   }
 
-  & button {
+  & :is(a, button) {
     display: grid;
     place-items: center;
     cursor: pointer;
+    text-decoration: none;
 
     & > svg {
       inline-size: var(--s2g-icon-size);
@@ -157,7 +158,7 @@
     }
   }
 
-  & > button {
+  & > :is(a, button) {
     @container (width < 18rem) {
       &:first-child,
       &:last-child {
