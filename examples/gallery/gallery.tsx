@@ -1,6 +1,13 @@
 import { useLayoutEffect, useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Button, EmptyState, SearchField, SegmentedControl, Select } from '@slop2gether/react';
+import {
+  Button,
+  EmptyState,
+  SearchField,
+  SegmentedControl,
+  Select,
+  SkipLink,
+} from '@slop2gether/react';
 import { components } from '../../catalog/manifest.json';
 import { ProgressDemo } from './progress';
 import {
@@ -289,31 +296,38 @@ function Results({ filters, width, reset }: ResultsProps) {
           {matches.size} of {cards.length} components
         </p>
       </div>
-      {matches.size === 0 && (
-        <EmptyState
-          heading="No matching components"
-          description="Try another search or category."
-        />
-      )}
-      <div className="cards" data-width={width} key={reset}>
-        {cards.map((card) => (
-          <article key={card.name} id={card.id} tabIndex={-1} hidden={!matches.has(card)}>
-            <h2>
-              <a
-                href={'#' + card.id}
-                title={`Link to ${card.name} example`}
-                aria-current={target === card ? 'location' : undefined}
-              >
-                <Icon path={card.icon} />
-                {card.name}
-                <Icon path="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2" />
-              </a>
-            </h2>
-            <p>{card.useWhen}</p>
-            <card.render />
-          </article>
-        ))}
-      </div>
+      <main id="gallery-results" tabIndex={-1}>
+        {matches.size === 0 && (
+          <EmptyState
+            heading="No matching components"
+            description="Try another search or category."
+          />
+        )}
+        <div className="cards" data-width={width} key={reset}>
+          {cards.map((card) => (
+            <article key={card.name} id={card.id} tabIndex={-1} hidden={!matches.has(card)}>
+              <h2>
+                <a
+                  href={'#' + card.id}
+                  title={`Link to ${card.name} example`}
+                  aria-current={target === card ? 'location' : undefined}
+                >
+                  <Icon path={card.icon} />
+                  {card.name}
+                  <Icon
+                    path={
+                      'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 ' +
+                      'M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2'
+                    }
+                  />
+                </a>
+              </h2>
+              <p>{card.useWhen}</p>
+              <card.render />
+            </article>
+          ))}
+        </div>
+      </main>
     </>
   );
 }
@@ -326,7 +340,8 @@ function Gallery() {
 
   return (
     <div data-s2g-theme={mode}>
-      <main>
+      <SkipLink href="#gallery-results">Skip to components</SkipLink>
+      <div className="gallery-layout">
         <Header mode={mode} change={setMode} />
         <div className="bar tools">
           <SearchField
@@ -353,7 +368,7 @@ function Gallery() {
           </div>
         </div>
         <Results filters={filters} width={width} reset={reset} />
-      </main>
+      </div>
     </div>
   );
 }
