@@ -57,6 +57,7 @@ npm exec --offline -- s2g-find-component --list --json
 npm exec --offline -- s2g-find-component choose several
 npm exec --offline -- s2g-find-component --token --s2g-surface
 npm exec --offline -- s2g-find-component --example react Button
+npm exec --offline -- s2g-find-token --list --json
 npm exec --offline -- s2g-find-token border control
 npm exec --offline -- s2g-find-token --component Card
 ```
@@ -70,7 +71,8 @@ sources. Keep generated files and local archives out of commits.
 
 ### Use one component and adjust it locally
 
-Run `node tools/find-token.mjs --component Card` to see the component's public CSS variables,
+Run `node tools/find-token.mjs --list` to see all public theme variables and their defaults.
+Use `node tools/find-token.mjs --component Card` to see the component's public CSS variables,
 their defaults and the theme tokens used in its stylesheet. Before changing a variable, run
 `node tools/find-component.mjs --token --s2g-surface` with its exact name to find components
 that use it directly in their own stylesheets.
