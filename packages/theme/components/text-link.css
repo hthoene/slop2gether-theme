@@ -9,7 +9,12 @@
     transition: text-decoration-thickness var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
   }
 
-  &:hover {
+  &[aria-disabled='true'] {
+    color: var(--s2g-text-muted);
+    cursor: not-allowed;
+  }
+
+  &:hover:where(:not([aria-disabled='true'])) {
     text-decoration-thickness: var(--s2g-focus-width);
   }
 

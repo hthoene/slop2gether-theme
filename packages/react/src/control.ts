@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, CSSProperties, JSX } from 'react';
+import type { ComponentPropsWithoutRef, CSSProperties, JSX, MouseEvent } from 'react';
 
 type HtmlTag = keyof HTMLElementTagNameMap & keyof JSX.IntrinsicElements;
 
@@ -15,6 +15,27 @@ export function isTextReadOnly({
   'aria-disabled': ariaDisabled,
 }: Pick<ControlProps<'input'>, 'readOnly' | 'aria-disabled'>) {
   return readOnly || ariaDisabled === true || ariaDisabled === 'true';
+}
+
+export function lockedLinkProps({
+  'aria-disabled': disabled,
+  tabIndex,
+}: ControlProps<'a'>): ControlProps<'a'> | undefined {
+  if (disabled !== true && disabled !== 'true') return;
+
+  function preventActivation(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  return {
+    href: undefined,
+    role: 'link',
+    tabIndex: tabIndex ?? 0,
+    onClickCapture: preventActivation,
+    onAuxClickCapture: preventActivation,
+    onDoubleClickCapture: preventActivation,
+  };
 }
 
 export function lockedChoiceProps(

@@ -1,5 +1,5 @@
 import { forwardRef, type ReactNode } from 'react';
-import { classes, type ControlProps } from './control.js';
+import { classes, lockedLinkProps, type ControlProps } from './control.js';
 
 export type SidebarItemProps = ControlProps<'a'> & {
   href: string;
@@ -13,7 +13,12 @@ export const SidebarItem = forwardRef<HTMLAnchorElement, SidebarItemProps>(funct
   ref,
 ) {
   return (
-    <a {...props} ref={ref} className={classes('s2g-sidebar-item', className)}>
+    <a
+      {...props}
+      {...lockedLinkProps(props)}
+      ref={ref}
+      className={classes('s2g-sidebar-item', className)}
+    >
       {icon}
       <span>{children}</span>
       {count != null && <span className="s2g-sidebar-count">{count}</span>}

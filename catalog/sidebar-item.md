@@ -26,6 +26,8 @@ Use a link for a sidebar destination. Use a button for commands such as creating
   link. Preserve opening in a new tab. Move `aria-current="page"` with the route, keeping it on
   only the current destination in the group. The current row uses `--s2g-accent-soft` with
   `--s2g-accent-text` and a heavier label. Keep the focus outline independent of this selection.
+- **Unavailable destinations** — Omit `href`, set `role="link"`, `tabindex="0"` and
+  `aria-disabled="true"`, and suppress click actions. ARIA alone does not prevent navigation.
 - **Content** — Keep the label in its own span. The leading icon and trailing count are optional.
   Hide decorative icons from assistive technology. If the count needs context, give the link a
   name including the visible label and meaning, such as `aria-label="Inbox, 12 unread messages"`.
@@ -50,3 +52,7 @@ import { SidebarItem } from '@slop2gether/react/sidebar-item';
 
 Pass a decorative SVG with `aria-hidden="true"` as `icon`. Use the children for the label.
 Omit `count` to hide the count. Zero stays visible.
+
+Pass `aria-disabled={true}` or `aria-disabled="true"` to keep the item focusable while blocking
+navigation and click handlers. The item retains its label, count and current page state. Pass
+`false` or `"false"` to restore the supplied `href` and handlers.

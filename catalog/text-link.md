@@ -15,6 +15,8 @@ actions such as saving a draft.
   the text. Reduced motion makes the change immediate.
 - Tab or Shift+Tab moves focus and shows an outline. Enter follows the link. Leave keyboard
   handling, modified clicks and the context menu to the browser.
+- For an unavailable destination, omit `href`, set `role="link"`, `tabindex="0"` and
+  `aria-disabled="true"`, and suppress click actions. ARIA alone does not prevent navigation.
 
 ## React
 
@@ -25,6 +27,10 @@ import { TextLink } from '@slop2gether/react/text-link';
   Read the <TextLink href="/shipping">shipping policy</TextLink> before ordering.
 </p>;
 ```
+
+Pass `aria-disabled={true}` or `aria-disabled="true"` to keep the link focusable while blocking
+navigation and click handlers. `TextLink` omits the destination so even the context menu cannot
+open it. Pass `false` or `"false"` to restore the supplied `href` and handlers.
 
 The ref and native attributes target the anchor. Override `--s2g-text-link-color` locally for
 a different text and underline color with sufficient contrast in both modes. For standalone
