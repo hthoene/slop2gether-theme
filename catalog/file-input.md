@@ -1,6 +1,6 @@
 # FileInput
 
-Use a native file picker with an optional drop zone, local image previews and file sizes.
+Use a native file picker with optional file pasting, a drop zone, local image previews and file sizes.
 Load `components/file-input.css` and [FormField](form-field.md) styles with the base.
 
 ```html
@@ -18,7 +18,9 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
         />
         <span class="s2g-file-error" id="attachments-count" role="status"></span>
       </div>
-      <div class="s2g-form-field-hint" id="types">Choose up to 3 files.</div>
+      <div class="s2g-form-field-hint" id="types">
+        Choose up to 3 files or tab to the field and paste them.
+      </div>
     </div>
   </form>
 </div>
@@ -28,6 +30,7 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
     formatFileSize,
     getDuplicateFileIndices,
     getFileCountError,
+    pasteFileSelection,
   } from '@slop2gether/theme/components/file-input.mjs';
 
   const picker = document.getElementById('attachments');
@@ -119,6 +122,7 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
       }),
     );
   }
+  picker.addEventListener('paste', (event) => pasteFileSelection(picker, event));
   picker.addEventListener('change', showNames);
   picker.form.addEventListener('reset', () => setTimeout(showNames, 0));
 </script>
@@ -150,7 +154,7 @@ With `multiple`, pass the file count and a positive integer limit to `getFileCou
 It returns an empty string within the limit and an instruction to remove the excess otherwise.
 Pass a localized message as the third argument to override the instruction. Keep the status
 above the list so it stays visible even for long selections. Recheck all rules after picking,
-dropping, removing or resetting files. Set custom validity once with the first active error.
+dropping, pasting, removing or resetting files. Set custom validity once with the first active error.
 
 ## Possible duplicates
 
@@ -189,6 +193,17 @@ omit the thumbnail. Preview availability does not affect validation or form data
 Call `clearPreviews()` before removing the example from the page. Omit the image block for a
 text-only list. Set `--s2g-file-preview-size` on the wrapper to change the square thumbnail size
 (default `var(--s2g-space-12)`). The whole image fits inside the square without cropping.
+
+## Paste files
+
+Attach `pasteFileSelection(picker, event)` to the picker's own `paste` event. Tab to the field
+and press Ctrl+V or Command+V to paste a copied file or screenshot. Only files supplied by the
+event are used. Plain text, canceled events and disabled or unfocused fields leave the selection
+unchanged. Keep the picker available for browsers that do not expose copied files.
+
+The helper replaces `input.files` with the first file or, with `multiple`, all files in order.
+It dispatches bubbling `input` and `change` events once each so the same validation, previews
+and form submission apply.
 
 ## Drop zone
 
@@ -257,6 +272,7 @@ export function Attachments() {
         name="attachments"
         multiple
         appendFiles
+        pasteFiles
         duplicateHint="Possible duplicate"
         removeInvalidLabel="Remove invalid files"
         clearAllLabel="Clear all attachments"
@@ -276,7 +292,7 @@ export function Attachments() {
         minSizeError="Choose a nonempty file."
         sizeError="File exceeds the 2 MB limit."
         totalSizeError="Remove files to stay within the 3 MB total limit."
-        dropLabel="Drop files here or choose files"
+        dropLabel="Choose or drop files, or tab here to paste"
       />
     </FormField>
   );
@@ -287,7 +303,10 @@ Set `dropLabel` to a localized instruction to enable the drop zone. Omit it for 
 picker. With `multiple`, FileInput includes remove buttons. Use `removeLabel(name, index)` to
 localize their accessible names. The index starts at zero.
 
-With `multiple`, set `appendFiles` to add each new selection or drop after the existing files.
+Enable `pasteFiles` for the focused picker with or without a drop zone. Mention pasting in
+the hint or prompt. Your `onPaste` runs first and can call `event.preventDefault()` to cancel.
+
+With `multiple`, set `appendFiles` to add each new selection, drop or paste after the existing files.
 The list keeps duplicate names in order. Limits, removal, `onChange` and form submission use
 the combined selection. By default, each new selection replaces the previous one.
 

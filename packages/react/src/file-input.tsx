@@ -12,6 +12,7 @@ import {
   formatFileSize,
   getDuplicateFileIndices,
   getFileCountError,
+  pasteFileSelection,
 } from '@slop2gether/theme/components/file-input.mjs';
 import { Button } from './button.js';
 import type { ControlProps } from './control.js';
@@ -33,6 +34,7 @@ type FileValidation = {
 export type FileInputProps = FileValidation &
   Omit<ControlProps<'input'>, 'children' | 'type' | 'value' | 'defaultValue' | 'readOnly'> & {
     appendFiles?: boolean;
+    pasteFiles?: boolean;
     duplicateHint?: string;
     fileCount?: boolean | ((count: number, limit: number) => string);
     dropLabel?: string;
@@ -273,6 +275,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   {
     onChange,
     onInput,
+    pasteFiles,
     appendFiles,
     duplicateHint,
     previewImages,
@@ -340,6 +343,10 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
         type="file"
         aria-invalid={invalid ? true : props['aria-invalid']}
         aria-describedby={describedBy}
+        onPaste={(event) => {
+          props.onPaste?.(event);
+          if (pasteFiles) pasteFileSelection(event.currentTarget, event);
+        }}
         onInput={(event) => {
           append(event.currentTarget);
           onInput?.(event);
