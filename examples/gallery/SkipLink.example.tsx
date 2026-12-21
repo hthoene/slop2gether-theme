@@ -1,16 +1,21 @@
-import { useRef } from 'react';
-import { Button, FormField, SkipLink, Textarea } from '@slop2gether/react';
+import { useRef, useState } from 'react';
+import { Button, FormField, SkipLink, Switch, Textarea } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function SkipLinkDemo() {
+  const [locked, setLocked] = useState(false);
   const link = useRef<HTMLAnchorElement>(null);
 
   return (
     <div className="field-demo skip-demo">
-      <p>Tab to the link and press Enter. Tab again to edit your notes.</p>
+      <p>Press Enter on the link to jump to Notes. A disabled link keeps focus in place.</p>
+      <label className="row">
+        Disable the skip link
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <div className="skip-preview">
         <Button onClick={() => link.current?.focus()}>Show skip link</Button>
-        <SkipLink ref={link} href="#gallery-notes">
+        <SkipLink ref={link} href="#gallery-notes" aria-disabled={locked}>
           Skip to notes
         </SkipLink>
       </div>

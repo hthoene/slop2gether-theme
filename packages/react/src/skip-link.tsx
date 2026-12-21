@@ -1,5 +1,5 @@
 import { forwardRef, type ReactNode } from 'react';
-import { classes, type ControlProps } from './control.js';
+import { classes, lockedLinkProps, type ControlProps } from './control.js';
 
 export type SkipLinkProps = ControlProps<'a'> & {
   href: `#${string}`;
@@ -10,5 +10,12 @@ export const SkipLink = forwardRef<HTMLAnchorElement, SkipLinkProps>(function Sk
   { className, ...props },
   ref,
 ) {
-  return <a {...props} ref={ref} className={classes('s2g-skip-link', className)} />;
+  return (
+    <a
+      {...props}
+      {...lockedLinkProps(props)}
+      ref={ref}
+      className={classes('s2g-skip-link', className)}
+    />
+  );
 });
