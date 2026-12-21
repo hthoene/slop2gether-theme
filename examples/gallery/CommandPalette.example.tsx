@@ -1,10 +1,17 @@
 import { useRef, useState } from 'react';
-import { Button, Checkbox, CommandPalette, FormGroup } from '@slop2gether/react';
+import {
+  Button,
+  Checkbox,
+  CommandPalette,
+  FormGroup,
+  SettingRow,
+  Switch,
+} from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const issues = [
-  { title: 'The spring guide', status: 'Draft' },
-  { title: 'Studio visits', status: 'Scheduled' },
+  { title: 'Café guide', status: 'Draft' },
+  { title: 'Montréal cafés', status: 'Scheduled' },
   { title: 'A new workspace', status: 'Sent' },
 ];
 
@@ -20,14 +27,14 @@ const actions = [
     value: 'Draft',
     group: 'Filter by status',
     label: 'Show drafts',
-    description: 'No delivery date set',
+    description: 'Café guide · No delivery date set',
     shortcut: ['Alt', '2'],
   },
   {
     value: 'Scheduled',
     group: 'Filter by status',
     label: 'Show scheduled issues',
-    description: 'Queued for delivery',
+    description: 'Montréal cafés · Queued for delivery',
     shortcut: ['Alt', '3'],
   },
   {
@@ -48,6 +55,7 @@ const actions = [
 
 function CommandPaletteDemo() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [ignoreAccents, setIgnoreAccents] = useState(true);
   const [filter, setFilter] = useState('All');
   const [pinned, setPinned] = useState(['Draft']);
   const [recent, setRecent] = useState(['All', 'Draft']);
@@ -98,6 +106,15 @@ function CommandPaletteDemo() {
         active” to find the current filter. Choose “Show drafts” with Alt+2, reopen the palette and
         search for “reverse two” to see why you can’t reverse the order.
       </p>
+      <SettingRow
+        label="Ignore accents"
+        description="Search for “cafe” or narrow it to “cafe Alt+2” for drafts."
+      >
+        <Switch
+          checked={ignoreAccents}
+          onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+        />
+      </SettingRow>
       <Button
         aria-haspopup="dialog"
         onClick={(event) => {
@@ -112,6 +129,7 @@ function CommandPaletteDemo() {
         label="Newsletter commands"
         style={{ '--s2g-command-results-height': '26rem' }}
         items={commands}
+        ignoreAccents={ignoreAccents}
         formatResults={(total, available) =>
           `${total} ${total === 1 ? 'command' : 'commands'} found · ${available} available`
         }

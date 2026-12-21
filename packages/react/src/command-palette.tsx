@@ -34,6 +34,7 @@ export type CommandPaletteProps = Omit<
   label: string;
   items: readonly CommandPaletteItem[];
   onAction: (value: string) => void;
+  ignoreAccents?: boolean;
   shortcutLabels?: KeyboardShortcutProps['labels'];
   pinnedValues?: readonly string[];
   pinnedLabel?: string;
@@ -57,7 +58,7 @@ export type CommandPaletteProps = Omit<
 
 type CommandSource = Pick<
   CommandPaletteProps,
-  'items' | 'pinnedValues' | 'recentValues' | 'shortcutLabels'
+  'items' | 'ignoreAccents' | 'pinnedValues' | 'recentValues' | 'shortcutLabels'
 > & { pinnedLabel: string; recentLabel: string };
 
 function visibleReason(item: CommandPaletteItem) {
@@ -66,7 +67,9 @@ function visibleReason(item: CommandPaletteItem) {
 
 function matchCommands(source: CommandSource, query: string) {
   const { items, pinnedValues, recentValues, shortcutLabels } = source;
-  const { terms, matches: matchesCommand } = createShortcutSearch(query, shortcutLabels);
+  const { terms, matches: matchesCommand } = createShortcutSearch(query, shortcutLabels, {
+    ignoreAccents: source.ignoreAccents,
+  });
   const matches: CommandPaletteItem[] = [];
   const groups: { key: string; name: string; actions: CommandPaletteItem[]; start: number }[] = [];
 
@@ -169,6 +172,7 @@ function useCommands(source: CommandSource, onAction: CommandPaletteProps['onAct
     groups,
     matches,
     terms,
+    ignoreAccents: source.ignoreAccents,
     active,
     available: enabled.length,
     query,
@@ -300,7 +304,13 @@ function CommandResults({
   const { rows, buttons } = useCommandPins(commands, pinControls);
 
   function highlight(text: string) {
-    return terms.length ? <Highlight query={terms}>{text}</Highlight> : text;
+    return terms.length ? (
+      <Highlight query={terms} ignoreAccents={commands.ignoreAccents}>
+        {text}
+      </Highlight>
+    ) : (
+      text
+    );
   }
 
   function option(item: CommandPaletteItem, index: number) {
@@ -389,6 +399,7 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       label,
       items,
       onAction,
+      ignoreAccents,
       shortcutLabels,
       pinnedValues,
       pinnedLabel = 'Pinned',
@@ -415,7 +426,15 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
   ) {
     const id = useId();
     const commands = useCommands(
-      { items, pinnedValues, pinnedLabel, recentValues, recentLabel, shortcutLabels },
+      {
+        items,
+        ignoreAccents,
+        pinnedValues,
+        pinnedLabel,
+        recentValues,
+        recentLabel,
+        shortcutLabels,
+      },
       onAction,
     );
     const { dialog, matches, available } = commands;
