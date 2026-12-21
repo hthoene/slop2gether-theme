@@ -24,7 +24,8 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
             dir="ltr"
             placeholder="HH:MM"
             autocomplete="off"
-            value="09:00"
+            data-s2g-disabled-times="22:30 23:00-01:00"
+            value="22:00"
           />
           <button
             type="button"
@@ -64,7 +65,8 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
             dir="ltr"
             placeholder="HH:MM"
             autocomplete="off"
-            value="17:00"
+            data-s2g-disabled-times="22:30 23:00-01:00"
+            value="06:00"
             aria-describedby="shift-message"
           />
           <button
@@ -105,7 +107,7 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
     validateTime,
   } from '@slop2gether/theme/components/time-field.mjs';
 
-  const allowOvernight = false;
+  const allowOvernight = true;
   const start = document.querySelector('#from');
   const end = document.querySelector('#to');
   const message = document.querySelector('#shift-message');
@@ -148,6 +150,7 @@ export function SupportShift() {
       endName="to"
       value={range}
       onValueChange={setRange}
+      disabledTimes={['22:30', '23:00-01:00']}
       allowOvernight
     />
   );
@@ -160,6 +163,10 @@ export function SupportShift() {
 - Set `startLabel`, `endLabel`, `startPickerLabel`, `endPickerLabel`, `orderError` and `overnightHint`
   to customize the text. The ref and `disabled` target the fieldset. The `form` ID, `required`,
   `min`, `max` and `step` (seconds) apply to both inputs. Mark required fields in the legend.
+- `disabledTimes` applies to both endpoints. In HTML, set `data-s2g-disabled-times` on both inputs.
+  Pickers and arrow keys skip blocked times. Typing one keeps the draft and blocks submission.
+  A shift can span a blocked period. Here 22:00 to 06:00 is valid, 22:30 and 23:00 are blocked,
+  and 01:00 is available again.
 - Tab between inputs and clock buttons. Use Up and Down to step, Set to apply a picker choice
   and Escape to dismiss it. See [TimeField](time-field.md) for formats and step rules.
 - Adjust `--s2g-time-range-gap` and `--s2g-time-range-min-width` on the group to tune spacing
