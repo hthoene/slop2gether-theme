@@ -1,6 +1,6 @@
 {
   "name": "DownloadSection",
-  "useWhen": "Choose an operating system or platform to download files or copy an installation command.",
+  "useWhen": "Offer direct downloads by platform and copyable installation commands.",
   "selector": ".s2g-download-section",
   "spec": "download-section.md"
 }

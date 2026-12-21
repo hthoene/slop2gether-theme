@@ -21,31 +21,18 @@ function DownloadSectionDemo() {
         '--s2g-section-padding': 'var(--s2g-space-3) 0',
       }}
       locale="en"
-      platforms={[
+      files={[
+        release('macOS · Apple silicon', 'pandoc-3.15-arm64-macOS.pkg', 46_338_779),
+        release('macOS · Intel', 'pandoc-3.15-x86_64-macOS.pkg', 30_471_104),
+        release('Windows · x64', 'pandoc-3.15-windows-x86_64.msi', 45_932_544),
+        release('Linux · Intel / AMD', 'pandoc-3.15-linux-amd64.tar.gz', 38_867_415),
+        release('Linux · ARM64', 'pandoc-3.15-linux-arm64.tar.gz', 41_672_664),
+      ]}
+      commands={[
         {
-          value: 'mac',
-          label: 'macOS',
-          files: [
-            release('Apple silicon', 'pandoc-3.15-arm64-macOS.pkg', 46_338_779),
-            release('Intel', 'pandoc-3.15-x86_64-macOS.pkg', 30_471_104),
-          ],
-        },
-        {
-          value: 'windows',
-          label: 'Windows',
-          command: {
-            label: 'Install with WinGet in PowerShell',
-            text: 'winget install --source winget --exact --id JohnMacFarlane.Pandoc',
-            copyButtonProps: { children: 'Copy command', successDurationMs: 2000 },
-          },
-        },
-        {
-          value: 'linux',
-          label: 'Linux',
-          files: [
-            release('Intel / AMD', 'pandoc-3.15-linux-amd64.tar.gz', 38_867_415),
-            release('ARM64', 'pandoc-3.15-linux-arm64.tar.gz', 41_672_664),
-          ],
+          label: 'Windows alternative · WinGet in PowerShell',
+          text: 'winget install --source winget --exact --id JohnMacFarlane.Pandoc',
+          copyButtonProps: { children: 'Copy command', successDurationMs: 2000 },
         },
       ]}
     />
