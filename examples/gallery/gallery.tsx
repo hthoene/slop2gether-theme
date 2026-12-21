@@ -210,7 +210,7 @@ const cards = [
   const searchText = [card.name, ...names, card.selector, card.useWhen, ...variables]
     .join(' ')
     .toLowerCase();
-  return { ...card, searchText };
+  return { ...card, searchText, variables };
 });
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];
 
@@ -296,6 +296,15 @@ function Filters({ filter, change }: { filter: string; change: (group: string) =
 
 type Card = (typeof cards)[number];
 
+const variableExamples = new Map<string, Set<Card>>();
+for (const card of cards) {
+  for (const name of card.variables) {
+    const uses = variableExamples.get(name) ?? new Set<Card>();
+    uses.add(card);
+    variableExamples.set(name, uses);
+  }
+}
+
 function searchTerms(query: string) {
   return query.trim().toLowerCase().split(/\s+/);
 }
@@ -308,28 +317,58 @@ function linkedCard() {
   return cards.find(({ id }) => id === location.hash.slice(1));
 }
 
+function useVariableExamples() {
+  const [variable, setVariable] = useState<string>();
+  const origin = useRef<HTMLButtonElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  const direct = variable ? variableExamples.get(variable) : undefined;
+
+  function show(name: string, button: HTMLButtonElement) {
+    origin.current = button;
+    setVariable(name);
+  }
+
+  useLayoutEffect(() => {
+    if (variable) {
+      back.current?.focus();
+      back.current?.scrollIntoView({ block: 'center' });
+    } else if (origin.current) {
+      origin.current.focus({ preventScroll: true });
+      origin.current.scrollIntoView({ block: 'center' });
+      origin.current = null;
+    }
+  }, [variable]);
+
+  return { variable, setVariable, direct, show, back };
+}
+
 function useGalleryFilters() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
   const [target, setTarget] = useState(linkedCard);
+  const usage = useVariableExamples();
+  const { direct, setVariable } = usage;
   const favorites = useFavorites(cards);
   const { names, only, setOnly } = favorites;
   const terms = searchTerms(query);
-  const matches = new Set(
-    cards.filter(
-      (card) =>
-        (filter === 'All' || card.group === filter) &&
-        (!only || names.has(card.name)) &&
-        matchesSearch(card, terms),
-    ),
-  );
+  const matches =
+    direct ??
+    new Set(
+      cards.filter(
+        (card) =>
+          (filter === 'All' || card.group === filter) &&
+          (!only || names.has(card.name)) &&
+          matchesSearch(card, terms),
+      ),
+    );
   const hidden = target && !matches.has(target);
 
   useLayoutEffect(() => {
     function followLink() {
       const card = linkedCard();
       setTarget(card);
-      if (!card) return;
+      if (!card || direct?.has(card)) return;
+      setVariable(undefined);
       if (!names.has(card.name)) setOnly(false);
       setFilter((group) => (group === card.group ? group : 'All'));
       setQuery((text) => (matchesSearch(card, searchTerms(text)) ? text : ''));
@@ -337,7 +376,7 @@ function useGalleryFilters() {
 
     window.addEventListener('hashchange', followLink);
     return () => window.removeEventListener('hashchange', followLink);
-  }, [names, setOnly]);
+  }, [direct, names, setOnly, setVariable]);
 
   useLayoutEffect(() => {
     if (!target) return;
@@ -351,7 +390,7 @@ function useGalleryFilters() {
     article?.scrollIntoView();
   }, [target, hidden]);
 
-  return { query, setQuery, filter, setFilter, matches, target, favorites };
+  return { query, setQuery, filter, setFilter, matches, target, favorites, usage };
 }
 
 const resetIcon = 'M3 5v6h6 M3 11a9 9 0 1 1 2 7';
@@ -415,13 +454,29 @@ type ResultsProps = {
 };
 
 function Results({ filters, width, direction, reset }: ResultsProps) {
-  const { filter, setFilter, matches, target, favorites } = filters;
+  const { filter, setFilter, matches, target, favorites, usage } = filters;
+  const { variable, setVariable, back } = usage;
   return (
     <>
       <div className="bar categories">
-        <Filters filter={filter} change={setFilter} />
+        {variable ? (
+          <Button ref={back} onClick={() => setVariable(undefined)}>
+            Back to variables
+          </Button>
+        ) : (
+          <Filters filter={filter} change={setFilter} />
+        )}
         <p role="status">
-          {matches.size} of {cards.length} examples
+          {variable ? (
+            <>
+              {matches.size} {matches.size === 1 ? 'example uses' : 'examples use'}{' '}
+              <code>{variable}</code> directly
+            </>
+          ) : (
+            <>
+              {matches.size} of {cards.length} examples
+            </>
+          )}
         </p>
       </div>
       <main id="gallery-results" tabIndex={-1}>
@@ -524,7 +579,7 @@ function Gallery() {
       <div className="gallery-layout">
         <Header mode={mode} change={setMode} />
         <div className="bar tools">
-          <GallerySearch filters={filters} />
+          {!filters.usage.variable && <GallerySearch filters={filters} />}
           <div className="row">
             <SegmentedControl
               label="Example text direction"
@@ -547,8 +602,13 @@ function Gallery() {
             <ResetAllButton onConfirm={() => setReset(reset + 1)} />
           </div>
         </div>
-        <ThemeVariables />
-        <ThemePreview theme={theme} reset={reset} />
+        <div hidden={!!filters.usage.variable}>
+          <ThemeVariables
+            countExamples={(name) => variableExamples.get(name)?.size ?? 0}
+            onShow={filters.usage.show}
+          />
+          <ThemePreview theme={theme} reset={reset} />
+        </div>
         <Results filters={filters} width={width} direction={direction} reset={reset} />
       </div>
     </div>
