@@ -14,9 +14,20 @@ const metrics: MetricProps[] = [
     comparison: { direction: 'down', text: 'Down 12 from last month' },
   },
   {
+    label: 'Spam reports',
+    value: '0',
+    comparison: { direction: 'unchanged', text: 'Same as last month' },
+  },
+  {
     label: 'Open rate',
     value: null,
     missingLabel: 'Not tracked',
+  },
+  {
+    label: 'Click rate',
+    value: '',
+    missingLabel: 'No report yet',
+    comparison: { direction: 'up', text: 'Up 2 percentage points since last month' },
   },
   {
     label: 'Issues sent',

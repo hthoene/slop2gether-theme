@@ -17,7 +17,8 @@ export const Metric = forwardRef<HTMLDListElement, MetricProps>(function Metric(
   { label, value, missingLabel = 'No data', comparison, className, ...props },
   ref,
 ) {
-  const missing = value === null || (typeof value === 'number' && !Number.isFinite(value));
+  const missing =
+    value === null || value === '' || (typeof value === 'number' && !Number.isFinite(value));
 
   return (
     <dl {...props} ref={ref} className={classes('s2g-metric', className)}>
