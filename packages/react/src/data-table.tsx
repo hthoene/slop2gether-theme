@@ -1,4 +1,12 @@
-import { forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from 'react';
+import { connectColumnResize } from '@slop2gether/theme/components/data-table.mjs';
 import { Checkbox } from './checkbox.js';
 import { classes, type ControlProps } from './control.js';
 
@@ -35,9 +43,72 @@ export const DataTable = forwardRef<HTMLTableElement, DataTableProps>(function D
   );
 });
 
+export type ColumnResize = {
+  label: string;
+  width: number;
+  minWidth?: number;
+  maxWidth?: number;
+  onWidthChange: (width: number) => void;
+};
+
+function columnSize({ minWidth = 96, maxWidth = 640, width, ...props }: ColumnResize) {
+  const max = Math.max(minWidth, maxWidth);
+  return {
+    ...props,
+    minWidth,
+    maxWidth: max,
+    width: Math.min(max, Math.max(minWidth, Math.round(width))),
+  };
+}
+
+function ColumnResizer({ label, width, minWidth, maxWidth, onWidthChange }: ColumnResize) {
+  const handle = useRef<HTMLSpanElement>(null);
+  const change = useRef(onWidthChange);
+  useLayoutEffect(() => {
+    change.current = onWidthChange;
+  }, [onWidthChange]);
+  useLayoutEffect(() => connectColumnResize(handle.current!, (next) => change.current(next)), []);
+
+  return (
+    <span
+      className="s2g-table-resizer"
+      role="separator"
+      tabIndex={0}
+      aria-label={label}
+      aria-orientation="vertical"
+      aria-valuemin={minWidth}
+      aria-valuemax={maxWidth}
+      aria-valuenow={width}
+      aria-valuetext={width + ' px'}
+      ref={handle}
+    />
+  );
+}
+
+export type TableColumnHeaderProps = Omit<ControlProps<'th'>, 'scope'> & {
+  resize?: ColumnResize;
+};
+
+export const TableColumnHeader = forwardRef<HTMLTableCellElement, TableColumnHeaderProps>(
+  function TableColumnHeader({ resize, children, style, ...props }, ref) {
+    const size = resize && columnSize(resize);
+    return (
+      <th
+        {...props}
+        scope="col"
+        style={size ? { ...style, inlineSize: size.width } : style}
+        ref={ref}
+      >
+        {children}
+        {size && <ColumnResizer {...size} />}
+      </th>
+    );
+  },
+);
+
 export type SortDirection = 'ascending' | 'descending';
 
-export type SortableHeaderProps = Omit<ControlProps<'th'>, 'aria-sort' | 'scope' | 'children'> & {
+export type SortableHeaderProps = Omit<TableColumnHeaderProps, 'aria-sort' | 'children'> & {
   children: ReactNode;
   direction?: SortDirection;
   onSortChange: (direction: SortDirection) => void;
@@ -46,10 +117,9 @@ export type SortableHeaderProps = Omit<ControlProps<'th'>, 'aria-sort' | 'scope'
 export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderProps>(
   function SortableHeader({ children, direction, onSortChange, className, ...props }, ref) {
     return (
-      <th
+      <TableColumnHeader
         {...props}
         className={classes('s2g-sortable-header', className)}
-        scope="col"
         aria-sort={direction}
         ref={ref}
       >
@@ -60,7 +130,7 @@ export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderPro
           {children}
           <span aria-hidden="true" />
         </button>
-      </th>
+      </TableColumnHeader>
     );
   },
 );

@@ -11,6 +11,7 @@ import {
   Select,
   SortableHeader,
   Switch,
+  TableColumnHeader,
   TableColumnPicker,
   TableSelectionCell,
   type SortDirection,
@@ -97,13 +98,33 @@ function ReportFilters({ search, filters, onChange }: ReportFiltersProps) {
   );
 }
 
+const initialWidths = { title: 160, file: 206, rows: 108, size: 96 };
+
 type ReportHeadersProps = {
+  stickyRowHeaders: boolean;
+  widths: typeof initialWidths;
+  onResize: (column: keyof typeof initialWidths, width: number) => void;
   optional: readonly Column[];
   sort?: Sort;
   onSort: (sort: Sort) => void;
 };
 
-function ReportHeaders({ optional, sort, onSort }: ReportHeadersProps) {
+function ReportHeaders({
+  optional,
+  sort,
+  onSort,
+  stickyRowHeaders,
+  widths,
+  onResize,
+}: ReportHeadersProps) {
+  function resize(id: keyof typeof widths, label: string) {
+    return {
+      label: label + ' column width',
+      width: widths[id],
+      onWidthChange: (width: number) => onResize(id, width),
+    };
+  }
+
   function sorting(column: Sort['column']) {
     return {
       direction: sort?.column === column ? sort.direction : undefined,
@@ -113,14 +134,24 @@ function ReportHeaders({ optional, sort, onSort }: ReportHeadersProps) {
 
   return (
     <>
-      <SortableHeader {...sorting('title')}>Report</SortableHeader>
+      <SortableHeader
+        {...sorting('title')}
+        resize={stickyRowHeaders ? undefined : resize('title', 'Report')}
+      >
+        Report
+      </SortableHeader>
       {optional.map(({ id, label }) =>
         id === 'size' ? (
-          <th key={id} scope="col" data-numeric>
+          <TableColumnHeader key={id} data-numeric resize={resize(id, label)}>
             {label}
-          </th>
+          </TableColumnHeader>
         ) : (
-          <SortableHeader key={id} data-numeric={id === 'rows' || undefined} {...sorting(id)}>
+          <SortableHeader
+            key={id}
+            resize={resize(id, label)}
+            data-numeric={id === 'rows' || undefined}
+            {...sorting(id)}
+          >
             {label}
           </SortableHeader>
         ),
@@ -131,7 +162,6 @@ function ReportHeaders({ optional, sort, onSort }: ReportHeadersProps) {
 
 type ReportTableProps = ReportHeadersProps & {
   items: typeof reports;
-  stickyRowHeaders: boolean;
   expansion: {
     expandedIds: Set<string>;
     onExpansionChange: (ids: Set<string>) => void;
@@ -142,7 +172,6 @@ type ReportTableProps = ReportHeadersProps & {
 
 function ReportTable({
   items,
-  stickyRowHeaders,
   selectedIds,
   onSelectionChange,
   expansion,
@@ -152,7 +181,7 @@ function ReportTable({
   return (
     <DataTable
       caption="Recent exports"
-      stickyRowHeaders={stickyRowHeaders}
+      stickyRowHeaders={headers.stickyRowHeaders}
       style={{ '--s2g-table-column-min': '14ch', '--s2g-table-inset': 'var(--s2g-space-2)' }}
     >
       <thead>
@@ -252,6 +281,7 @@ function useReports() {
 export function DataTableDemo() {
   const { controls, picker, table, paging, pageSize, changePageSize, count, start } = useReports();
   const [sticky, setSticky] = useState(true);
+  const [widths, setWidths] = useState(initialWidths);
 
   const end = start + table.items.length;
   const position = table.items.length === 1 ? end : `${start + 1}–${end}`;
@@ -288,7 +318,12 @@ export function DataTableDemo() {
         <Pagination aria-label="Recent exports" style={{ flex: '0 1 18rem' }} {...paging} />
       </div>
       {count ? (
-        <ReportTable {...table} stickyRowHeaders={sticky} />
+        <ReportTable
+          {...table}
+          stickyRowHeaders={sticky}
+          widths={widths}
+          onResize={(column, width) => setWidths((previous) => ({ ...previous, [column]: width }))}
+        />
       ) : (
         <EmptyState
           heading="No matching exports"
