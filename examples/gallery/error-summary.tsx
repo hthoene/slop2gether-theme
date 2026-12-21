@@ -1,5 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, ErrorSummary, FormField, TextField, type FieldError } from '@slop2gether/react';
+import {
+  Button,
+  Disclosure,
+  ErrorSummary,
+  FormField,
+  TextField,
+  type FieldError,
+} from '@slop2gether/react';
 
 function validate(workspace: HTMLInputElement, email: HTMLInputElement) {
   const errors: FieldError[] = [];
@@ -53,9 +60,11 @@ export function ErrorSummaryDemo() {
       <FormField label="Workspace ID (required)" error={errorFor(workspaceId)}>
         <TextField ref={workspace} id={workspaceId} defaultValue="ux" required />
       </FormField>
-      <FormField label="Email (required)" error={errorFor(emailId)}>
-        <TextField ref={email} id={emailId} type="email" defaultValue="team@" required />
-      </FormField>
+      <Disclosure summary="Contact email">
+        <FormField label="Email (required)" error={errorFor(emailId)}>
+          <TextField ref={email} id={emailId} type="email" defaultValue="team@" required />
+        </FormField>
+      </Disclosure>
       <Button type="submit" variant="primary">
         Check details
       </Button>

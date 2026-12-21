@@ -48,7 +48,7 @@ List validation errors above the fields after a failed submission. Load
   each link. Repeat the message beside the field and point the link to the control's unique ID.
 - **Focus** — After rendering each failed submission, call `focus()` on the summary. Its heading
   names the region. Tab and Shift+Tab move between links and Enter focuses the linked field.
-  Keep targets visible and enabled. Avoid moving focus as the user types.
+  Keep targets mounted and enabled. Avoid moving focus as the user types.
 - **Recovery** — Keep the form mounted and preserve all values. Remove resolved errors from
   both locations and remove the summary when no errors remain.
 - **Layout** — Links wrap and use the theme's control height as a minimum. Set
@@ -57,7 +57,7 @@ List validation errors above the fields after a failed submission. Load
 ## React
 
 ```tsx
-import { ErrorSummary, FormField, TextField } from '@slop2gether/react';
+import { Disclosure, ErrorSummary, FormField, TextField } from '@slop2gether/react';
 
 const errors = [
   { fieldId: 'project', message: 'Enter a project name.' },
@@ -71,9 +71,11 @@ export function ProjectFields() {
       <FormField label="Project name (required)" error={errors[0].message}>
         <TextField id="project" required />
       </FormField>
-      <FormField label="Email (required)" error={errors[1].message}>
-        <TextField id="email" type="email" defaultValue="team@" required />
-      </FormField>
+      <Disclosure summary="Contact email">
+        <FormField label="Email (required)" error={errors[1].message}>
+          <TextField id="email" type="email" defaultValue="team@" required />
+        </FormField>
+      </Disclosure>
     </>
   );
 }
@@ -81,5 +83,7 @@ export function ProjectFields() {
 
 Supply the heading and a list of `FieldError` objects. Match each `fieldId` to the input's
 explicit ID. An empty list renders nothing. The ref and native props target the region.
-Activating a link focuses the control without changing the URL fragment. See the
+Activating a link opens any collapsed [Disclosure](disclosure.md) or native `<details>` sections
+hiding the control, then focuses it without changing the URL fragment. Load
+`components/disclosure.css` for the styled section in this example. See the
 [interactive form](../examples/gallery/error-summary.tsx) for validation and focus on submission.
