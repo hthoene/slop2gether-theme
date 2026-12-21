@@ -53,6 +53,10 @@ Use a leading `div[data-target]` for the label and formatted value so screen rea
 the goal once. Keep each reading in the last `bdi` of its `dd` to draw the marker on every bar,
 including grouped bars. Omit the target row and variable to hide the goal.
 
+To show the difference from the target, add a `span[data-target-difference]` after the value
+inside the reading's outer `bdi`. Wrap the label and signed result in separate `bdi` elements.
+Omit the span for missing readings.
+
 For a band, set `--s2g-bar-chart-target-lower` and `--s2g-bar-chart-target-upper` on the list.
 Include both limits in the scale. Add a `div[data-target-range]` with the label and both
 formatted limits before the readings. The band and the single target work together or separately.
@@ -120,6 +124,8 @@ export function Traffic() {
       highlightExtremes
       missingLabel="Not tracked"
       target={{ label: 'Target', value: 700 }}
+      showTargetDifference
+      formatDifference={(value) => `${value > 0 ? '+' : ''}${value} visits`}
       items={[
         { id: 'search', label: 'Organic search', value: 840 },
         { id: 'newsletter', label: 'Email newsletter', value: null },
@@ -188,6 +194,11 @@ export function TrafficChange() {
 - Pass `target={{ label, value }}` with either data format. A finite target extends the scale
   when needed and uses the same `formatValue` as readings. Nonfinite targets are ignored.
   Set `--s2g-bar-chart-target` to change the color of the markers and the sample beside the label.
+- Enable `showTargetDifference` with a finite `target` to show each reading minus the target
+  for individual or grouped bars. Exact matches show zero. Missing readings keep only
+  `missingLabel`. Translate the default `vs <target label>` with `targetDifferenceLabel`.
+  Both comparisons use `formatDifference` for signs and units. Set `formatTargetDifference` to
+  customize just the target comparison. Neither comparison changes the scale.
 - Pass `targetRange={{ label, lower, upper }}` to highlight a shared interval. Both limits
   extend the scale as needed and use `formatValue`. The chart ignores ranges unless both
   limits are finite and `lower < upper`. Set `--s2g-bar-chart-target-range` to change the

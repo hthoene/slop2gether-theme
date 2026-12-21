@@ -16,6 +16,9 @@ type TargetRange = { label: string; lower: number; upper: number };
 
 export type BarChartProps = Omit<ControlProps<'dl'>, 'children'> & {
   target?: { label: string; value: number };
+  showTargetDifference?: boolean;
+  targetDifferenceLabel?: string;
+  formatTargetDifference?: (difference: number) => string;
   targetRange?: TargetRange;
   zeroLine?: boolean;
   showDifference?: boolean;
@@ -82,6 +85,9 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
     showDifference,
     differenceLabel,
     formatDifference = signedDifference,
+    showTargetDifference,
+    targetDifferenceLabel,
+    formatTargetDifference = formatDifference,
     min = 0,
     max = 0,
     formatValue = String,
@@ -136,6 +142,17 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
     );
   }
 
+  function targetDifference(value: number) {
+    if (!showTargetDifference || !validTarget) return null;
+    const delta = value - validTarget.value;
+    return (
+      <span data-target-difference="">
+        <bdi>{targetDifferenceLabel ?? `vs ${validTarget.label}`}</bdi>{' '}
+        <bdi>{Number.isFinite(delta) ? formatTargetDifference(delta) : missingLabel}</bdi>
+      </span>
+    );
+  }
+
   function reading(value: number | undefined, index = 0) {
     if (value === undefined) return <bdi>{missingLabel}</bdi>;
     const { lowest, highest } = extremes[index];
@@ -151,6 +168,7 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
         ) : (
           formatValue(value)
         )}
+        {targetDifference(value)}
         {showZero && <span data-zero="" />}
       </bdi>
     );

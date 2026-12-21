@@ -32,6 +32,7 @@ function formatVisits(value: number) {
 function BarChartDemo() {
   const [month, setMonth] = useState('Compare');
   const [showTarget, setShowTarget] = useState(true);
+  const [showTargetDifference, setShowTargetDifference] = useState(false);
   const [showRange, setShowRange] = useState(true);
   const [showZero, setShowZero] = useState(true);
   const [highlightExtremes, setHighlightExtremes] = useState(true);
@@ -59,6 +60,14 @@ function BarChartDemo() {
           />
         </label>
         <label className="row">
+          Show difference from target
+          <Switch
+            checked={showTargetDifference}
+            disabled={!showTarget}
+            onChange={(event) => setShowTargetDifference(event.currentTarget.checked)}
+          />
+        </label>
+        <label className="row">
           Show range
           <Switch
             checked={showRange}
@@ -80,7 +89,7 @@ function BarChartDemo() {
           />
         </label>
         <label className="row">
-          Show difference
+          Show difference between months
           <Switch
             checked={showDifference}
             disabled={month !== 'Compare'}
@@ -106,6 +115,8 @@ function BarChartDemo() {
         zeroLine={showZero}
         highlightExtremes={highlightExtremes}
         showDifference={showDifference}
+        showTargetDifference={showTargetDifference}
+        targetDifferenceLabel="vs target"
         formatDifference={formatVisits}
         target={showTarget ? { label: 'Target', value: target } : undefined}
         targetRange={
