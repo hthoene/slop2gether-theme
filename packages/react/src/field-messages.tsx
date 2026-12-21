@@ -2,9 +2,13 @@ import { useId, type AriaAttributes } from 'react';
 
 export type FieldErrors = string | readonly string[] | null;
 
+export function normalizeFieldErrors(error?: FieldErrors) {
+  return (typeof error === 'string' ? [error] : (error ?? [])).filter(Boolean);
+}
+
 export function useFieldMessages(props: AriaAttributes, hint?: string, error?: FieldErrors) {
   const baseId = useId();
-  const errors = (typeof error === 'string' ? [error] : (error ?? [])).filter(Boolean);
+  const errors = normalizeFieldErrors(error);
   const hintId = hint ? `${baseId}-hint` : undefined;
   const errorId = errors.length ? `${baseId}-error` : undefined;
   const descriptions = [props['aria-describedby'], hintId, errorId].filter(Boolean);

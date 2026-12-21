@@ -63,7 +63,11 @@ List validation errors above the fields after a failed submission. Load
 import { Disclosure, ErrorSummary, FormField, TextField } from '@slop2gether/react';
 
 const errors = [
-  { fieldId: 'project', fieldLabel: 'Project name', message: 'This field is required.' },
+  {
+    fieldId: 'project',
+    fieldLabel: 'Project name',
+    message: ['Use at least 3 characters.', 'Start with a letter.'],
+  },
   { fieldId: 'email', fieldLabel: 'Email', message: 'This field is required.' },
 ];
 
@@ -72,7 +76,7 @@ export function ProjectFields() {
     <>
       <ErrorSummary heading="Check 2 fields" errors={errors} />
       <FormField label="Project name (required)" error={errors[0].message}>
-        <TextField id="project" required />
+        <TextField id="project" defaultValue="2a" required />
       </FormField>
       <Disclosure summary="Contact email">
         <FormField label="Email (required)" error={errors[1].message}>
@@ -89,7 +93,11 @@ explicit ID. Set `fieldLabel` to the visible field name when several errors shar
 The label becomes part of the link text and accessible name. Pass just `message` to the field.
 Omit `fieldLabel` when the message already identifies the field.
 
-An empty list renders nothing. The ref and native props target the region.
+Pass a string or a readonly array of messages as `message`. Use the same array for the
+[FormField](form-field.md) or [FormGroup](form-group.md) error. Each field gets one link,
+even when several entries share a `fieldId`. Multiple messages appear as a list inside the
+link. Empty strings, empty arrays and `null` are ignored. Count invalid fields in the heading
+and omit the summary when all messages are resolved. The ref and native props target the region.
 Activating a link selects the enclosing [Tabs](tabs.md) panel, restores the previous split in
 [ResizablePanels](resizable-panels.md) and opens any [Disclosure](disclosure.md) or native
 `<details>` sections hiding the control. Focus moves to the field without changing the URL fragment.

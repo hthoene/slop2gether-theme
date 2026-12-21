@@ -1,13 +1,55 @@
 import { forwardRef, useId, type MouseEvent } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { normalizeFieldErrors, type FieldErrors } from './field-messages.js';
 
-export type FieldError = { fieldId: string; fieldLabel?: string; message: string };
+export type FieldError = { fieldId: string; fieldLabel?: string; message: FieldErrors };
 
 export type ErrorSummaryProps = Omit<ControlProps<'div'>, 'children' | 'aria-labelledby'> & {
   heading: string;
   headingAs?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
   errors: readonly FieldError[];
 };
+
+function groupErrors(errors: readonly FieldError[]) {
+  const fields = new Map<string, { label?: string; messages: string[] }>();
+  for (const { fieldId, fieldLabel, message } of errors) {
+    const messages = normalizeFieldErrors(message);
+    if (!messages.length) continue;
+    const field = fields.get(fieldId);
+    const label = fieldLabel?.trim() || undefined;
+    if (field) {
+      field.label ??= label;
+      field.messages.push(...messages);
+    } else {
+      fields.set(fieldId, { label, messages });
+    }
+  }
+  return Array.from(fields);
+}
+
+function linkContent(messages: string[], label?: string) {
+  if (messages.length === 1) {
+    return label ? (
+      <span>
+        <bdi>{label}</bdi> — <bdi>{messages[0]}</bdi>
+      </span>
+    ) : (
+      messages[0]
+    );
+  }
+  return (
+    <div>
+      {label && <bdi>{label}</bdi>}
+      <ul>
+        {messages.map((message, index) => (
+          <li key={index}>
+            <bdi>{message}</bdi>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function focusField(event: MouseEvent<HTMLAnchorElement>, fieldId: string) {
   if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented) {
@@ -38,7 +80,8 @@ export const ErrorSummary = forwardRef<HTMLDivElement, ErrorSummaryProps>(functi
   ref,
 ) {
   const headingId = useId();
-  if (!errors.length) return null;
+  const fields = groupErrors(errors);
+  if (!fields.length) return null;
   const Heading = headingAs ?? 'strong';
 
   return (
@@ -52,19 +95,13 @@ export const ErrorSummary = forwardRef<HTMLDivElement, ErrorSummaryProps>(functi
     >
       <Heading id={headingId}>{heading}</Heading>
       <ul>
-        {errors.map(({ fieldId, fieldLabel, message }) => (
+        {fields.map(([fieldId, { label, messages }]) => (
           <li key={fieldId}>
             <a
               href={`#${encodeURIComponent(fieldId)}`}
               onClick={(event) => focusField(event, fieldId)}
             >
-              {fieldLabel?.trim() ? (
-                <span>
-                  <bdi>{fieldLabel}</bdi> — <bdi>{message}</bdi>
-                </span>
-              ) : (
-                message
-              )}
+              {linkContent(messages, label)}
             </a>
           </li>
         ))}
