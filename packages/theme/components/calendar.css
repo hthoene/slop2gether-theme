@@ -193,14 +193,20 @@
     }
   }
 
-  & [data-range='start'] > button {
+  & [data-range='start'] > button,
+  & [data-preview='start'] > button {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
 
-  & [data-range='end'] > button {
+  & [data-range='end'] > button,
+  & [data-preview='end'] > button {
     border-start-start-radius: 0;
     border-end-start-radius: 0;
+  }
+
+  & [data-preview='middle'] > button {
+    border-radius: 0;
   }
 
   & [data-range='middle'] > button {
@@ -216,6 +222,25 @@
     @media (forced-colors: active) {
       border-block-color: Highlight;
     }
+  }
+
+  & [data-preview][aria-selected='false'] > button {
+    background: var(--s2g-accent-soft);
+    color: var(--s2g-accent-text);
+    border-block-style: dashed;
+    border-block-color: color-mix(in srgb, currentColor 50%, transparent);
+
+    @media (forced-colors: active) {
+      border-block-color: Highlight;
+    }
+  }
+
+  & [data-preview='start'][aria-selected='false'] > button {
+    border-inline-start-color: currentColor;
+  }
+
+  & [data-preview='end'][aria-selected='false'] > button {
+    border-inline-end-color: currentColor;
   }
 
   & .s2g-calendar-choices button[aria-pressed='true'],

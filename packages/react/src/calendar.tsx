@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type PointerEvent,
 } from 'react';
 import {
   calendarMonth,
@@ -164,11 +165,51 @@ function WeekNumber({ month, row }: { month: GridProps['month']; row: number }) 
   );
 }
 
+function useCalendarCells(props: GridProps) {
+  const { range, month, readOnly, isDateDisabled, navigate, browse } = props;
+  const [target, setTarget] = useState('');
+  const pending = !readOnly && range?.start && !range.end;
+  if (!pending && target) setTarget('');
+  const date = target === 'focus' ? month.active : target;
+  const next =
+    pending && date && date !== range.start
+      ? nextCalendarRange(range, date, isDateDisabled)
+      : undefined;
+
+  return {
+    onBlur: () => setTarget(''),
+    onFocus(day: string) {
+      if (day !== month.active) browse(day);
+      if (pending) setTarget('focus');
+    },
+    onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+      navigate(event);
+      if (pending && event.defaultPrevented) setTarget('focus');
+    },
+    cellProps(day: string, disabled?: boolean) {
+      const part = range && calendarRangePart(range, day);
+      return {
+        'data-range': part,
+        'aria-selected': range ? !!part : day === props.selected,
+        'data-preview': next?.end ? calendarRangePart(next, day) : undefined,
+        onPointerEnter(event: PointerEvent) {
+          if (pending && event.pointerType !== 'touch') setTarget(disabled ? '' : day);
+        },
+        onPointerLeave() {
+          if (target === day) setTarget('');
+        },
+      };
+    },
+  };
+}
+
 function CalendarGrid(props: GridProps) {
-  const { month, navigate, focusDay, selected, select, range, browse } = props;
+  const { month, focusDay, select, range } = props;
+  const { cellProps, onBlur, onFocus, onKeyDown } = useCalendarCells(props);
   return (
     <table
       role="grid"
+      onBlur={onBlur}
       aria-label={month.label}
       aria-readonly={props.readOnly}
       aria-multiselectable={range ? true : undefined}
@@ -182,10 +223,8 @@ function CalendarGrid(props: GridProps) {
               if (!day) return <td key={column} />;
               const active = day.date === month.active;
               const disabled = day.outside || props.isDateDisabled?.(day.date);
-              const part = range && calendarRangePart(range, day.date);
-              const isSelected = range ? !!part : day.date === selected;
               return (
-                <td key={column} data-range={part} aria-selected={isSelected}>
+                <td key={column} {...cellProps(day.date, disabled)}>
                   <button
                     type="button"
                     ref={active ? focusDay : undefined}
@@ -195,8 +234,8 @@ function CalendarGrid(props: GridProps) {
                     aria-description={props.dayMarker?.(day.date)?.trim() || undefined}
                     disabled={day.outside}
                     aria-disabled={disabled}
-                    onFocus={() => !active && browse(day.date)}
-                    onKeyDown={navigate}
+                    onFocus={() => onFocus(day.date)}
+                    onKeyDown={onKeyDown}
                     onClick={() => !disabled && select(day.date)}
                   >
                     {day.text}

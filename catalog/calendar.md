@@ -103,8 +103,12 @@ export function Stay() {
 - The first activation sets `start` and clears `end`. Browse freely, then select another
   day to finish. Earlier dates swap the endpoints. Select the same day twice for a one-day
   range. The next activation starts over. Use `defaultValue` for uncontrolled ranges.
-- A disabled day cannot be selected. If a range would cross one, the second day becomes
-  a new start. Keep `isDateDisabled` inexpensive as it checks intervening days on completion.
+- With a start pending, hover over a day or move keyboard focus to preview the range.
+  Dashed edges distinguish the preview from the selection. Only activation changes the
+  value or calls `onValueChange`. Read-only calendars omit the preview.
+- A disabled day cannot be selected. If a range would cross one, no preview appears and
+  activating the second day starts a new range. Keep `isDateDisabled` inexpensive as it
+  checks intervening days during preview and selection.
 
 ## HTML and JavaScript
 
@@ -195,3 +199,8 @@ and update the output. For each day, use `calendarRangePart(range, date)` as the
 `data-range` (`start`, `middle`, `end` or `single` for a pending start or one-day range).
 Mark all these cells `aria-selected="true"`. For an undefined result remove `data-range`
 and set `aria-selected="false"`.
+
+To preview a pending range, call `nextCalendarRange` with the hovered or focused day without
+saving the result. If it has an end, use `calendarRangePart` on that result for each cell's
+`data-preview`. Keep `data-range` and `aria-selected` tied to the actual selection. Remove
+`data-preview` when the preview ends.
