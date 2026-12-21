@@ -3,4 +3,6 @@ export function connectColumnResize(
   onWidthChange?: (width: number) => void,
 ): () => void;
 
-export function connectStickyColumnHeaders(table: HTMLTableElement): () => void;
+export function connectStickyTableSections(table: HTMLTableElement): () => void;
+
+export { connectStickyTableSections as connectStickyColumnHeaders };

@@ -9,13 +9,18 @@
   border-radius: var(--s2g-radius-md);
   background: var(--s2g-surface);
 
-  &:has(> .s2g-data-table[data-sticky-column-headers]) {
+  &:has(> .s2g-data-table:is([data-sticky-column-headers], [data-sticky-footer])) {
     max-block-size: var(--s2g-table-max-height, min(20rem, 60svh));
     overflow-y: auto;
     isolation: isolate;
-    &:not(:has(> .s2g-data-table > thead :focus)) {
-      scroll-padding-block-start: var(--_s2g-head-height, 40%);
-    }
+  }
+
+  &:has(> .s2g-data-table[data-sticky-column-headers]):not(:has(> .s2g-data-table > thead :focus)) {
+    scroll-padding-block-start: var(--_s2g-head-height, 40%);
+  }
+
+  &:has(> .s2g-data-table[data-sticky-footer]):not(:has(> .s2g-data-table > tfoot :focus)) {
+    scroll-padding-block-end: var(--_s2g-foot-height, 40%);
   }
 
   &:has(> .s2g-data-table[data-sticky-row-headers]) {
@@ -81,11 +86,22 @@
     vertical-align: middle;
   }
 
-  &[data-sticky-column-headers] > thead {
+  &[data-sticky-column-headers] > thead,
+  &[data-sticky-footer] > tfoot {
     position: sticky;
-    inset-block-start: var(--_s2g-head-inset, 0);
     z-index: 3;
     background: var(--s2g-surface-sunken);
+  }
+
+  &[data-sticky-column-headers] > thead {
+    inset-block-start: var(--_s2g-head-inset, 0);
+  }
+
+  &[data-sticky-footer] > tfoot {
+    --_s2g-row-background: var(--s2g-surface-sunken);
+
+    inset-block-end: var(--_s2g-foot-inset, 0);
+    font-weight: var(--s2g-weight-semibold);
   }
 
   & > thead > tr > th {
@@ -235,7 +251,7 @@
     inline-size: 10rem;
   }
 
-  & > :is(thead, tbody) > tr > :is(th, td) {
+  & > :is(thead, tbody, tfoot) > tr > :is(th, td) {
     min-inline-size: 0;
     white-space: normal;
 
@@ -305,7 +321,7 @@
   }
 
   & > thead > tr > th:nth-child(1 of :not(.s2g-table-selection)),
-  & > tbody > tr > th[scope='row'] {
+  & > :is(tbody, tfoot) > tr > th[scope='row'] {
     --_s2g-header-width: min(45cqi, 10rem);
 
     position: sticky;
@@ -326,8 +342,8 @@
     }
   }
 
-  & > tbody > tr > th[scope='row'],
-  & > tbody > tr > th[scope='row'] ~ td:has(:focus-visible) {
+  & > :is(tbody, tfoot) > tr > th[scope='row'],
+  & > :is(tbody, tfoot) > tr > th[scope='row'] ~ td:has(:focus-visible) {
     background: var(--_s2g-row-background, var(--s2g-surface));
   }
 }

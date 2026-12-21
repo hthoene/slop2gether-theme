@@ -58,40 +58,74 @@ export function connectColumnResize(handle, onWidthChange = (width) => applyWidt
   return () => controller.abort();
 }
 
-export function connectStickyColumnHeaders(table) {
+function setStickyHeight(region, section, height) {
+  region.style.setProperty(`--_s2g-${section}-height`, height + 'px');
+  region.style.setProperty(`--_s2g-${section}-inset`, height ? '0px' : 'auto');
+}
+
+export function connectStickyTableSections(table) {
   const region = table.parentElement;
-  const head = table.tHead;
-  if (!region || !head) return () => {};
+  if (!region) return () => {};
+  const win = table.ownerDocument.defaultView;
 
   function update() {
-    const height = head.offsetHeight;
-    const fits = height <= region.clientHeight / 2;
-    region.style.setProperty('--_s2g-head-height', fits ? height + 'px' : '0px');
-    region.style.setProperty('--_s2g-head-inset', fits ? '0px' : 'auto');
+    const head = table.hasAttribute('data-sticky-column-headers') && table.tHead;
+    const foot = table.hasAttribute('data-sticky-footer') && table.tFoot;
+    const target = table.querySelector(':focus');
+    const height = region.clientHeight;
+    const budget = Math.min(height / 2, height - (target?.offsetHeight ?? 0));
+    const top = head && head.offsetHeight <= budget ? head.offsetHeight : 0;
+    const bottom = foot && foot.offsetHeight <= budget - top ? foot.offsetHeight : 0;
+    setStickyHeight(region, 'head', top);
+    setStickyHeight(region, 'foot', bottom);
+
+    if (!target || (top && head.contains(target)) || (bottom && foot.contains(target))) return;
+    const rect = target.getBoundingClientRect();
+    const start = region.getBoundingClientRect().top + region.clientTop;
+    if (rect.top < start + top) region.scrollTop -= start + top - rect.top;
+    else if (rect.bottom > start + height - bottom) {
+      region.scrollTop += rect.bottom - (start + height - bottom);
+    }
   }
 
   function revealFocus({ target }) {
-    if (target === region) return;
-    if (head.contains(target)) {
-      if (target.matches(':focus-visible') && region.scrollWidth > region.clientWidth) {
-        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      }
-      return;
+    update();
+    if (
+      (table.tHead?.contains(target) || table.tFoot?.contains(target)) &&
+      target.matches(':focus-visible') &&
+      region.scrollWidth > region.clientWidth
+    ) {
+      target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
-    const top = target.getBoundingClientRect().top;
-    const edge = head.getBoundingClientRect().bottom;
-    if (top < edge) region.scrollTop -= edge - top;
   }
 
-  const observer = new table.ownerDocument.defaultView.ResizeObserver(update);
-  observer.observe(head);
-  observer.observe(region);
-  region.addEventListener('focusin', revealFocus);
-  update();
+  const observer = new win.ResizeObserver(update);
+  function observeSections() {
+    observer.disconnect();
+    observer.observe(region);
+    if (table.tHead) observer.observe(table.tHead);
+    if (table.tFoot) observer.observe(table.tFoot);
+    update();
+  }
+
+  const sections = new win.MutationObserver(observeSections);
+  sections.observe(table, {
+    childList: true,
+    attributeFilter: ['data-sticky-column-headers', 'data-sticky-footer'],
+  });
+  observeSections();
+  table.addEventListener('focusin', revealFocus);
+  table.addEventListener('focusout', update);
   return () => {
     observer.disconnect();
-    region.removeEventListener('focusin', revealFocus);
+    sections.disconnect();
+    table.removeEventListener('focusin', revealFocus);
+    table.removeEventListener('focusout', update);
     region.style.removeProperty('--_s2g-head-height');
     region.style.removeProperty('--_s2g-head-inset');
+    region.style.removeProperty('--_s2g-foot-height');
+    region.style.removeProperty('--_s2g-foot-inset');
   };
 }
+
+export { connectStickyTableSections as connectStickyColumnHeaders };
