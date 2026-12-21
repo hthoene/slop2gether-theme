@@ -26,7 +26,7 @@ function TagInputDemo() {
       </CopyButton>
       <FormField
         label="Article tags"
-        hint="Select a tag to rename it. Folding the list keeps edits. Up to seven tags, 40 characters each."
+        hint="Select a tag to rename it. Folding the list keeps edits. Up to 40 characters per tag."
       >
         <TagInput
           editable
@@ -36,6 +36,7 @@ function TagInputDemo() {
           pasteFeedback
           maxVisible={2}
           maxTags={7}
+          tagCount
           maxLength={40}
           name="tags"
           value={tags}

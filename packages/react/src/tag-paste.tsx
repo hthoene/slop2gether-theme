@@ -107,6 +107,10 @@ export function useTagPaste(
   return {
     onPaste,
     clearFeedback: () => setResult(null),
-    feedback: report && <div role="status">{result && format(result)}</div>,
+    feedback: report && (
+      <div role="status" dir={report === true ? 'auto' : undefined}>
+        {result && format(result)}
+      </div>
+    ),
   };
 }
