@@ -1,0 +1,6 @@
+{
+  "name": "PageHeader",
+  "useWhen": "Pair a page title with a short description and related actions.",
+  "selector": ".s2g-page-header",
+  "spec": "page-header.md"
+}
