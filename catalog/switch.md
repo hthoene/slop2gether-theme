@@ -39,3 +39,7 @@ import { Switch } from '@slop2gether/react/switch';
 
 Wrap the input in a label or associate one by ID. For controlled state, pass `checked` and
 update it from `event.currentTarget.checked` in `onChange`.
+
+Pass `readOnly` to keep the switch focusable without toggling or firing `onChange`. A named
+switch still submits its value when on. The HTML `readonly` attribute alone does not prevent
+checkbox activation.

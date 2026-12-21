@@ -128,7 +128,7 @@
     },
     {
       "name": "Switch",
-      "useWhen": "Turn a setting on or off immediately, such as email notifications.",
+      "useWhen": "Toggle a setting immediately or show a read-only setting that still submits with the form.",
       "selector": ".s2g-switch",
       "spec": "switch.md"
     },
@@ -140,7 +140,7 @@
     },
     {
       "name": "Checkbox",
-      "useWhen": "Confirm a choice, select all options or show a partial selection in a form.",
+      "useWhen": "Confirm a choice, select all options or show a partial selection. Read-only choices retain their form values.",
       "selector": ".s2g-checkbox",
       "spec": "checkbox.md"
     },

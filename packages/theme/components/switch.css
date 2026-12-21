@@ -28,7 +28,11 @@
     }
   }
 
-  &:enabled:hover {
+  &:enabled[aria-readonly='true'] {
+    cursor: default;
+  }
+
+  &:enabled:where(:not([aria-readonly='true'])):hover {
     border-color: var(--s2g-text-secondary);
   }
 
@@ -45,7 +49,7 @@
       translate: calc(var(--s2g-space-6) - var(--s2g-space-10));
     }
 
-    &:enabled:hover {
+    &:enabled:where(:not([aria-readonly='true'])):hover {
       border-color: var(--s2g-accent-hover);
       background: var(--s2g-accent-hover);
     }

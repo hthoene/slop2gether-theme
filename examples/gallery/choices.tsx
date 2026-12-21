@@ -1,19 +1,62 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Button, Checkbox, Radio, SegmentedControl, Switch } from '@slop2gether/react';
+
+function ChoiceForm({
+  label,
+  children,
+}: {
+  label: string;
+  children: (readOnly: boolean) => ReactNode;
+}) {
+  const [mode, setMode] = useState('editable');
+  const [submitted, setSubmitted] = useState('—');
+  return (
+    <div className="field-demo">
+      <SegmentedControl
+        label={label}
+        items={[
+          { value: 'editable', label: 'Editable' },
+          { value: 'readonly', label: 'Read only' },
+        ]}
+        value={mode}
+        onValueChange={setMode}
+      />
+      <form
+        className="field-demo"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          setSubmitted([...data.values()].join(', ') || 'No values');
+        }}
+      >
+        {children(mode === 'readonly')}
+        <div className="row">
+          <Button type="submit">Show form values</Button>
+          <output>Last submission: {submitted}</output>
+        </div>
+      </form>
+    </div>
+  );
+}
 
 export function SwitchDemo() {
   return (
-    <div className="settings">
-      <label>
-        Email updates <Switch defaultChecked />
-      </label>
-      <label>
-        Weekly digest <Switch />
-      </label>
-      <label>
-        SMS (no phone number) <Switch disabled />
-      </label>
-    </div>
+    <ChoiceForm label="Switch mode">
+      {(readOnly) => (
+        <div className="settings">
+          <label>
+            Email updates{' '}
+            <Switch name="updates" value="Email updates" readOnly={readOnly} defaultChecked />
+          </label>
+          <label>
+            Weekly digest <Switch name="updates" value="Weekly digest" readOnly={readOnly} />
+          </label>
+          <label>
+            SMS (no phone number) <Switch disabled />
+          </label>
+        </div>
+      )}
+    </ChoiceForm>
   );
 }
 
@@ -22,36 +65,42 @@ export function CheckboxDemo() {
   const [selected, setSelected] = useState([options[0]]);
   const all = selected.length === options.length;
   return (
-    <fieldset className="s2g-choice-group">
-      <legend>
-        Include in export ({selected.length} of {options.length})
-      </legend>
-      <label className="s2g-choice">
-        <Checkbox
-          checked={all}
-          indeterminate={selected.length > 0 && !all}
-          onChange={(event) => setSelected(event.currentTarget.checked ? options : [])}
-        />
-        Select all
-      </label>
-      {options.map((option) => (
-        <label key={option} className="s2g-choice">
-          <Checkbox
-            name="include"
-            value={option}
-            checked={selected.includes(option)}
-            onChange={(event) =>
-              setSelected(
-                event.currentTarget.checked
-                  ? [...selected, option]
-                  : selected.filter((item) => item !== option),
-              )
-            }
-          />
-          {option}
-        </label>
-      ))}
-    </fieldset>
+    <ChoiceForm label="Checkbox mode">
+      {(readOnly) => (
+        <fieldset className="s2g-choice-group">
+          <legend>
+            Include in export ({selected.length} of {options.length})
+          </legend>
+          <label className="s2g-choice">
+            <Checkbox
+              readOnly={readOnly}
+              checked={all}
+              indeterminate={selected.length > 0 && !all}
+              onChange={(event) => setSelected(event.currentTarget.checked ? options : [])}
+            />
+            Select all
+          </label>
+          {options.map((option) => (
+            <label key={option} className="s2g-choice">
+              <Checkbox
+                readOnly={readOnly}
+                name="include"
+                value={option}
+                checked={selected.includes(option)}
+                onChange={(event) =>
+                  setSelected(
+                    event.currentTarget.checked
+                      ? [...selected, option]
+                      : selected.filter((item) => item !== option),
+                  )
+                }
+              />
+              {option}
+            </label>
+          ))}
+        </fieldset>
+      )}
+    </ChoiceForm>
   );
 }
 

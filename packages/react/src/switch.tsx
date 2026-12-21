@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { classes, type ControlProps } from './control.js';
+import { classes, readOnlyCheckboxProps, type ControlProps } from './control.js';
 
 export type SwitchProps = Omit<
   ControlProps<'input'>,
@@ -13,6 +13,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
   return (
     <input
       {...props}
+      {...readOnlyCheckboxProps(props)}
       ref={ref}
       type="checkbox"
       role="switch"
