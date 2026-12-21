@@ -85,6 +85,10 @@
       "types": "./dist/form-group.d.ts",
       "import": "./dist/form-group.js"
     },
+    "./form-steps": {
+      "types": "./dist/form-steps.d.ts",
+      "import": "./dist/form-steps.js"
+    },
     "./error-summary": {
       "types": "./dist/error-summary.d.ts",
       "import": "./dist/error-summary.js"

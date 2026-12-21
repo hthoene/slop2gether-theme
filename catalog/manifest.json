@@ -109,6 +109,12 @@
       "spec": "form-group.md"
     },
     {
+      "name": "FormSteps",
+      "useWhen": "Show completed, current and upcoming steps in a multi-step form.",
+      "selector": ".s2g-form-steps",
+      "spec": "form-steps.md"
+    },
+    {
       "name": "ErrorSummary",
       "useWhen": "List form errors after submission and jump to each field without losing edits.",
       "selector": ".s2g-error-summary",
