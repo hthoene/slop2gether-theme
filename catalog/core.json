@@ -92,7 +92,7 @@
     },
     {
       "name": "Select",
-      "useWhen": "Choose from a predefined list in a compact themed dropdown. Explain disabled options in the menu. A read-only selection stays focusable and submits with the form.",
+      "useWhen": "Choose from a predefined list in a compact themed dropdown. Optionally ignore accents when typing a prefix. Explain disabled options in the menu. A read-only selection stays focusable and submits with the form.",
       "selector": ".s2g-select",
       "spec": "select.md"
     },
