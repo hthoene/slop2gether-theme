@@ -26,43 +26,52 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> & {
   min?: string;
   max?: string;
   isDateDisabled?: DateFieldProps['isDateDisabled'];
+  checkInteriorDates?: boolean;
+  disabledDateError?: string;
 };
 
-function rangeIssue(start: string, end: string, maxDays?: number) {
+type RangeRules = Pick<
+  DateRangeFieldProps,
+  'min' | 'max' | 'maxDays' | 'isDateDisabled' | 'checkInteriorDates'
+>;
+
+const dayMs = 86_400_000;
+
+function rangeIssue(
+  { start, end }: DateRange,
+  { min = '', max = '', maxDays, isDateDisabled, checkInteriorDates }: RangeRules,
+) {
   if (!isCalendarDate(start) || !isCalendarDate(end)) return 'invalid';
   if (start > end) return 'order';
   if (maxDays !== undefined && Number.isInteger(maxDays) && maxDays > 0) {
-    const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
+    const days = (Date.parse(end) - Date.parse(start)) / dayMs + 1;
     if (days > maxDays) return 'length';
+  }
+  if ((isCalendarDate(min) && start < min) || (isCalendarDate(max) && end > max)) {
+    return 'invalid';
+  }
+  if (isDateDisabled?.(start) || isDateDisabled?.(end)) return 'invalid';
+  if (checkInteriorDates && isDateDisabled) {
+    const stop = Date.parse(end);
+    for (let time = Date.parse(start) + dayMs; time < stop; time += dayMs) {
+      if (isDateDisabled(new Date(time).toISOString().slice(0, 10))) return 'disabled';
+    }
   }
 }
 
 function RangePresets({
   presets,
-  min = '',
-  max = '',
-  maxDays,
-  isDateDisabled,
+  rules,
   value,
   onValueChange,
-}: Pick<
-  DateRangeFieldProps,
-  'presets' | 'min' | 'max' | 'maxDays' | 'isDateDisabled' | 'value' | 'onValueChange'
->) {
+}: Pick<DateRangeFieldProps, 'presets' | 'value' | 'onValueChange'> & { rules: RangeRules }) {
   if (!presets?.length) return null;
-  const hasMin = isCalendarDate(min);
-  const hasMax = isCalendarDate(max);
   const current = presets.findIndex(({ start, end }) => start === value.start && end === value.end);
 
   return (
     <Stack className="s2g-date-range-presets" direction="row" gap="small">
       {presets.map(({ label, start, end }, index) => {
-        const disabled =
-          rangeIssue(start, end, maxDays) !== undefined ||
-          (hasMin && start < min) ||
-          (hasMax && end > max) ||
-          isDateDisabled?.(start) ||
-          isDateDisabled?.(end);
+        const disabled = rangeIssue({ start, end }, rules) !== undefined;
         const active = !disabled && current === index;
 
         return (
@@ -100,6 +109,8 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       min,
       max,
       isDateDisabled,
+      checkInteriorDates,
+      disabledDateError = 'Choose a range without unavailable dates.',
       className,
       ...group
     },
@@ -107,22 +118,16 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
   ) {
     const errorId = useId();
     const fieldProps = { form: group.form, min, max, required, isDateDisabled };
-    const issue = rangeIssue(value.start, value.end, maxDays);
+    const rules = { min, max, maxDays, isDateDisabled, checkInteriorDates };
+    const issue = rangeIssue(value, checkInteriorDates ? rules : { maxDays });
     let error = '';
     if (issue === 'order') error = orderError;
     if (issue === 'length') error = maxDaysError;
+    if (issue === 'disabled') error = disabledDateError;
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-date-range-field', className)}>
-        <RangePresets
-          presets={presets}
-          min={min}
-          max={max}
-          maxDays={maxDays}
-          isDateDisabled={isDateDisabled}
-          value={value}
-          onValueChange={onValueChange}
-        />
+        <RangePresets presets={presets} rules={rules} value={value} onValueChange={onValueChange} />
         <div className="s2g-date-range-inputs">
           <FormField label={startLabel}>
             <DateField
