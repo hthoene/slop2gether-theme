@@ -21,7 +21,7 @@ top of the scale. Connect neighbors only. Draw isolated readings with
         <span
           class="s2g-sparkline"
           role="img"
-          aria-label="Orders rose from 4 to 9 over six days. Day three is missing. Target 7. vs target +2. Range 6–8. Lowest 4. Highest 9"
+          aria-label="Orders rose from 4 to 9 over six days. Day three is missing. Target 7. vs target +2. Range 6–8. Above range. Lowest 4. Highest 9"
         >
           <svg aria-hidden="true">
             <rect data-target-range="" width="100%" y="20%" height="40%"></rect>
@@ -38,6 +38,7 @@ top of the scale. Connect neighbors only. Draw isolated readings with
             <circle data-latest="" cx="100%" cy="0%" r="3"></circle>
           </svg>
           <span data-target-difference=""><bdi>vs target</bdi> <bdi>+2</bdi></span>
+          <span data-range-status=""><bdi>Above range</bdi></span>
         </span>
       </span>
       <span class="s2g-metric-comparison">Target 7 · Range 6–8</span>
@@ -67,6 +68,7 @@ export function OrdersToday() {
             highlightLatest
             highlightExtremes
             targetRange={{ label: 'Range', lower: 6, upper: 8 }}
+            showTargetRangeStatus
             target={{ label: 'Target', value: 7 }}
             label="Orders rose from 4 to 9 over six days. Day three is missing."
           />
@@ -121,6 +123,11 @@ export function OrdersToday() {
   using `formatValue`. Show both limits beside the metric. In HTML, draw the `data-target-range`
   rectangle first and include the range in `aria-label`. Override `--s2g-sparkline-target-range`
   (default `--s2g-text-secondary`) to change the band color.
+- Enable `showTargetRangeStatus` with a valid `targetRange` to describe the last finite reading
+  beside the curve and in the image name. Both limits count as within range. Trailing gaps
+  are skipped even when `highlightLatest` is off. Translate “Below range”, “Within range” and
+  “Above range” with `belowRangeLabel`, `withinRangeLabel` and `aboveRangeLabel`. In HTML, put
+  `data-range-status` after the SVG and any target difference, and repeat it in `aria-label`.
 - Supply a localized `label` summarizing the trend, period and gaps. It names the image
   for assistive technology. The graphic has no tab stop. Native attributes and the ref
   target the outer `span`.

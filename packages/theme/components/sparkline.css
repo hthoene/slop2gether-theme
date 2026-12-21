@@ -8,7 +8,8 @@
   vertical-align: middle;
   color: var(--s2g-sparkline-color, var(--s2g-accent-text));
 
-  & > [data-target-difference] {
+  & > [data-target-difference],
+  & > [data-range-status] {
     color: var(--s2g-text-secondary);
     font-size: var(--s2g-font-size-sm);
     font-weight: var(--s2g-weight-medium);

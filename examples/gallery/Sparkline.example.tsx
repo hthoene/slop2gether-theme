@@ -7,14 +7,14 @@ const trends = [
     label: 'Net subscribers · Web',
     delayed: false,
     goal: 12,
-    range: { label: 'Range', lower: 8, upper: 16 },
+    range: { label: 'Range', lower: 8, upper: 14 },
     readings: [-8, -3, 5, 2, -4, 3, 15, 6, -8, -2, 4, 10, 7, 15],
   },
   {
     label: 'Net subscribers · Mobile',
     delayed: true,
     goal: 0,
-    range: { label: 'Range', lower: -4, upper: 4 },
+    range: { label: 'Range', lower: -2, upper: 2 },
     readings: [6, 3, -3, -6, -1, 4, 8, 3, -2, -7, -4, -3, 1, 0],
   },
 ];
@@ -26,6 +26,7 @@ type TrendProps = (typeof trends)[number] & {
   showTargets: boolean;
   showTargetDifference: boolean;
   showRanges: boolean;
+  showRangeStatus: boolean;
   showZero: boolean;
   highlightLatest: boolean;
   highlightExtremes: boolean;
@@ -43,6 +44,7 @@ function Trend({
   showTargets,
   showTargetDifference,
   showRanges,
+  showRangeStatus,
   showZero,
   highlightLatest,
   highlightExtremes,
@@ -71,6 +73,7 @@ function Trend({
             showTargetDifference={showTargetDifference}
             targetDifferenceLabel="vs target"
             targetRange={showRanges ? range : undefined}
+            showTargetRangeStatus={showRangeStatus}
             zeroLine={showZero}
             highlightLatest={highlightLatest}
             highlightExtremes={highlightExtremes}
@@ -91,6 +94,7 @@ function SparklineDemo() {
   const [showTargets, setShowTargets] = useState(true);
   const [showTargetDifference, setShowTargetDifference] = useState(true);
   const [showRanges, setShowRanges] = useState(true);
+  const [showRangeStatus, setShowRangeStatus] = useState(true);
   const [showZero, setShowZero] = useState(true);
   const [highlightLatest, setHighlightLatest] = useState(true);
   const [highlightExtremes, setHighlightExtremes] = useState(true);
@@ -142,6 +146,14 @@ function SparklineDemo() {
         />
       </label>
       <label className="row">
+        Show range status
+        <Switch
+          checked={showRangeStatus}
+          disabled={!showRanges}
+          onChange={(event) => setShowRangeStatus(event.currentTarget.checked)}
+        />
+      </label>
+      <label className="row">
         Show zero line
         <Switch checked={showZero} onChange={(event) => setShowZero(event.currentTarget.checked)} />
       </label>
@@ -169,6 +181,7 @@ function SparklineDemo() {
           showTargets={showTargets}
           showTargetDifference={showTargetDifference}
           showRanges={showRanges}
+          showRangeStatus={showRangeStatus}
           showZero={showZero}
           highlightLatest={highlightLatest}
           highlightExtremes={highlightExtremes}
