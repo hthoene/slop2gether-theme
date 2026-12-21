@@ -10,9 +10,15 @@ const people = [
   { id: 'leila', name: 'Leila Noor', availability: 'busy' },
   { id: 'jo', name: 'Jo Park' },
   { id: 'dani', name: 'Dani Costa', availability: 'available' },
-  { id: 'alex', name: 'Alex Morgan', availability: 'busy' },
   { id: 'imani', name: 'Imani Okafor', availability: 'away' },
   { id: 'sana', name: 'Sana Morgan', availability: 'available' },
+  { id: 'alex-design', name: 'Alex Morgan', detail: 'Design', availability: 'busy' },
+  {
+    id: 'alex-support',
+    name: 'Alex Morgan',
+    detail: 'Customer Support',
+    availability: 'available',
+  },
   { id: 'elliot', name: 'Elliot Reyes' },
   { id: 'noor', name: 'Noor Saleh', availability: 'available' },
   { id: 'morgan', name: 'Morgan Lee', availability: 'away' },
@@ -21,7 +27,7 @@ const people = [
 
 function AvatarGroupDemo() {
   const [customLabels, setCustomLabels] = useState(true);
-  const [limit, setLimit] = useState('5');
+  const [limit, setLimit] = useState('7');
   return (
     <>
       <strong>Avatar limit</strong>
@@ -47,7 +53,7 @@ function AvatarGroupDemo() {
         <strong>Contributors</strong>
         <AvatarGroup
           label="Contributors"
-          searchLabel="Search by name"
+          searchLabel="Name or team"
           people={people}
           availabilityLabels={customLabels ? availabilityLabels : undefined}
           maxVisible={Number(limit)}

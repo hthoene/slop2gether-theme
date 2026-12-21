@@ -28,7 +28,7 @@ SearchField and Highlight).
     <ul popover="auto" id="others" tabindex="0" aria-label="+2 more people">
       <li>
         <span class="s2g-avatar" aria-hidden="true" data-availability="busy">LN</span>
-        <span><bdi>Leila Noor</bdi><small>Busy</small></span>
+        <span><bdi>Leila Noor</bdi><bdi data-detail>Design</bdi><small>Busy</small></span>
       </li>
       <li><span class="s2g-avatar" aria-hidden="true">JP</span><bdi>Jo Park</bdi></li>
     </ul>
@@ -49,11 +49,14 @@ accessible name. In the list, show the status below the name and hide the decora
 from assistive technology so each name and status is announced once. Add `data-custom-label`
 to the `small` element to preserve the capitalization of a translated label.
 
-For optional name search, move the popover attributes and ID from the list to a wrapping
+To distinguish people with the same name, add a `bdi` with `data-detail` after the name
+and before any status. Use a short detail such as the team.
+
+For optional search, move the popover attributes and ID from the list to a wrapping
 `div.s2g-avatar-group-search`. Inside it, place a labeled [SearchField](search-field.md)
 with `autofocus`, a `div` with `role="status"` and the focusable list in that order.
-On input, trim the query and filter the additional people by name with
-[`highlightPattern` and `splitHighlights`](highlight.md). Mark matches in the names,
+On input, trim the query and filter the additional people by name or detail with
+[`highlightPattern` and `splitHighlights`](highlight.md). Mark matches in both fields,
 announce the match count in the status and replace an empty list with a message there.
 Keep the original button count. Clearing the search restores the full list and clears the status.
 
@@ -67,13 +70,13 @@ export function Contributors() {
     <AvatarGroup
       label="Contributors"
       maxVisible={2}
-      searchLabel="Search by name"
+      searchLabel="Name or team"
       availabilityLabels={{ available: 'Open to chat', away: 'Back soon', busy: 'Do not disturb' }}
       people={[
         { id: 'maya', name: 'Maya Chen', src: '/people/maya.webp', availability: 'available' },
         { id: 'sam', name: 'Sam Rivera', availability: 'away' },
-        { id: 'leila', name: 'Leila Noor', availability: 'busy' },
-        { id: 'jo', name: 'Jo Park' },
+        { id: 'leila-design', name: 'Leila Noor', detail: 'Design', availability: 'busy' },
+        { id: 'leila-support', name: 'Leila Noor', detail: 'Customer Support' },
       ]}
     />
   );
@@ -82,6 +85,7 @@ export function Contributors() {
 
 - Supply a unique stable `id` and a display `name` for each person. Optional `src` and
   `initials` follow [Avatar](avatar.md). An empty array renders nothing.
+- Set `detail` to show a team or other distinguishing text below the name in the list only.
 - Set each person's optional `availability` to `available` (check), `away` (clock) or `busy` (minus).
   React includes the status in the picture's accessible name in the stack and as text in the list.
   Omit it when the status is unknown. Pass `availabilityLabels` as in [Avatar](avatar.md) to
@@ -90,7 +94,7 @@ export function Contributors() {
   When only the button fits, it lists everyone. Set `maxVisible={0}` for this layout at any width.
   Pass `moreLabel(count)` to localize the accessible label, keeping the visible `+N` in it.
 - Pass `searchLabel` to focus a search field when the list opens. Omit it for a plain list.
-  Search matches literal text anywhere in the remaining names, ignoring case and trimming
+  Search matches literal text in the remaining names or details, ignoring case and trimming
   surrounding spaces. Availability and the visible stack do not participate.
 - Use `clearLabel` and `formatResults(count)` to localize the clear button and search status.
   Return a helpful message for zero matches. In the field, Escape clears a nonempty search.
