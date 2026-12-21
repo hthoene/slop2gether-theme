@@ -4,6 +4,7 @@ import {
   Button,
   Disclosure,
   EmptyState,
+  IconButton,
   SearchField,
   SegmentedControl,
   Select,
@@ -283,6 +284,44 @@ function useGalleryFilters() {
   return { query, setQuery, filter, setFilter, matches, target };
 }
 
+const resetIcon = 'M3 5v6h6 M3 11a9 9 0 1 1 2 7';
+
+type ExampleCardProps = { card: Card; current: boolean; hidden: boolean };
+
+function ExampleCard({ card, current, hidden }: ExampleCardProps) {
+  const [reset, setReset] = useState(0);
+  const label = `Reset ${card.name} example`;
+
+  return (
+    <article id={card.id} tabIndex={-1} hidden={hidden}>
+      <div className="example-heading">
+        <h2>
+          <a
+            href={'#' + card.id}
+            title={`Link to ${card.name} example`}
+            aria-current={current ? 'location' : undefined}
+          >
+            <Icon path={card.icon} />
+            {card.name}
+            <Icon
+              path={
+                'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 ' +
+                'M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2'
+              }
+            />
+          </a>
+        </h2>
+        <IconButton label={label} title={label} onClick={() => setReset(reset + 1)}>
+          <Icon path={resetIcon} />
+        </IconButton>
+      </div>
+      <p>{card.useWhen}</p>
+      <card.render key={reset} />
+      <ComponentImports name={card.name} spec={card.spec} />
+    </article>
+  );
+}
+
 type ResultsProps = {
   filters: ReturnType<typeof useGalleryFilters>;
   width: string;
@@ -308,27 +347,12 @@ function Results({ filters, width, reset }: ResultsProps) {
         )}
         <div className="cards" data-width={width} key={reset}>
           {cards.map((card) => (
-            <article key={card.name} id={card.id} tabIndex={-1} hidden={!matches.has(card)}>
-              <h2>
-                <a
-                  href={'#' + card.id}
-                  title={`Link to ${card.name} example`}
-                  aria-current={target === card ? 'location' : undefined}
-                >
-                  <Icon path={card.icon} />
-                  {card.name}
-                  <Icon
-                    path={
-                      'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 ' +
-                      'M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2'
-                    }
-                  />
-                </a>
-              </h2>
-              <p>{card.useWhen}</p>
-              <card.render />
-              <ComponentImports name={card.name} spec={card.spec} />
-            </article>
+            <ExampleCard
+              key={card.name}
+              card={card}
+              current={target === card}
+              hidden={!matches.has(card)}
+            />
           ))}
         </div>
       </main>
@@ -366,7 +390,7 @@ function Gallery() {
               <option value="240">240 px</option>
             </Select>
             <Button onClick={() => setReset(reset + 1)}>
-              <Icon path="M3 5v6h6 M3 11a9 9 0 1 1 2 7" />
+              <Icon path={resetIcon} />
               Reset all
             </Button>
           </div>
