@@ -1,8 +1,8 @@
 # CodeBlock
 
 Show selectable code or commands with a short caption such as a filename or shell name.
-Load the base and `components/code-block.css`, which includes [Checkbox](checkbox.md) and
-[CopyButton](copy-button.md).
+Load the base and `components/code-block.css`, which includes [Checkbox](checkbox.md),
+[CopyButton](copy-button.md) and [Highlight](highlight.md).
 
 ```html
 <div data-s2g-theme="keynote">
@@ -47,6 +47,8 @@ Load the base and `components/code-block.css`, which includes [Checkbox](checkbo
 - **Highlights** — Use `mark` instead of `span` for each highlighted source line, including
   every line in a range. Omit `data-line` on all lines to hide the numbers. Keep the line
   wrappers so the highlight covers the full width and follows wrapped text.
+- **Search matches** — Inside each line, wrap the text in a `span` with class `s2g-highlight`
+  and use `mark` around each match. Keep the outer line wrapper for full-line highlights.
 - **Wrapping** — Place the checkbox label immediately before `pre`. Click the label or focus
   the checkbox and press Space to toggle visual wrapping, even for long unbroken strings.
   Add `checked` to start wrapped. CSS keeps the original text intact.
@@ -70,6 +72,7 @@ export function Command({ command }: { command: string }) {
       lineNumbers
       startLine={98}
       highlightLines={[99, [101, 103]]}
+      highlightQuery={['npm', '--offline']}
       defaultWrap
       copyButtonProps={{ children: 'Copy command' }}
     />
@@ -82,6 +85,10 @@ first source line (default 1). If any line number would fall outside the positiv
 integers, numbering starts at 1. `highlightLines` uses source numbers even when the column
 is hidden. Each entry is a single number or an inclusive `[start, end]` pair. The example
 highlights line 99 and lines 101 through 103. Blank lines count, wrapped continuations do not.
+
+Use `highlightQuery` to mark a literal phrase or an array of terms within each line.
+Matching ignores case and follows [Highlight](highlight.md), even on highlighted lines.
+Line numbers are excluded. Clear the query to remove only the search marks.
 
 Each block starts with horizontal scrolling unless you set `defaultWrap`. Use `wrapLabel` to
 translate “Wrap lines”. The same `text` string supplies the visible code and the clipboard.
