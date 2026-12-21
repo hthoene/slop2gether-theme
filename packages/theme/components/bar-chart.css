@@ -68,7 +68,7 @@
   }
 
   & > [data-target] > dt::before,
-  & > [data-target] ~ div > dd > bdi:last-child::after {
+  & > [data-target] ~ div:not([data-missing]) > dd:not([data-missing]) > bdi:last-child::after {
     content: '';
     flex: none;
     inline-size: 3px;
@@ -93,7 +93,7 @@
     }
   }
 
-  & > [data-target] ~ div > dd > bdi:last-child::after {
+  & > [data-target] ~ div:not([data-missing]) > dd:not([data-missing]) > bdi:last-child::after {
     --position: calc(100% * (var(--s2g-bar-chart-target-value) - var(--lower)) / var(--range));
 
     position: absolute;
@@ -109,17 +109,26 @@
 
   &:not([data-grouped]) > div:not([data-target]),
   &[data-grouped] > div:not([data-target]) > dd {
+    grid-template-rows: auto var(--s2g-bar-chart-height, var(--s2g-space-3));
+
     &::before,
-    &::after {
+    &:not([data-missing])::after {
       content: '';
       grid-area: 2 / 1 / 3 / -1;
       align-self: stretch;
-      block-size: var(--s2g-bar-chart-height, var(--s2g-space-3));
       border-radius: var(--s2g-radius-xs);
       background: var(--s2g-bar-chart-track, var(--s2g-border));
     }
 
-    &::after {
+    &[data-missing]::before {
+      align-self: center;
+      block-size: 0;
+      border-block-start: var(--s2g-border-width) dashed
+        var(--s2g-bar-chart-track, var(--s2g-border));
+      background: none;
+    }
+
+    &:not([data-missing])::after {
       --value: var(--s2g-bar-chart-value);
 
       margin-inline-start: calc(100% * (min(0, var(--value)) - var(--lower)) / var(--range));

@@ -4,7 +4,7 @@ import { classes, type ControlProps } from './control.js';
 export type BarChartItem = {
   id: string;
   label: string;
-  value: number;
+  value: number | null;
 };
 
 export type BarChartSeries = {
@@ -14,6 +14,7 @@ export type BarChartSeries = {
 
 export type BarChartProps = Omit<ControlProps<'dl'>, 'children'> & {
   target?: { label: string; value: number };
+  missingLabel?: string;
   min?: number;
   max?: number;
   formatValue?: (value: number) => string;
@@ -23,16 +24,16 @@ export type BarChartProps = Omit<ControlProps<'dl'>, 'children'> & {
   );
 
 function chartData(series: readonly BarChartSeries[], min: number, max: number, target = 0) {
-  const categories = new Map<string, { label: string; values: number[] }>();
+  const categories = new Map<string, { label: string; values: (number | undefined)[] }>();
   let lower = Math.min(0, target, Number.isFinite(min) ? min : 0);
   let upper = Math.max(0, target, Number.isFinite(max) ? max : 0);
 
   series.forEach(({ items }, index) => {
     for (const { id, label, value } of items) {
       const category = categories.get(id) ?? { label, values: [] };
-      category.values[index] = value;
       categories.set(id, category);
-      if (!Number.isFinite(value)) continue;
+      if (value === null || !Number.isFinite(value)) continue;
+      category.values[index] = value;
       lower = Math.min(lower, value);
       upper = Math.max(upper, value);
     }
@@ -40,12 +41,25 @@ function chartData(series: readonly BarChartSeries[], min: number, max: number, 
   return { categories, lower, upper };
 }
 
-function barStyle(value: number): ControlProps<'div'>['style'] {
-  return { '--s2g-bar-chart-value': Number.isFinite(value) ? value : 0 };
+function barProps(value: number | undefined) {
+  if (value === undefined) return { 'data-missing': true };
+  const style: ControlProps<'div'>['style'] = { '--s2g-bar-chart-value': value };
+  return { style };
 }
 
 export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function BarChart(
-  { items, series, target, min = 0, max = 0, formatValue = String, className, style, ...props },
+  {
+    items,
+    series,
+    target,
+    min = 0,
+    max = 0,
+    formatValue = String,
+    missingLabel = 'No data',
+    className,
+    style,
+    ...props
+  },
   ref,
 ) {
   const validTarget = target && Number.isFinite(target.value) ? target : undefined;
@@ -63,7 +77,7 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
     '--s2g-bar-chart-max': upper === lower ? 1 : upper,
   };
   if (validTarget) scale['--s2g-bar-chart-target-value'] = validTarget.value;
-  const display = (value: number) => (Number.isFinite(value) ? formatValue(value) : '—');
+  const display = (value?: number) => (value === undefined ? missingLabel : formatValue(value));
 
   return (
     <dl
@@ -84,13 +98,13 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
         </div>
       )}
       {[...categories].map(([id, { label, values }]) => (
-        <div key={id} style={series ? undefined : barStyle(values[0])}>
+        <div key={id} {...(series ? {} : barProps(values[0]))}>
           <dt>
             <bdi>{label}</bdi>
           </dt>
           {series ? (
             series.map((entry, index) => (
-              <dd key={entry.label} data-series={index + 1} style={barStyle(values[index])}>
+              <dd key={entry.label} data-series={index + 1} {...barProps(values[index])}>
                 <bdi>{entry.label}</bdi>
                 <bdi>{display(values[index])}</bdi>
               </dd>
