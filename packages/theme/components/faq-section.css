@@ -1,0 +1,17 @@
+@import './section.css';
+@import './accordion.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-section.s2g-faq-section {
+  max-inline-size: var(--s2g-section-max-width, 42rem);
+
+  & > div > .s2g-accordion {
+    border-inline: 0;
+    border-radius: 0;
+    background: transparent;
+
+    & > .s2g-disclosure > div {
+      color: var(--s2g-text-secondary);
+      text-wrap: pretty;
+    }
+  }
+}
