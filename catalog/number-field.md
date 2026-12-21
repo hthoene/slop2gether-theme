@@ -51,10 +51,19 @@ Load the base, `components/number-field.css` (includes TextField and Button) and
   const weight = document.getElementById('weight');
   const [less, more] = weight.nextElementSibling.children;
 
+  function canStep(direction) {
+    const probe = weight.cloneNode();
+    probe[direction]();
+    if (weight.value === '') return probe.value !== '';
+    return direction === 'stepUp'
+      ? probe.valueAsNumber > weight.valueAsNumber
+      : probe.valueAsNumber < weight.valueAsNumber;
+  }
+
   function sync() {
     less.disabled = more.disabled = weight.readOnly || weight.disabled;
-    less.ariaDisabled = String(weight.min !== '' && weight.valueAsNumber <= Number(weight.min));
-    more.ariaDisabled = String(weight.max !== '' && weight.valueAsNumber >= Number(weight.max));
+    less.ariaDisabled = String(!canStep('stepDown'));
+    more.ariaDisabled = String(!canStep('stepUp'));
   }
 
   function adjust(button, direction) {
@@ -73,8 +82,9 @@ Load the base, `components/number-field.css` (includes TextField and Button) and
 ```
 
 - **Limits** — Omit either bound if unnecessary. Use a positive `step` (default 1). Steps start
-  at `min`, otherwise the HTML value attribute or zero. Align the upper limit to a step so it is
-  reachable. Call `sync()` after changing values, limits or editability in script.
+  at `min`, otherwise the HTML value attribute or zero. With `min="0"`, `max="10"` and
+  `step="3"`, the last reachable value is 9. At 9, Increase is marked `aria-disabled="true"`
+  and Decrease returns to 6. Call `sync()` after changing values, limits, step or editability in script.
 - **Editing** — Tab to the input and type or use Up and Down. Tab to the buttons and press
   Enter or Space. At a limit, the corresponding button stays focusable and stops stepping.
   Use `readonly` to allow copying or `disabled` to exclude the value from submission.

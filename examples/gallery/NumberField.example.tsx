@@ -10,14 +10,15 @@ function NumberFieldDemo() {
     <div className="field-demo">
       <FormField
         label="Parcels"
-        hint="1–12 parcels"
-        error={countInvalid ? 'Enter a whole number from 1 to 12.' : null}
+        hint="0–10 parcels in batches of 3. The last step is 9."
+        error={countInvalid ? 'Enter 0, 3, 6 or 9 parcels.' : null}
       >
         <NumberField
           name="parcels"
-          min={1}
-          max={12}
-          defaultValue={3}
+          min={0}
+          max={10}
+          step={3}
+          defaultValue={9}
           decreaseLabel="Decrease parcel count"
           increaseLabel="Increase parcel count"
           onChange={(event) => setCountInvalid(!event.currentTarget.validity.valid)}
