@@ -94,14 +94,21 @@ export function useToastQueue({
 
 type ToastActionsProps = Pick<ToastProps, 'open' | 'action' | 'onDismiss' | 'dismissAll'> & {
   dismissLabel: string;
+  locked: boolean;
 };
 
-function ToastActions({ open, action, onDismiss, dismissLabel, dismissAll }: ToastActionsProps) {
+function ToastActions({ open, locked, action, dismissAll, ...props }: ToastActionsProps) {
+  const controls = { disabled: !open, 'aria-disabled': locked || undefined };
   const previous = useRef<HTMLElement | null>(null);
 
-  function dismiss(callback = onDismiss) {
+  function dismiss(callback = props.onDismiss) {
     previous.current?.focus({ preventScroll: true });
     callback();
+  }
+
+  function runAction() {
+    action?.onClick();
+    dismiss();
   }
 
   return (
@@ -119,26 +126,20 @@ function ToastActions({ open, action, onDismiss, dismissLabel, dismissAll }: Toa
         if (event.key !== 'Escape') return;
         event.preventDefault();
         event.stopPropagation();
-        dismiss();
+        if (!locked) dismiss();
       }}
     >
       {action && (
-        <Button
-          disabled={!open}
-          onClick={() => {
-            action.onClick();
-            dismiss();
-          }}
-        >
+        <Button {...controls} onClick={runAction}>
           {action.label}
         </Button>
       )}
       {dismissAll && (
-        <Button disabled={!open} onClick={() => dismiss(dismissAll.onClick)}>
+        <Button {...controls} onClick={() => dismiss(dismissAll.onClick)}>
           {dismissAll.label}
         </Button>
       )}
-      <IconButton label={dismissLabel} disabled={!open} onClick={() => dismiss()}>
+      <IconButton label={props.dismissLabel} {...controls} onClick={() => dismiss()}>
         <svg viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.5">
           <path d="M3 3l10 10M13 3 3 13" />
         </svg>
@@ -167,6 +168,7 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
       </span>
       <ToastActions
         open={open}
+        locked={props['aria-disabled'] === true || props['aria-disabled'] === 'true'}
         action={action}
         onDismiss={onDismiss}
         dismissLabel={dismissLabel ?? 'Dismiss message'}

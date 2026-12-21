@@ -41,6 +41,9 @@ confirmation, omit the Undo button and keep the dismiss button last.
 - **Show** — After success, set `data-open="true"`, enable the buttons and remove `aria-hidden`
   from the group. Replace the contents of the status with a plain text node. Leave focus in place.
 - **Update** — Replace the text and optional action together. Keep the same status element.
+- **Lock** — Set `aria-disabled="true"` on the open toast and each button. Keep the buttons
+  focusable. Block clicks and consume Escape before running actions, moving focus or dismissing
+  messages. Keep updating the status region.
 - **Act** — Tab to Undo and press Enter or Space, or click or tap it. Restore the item and close.
 - **Dismiss** — Activate the dismiss button or press Escape on any button to close without
   undoing. When closing with focus in the group, return it to the control focused before entering
@@ -82,6 +85,11 @@ translate `dismissLabel` (default “Dismiss message”) and `action.label`. Act
 button calls `action.onClick` followed by `onDismiss`. Escape and the dismiss button only call
 `onDismiss`. Keep the trigger mounted so focus can return. The ref and native attributes target
 the outer div.
+
+Set `aria-disabled={true}` or `aria-disabled="true"` on `Toast` to lock the action, both dismissal
+controls and Escape. The buttons stay focusable and the status still announces updates. The app
+can still change `open`, enqueue messages or call `dismissAll()`. Set the prop to `false` or
+`"false"` to resume interaction with the current queue.
 
 The toast keeps its space when closed, wraps long text and moves the controls below it when needed.
 Override `--s2g-notice-color` for the tint and folded corner. Reduced motion disables the fade.
