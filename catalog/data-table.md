@@ -30,7 +30,7 @@ mark column headings with `scope="col"` and use `scope="row"` for the label that
 - Give each caption a unique ID and reference it from the scroll region. Keep both elements.
   When columns exceed the available width, swipe horizontally or Tab to the region and use
   Left and Right. Tab continues to any links or controls inside the table.
-- Keep the identifying column first. Text wraps even within long file names. Add `data-numeric`
+- Keep the identifying column first among the data columns. Text wraps even within long file names. Add `data-numeric`
   to the heading and cells of a numeric column for end alignment and tabular digits.
   Numeric body values stay together. Use regular text for long identifiers.
 - Set `--s2g-table-column-min` (default `8ch`) for text columns and `--s2g-table-inset` (default
@@ -116,6 +116,79 @@ function Exports() {
           <tr key={report}>
             <th scope="row">{report}</th>
             <td data-numeric>{rows}</td>
+          </tr>
+        ))}
+      </tbody>
+    </DataTable>
+  );
+}
+```
+
+## Optional row selection
+
+Add a selection cell before the first data column in the header and in every body row.
+The table stylesheet includes [Checkbox](checkbox.md) styles. Give each checkbox an accessible
+name that identifies its scope or matches the visible row label.
+
+```html
+<thead>
+  <tr>
+    <th class="s2g-table-selection" scope="col">
+      <label>
+        <input class="s2g-checkbox" type="checkbox" aria-label="Select all visible exports" />
+      </label>
+    </th>
+    <th scope="col">Report</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td class="s2g-table-selection">
+      <label>
+        <input class="s2g-checkbox" type="checkbox" aria-label="Select Audience" value="audience" />
+      </label>
+    </td>
+    <th scope="row">Audience</th>
+  </tr>
+</tbody>
+```
+
+- Tab to a checkbox and press Space, or click its label. Checked rows are highlighted.
+- Track selected IDs across sorting, filtering and pagination. On each change, derive the header
+  state from the visible IDs alone. Disable it for an empty page. Set `checked` when all visible
+  rows are selected and the DOM property `indeterminate` when only some are selected.
+- Activating the mixed or unchecked header selects every visible row. Activating the checked
+  header clears those rows. Keep selections on other pages unchanged.
+
+In React, share a controlled set of IDs between the cells. Pass the current page's IDs to the
+header and the same stable ID used for each row's key to its cell. `TableSelectionCell` updates
+the native checkbox state and calls `onSelectionChange` with a new set.
+
+```tsx
+import { useState } from 'react';
+import { DataTable, TableSelectionCell } from '@slop2gether/react/data-table';
+
+function Exports({ page }: { page: { id: string; report: string }[] }) {
+  const [selectedIds, setSelectedIds] = useState(new Set<string>());
+  const selection = { selectedIds, onSelectionChange: setSelectedIds };
+
+  return (
+    <DataTable caption="Recent exports">
+      <thead>
+        <tr>
+          <TableSelectionCell
+            {...selection}
+            visibleIds={page.map(({ id }) => id)}
+            label="Select all visible exports"
+          />
+          <th scope="col">Report</th>
+        </tr>
+      </thead>
+      <tbody>
+        {page.map(({ id, report }) => (
+          <tr key={id}>
+            <TableSelectionCell {...selection} rowId={id} label={`Select ${report}`} />
+            <th scope="row">{report}</th>
           </tr>
         ))}
       </tbody>

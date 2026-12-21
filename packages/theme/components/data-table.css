@@ -1,3 +1,5 @@
+@import './checkbox.css';
+
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-table-scroll {
   box-sizing: border-box;
   min-inline-size: 0;
@@ -32,6 +34,24 @@
     vertical-align: top;
     text-align: start;
 
+    &.s2g-table-selection {
+      inline-size: var(--s2g-control-height);
+      min-inline-size: var(--s2g-control-height);
+      padding: 0;
+      vertical-align: middle;
+
+      & > label {
+        display: grid;
+        place-items: center;
+        min-block-size: var(--s2g-control-height);
+        cursor: pointer;
+
+        &:has(> input:disabled) {
+          cursor: not-allowed;
+        }
+      }
+    }
+
     &[data-numeric] {
       min-inline-size: 5ch;
       text-align: end;
@@ -42,6 +62,10 @@
   & > thead > tr > th {
     background: var(--s2g-surface-sunken);
     font-weight: var(--s2g-weight-semibold);
+  }
+
+  & > tbody > tr:has(> .s2g-table-selection > label > input:checked) {
+    background: var(--s2g-accent-soft);
   }
 
   & > tbody > tr > th {

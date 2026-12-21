@@ -37,8 +37,10 @@ export { ActiveFilters, type ActiveFilter, type ActiveFiltersProps } from './act
 export {
   DataTable,
   SortableHeader,
+  TableSelectionCell,
   type DataTableProps,
   type SortableHeaderProps,
   type SortDirection,
+  type TableSelectionCellProps,
 } from './data-table.js';
 export { Disclosure, type DisclosureProps } from './disclosure.js';
