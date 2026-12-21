@@ -15,7 +15,7 @@
     stroke-linejoin: round;
   }
 
-  &:where(:dir(rtl)) > svg {
+  &:where(:dir(rtl)) svg {
     transform: scaleX(-1);
   }
 
@@ -29,7 +29,7 @@
     visibility: hidden;
   }
 
-  & > label {
+  & > :is(label, .s2g-rating-pair) {
     position: relative;
     display: grid;
     place-items: center;
@@ -46,23 +46,41 @@
       inline-size: 100%;
       block-size: 100%;
       margin: 0;
-      opacity: 0;
+      appearance: none;
+      border: 0;
+      border-radius: inherit;
+      background: transparent;
       cursor: inherit;
+
+      &:focus-visible {
+        outline: none;
+      }
+
+      @media (hover: hover) {
+        &:hover:enabled {
+          background: var(--s2g-accent-soft);
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
     }
 
     & svg {
+      position: relative;
+      pointer-events: none;
       fill: transparent;
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
-
-      & svg {
+      & svg,
+      & svg > path + path {
         transition: fill var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
       }
     }
 
-    &:has(> input:checked, ~ label > input:checked) svg {
+    &:has(> input:last-of-type:checked, ~ * > input:checked) svg {
       fill: currentColor;
     }
 
@@ -71,15 +89,31 @@
       outline-offset: calc(-1 * var(--s2g-focus-width));
     }
 
-    @media (hover: hover) {
-      &:hover:has(> input:enabled) {
-        background: var(--s2g-accent-soft);
-      }
-    }
-
     &:has(> input:disabled) {
       cursor: not-allowed;
       color: var(--s2g-text-muted);
+    }
+  }
+
+  & > .s2g-rating-pair {
+    flex: 0 0 var(--s2g-space-12);
+    max-inline-size: 100%;
+
+    & > input {
+      inline-size: 50%;
+      inset-inline-end: auto;
+
+      & + input {
+        inset-inline: auto 0;
+      }
+    }
+
+    & svg > path + path {
+      fill: transparent;
+    }
+
+    &:has(> input:first-child:checked) svg > path + path {
+      fill: currentColor;
     }
   }
 
