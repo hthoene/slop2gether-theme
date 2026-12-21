@@ -1,0 +1,28 @@
+@import './pricing-section.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-offer-list {
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: var(--s2g-section-max-width, 64rem);
+  margin-inline: auto;
+
+  &:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2g-offer-list-group-gap, var(--s2g-space-8));
+  }
+
+  & > .s2g-pricing-section {
+    padding: 0;
+    gap: var(--s2g-space-3);
+
+    & > header > .s2g-section-title {
+      font-size: var(--s2g-font-size-lg);
+      letter-spacing: -0.02em;
+    }
+
+    & > div > dl > div {
+      padding-block: var(--s2g-pricing-section-row-padding, var(--s2g-space-3));
+    }
+  }
+}

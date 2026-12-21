@@ -1,8 +1,9 @@
 # PricingSection
 
 Use a [Section](section.md) with one row per offer. State the common price unit and shared
-materials in the introduction. Keep the scope of each offer visible in the same order so
-readers can compare duration and output. Use a [DataTable](data-table.md) when many features
+readers can compare duration and output. Use [OfferList](offer-list.md) to group several
+categories under separate headings. Use a [DataTable](data-table.md) when many features
+need separate column headings.
 need separate column headings.
 
 ```html
