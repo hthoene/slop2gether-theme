@@ -1,6 +1,6 @@
 {
   "name": "CodeBlock",
-  "useWhen": "Show and copy code or commands. Keep original line numbers for excerpts, highlight lines or ranges, wrap or scroll.",
+  "useWhen": "Show and copy code or commands. Show line numbers, highlight search matches, lines or ranges, wrap or scroll.",
   "selector": ".s2g-code-block",
   "spec": "code-block.md"
 }
