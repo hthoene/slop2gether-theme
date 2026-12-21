@@ -1,6 +1,6 @@
 # ColorField
 
-Pick any opaque RGB color in a themed [Popover](popover.md) or type a hex code.
+Choose a named color, adjust RGB channels in a themed [Popover](popover.md) or type a hex code.
 Try the [interactive form](../examples/gallery/ColorField.example.tsx). Load the theme or combine
 the base and `components/color-field.css`, which includes FormField, TextField, Popover and Slider.
 
@@ -28,6 +28,18 @@ the base and `components/color-field.css`, which includes FormField, TextField, 
         role="group"
         aria-labelledby="calendar-trigger"
       >
+        <div class="s2g-color-palette">
+          <button type="button" class="s2g-button" value="#2862C4" aria-pressed="false">
+            <span class="s2g-color-swatch" style="background-color: #2862c4"></span>
+            Ocean
+            <span aria-hidden="true">✓</span>
+          </button>
+          <button type="button" class="s2g-button" value="#168A73" aria-pressed="true">
+            <span class="s2g-color-swatch" style="background-color: #168a73"></span>
+            Jade
+            <span aria-hidden="true">✓</span>
+          </button>
+        </div>
         <label class="s2g-slider">
           <span>Red</span><span aria-hidden="true"></span>
           <input type="range" max="255" />
@@ -79,6 +91,7 @@ the base and `components/color-field.css`, which includes FormField, TextField, 
   const hex = field.querySelector('#calendar-hex');
   const panel = field.querySelector('#calendar-picker');
   const disconnect = connectPopover(field.querySelector('#calendar-trigger'), panel);
+  const presets = panel.querySelectorAll('.s2g-color-palette button');
   const sliders = [...panel.querySelectorAll('input')];
   const message = field.querySelector('#calendar-message');
   const hint = message.textContent;
@@ -93,8 +106,13 @@ the base and `components/color-field.css`, which includes FormField, TextField, 
 
     const color = hex.value;
     panel.querySelector('code').textContent = color;
-    for (const swatch of field.querySelectorAll('.s2g-color-swatch')) {
-      swatch.style.backgroundColor = color;
+    field.querySelector('.s2g-color-trigger .s2g-color-swatch').style.backgroundColor = color;
+    panel.querySelector('.s2g-color-preview .s2g-color-swatch').style.backgroundColor = color;
+    for (const preset of presets) {
+      preset.setAttribute(
+        'aria-pressed',
+        String(preset.value.toLowerCase() === color.toLowerCase()),
+      );
     }
     sliders.forEach((slider, index) => {
       const start = 1 + index * 2;
@@ -107,9 +125,16 @@ the base and `components/color-field.css`, which includes FormField, TextField, 
     });
   }
 
-  panel.addEventListener('input', () => {
-    hex.value = '#' + sliders.map((s) => s.valueAsNumber.toString(16).padStart(2, '0')).join('');
+  function choose(color) {
+    hex.value = color;
     hex.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  for (const preset of presets) {
+    preset.addEventListener('click', () => choose(preset.value));
+  }
+  panel.addEventListener('input', () => {
+    choose('#' + sliders.map((s) => s.valueAsNumber.toString(16).padStart(2, '0')).join(''));
   });
   hex.addEventListener('input', () => update());
   hex.addEventListener('blur', () => update(true));
@@ -119,7 +144,7 @@ the base and `components/color-field.css`, which includes FormField, TextField, 
 ```
 
 Use unique IDs and call `disconnect()` before removing the field. Only the hex input has a
-`name`. Its required pattern blocks invalid submissions. Disable the trigger and sliders for a
+`name`. Its required pattern blocks invalid submissions. Disable the trigger, presets and sliders for a
 read-only field, and disable the text input too for an unavailable field.
 
 ## React
@@ -131,11 +156,24 @@ import { ColorField } from '@slop2gether/react';
 export function CalendarColor() {
   const [color, setColor] = useState('#168A73');
 
-  return <ColorField label="Calendar color" name="color" value={color} onValueChange={setColor} />;
+  return (
+    <ColorField
+      label="Calendar color"
+      name="color"
+      palette={[
+        { label: 'Ocean', value: '#2862C4' },
+        { label: 'Jade', value: '#168A73' },
+      ]}
+      value={color}
+      onValueChange={setColor}
+    />
+  );
 }
 ```
 
 Supply a valid `#RRGGBB` value. Only complete six-digit values reach `onValueChange`.
+Pass an optional `palette` of localized labels and unique `#RRGGBB` values. Invalid values are
+ignored. Omit the palette (the `.s2g-color-palette` block in HTML) to show just the RGB controls.
 Keep the field mounted to preserve unfinished edits across views. Localize `pickerLabel`,
 `channelLabels` (red, green, blue in order), `doneLabel`, `hint` and `formatError` alongside `label`.
 The ref, `id`, `name` and focus handlers target the hex input. The controls respect `form` and
@@ -144,12 +182,15 @@ Apply `className` and `style` to customize the wrapper.
 
 ## Interaction
 
-- Click, tap or press Enter or Space on the swatch. Tab to each channel and use arrow keys
-  for single steps or Home and End for 0 and 255. Drag or tap a track to change the color.
+- Click, tap or press Enter or Space on the swatch. Tab to a preset and press Enter or
+  Space to apply it. A check mark and `aria-pressed` identify the last complete color when it
+  matches a preset, ignoring letter case.
+- Tab to each channel and use arrow keys for single steps or Home and End for 0 and 255.
+  Drag or tap a track to change the color.
 - Changes apply immediately. Done, Escape and clicking or tapping outside close the picker
   without submitting the form. Opening and closing alone preserves unfinished hex input.
-- Typing preserves letter case and previews the last complete color. Moving a slider or supplying
-  a different React `value` replaces the draft. Malformed input shows an error immediately,
-  unfinished input on blur or attempted submission.
+- Typing preserves letter case and previews the last complete color. Choosing a preset, moving a slider
+  or supplying a different React `value` replaces the draft. Malformed input shows an error
+  immediately, unfinished input on blur or attempted submission.
 - Adjust `--s2g-color-picker-width` (swatch button), `--s2g-popover-width` (panel) and
   `--s2g-color-field-gap` on the wrapper. The fields wrap when space is tight.

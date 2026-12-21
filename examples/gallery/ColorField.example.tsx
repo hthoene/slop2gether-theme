@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { Button, ColorField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
+const palette = [
+  { label: 'Ocean', value: '#2862C4' },
+  { label: 'Iris', value: '#845AC9' },
+  { label: 'Jade', value: '#168A73' },
+  { label: 'Coral', value: '#E45E51' },
+];
+
 function ColorFieldDemo() {
   const [color, setColor] = useState('#168A73');
   const [saved, setSaved] = useState('');
@@ -14,7 +21,13 @@ function ColorFieldDemo() {
         setSaved(String(new FormData(event.currentTarget).get('color')));
       }}
     >
-      <ColorField label="Calendar color" name="color" value={color} onValueChange={setColor} />
+      <ColorField
+        label="Calendar color"
+        name="color"
+        palette={palette}
+        value={color}
+        onValueChange={setColor}
+      />
       <div className="row">
         <Button type="submit">Save color</Button>
         <output>{saved && `Saved ${saved}`}</output>
