@@ -41,6 +41,7 @@ if (import.meta.main) {
     'Page not found': 'page-not-found.tsx',
     'Searchable list': 'searchable-list.tsx',
     'Sign-in form': 'sign-in-form.tsx',
+    'Team invitations': 'team-invitations.tsx',
   };
   for (const [name, file] of Object.entries(templates)) {
     examples[name] = {
