@@ -47,6 +47,10 @@ export type CommandPaletteProps = Omit<
 
 type CommandSource = Pick<CommandPaletteProps, 'items' | 'recentValues' | 'shortcutLabels'>;
 
+function visibleReason(item: CommandPaletteItem) {
+  return item.disabled ? (item.disabledReason?.trim() ?? '') : '';
+}
+
 function matchCommands({ items, recentValues, shortcutLabels }: CommandSource, query: string) {
   const { terms, matches: matchesCommand } = createShortcutSearch(query, shortcutLabels);
   const byGroup = new Map<string | null, CommandPaletteItem[]>();
@@ -68,7 +72,9 @@ function matchCommands({ items, recentValues, shortcutLabels }: CommandSource, q
     byGroup.set(name, actions);
     if (recent.has(item.value)) continue;
     const { shortcut, label, description = '', keywords = '' } = item;
-    if (matchesCommand(shortcut, name, label, description, keywords)) actions.push(item);
+    if (matchesCommand(shortcut, name, label, description, keywords, visibleReason(item))) {
+      actions.push(item);
+    }
   }
 
   const matches: CommandPaletteItem[] = [];
@@ -180,7 +186,7 @@ function CommandResults({
   function option(item: CommandPaletteItem, index: number) {
     const optionId = id + '-' + index;
     const description = item.description?.trim();
-    const reason = item.disabled ? item.disabledReason?.trim() : undefined;
+    const reason = visibleReason(item);
     const steps = !item.disabled && item.shortcut ? shortcutSteps(item.shortcut) : [];
     const descriptionId = description ? optionId + '-description' : undefined;
     const reasonId = reason ? optionId + '-reason' : undefined;
@@ -205,7 +211,7 @@ function CommandResults({
         </span>
         {item.disabled ? (
           <small id={reasonId} aria-hidden={!reason}>
-            {reason || unavailableLabel}
+            {reason ? highlight(reason) : unavailableLabel}
           </small>
         ) : (
           shortcutId && (
