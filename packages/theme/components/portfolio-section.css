@@ -1,0 +1,23 @@
+@import './section.css';
+@import './figure.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-portfolio-section > div > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2g-portfolio-row-gap, var(--s2g-space-6)) var(--s2g-portfolio-gap, var(--s2g-space-4));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & > li {
+    flex: calc(100 * var(--s2g-portfolio-weight, 1)) 1
+      calc(var(--s2g-portfolio-weight, 1) * var(--s2g-portfolio-size, 16rem));
+    min-inline-size: min(100%, 10rem);
+  }
+
+  & > li > .s2g-figure > figcaption > strong {
+    font-size: var(--s2g-font-size-lg);
+    font-weight: var(--s2g-weight-semibold);
+    line-height: var(--s2g-line-height-tight);
+  }
+}

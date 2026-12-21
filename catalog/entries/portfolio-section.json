@@ -1,0 +1,6 @@
+{
+  "name": "PortfolioSection",
+  "useWhen": "Showcase selected projects in a portfolio with images in different formats, titles and concise details.",
+  "selector": ".s2g-portfolio-section",
+  "spec": "portfolio-section.md"
+}
