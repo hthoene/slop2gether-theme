@@ -1,0 +1,6 @@
+{
+  "name": "Disclosure",
+  "useWhen": "Expand or collapse a section independently while keeping unfinished input.",
+  "selector": ".s2g-disclosure",
+  "spec": "disclosure.md"
+}

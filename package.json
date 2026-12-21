@@ -5,15 +5,18 @@
     "node": "^24.15.0"
   },
   "scripts": {
-    "check": "run-p --node-run --continue-on-error format:check lint:* check:layout",
-    "check:layout": "node --run example && node tools/layout/index.mjs",
-    "check:quick": "run-p --node-run --continue-on-error format:check lint:* build",
-    "format:check": "prettier --check .",
+    "check": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* layout",
+    "check:layout": "node tools/components.mjs && node --run layout",
+    "check:quick": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* compile",
+    "format:check": "prettier --ignore-path .prettierignore --check .",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
     "lint:lines": "node tools/checks/lines.mjs",
     "build": "cd packages/react && node --run build",
-    "example": "node tools/checks/build-example.mjs && node examples/newsletters/render.mjs"
+    "example": "node tools/components.mjs && node --run render",
+    "layout": "node --run render && node tools/layout/index.mjs",
+    "render": "node tools/checks/build-example.mjs && node examples/newsletters/render.mjs",
+    "compile": "tsc -p packages/react"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

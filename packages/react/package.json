@@ -13,149 +13,17 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./dialog": {
-      "types": "./dist/dialog.d.ts",
-      "import": "./dist/dialog.js"
-    },
-    "./tooltip": {
-      "types": "./dist/tooltip.d.ts",
-      "import": "./dist/tooltip.js"
-    },
-    "./card": {
-      "types": "./dist/card.d.ts",
-      "import": "./dist/card.js"
-    },
-    "./empty-state": {
-      "types": "./dist/empty-state.d.ts",
-      "import": "./dist/empty-state.js"
-    },
-    "./progress": {
-      "types": "./dist/progress.d.ts",
-      "import": "./dist/progress.js"
-    },
-    "./skeleton": {
-      "types": "./dist/skeleton.d.ts",
-      "import": "./dist/skeleton.js"
-    },
-    "./notice": {
-      "types": "./dist/notice.d.ts",
-      "import": "./dist/notice.js"
-    },
-    "./button": {
-      "types": "./dist/button.d.ts",
-      "import": "./dist/button.js"
-    },
-    "./copy-button": {
-      "types": "./dist/copy-button.d.ts",
-      "import": "./dist/copy-button.js"
-    },
-    "./action-menu": {
-      "types": "./dist/action-menu.d.ts",
-      "import": "./dist/action-menu.js"
-    },
-    "./text-field": {
-      "types": "./dist/text-field.d.ts",
-      "import": "./dist/text-field.js"
-    },
-    "./password-field": {
-      "types": "./dist/password-field.d.ts",
-      "import": "./dist/password-field.js"
-    },
-    "./search-field": {
-      "types": "./dist/search-field.d.ts",
-      "import": "./dist/search-field.js"
-    },
-    "./file-input": {
-      "types": "./dist/file-input.d.ts",
-      "import": "./dist/file-input.js"
-    },
-    "./textarea": {
-      "types": "./dist/textarea.d.ts",
-      "import": "./dist/textarea.js"
-    },
-    "./select": {
-      "types": "./dist/select.d.ts",
-      "import": "./dist/select.js"
-    },
-    "./combobox": {
-      "types": "./dist/combobox.d.ts",
-      "import": "./dist/combobox.js"
-    },
-    "./form-field": {
-      "types": "./dist/form-field.d.ts",
-      "import": "./dist/form-field.js"
-    },
-    "./form-group": {
-      "types": "./dist/form-group.d.ts",
-      "import": "./dist/form-group.js"
-    },
-    "./form-steps": {
-      "types": "./dist/form-steps.d.ts",
-      "import": "./dist/form-steps.js"
-    },
-    "./error-summary": {
-      "types": "./dist/error-summary.d.ts",
-      "import": "./dist/error-summary.js"
-    },
-    "./switch": {
-      "types": "./dist/switch.d.ts",
-      "import": "./dist/switch.js"
-    },
-    "./slider": {
-      "types": "./dist/slider.d.ts",
-      "import": "./dist/slider.js"
-    },
-    "./breadcrumbs": {
-      "types": "./dist/breadcrumbs.d.ts",
-      "import": "./dist/breadcrumbs.js"
-    },
-    "./sidebar-item": {
-      "types": "./dist/sidebar-item.d.ts",
-      "import": "./dist/sidebar-item.js"
-    },
-    "./pagination": {
-      "types": "./dist/pagination.d.ts",
-      "import": "./dist/pagination.js"
-    },
-    "./tabs": {
-      "types": "./dist/tabs.d.ts",
-      "import": "./dist/tabs.js"
-    },
-    "./avatar": {
-      "types": "./dist/avatar.d.ts",
-      "import": "./dist/avatar.js"
-    },
-    "./badge": {
-      "types": "./dist/badge.d.ts",
-      "import": "./dist/badge.js"
-    },
-    "./active-filters": {
-      "types": "./dist/active-filters.d.ts",
-      "import": "./dist/active-filters.js"
-    },
-    "./data-table": {
-      "types": "./dist/data-table.d.ts",
-      "import": "./dist/data-table.js"
-    },
-    "./disclosure": {
-      "types": "./dist/disclosure.d.ts",
-      "import": "./dist/disclosure.js"
-    },
-    "./checkbox": {
-      "types": "./dist/checkbox.d.ts",
-      "import": "./dist/checkbox.js"
-    },
-    "./radio": {
-      "types": "./dist/radio.d.ts",
-      "import": "./dist/radio.js"
-    },
-    "./segmented-control": {
-      "types": "./dist/segmented-control.d.ts",
-      "import": "./dist/segmented-control.js"
+    "./index": null,
+    "./control": null,
+    "./field-messages": null,
+    "./character-count": null,
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "node ../../tools/components.mjs && tsc -p tsconfig.json"
   },
   "peerDependencies": {
     "@slop2gether/theme": "0.1.0",

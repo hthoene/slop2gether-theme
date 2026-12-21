@@ -1,4 +1,4 @@
-import manifest from '../../catalog/manifest.json' with { type: 'json' };
+import { components } from '../components.mjs';
 import { exampleNames } from '../../examples/gallery/examples.mjs';
 
 export const galleryCoverage = {
@@ -25,9 +25,7 @@ export const galleryCoverage = {
           else if (!property.computed) names.add(property.key.name);
         }
 
-        const missing = manifest.components
-          .map(({ name }) => name)
-          .filter((name) => !names.has(name));
+        const missing = components.map(({ name }) => name).filter((name) => !names.has(name));
         if (missing.length) {
           context.report({
             node: registry,
