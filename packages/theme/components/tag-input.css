@@ -23,7 +23,11 @@
     }
 
     & > div {
+      display: flex;
       flex-basis: 100%;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s2g-tag-input-gap, var(--s2g-space-2));
       color: var(--s2g-danger);
       overflow-wrap: anywhere;
 

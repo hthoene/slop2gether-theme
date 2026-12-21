@@ -58,7 +58,8 @@ Wire the controls in your application.
   region for Add and a uniquely identified `div` inside the live list item for edits.
   Set `aria-invalid="true"` and append the message ID to that input’s `aria-describedby`.
   Clear the message and restore previous attributes when the conflict ends. Exclude the
-  tag being edited from the comparison.
+  tag being edited from the comparison. Optionally add a `type="button"` action next to
+  the message to reveal and focus the matching tag as for the first error below.
 - To explain an invalid tag, append a `<span data-error id="tag-error-1" dir="auto">` with
   the reason inside its label. Give each message a unique ID and reference it from both
   buttons with `aria-describedby`. While editing, link the input to the current reason
@@ -127,6 +128,7 @@ export function ArticleTags() {
     >
       <TagInput
         editable
+        goToDuplicateLabel="Go to existing tag"
         firstErrorLabel="Go to first error"
         tagError={(tag) => (tag.length < 2 ? 'Use at least two characters.' : null)}
         ignoreCase
@@ -177,6 +179,10 @@ Hidden tags still count toward `maxTags`, participate in duplicate checks and su
 Only committed values are submitted.
 
 Use `duplicateMessage` to translate “This tag already exists.” for both new tags and edits.
+Pass `goToDuplicateLabel` to show a localized button next to either warning. It reveals the
+first matching saved tag and focuses its open editor, Edit button or list item without
+changing tags or drafts.
+
 Matching is case-sensitive after trimming by default. Enable `ignoreCase` to compare lowercase
 copies when adding, editing or pasting tags. You can rename “Color” to “COLOR” but cannot add
 “color” alongside it. Tags and paste feedback keep the original spelling. An unchanged tag

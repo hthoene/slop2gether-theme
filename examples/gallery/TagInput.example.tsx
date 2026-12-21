@@ -45,7 +45,7 @@ function TagInputDemo() {
         hint={
           readOnly
             ? 'Only saved tags are shown. Turn off read-only mode to resume your drafts.'
-            : 'Paste the sample list and try Undo paste. Select a tag to rename it (2–40 characters).'
+            : 'Try “spacing” to find a hidden tag. Rename tags (2–40 characters) or undo a sample paste.'
         }
       >
         <TagInput
@@ -54,6 +54,7 @@ function TagInputDemo() {
           tagError={(tag) => (tag.length < 2 ? 'Use at least two characters.' : null)}
           readOnly={readOnly}
           ignoreCase={ignoreCase}
+          goToDuplicateLabel="Go to existing tag"
           duplicateMessage="This article already has that tag."
           pasteLines
           pasteFeedback
