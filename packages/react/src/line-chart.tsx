@@ -16,6 +16,7 @@ export type LineChartProps = Omit<ControlProps<'figure'>, 'children'> & {
   label: string;
   timeLabel?: string;
   missingLabel?: string;
+  target?: { label: string; value: number };
   min?: number;
   max?: number;
   formatValue?: (value: number) => string;
@@ -28,10 +29,19 @@ function position(value: number, start: number, end: number) {
   return start === end ? '50%' : `${((value - start) / (end - start)) * 100}%`;
 }
 
-function chartData(series: readonly LineChartSeries[], min: number, max: number) {
+function chartData(
+  series: readonly LineChartSeries[],
+  min: number,
+  max: number,
+  targetValue?: number,
+) {
   const times = new Map<number, string>();
   let lower = Number.isFinite(min) ? min : Infinity;
   let upper = Number.isFinite(max) ? max : -Infinity;
+  if (targetValue !== undefined) {
+    lower = Math.min(lower, targetValue);
+    upper = Math.max(upper, targetValue);
+  }
   const lines = series.map(({ label, items }) => {
     const readings = new Map<number, number>();
     for (const item of items) {
@@ -51,7 +61,8 @@ function chartData(series: readonly LineChartSeries[], min: number, max: number)
     label,
     x: position(time, rows[0][0], rows[rows.length - 1][0]),
   }));
-  return { lines, points, lower, upper };
+  const targetY = targetValue === undefined ? undefined : position(targetValue, upper, lower);
+  return { lines, points, lower, upper, targetY };
 }
 
 type ChartData = ReturnType<typeof chartData>;
@@ -103,6 +114,7 @@ function Plot({
   points,
   lower,
   upper,
+  targetY,
   formatValue,
 }: ChartData & {
   formatValue: (value: number) => string;
@@ -121,6 +133,7 @@ function Plot({
           <line x2="100%" y1="50%" y2="50%" />
           <line x2="100%" y1="100%" y2="100%" />
         </g>
+        {targetY && <line data-target="" x2="100%" y1={targetY} y2={targetY} />}
         {lines.map(({ label, readings }, index) => (
           <SeriesLine
             key={label}
@@ -188,6 +201,7 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     label,
     items,
     series,
+    target,
     min = Infinity,
     max = -Infinity,
     formatValue = String,
@@ -198,13 +212,24 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
   },
   ref,
 ) {
-  const data = chartData(items ? [{ label, items }] : series, min, max);
+  const validTarget = target && Number.isFinite(target.value) ? target : undefined;
+  const data = chartData(items ? [{ label, items }] : series, min, max, validTarget?.value);
   if (!data.points.length) return null;
   const display = (value?: number) => (value === undefined ? missingLabel : formatValue(value));
 
   return (
     <figure {...props} className={classes('s2g-line-chart', className)} ref={ref}>
       <figcaption>{label}</figcaption>
+      {validTarget && (
+        <p>
+          <svg aria-hidden="true" width="36" height="14">
+            <line data-target="" x1="2" x2="34" y1="50%" y2="50%" />
+          </svg>
+          <span>
+            <bdi>{validTarget.label}</bdi> <bdi>{formatValue(validTarget.value)}</bdi>
+          </span>
+        </p>
+      )}
       <Plot {...data} formatValue={formatValue} />
       {series ? (
         <Comparison {...data} label={label} timeLabel={timeLabel} display={display} />

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LineChart, SegmentedControl } from '@slop2gether/react';
+import { LineChart, SegmentedControl, Slider, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const readings = [
@@ -26,8 +26,14 @@ const series = [
   { label: 'Yesterday', items: temperatures('yesterday') },
 ];
 
+function formatTemperature(value: number) {
+  return `${value} °C`;
+}
+
 function LineChartDemo() {
   const [day, setDay] = useState('Compare');
+  const [showTarget, setShowTarget] = useState(true);
+  const [target, setTarget] = useState(2);
 
   return (
     <div className="field-demo">
@@ -41,12 +47,29 @@ function LineChartDemo() {
         value={day}
         onValueChange={setDay}
       />
+      <label className="row">
+        Show target
+        <Switch
+          checked={showTarget}
+          onChange={(event) => setShowTarget(event.currentTarget.checked)}
+        />
+      </label>
+      <Slider
+        label="Target temperature"
+        min={-6}
+        max={10}
+        value={target}
+        disabled={!showTarget}
+        formatValue={formatTemperature}
+        onChange={(event) => setTarget(event.currentTarget.valueAsNumber)}
+      />
       <LineChart
         label="Outdoor temperature"
         min={-4}
         max={8}
         {...(day === 'Compare' ? { series } : { items: series[day === 'Today' ? 0 : 1].items })}
-        formatValue={(value) => `${value} °C`}
+        target={showTarget ? { label: 'Target', value: target } : undefined}
+        formatValue={formatTemperature}
       />
     </div>
   );
