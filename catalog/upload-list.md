@@ -27,6 +27,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
       </div>
     </li>
     <li role="presentation">
+      <button class="s2g-button" type="button" aria-pressed="false">Largest first</button>
       <button class="s2g-button" type="button" aria-pressed="false">Failed only (1)</button>
       <button class="s2g-button" type="button" aria-disabled="true">Pause all (0)</button>
       <button class="s2g-button" type="button" aria-disabled="false">Resume all (1)</button>
@@ -121,7 +122,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
 - Show “Go to first failed upload” only for visible failures. On activation, focus the first
   row with `data-status="failed"` in list order. Label the row with its filename and reference
   the error notice with `aria-describedby`.
-- While “Failed only” is pressed, show just failed rows in their original order. Use
+- While “Failed only” is pressed, show just failed rows in the current display order. Use
   `aria-pressed="true"` and the primary button variant. Keep progress and both size readings
   based on all uploads. Count failures matching the search. If none match, allow turning the
   filter off but disable turning it on with `aria-disabled="true"`. Release the filter when
@@ -192,6 +193,7 @@ export function ExhibitionUploads({
       byteProgressLabel="Data uploaded"
       firstErrorLabel="Go to first failed upload"
       failedOnlyLabel="Failed only"
+      largestFirstLabel="Largest first"
       searchLabel="Search by file name"
       ignoreAccents
       showSizeSummary
@@ -265,6 +267,12 @@ the accents are separate combining characters. Translate the clear button with `
 and the visible count (including zero) with `formatResults(count)`. Escape or the clear button
 clears only the search and keeps focus in the field.
 
+Pass a localized `largestFirstLabel` to offer a “Largest first” toggle. When pressed, sort rows
+by descending byte count, keeping ties in input order. Missing or invalid sizes follow zero-byte
+files. Press again to restore the order of `items`. Both filters stay active. Sorting changes
+only the view, leaving transfers and totals intact. Undo focuses the first restored row in
+the current display order.
+
 Set `firstErrorLabel` to a localized button label to jump to the first visible failure without
 changing any transfers. Canceled uploads are skipped. The button works without batch actions.
 
@@ -273,7 +281,7 @@ When the last failure in the queue is retried or removed, all matching files ret
 last visible failure had focus, focus returns to the toggle. The filter stays off if another
 upload fails later.
 
-Each optional batch action calls its handler once with matching visible IDs in list order.
+Each optional batch action calls its handler once with matching visible IDs in display order.
 
 - `onPauseAll` receives only `uploading` IDs. Keep queued files waiting and save each active
   file's progress.
