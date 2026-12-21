@@ -110,8 +110,14 @@ saved order in sync. Give each list a name and each entry a distinct label.
   than 18em with two buttons or 26em with four. Adjust
   `--s2g-reorderable-list-gap` and `--s2g-reorderable-list-radius` locally.
 
+To reserve a position, use `<li data-fixed><span>2</span><span>Workshops</span><span>Fixed position</span></li>`.
+Keep the status visible and readable by screen readers. Omit the controls and grip for this row.
+In the move handler, reorder only movable entries and fill their original slots in the new order.
+Skip fixed rows when finding drag targets. Top and bottom buttons use the first and last
+movable positions. Number and announce positions in the full list.
+
 For pointer dragging, add an `aria-hidden="true"` SVG with class `.s2g-reorderable-list-grip`
-before the buttons in each group. Keep the buttons as the keyboard and single-tap alternative.
+before the buttons in each movable group. Keep the buttons as the keyboard and single-tap alternative.
 Capture the primary pointer on the grip only so the rest of the row still scrolls. Mark the source `li` with
 `data-dragging` and the target `li` with `data-drop="before"` or `data-drop="after"`. Clear both
 on release, Escape, pointer cancellation or lost capture. Only commit and announce a changed
@@ -121,12 +127,12 @@ position on release inside the list.
 
 ```tsx
 import { useState } from 'react';
-import { ReorderableList } from '@slop2gether/react/reorderable-list';
+import { ReorderableList, type ReorderableListItem } from '@slop2gether/react/reorderable-list';
 
 export function SectionOrder() {
-  const [sections, setSections] = useState([
+  const [sections, setSections] = useState<ReorderableListItem[]>([
     { id: 'news', label: 'Studio news' },
-    { id: 'events', label: 'Workshops' },
+    { id: 'events', label: 'Workshops', fixed: true },
     { id: 'interview', label: 'Artist interview' },
   ]);
 
@@ -141,11 +147,15 @@ export function SectionOrder() {
 }
 ```
 
-By default each row has up and down buttons. Set `showBoundaryButtons` to add direct moves
+Set `fixed: true` to keep an item at its current index. The row shows “Fixed position” instead of
+move controls. Set `fixedLabel` on the list to translate that text. In this example, moving Studio
+news down takes it from position 1 to 3 while Workshops stays at 2.
+
+By default each movable row has up and down buttons. Set `showBoundaryButtons` to add direct moves
 to the top and bottom. Localize those buttons with `boundaryLabel(item, boundary)` (`top` or
 `bottom`).
 
-React adds a six-dot grip when there are at least two entries. Drag it past another row’s
+React adds a six-dot grip when there are at least two movable entries. Drag it past another movable row’s
 midpoint and release at the highlighted position. Escape or releasing outside the list cancels
 the move. Both dragging and the buttons use the same `onReorder` and `moveMessage` callbacks.
 

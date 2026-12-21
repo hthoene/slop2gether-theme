@@ -4,6 +4,7 @@ import { classes, type ControlProps } from './control.js';
 export type ReorderableListItem = {
   id: string;
   label: string;
+  fixed?: boolean;
 };
 
 type Direction = 'up' | 'down';
@@ -20,6 +21,7 @@ export type ReorderableListProps = Omit<ControlProps<'ol'>, 'children' | 'start'
   'aria-label': string;
   items: readonly ReorderableListItem[];
   onReorder: (items: ReorderableListItem[]) => void;
+  fixedLabel?: string;
   showBoundaryButtons?: boolean;
   boundaryLabel?: (item: ReorderableListItem, boundary: Boundary) => string;
   moveLabel?: (item: ReorderableListItem, direction: Direction) => string;
@@ -50,11 +52,15 @@ function useReorder(
   }, [items, message]);
 
   function move(from: number, to: number, button?: HTMLButtonElement) {
-    const next = [...items];
-    const [item] = next.splice(from, 1);
-    next.splice(to, 0, item);
+    const movable = items.filter((item) => !item.fixed);
+    const source = movable.indexOf(items[from]);
+    const target = movable.indexOf(items[to]);
+    if (source < 0 || target < 0 || source === target) return;
+    const [item] = movable.splice(source, 1);
+    movable.splice(target, 0, item);
     pending.current = { button, id: item.id, to };
-    onReorder(next);
+    let slot = 0;
+    onReorder(items.map((entry) => (entry.fixed ? entry : movable[slot++])));
   }
 
   return { status, move };
@@ -74,6 +80,7 @@ function dropIndex(event: PointerEvent<SVGSVGElement>, from: number) {
 
   let to = from;
   for (const [index, row] of Array.from(list.children).entries()) {
+    if (row.hasAttribute('data-fixed')) continue;
     const bounds = row.getBoundingClientRect();
     const middle = bounds.top + bounds.height / 2;
     if (index < from && y <= Math.ceil(middle)) return index;
@@ -112,7 +119,10 @@ function useListDrag(
   const unchanged =
     drag?.items === items ||
     (drag?.items.length === items.length &&
-      items.every((item, index) => drag.items[index].id === item.id));
+      items.every((item, index) => {
+        const previous = drag.items[index];
+        return previous.id === item.id && previous.fixed === item.fixed;
+      }));
   useDragCancellation(drag, unchanged, setDrag);
 
   function start(event: PointerEvent<SVGSVGElement>, from: number) {
@@ -194,24 +204,37 @@ function MoveButton({
   );
 }
 
+type Targets = Record<Direction | Boundary, number | undefined>;
+
+function moveTargets(items: ReorderableListProps['items']) {
+  const slots = items.flatMap((item, index) => (item.fixed ? [] : [index]));
+  return new Map<number, Targets>(
+    slots.map((index, slot) => [
+      index,
+      { top: slots[0], up: slots[slot - 1], down: slots[slot + 1], bottom: slots.at(-1) },
+    ]),
+  );
+}
+
 function MoveButtons({
-  items,
+  item,
+  targets,
   index,
   move,
   showBoundaryButtons,
   boundaryLabel,
   moveLabel,
-}: Pick<ReorderableListProps, 'items' | 'showBoundaryButtons' | 'boundaryLabel' | 'moveLabel'> & {
+}: Pick<ReorderableListProps, 'showBoundaryButtons' | 'boundaryLabel' | 'moveLabel'> & {
   index: number;
+  item: ReorderableListItem;
+  targets: Targets;
   move: ReturnType<typeof useReorder>['move'];
 }) {
-  const item = items[index];
-  const targets = { top: 0, up: index - 1, down: index + 1, bottom: items.length - 1 };
   const directions = showBoundaryButtons
     ? (['top', 'up', 'down', 'bottom'] as const)
     : (['up', 'down'] as const);
   return directions.map((direction) => {
-    const to = targets[direction];
+    const to = targets[direction] ?? index;
     const label =
       direction === 'top' || direction === 'bottom'
         ? (boundaryLabel?.(item, direction) ?? `Move ${item.label} to the ${direction}`)
@@ -221,7 +244,7 @@ function MoveButtons({
         key={direction}
         direction={direction}
         label={label}
-        unavailable={to === index || to < 0 || to >= items.length}
+        unavailable={to === index}
         onMove={(button) => move(index, to, button)}
       />
     );
@@ -233,6 +256,7 @@ export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps
     {
       items,
       onReorder,
+      fixedLabel = 'Fixed position',
       showBoundaryButtons,
       boundaryLabel,
       moveLabel,
@@ -245,26 +269,36 @@ export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps
     const { status, move } = useReorder(items, onReorder, moveMessage);
     const drag = useListDrag(items, move);
     if (!items.length) return null;
+    const targets = moveTargets(items);
 
     return (
       <>
         <ol {...props} className={classes('s2g-reorderable-list', className)} role="list" ref={ref}>
-          {items.map(({ id, label }, index) => (
-            <li
-              key={id}
-              data-dragging={drag.from === index || undefined}
-              data-drop={drag.target === index ? drag.drop : undefined}
-            >
-              <span>{index + 1}</span>
-              <span>{label}</span>
-              <div>
-                {items.length > 1 && <Grip index={index} drag={drag} />}
-                <MoveButtons
-                  {...{ items, index, move, showBoundaryButtons, boundaryLabel, moveLabel }}
-                />
-              </div>
-            </li>
-          ))}
+          {items.map((item, index) => {
+            const destinations = targets.get(index);
+            return (
+              <li
+                key={item.id}
+                data-fixed={item.fixed || undefined}
+                data-dragging={drag.from === index || undefined}
+                data-drop={drag.target === index ? drag.drop : undefined}
+              >
+                <span>{index + 1}</span>
+                <span>{item.label}</span>
+                {destinations ? (
+                  <div>
+                    {targets.size > 1 && <Grip index={index} drag={drag} />}
+                    <MoveButtons
+                      targets={destinations}
+                      {...{ item, index, move, showBoundaryButtons, boundaryLabel, moveLabel }}
+                    />
+                  </div>
+                ) : (
+                  <span>{fixedLabel}</span>
+                )}
+              </li>
+            );
+          })}
         </ol>
         <span
           className="s2g-reorderable-list-status"
