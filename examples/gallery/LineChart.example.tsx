@@ -4,11 +4,11 @@ import type { Example } from './gallery';
 
 const readings = [
   { time: 6, today: -3, yesterday: -1 },
-  { time: 8, today: 0, yesterday: 2 },
+  { time: 7, today: 0, yesterday: 2 },
   { time: 10, today: 7, yesterday: null },
   { time: 12, today: 3, yesterday: 6 },
   { time: 14, today: 7, yesterday: 4 },
-  { time: 16, today: 5, yesterday: 1 },
+  { time: 17, today: 5, yesterday: 1 },
   { time: 18, today: 1, yesterday: -2 },
   { time: 20, today: null, yesterday: -3 },
 ];
@@ -32,6 +32,7 @@ function formatTemperature(value: number) {
 
 function LineChartDemo() {
   const [day, setDay] = useState('Compare');
+  const [interactive, setInteractive] = useState(true);
   const [showTarget, setShowTarget] = useState(true);
   const [showRange, setShowRange] = useState(true);
   const [showZero, setShowZero] = useState(true);
@@ -52,6 +53,13 @@ function LineChartDemo() {
         onValueChange={setDay}
       />
       <div className="row">
+        <label className="row">
+          Explore by time
+          <Switch
+            checked={interactive}
+            onChange={(event) => setInteractive(event.currentTarget.checked)}
+          />
+        </label>
         <label className="row">
           Show target
           <Switch
@@ -99,6 +107,7 @@ function LineChartDemo() {
       />
       <LineChart
         label="Outdoor temperature"
+        interactive={interactive}
         min={-4}
         max={8}
         zeroLine={showZero}

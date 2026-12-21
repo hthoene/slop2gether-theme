@@ -1,4 +1,11 @@
-import { Fragment, forwardRef, type ReactNode } from 'react';
+import {
+  Fragment,
+  forwardRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { classes, type ControlProps } from './control.js';
 
 export type LineChartItem = {
@@ -17,6 +24,7 @@ type TargetRange = { label: string; lower: number; upper: number };
 export type LineChartProps = Omit<ControlProps<'figure'>, 'children'> & {
   label: string;
   timeLabel?: string;
+  interactive?: boolean;
   missingLabel?: string;
   target?: { label: string; value: number };
   targetRange?: TargetRange;
@@ -148,19 +156,96 @@ function SeriesLine({ line, points, index, lower, upper }: SeriesLineProps) {
   );
 }
 
-function Plot({
-  lines,
-  points,
-  lower,
-  upper,
-  targetY,
-  targetRange,
-  formatValue,
-  zeroLine,
-}: ChartData & {
-  zeroLine?: boolean;
+type CursorOptions = {
+  interactive?: boolean;
+  label: string;
+  timeLabel: string;
+  missingLabel: string;
   formatValue: (value: number) => string;
-}) {
+};
+
+function nearestTime(event: PointerEvent<SVGSVGElement>, points: ChartData['points']) {
+  const plot = event.currentTarget;
+  const { left, right, width } = plot.getBoundingClientRect();
+  const x =
+    getComputedStyle(plot).direction === 'rtl' ? right - event.clientX : event.clientX - left;
+  const start = points[0].time;
+  const target = start + (width ? x / width : 0) * (points[points.length - 1].time - start);
+  return points.reduce((a, b) => (Math.abs(a.time - target) <= Math.abs(b.time - target) ? a : b))
+    .time;
+}
+
+function cursorIndex(event: KeyboardEvent<HTMLDivElement>, index: number, last: number) {
+  const step = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1;
+  const keys: Record<string, number> = {
+    ArrowLeft: index - step,
+    ArrowRight: index + step,
+    ArrowDown: index - 1,
+    ArrowUp: index + 1,
+    Home: 0,
+    End: last,
+  };
+  if (Object.hasOwn(keys, event.key)) return Math.max(0, Math.min(last, keys[event.key]));
+}
+
+function useTimeCursor({
+  points,
+  lines,
+  interactive,
+  label,
+  timeLabel,
+  missingLabel,
+  formatValue,
+}: ChartData & CursorOptions) {
+  const [time, setTime] = useState<number>();
+  if (!interactive) return;
+
+  const last = points.length - 1;
+  const found = points.findIndex((point) => point.time === time);
+  const index = found < 0 ? last : found;
+  const point = points[index];
+  const values = lines.map(({ label, readings }) => {
+    const value = readings.get(point.time);
+    return { label, text: value === undefined ? missingLabel : formatValue(value) };
+  });
+
+  const text = values.map(({ label, text }) => `${label} ${text}`);
+  return {
+    point,
+    values,
+    onPointer(event: PointerEvent<SVGSVGElement>) {
+      if (event.isPrimary) setTime(nearestTime(event, points));
+    },
+    slider: {
+      role: 'slider',
+      tabIndex: 0,
+      'aria-label': `${label} – ${timeLabel}`,
+      'aria-valuemin': 1,
+      'aria-valuemax': points.length,
+      'aria-valuenow': index + 1,
+      'aria-valuetext': [point.label, ...text].join(', '),
+      onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+        const next = cursorIndex(event, index, last);
+        if (next === undefined) return;
+        event.preventDefault();
+        setTime(points[next].time);
+      },
+    },
+  };
+}
+
+function LegendSample({ index }: { index: number }) {
+  return (
+    <svg aria-hidden="true" width="36" height="14" data-series={index + 1}>
+      <line x2="100%" y1="50%" y2="50%" />
+      <Marker index={index} x="50%" y="50%" />
+    </svg>
+  );
+}
+
+function Plot(props: ChartData & CursorOptions & { zeroLine?: boolean }) {
+  const { lines, points, lower, upper, targetY, targetRange, formatValue, zeroLine } = props;
+  const cursor = useTimeCursor(props);
   if (lines.every(({ readings }) => !readings.size)) return null;
 
   const zeroY = zeroLine && lower < 0 && upper > 0 ? position(0, upper, lower) : undefined;
@@ -168,44 +253,61 @@ function Plot({
   const axis = zeroY ? { gridTemplateRows: `${fraction}fr auto ${1 - fraction}fr` } : undefined;
 
   return (
-    <div aria-hidden="true">
-      <div data-zero={zeroY && ''} style={axis}>
-        <bdi>{formatValue(upper)}</bdi>
-        {zeroY && <bdi>{formatValue(0)}</bdi>}
-        {upper !== lower && <bdi>{formatValue(lower)}</bdi>}
+    <>
+      <div {...cursor?.slider}>
+        <div aria-hidden="true" data-zero={zeroY && ''} style={axis}>
+          <bdi>{formatValue(upper)}</bdi>
+          {zeroY && <bdi>{formatValue(0)}</bdi>}
+          {upper !== lower && <bdi>{formatValue(lower)}</bdi>}
+        </div>
+        <svg aria-hidden="true" onPointerDown={cursor?.onPointer} onPointerMove={cursor?.onPointer}>
+          <g>
+            <line x2="100%" />
+            {!zeroY && <line x2="100%" y1="50%" y2="50%" />}
+            <line x2="100%" y1="100%" y2="100%" />
+          </g>
+          {targetRange && (
+            <rect
+              data-target-range=""
+              width="100%"
+              y={position(targetRange.upper, upper, lower)}
+              height={position(targetRange.upper - targetRange.lower, 0, upper - lower)}
+            />
+          )}
+          {zeroY && zeroY !== targetY && <line data-zero="" x2="100%" y1={zeroY} y2={zeroY} />}
+          {targetY && <line data-target="" x2="100%" y1={targetY} y2={targetY} />}
+          {cursor && <line data-cursor="" x1={cursor.point.x} x2={cursor.point.x} y2="100%" />}
+          {lines.map((line, index) => (
+            <SeriesLine
+              key={line.label}
+              line={line}
+              points={points}
+              index={index}
+              lower={lower}
+              upper={upper}
+            />
+          ))}
+        </svg>
+        <div aria-hidden="true">
+          <bdi>{points[0].label}</bdi>
+          {points.length > 1 && <bdi>{points[points.length - 1].label}</bdi>}
+        </div>
       </div>
-      <svg>
-        <g>
-          <line x2="100%" />
-          {!zeroY && <line x2="100%" y1="50%" y2="50%" />}
-          <line x2="100%" y1="100%" y2="100%" />
-        </g>
-        {targetRange && (
-          <rect
-            data-target-range=""
-            width="100%"
-            y={position(targetRange.upper, upper, lower)}
-            height={position(targetRange.upper - targetRange.lower, 0, upper - lower)}
-          />
-        )}
-        {zeroY && zeroY !== targetY && <line data-zero="" x2="100%" y1={zeroY} y2={zeroY} />}
-        {targetY && <line data-target="" x2="100%" y1={targetY} y2={targetY} />}
-        {lines.map((line, index) => (
-          <SeriesLine
-            key={line.label}
-            line={line}
-            points={points}
-            index={index}
-            lower={lower}
-            upper={upper}
-          />
-        ))}
-      </svg>
-      <div>
-        <bdi>{points[0].label}</bdi>
-        {points.length > 1 && <bdi>{points[points.length - 1].label}</bdi>}
-      </div>
-    </div>
+      {cursor && (
+        <p data-readings="">
+          <bdi>{cursor.point.label}</bdi>
+          {cursor.values.map(({ label, text }, index) => (
+            <span key={label}>
+              <LegendSample index={index} />
+              <bdi>{label}</bdi>
+              <strong>
+                <bdi>{text}</bdi>
+              </strong>
+            </span>
+          ))}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -224,10 +326,7 @@ function Comparison({ lines, points, label, timeLabel, display }: ReadingsProps)
             <th scope="col">{timeLabel}</th>
             {lines.map(({ label }, index) => (
               <th scope="col" key={label}>
-                <svg aria-hidden="true" width="36" height="14" data-series={index + 1}>
-                  <line x2="100%" y1="50%" y2="50%" />
-                  <Marker index={index} x="50%" y="50%" />
-                </svg>
+                <LegendSample index={index} />
                 <bdi>{label}</bdi>
               </th>
             ))}
@@ -268,6 +367,7 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     formatValue = String,
     missingLabel = 'No data',
     timeLabel = 'Time',
+    interactive,
     className,
     ...props
   },
@@ -328,7 +428,15 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
           </span>
         </p>
       )}
-      <Plot {...data} zeroLine={zeroLine} formatValue={formatValue} />
+      <Plot
+        {...data}
+        interactive={interactive}
+        label={label}
+        timeLabel={timeLabel}
+        missingLabel={missingLabel}
+        zeroLine={zeroLine}
+        formatValue={formatValue}
+      />
       {series ? (
         <Comparison {...data} label={label} timeLabel={timeLabel} display={display} />
       ) : (
