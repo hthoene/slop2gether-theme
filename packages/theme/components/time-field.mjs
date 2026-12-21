@@ -31,6 +31,32 @@ function format(time, precision) {
   return hours + ':' + minutes + (precision < minute ? ':' + seconds + fraction : '');
 }
 
+function availableRanges(ranges, exclusions) {
+  if (!exclusions) return ranges;
+  const blocks = [];
+  for (const token of exclusions.split(/\s+/)) {
+    const [from, to, extra] = token.split('-');
+    const start = parse(from);
+    if (start === null || extra !== undefined) continue;
+    const end = to === undefined ? start + 1 : parse(to);
+    if (end === null || end === start) continue;
+    if (end < start) blocks.push([start, day], [0, end]);
+    else blocks.push([start, end]);
+  }
+  blocks.sort(([a], [b]) => a - b);
+  const available = [];
+  for (const [low, high] of ranges) {
+    let cursor = low;
+    for (const [start, end] of blocks) {
+      if (start > high) break;
+      if (start > cursor) available.push([cursor, start - 1]);
+      cursor = Math.max(cursor, end);
+    }
+    if (cursor <= high) available.push([cursor, high]);
+  }
+  return available;
+}
+
 function constraints(input) {
   const min = parse(input.min) ?? 0;
   const max = parse(input.max) ?? day - 1;
@@ -41,14 +67,15 @@ function constraints(input) {
           [min, day - 1],
           [0, max],
         ];
+  const available = availableRanges(ranges, input.dataset.s2gDisabledTimes);
   const base = parse(input.min) ?? parse(input.dataset.s2gStepBase ?? input.defaultValue) ?? 0;
   const step = input.step === 'any' ? 1 : Math.round(Number(input.step) * second) || minute;
   const stride = step > 0 && Number.isFinite(step) ? step : minute;
 
   // Intersect a column option with the step grid, including ranges across midnight.
-  function nearest(target, start = 0, end = day - 1) {
+  function nearest(target, start = 0, end = day - 1, intervals = available) {
     let best = null;
-    for (const [low, high] of ranges) {
+    for (const [low, high] of intervals) {
       const first = Math.ceil((Math.max(start, low) - base) / stride);
       const last = Math.floor((Math.min(end, high) - base) / stride);
       if (first > last) continue;
@@ -71,8 +98,10 @@ export function validateTime(input, validationError = input.dataset.s2gTimeError
     if (!input.max) error = 'Choose a time at or after ' + input.min + '.';
     else if (!input.min) error = 'Choose a time at or before ' + input.max + '.';
     else error = 'Choose a time from ' + input.min + ' to ' + input.max + '.';
-  } else if (time !== null && time !== nearest(time)) {
+  } else if (time !== null && time !== nearest(time, time, time, ranges)) {
     error = 'Choose a time in ' + stride / second + '-second steps.';
+  } else if (time !== null && time !== nearest(time)) {
+    error = 'This time is unavailable. Choose another time.';
   }
   input.setCustomValidity(error || validationError);
 }
@@ -88,7 +117,7 @@ function commit(input, value) {
 function navigate(event) {
   const list = event.currentTarget;
   const button = event.target;
-  const next = {
+  let next = {
     ArrowDown: button.nextElementSibling,
     ArrowUp: button.previousElementSibling,
     Home: list.firstElementChild,
@@ -96,6 +125,8 @@ function navigate(event) {
   }[event.key];
   if (next === undefined) return;
   event.preventDefault();
+  const forward = event.key === 'ArrowDown' || event.key === 'Home';
+  while (next?.disabled) next = forward ? next.nextElementSibling : next.previousElementSibling;
   next?.focus();
   next?.click();
 }
@@ -112,16 +143,19 @@ function createColumn(doc, label) {
   return column;
 }
 
-function populate(list, index, time, nearest, choose) {
+function populate(list, index, time, { nearest, ranges }, choose) {
   const unit = units[index];
   const cycle = units[index - 1] ?? day;
   const base = time - (time % cycle);
   const options = [];
   for (let start = base; start < base + cycle; start += unit) {
-    if (nearest(start, start, start + unit - 1) === null) continue;
+    const end = start + unit - 1;
+    const disabled = nearest(start, start, end) === null;
+    if (disabled && nearest(start, start, end, ranges) === null) continue;
     const button = list.ownerDocument.createElement('button');
     button.type = 'button';
     button.textContent = digits((start - base) / unit, unit === 1 ? 3 : 2);
+    button.disabled = disabled;
     button.onclick = () => choose(start, index);
     options.push(button);
   }
@@ -166,7 +200,8 @@ function createPicker(panel, last) {
 }
 
 function showPicker(input, panel) {
-  const { min, nearest, stride } = constraints(input);
+  const limits = constraints(input);
+  const { min, nearest, stride } = limits;
   let time = nearest(parse(input.value) ?? min);
   if (time === null) {
     panel.textContent = 'No times available.';
@@ -174,6 +209,7 @@ function showPicker(input, panel) {
   }
   const last = precision(input, time, stride);
   const { lists, apply } = createPicker(panel, last);
+  const selectedTime = () => format(time, Math.min(last, precision(input, time, stride)));
 
   function choose(start, changed) {
     const unit = units[changed];
@@ -184,16 +220,16 @@ function showPicker(input, panel) {
   function render(changed) {
     lists.forEach((list, index) => {
       if (index < changed) return;
-      if (index > changed) populate(list, index, time, nearest, choose);
+      if (index > changed) populate(list, index, time, limits, choose);
       const cycle = units[index - 1] ?? day;
       mark(list, Math.floor((time % cycle) / units[index]));
       if (index > changed && changed >= 0) centerSelection(list);
     });
-    apply.textContent = 'Set ' + format(time, last);
+    apply.textContent = 'Set ' + selectedTime();
   }
   apply.onclick = () => {
     panel.hidePopover();
-    commit(input, format(time, last));
+    commit(input, selectedTime());
   };
   render(-1);
   panel.ownerDocument.defaultView.requestAnimationFrame(() => {

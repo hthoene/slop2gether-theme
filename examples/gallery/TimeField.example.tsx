@@ -12,12 +12,13 @@ function TimeFieldDemo() {
   return (
     <FormField
       label="Appointment time (required)"
-      hint="Type HH:MM or use the clock. Choose 09:00 to 17:00 in 15-minute steps."
+      hint="Choose 09:00 to 17:00 in 15-minute steps. The 11:15 slot is booked. Lunch is from 12:00 to 13:00."
       error={error}
     >
       <TimeField
         name="appointment"
-        defaultValue="10:30"
+        defaultValue="11:30"
+        disabledTimes={['11:15', '12:00-13:00']}
         min="09:00"
         max="17:00"
         step={900}
