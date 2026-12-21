@@ -6,11 +6,14 @@ import {
   EmptyState,
   FormField,
   Highlight,
+  type HighlightProps,
   SearchField,
   SegmentedControl,
+  SettingRow,
   Stack,
+  Switch,
 } from '@slop2gether/react';
-import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 
 type Notification = { id: string; sender: string; message: string; read: boolean };
 type InboxProps = {
@@ -21,11 +24,11 @@ type InboxProps = {
 
 function NotificationRow({
   item,
-  terms,
+  marking,
   onToggle,
 }: {
   item: Notification;
-  terms: string[];
+  marking: Pick<HighlightProps, 'query' | 'ignoreAccents'>;
   onToggle: () => void;
 }) {
   const action = item.read ? 'Mark as unread' : 'Mark as read';
@@ -36,12 +39,12 @@ function NotificationRow({
         <div style={{ flex: 1 }}>
           <Stack direction="row" gap="small">
             <strong>
-              <Highlight query={terms}>{item.sender}</Highlight>
+              <Highlight {...marking}>{item.sender}</Highlight>
             </strong>
             {item.read ? <Badge>Read</Badge> : <Badge variant="info">Unread</Badge>}
           </Stack>
           <div style={{ color: 'var(--s2g-text-secondary)' }}>
-            <Highlight query={terms}>{item.message}</Highlight>
+            <Highlight {...marking}>{item.message}</Highlight>
           </div>
         </div>
       </Stack>
@@ -151,6 +154,7 @@ function EmptyInbox({ searching, hiddenBy }: { searching: boolean; hiddenBy?: st
 
 export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: InboxProps) {
   const [query, setQuery] = useState('');
+  const [ignoreAccents, setIgnoreAccents] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const [view, setView] = useState('all');
   const [lastBatch, setLastBatch] = useState<string[]>([]);
@@ -158,9 +162,9 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
   const list = useRef<HTMLDivElement>(null);
   const terms = query.match(/\S+/g) ?? [];
   const searching = terms.length > 0;
-  const patterns = terms.map(highlightPattern);
+  const matchers = terms.map((term) => createHighlightMatcher(term, { ignoreAccents }));
   const matches = notifications.filter(({ sender, message }) =>
-    patterns.every((pattern) => pattern.test(sender) || pattern.test(message)),
+    matchers.every((matcher) => matcher.test(sender) || matcher.test(message)),
   );
   const showingRead = view === 'read';
   const visible = view === 'all' ? matches : matches.filter((item) => item.read === showingRead);
@@ -201,6 +205,12 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
           onChange={(event) => setQuery(event.target.value)}
         />
       </FormField>
+      <SettingRow label="Ignore accents">
+        <Switch
+          checked={ignoreAccents}
+          onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+        />
+      </SettingRow>
       <Stack direction="row" justify="space-between">
         <Stack direction="row" gap="small">
           <SegmentedControl
@@ -241,7 +251,7 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
             <NotificationRow
               key={item.id}
               item={item}
-              terms={terms}
+              marking={{ query: terms, ignoreAccents }}
               onToggle={() => toggle(item)}
             />
           ))}
@@ -262,8 +272,8 @@ const sample = [
   },
   {
     id: 'invite',
-    sender: 'Theo Davis',
-    message: 'Invited you to the editorial team.',
+    sender: 'Théo Davis',
+    message: 'Invited you to join the Café Journal editorial team.',
     read: false,
   },
   {
@@ -274,8 +284,8 @@ const sample = [
   },
   {
     id: 'review',
-    sender: 'Sam Rivera',
-    message: 'Asked you to review the April issue.',
+    sender: 'Théo Davis',
+    message: 'Asked you to review the April issue of Café Journal.',
     read: false,
   },
 ];
