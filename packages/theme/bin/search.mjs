@@ -3,21 +3,34 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 
-function readQuery(command, usage, example) {
+function readQuery(command, usage, example, allowExamples = false) {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
+  const index = allowExamples ? args.indexOf('--example') : -1;
+  let format;
+  if (index !== -1) {
+    format = args.splice(index, 2)[1];
+    if (!['html', 'react'].includes(format) || args.includes('--example')) {
+      console.error('Use --example once with html or react and a component name.');
+      process.exit(2);
+    }
+  }
   const query = args
     .filter((arg) => arg !== '--json')
     .join(' ')
     .trim()
     .toLowerCase();
   if (!query || query === '--help' || query === '-h') {
-    const print = json && !query ? console.error : console.log;
+    const print = (json || format) && !query ? console.error : console.log;
     print(`Usage: ${command} [--json] <${usage}>`);
     print(`Example: ${command} ${example}`);
+    if (allowExamples) {
+      print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
+      print(`Example: ${command} --example react Button`);
+    }
     process.exit(query ? 0 : 2);
   }
-  return { query, json };
+  return { query, json, format };
 }
 
 function printMatches(matches, json, noMatches, format) {
@@ -32,10 +45,47 @@ function printMatches(matches, json, noMatches, format) {
   for (const match of matches) console.log(format(match));
 }
 
-export function findComponent(command, components, catalog) {
-  const { query, json } = readQuery(command, 'name or purpose', 'choose several');
+function printExamples(component, format, json, root) {
+  if (!component) {
+    printMatches([], json, 'Unknown component. Use a single catalog name such as Button.');
+    return;
+  }
+  const { name, spec } = component;
+  const language = format === 'html' ? 'html' : 'tsx';
+  const examples = [];
+  try {
+    const source = readFileSync(join(root, spec), 'utf8');
+    for (const [, tag, code] of source.matchAll(/^```(\w+)\r?\n([\s\S]*?)^```\r?$/gm)) {
+      if (tag === language && code.trim()) examples.push(code.trimEnd());
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    printMatches([], json, `Missing catalog file for ${name}: ${spec}`);
+    return;
+  }
+  const label = format === 'html' ? 'HTML' : 'React';
+  printMatches(
+    examples.length ? [{ ...component, examples }] : [],
+    json,
+    `No ${label} examples for ${name} in ${spec}.`,
+    (match) => match.examples.join('\n\n'),
+  );
+}
+
+export function findComponent(command, components, catalog, root = '.') {
+  const { query, json, format } = readQuery(command, 'name or purpose', 'choose several', true);
   const terms = query.split(/\s+/);
   const target = query.replace(/[\s-]+/g, '');
+
+  function describe({ name, selector, spec, useWhen }) {
+    return { name, selector, spec: join(catalog, spec), useWhen };
+  }
+
+  if (format) {
+    const component = components.find(({ name }) => name.toLowerCase() === target);
+    printExamples(component && describe(component), format, json, root);
+    return;
+  }
 
   function rank({ name }) {
     const lower = name.toLowerCase();
@@ -49,12 +99,7 @@ export function findComponent(command, components, catalog) {
       return terms.every((term) => text.includes(term));
     })
     .sort((a, b) => rank(a) - rank(b))
-    .map(({ name, selector, spec, useWhen }) => ({
-      name,
-      selector,
-      spec: join(catalog, spec),
-      useWhen,
-    }));
+    .map(describe);
 
   printMatches(
     matches,
