@@ -1,0 +1,6 @@
+{
+  "name": "AffixField",
+  "useWhen": "Show a fixed prefix or suffix, such as a currency symbol, unit or URL scheme. Only the editable value is submitted.",
+  "selector": ".s2g-affix-field",
+  "spec": "affix-field.md"
+}
