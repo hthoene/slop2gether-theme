@@ -23,6 +23,21 @@
     min-block-size: var(--s2g-control-height);
   }
 
+  & > .s2g-breadcrumbs-measure {
+    position: absolute;
+    visibility: hidden;
+    overflow: clip;
+    flex-wrap: nowrap;
+    inline-size: 0;
+    block-size: 0;
+
+    & li {
+      flex: none;
+      max-inline-size: none;
+      inline-size: max-content;
+    }
+  }
+
   & li + li::before {
     content: '';
     flex: none;
@@ -83,7 +98,8 @@
     }
   }
 
-  & [aria-current='page'] {
+  & [aria-current='page'],
+  & .s2g-breadcrumbs-measure li > bdi {
     color: var(--s2g-text);
     font-weight: var(--s2g-weight-semibold);
   }
