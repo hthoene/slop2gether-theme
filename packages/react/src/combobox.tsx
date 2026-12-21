@@ -92,6 +92,7 @@ function usePopup(open: boolean, active: number, query?: string) {
   const popup = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState<ResultsSnapshot>();
   const listId = useId();
+  const descriptionId = listId + '-description';
   const activeId = active >= 0 ? listId + '-' + active : undefined;
 
   useLayoutEffect(() => {
@@ -116,7 +117,7 @@ function usePopup(open: boolean, active: number, query?: string) {
     });
   }, [leaving, open]);
 
-  return { input, popup, listId, activeId, leaving, setLeaving };
+  return { input, popup, listId, descriptionId, activeId, leaving, setLeaving };
 }
 
 function useCombobox(props: ComboboxProps) {
@@ -128,7 +129,7 @@ function useCombobox(props: ComboboxProps) {
   const suggestions = useSuggestions(props, disabled ? undefined : query);
   const { matches } = suggestions;
   const selected = options.find((option) => option.value === value);
-  const label = selected?.label ?? (chosen?.value === value ? chosen.label : '');
+  const loaded = chosen?.value === value ? chosen : undefined;
   const active = open && matches[search.active] ? enabledIndex(matches, search.active, 1) : -1;
   const { leaving, setLeaving, ...refs } = usePopup(open, active, query);
 
@@ -160,7 +161,8 @@ function useCombobox(props: ComboboxProps) {
     open,
     active,
     matches,
-    text: query ?? label,
+    text: query ?? selected?.label ?? loaded?.label ?? '',
+    description: selected?.description ?? loaded?.description,
     close,
     choose,
     show,
@@ -223,6 +225,10 @@ function Results({ controls, labels }: { controls: Controls; labels: ResultLabel
 
 function SearchInput({ controls, field }: { controls: Controls; field: TextFieldProps }) {
   const { input, listId, open, activeId, text, close, show } = controls;
+  const descriptions = [
+    !open && controls.description && controls.descriptionId,
+    field['aria-describedby'],
+  ].filter(Boolean);
   return (
     <TextField
       {...field}
@@ -232,6 +238,7 @@ function SearchInput({ controls, field }: { controls: Controls; field: TextField
       aria-autocomplete="list"
       aria-expanded={open}
       aria-controls={listId}
+      aria-describedby={descriptions.join(' ') || undefined}
       aria-activedescendant={activeId}
       value={text}
       onFocus={(event) => {
@@ -308,6 +315,11 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           />
         </svg>
       </button>
+      {controls.description && (
+        <small id={controls.descriptionId} dir="auto">
+          {controls.description}
+        </small>
+      )}
       <Results controls={controls} labels={labels} />
       {name && <input type="hidden" name={name} value={value} form={form} disabled={disabled} />}
     </div>

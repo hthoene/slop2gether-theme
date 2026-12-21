@@ -63,7 +63,7 @@ const speakerLimit = 2;
 
 function MultiSelectDemo() {
   const [selected, setSelected] = useState(['Typography', 'Accessibility']);
-  const [guests, setGuests] = useState(['nk']);
+  const [guests, setGuests] = useState<string[]>([]);
   const [lastQuery, setLastQuery] = useState('');
   const loadSpeakers = useCallback((query: string) => {
     setLastQuery(query);
@@ -98,7 +98,7 @@ function MultiSelectDemo() {
         label={`Guest speakers (up to ${speakerLimit})`}
         hint={
           guests.length < speakerLimit
-            ? 'Type “Maya” and pause for 300 ms to compare cities. Try “zzz” for no matches or “error” for a failure.'
+            ? 'Search “Maya” twice to add both cities. Try “zzz” for no matches or “error” for a failure.'
             : undefined
         }
       >

@@ -32,16 +32,21 @@ function useMultiSelectOptions(
     };
   }, [loadOptions, value]);
 
-  const selected = new Map(value.map((id) => [id, id]));
+  const selected = new Map<string, ComboboxOption | undefined>(value.map((id) => [id, undefined]));
   for (const option of loaded) {
-    if (selected.has(option.value)) selected.set(option.value, option.label);
+    if (selected.has(option.value)) selected.set(option.value, option);
   }
   const unselected: ComboboxOption[] = [];
   for (const option of options) {
-    if (selected.has(option.value)) selected.set(option.value, option.label);
-    else unselected.push(option);
+    if (selected.has(option.value)) {
+      const description = option.description ?? selected.get(option.value)?.description;
+      selected.set(option.value, { ...option, description });
+    } else unselected.push(option);
   }
-  const filters = Array.from(selected, ([id, label]) => ({ id, label }));
+  const filters = Array.from(selected, ([id, option]) => {
+    const label = option?.label ?? id;
+    return { id, label: option?.description ? `${label} (${option.description})` : label };
+  });
   const allSelected = !loadOptions && options.length > 0 && !unselected.length;
   return { unselected, search, filters, allSelected };
 }

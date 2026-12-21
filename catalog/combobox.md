@@ -19,6 +19,8 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
       role="combobox"
       autocomplete="off"
       aria-autocomplete="list"
+      value="London City"
+      aria-describedby="airport-details"
       aria-controls="airports"
       aria-expanded="false"
     />
@@ -38,6 +40,7 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
         />
       </svg>
     </button>
+    <small id="airport-details" dir="auto">LCY · East London</small>
     <div popover="manual" tabindex="-1">
       <div role="listbox" id="airports" aria-label="Destination airports">
         <div role="group" aria-labelledby="london">
@@ -53,7 +56,7 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
       </div>
       <div role="status"></div>
     </div>
-    <input type="hidden" name="destination" value="" />
+    <input type="hidden" name="destination" value="LCY" />
   </div>
 </div>
 ```
@@ -74,6 +77,8 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
   Preserve normal text editing and IME composition.
 - Enter or tapping an option commits its value and displays its label. Escape, closing with the
   arrow or leaving the field restores the last confirmed choice. Tab continues in page order.
+- Put the confirmed description in a `<small>` after the toggle. Include its ID in the input’s
+  `aria-describedby` only while closed. Keep any hint and error IDs in both states.
 - With no matches, remove `aria-activedescendant` and show a helpful status outside the listbox.
   Enter cannot commit arbitrary text. Clear the status when results return.
 - Match the popup width to the input. Allow labels to wrap and scroll the list locally. Use
@@ -127,8 +132,9 @@ option does not clear a previously confirmed value.
 
 Set `description` on local or loaded options to show a second line in the list. For example,
 two options labelled “Portland” can show “Oregon” and “Maine” with distinct values `PDX` and
-`PWM`. Screen readers announce the label and description together. Selection still displays
-only the label and submits the value. Include the description in `keywords` to match it locally.
+`PWM`. Screen readers announce the label and description together. After selection, the description
+wraps below the input. The input keeps the label and the form submits the value.
+Include the description in `keywords` to match it locally.
 
 ### Search local options
 
@@ -148,8 +154,8 @@ options match.
 
 Pass `loadOptions` to search by city, airport code or other application data. The list shows
 `options` on opening and when the query is blank. Include the label for any preselected value
-there, or use `[]` for no initial options. The field keeps the label of a choice made from
-loaded results, even if it is missing from the initial list.
+there, or use `[]` for no initial options. The field keeps the label and description of a
+loaded choice even if it is missing from the initial list.
 
 ```tsx
 <Combobox

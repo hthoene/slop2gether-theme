@@ -143,7 +143,9 @@ immediately search for the same choices again, including loaded options, even af
 the selection limit. Omit the label to offer individual removal only.
 
 Use [option descriptions](combobox.md#describe-suggestions) to distinguish suggestions with
-the same label by city or team. Each chip keeps the label and submits its own unique value.
+the same label by city or team. Each chip includes the description in parentheses, for example
+“Maya Patel (Bristol)”. The remove button and your `removeLabel` callback use that full text.
+The form submits only the unique value.
 
 Add [local search keywords](combobox.md#search-local-options) to an option to match alternative
 names. Typing “charts” or “graphs” finds “Data visualization” above. Selecting it adds a chip
@@ -197,7 +199,8 @@ the abort signal to your data source. Only the current search can update the sug
   pausing sends a single request after 300 ms of inactivity. Deleting back to “de” cancels
   the timer or request and clears suggestions while keeping selections. Local filtering
   ignores both settings.
-- MultiSelect hides selected IDs from both lists and keeps their labels and submitted values
-  through loading, new results, empty searches and errors. Removing a choice makes it eligible again.
+- MultiSelect hides selected IDs from both lists and keeps their labels, descriptions and
+  submitted values through loading, new results, empty searches and errors. Removing a choice
+  makes it eligible again.
 - Use `emptyMessage` when no unselected matches remain. Reserve `allSelectedMessage` for a
   complete static list. See the [interactive example](../examples/gallery/MultiSelect.example.tsx).
