@@ -52,6 +52,7 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(functio
 ) {
   const statusId = useId();
   const { state, pending, copy } = useCopy(text, successDurationMs);
+  const ariaDisabled = pending || props['aria-disabled'];
   const description = [props['aria-describedby'], statusId].filter(Boolean).join(' ');
 
   return (
@@ -60,11 +61,11 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(functio
         {...props}
         ref={ref}
         type="button"
-        aria-disabled={pending || props['aria-disabled']}
+        aria-disabled={ariaDisabled}
         aria-busy={pending || props['aria-busy']}
         aria-describedby={description}
         onClick={(event) => {
-          if (pending) return;
+          if (ariaDisabled === true || ariaDisabled === 'true') return;
           onClick?.(event);
           if (!event.defaultPrevented) void copy();
         }}

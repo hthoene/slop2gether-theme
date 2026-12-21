@@ -50,7 +50,7 @@
     },
     {
       "name": "CopyButton",
-      "useWhen": "Copy a link or code to the clipboard and report the result without moving focus.",
+      "useWhen": "Copy a link or code to the clipboard, report the result and keep focus while disabled.",
       "selector": ".s2g-copy-button",
       "spec": "copy-button.md"
     },
