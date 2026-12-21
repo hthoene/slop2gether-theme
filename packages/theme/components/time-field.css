@@ -1,0 +1,9 @@
+@import './text-field.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-time-field {
+  font-variant-numeric: tabular-nums;
+
+  &:enabled:not([readonly])::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+}

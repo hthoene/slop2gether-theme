@@ -1,0 +1,6 @@
+{
+  "name": "TimeField",
+  "useWhen": "Enter a time of day or choose one with the device’s time picker.",
+  "selector": ".s2g-time-field",
+  "spec": "time-field.md"
+}
