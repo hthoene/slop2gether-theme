@@ -27,14 +27,31 @@ to include both input styles.
       <input class="s2g-radio" type="radio" name="format" value="csv" aria-labelledby="csv-label" />
       <span><strong id="csv-label">CSV file</strong></span>
     </label>
+    <label class="s2g-choice s2g-choice-card">
+      <input
+        class="s2g-radio"
+        type="radio"
+        name="format"
+        value="pptx"
+        aria-labelledby="slides-label"
+        aria-describedby="slides-details slides-reason"
+        disabled
+      />
+      <span>
+        <strong id="slides-label">Slide deck</strong>
+        <span id="slides-details">Create one slide per chart.</span>
+        <small id="slides-reason">Requires the Pro plan.</small>
+      </span>
+    </label>
   </fieldset>
 </div>
 ```
 
 - **Group** — Give related options a legend, a shared name and distinct values. For multiple
   answers use `type="checkbox"` with `class="s2g-checkbox"` on each input.
-- **Content** — Link the title and optional description with unique IDs. Omit
-  `aria-describedby` when there is no description. Text wraps beside the control. Keep links
+- **Content** — Link the title and optional description with unique IDs. For a disabled card,
+  add the reason in a `small` element and include its ID in `aria-describedby` after any description.
+  Omit `aria-describedby` when there are no details. Text wraps beside the control. Keep links
   and buttons outside the label so the entire card activates a single input.
 - **Interaction** — Tab visits enabled checkboxes and enters or leaves a radio group. Arrow keys
   change the selected radio. Space selects a radio or toggles a checkbox. The outer outline
@@ -57,6 +74,15 @@ import { ChoiceCard } from '@slop2gether/react/choice-card';
     defaultChecked
   />
   <ChoiceCard type="checkbox" name="extras" value="notes" label="Reviewer notes" />
+  <ChoiceCard
+    type="checkbox"
+    name="extras"
+    value="source"
+    label="Source data"
+    description="Include the original CSV file."
+    disabled
+    disabledReason="Only report owners can export source data."
+  />
 </fieldset>;
 ```
 
@@ -64,6 +90,9 @@ Use `type="radio"` for a single choice. The component links `label` and `descrip
 and preserves extra `aria-describedby` IDs. The ref, class, style and native props target the input.
 For controlled choices, pass `checked` and `onChange`. Adjust `--s2g-space-3` on the fieldset to
 change card padding and the gap beside the input.
+
+Pass `disabledReason` to explain why a card is unavailable. Only `disabled` cards show the reason.
+It follows the optional description in `aria-describedby`, before any extra IDs you provide.
 
 Pass `readOnly` to preserve a card's selection, focusability and form value. For a single choice,
 apply it to every [Radio](radio.md) card in the group and mark the legend as read only.
