@@ -1,0 +1,6 @@
+{
+  "name": "SideNavigation",
+  "useWhen": "Keep destinations beside a view or open them in a side panel when space is tight.",
+  "selector": ".s2g-side-navigation",
+  "spec": "side-navigation.md"
+}

@@ -1,0 +1,130 @@
+import {
+  forwardRef,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import { Button } from './button.js';
+import { classes, type ControlProps } from './control.js';
+import { Dialog } from './dialog.js';
+
+export type SideNavigationProps = ControlProps<'div'> & {
+  label: string;
+  closeLabel?: string;
+  collapseBelow?: number;
+  items: ReactNode;
+  children: ReactNode;
+};
+
+function useNavigationLayout(collapseBelow: number) {
+  const panel = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const restoreFocus = useRef(false);
+  const [compact, setCompact] = useState(false);
+
+  useLayoutEffect(() => {
+    const area = panel.current!;
+    if (restoreFocus.current) {
+      const target = compact
+        ? area.querySelector('button')
+        : (area.querySelector<HTMLAnchorElement>('a[aria-current="page"]') ??
+          area.querySelector('a'));
+      target?.focus();
+      restoreFocus.current = false;
+    }
+
+    const layout = area.parentElement!;
+    function resize() {
+      const width = layout.clientWidth;
+      const next = width < collapseBelow;
+      if (!width || compact === next) return;
+      restoreFocus.current = area.contains(area.ownerDocument.activeElement);
+      dialog.current?.close();
+      setCompact(next);
+    }
+
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(layout);
+    return () => observer.disconnect();
+  }, [compact, collapseBelow]);
+
+  return { compact, panel, dialog };
+}
+
+function followLink(event: MouseEvent<HTMLElement>) {
+  if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const link =
+    event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]');
+  if (link && (!link.target || link.target === '_self') && !link.hasAttribute('download')) {
+    event.currentTarget.closest('dialog')?.close();
+  }
+}
+
+type NavigationDialogProps = Pick<SideNavigationProps, 'label' | 'closeLabel' | 'items'> & {
+  dialog: RefObject<HTMLDialogElement | null>;
+};
+
+function NavigationDialog({ label, closeLabel = 'Close', items, dialog }: NavigationDialogProps) {
+  const id = useId();
+  return (
+    <>
+      <Button
+        aria-haspopup="dialog"
+        aria-controls={id}
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          dialog.current?.showModal();
+        }}
+      >
+        <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.5">
+          <path d="M1 3h14M1 8h14M1 13h14" />
+        </svg>
+        {label}
+      </Button>
+      <Dialog id={id} placement="start" ref={dialog} aria-label={label}>
+        <div className="s2g-side-navigation-header">
+          <strong>{label}</strong>
+          <Button onClick={() => dialog.current?.requestClose()}>{closeLabel}</Button>
+        </div>
+        <nav aria-label={label} onClick={followLink}>
+          {items}
+        </nav>
+      </Dialog>
+    </>
+  );
+}
+
+export const SideNavigation = forwardRef<HTMLDivElement, SideNavigationProps>(
+  function SideNavigation(
+    { label, closeLabel, items, children, collapseBelow = 480, className, ...props },
+    ref,
+  ) {
+    const { compact, panel, dialog } = useNavigationLayout(collapseBelow);
+
+    return (
+      <div
+        {...props}
+        className={classes('s2g-side-navigation', className)}
+        ref={ref}
+        data-compact={compact || undefined}
+      >
+        <div className="s2g-side-navigation-panel" ref={panel}>
+          {compact ? (
+            <NavigationDialog label={label} closeLabel={closeLabel} items={items} dialog={dialog} />
+          ) : (
+            <nav aria-label={label}>
+              <strong>{label}</strong>
+              {items}
+            </nav>
+          )}
+        </div>
+        <div>{children}</div>
+      </div>
+    );
+  },
+);
