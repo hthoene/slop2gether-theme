@@ -1,31 +1,51 @@
 import { useState } from 'react';
 import { DateField, FormField, Switch } from '@slop2gether/react';
+import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
 import type { Example } from './gallery';
 
+function isClosed(date: string) {
+  const day = new Date(date).getUTCDay();
+  return day === 0 || day === 6 || date === '2027-06-16';
+}
+
 function DateFieldDemo() {
-  const [date, setDate] = useState('2027-06-12');
+  const [date, setDate] = useState('2027-06-11');
   const [limited, setLimited] = useState(false);
-  const outsideJune = limited && date.length === 10 && !date.startsWith('2027-06-');
+  const [excludeClosed, setExcludeClosed] = useState(true);
+  const format = limited
+    ? 'June 1–30, 2027 (YYYY-MM-DD).'
+    : 'Type YYYY-MM-DD or open the calendar.';
+  let error = null;
+  if (isCalendarDate(date)) {
+    if (limited && !date.startsWith('2027-06-'))
+      error = 'Choose a date in June 2027 or turn off the limit.';
+    else if (excludeClosed && isClosed(date))
+      error = 'This date is unavailable. Choose another weekday.';
+  }
 
   return (
     <div className="field-demo">
       <FormField
         label="Visit date"
-        hint={
-          limited
-            ? 'June 1–30, 2027 (YYYY-MM-DD)'
-            : 'Type YYYY-MM-DD or use the calendar heading to jump to a month and year.'
-        }
-        error={outsideJune ? 'Choose a date in June or turn off the limit.' : null}
+        hint={excludeClosed ? `${format} Closed on weekends and June 16, 2027.` : format}
+        error={error}
       >
         <DateField
           name="visit"
+          isDateDisabled={excludeClosed ? isClosed : undefined}
           min={limited ? '2027-06-01' : undefined}
           max={limited ? '2027-06-30' : undefined}
           value={date}
           onChange={(event) => setDate(event.currentTarget.value)}
         />
       </FormField>
+      <label className="row">
+        Exclude closed days
+        <Switch
+          checked={excludeClosed}
+          onChange={(event) => setExcludeClosed(event.currentTarget.checked)}
+        />
+      </label>
       <label className="row">
         Limit dates
         <Switch checked={limited} onChange={(event) => setLimited(event.currentTarget.checked)} />

@@ -21,13 +21,20 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
         aria-describedby="visit-hint"
       />
     </div>
-    <div class="s2g-form-field-hint" id="visit-hint">June 1–30, 2027 (YYYY-MM-DD)</div>
+    <div class="s2g-form-field-hint" id="visit-hint">
+      June 1–30, 2027 except June 16 (YYYY-MM-DD)
+    </div>
   </div>
 </div>
 <script type="module">
   import { connectDateField } from '@slop2gether/theme/components/date-field.mjs';
 
-  const disconnect = connectDateField(document.querySelector('#visit'));
+  const isClosed = (date) => date === '2027-06-16';
+  const disconnect = connectDateField(
+    document.querySelector('#visit'),
+    'Open visit calendar',
+    isClosed,
+  );
 </script>
 ```
 
@@ -42,6 +49,11 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   include both endpoints. Keep `min` at or before `max`. Use `step` for intervals in days.
   Invalid or incomplete dates block submission. Leave optional dates empty or set `required`.
   Use `readonly` to submit a fixed date or `disabled` to exclude it.
+- Pass `isDateDisabled` as the third argument to `connectDateField` or as a React prop.
+  Return `true` for unavailable `YYYY-MM-DD` dates. The rule runs after format, range and
+  step checks. Crossed-out days are marked `aria-disabled` and remain reachable with arrow
+  keys. They cannot be selected. Typing one preserves the draft and blocks submission
+  with “This date is unavailable. Choose another date.” Explain the rule in the field hint.
 - In HTML connect once after mounting in a browser with the Popover API. The helper adds
   the button and calendar and validates the text input on edits and form reset. After
   programmatic changes call `validateDateField(input)` from the same module. Pass an optional
@@ -54,8 +66,14 @@ import { DateField, FormField } from '@slop2gether/react';
 
 export function VisitDate() {
   return (
-    <FormField label="Visit date" hint="June 1–30, 2027">
-      <DateField name="visit" min="2027-06-01" max="2027-06-30" defaultValue="2027-06-12" />
+    <FormField label="Visit date" hint="Weekdays in June 2027">
+      <DateField
+        name="visit"
+        min="2027-06-01"
+        max="2027-06-30"
+        defaultValue="2027-06-11"
+        isDateDisabled={(date) => [0, 6].includes(new Date(date).getUTCDay())}
+      />
     </FormField>
   );
 }
