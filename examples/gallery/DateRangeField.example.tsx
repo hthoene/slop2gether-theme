@@ -1,28 +1,31 @@
 import { useState } from 'react';
-import { Button, DateRangeField } from '@slop2gether/react';
-import { localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
+import { Button, DateRangeField, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
+function isWeekend(date: string) {
+  return [0, 6].includes(new Date(date).getUTCDay());
+}
+
 function DateRangeFieldDemo() {
-  const now = new Date();
-  const today = localCalendarDate(now);
-  function lastDays(days: number) {
-    const start = new Date(now);
-    start.setDate(start.getDate() - days + 1);
-    return { start: localCalendarDate(start), end: today };
-  }
-  const [range, setRange] = useState(() => lastDays(7));
+  const [range, setRange] = useState({ start: '2027-06-11', end: '2027-06-14' });
+  const [weekdaysOnly, setWeekdaysOnly] = useState(true);
 
   return (
     <div className="field-demo">
       <DateRangeField
-        legend="Reporting period"
-        hint="Choose a period or edit either date. Reports are available through today."
-        max={today}
+        legend="Reporting period through June 30, 2027"
+        hint={
+          weekdaysOnly
+            ? 'Start and end on weekdays. The period can include weekends.'
+            : 'Choose a period or edit either date.'
+        }
+        max="2027-06-30"
+        isDateDisabled={weekdaysOnly ? isWeekend : undefined}
         presets={[
-          { label: 'Today', ...lastDays(1) },
-          { label: 'Last 7 days', ...lastDays(7) },
-          { label: 'Last 30 days', ...lastDays(30) },
+          { label: 'Fri–Mon', start: '2027-06-11', end: '2027-06-14' },
+          { label: 'Sat–Mon', start: '2027-06-12', end: '2027-06-14' },
+          { label: 'Mon–Sun', start: '2027-06-14', end: '2027-06-20' },
+          { label: 'Full month', start: '2027-06-01', end: '2027-06-30' },
         ]}
         startName="from"
         endName="to"
@@ -30,6 +33,13 @@ function DateRangeFieldDemo() {
         onValueChange={setRange}
       />
       <div className="row">
+        <label className="row">
+          Start and end on weekdays
+          <Switch
+            checked={weekdaysOnly}
+            onChange={(event) => setWeekdaysOnly(event.currentTarget.checked)}
+          />
+        </label>
         <Button onClick={() => setRange({ start: range.end, end: range.start })}>Swap dates</Button>
       </div>
     </div>

@@ -2,7 +2,7 @@ import { forwardRef, useId, type ReactNode } from 'react';
 import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
 import { Button } from './button.js';
 import { classes } from './control.js';
-import { DateField } from './date-field.js';
+import { DateField, type DateFieldProps } from './date-field.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
 import { Stack } from './stack.js';
@@ -23,6 +23,7 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> & {
   required?: boolean;
   min?: string;
   max?: string;
+  isDateDisabled?: DateFieldProps['isDateDisabled'];
 };
 
 function isReversed({ start, end }: DateRange) {
@@ -33,9 +34,13 @@ function RangePresets({
   presets,
   min = '',
   max = '',
+  isDateDisabled,
   value,
   onValueChange,
-}: Pick<DateRangeFieldProps, 'presets' | 'min' | 'max' | 'value' | 'onValueChange'>) {
+}: Pick<
+  DateRangeFieldProps,
+  'presets' | 'min' | 'max' | 'isDateDisabled' | 'value' | 'onValueChange'
+>) {
   if (!presets?.length) return null;
   const hasMin = isCalendarDate(min);
   const hasMax = isCalendarDate(max);
@@ -49,7 +54,9 @@ function RangePresets({
           !isCalendarDate(end) ||
           start > end ||
           (hasMin && start < min) ||
-          (hasMax && end > max);
+          (hasMax && end > max) ||
+          isDateDisabled?.(start) ||
+          isDateDisabled?.(end);
         const active = !disabled && current === index;
 
         return (
@@ -82,13 +89,14 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       required,
       min,
       max,
+      isDateDisabled,
       className,
       ...group
     },
     ref,
   ) {
     const errorId = useId();
-    const fieldProps = { form: group.form, min, max, required };
+    const fieldProps = { form: group.form, min, max, required, isDateDisabled };
     const error = isReversed(value) ? orderError : '';
 
     return (
@@ -97,6 +105,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
           presets={presets}
           min={min}
           max={max}
+          isDateDisabled={isDateDisabled}
           value={value}
           onValueChange={onValueChange}
         />

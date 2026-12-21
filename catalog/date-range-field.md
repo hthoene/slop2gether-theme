@@ -17,7 +17,7 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
             name="from"
             autocomplete="off"
             placeholder="YYYY-MM-DD"
-            value="2027-06-12"
+            value="2027-06-11"
           />
         </div>
       </div>
@@ -48,8 +48,9 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
   const start = document.querySelector('#from');
   const end = document.querySelector('#to');
   const error = document.querySelector('#period-error');
-  connectDateField(start);
-  connectDateField(end);
+  const isWeekend = (date) => [0, 6].includes(new Date(date).getUTCDay());
+  connectDateField(start, undefined, isWeekend);
+  connectDateField(end, undefined, isWeekend);
   function checkOrder() {
     const reversed =
       isCalendarDate(start.value) && isCalendarDate(end.value) && start.value > end.value;
@@ -76,14 +77,20 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
 import { useState } from 'react';
 import { DateRangeField } from '@slop2gether/react';
 
+function isWeekend(date: string) {
+  return [0, 6].includes(new Date(date).getUTCDay());
+}
+
 export function ReportingPeriod() {
-  const [range, setRange] = useState({ start: '2027-06-12', end: '2027-06-18' });
+  const [range, setRange] = useState({ start: '2027-06-11', end: '2027-06-18' });
 
   return (
     <DateRangeField
       legend="Reporting period"
+      hint="Start and end on weekdays. The period can include weekends."
+      isDateDisabled={isWeekend}
       presets={[
-        { label: 'First week', start: '2027-06-01', end: '2027-06-07' },
+        { label: 'Mon–Sun', start: '2027-06-14', end: '2027-06-20' },
         { label: 'Full month', start: '2027-06-01', end: '2027-06-30' },
       ]}
       startName="from"
@@ -100,6 +107,11 @@ the order check and blocks native form submission while reversed. Set `startLabe
 and `orderError` to localize the text. Use `required` for both dates and indicate it in the legend.
 Pass `min` and `max` to limit both calendars. Equal dates are valid.
 The ref, `disabled` and group attributes target the fieldset. The `form` ID also reaches both inputs.
+
+Pass the same `isDateDisabled(date)` rule as for DateField. Return `true` for a `YYYY-MM-DD`
+date to block it in both calendars. A typed unavailable date stays editable and blocks form
+submission. Only the start and end are checked. For example, Friday through Monday is valid
+when weekends are unavailable, but a preset ending on Sunday is disabled.
 
 Pass optional `presets` as a list of `DateRangePreset` objects with unique labels and inclusive
 `YYYY-MM-DD` dates. Compute relative periods such as “Last 7 days” in the application's time zone.
