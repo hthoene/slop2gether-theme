@@ -22,10 +22,15 @@
     & > li {
       display: grid;
       gap: var(--s2g-space-1) var(--s2g-space-5);
-      align-items: baseline;
+      align-items: start;
       border-block-start: var(--s2g-border-width) solid var(--s2g-border);
       padding-block: var(--s2g-event-schedule-row-padding, var(--s2g-space-3));
       break-inside: avoid;
+
+      & > .s2g-event-meta,
+      & > div + div > strong {
+        font-size: max(1rem, var(--s2g-font-size-body));
+      }
 
       & > .s2g-event-meta {
         display: flex;
@@ -46,7 +51,6 @@
 
       & > div + div {
         & > strong {
-          font-size: max(1rem, var(--s2g-font-size-body));
           font-weight: var(--s2g-weight-semibold);
         }
 

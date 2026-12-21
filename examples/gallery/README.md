@@ -54,6 +54,26 @@ The two local photographs are by Bill Anders / NASA, from
 [Apollo 8 Earthrise](https://www.nasa.gov/image-article/apollo-8-earthrise/) and
 [Earthrise Revisited](https://science.nasa.gov/earth/earth-observatory/earthrise-revisited-82693/).
 
+## Event website template
+
+Choose **Templates** or open `#example-event-website`. Follow **Programme** to find each
+session’s time and meeting point. On narrow screens open **Menu** to jump to **Visit & travel**.
+
+Copy [EventWebsite](event-website.tsx), [Kingfisher](kingfisher.tsx) and the
+[portraits](canal-portraits.tsx) together into your themed React app. Render `<EventWebsite />`
+for a standalone page. Replace the sample day, hours, hosts, artwork, directions and email.
+Keep admission and access details visible even when the navigation collapses.
+
+## Portfolio page template
+
+Open `#example-portfolio-page` under **Templates**. Compare three quilts, follow **Making
+Night Bus** to the stitch detail or jump to **Commissions** for the artist’s email address.
+
+Copy [PortfolioPage](portfolio-page.tsx) and [the quilt illustrations](quilt-studies.tsx) into
+the same directory in your themed React app. Use `h1` for the collection and `h2` for the story
+on a standalone page. Replace the sample work, story and email address. Match each project’s
+`weight` to its image width divided by its height to align the captions.
+
 ## File upload template
 
 Choose **Templates** or open `#example-file-upload`. Pick or drop files to start a local simulation.

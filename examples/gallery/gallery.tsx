@@ -16,6 +16,7 @@ import componentAliases from '../../packages/theme/bin/component-aliases.json';
 import { componentImportPaths } from '../../packages/theme/bin/format-imports.mjs';
 import { ActivityHistoryDemo } from './activity-history';
 import { BenchmarkComparison } from './benchmark-comparison';
+import { EventWebsite } from './event-website';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { FileUpload } from './file-upload';
 import { InterruptedSaveDemo } from './interrupted-save';
@@ -26,6 +27,7 @@ import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
 import { PageNotFoundDemo } from './page-not-found';
+import { PortfolioPage } from './portfolio-page';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
@@ -242,6 +244,29 @@ const templateCards = [
     useWhen: 'Read how Apollo 8 captured Earthrise on two rolls of film and hear the crew on tape.',
     icon: 'M3 4h18v16H3z M6 8h5 M6 11h4 M14 7h4v5h-4z M6 16h12',
     render: () => <MagazineFeature embedded />,
+  },
+  {
+    name: 'Event website',
+    group: 'Templates',
+    id: 'example-event-website',
+    fullWidth: true,
+    selector:
+      'EventWebsite SiteHeader EventSchedule PersonProfile SiteFooter contributors schedule directions',
+    useWhen:
+      'Plan a visit to a fictional canal print day. Find the programme, hosts and walking route.',
+    icon: 'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 14h3 M7 17h3 M13 14h4 M13 17h4',
+    render: () => <EventWebsite embedded />,
+  },
+  {
+    name: 'Portfolio page',
+    group: 'Templates',
+    id: 'example-portfolio-page',
+    fullWidth: true,
+    selector:
+      'PortfolioPage PortfolioSection StorySection SiteHeader SiteFooter website artist textile work',
+    useWhen: 'Compare three wall quilts, see how Night Bus was made and email the artist.',
+    icon: 'M3 4h18v16H3z M3 8h18 M7 8v7 M11 8v7 M3 15h18 M6 18h6',
+    render: PortfolioPage,
   },
   {
     name: 'Benchmark comparison',

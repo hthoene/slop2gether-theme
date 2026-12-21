@@ -1,0 +1,6 @@
+{
+  "name": "PartnerCredits",
+  "useWhen": "Credit partners, sponsors and supporters with logos, names and optional contributions.",
+  "selector": ".s2g-partner-credits",
+  "spec": "partner-credits.md"
+}

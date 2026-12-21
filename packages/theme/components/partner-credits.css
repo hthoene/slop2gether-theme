@@ -1,0 +1,42 @@
+@import './section.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-partner-credits > div > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2g-partner-row-gap, var(--s2g-space-6)) var(--s2g-partner-gap, var(--s2g-space-4));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+
+  & > li {
+    flex: 1 1 var(--s2g-partner-min-width, 7.25rem);
+    min-inline-size: 0;
+    text-wrap: balance;
+  }
+
+  & > li > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+    block-size: var(--s2g-partner-height, 4rem);
+    margin-block-end: var(--s2g-space-3);
+  }
+
+  & > li > div > :is(img, svg) {
+    inline-size: min(100%, var(--s2g-partner-size, 3.25rem) * sqrt(var(--s2g-partner-ratio, 6)));
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  & > li > strong {
+    display: block;
+    font-weight: var(--s2g-weight-semibold);
+  }
+
+  & > li > span {
+    display: block;
+    color: var(--s2g-text-secondary);
+  }
+}
