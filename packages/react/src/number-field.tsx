@@ -6,8 +6,9 @@ import {
   useRef,
   useState,
 } from 'react';
+import { AffixField } from './affix-field.js';
 import { Button } from './button.js';
-import { TextField, type TextFieldProps } from './text-field.js';
+import type { TextFieldProps } from './text-field.js';
 
 export type NumberFieldProps = Omit<
   TextFieldProps,
@@ -18,6 +19,7 @@ export type NumberFieldProps = Omit<
   step?: number;
   value?: string | number;
   defaultValue?: string | number;
+  unit?: string;
   decreaseLabel?: string;
   increaseLabel?: string;
 };
@@ -69,7 +71,7 @@ function useNumberInput({ value, defaultValue, form, min, max, step }: NumberFie
 }
 
 export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
-  { decreaseLabel = 'Decrease', increaseLabel = 'Increase', ...props },
+  { unit, decreaseLabel = 'Decrease', increaseLabel = 'Increase', ...props },
   ref,
 ) {
   const { input, decreaseBlocked, increaseBlocked } = useNumberInput(props);
@@ -78,7 +80,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
 
   return (
     <div className="s2g-number-field">
-      <TextField {...props} ref={input} type="number" />
+      <AffixField {...props} ref={input} type="number" suffixText={unit} />
       <div>
         <Button
           aria-label={decreaseLabel}

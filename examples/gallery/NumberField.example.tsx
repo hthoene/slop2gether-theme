@@ -31,6 +31,7 @@ function NumberFieldDemo() {
       >
         <NumberField
           name="weight"
+          unit="kg"
           min={0.25}
           max={20}
           step={0.25}
