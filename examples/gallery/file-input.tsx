@@ -33,9 +33,10 @@ export function FileInputDemo() {
           showTotalSize={locale !== 'hidden'}
           name="attachments"
           multiple
+          appendFiles
           clearAllLabel="Clear all attachments"
           previewImages
-          dropLabel="Drop files here or choose files"
+          dropLabel="Choose or drop files to add them to the list"
           accept=".pdf,.png,application/pdf,image/png"
           validateAccept
           maxFiles={3}

@@ -231,6 +231,7 @@ export function Attachments() {
       <FileInput
         name="attachments"
         multiple
+        appendFiles
         clearAllLabel="Clear all attachments"
         previewImages
         showFileSize
@@ -254,6 +255,10 @@ export function Attachments() {
 Set `dropLabel` to a localized instruction to enable the drop zone. Omit it for the compact
 picker. With `multiple`, FileInput includes remove buttons. Use `removeLabel(name, index)` to
 localize their accessible names. The index starts at zero.
+
+With `multiple`, set `appendFiles` to add each new selection or drop after the existing files.
+The list keeps duplicate names in order. Limits, removal, `onChange` and form submission use
+the combined selection. By default, each new selection replaces the previous one.
 
 Pass a localized `clearAllLabel` to offer a single action for clearing all files in this field.
 The button appears only with `multiple` and a nonempty selection. Other form fields keep their

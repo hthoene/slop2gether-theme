@@ -29,6 +29,7 @@ type FileValidation = {
 
 export type FileInputProps = FileValidation &
   Omit<ControlProps<'input'>, 'children' | 'type' | 'value' | 'defaultValue' | 'readOnly'> & {
+    appendFiles?: boolean;
     dropLabel?: string;
     previewImages?: boolean;
     showFileSize?: boolean;
@@ -82,22 +83,11 @@ function ImagePreview({ file }: { file: File }) {
   return <img alt="" src={preview.url} onError={() => setPreview(null)} />;
 }
 
-function removeFile(field: HTMLInputElement, index: number, button: HTMLButtonElement) {
-  const files = field.files;
-  if (!files?.[index] || field.matches(':disabled')) return;
-
-  const remaining = new DataTransfer();
-  Array.from(files).forEach((file, position) => {
-    if (position !== index) remaining.items.add(file);
-  });
-  field.files = remaining.files;
-
-  // Rows are keyed by position, so the next file inherits this button.
-  const previous = button.parentElement?.previousElementSibling?.querySelector('button');
-  const target = index < remaining.files.length ? button : (previous ?? field);
-  target.focus();
-  field.dispatchEvent(new Event('input', { bubbles: true }));
-  field.dispatchEvent(new Event('change', { bubbles: true }));
+function replaceFiles(field: HTMLInputElement, files: File[]) {
+  const transfer = new DataTransfer();
+  for (const file of files) transfer.items.add(file);
+  field.files = transfer.files;
+  return field.files;
 }
 
 function useDropZone({ dropLabel, ...props }: FileInputProps) {
@@ -139,13 +129,15 @@ function useDropZone({ dropLabel, ...props }: FileInputProps) {
   return { inputProps, prompt };
 }
 
-function useFileSelection(
-  formId: string | undefined,
-  describedBy: string | undefined,
-  rules: FileInputProps,
-) {
+function useFileList(formId: string | undefined, appendFiles?: boolean) {
   const input = useRef<HTMLInputElement>(null);
+  const lastSelection = useRef<FileList | null>(null);
   const [files, setFiles] = useState<File[]>([]);
+
+  function sync(field: HTMLInputElement) {
+    lastSelection.current = field.files;
+    setFiles(Array.from(field.files ?? []));
+  }
 
   useEffect(() => {
     const field = input.current!;
@@ -153,12 +145,43 @@ function useFileSelection(
     if (!form) return;
     function reset() {
       // The browser clears the FileList after dispatching the cancelable reset event.
-      setTimeout(() => setFiles(Array.from(field.files ?? [])), 0);
+      setTimeout(() => sync(field), 0);
     }
     form.addEventListener('reset', reset);
     return () => form.removeEventListener('reset', reset);
   }, [formId]);
 
+  function append(field: HTMLInputElement) {
+    const previous = lastSelection.current;
+    // The same FileList reaches both input and change, including after a removal.
+    if (!appendFiles || !previous?.length || !field.files?.length || previous === field.files) {
+      return;
+    }
+    lastSelection.current = replaceFiles(field, [...previous, ...field.files]);
+  }
+
+  function removeFile(index: number, button: HTMLButtonElement) {
+    const field = input.current!;
+    if (!field.files?.[index] || field.matches(':disabled')) return;
+    const remaining = Array.from(field.files).filter((_, position) => position !== index);
+    lastSelection.current = replaceFiles(field, remaining);
+
+    // Rows are keyed by position, so the next file inherits this button.
+    const previous = button.parentElement?.previousElementSibling?.querySelector('button');
+    const target = index < remaining.length ? button : (previous ?? field);
+    target.focus();
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  return { input, files, append, sync, removeFile };
+}
+
+function useFileValidation(
+  { input, files }: ReturnType<typeof useFileList>,
+  describedBy: string | undefined,
+  rules: FileInputProps,
+) {
   const baseId = useId();
   const formats = rules.validateAccept
     ? (rules.accept ?? '')
@@ -189,8 +212,6 @@ function useFileSelection(
   if (countError) descriptions.push(countId);
   if (total.size || total.error) descriptions.push(total.id);
   return {
-    input,
-    setFiles,
     rows,
     countError,
     countId,
@@ -203,6 +224,8 @@ function useFileSelection(
 export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function FileInput(
   {
     onChange,
+    onInput,
+    appendFiles,
     previewImages,
     showFileSize,
     showTotalSize,
@@ -223,8 +246,12 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   ref,
 ) {
   const { inputProps, prompt } = useDropZone(props);
-  const { input, setFiles, rows, invalid, describedBy, countError, countId, total } =
-    useFileSelection(props.form, inputProps['aria-describedby'], {
+  const selection = useFileList(props.form, props.multiple && appendFiles);
+  const { input, append, sync, removeFile } = selection;
+  const { rows, invalid, describedBy, countError, countId, total } = useFileValidation(
+    selection,
+    inputProps['aria-describedby'],
+    {
       accept: props.accept,
       validateAccept,
       maxFiles: props.multiple ? maxFiles : undefined,
@@ -236,7 +263,8 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       totalSizeError,
       showTotalSize,
       locale,
-    });
+    },
+  );
   useImperativeHandle(ref, () => input.current!, []);
 
   return (
@@ -247,10 +275,15 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
         type="file"
         aria-invalid={invalid ? true : props['aria-invalid']}
         aria-describedby={describedBy}
+        onInput={(event) => {
+          append(event.currentTarget);
+          onInput?.(event);
+        }}
         onChange={(event) => {
           const field = event.currentTarget;
+          append(field);
           onChange?.(event);
-          setFiles(Array.from(field.files ?? []));
+          sync(field);
         }}
       />
       {prompt}
@@ -289,7 +322,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
                 disabled={props.disabled}
                 label={removeLabel(file.name, index)}
                 aria-describedby={error ? `${id}-error` : undefined}
-                onClick={(event) => removeFile(input.current!, index, event.currentTarget)}
+                onClick={(event) => removeFile(index, event.currentTarget)}
               >
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor">
                   <path d="M4 4l8 8M12 4l-8 8" strokeWidth="1.75" strokeLinecap="round" />
