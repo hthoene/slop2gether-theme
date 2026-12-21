@@ -8,11 +8,14 @@ import {
   type RefObject,
 } from 'react';
 import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { FileSize } from './file-size.js';
+import { FormField } from './form-field.js';
 import { Notice } from './notice.js';
 import { Progress } from './progress.js';
+import { SearchField } from './search-field.js';
 
 export type UploadItem = { id: string; name: string; size?: number } & (
   | { status: 'uploading'; progress?: number }
@@ -55,6 +58,9 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   formatByteProgress?: (uploaded: string, total: string) => string;
   firstErrorLabel?: string;
   failedOnlyLabel?: string;
+  searchLabel?: string;
+  clearLabel?: string;
+  formatResults?: (count: number) => string;
   showSizeSummary?: boolean;
   formatProgress?: (completed: number, total: number) => string;
   onPause?: (id: string) => void;
@@ -78,6 +84,7 @@ type RowProps = Pick<
 > & {
   item: UploadItem;
   activeFilter?: RefObject<HTMLButtonElement | null>;
+  search: RefObject<HTMLInputElement | null>;
   labels: typeof defaults;
 };
 
@@ -124,7 +131,7 @@ function canCancel({ status }: UploadItem) {
   return status === 'queued' || status === 'uploading' || status === 'paused';
 }
 
-function useUploadRowRef(activeFilter: RowProps['activeFilter']) {
+function useUploadRowRef(activeFilter: RowProps['activeFilter'], search: RowProps['search']) {
   const row = useRef<HTMLLIElement | null>(null);
   return useCallback(
     (element: HTMLLIElement | null) => {
@@ -136,16 +143,18 @@ function useUploadRowRef(activeFilter: RowProps['activeFilter']) {
           queueMicrotask(() => activeFilter.current?.focus());
         } else if (neighbor instanceof HTMLLIElement && neighbor.hasAttribute('data-status'))
           neighbor.focus();
+        else search.current?.focus();
       }
       row.current = element;
     },
-    [activeFilter],
+    [activeFilter, search],
   );
 }
 
 function UploadRow({
   item,
   activeFilter,
+  search,
   locale,
   binary,
   onCancel,
@@ -155,7 +164,7 @@ function UploadRow({
   onResume,
   labels,
 }: RowProps) {
-  const rowRef = useUploadRowRef(activeFilter);
+  const rowRef = useUploadRowRef(activeFilter, search);
   const id = useId();
   const errorId = item.status === 'failed' ? `${id}-error` : undefined;
   const paused = item.status === 'paused';
@@ -222,7 +231,7 @@ function useUndoFocus(
   items: readonly UploadItem[],
   visible: readonly UploadItem[],
   onUndoRemoval: UploadListProps['onUndoRemoval'],
-  setFailedOnly: (value: boolean) => void,
+  reveal: (item: UploadItem) => void,
 ) {
   const pending = useRef<{ list: HTMLUListElement; ids: Set<string> } | null>(null);
   useLayoutEffect(() => {
@@ -232,13 +241,13 @@ function useUndoFocus(
     if (restored) {
       const index = visible.indexOf(restored);
       if (index < 0) {
-        setFailedOnly(false);
+        reveal(restored);
         return;
       }
       before.list.querySelectorAll<HTMLLIElement>(':scope > li[data-status]')[index]?.focus();
     }
     pending.current = null;
-  }, [items, visible, onUndoRemoval, setFailedOnly]);
+  }, [items, visible, onUndoRemoval, reveal]);
 
   return (button: HTMLButtonElement) => {
     const list = button.closest('ul');
@@ -256,6 +265,9 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     formatByteProgress = (uploaded, total) => `${uploaded} of ${total}`,
     firstErrorLabel,
     failedOnlyLabel,
+    searchLabel,
+    clearLabel,
+    formatResults,
     showSizeSummary,
     formatProgress = (completed, total) =>
       `${completed.toLocaleString(locale)} of ${total.toLocaleString(locale)}`,
@@ -277,26 +289,35 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   },
   ref,
 ) {
+  const [query, setQuery] = useState('');
+  const search = useRef<HTMLInputElement>(null);
+  const showSearch = !!searchLabel?.trim();
+  const term = showSearch && query.trim();
+  const matcher = term && createHighlightMatcher(term);
+  const matches = matcher ? items.filter((item) => matcher.test(item.name)) : items;
+
   const [failedOnly, setFailedOnly] = useState(false);
   const filter = useRef<HTMLButtonElement>(null);
   const showFilter = !!failedOnlyLabel?.trim();
   const failed =
     showFilter || firstErrorLabel || onRetryFailed
-      ? items.filter((item) => item.status === 'failed')
+      ? matches.filter((item) => item.status === 'failed')
       : [];
-  if (failedOnly && (!showFilter || !failed.length)) setFailedOnly(false);
+  if (failedOnly && (!showFilter || !items.some((item) => item.status === 'failed')))
+    setFailedOnly(false);
+  const visible = failedOnly ? failed : matches;
   const emptyUndo = useRef<HTMLButtonElement>(null);
-  const visible = failedOnly ? failed : items;
-  const rememberRows = useUndoFocus(items, visible, onUndoRemoval, setFailedOnly);
+  const rememberRows = useUndoFocus(items, visible, onUndoRemoval, (restored) => {
+    if (!matches.includes(restored)) setQuery('');
+    if (restored.status !== 'failed') setFailedOnly(false);
+  });
   if (!items.length && !onUndoRemoval) return null;
 
   const text = { ...defaults, ...labels };
   const withStatus = (status: UploadItem['status']) =>
     visible.filter((item) => item.status === status);
   const completed =
-    progressLabel || showSizeSummary || onClearCompleted
-      ? items.filter((item) => item.status === 'completed')
-      : [];
+    progressLabel || showSizeSummary ? items.filter((item) => item.status === 'completed') : [];
   const showFirstError = !!firstErrorLabel?.trim() && failed.length > 0;
 
   const undo = onUndoRemoval && (
@@ -387,6 +408,20 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           )}
         </li>
       )}
+      {showSearch && (
+        <li role="presentation">
+          <FormField label={searchLabel}>
+            <SearchField
+              ref={search}
+              value={query}
+              onChange={(event) => setQuery(event.currentTarget.value)}
+              clearLabel={clearLabel}
+              resultCount={visible.length}
+              formatResults={formatResults}
+            />
+          </FormField>
+        </li>
+      )}
       {(showFilter ||
         showFirstError ||
         onPauseAll ||
@@ -401,10 +436,10 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
             <Button
               ref={filter}
               aria-pressed={failedOnly}
-              aria-disabled={!failed.length}
+              aria-disabled={!failedOnly && !failed.length}
               variant={failedOnly ? 'primary' : 'secondary'}
               onClick={() => {
-                if (failed.length) setFailedOnly(!failedOnly);
+                if (failedOnly || failed.length) setFailedOnly(!failedOnly);
               }}
             >
               {failedOnlyLabel} ({failed.length.toLocaleString(locale)})
@@ -415,11 +450,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           {onCancelAll && batchAction(visible.filter(canCancel), text.cancelAll, onCancelAll)}
           {onRetryFailed && batchAction(failed, text.retryFailed, onRetryFailed)}
           {onClearCompleted &&
-            batchAction(
-              failedOnly ? [] : completed,
-              text.clearCompleted,
-              removal(onClearCompleted),
-            )}
+            batchAction(withStatus('completed'), text.clearCompleted, removal(onClearCompleted))}
           {onClearCanceled &&
             batchAction(withStatus('canceled'), text.clearCanceled, removal(onClearCanceled))}
           {showFirstError && (
@@ -442,6 +473,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           key={item.id}
           item={item}
           activeFilter={failedOnly ? filter : undefined}
+          search={search}
           locale={locale}
           binary={binary}
           labels={text}

@@ -76,6 +76,7 @@ function UploadListDemo() {
         byteProgressLabel="Data uploaded"
         firstErrorLabel="Go to first failed upload"
         failedOnlyLabel="Failed only"
+        searchLabel="Search by file name"
         showSizeSummary
         binary={units === 'binary'}
         items={visible}

@@ -1,7 +1,9 @@
 @import './button.css';
 @import './file-size.css';
+@import './form-field.css';
 @import './notice.css';
 @import './progress.css';
+@import './search-field.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-upload-list {
   container-type: inline-size;
@@ -112,7 +114,7 @@
       }
     }
 
-    & [role='status'] {
+    & div[role='status'] {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;

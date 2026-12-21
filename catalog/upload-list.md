@@ -2,7 +2,8 @@
 
 Show the state of each transfer after file selection. Use [FileInput](file-input.md) for picking
 files and validation. Load the theme base and `components/upload-list.css`, which imports
-[Progress](progress.md), [Button](button.md) and [Notice](notice.md).
+[Progress](progress.md), [Button](button.md), [Notice](notice.md), [FileSize](file-size.md),
+[FormField](form-field.md) and [SearchField](search-field.md).
 
 ```html
 <div data-s2g-theme="daylight">
@@ -114,20 +115,25 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
   attribute and the percentage span. Wait for confirmation before marking a transfer completed.
 - Place the optional size after the filename in a separate `bdi` so it can wrap independently.
   Use [FileSize](file-size.md) or `formatFileSize` from `@slop2gether/theme/components/file-size.mjs`.
-- Show “Go to first failed upload” only while a file has failed. On activation, focus the first
+- For long queues, put a labeled SearchField in a presentational list item above the actions.
+  Match part of the filename regardless of case, then apply “Failed only”. Announce the visible
+  count or “No results” in the field's status region. Keep both filters when progress changes.
+- Show “Go to first failed upload” only for visible failures. On activation, focus the first
   row with `data-status="failed"` in list order. Label the row with its filename and reference
   the error notice with `aria-describedby`.
 - While “Failed only” is pressed, show just failed rows in their original order. Use
   `aria-pressed="true"` and the primary button variant. Keep progress and both size readings
-  based on all uploads. Release the filter when no failures remain and keep the toggle
-  focusable with `aria-disabled="true"`.
+  based on all uploads. Count failures matching the search. If none match, allow turning the
+  filter off but disable turning it on with `aria-disabled="true"`. Release the filter when
+  no failures remain in the entire queue.
 - Put optional batch buttons in a presentational list item before the files.
   Count and act on matching visible rows only. At zero, set `aria-disabled="true"` and ignore
   activation to keep focus in place. Offer separate actions to clear completed or canceled rows.
   Keep files and other rows intact. If the list disappears, move focus to a nearby control.
 - Offer “Remove” only for completed, failed or canceled entries. Keep “Retry” first when
   available. Remove just the row and keep the file. If the removed row had focus, focus the
-  next row or the previous one when removing the last row.
+  next row or the previous one when removing the last row. If the search has no more matches,
+  return focus to the search field or the pressed failure toggle.
 - Offer “Undo removal” for the last removed row or batch. If removal empties the list, focus
   this button. After undo, reveal and focus the first restored row.
 - Tab reaches each action. Enter and Space activate the native button. Include the filename in
@@ -186,6 +192,7 @@ export function ExhibitionUploads({
       byteProgressLabel="Data uploaded"
       firstErrorLabel="Go to first failed upload"
       failedOnlyLabel="Failed only"
+      searchLabel="Search by file name"
       showSizeSummary
       items={items}
       onPause={onPause}
@@ -248,14 +255,20 @@ Pass `onUndoRemoval` only while the last removal can be undone. Translate the bu
 In the application, hide the IDs from the latest remove or clear action and discard the previous
 removal. On undo, reveal those IDs in place with their original status and omit the handler.
 Keep current progress and new files intact. Undo never retries a transfer. Clear the saved IDs
-when resetting the queue. The failure filter stays active if it includes the restored row.
+when resetting the queue. Undo clears only filters that hide the first restored row.
 
-Set `firstErrorLabel` to a localized button label to jump to the first failed upload without
+Set `searchLabel` to offer a filename search. The trimmed query matches literal text anywhere
+in the name, including the extension. Translate the clear button with `clearLabel` and the
+visible count (including zero) with `formatResults(count)`. Escape or the clear button clears
+only the search and keeps focus in the field.
+
+Set `firstErrorLabel` to a localized button label to jump to the first visible failure without
 changing any transfers. Canceled uploads are skipped. The button works without batch actions.
 
 Pass a localized `failedOnlyLabel` to offer a toggle with the failure count. It starts off.
-When the last failure is retried or removed, the full list returns. If the filtered row had
-focus, focus returns to the toggle. The filter stays off if another upload fails later.
+When the last failure in the queue is retried or removed, all matching files return. If the
+last visible failure had focus, focus returns to the toggle. The filter stays off if another
+upload fails later.
 
 Each optional batch action calls its handler once with matching visible IDs in list order.
 
