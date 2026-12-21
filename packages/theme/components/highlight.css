@@ -1,0 +1,15 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-highlight {
+  overflow-wrap: anywhere;
+
+  & > mark {
+    background: color-mix(in srgb, var(--s2g-accent-text) 40%, var(--s2g-surface));
+    color: var(--s2g-text);
+    border-radius: calc(var(--s2g-radius-xs) / 2);
+    box-decoration-break: clone;
+
+    @media (forced-colors: active) {
+      background: Mark;
+      color: MarkText;
+    }
+  }
+}
