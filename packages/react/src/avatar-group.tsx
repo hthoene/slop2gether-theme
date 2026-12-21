@@ -208,6 +208,18 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
   const id = useId();
   const limit = Math.max(0, Math.floor(maxVisible));
   const { stack, more, count } = useAvatarCount(people.length, limit);
+  const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+
+  useLayoutEffect(() => {
+    const trigger = more.current;
+    if (!locked || !trigger) return;
+    const panel = trigger.popoverTargetElement;
+    if (!(panel instanceof HTMLElement) || !panel.matches(':popover-open')) return;
+    const restoreFocus = panel.contains(panel.ownerDocument.activeElement);
+    panel.hidePopover();
+    if (restoreFocus) trigger.focus({ preventScroll: true });
+  }, [locked, more]);
+
   if (!people.length) return null;
   const remaining = people.slice(count);
 
@@ -233,7 +245,12 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
       </div>
       {remaining.length > 0 && (
         <>
-          <Button ref={more} popoverTarget={id} aria-label={moreLabel(remaining.length)}>
+          <Button
+            ref={more}
+            popoverTarget={id}
+            aria-label={moreLabel(remaining.length)}
+            aria-disabled={props['aria-disabled']}
+          >
             <bdi dir="ltr">+{remaining.length}</bdi>
           </Button>
           {searchLabel ? (

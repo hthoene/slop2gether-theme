@@ -35,6 +35,7 @@ const people = [
 function AvatarGroupDemo() {
   const [customLabels, setCustomLabels] = useState(true);
   const [ignoreAccents, setIgnoreAccents] = useState(false);
+  const [locked, setLocked] = useState(false);
   const [limit, setLimit] = useState('7');
   return (
     <Stack>
@@ -63,6 +64,12 @@ function AvatarGroupDemo() {
           onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
         />
       </SettingRow>
+      <SettingRow
+        label="Lock contributor list"
+        description="Unlock and reopen to resume your search."
+      >
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </SettingRow>
       <Typography variant="caption">
         Open the count and try “Alex Support” or turn on Ignore accents for “Jose Montreal”.
       </Typography>
@@ -70,6 +77,7 @@ function AvatarGroupDemo() {
         <strong>Contributors</strong>
         <AvatarGroup
           label="Contributors"
+          aria-disabled={locked}
           searchLabel="Name or team"
           searchMode="words"
           ignoreAccents={ignoreAccents}
