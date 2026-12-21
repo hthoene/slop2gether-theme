@@ -39,6 +39,7 @@ export const Notice = forwardRef<HTMLDivElement, NoticeProps>(function Notice(
           <IconButton
             type="button"
             label={dismissLabel?.trim() || `Dismiss ${label}`}
+            aria-disabled={props['aria-disabled']}
             onClick={() => onDismiss()}
           >
             <svg viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.5">

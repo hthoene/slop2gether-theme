@@ -38,7 +38,7 @@
     },
     {
       "name": "Notice",
-      "useWhen": "Show information, a warning or an error near the affected content. Optionally make it dismissible.",
+      "useWhen": "Show information, a warning or an error inline. Keep the optional close button focusable when disabled.",
       "selector": ".s2g-notice",
       "spec": "notice.md"
     },
