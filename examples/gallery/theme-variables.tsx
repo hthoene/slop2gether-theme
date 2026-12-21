@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { CopyButton, Disclosure, Pagination, SearchField } from '@slop2gether/react';
+import { CopyButton, Disclosure, Pagination, SearchField, Select } from '@slop2gether/react';
 
 const pageSize = 6;
 const order = new Intl.Collator('en', { numeric: true });
@@ -10,6 +10,7 @@ function readVariables(keynote: CSSStyleDeclaration, daylight: CSSStyleDeclarati
     .filter((name) => name.startsWith('--s2g-'))
     .sort(order.compare)
     .map((name) => ({
+      name,
       reference: `var(${name})`,
       dark: keynote.getPropertyValue(name).trim(),
       light: daylight.getPropertyValue(name).trim(),
@@ -17,6 +18,90 @@ function readVariables(keynote: CSSStyleDeclaration, daylight: CSSStyleDeclarati
 }
 
 type Variable = ReturnType<typeof readVariables>[number];
+
+function luminance([red, green, blue]: Uint8ClampedArray) {
+  function linear(channel: number) {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  }
+  return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+}
+
+function contrastRatio(page: string, background: string, text: string) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const context = canvas.getContext('2d');
+  if (!context) return 'Ratio unavailable';
+
+  const paint = (color: string) => {
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+  };
+
+  paint(page);
+  paint(background);
+  const surface = luminance(context.getImageData(0, 0, 1, 1).data);
+  paint(text);
+  const ink = luminance(context.getImageData(0, 0, 1, 1).data);
+  const ratio = (Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05);
+  return `${ratio.toFixed(2)}:1`;
+}
+
+function themeColors(variables: Variable[]) {
+  return new Map(
+    variables
+      .filter(({ dark, light }) => CSS.supports('color', dark) && CSS.supports('color', light))
+      .map((variable) => [variable.name, variable]),
+  );
+}
+
+function TextContrast({ variables }: { variables: Variable[] }) {
+  const [text, setText] = useState('--s2g-text');
+  const [background, setBackground] = useState('--s2g-surface');
+  const colors = themeColors(variables);
+  const ink = colors.get(text);
+  const surface = colors.get(background);
+  const page = colors.get('--s2g-page');
+  if (!ink || !surface || !page) return null;
+
+  const options = [...colors.keys()].map((name) => <option key={name}>{name}</option>);
+  return (
+    <section className="theme-contrast">
+      <h2>WCAG text contrast</h2>
+      <div>
+        <label>
+          Text color
+          <Select value={text} onChange={(event) => setText(event.target.value)}>
+            {options}
+          </Select>
+        </label>
+        <label>
+          Background color
+          <Select value={background} onChange={(event) => setBackground(event.target.value)}>
+            {options}
+          </Select>
+        </label>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        {(['Keynote', 'Daylight'] as const).map((mode) => {
+          const key = mode === 'Keynote' ? 'dark' : 'light';
+          const color = ink[key];
+          const backgroundColor = surface[key];
+          return (
+            <div key={mode} data-s2g-theme={mode.toLowerCase()}>
+              <div className="bar">
+                {mode}
+                <strong>{contrastRatio(page[key], backgroundColor, color)}</strong>
+              </div>
+              <p style={{ color, backgroundColor }}>The next workshop starts at 9 am.</p>
+            </div>
+          );
+        })}
+      </div>
+      <small>Transparent backgrounds blend with each theme’s page color.</small>
+    </section>
+  );
+}
 
 function Value({ mode, value }: { mode: string; value: string }) {
   return (
@@ -124,6 +209,7 @@ export function ThemeVariables() {
     >
       <span hidden ref={keynote} data-s2g-theme="keynote" />
       <span hidden ref={daylight} data-s2g-theme="daylight" />
+      <TextContrast variables={variables} />
       <VariableList variables={variables} />
     </Disclosure>
   );
