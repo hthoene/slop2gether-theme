@@ -58,6 +58,7 @@ if (import.meta.main) {
       component.name,
       {
         ...readExamples(component, components, catalog),
+        linkedBy: [],
         stylesheets: stylesheetImports(component),
         importedBy: { direct: [], indirect: [] },
         variables: componentTokens(component, catalog),
@@ -68,7 +69,8 @@ if (import.meta.main) {
     Object.values(examples).map((example) => [example.stylesheets.stylesheet, example]),
   );
   for (const name of Object.keys(examples).sort()) {
-    const { stylesheets } = examples[name];
+    const { related, stylesheets } = examples[name];
+    for (const target of related) examples[target].linkedBy.push(name);
     for (const kind of ['direct', 'indirect']) {
       for (const path of stylesheets[kind]) {
         byStylesheet.get(path)?.importedBy[kind].push(stylesheets.stylesheet);

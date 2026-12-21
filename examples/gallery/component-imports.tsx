@@ -26,6 +26,7 @@ declare const catalogExamples: Record<
     variables: CSSVariable[];
     imports?: string[];
     related?: string[];
+    linkedBy?: string[];
     stylesheets?: StylesheetLinks & { stylesheet: string };
     importedBy?: StylesheetLinks;
   }
@@ -194,25 +195,31 @@ function LinkRow({ links, onVisit }: LinkRowProps) {
   );
 }
 
-type ExampleLinksProps = LinkRowProps & { name: string; related?: LinkRowProps['links'] };
+type ExampleLinksProps = LinkRowProps & {
+  name: string;
+  related?: LinkRowProps['links'];
+  linkedBy?: LinkRowProps['links'];
+};
 
-export function ExampleLinks({ name, links, related, onVisit }: ExampleLinksProps) {
+export function ExampleLinks({ name, links, related, linkedBy, onVisit }: ExampleLinksProps) {
   const isTemplate = !!catalogExamples[name].imports;
   const label = isTemplate ? `Components used in ${name}` : `Templates using ${name}`;
+
+  function group(title: string, items?: LinkRowProps['links'], ariaLabel = title) {
+    if (!items?.length) return null;
+    return (
+      <nav className="template-components" aria-label={ariaLabel}>
+        <strong>{title}</strong>
+        <LinkRow links={items} onVisit={onVisit} />
+      </nav>
+    );
+  }
+
   return (
     <>
-      {related && related.length > 0 && (
-        <nav className="template-components" aria-label={`Related components for ${name}`}>
-          <strong>Related components in the catalog</strong>
-          <LinkRow links={related} onVisit={onVisit} />
-        </nav>
-      )}
-      {links.length > 0 && (
-        <nav className="template-components" aria-label={label}>
-          <strong>{isTemplate ? 'Components used' : 'Used in templates'}</strong>
-          <LinkRow links={links} onVisit={onVisit} />
-        </nav>
-      )}
+      {group(`Catalog links from ${name}`, related)}
+      {group(`Catalog links to ${name}`, linkedBy)}
+      {group(isTemplate ? 'Components used' : 'Used in templates', links, label)}
     </>
   );
 }
