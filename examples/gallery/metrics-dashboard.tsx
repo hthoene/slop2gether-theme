@@ -4,6 +4,7 @@ import {
   Card,
   DataTable,
   Metric,
+  type MetricProps,
   ResponsiveGrid,
   SegmentedControl,
   Stack,
@@ -15,8 +16,62 @@ type Period = { label: string; channels: Channel[] };
 const count = new Intl.NumberFormat('en');
 const percent = new Intl.NumberFormat('en', { style: 'percent', minimumFractionDigits: 1 });
 
-function conversion(orders: number, visits: number) {
-  return visits ? percent.format(orders / visits) : '—';
+function totals({ channels }: Period) {
+  const visits = channels.reduce((sum, channel) => sum + channel.visits, 0);
+  const orders = channels.reduce((sum, channel) => sum + channel.orders, 0);
+  return { visits, orders, conversion: visits ? orders / visits : null };
+}
+
+function percentagePoints(change: number) {
+  const points = (change * 100).toFixed(2);
+  if (points === '0.00') return 'less than 0.01 percentage points';
+  return points === '1.00' ? '1 percentage point' : `${points} percentage points`;
+}
+
+function PeriodMetrics({ period, previous }: { period: Period; previous?: Period }) {
+  const current = totals(period);
+  const baseline = previous && totals(previous);
+
+  function comparison(key: keyof typeof current): MetricProps['comparison'] {
+    if (!previous || !baseline) return;
+    const value = current[key];
+    const prior = baseline[key];
+    if (value === null || prior === null) return;
+    if (value === prior) return { direction: 'unchanged', text: `Same as ${previous.label}` };
+
+    const up = value > prior;
+    const change = Math.abs(value - prior);
+    const amount = key === 'conversion' ? percentagePoints(change) : count.format(change);
+    return {
+      direction: up ? 'up' : 'down',
+      text: `${up ? 'Up' : 'Down'} ${amount} from ${previous.label}`,
+    };
+  }
+
+  return (
+    <ResponsiveGrid
+      aria-live="polite"
+      aria-atomic="true"
+      style={{ '--s2g-grid-min-width': '12rem', gridAutoRows: 'minmax(4.5lh, auto)' }}
+    >
+      <Metric
+        label="Visits"
+        value={count.format(current.visits)}
+        comparison={comparison('visits')}
+      />
+      <Metric
+        label="Orders"
+        value={count.format(current.orders)}
+        comparison={comparison('orders')}
+      />
+      <Metric
+        label="Conversion"
+        value={current.conversion === null ? null : percent.format(current.conversion)}
+        missingLabel="—"
+        comparison={comparison('conversion')}
+      />
+    </ResponsiveGrid>
+  );
 }
 
 function ChannelTable({ label, channels }: Period) {
@@ -46,7 +101,7 @@ function ChannelTable({ label, channels }: Period) {
             <th scope="row">{source}</th>
             <td data-numeric>{count.format(visits)}</td>
             <td data-numeric>{count.format(orders)}</td>
-            <td data-numeric>{conversion(orders, visits)}</td>
+            <td data-numeric>{visits ? percent.format(orders / visits) : '—'}</td>
           </tr>
         ))}
       </tbody>
@@ -55,12 +110,14 @@ function ChannelTable({ label, channels }: Period) {
 }
 
 export function MetricsDashboard({ periods }: { periods: Period[] }) {
-  const [selected, setSelected] = useState(periods[0]?.label);
-  const period = periods.find(({ label }) => label === selected) ?? periods[0];
+  const [selected, setSelected] = useState(periods.at(-1)?.label);
+  const index = Math.max(
+    0,
+    periods.findIndex(({ label }) => label === selected),
+  );
+  const period = periods[index];
   if (!period) return null;
 
-  const visits = period.channels.reduce((sum, channel) => sum + channel.visits, 0);
-  const orders = period.channels.reduce((sum, channel) => sum + channel.orders, 0);
   const maxOrders = Math.max(
     0,
     ...periods.flatMap(({ channels }) => channels.map((channel) => channel.orders)),
@@ -77,15 +134,7 @@ export function MetricsDashboard({ periods }: { periods: Period[] }) {
           onValueChange={setSelected}
         />
       </Stack>
-      <ResponsiveGrid
-        aria-live="polite"
-        aria-atomic="true"
-        style={{ '--s2g-grid-min-width': '7rem' }}
-      >
-        <Metric label="Visits" value={count.format(visits)} />
-        <Metric label="Orders" value={count.format(orders)} />
-        <Metric label="Conversion" value={conversion(orders, visits)} />
-      </ResponsiveGrid>
+      <PeriodMetrics period={period} previous={periods[index - 1]} />
       <ResponsiveGrid style={{ '--s2g-grid-min-width': '27rem' }}>
         <Card heading="Orders by source" headingAs="h3">
           <BarChart
