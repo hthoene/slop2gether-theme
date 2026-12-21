@@ -5,6 +5,7 @@ import {
   ErrorSummary,
   FormField,
   ResizablePanels,
+  Select,
   Tabs,
   TextField,
   Typography,
@@ -94,7 +95,10 @@ function WorkspacePanels(props: WorkspaceTabsProps) {
   );
 }
 
+const levels = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
+
 export function ErrorSummaryDemo() {
+  const [level, setLevel] = useState('');
   const summary = useRef<HTMLDivElement>(null);
   const workspace = useRef<HTMLInputElement>(null);
   const email = useRef<HTMLInputElement>(null);
@@ -120,7 +124,16 @@ export function ErrorSummaryDemo() {
       }}
       onChange={() => attempt && checkFields()}
     >
+      <FormField label="Error summary heading">
+        <Select value={level} onChange={(event) => setLevel(event.target.value)}>
+          <option value="">No heading (default)</option>
+          {levels.map((tag) => (
+            <option key={tag} value={tag}>{`Heading ${tag[1]} <${tag}>`}</option>
+          ))}
+        </Select>
+      </FormField>
       <ErrorSummary
+        headingAs={levels.find((tag) => tag === level)}
         ref={summary}
         heading={errors.length === 1 ? 'Check 1 field' : `Check ${errors.length} fields`}
         errors={errors}

@@ -5,6 +5,7 @@ export type FieldError = { fieldId: string; message: string };
 
 export type ErrorSummaryProps = Omit<ControlProps<'div'>, 'children' | 'aria-labelledby'> & {
   heading: string;
+  headingAs?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
   errors: readonly FieldError[];
 };
 
@@ -33,11 +34,12 @@ function focusField(event: MouseEvent<HTMLAnchorElement>, fieldId: string) {
 }
 
 export const ErrorSummary = forwardRef<HTMLDivElement, ErrorSummaryProps>(function ErrorSummary(
-  { heading, errors, className, ...props },
+  { heading, headingAs, errors, className, ...props },
   ref,
 ) {
   const headingId = useId();
   if (!errors.length) return null;
+  const Heading = headingAs ?? 'strong';
 
   return (
     <div
@@ -48,7 +50,7 @@ export const ErrorSummary = forwardRef<HTMLDivElement, ErrorSummaryProps>(functi
       aria-labelledby={headingId}
       className={classes('s2g-error-summary', className)}
     >
-      <strong id={headingId}>{heading}</strong>
+      <Heading id={headingId}>{heading}</Heading>
       <ul>
         {errors.map(({ fieldId, message }) => (
           <li key={fieldId}>

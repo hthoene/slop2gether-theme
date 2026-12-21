@@ -46,6 +46,9 @@ List validation errors above the fields after a failed submission. Load
 
 - **Errors** — Use one link per invalid control in form order. Name the field and the fix in
   each link. Repeat the message beside the field and point the link to the control's unique ID.
+- **Heading navigation** — The title defaults to `<strong>`. To let screen reader users jump to
+  the summary by heading, replace it with an `<h1>` through `<h6>` that fits the page hierarchy.
+  Keep the same ID. In React, set `headingAs` to the matching tag, for example `headingAs="h2"`.
 - **Focus** — After rendering each failed submission, call `focus()` on the summary. Its heading
   names the region. Tab and Shift+Tab move between links and Enter focuses the linked field.
   Keep targets mounted and enabled. Avoid moving focus as the user types.
