@@ -1,0 +1,6 @@
+{
+  "name": "BarChart",
+  "useWhen": "Compare values across categories with horizontal bars on a shared scale.",
+  "selector": ".s2g-bar-chart",
+  "spec": "bar-chart.md"
+}

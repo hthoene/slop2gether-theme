@@ -1,0 +1,58 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-bar-chart {
+  --lower: var(--s2g-bar-chart-min, 0);
+  --range: calc(var(--s2g-bar-chart-max, 100) - var(--lower));
+
+  display: grid;
+  gap: var(--s2g-space-4);
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+
+  & > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(50%);
+    align-items: baseline;
+    gap: var(--s2g-space-1) var(--s2g-space-3);
+    min-inline-size: 0;
+
+    & > dt {
+      font-weight: var(--s2g-weight-medium);
+    }
+
+    & > dd {
+      margin: 0;
+      text-align: end;
+      font-weight: var(--s2g-weight-semibold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    &::before,
+    &::after {
+      content: '';
+      grid-area: 2 / 1 / 3 / -1;
+      align-self: stretch;
+      block-size: var(--s2g-bar-chart-height, var(--s2g-space-3));
+      border-radius: var(--s2g-radius-xs);
+      background: var(--s2g-bar-chart-track, var(--s2g-border));
+    }
+
+    &::after {
+      --value: var(--s2g-bar-chart-value);
+
+      margin-inline-start: calc(100% * (min(0, var(--value)) - var(--lower)) / var(--range));
+      inline-size: calc(100% * max(var(--value), -1 * var(--value)) / var(--range));
+      background: var(--s2g-bar-chart-fill, var(--s2g-accent-text));
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          margin-inline-start var(--s2g-motion-duration-fast) var(--s2g-motion-easing),
+          inline-size var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: CanvasText;
+      }
+    }
+  }
+}
