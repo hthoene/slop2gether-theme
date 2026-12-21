@@ -54,7 +54,7 @@ import { PaginationDemo } from './pagination';
 import { SearchFieldDemo } from './search-field';
 import { TeamInvitationsDemo } from './team-invitations';
 import { ThemePreview } from './theme-preview';
-import { ThemeVariables } from './theme-variables';
+import { ThemeVariables, type VariableFilter } from './theme-variables';
 
 export type Example = { group: string; render: ComponentType; icon: string };
 
@@ -457,13 +457,25 @@ function Filters({ filter, change }: { filter: string; change: (group: string) =
 
 type Card = (typeof cards)[number];
 
-const variableExamples = new Map<string, Set<Card>>();
-for (const card of cards) {
-  for (const name of card.variables) {
-    const uses = variableExamples.get(name) ?? new Set<Card>();
-    uses.add(card);
-    variableExamples.set(name, uses);
+function indexVariableExamples(usage: VariableFilter['usage']) {
+  const index = new Map<string, Set<Card>>();
+  for (const card of cards) {
+    for (const name of card[usage]) {
+      const uses = index.get(name) ?? new Set<Card>();
+      uses.add(card);
+      index.set(name, uses);
+    }
   }
+  return index;
+}
+
+const variableExamples = {
+  variables: indexVariableExamples('variables'),
+  variablesWithImports: indexVariableExamples('variablesWithImports'),
+};
+
+function examplesFor({ name, usage }: VariableFilter) {
+  return variableExamples[usage].get(name);
 }
 
 function searchTerms(query: string) {
@@ -495,14 +507,14 @@ function linkedCard() {
 }
 
 function useVariableExamples() {
-  const [variable, setVariable] = useState<string>();
+  const [variable, setVariable] = useState<VariableFilter>();
   const origin = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLButtonElement>(null);
-  const direct = variable ? variableExamples.get(variable) : undefined;
+  const variableMatches = variable && examplesFor(variable);
 
-  function show(name: string, button: HTMLButtonElement) {
+  function show(filter: VariableFilter, button: HTMLButtonElement) {
     origin.current = button;
-    setVariable(name);
+    setVariable(filter);
   }
 
   useLayoutEffect(() => {
@@ -515,14 +527,14 @@ function useVariableExamples() {
     }
   }, [variable]);
 
-  return { variable, setVariable, direct, show, back };
+  return { variable, setVariable, variableMatches, show, back };
 }
 
 type ExampleVisit = {
   previous?: ExampleVisit;
   source: Card;
   destinationId: string;
-  variable?: string;
+  variable?: VariableFilter;
   filter: string;
   query: string;
   codeSearch: CodeSearch;
@@ -536,12 +548,12 @@ function useGalleryFilters() {
   const [target, setTarget] = useState(linkedCard);
   const [visit, setVisit] = useState<ExampleVisit>();
   const usage = useVariableExamples();
-  const { direct, setVariable } = usage;
+  const { variableMatches, setVariable } = usage;
   const favorites = useFavorites(cards);
   const { names, only, setOnly } = favorites;
   const terms = searchTerms(query);
   const matches =
-    direct ??
+    variableMatches ??
     new Set(
       cards.filter(
         (card) =>
@@ -575,7 +587,7 @@ function useGalleryFilters() {
       if (card?.id !== visit?.destinationId) {
         setVisit(card === visit?.source ? visit?.previous : undefined);
       }
-      if (!card || direct?.has(card)) return;
+      if (!card || variableMatches?.has(card)) return;
       if (card === visit?.source) {
         setVariable(visit.variable);
         setFilter(visit.filter);
@@ -592,7 +604,7 @@ function useGalleryFilters() {
 
     window.addEventListener('hashchange', followLink);
     return () => window.removeEventListener('hashchange', followLink);
-  }, [direct, codeSearch, names, setOnly, setVariable, visit]);
+  }, [variableMatches, codeSearch, names, setOnly, setVariable, visit]);
 
   useLayoutEffect(() => {
     if (!target) return;
@@ -611,7 +623,7 @@ function useGalleryFilters() {
     setQuery,
     codeSearch,
     setCodeSearch,
-    codeTerms: codeSearch.enabled && !direct ? terms : [],
+    codeTerms: codeSearch.enabled && !variableMatches ? terms : [],
     filter,
     setFilter,
     matches,
@@ -728,7 +740,8 @@ function Results({ filters, width, direction, reset }: ResultsProps) {
           {variable ? (
             <>
               {matches.size} {matches.size === 1 ? 'example uses' : 'examples use'}{' '}
-              <code>{variable}</code> directly
+              <code>{variable.name}</code>{' '}
+              {variable.usage === 'variables' ? 'directly' : 'directly or through CSS imports'}
             </>
           ) : (
             <>
@@ -883,7 +896,7 @@ function Gallery() {
           <FavoriteImports cards={filters.favorites.selected} />
           <ThemeVariables
             favorites={filters.favorites.selected.filter(({ name }) => componentsByName.has(name))}
-            countExamples={(name) => variableExamples.get(name)?.size ?? 0}
+            countExamples={(filter) => examplesFor(filter)?.size ?? 0}
             onShow={filters.usage.show}
           />
           <ThemePreview theme={theme} reset={reset} />

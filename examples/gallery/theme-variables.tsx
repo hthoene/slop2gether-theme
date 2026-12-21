@@ -163,9 +163,14 @@ function Value({ mode, value, terms }: { mode: string; value: string; terms: rea
   );
 }
 
+export type VariableFilter = {
+  name: string;
+  usage: 'variables' | 'variablesWithImports';
+};
+
 type ExampleLinks = {
-  countExamples: (name: string) => number;
-  onShow: (name: string, button: HTMLButtonElement) => void;
+  countExamples: (filter: VariableFilter) => number;
+  onShow: (filter: VariableFilter, button: HTMLButtonElement) => void;
 };
 
 function VariableRow({
@@ -174,10 +179,12 @@ function VariableRow({
   dark,
   light,
   terms,
+  usage,
   countExamples,
   onShow,
-}: Variable & ExampleLinks & { terms: readonly string[] }) {
-  const count = countExamples(name);
+}: Variable & VariableFilter & ExampleLinks & { terms: readonly string[] }) {
+  const filter = { name, usage };
+  const count = countExamples(filter);
   const label = count === 1 ? '1 example' : `${count} examples`;
   return (
     <li>
@@ -192,12 +199,12 @@ function VariableRow({
         {count ? (
           <Button
             aria-label={`Show ${label} using ${name}`}
-            onClick={(event) => onShow(name, event.currentTarget)}
+            onClick={(event) => onShow(filter, event.currentTarget)}
           >
             {label}
           </Button>
         ) : (
-          <p>No direct uses</p>
+          <p>{usage === 'variables' ? 'No direct uses' : 'No uses'}</p>
         )}
         <CopyButton text={reference} aria-label={`Copy ${reference}`} errorMessage="Copy failed" />
       </div>
@@ -220,7 +227,7 @@ function VariableList({
   const [includeImports, setIncludeImports] = useState(false);
   const [page, setPage] = useState(1);
   const terms = query.trim().toLowerCase().split(/\s+/);
-  const usage = includeImports ? 'variablesWithImports' : 'variables';
+  const usage = sharedOnly && includeImports ? 'variablesWithImports' : 'variables';
   const scope = sharedOnly
     ? variables.filter(
         ({ name }) => favorites.length > 0 && favorites.every((card) => card[usage].has(name)),
@@ -315,7 +322,13 @@ function VariableList({
       </div>
       <ul>
         {matches.slice(start, start + pageSize).map((variable) => (
-          <VariableRow key={variable.reference} {...variable} terms={terms} {...links} />
+          <VariableRow
+            key={variable.reference}
+            {...variable}
+            terms={terms}
+            usage={usage}
+            {...links}
+          />
         ))}
       </ul>
     </Stack>
