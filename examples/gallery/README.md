@@ -40,14 +40,16 @@ connect the controls and progress updates to your upload service.
 Choose **Templates** or open `#example-searchable-list`. Search for `designer Maya` to see both
 terms highlighted. Each member must match every term in their name or role, in any order and
 regardless of case. Try `cafe theo` and turn on **Ignore accents** to highlight “Café” and
-“Théo” in their original spelling. Switching modes keeps your query.
+“Théo” in their original spelling. Select **Product designer** to exclude Théo, then **All roles**
+to restore the match with the same query and accent setting.
 Select **Error** and choose **Retry** to return focus to the search field
 and see the same match after loading. Try `writer` for no matches.
 Select **Empty** to see a team without members, or **Loading** to inspect the placeholders.
 
 Copy [SearchableList](searchable-list.tsx) from **Code examples** into a themed React app.
 Pass an array of members, `'loading'` or `'error'` as `members` and your load function as
-`onRetry`. Keep the list mounted across requests to preserve the query. To restore the query
+`onRetry`. Pass the team's distinct role names as `roles` even while loading.
+Keep the list mounted across requests to preserve the filters. To restore the query
 after a page reload in the same tab, pass a unique `sessionKey` as in the demo. The sample team and
 `SearchableListDemo` are only needed for the interactive preview.
 
