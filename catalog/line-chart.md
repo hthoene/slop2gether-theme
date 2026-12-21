@@ -7,6 +7,9 @@ distinct stroke and marker, then repeat both in its column header.
 
 To compare readings against a target, draw a dotted line without markers. Repeat its pattern
 beside the target label and formatted value outside the plot so the text stays readable at any width.
+To show each reading minus the target, add a `span` with `data-target-difference` after the
+value in its list item, table cell and interactive summary. Wrap the label and signed result
+in separate `bdi` elements. Omit the span for gaps.
 For a target range, draw an outlined band behind the readings and target line. Repeat the
 outline beside the range label and both formatted limits so the range is clear without color.
 
@@ -161,6 +164,7 @@ export function Temperature() {
       label="Outdoor temperature"
       interactive
       showDifference
+      showTargetDifference
       formatDifference={(value) => `${value > 0 ? '+' : ''}${value} °C`}
       highlightLatest
       highlightExtremes
@@ -214,6 +218,12 @@ export function Temperature() {
 - Pass `target={{ label, value }}` with either data format. A finite target extends the scale
   when needed and uses the same `formatValue` as readings. Nonfinite targets are ignored.
   Set `--s2g-line-chart-target` to change the line and its legend sample together.
+- Enable `showTargetDifference` with a finite `target` to show each reading minus the target
+  in the list or table, interactive summary and slider's `aria-valuetext`. Gaps keep just
+  `missingLabel`. Exact matches give `0` and positive differences start with `+`. Set
+  `targetDifferenceLabel` to translate the default `vs <target label>`. Both comparisons use
+  `formatDifference` for signs and units. Override `formatTargetDifference` to format only the
+  target comparison. Neither comparison changes the scale.
 - Pass `targetRange={{ label, lower, upper }}` with either data format, alone or with `target`.
   Both limits extend the scale as needed and use `formatValue`. The chart ignores the range
   unless both limits are finite and `lower < upper`. Use `--s2g-line-chart-target-range` to

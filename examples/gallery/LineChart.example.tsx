@@ -35,6 +35,7 @@ function LineChartDemo() {
   const [interactive, setInteractive] = useState(true);
   const [showDifference, setShowDifference] = useState(false);
   const [showTarget, setShowTarget] = useState(true);
+  const [showTargetDifference, setShowTargetDifference] = useState(false);
   const [showRange, setShowRange] = useState(true);
   const [showZero, setShowZero] = useState(true);
   const [highlightLatest, setHighlightLatest] = useState(true);
@@ -62,7 +63,7 @@ function LineChartDemo() {
           />
         </label>
         <label className="row">
-          Show difference
+          Show difference between days
           <Switch
             checked={showDifference}
             disabled={day !== 'Compare'}
@@ -74,6 +75,14 @@ function LineChartDemo() {
           <Switch
             checked={showTarget}
             onChange={(event) => setShowTarget(event.currentTarget.checked)}
+          />
+        </label>
+        <label className="row">
+          Show difference from target
+          <Switch
+            checked={showTargetDifference}
+            disabled={!showTarget}
+            onChange={(event) => setShowTargetDifference(event.currentTarget.checked)}
           />
         </label>
         <label className="row">
@@ -118,6 +127,8 @@ function LineChartDemo() {
         label="Outdoor temperature"
         interactive={interactive}
         showDifference={showDifference}
+        showTargetDifference={showTargetDifference}
+        targetDifferenceLabel="vs target"
         formatDifference={(value) => `${value > 0 ? '+' : ''}${formatTemperature(value)}`}
         min={-4}
         max={8}
