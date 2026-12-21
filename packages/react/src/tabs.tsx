@@ -6,9 +6,9 @@ import {
   useRef,
   useState,
   type ComponentPropsWithoutRef,
-  type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { tabNavigationTarget } from '@slop2gether/theme/components/tabs.mjs';
 import { classes, type ControlProps } from './control.js';
 
 export type TabItem = {
@@ -25,54 +25,25 @@ export type TabsProps = Omit<
   Pick<ControlProps<'button'>, 'style'> & {
     label: string;
     items: readonly TabItem[];
+    activationMode?: 'automatic' | 'manual';
     value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
   };
 
-function moveTab(
-  event: KeyboardEvent<HTMLButtonElement>,
-  value: string,
-  items: readonly TabItem[],
-  select: (value: string) => void,
-) {
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
-  const available = items.filter((item) => !item.disabled);
-  const index = available.findIndex((item) => item.value === value);
-  if (index < 0) return;
-  const count = available.length;
-  const button = event.currentTarget;
-  const step = getComputedStyle(button).direction === 'rtl' ? -1 : 1;
-  let next: number;
-  switch (event.key) {
-    case 'Home':
-      next = 0;
-      break;
-    case 'End':
-      next = count - 1;
-      break;
-    case 'ArrowRight':
-      next = (index + step + count) % count;
-      break;
-    case 'ArrowLeft':
-      next = (index - step + count) % count;
-      break;
-    default:
-      return;
-  }
-  event.preventDefault();
-  select(available[next].value);
-}
-
 const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-type TabListProps = Pick<TabsProps, 'label' | 'items'> & {
+type TabListProps = Pick<TabsProps, 'label' | 'items' | 'activationMode'> & {
   prefix: string;
   selected: string | undefined;
   select: (value: string) => void;
 };
 
-function TabList({ label, items, prefix, selected, select }: TabListProps) {
+function useTabFocus(items: readonly TabItem[], selected: string | undefined, manual: boolean) {
+  const [cursor, setCursor] = useState<string>();
+  const unavailable =
+    cursor !== undefined && !items.some((item) => item.value === cursor && !item.disabled);
+  const tabStop = manual && !unavailable ? (cursor ?? selected) : selected;
   const ref = useRef<HTMLDivElement>(null);
   const focused = useRef(false);
 
@@ -87,21 +58,28 @@ function TabList({ label, items, prefix, selected, select }: TabListProps) {
       const tab = list.querySelector<HTMLButtonElement>('[aria-selected="true"]');
       (tab ?? list).focus();
     }
-  }, [selected]);
+  }, [selected, unavailable]);
+
+  const listProps = {
+    ref,
+    tabIndex: selected === undefined ? -1 : undefined,
+    onFocus() {
+      focused.current = true;
+    },
+    onBlur() {
+      focused.current = false;
+      setCursor(undefined);
+    },
+  };
+  return { listProps, tabStop, setCursor };
+}
+
+function TabList({ label, items, prefix, selected, select, activationMode }: TabListProps) {
+  const manual = activationMode === 'manual';
+  const { listProps, tabStop, setCursor } = useTabFocus(items, selected, manual);
 
   return (
-    <div
-      role="tablist"
-      aria-label={label}
-      ref={ref}
-      tabIndex={selected === undefined ? -1 : undefined}
-      onFocus={() => {
-        focused.current = true;
-      }}
-      onBlur={() => {
-        focused.current = false;
-      }}
-    >
+    <div role="tablist" aria-label={label} {...listProps}>
       {items.map(({ value, label, disabled }, index) => (
         <button
           key={value}
@@ -111,12 +89,22 @@ function TabList({ label, items, prefix, selected, select }: TabListProps) {
           id={`${prefix}-tab-${index}`}
           aria-controls={`${prefix}-panel-${index}`}
           aria-selected={value === selected}
-          tabIndex={value === selected ? 0 : -1}
+          tabIndex={value === tabStop ? 0 : -1}
+          value={value}
+          onFocus={() => {
+            if (manual) setCursor(value);
+          }}
           onClick={(event) => {
             event.currentTarget.focus();
             select(value);
           }}
-          onKeyDown={(event) => moveTab(event, value, items, select)}
+          onKeyDown={(event) => {
+            const target = tabNavigationTarget(event.currentTarget, event);
+            if (!target) return;
+            event.preventDefault();
+            if (manual) target.focus();
+            else select(target.value);
+          }}
         >
           {label}
         </button>
@@ -179,7 +167,7 @@ function TabPanel({ item, index, prefix, selected, select }: TabPanelProps) {
 }
 
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
-  { label, items, value, defaultValue, onValueChange, className, ...props },
+  { label, items, activationMode, value, defaultValue, onValueChange, className, ...props },
   ref,
 ) {
   const prefix = useId();
@@ -198,7 +186,14 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
 
   return (
     <div {...props} className={classes('s2g-tabs', className)} ref={ref}>
-      <TabList label={label} items={items} prefix={prefix} selected={selected} select={select} />
+      <TabList
+        activationMode={activationMode}
+        label={label}
+        items={items}
+        prefix={prefix}
+        selected={selected}
+        select={select}
+      />
       {items.map((item, index) => (
         <TabPanel
           key={item.value}

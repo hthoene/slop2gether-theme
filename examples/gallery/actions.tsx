@@ -85,10 +85,15 @@ export function SidebarDemo() {
 }
 
 export function TabsDemo() {
+  const [manual, setManual] = useState(false);
   const [french, setFrench] = useState(false);
   return (
     <div className="field-demo">
       <div className="settings">
+        <label>
+          Wait for Enter or Space
+          <Switch checked={manual} onChange={(event) => setManual(event.currentTarget.checked)} />
+        </label>
         <label>
           Enable French
           <Switch checked={french} onChange={(event) => setFrench(event.currentTarget.checked)} />
@@ -96,6 +101,7 @@ export function TabsDemo() {
       </div>
       <Tabs
         label="Draft language"
+        activationMode={manual ? 'manual' : 'automatic'}
         items={['English', 'French', 'Spanish'].map((language) => ({
           value: language,
           label: language,
