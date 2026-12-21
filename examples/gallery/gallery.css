@@ -308,7 +308,12 @@ article {
   }
 }
 
-:is(#example-list-detail, #example-metrics-dashboard, #example-multi-step-form)
+:is(
+    #example-file-upload,
+    #example-list-detail,
+    #example-metrics-dashboard,
+    #example-multi-step-form
+  )
   .component-examples {
   margin-block-start: var(--s2g-space-4);
 }
