@@ -1,17 +1,50 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import { classes, type ControlProps } from './control.js';
 
 export type ProgressProps = Omit<
   ControlProps<'progress'>,
   'role' | 'aria-valuemin' | 'aria-valuemax' | 'aria-valuenow' | 'max' | 'value'
 > & {
+  label?: string;
   max?: number;
   value?: number;
+  formatValue?: (value: number, max: number) => string;
+  indeterminateLabel?: string;
 };
 
+function percentage(value: number, max: number) {
+  return `${value === max ? 100 : Math.min(99, Math.round((value / max) * 100))}%`;
+}
+
 export const Progress = forwardRef<HTMLProgressElement, ProgressProps>(function Progress(
-  { className, ...props },
+  { label, formatValue, indeterminateLabel = 'In progress', className, ...props },
   ref,
 ) {
-  return <progress {...props} ref={ref} className={classes('s2g-progress', className)} />;
+  const statusId = useId();
+  const barClass = classes('s2g-progress', className);
+  if (!label) return <progress {...props} ref={ref} className={barClass} />;
+
+  const { value, max = 1 } = props;
+  const total = Number.isFinite(max) && max > 0 ? max : 1;
+  const unknown = value === undefined || !Number.isFinite(value);
+  const reading = unknown
+    ? indeterminateLabel
+    : (formatValue ?? percentage)(Math.min(total, Math.max(0, value)), total);
+  const describeReading = unknown || formatValue;
+  const descriptions = [props['aria-describedby'], describeReading && statusId].filter(Boolean);
+
+  return (
+    <label className="s2g-progress-label" dir={props.dir}>
+      <span>{label}</span>
+      <strong id={statusId} aria-hidden="true">
+        <bdi>{reading}</bdi>
+      </strong>
+      <progress
+        {...props}
+        ref={ref}
+        className={barClass}
+        aria-describedby={descriptions.join(' ') || undefined}
+      />
+    </label>
+  );
 });

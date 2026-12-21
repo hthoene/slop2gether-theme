@@ -26,7 +26,7 @@
     },
     {
       "name": "Progress",
-      "useWhen": "Show how much work is complete or that a task is still running.",
+      "useWhen": "Show task progress with an optional label and a count, percentage or running status.",
       "selector": ".s2g-progress",
       "spec": "progress.md"
     },
