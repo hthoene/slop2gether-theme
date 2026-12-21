@@ -51,7 +51,11 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
       )}
       <FormField
         label={label}
-        hint={type === 'PasswordField' ? 'Use fictional data only.' : undefined}
+        hint={
+          type === 'PasswordField'
+            ? 'Use fictional data only. Try typing with Caps Lock on.'
+            : undefined
+        }
         error={state === 'Error' ? error : null}
       >
         {type === 'TextField' ? (
@@ -60,6 +64,7 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
           <PasswordField
             {...textProps}
             autoComplete="new-password"
+            capsLockHint="Caps Lock is on"
             defaultValue="Studio-42"
             requirements={[
               { label: 'At least 12 characters', test: (value) => value.length >= 12 },
