@@ -29,7 +29,7 @@ import { SignInFormDemo } from './sign-in-form';
 import {
   TemplateExamples,
   ComponentImports,
-  exampleVariables,
+  exampleData,
   FavoriteImports,
 } from './component-imports';
 import { ProgressDemo } from './progress';
@@ -317,12 +317,14 @@ const cards = [
     render: KeyboardShortcutsDemo,
   },
 ].map((card) => {
-  const variables = exampleVariables(card.name).map(({ name }) => name);
+  const example = exampleData(card.name);
+  const variables = example.variables.map(({ name }) => name);
+  const code = [...example.html, ...example.react].join(' ').toLowerCase();
   const names = aliases[card.name] ?? [];
   const searchText = [card.name, ...names, card.selector, card.useWhen, ...variables]
     .join(' ')
     .toLowerCase();
-  return { ...card, searchText, variables };
+  return { ...card, searchText, code, variables };
 });
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];
 
@@ -421,8 +423,8 @@ function searchTerms(query: string) {
   return query.trim().toLowerCase().split(/\s+/);
 }
 
-function matchesSearch({ searchText }: Card, terms: string[]) {
-  return terms.every((term) => searchText.includes(term));
+function matchesSearch({ searchText, code }: Card, terms: string[], includeCode: boolean) {
+  return terms.every((term) => searchText.includes(term) || (includeCode && code.includes(term)));
 }
 
 function linkedCard() {
@@ -459,11 +461,13 @@ type TemplateVisit = {
   componentId: string;
   filter: string;
   query: string;
+  includeCode: boolean;
   only: boolean;
 };
 
 function useGalleryFilters() {
   const [query, setQuery] = useState('');
+  const [includeCode, setIncludeCode] = useState(false);
   const [filter, setFilter] = useState('All');
   const [target, setTarget] = useState(linkedCard);
   const [visit, setVisit] = useState<TemplateVisit>();
@@ -479,14 +483,14 @@ function useGalleryFilters() {
         (card) =>
           (filter === 'All' || card.group === filter) &&
           (!only || names.has(card.name)) &&
-          matchesSearch(card, terms),
+          matchesSearch(card, terms, includeCode),
       ),
     );
   const hidden = target && !matches.has(target);
 
   function visitComponent(template: Card, componentId: string) {
     history.replaceState(history.state, '', '#' + template.id);
-    setVisit({ template, componentId, filter, query, only });
+    setVisit({ template, componentId, filter, query, includeCode, only });
   }
 
   useLayoutEffect(() => {
@@ -498,18 +502,19 @@ function useGalleryFilters() {
       if (card === visit?.template) {
         setFilter(visit.filter);
         setQuery(visit.query);
+        setIncludeCode(visit.includeCode);
         setOnly(visit.only && names.has(card.name));
         return;
       }
       setVariable(undefined);
       if (!names.has(card.name)) setOnly(false);
       setFilter((group) => (group === card.group ? group : 'All'));
-      setQuery((text) => (matchesSearch(card, searchTerms(text)) ? text : ''));
+      setQuery((text) => (matchesSearch(card, searchTerms(text), includeCode) ? text : ''));
     }
 
     window.addEventListener('hashchange', followLink);
     return () => window.removeEventListener('hashchange', followLink);
-  }, [direct, names, setOnly, setVariable, visit]);
+  }, [direct, includeCode, names, setOnly, setVariable, visit]);
 
   useLayoutEffect(() => {
     if (!target) return;
@@ -526,6 +531,8 @@ function useGalleryFilters() {
   return {
     query,
     setQuery,
+    includeCode,
+    setIncludeCode,
     filter,
     setFilter,
     matches,
@@ -695,12 +702,24 @@ function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
   return (
     <div className="row gallery-search">
       <SearchField
-        aria-label="Search examples by name, purpose, CSS class or CSS variable"
+        aria-label={
+          filters.includeCode
+            ? 'Search examples by name, purpose, CSS class, CSS variable or HTML and React code'
+            : 'Search examples by name, purpose, CSS class or CSS variable'
+        }
         placeholder="Name, purpose, CSS class or variable"
         clearLabel="Clear example search"
         value={filters.query}
         onChange={(event) => filters.setQuery(event.target.value)}
       />
+      <Button
+        aria-pressed={filters.includeCode}
+        variant={filters.includeCode ? 'primary' : 'secondary'}
+        title="Also search HTML and React examples, including templates"
+        onClick={() => filters.setIncludeCode(!filters.includeCode)}
+      >
+        Include code
+      </Button>
       <FavoritesFilter state={filters.favorites} />
     </div>
   );
