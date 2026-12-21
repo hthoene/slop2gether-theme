@@ -54,6 +54,12 @@ export function nextCalendarRange(
   isDateDisabled?: (date: string) => boolean,
   limits?: CalendarRangeLimits,
 ): CalendarRange;
+export function calendarRangeDetails(
+  range: CalendarRange,
+  date: string,
+  isDateDisabled?: (date: string) => boolean,
+  limits?: CalendarRangeLimits,
+): { range: CalendarRange; disabledDate?: string };
 export function calendarRangePart(
   range: CalendarRange,
   date: string,

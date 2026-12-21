@@ -142,6 +142,12 @@ export function Stay() {
 - A disabled day cannot be selected. If a range would cross one, no preview appears and
   activating the second day starts a new range. Keep `isDateDisabled` inexpensive as it
   checks intervening days during preview and selection.
+- Pass `rangeConflict(date, reason)` to explain why an available end date has no preview.
+  Format the ISO date and include the trimmed `disabledReason` if available. For example,
+  use `(date, reason) => date + ' · ' + (reason ?? 'Unavailable')`. The first blocked day
+  counts from the pending start toward the target, even backward or across months. Day
+  limits take precedence. The message shares the count's status line and also works
+  without `dayCount`.
 
 ## HTML and JavaScript
 
@@ -248,6 +254,11 @@ To preview a pending range, call `nextCalendarRange` with the hovered or focused
 saving the result. If it has an end, use `calendarRangePart` on that result for each cell's
 `data-preview`. Keep `data-range` and `aria-selected` tied to the actual selection. Remove
 `data-preview` when the preview ends.
+
+For a conflict message, call `calendarRangeDetails` instead with the same arguments.
+Its `range` is the same result and `disabledDate` identifies the first intervening block
+when present. Show the formatted date and optional reason in the status output. Add
+`data-range-conflict` to that output to reserve two lines.
 
 For a count, place an `<output aria-atomic="true"></output>` directly after the table.
 Use `calendarRangeDays` from the same module on the valid preview or otherwise on the saved

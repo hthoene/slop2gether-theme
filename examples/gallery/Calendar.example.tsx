@@ -100,6 +100,17 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
     return full ? 'Fully booked' : 'Closed for maintenance';
   }
 
+  function rangeConflict(day: string, reason?: string) {
+    const date = format.format(new Date(day));
+    const message =
+      locale === 'ar-EG'
+        ? `التاريخ غير متاح في الفترة: ${date}`
+        : locale === 'de-DE'
+          ? `Zeitraum gesperrt am ${date}`
+          : `Range blocked on ${date}`;
+    return reason ? `${message} · ${reason}` : message;
+  }
+
   function dayMarker(day: string) {
     if (day === '2027-06-22') return events[1];
     const index = ['03', '09', '14', '16', '24'].indexOf(day.slice(-2));
@@ -137,6 +148,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
               onChange={(event) => setLimited(event.currentTarget.checked)}
             />
           </SettingRow>
+          <span>Hover over or focus an end date beyond June 22 or 26 to check availability.</span>
           <Calendar
             mode="range"
             label={period}
@@ -147,7 +159,8 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
             showEventList
             dayMarker={dayMarker}
             disabledReason={disabledReason}
-            isDateDisabled={(day) => day === '2027-06-22'}
+            rangeConflict={rangeConflict}
+            isDateDisabled={(day) => day === '2027-06-22' || day === '2027-06-26'}
             value={range}
             onValueChange={setRange}
           />

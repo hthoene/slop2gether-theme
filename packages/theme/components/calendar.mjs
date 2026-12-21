@@ -183,15 +183,21 @@ export function formatDayCount(days, preview) {
   return `${preview ? 'Preview · ' : ''}${days} calendar ${days === 1 ? 'day' : 'days'}`;
 }
 
+const dayMs = 86_400_000;
+
 export function calendarRangeDays({ start, end }) {
   if (!start || !end) return;
-  const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
+  const days = (Date.parse(end) - Date.parse(start)) / dayMs + 1;
   return isDayCount(days) ? days : undefined;
 }
 
-export function nextCalendarRange(range, date, isDateDisabled, { minDays, maxDays } = {}) {
-  if (isDateDisabled?.(date)) return range;
-  const restart = { start: date, end: '' };
+export function nextCalendarRange(range, date, isDateDisabled, limits) {
+  return calendarRangeDetails(range, date, isDateDisabled, limits).range;
+}
+
+export function calendarRangeDetails(range, date, isDateDisabled, { minDays, maxDays } = {}) {
+  if (isDateDisabled?.(date)) return { range };
+  const restart = { range: { start: date, end: '' } };
   if (!range.start || range.end) return restart;
   const [start, end] = date < range.start ? [date, range.start] : [range.start, date];
   if (minDays !== undefined || maxDays !== undefined) {
@@ -201,13 +207,15 @@ export function nextCalendarRange(range, date, isDateDisabled, { minDays, maxDay
     if (isDayCount(maxDays) && days > maxDays) return restart;
   }
   if (isDateDisabled) {
-    const day = new Date(start);
-    const stop = Date.parse(end);
-    while (day.setUTCDate(day.getUTCDate() + 1) < stop) {
-      if (isDateDisabled(iso(day))) return restart;
+    const first = Date.parse(range.start);
+    const distance = Date.parse(date) - first;
+    const direction = Math.sign(distance);
+    for (let offset = dayMs; offset < Math.abs(distance); offset += dayMs) {
+      const disabledDate = iso(new Date(first + direction * offset));
+      if (isDateDisabled(disabledDate)) return { ...restart, disabledDate };
     }
   }
-  return { start, end };
+  return { range: { start, end } };
 }
 
 export function calendarRangePart({ start, end }, date) {
