@@ -3,7 +3,7 @@
 Use this modal for searchable application actions. For a short contextual list use
 [ActionMenu](action-menu.md). For choosing a field value use [Combobox](combobox.md).
 Load the full theme or combine `base.css` with `components/command-palette.css`, which
-includes Dialog, SearchField, Button and KeyboardShortcut styles.
+includes Dialog, SearchField, Button, KeyboardShortcut and Highlight styles.
 
 ## HTML
 
@@ -22,7 +22,7 @@ use the React component. Keep IDs unique across instances.
         autocomplete="off"
         aria-label="Search actions"
         placeholder="Search actions"
-        value="show"
+        value="issues show"
         aria-autocomplete="list"
         aria-controls="actions"
         aria-activedescendant="drafts"
@@ -39,11 +39,11 @@ use the React component. Keep IDs unique across instances.
         <div role="group" aria-labelledby="status-filter">
           <h3 id="status-filter">Filter by status</h3>
           <div role="option" aria-selected="false" aria-disabled="true" id="sent">
-            Show sent issues
+            <span class="s2g-highlight"><mark>Show</mark> sent <mark>issues</mark></span>
             <small aria-hidden="true">Unavailable</small>
           </div>
           <div role="option" aria-selected="true" id="drafts">
-            Show drafts
+            <span class="s2g-highlight"><mark>Show</mark> draft <mark>issues</mark></span>
             <kbd class="s2g-keyboard-shortcut">
               <span><kbd>Alt</kbd></span>
               <span> + <kbd>2</kbd></span>
@@ -63,8 +63,11 @@ use the React component. Keep IDs unique across instances.
 
 - Focus the trigger before calling `showModal()` so [Dialog](dialog.md) restores focus on
   dismissal. Keep search first in the tab order. Select the existing query on focus.
-- Match the trimmed query anywhere in a label or its keywords, ignoring case. Start with
-  the first enabled match. Clear search restores the full list and focuses the field.
+- Split the query on whitespace. Each term must occur anywhere in the label or its keywords,
+  in any order. Ignore case and treat punctuation literally.
+- Pass the terms as an array to [Highlight](highlight.md) to mark matches in the label only.
+  Underline matches in the active row to preserve its contrast. Start with the first enabled match.
+  Clear search restores the full list and focuses the field.
 - Optionally wrap related options in a `role="group"` labelled by its visible heading.
   Hide groups without matches. Keep ungrouped options directly in the listbox.
 - When the trimmed query is empty, optionally move recent commands into a labelled group
@@ -119,7 +122,7 @@ export function Issues() {
           },
           {
             value: 'Drafts',
-            label: 'Show drafts',
+            label: 'Show draft issues',
             group: 'Filter by status',
             shortcut: ['Alt', '2'],
             disabled: view === 'Drafts',
@@ -141,7 +144,9 @@ export function Issues() {
 
 Set `group` to a localized heading on each related item. Ungrouped actions appear first,
 followed by groups in order of first appearance. Actions keep their order within each group.
-Search matches labels and keywords only. Omit `group` on all items for a flat list.
+Omit `group` on all items for a flat list. Search matches labels and keywords only.
+For example, “issues show” highlights both words in “Show sent issues”. Searching for
+“published show” finds the same command through its keyword and highlights only “Show”.
 
 Pass `recentValues` in display order to move those commands above even the ungrouped actions
 while the trimmed query is empty. The first occurrence wins. Unknown values are ignored and

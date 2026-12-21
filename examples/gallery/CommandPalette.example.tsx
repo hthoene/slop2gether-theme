@@ -53,6 +53,7 @@ function CommandPaletteDemo() {
 
   return (
     <>
+      <p>Try “issues show” in either order. Add “published” to find only sent issues.</p>
       <Button
         aria-haspopup="dialog"
         onClick={(event) => {
