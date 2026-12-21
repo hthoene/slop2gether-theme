@@ -1,0 +1,6 @@
+{
+  "name": "Prose",
+  "useWhen": "Set long-form articles and pages in a readable column with headings, paragraphs, lists, links and notes.",
+  "selector": ".s2g-prose",
+  "spec": "prose.md"
+}
