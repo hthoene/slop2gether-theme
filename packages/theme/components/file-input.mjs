@@ -43,8 +43,9 @@ export function getDuplicateFileIndices(files) {
   return duplicates;
 }
 
-export function clearFileSelection(field) {
-  if (!field.multiple || !field.files?.length || field.matches(':disabled')) return;
+export function clearFileSelection(field, { allowSingle = false } = {}) {
+  if (!field.multiple && !allowSingle) return;
+  if (!field.files?.length || field.matches(':disabled')) return;
   field.value = '';
   field.focus();
   const { Event } = field.ownerDocument.defaultView;

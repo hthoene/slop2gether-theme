@@ -21,8 +21,19 @@ export function FileInputDemo() {
           <option value="hidden">Hidden</option>
         </Select>
       </FormField>
-      <FormField label="Cover image" hint="Choose an image to preview it here.">
-        <FileInput accept="image/*" previewImages {...sizeProps} />
+      <FormField
+        label="Cover image"
+        hint="Preview an image or remove it without clearing attachments."
+      >
+        <FileInput
+          name="cover"
+          accept="image/*"
+          validateAccept
+          formatError="Choose an image file."
+          previewImages
+          clearLabel="Remove cover image"
+          {...sizeProps}
+        />
       </FormField>
       <FormField
         label="Attachments"

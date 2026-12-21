@@ -132,7 +132,9 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
 - **Clear all** — Optionally place a button before the list when a multiple picker has files.
   `clearFileSelection(picker)` empties only that input, returns focus to it and dispatches bubbling
   `input` and `change` events. It ignores disabled, empty and single-file pickers. A required
-  picker still needs a new selection.
+  picker still needs a new selection. For a single-file picker, use a separate button with
+  a specific label such as “Remove cover image” and call
+  `clearFileSelection(picker, { allowSingle: true })` to opt in.
 - **Keyboard** — Tab to the input and press Space or Enter to open the system picker. Keep the
   visible label linked to the input. Tab to a remove button and press Space or Enter. Focus
   moves to the next file, the previous file at the end, or the picker when the list is empty.
@@ -288,6 +290,11 @@ With `multiple`, pass a localized `removeInvalidLabel` to offer a button when fi
 `validateAccept` or `maxFileSize`. Activating it removes only those files, returns focus to the
 picker and fires `input` and `change` once each. The remaining files keep their order, including
 possible duplicates. Count and total size limits are checked again and never trigger removal.
+
+For a single file, set `clearLabel="Remove cover image"` to show a button while a file is
+selected. Omit the label to hide the action. Clearing returns focus to the picker, removes the
+preview and file errors, and fires `input` and `change` once each with an empty file list.
+A required field still needs a file. With `multiple`, FileInput ignores `clearLabel`.
 
 Pass a localized `clearAllLabel` to offer a single action for clearing all files in this field.
 The button appears only with `multiple` and a nonempty selection. Other form fields keep their
