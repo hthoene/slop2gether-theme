@@ -22,6 +22,8 @@ export type MeterProps = Omit<
   withinRangeLabel?: string;
   aboveRangeLabel?: string;
   threshold?: { label: string; value: number };
+  showThresholdDifference?: boolean;
+  formatThresholdDifference?: (difference: number, distance: string) => string;
   formatValue?: (value: number) => string;
 };
 
@@ -53,31 +55,32 @@ function meterReferences(
   return { marker, markerStyle, range, bandStyle };
 }
 
-export const Meter = forwardRef<HTMLMeterElement, MeterProps>(function Meter(
-  {
-    label,
-    min = 0,
-    max,
-    value,
-    threshold,
-    targetRange,
-    showTargetRangeStatus,
-    belowRangeLabel = 'Below range',
-    withinRangeLabel = 'Within range',
-    aboveRangeLabel = 'Above range',
-    formatValue = String,
-    ...props
-  },
-  ref,
-) {
+function thresholdDifference(difference: number, distance: string) {
+  if (difference < 0) return `${distance} below threshold`;
+  if (difference > 0) return `${distance} above threshold`;
+  return 'Threshold reached';
+}
+
+function useMeter({
+  label,
+  min = 0,
+  max,
+  value,
+  threshold,
+  showThresholdDifference,
+  formatThresholdDifference = thresholdDifference,
+  targetRange,
+  showTargetRangeStatus,
+  belowRangeLabel = 'Below range',
+  withinRangeLabel = 'Within range',
+  aboveRangeLabel = 'Above range',
+  formatValue = String,
+  ...props
+}: MeterProps) {
   const thresholdId = useId();
   const rangeId = useId();
-  const { marker, markerStyle, range, bandStyle } = meterReferences(
-    min,
-    max,
-    threshold,
-    targetRange,
-  );
+  const references = meterReferences(min, max, threshold, targetRange);
+  const { marker, range } = references;
   const descriptions = [props['aria-describedby'], marker && thresholdId, range && rangeId].filter(
     Boolean,
   );
@@ -88,6 +91,76 @@ export const Meter = forwardRef<HTMLMeterElement, MeterProps>(function Meter(
     else if (reading > range.upper) rangeStatus = aboveRangeLabel;
     else rangeStatus = withinRangeLabel;
   }
+  const difference = marker && showThresholdDifference ? reading - marker.value : undefined;
+  const thresholdStatus =
+    difference !== undefined && Number.isFinite(difference)
+      ? formatThresholdDifference(difference, formatValue(Math.abs(difference)))
+      : undefined;
+
+  return {
+    label,
+    min,
+    max,
+    reading,
+    props,
+    descriptions,
+    legends: { ...references, thresholdId, rangeId, formatValue, thresholdStatus, rangeStatus },
+  };
+}
+
+function MeterLegends({
+  marker,
+  markerStyle,
+  thresholdId,
+  thresholdStatus,
+  range,
+  bandStyle,
+  rangeId,
+  rangeStatus,
+  formatValue,
+}: ReturnType<typeof useMeter>['legends']) {
+  return (
+    <>
+      {marker && (
+        <>
+          <span data-marker="" aria-hidden="true" style={markerStyle} />
+          <span data-threshold="" id={thresholdId} aria-hidden="true">
+            <bdi>
+              {marker.label} <bdi>{formatValue(marker.value)}</bdi>
+              {thresholdStatus && (
+                <>
+                  {' '}
+                  (<bdi data-threshold-difference="">{thresholdStatus}</bdi>)
+                </>
+              )}
+            </bdi>
+          </span>
+        </>
+      )}
+      {range && (
+        <>
+          <span data-band="" aria-hidden="true" style={bandStyle} />
+          <span data-target-range="" id={rangeId} aria-hidden="true">
+            <bdi>
+              {range.label} <bdi>{formatValue(range.lower)}</bdi> –{' '}
+              <bdi>{formatValue(range.upper)}</bdi>
+              {rangeStatus && (
+                <>
+                  {' '}
+                  (<bdi data-range-status="">{rangeStatus}</bdi>)
+                </>
+              )}
+            </bdi>
+          </span>
+        </>
+      )}
+    </>
+  );
+}
+
+export const Meter = forwardRef<HTMLMeterElement, MeterProps>(function Meter(input, ref) {
+  const { label, min, max, reading, props, descriptions, legends } = useMeter(input);
+  const { formatValue } = legends;
   const current = formatValue(reading);
   const lower = formatValue(min);
   const upper = formatValue(max);
@@ -113,33 +186,7 @@ export const Meter = forwardRef<HTMLMeterElement, MeterProps>(function Meter(
       <small aria-hidden="true">
         <bdi>{upper}</bdi>
       </small>
-      {marker && (
-        <>
-          <span data-marker="" aria-hidden="true" style={markerStyle} />
-          <span data-threshold="" id={thresholdId} aria-hidden="true">
-            <bdi>
-              {marker.label} <bdi>{formatValue(marker.value)}</bdi>
-            </bdi>
-          </span>
-        </>
-      )}
-      {range && (
-        <>
-          <span data-band="" aria-hidden="true" style={bandStyle} />
-          <span data-target-range="" id={rangeId} aria-hidden="true">
-            <bdi>
-              {range.label} <bdi>{formatValue(range.lower)}</bdi> –{' '}
-              <bdi>{formatValue(range.upper)}</bdi>
-              {rangeStatus && (
-                <>
-                  {' '}
-                  (<bdi data-range-status="">{rangeStatus}</bdi>)
-                </>
-              )}
-            </bdi>
-          </span>
-        </>
-      )}
+      <MeterLegends {...legends} />
     </label>
   );
 });
