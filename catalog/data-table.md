@@ -413,6 +413,10 @@ In React, give `TableColumnPicker` a label and columns with unique string IDs. S
 even if saved preferences omit their IDs from `visibleColumns`. Use `alwaysVisibleLabel`
 to translate the “always visible” text in each affected checkbox label.
 
+Pass a localized `allOptionalLabel` to show a group checkbox when there are optional columns.
+It counts only optional columns and shows a mixed state when some are visible. Activate it
+to show all optional columns, or to hide them if all are already visible.
+
 Each change to an optional column calls `onVisibilityChange` with a new set that includes
 all essential IDs. Render essential columns unconditionally, including on the first render.
 Filter optional columns once so headings and cells always follow the same order.
@@ -435,6 +439,7 @@ function Exports() {
     <>
       <TableColumnPicker
         label="Visible columns"
+        allOptionalLabel="All optional columns"
         columns={[{ id: 'report', label: 'Report', alwaysVisible: true }, ...optionalColumns]}
         visibleColumns={visible}
         onVisibilityChange={setVisible}
