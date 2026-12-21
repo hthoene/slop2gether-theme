@@ -53,6 +53,10 @@ function groupSuggestions(
   return { matches, groups };
 }
 
+function visibleReason(option: ComboboxOption) {
+  return option.disabled ? option.disabledReason?.trim() : undefined;
+}
+
 function localSuggestions(
   options: readonly ComboboxOption[],
   query?: string,
@@ -62,8 +66,9 @@ function localSuggestions(
   if (mode === 'words') {
     const terms = query.split(/\s+/);
     const patterns = terms.map((word) => highlightPattern(word));
-    const results = groupSuggestions(options, ({ group, label, description, keywords }) => {
-      const fields = [group, label, description, keywords];
+    const results = groupSuggestions(options, (option) => {
+      const { group, label, description, keywords } = option;
+      const fields = [group, label, description, keywords, visibleReason(option)];
       return patterns.every((pattern) => fields.some((text) => text && pattern.test(text)));
     });
     return { ...results, terms };
@@ -160,7 +165,7 @@ export function ResultOptions({
   return results.groups.map(({ name, options, start }) => {
     const rows = options.map((option, index) => {
       const id = listId + '-' + (start + index);
-      const reason = option.disabled ? option.disabledReason?.trim() : undefined;
+      const reason = visibleReason(option);
       const labelId = reason ? id + '-label' : undefined;
       const reasonId = reason ? id + '-reason' : undefined;
       return (
@@ -180,7 +185,7 @@ export function ResultOptions({
           </span>
           {option.disabled && (
             <small id={reasonId} aria-hidden={!reason}>
-              {reason || unavailableLabel}
+              {reason && results.terms ? highlight(reason) : reason || unavailableLabel}
             </small>
           )}
         </div>

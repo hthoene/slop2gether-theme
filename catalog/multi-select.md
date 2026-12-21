@@ -185,8 +185,10 @@ with that label and submits `viz`. As in [Combobox](combobox.md#html), matching 
 in suggestion labels and descriptions. Selected options stay hidden until removed.
 
 Set `searchMode="words"` to match all words in any order across a single unselected option’s
-group, label, description and keywords. For example, “beginner visual color” finds Color theory
-above and highlights all three words. This mode only affects local suggestions.
+group, label, description, keywords and visible `disabledReason`. For example, “beginner visual
+color” finds Color theory above and highlights all three words. A disabled workshop with the
+reason “Workshop full” also highlights “full” when it matches. This mode only affects local
+suggestions.
 
 Set `group` on initial or loaded options to [group suggestions](combobox.md#group-suggestions).
 Only groups with matching, unselected options appear. Arrow keys skip headings and disabled

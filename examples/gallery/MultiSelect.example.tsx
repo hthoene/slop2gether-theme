@@ -38,7 +38,12 @@ const topics = [
     group: 'Information',
   },
   ...topicGroup('Research', ['Field research', 'Usability testing', 'User research']),
-  { value: 'Design systems', label: 'Design systems', disabled: true },
+  {
+    value: 'Design systems',
+    label: 'Design systems',
+    disabled: true,
+    disabledReason: 'Workshop full',
+  },
   { value: 'Accessibility', label: 'Accessibility' },
 ];
 
@@ -104,7 +109,7 @@ function MultiSelectDemo() {
         label="Topics"
         hint={
           !readOnly && selected.length < topicLimit
-            ? 'Try “data beginner” or “charts information”. ↓ skips full workshops. Space removes the focused topic.'
+            ? 'Try “systems full” or “charts information”. ↓ skips full workshops. Space removes the focused topic.'
             : undefined
         }
       >
