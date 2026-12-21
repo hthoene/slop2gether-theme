@@ -77,6 +77,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
     const match = state.filter?.matches.has(id);
     const branch = state.filter ? state.filter.branches.has(id) : children?.length;
     if (state.filter && !match && !branch) return null;
+    const highlight = state.filter?.terms ?? (match ? state.query.trim() : undefined);
     const open = branch ? state.expanded.has(id) : undefined;
     const style: ControlProps<'div'>['style'] = { '--s2g-tree-depth': depth };
     return (
@@ -104,7 +105,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
           {open !== undefined && <span data-toggle="" aria-hidden="true" />}
           {icon && <span aria-hidden="true">{icon}</span>}
           <span>
-            <bdi>{match ? <Highlight query={state.query.trim()}>{label}</Highlight> : label}</bdi>
+            <bdi>{highlight ? <Highlight query={highlight}>{label}</Highlight> : label}</bdi>
           </span>
           {count != null && (
             <bdi className="s2g-tree-count" aria-hidden="true">
@@ -124,6 +125,7 @@ function useTreeState({
   expandAllLabel = 'Expand all',
   collapseAllLabel = 'Collapse all',
   searchLabel,
+  searchMode,
   clearLabel,
   formatResults = resultMessage,
   defaultExpandedIds,
@@ -140,6 +142,7 @@ function useTreeState({
     expandedIds,
     onExpansionChange,
     searchLabel,
+    searchMode,
     expansionControls,
   });
   const { expanded, filter } = view;
