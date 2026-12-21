@@ -131,6 +131,7 @@ import { FormField, PasswordField } from '@slop2gether/react';
   <PasswordField
     name="password"
     autoComplete="new-password"
+    hideOnBlur
     capsLockHint="Caps Lock is on"
     requirements={[
       { label: 'At least 12 characters', test: (value) => value.length >= 12 },
@@ -143,6 +144,10 @@ import { FormField, PasswordField } from '@slop2gether/react';
 The ref, native attributes and handlers target the input. Supply `value` with `onChange` for
 controlled editing. Changing visibility leaves the value untouched. The button labels default
 to “Show password” and “Hide password”.
+
+By default, a revealed password stays visible when focus leaves. Set `hideOnBlur` to mask
+it automatically when focus leaves both the input and the button. Tabbing between them
+keeps the current visibility. Automatic masking leaves focus on the new target.
 
 Set `capsLockHint` to a short message in the user's language to enable the hint for editable
 passwords. Omit it to keep the default layout without a status row.

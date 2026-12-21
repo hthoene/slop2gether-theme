@@ -13,6 +13,7 @@ import { TextField, type TextFieldProps } from './text-field.js';
 export type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'characterCount'> & {
   showLabel?: string;
   hideLabel?: string;
+  hideOnBlur?: boolean;
   capsLockHint?: string;
   requirements?: readonly { label: string; test: (password: string) => boolean }[];
   metLabel?: string;
@@ -41,7 +42,7 @@ function usePasswordVisibility(disabled?: boolean) {
     selection.current = null;
   }, [visible]);
 
-  return { input, visible, toggle };
+  return { input, visible, toggle, hide: () => setVisible(false) };
 }
 
 function useCapsLockHint(
@@ -130,17 +131,28 @@ function usePasswordRequirements(
 
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   function PasswordField(
-    { showLabel = 'Show password', hideLabel = 'Hide password', capsLockHint, ...props },
+    {
+      showLabel = 'Show password',
+      hideLabel = 'Hide password',
+      hideOnBlur,
+      capsLockHint,
+      ...props
+    },
     ref,
   ) {
-    const { input, visible, toggle } = usePasswordVisibility(props.disabled);
+    const { input, visible, toggle, hide } = usePasswordVisibility(props.disabled);
     const hint = useCapsLockHint(input, capsLockHint, !props.disabled && !props.readOnly);
     const { inputProps, list } = usePasswordRequirements(input, props);
     const label = visible ? hideLabel : showLabel;
     useImperativeHandle(ref, () => input.current!, []);
 
     return (
-      <div className="s2g-password-field">
+      <div
+        className="s2g-password-field"
+        onBlurCapture={(event) => {
+          if (hideOnBlur && !event.currentTarget.contains(event.relatedTarget)) hide();
+        }}
+      >
         <TextField
           autoCapitalize="none"
           autoCorrect="off"

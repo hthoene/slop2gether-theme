@@ -68,7 +68,7 @@
     },
     {
       "name": "PasswordField",
-      "useWhen": "Show or hide a password, check requirements or warn when Caps Lock is on.",
+      "useWhen": "Show a password, hide it manually or on blur, check requirements or warn when Caps Lock is on.",
       "selector": ".s2g-password-field",
       "spec": "password-field.md"
     },
