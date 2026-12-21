@@ -6,7 +6,10 @@ import { classes, type ControlProps } from './control.js';
 import { Highlight } from './highlight.js';
 import { SearchField } from './search-field.js';
 
-type Person = Pick<AvatarProps, 'name' | 'initials' | 'src' | 'availability'> & { id: string };
+type Person = Pick<AvatarProps, 'name' | 'initials' | 'src' | 'availability'> & {
+  id: string;
+  detail?: string;
+};
 
 export type AvatarGroupProps = Omit<ControlProps<'div'>, 'children' | 'role'> & {
   label: string;
@@ -70,7 +73,7 @@ type PeopleRowsProps = Pick<AvatarGroupProps, 'people' | 'availabilityLabels'> &
 };
 
 function PeopleRows({ people, query, availabilityLabels }: PeopleRowsProps) {
-  return people.map(({ id, name, src, initials, availability }) => (
+  return people.map(({ id, name, detail, src, initials, availability }) => (
     <li key={id}>
       <Avatar
         name={name}
@@ -82,6 +85,9 @@ function PeopleRows({ people, query, availabilityLabels }: PeopleRowsProps) {
       />
       <span>
         <bdi>{query ? <Highlight query={query}>{name}</Highlight> : name}</bdi>
+        {detail && (
+          <bdi data-detail="">{query ? <Highlight query={query}>{detail}</Highlight> : detail}</bdi>
+        )}
         {availability && (
           <small data-custom-label={availabilityLabels?.[availability] != null || undefined}>
             {availabilityLabels?.[availability] ?? availability}
@@ -93,7 +99,7 @@ function PeopleRows({ people, query, availabilityLabels }: PeopleRowsProps) {
 }
 
 function resultMessage(count: number) {
-  if (!count) return 'No matches. Try a different name.';
+  if (!count) return 'No matches. Try another search.';
   return count === 1 ? '1 match' : `${count} matches`;
 }
 
@@ -118,7 +124,9 @@ function PeopleSearch({
   const list = useRef<HTMLUListElement>(null);
   const query = value.trim();
   const pattern = query && highlightPattern(query);
-  const results = pattern ? people.filter(({ name }) => pattern.test(name)) : people;
+  const results = pattern
+    ? people.filter(({ name, detail }) => pattern.test(name) || pattern.test(detail ?? ''))
+    : people;
 
   return (
     <div id={id} popover="auto" className="s2g-avatar-group-search">

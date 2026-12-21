@@ -123,6 +123,12 @@
       overflow-wrap: anywhere;
       --s2g-avatar-size: var(--s2g-space-8);
 
+      & [data-detail] {
+        display: block;
+        color: var(--s2g-text-secondary);
+        font-size: var(--s2g-font-size-sm);
+      }
+
       & small {
         display: block;
         color: var(--s2g-text-muted);
