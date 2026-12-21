@@ -2,6 +2,7 @@ import { useLayoutEffect, useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Button,
+  Disclosure,
   EmptyState,
   SearchField,
   SegmentedControl,
@@ -31,6 +32,7 @@ import { FileInputDemo } from './file-input';
 import { NoticeDemo } from './notice';
 import { PaginationDemo } from './pagination';
 import { SearchFieldDemo } from './search-field';
+import { ThemePreview } from './theme-preview';
 
 export type Example = { group: string; render: ComponentType; icon: string };
 
@@ -367,6 +369,9 @@ function Gallery() {
             </Button>
           </div>
         </div>
+        <Disclosure className="theme-settings" summary="Customize card spacing and corners">
+          <ThemePreview key={reset} />
+        </Disclosure>
         <Results filters={filters} width={width} reset={reset} />
       </div>
     </div>
