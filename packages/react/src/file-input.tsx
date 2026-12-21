@@ -39,6 +39,7 @@ export type FileInputProps = FileValidation &
     showTotalSize?: boolean;
     totalSizeLabel?: string;
     locale?: string;
+    clearLabel?: string;
     clearAllLabel?: string;
     removeInvalidLabel?: string;
     removeLabel?: (name: string, index: number) => string;
@@ -267,6 +268,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     showTotalSize,
     totalSizeLabel = 'Total size',
     locale,
+    clearLabel,
     clearAllLabel,
     removeInvalidLabel,
     removeLabel = (name) => `Remove ${name}`,
@@ -306,7 +308,8 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     },
   );
   const showRemoveInvalid = props.multiple && removeInvalidLabel && hasFileErrors;
-  const showClearAll = props.multiple && clearAllLabel && rows.length > 0;
+  const actionLabel = props.multiple ? clearAllLabel : clearLabel?.trim();
+  const showClear = actionLabel && rows.length > 0;
   useImperativeHandle(ref, () => input.current!, []);
 
   return (
@@ -330,7 +333,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       />
       {prompt}
       {countStatus}
-      {(showRemoveInvalid || showClearAll) && (
+      {(showRemoveInvalid || showClear) && (
         <div className="s2g-file-actions">
           {showRemoveInvalid && (
             <Button
@@ -342,9 +345,12 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
               {removeInvalidLabel}
             </Button>
           )}
-          {showClearAll && (
-            <Button disabled={props.disabled} onClick={() => clearFileSelection(input.current!)}>
-              {clearAllLabel}
+          {showClear && (
+            <Button
+              disabled={props.disabled}
+              onClick={() => clearFileSelection(input.current!, { allowSingle: !props.multiple })}
+            >
+              {actionLabel}
             </Button>
           )}
         </div>
