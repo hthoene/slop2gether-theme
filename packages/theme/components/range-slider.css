@@ -127,6 +127,7 @@
 
     /* Padding shortens native thumb travel without leaving a gap between tap targets. */
     &:first-child > input {
+      padding-inline-start: calc(var(--travel) * var(--s2g-range-lower-min, 0));
       padding-inline-end: var(--gap);
       inset-inline-start: 0;
       inline-size: calc(var(--thumb) + var(--travel) * var(--s2g-range-upper));
@@ -134,6 +135,7 @@
 
     &:last-child > input {
       padding-inline-start: var(--gap);
+      padding-inline-end: calc(var(--travel) * (1 - var(--s2g-range-upper-max, 1)));
       inset-inline-end: 0;
       inline-size: calc(var(--thumb) + var(--travel) * (1 - var(--s2g-range-lower)));
     }

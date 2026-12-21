@@ -10,17 +10,23 @@ Load the base and `components/range-slider.css`, which includes Slider and FormG
     <div
       class="s2g-range-scale"
       id="price"
-      style="--s2g-range-lower: 0.2; --s2g-range-upper: 0.72; --s2g-range-min-span: 0.2"
+      style="
+        --s2g-range-lower: 0.2;
+        --s2g-range-upper: 0.72;
+        --s2g-range-min-span: 0.2;
+        --s2g-range-lower-min: 0.12;
+        --s2g-range-upper-max: 0.8;
+      "
     >
       <label class="s2g-slider">
         <span>Minimum</span>
         <span aria-hidden="true">$50</span>
-        <input type="range" name="minPrice" min="0" max="130" step="5" value="50" />
+        <input type="range" name="minPrice" min="30" max="130" step="5" value="50" />
       </label>
       <label class="s2g-slider">
         <span>Maximum</span>
         <span aria-hidden="true">$180</span>
-        <input type="range" name="maxPrice" min="100" max="250" step="5" value="180" />
+        <input type="range" name="maxPrice" min="100" max="200" step="5" value="180" />
       </label>
     </div>
   </fieldset>
@@ -31,23 +37,29 @@ Load the base and `components/range-slider.css`, which includes Slider and FormG
   const scale = document.getElementById('price');
   const [lower, upper] = scale.querySelectorAll('input');
 
+  const min = 0;
+  const max = 250;
+  const span = max - min;
+
   function updateRange() {
-    const min = Number(lower.min);
-    const max = Number(upper.max);
-    const span = max - min;
     const bounds = getRangeSliderBounds({
       min,
       max,
       step: 5,
       minSpan: 50,
+      maxSpan: 150,
       lower: lower.valueAsNumber,
       upper: upper.valueAsNumber,
     });
+    lower.min = bounds.lowerMin;
     lower.max = bounds.lowerMax;
     upper.min = bounds.upperMin;
+    upper.max = bounds.upperMax;
     lower.valueAsNumber = bounds.lower;
     upper.valueAsNumber = bounds.upper;
     scale.style.setProperty('--s2g-range-min-span', bounds.minSpan / span);
+    scale.style.setProperty('--s2g-range-lower-min', (bounds.lowerMin - min) / span);
+    scale.style.setProperty('--s2g-range-upper-max', (bounds.upperMax - min) / span);
     for (const input of [lower, upper]) {
       const limit = input === lower ? 'lower' : 'upper';
       scale.style.setProperty('--s2g-range-' + limit, (input.valueAsNumber - min) / span);
@@ -68,10 +80,15 @@ Load the base and `components/range-slider.css`, which includes Slider and FormG
 - Set `minSpan` in value units to keep the limits apart. A span of 48 with a step of 5
   requires at least 50. Use `step: 'any'` for an exact minimum without rounding. The span
   cannot exceed the largest reachable interval. Omit it or use zero to allow equal values.
+- Set `maxSpan` to limit the distance between the values. With a step of 5, a maximum of
+  48 allows at most 45. Use `step: 'any'` to avoid rounding. Omit the maximum to allow the
+  full scale. If the rounded maximum is below the effective minimum, the minimum wins.
+  Equal spans lock both thumbs, so allow at least one step between spans for adjustment.
 - Drag either thumb or tap the track to move the nearer thumb. Keep both inputs in order.
   Pass the same step to both inputs and the helper. Apply the returned bounds to the native
-  inputs so moving one thumb leaves the other in place. The CSS variables express both
-  positions and the effective minimum span as fractions of the full scale.
+  inputs so moving one thumb leaves the other in place. Keep the full scale separate from
+  these changing bounds. The CSS variables express both positions, the outer bounds and
+  the effective minimum span as fractions of the full scale.
 - For programmatic changes or a form reset, restore the full bounds before setting both
   values, then call `updateRange()`. Set `disabled` on the fieldset to disable both inputs.
 
@@ -91,6 +108,7 @@ export function PriceFilter() {
       max={250}
       step={5}
       minSpan={50}
+      maxSpan={150}
       value={range}
       formatValue={(price) => `$${price}`}
       onValueChange={setRange}
@@ -102,6 +120,7 @@ export function PriceFilter() {
 Keep `min < max` and `min ≤ lower ≤ upper ≤ max`. Align both values to the same step from
 `min` (defaults are 0 to 100 in steps of 1). If the pair is too close for `minSpan`, the
 slider raises the upper value and moves the lower one down only if necessary to fit.
+If the pair exceeds `maxSpan`, the slider lowers the upper value to fit.
 Update the controlled pair synchronously in `onValueChange`. Customize “Minimum” and “Maximum”
 with `lowerLabel` and `upperLabel`.
 `formatValue` supplies the visible text and the accessible value for both sliders.
