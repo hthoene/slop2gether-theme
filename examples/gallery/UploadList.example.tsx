@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Button, SegmentedControl, UploadList, type UploadItem } from '@slop2gether/react';
+import { Button, SegmentedControl, Switch, UploadList, type UploadItem } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const initial: UploadItem[] = [
   { id: 'cover', name: 'Spring cover.jpg', size: 2_400_000, status: 'uploading', progress: 68 },
   { id: 'trailer', name: 'Trailer.mp4', size: 15_800_000, status: 'uploading', progress: 22 },
-  { id: 'program', name: 'Program.pdf', size: 540_000, status: 'queued' },
+  { id: 'artist', name: 'Artist Re\u0301sume\u0301.pdf', size: 540_000, status: 'queued' },
   { id: 'guide', name: 'Audio guide.mp3', size: 8_100_000, status: 'paused', progress: 35 },
   { id: 'notes', name: 'Studio notes.pdf', size: 840_000, status: 'completed' },
   {
@@ -17,8 +17,8 @@ const initial: UploadItem[] = [
   },
   { id: 'photos', name: 'Exhibition-photographs.zip', size: 32_000_000, status: 'canceled' },
   {
-    id: 'poster',
-    name: 'Poster.pdf',
+    id: 'resume',
+    name: 'Résumé.pdf',
     size: 301_500,
     status: 'failed',
     error: 'Server timed out. Try again.',
@@ -37,6 +37,7 @@ function advance(item: UploadItem): UploadItem {
 function UploadListDemo() {
   const [items, setItems] = useState(initial);
   const [units, setUnits] = useState('decimal');
+  const [ignoreAccents, setIgnoreAccents] = useState(true);
   const [removed, setRemoved] = useState(new Set<string>());
   const visible = items.filter((item) => !removed.has(item.id));
   const canAdvance = items.some((item) => item.status === 'uploading' || item.status === 'queued');
@@ -70,13 +71,21 @@ function UploadListDemo() {
           { value: 'binary', label: 'Binary' },
         ]}
       />
+      <label className="row">
+        <Switch
+          checked={ignoreAccents}
+          onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+        />
+        Ignore accents
+      </label>
       <UploadList
         aria-label="Exhibition files"
         progressLabel="Files uploaded"
         byteProgressLabel="Data uploaded"
         firstErrorLabel="Go to first failed upload"
         failedOnlyLabel="Failed only"
-        searchLabel="Search by file name"
+        searchLabel="Search by file name (try “resume”)"
+        ignoreAccents={ignoreAccents}
         showSizeSummary
         binary={units === 'binary'}
         items={visible}
