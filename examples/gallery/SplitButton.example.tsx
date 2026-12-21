@@ -1,26 +1,43 @@
 import { useState } from 'react';
 import { SplitButton } from '@slop2gether/react/split-button';
+import { Switch } from '@slop2gether/react/switch';
 import type { Example } from './gallery';
 
 function SplitButtonDemo() {
+  const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [minutes, setMinutes] = useState(0);
 
   return (
     <>
+      <div className="field-demo" style={{ marginBlockEnd: 'var(--s2g-space-3)' }}>
+        <label className="row">
+          Ignore accents
+          <Switch
+            checked={ignoreAccents}
+            onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+          />
+        </label>
+        <p>
+          Turn on “Ignore accents”, open the menu and type <strong>et</strong> to focus Étude. Press
+          Enter to add practice time.
+        </p>
+      </div>
       <SplitButton
+        ignoreAccents={ignoreAccents}
         menuLabel="Add a different duration"
         shortcutLabels={{ keyNames: { '⇧': 'Shift' } }}
         style={{ '--s2g-action-menu-width': '16rem' }}
         items={[
           { value: '30', label: 'Add 30 minutes', shortcut: ['⇧', 'M'] },
           { value: '60', label: 'Add 1 hour', shortcut: ['⇧', 'H'] },
+          { value: '10', label: 'Étude (10 minutes)' },
         ]}
         onClick={() => setMinutes(minutes + 15)}
         onAction={(value) => setMinutes(minutes + Number(value))}
       >
         Add 15 minutes
       </SplitButton>
-      <p role="status">Total time: {minutes} min</p>
+      <p role="status">Practice time: {minutes} min</p>
     </>
   );
 }

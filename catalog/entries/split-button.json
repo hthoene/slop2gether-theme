@@ -1,6 +1,6 @@
 {
   "name": "SplitButton",
-  "useWhen": "Run a frequent action directly and offer related alternatives in an adjacent menu.",
+  "useWhen": "Run a frequent action directly and offer related alternatives in an adjacent menu. Optionally ignore accents when typing to focus a menu item.",
   "selector": ".s2g-split-button",
   "spec": "split-button.md"
 }
