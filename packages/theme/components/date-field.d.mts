@@ -2,6 +2,10 @@ import type { CalendarOptions } from './calendar.mjs';
 
 export type DateFieldWeekOptions = Pick<CalendarOptions, 'weekStartsOn' | 'showWeekNumbers'>;
 
+export type DateFieldCalendarOptions = DateFieldWeekOptions & {
+  dayMarker?: (date: string) => string | undefined;
+};
+
 export function isCalendarDate(value: string): boolean;
 export function getDateLimits(
   input: { min?: string; max?: string; defaultValue?: string; step?: number | string },
@@ -13,5 +17,5 @@ export function connectDateField(
   input: HTMLInputElement,
   pickerLabel?: string,
   isDateDisabled?: (date: string) => boolean,
-  weekOptions?: DateFieldWeekOptions,
+  calendarOptions?: DateFieldCalendarOptions,
 ): () => void;

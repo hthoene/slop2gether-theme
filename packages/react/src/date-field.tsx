@@ -4,7 +4,7 @@ import {
   getDateLimits,
   selectDate,
   validateDateField,
-  type DateFieldWeekOptions,
+  type DateFieldCalendarOptions,
 } from '@slop2gether/theme/components/date-field.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
@@ -16,7 +16,7 @@ export type DateFieldProps = Omit<
   ControlProps<'input'>,
   'children' | 'type' | 'value' | 'defaultValue' | 'min' | 'max' | 'list'
 > &
-  DateFieldWeekOptions & {
+  DateFieldCalendarOptions & {
     value?: string;
     defaultValue?: string;
     presets?: readonly DatePreset[];
@@ -94,6 +94,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       pickerLabel,
       validationError,
       presets,
+      dayMarker,
       weekStartsOn,
       showWeekNumbers,
       ...props
@@ -103,10 +104,11 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
     useEffect(
       () =>
         connectDateField(input.current!, pickerLabel, isDateDisabled, {
+          dayMarker,
           weekStartsOn,
           showWeekNumbers,
         }),
-      [pickerLabel, props.form, isDateDisabled, weekStartsOn, showWeekNumbers],
+      [pickerLabel, props.form, isDateDisabled, dayMarker, weekStartsOn, showWeekNumbers],
     );
     useEffect(() => validateDateField(input.current!));
 

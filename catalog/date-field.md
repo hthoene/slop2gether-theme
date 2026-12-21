@@ -22,7 +22,7 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
       />
     </div>
     <div class="s2g-form-field-hint" id="visit-hint">
-      June 1–30, 2027 except June 16 (YYYY-MM-DD)
+      June 1–30, 2027 except June 16 (YYYY-MM-DD). A bar marks the opening day.
     </div>
   </div>
 </div>
@@ -34,7 +34,11 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
     document.querySelector('#visit'),
     'Open visit calendar',
     isClosed,
-    { weekStartsOn: 1, showWeekNumbers: true },
+    {
+      weekStartsOn: 1,
+      showWeekNumbers: true,
+      dayMarker: (date) => (date === '2027-06-11' ? 'Opening day' : undefined),
+    },
   );
 </script>
 ```
@@ -52,6 +56,11 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   week boundaries. ISO week numbers appear only for a Monday start. The W column shows
   the ISO week year when it differs from the displayed year, such as week 53 of 2026
   on January 1, 2027.
+- Pass `dayMarker(date)` in the same options or as a React prop. Return a short localized
+  event description for a `YYYY-MM-DD` date or `undefined` for no event. As in
+  [Calendar](calendar.md#mark-days-with-events), nonblank descriptions add a bar above
+  the day and an `aria-description` alongside its full date. Explain the bar in a visible
+  legend. Markers leave selection and availability unchanged.
 - Use real Gregorian dates from `0001-01-01` to `9999-12-31`. Optional `min` and `max`
   include both endpoints. Keep `min` at or before `max`. Use `step` for intervals in days.
   Invalid or incomplete dates block submission. Leave optional dates empty or set `required`.
@@ -73,11 +82,12 @@ import { DateField, FormField } from '@slop2gether/react';
 
 export function VisitDate() {
   return (
-    <FormField label="Visit date" hint="Weekdays in June 2027">
+    <FormField label="Visit date" hint="Weekdays in June 2027. A bar marks the opening day.">
       <DateField
         name="visit"
         weekStartsOn={1}
         showWeekNumbers
+        dayMarker={(date) => (date === '2027-06-11' ? 'Opening day' : undefined)}
         min="2027-06-01"
         max="2027-06-30"
         defaultValue="2027-06-11"

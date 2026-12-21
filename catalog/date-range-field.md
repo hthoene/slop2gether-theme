@@ -7,6 +7,7 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
 <div data-s2g-theme="daylight">
   <fieldset class="s2g-form-group s2g-date-range-field">
     <legend>Reporting period</legend>
+    <div class="s2g-form-field-hint">A bar marks the team meeting.</div>
     <div class="s2g-date-range-inputs">
       <div class="s2g-form-field">
         <label for="from">Start date</label>
@@ -49,9 +50,13 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
   const end = document.querySelector('#to');
   const error = document.querySelector('#period-error');
   const isWeekend = (date) => [0, 6].includes(new Date(date).getUTCDay());
-  const weeks = { weekStartsOn: 1, showWeekNumbers: true };
-  connectDateField(start, undefined, isWeekend, weeks);
-  connectDateField(end, undefined, isWeekend, weeks);
+  const calendar = {
+    weekStartsOn: 1,
+    showWeekNumbers: true,
+    dayMarker: (date) => (date === '2027-06-11' ? 'Team meeting' : undefined),
+  };
+  connectDateField(start, undefined, isWeekend, calendar);
+  connectDateField(end, undefined, isWeekend, calendar);
   function checkOrder() {
     const reversed =
       isCalendarDate(start.value) && isCalendarDate(end.value) && start.value > end.value;
@@ -72,6 +77,9 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
 - Both calendars use the same `weekStartsOn` and `showWeekNumbers` props in React.
   In HTML pass the same options to both connections. The default follows the locale and
   hides week numbers. Enable `showWeekNumbers` with `weekStartsOn={1}` for ISO weeks.
+- Pass `dayMarker(date)` to describe events in both calendars. A nonblank description
+  marks the day with a bar and supplies its accessible description. Explain the bar near
+  the fields. Markers leave endpoint and interior date checks unchanged.
 - The fields stack when they cannot fit side by side. Adjust `--s2g-date-range-min-width` per
   field and `--s2g-date-range-gap` on the group to tune wrapping and spacing.
 
@@ -91,10 +99,11 @@ export function ReportingPeriod() {
   return (
     <DateRangeField
       legend="Reporting period"
-      hint="Choose 3 to 7 days, starting and ending on weekdays."
+      hint="Choose 3 to 7 days, starting and ending on weekdays. A bar marks the team meeting."
       dayCount
       weekStartsOn={1}
       showWeekNumbers
+      dayMarker={(date) => (date === '2027-06-11' ? 'Team meeting' : undefined)}
       minDays={3}
       maxDays={7}
       isDateDisabled={isWeekend}

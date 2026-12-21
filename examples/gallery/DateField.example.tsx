@@ -11,6 +11,10 @@ const visitDates = [
   { label: 'Fair · Jul 1', date: '2027-07-01' },
 ];
 
+function visitEvent(date: string) {
+  return visitDates.find((visit) => visit.date === date)?.label;
+}
+
 function isClosed(date: string) {
   const day = new Date(date).getUTCDay();
   return day === 0 || day === 6 || date === '2027-06-16';
@@ -35,6 +39,10 @@ function DateFieldDemo() {
   return (
     <div className="field-demo">
       {weeks.control}
+      <span>
+        <span aria-hidden="true">━ </span>
+        Scheduled event
+      </span>
       <FormField
         label="Visit date"
         hint={excludeClosed ? `${format} Closed on weekends and June 16, 2027.` : format}
@@ -44,6 +52,7 @@ function DateFieldDemo() {
           {...weeks.options}
           name="visit"
           presets={visitDates}
+          dayMarker={visitEvent}
           isDateDisabled={excludeClosed ? isClosed : undefined}
           min={limited ? '2027-06-01' : undefined}
           max={limited ? '2027-06-30' : undefined}
