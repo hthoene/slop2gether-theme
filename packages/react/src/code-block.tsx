@@ -85,6 +85,8 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
 ) {
   const labelId = useId();
   const codeId = useId();
+  const ariaDisabled = props['aria-disabled'];
+  const locked = ariaDisabled === true || ariaDisabled === 'true';
   const [expanded, setExpanded] = useState(false);
   const limit = Number.isSafeInteger(previewLines) && previewLines > 0 ? previewLines : 0;
   const styled = text && (lineNumbers || highlightLines?.length || highlightQuery?.length);
@@ -108,6 +110,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
         <Button
           aria-controls={codeId}
           aria-describedby={labelId}
+          aria-disabled={ariaDisabled}
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
@@ -116,7 +119,11 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
         </Button>
       )}
       <label className="s2g-choice">
-        <Checkbox defaultChecked={defaultWrap} aria-describedby={labelId} />
+        <Checkbox
+          defaultChecked={defaultWrap}
+          aria-describedby={labelId}
+          aria-disabled={ariaDisabled}
+        />
         {wrapLabel}
       </label>
       <pre id={codeId} tabIndex={0} role="group" aria-labelledby={labelId} dir="ltr">
@@ -133,7 +140,11 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
           <code>{visible.join('')}</code>
         )}
       </pre>
-      <CopyButton {...copyButtonProps} text={text} />
+      <CopyButton
+        {...copyButtonProps}
+        text={text}
+        aria-disabled={locked || copyButtonProps?.['aria-disabled']}
+      />
     </figure>
   );
 });

@@ -65,6 +65,10 @@ Load the base and `components/code-block.css`, which includes [Checkbox](checkbo
   Copy the full `code.textContent` without trimming, or use the original string if only the
   preview is in the DOM. Generated numbers stay out of the clipboard. Keep IDs unique and
   the code selectable if clipboard access fails.
+- **Locked controls** — Set `aria-disabled="true"` on the figure and its buttons and checkbox.
+  Cancel activation in your handlers, including the checkbox's default click action. Preserve
+  the current preview and wrapping. Keep the controls focusable and the code selectable and
+  scrollable.
 
 ## React
 
@@ -114,3 +118,8 @@ Each block starts with horizontal scrolling unless you set `defaultWrap`. Use `w
 translate “Wrap lines”.
 Use `copyButtonProps` to customize the button label, feedback messages and handlers.
 The ref and native attributes target the figure.
+
+Set `aria-disabled={true}` or `aria-disabled="true"` on CodeBlock to lock the preview, wrapping
+and copy controls. They stay focusable and keep their current state. Readers can still select
+and scroll through the visible code. To disable just the copy button, set `disabled`
+or `'aria-disabled'` in `copyButtonProps`. The button stays disabled when you unlock the block.

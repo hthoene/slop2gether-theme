@@ -1,6 +1,6 @@
 {
   "name": "CodeBlock",
-  "useWhen": "Show and copy code or commands. Expand a preview, count hidden matching lines, number lines, highlight matches or ranges, wrap or scroll.",
+  "useWhen": "Show and copy code or commands. Expand a preview, count hidden matching lines, number lines, highlight matches or ranges, wrap or scroll. Lock the controls while keeping code scrollable.",
   "selector": ".s2g-code-block",
   "spec": "code-block.md"
 }
