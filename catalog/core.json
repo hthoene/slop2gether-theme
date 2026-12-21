@@ -80,7 +80,7 @@
     },
     {
       "name": "FileInput",
-      "useWhen": "Drag and drop files or choose them with the system picker. Long names wrap in narrow forms.",
+      "useWhen": "Drag and drop files or choose them with the system picker. Remove individual files before submitting.",
       "selector": ".s2g-file-input",
       "spec": "file-input.md"
     },
