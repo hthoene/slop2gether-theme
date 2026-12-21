@@ -144,7 +144,14 @@ export function validateTime(input, validationError = input.dataset.s2gTimeError
   input.setCustomValidity(error || validationError);
 }
 
-function commit(input, value) {
+export function isTimeAvailable(value, options) {
+  const time = parse(value);
+  if (time === null) return false;
+  const limits = timeConstraints(options, options.stepBase, options.disabledTimes?.join(' '));
+  return limits.nearest(time) === time;
+}
+
+export function commitTime(input, value) {
   if (input.readOnly || input.matches(':disabled') || input.value === value) return;
   input.setRangeText(value, 0, input.value.length, 'end');
   const Event = input.ownerDocument.defaultView.Event;
@@ -267,7 +274,7 @@ function showPicker(input, panel) {
   }
   apply.onclick = () => {
     panel.hidePopover();
-    commit(input, selectedTime());
+    commitTime(input, selectedTime());
   };
   render(-1);
   panel.ownerDocument.defaultView.requestAnimationFrame(() => {
@@ -295,10 +302,10 @@ function stepTime(input, event) {
       if (next === null && wraps && current <= max) next = nearest(day - 1, min);
     }
   }
-  if (next !== null) commit(input, format(next, precision(input, next, stride)));
+  if (next !== null) commitTime(input, format(next, precision(input, next, stride)));
 }
 
-export function connectTimeField(input, trigger, panel) {
+export function connectTimeField(input, trigger, panel, onEdit) {
   const disconnect = connectPopover(trigger, panel);
   function open(event) {
     if (event.newState !== 'open') return;
@@ -306,6 +313,10 @@ export function connectTimeField(input, trigger, panel) {
     showPicker(input, panel);
   }
   const step = (event) => stepTime(input, event);
+  function update() {
+    validateTime(input);
+    onEdit?.(input.value);
+  }
   function edit(event) {
     if (
       !event.isComposing &&
@@ -315,15 +326,15 @@ export function connectTimeField(input, trigger, panel) {
       const match = /^(\d\d(?::\d\d)?)(\d)$/.exec(input.value);
       if (match) input.setRangeText(':', match[1].length, match[1].length, 'preserve');
     }
-    validateTime(input);
+    update();
   }
   const reset = () =>
     input.ownerDocument.defaultView.queueMicrotask(() => {
       if (panel.matches(':popover-open')) panel.hidePopover();
-      validateTime(input);
+      update();
     });
   const form = input.form;
-  validateTime(input);
+  update();
   panel.addEventListener('beforetoggle', open);
   input.addEventListener('input', edit);
   input.addEventListener('keydown', step);

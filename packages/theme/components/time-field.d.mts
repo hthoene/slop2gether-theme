@@ -8,22 +8,29 @@ type TimeRangeOptions = {
   maxMinutes?: number;
 };
 
+type TimeConstraints = {
+  min?: string;
+  max?: string;
+  step?: number | 'any';
+  disabledTimes?: readonly string[];
+};
+
 export function getTimeRangeState(
   range: TimeRangeOptions,
 ): 'orderError' | 'tooShort' | 'tooLong' | 'overnight' | null;
 export function getTimeRangeDetails(
-  range: TimeRangeOptions & {
-    min?: string;
-    max?: string;
-    step?: number | 'any';
-    stepBase?: { start: string; end: string };
-    disabledTimes?: readonly string[];
-  },
+  range: TimeRangeOptions & TimeConstraints & { stepBase?: { start: string; end: string } },
 ): { state: ReturnType<typeof getTimeRangeState>; durationMs: number | null };
 
+export function isTimeAvailable(
+  value: string,
+  options: TimeConstraints & { stepBase?: string },
+): boolean;
+export function commitTime(input: HTMLInputElement, value: string): void;
 export function validateTime(input: HTMLInputElement, validationError?: string): void;
 export function connectTimeField(
   input: HTMLInputElement,
   trigger: HTMLButtonElement,
   panel: HTMLElement,
+  onEdit?: (value: string) => void,
 ): () => void;

@@ -18,6 +18,13 @@ function TimeFieldDemo() {
       <TimeField
         name="appointment"
         defaultValue="11:30"
+        presets={[
+          { label: 'Opening · 09:00', value: '09:00' },
+          { label: 'Booked · 11:15', value: '11:15' },
+          { label: 'Morning · 11:30', value: '11:30' },
+          { label: 'Lunch · 12:30', value: '12:30' },
+          { label: 'Afternoon · 14:00', value: '14:00' },
+        ]}
         disabledTimes={['11:15', '12:00-13:00']}
         min="09:00"
         max="17:00"

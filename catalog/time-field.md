@@ -85,6 +85,13 @@ import { FormField, TimeField } from '@slop2gether/react';
   <TimeField
     name="appointment"
     defaultValue="11:30"
+    presets={[
+      { label: 'Opening · 09:00', value: '09:00' },
+      { label: 'Booked · 11:15', value: '11:15' },
+      { label: 'Morning · 11:30', value: '11:30' },
+      { label: 'Lunch · 12:30', value: '12:30' },
+      { label: 'Afternoon · 14:00', value: '14:00' },
+    ]}
     disabledTimes={['11:15', '12:00-13:00']}
     min="09:00"
     max="17:00"
@@ -97,6 +104,14 @@ import { FormField, TimeField } from '@slop2gether/react';
 Use `defaultValue` for an initial time or `value` with `onChange` for controlled editing.
 Keep partial edits in state. Refs and handlers target the text input. Set `pickerLabel`
 to name the clock button. Try the [gallery example](../examples/gallery/TimeField.example.tsx).
+
+Pass optional `presets` as a list of `TimePreset` objects with unique labels and 24-hour
+`value` strings. Each button sets the input just like the picker's Set button. Invalid,
+out-of-range, off-step and blocked times are disabled. A read-only or disabled field locks
+all presets. Omit the list or pass an empty array to hide the buttons.
+
+The first available match is marked current after typing, picking a time or resetting
+the form. Equivalent times such as `09:00` and `09:00:00` match. Partial edits stay visible.
 
 ## Interaction and validation
 
