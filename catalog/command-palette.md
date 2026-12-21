@@ -1,0 +1,105 @@
+# CommandPalette
+
+Use this modal for searchable application actions. For a short contextual list use
+[ActionMenu](action-menu.md). For choosing a field value use [Combobox](combobox.md).
+Load the full theme or combine `base.css` with `components/command-palette.css`, which
+includes Dialog, SearchField and Button styles.
+
+## HTML
+
+This snapshot shows a filtered list. Supply the interactions below in application code or
+use the React component. Keep IDs unique across instances.
+
+```html
+<div data-s2g-theme="keynote">
+  <button class="s2g-button" type="button" aria-haspopup="dialog">Open commands</button>
+  <dialog class="s2g-dialog s2g-command-palette" closedby="any" aria-labelledby="commands">
+    <h2 class="s2g-dialog-title" id="commands">Newsletter commands</h2>
+    <div class="s2g-search-field">
+      <input
+        class="s2g-text-field"
+        type="search"
+        autocomplete="off"
+        aria-label="Search actions"
+        placeholder="Search actions"
+        value="show"
+        aria-autocomplete="list"
+        aria-controls="actions"
+        aria-activedescendant="drafts"
+        aria-describedby="keys"
+      />
+      <button type="button" aria-label="Clear search">
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+          <path d="M4 4l8 8M12 4l-8 8" stroke-width="1.75" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <div class="s2g-command-results" tabindex="-1">
+      <div role="listbox" id="actions" aria-labelledby="commands">
+        <div role="option" aria-selected="true" id="drafts">Show drafts</div>
+        <div role="option" aria-selected="false" id="sent">Show sent issues</div>
+      </div>
+      <div role="status"></div>
+    </div>
+    <div class="s2g-command-footer">
+      <span id="keys">↑ ↓ to navigate · Enter to run</span>
+      <button class="s2g-button" type="button">Close</button>
+    </div>
+  </dialog>
+</div>
+```
+
+- Focus the trigger before calling `showModal()` so [Dialog](dialog.md) restores focus on
+  dismissal. Keep search first in the tab order. Select the existing query on focus.
+- Match the trimmed query anywhere in a label or its keywords, ignoring case. Start with
+  the first match. Clear search restores the full list and focuses the field.
+- With focus in search, Up and Down wrap through results. Keep `aria-activedescendant` and
+  `aria-selected` in sync and scroll the active option into view. Preserve IME composition.
+  With no matches, remove `aria-activedescendant`, announce the empty message and ignore Enter.
+- Enter runs the active action. Clicking or tapping runs the chosen row. Close before
+  dispatching the command so the action can move focus to its destination.
+- Escape overrides [SearchField](search-field.md) clearing. Call `requestClose()` for Escape
+  and Close. A backdrop click or tap also cancels. Never dispatch commands from a close event.
+- Set `--s2g-dialog-width` and `--s2g-command-results-height` (default five rows) locally.
+  Keep the results area stable while filtering. Let long labels wrap and scroll results
+  independently. Reduced motion skips the dialog fade and row transitions.
+
+## React
+
+```tsx
+import { useRef, useState } from 'react';
+import { Button, CommandPalette } from '@slop2gether/react';
+
+export function Issues() {
+  const palette = useRef<HTMLDialogElement>(null);
+  const [view, setView] = useState('Drafts');
+  return (
+    <div data-s2g-theme="daylight">
+      <Button
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          event.currentTarget.focus();
+          palette.current?.showModal();
+        }}
+      >
+        Open commands
+      </Button>
+      <CommandPalette
+        ref={palette}
+        label="Newsletter commands"
+        items={[
+          { value: 'Drafts', label: 'Show drafts' },
+          { value: 'Sent', label: 'Show sent issues', keywords: 'published' },
+        ]}
+        onAction={setView}
+      />
+      <p role="status">Current view: {view}</p>
+    </div>
+  );
+}
+```
+
+Pass only available actions with unique, stable string values. The application owns permissions
+and confirmation for destructive commands. The ref targets the native dialog. Keeping it mounted
+retains the query between uses. Localize `label`, `searchLabel`, `clearLabel`, `closeLabel`,
+`emptyMessage` and `hint` along with the items.
