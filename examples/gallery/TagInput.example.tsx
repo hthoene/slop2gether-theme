@@ -13,7 +13,7 @@ const sample = [
 ].join('\n');
 
 function TagInputDemo() {
-  const [tags, setTags] = useState(['Typography', 'Color', 'Icons', 'Spacing', 'Motion']);
+  const [tags, setTags] = useState(['Typography', 'Color', 'I', 'Spacing', 'M']);
   const [readOnly, setReadOnly] = useState(false);
   const [submitted, setSubmitted] = useState<string[]>();
   const [ignoreCase, setIgnoreCase] = useState(true);

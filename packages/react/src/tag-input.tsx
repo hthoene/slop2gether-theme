@@ -38,6 +38,7 @@ type EditorProps = DraftFieldProps &
 
 type TagLabels = {
   tagsLabel?: string;
+  moreWithErrorsLabel?: (count: number, errorCount: number) => string;
   tagError?: (tag: string) => string | null | undefined;
   readOnlyLabel?: string;
   removeLabel?: (tag: string) => string;
@@ -149,6 +150,7 @@ type FocusTarget = { tag: string; action: 'edit' | 'remove' };
 type TagItemProps = TagListProps & {
   tag: string;
   hidden: boolean;
+  error?: string | null;
   onRemove: () => void;
   focusTag: { current: FocusTarget | null };
 };
@@ -157,14 +159,13 @@ function TagActions({
   tag,
   editable,
   readOnly,
-  tagError,
+  error,
   editLabel = (label) => `Edit ${label}`,
   removeLabel = (label) => `Remove ${label}`,
   onRemove,
   onEdit,
 }: TagItemProps & { onEdit: () => void }) {
   const id = useId();
-  const error = tagError?.(tag);
   const description = error ? id : undefined;
   const label = (
     <span dir="auto">
@@ -299,14 +300,20 @@ function TagList({
   tagsLabel = 'Tags',
   maxVisible,
   moreLabel = (count) => (count === 1 ? 'Show 1 more tag' : `Show ${count} more tags`),
+  moreWithErrorsLabel = (count, errorCount) =>
+    `${moreLabel(count)} (${errorCount} ${errorCount === 1 ? 'error' : 'errors'})`,
   collapseLabel = 'Show fewer tags',
   ...props
 }: TagListProps) {
   const focusTag = useRef<FocusTarget | null>(null);
-  const { value, input, onValueChange } = props;
+  const { value, input, onValueChange, tagError } = props;
+  const errors = tagError && value.map((tag) => tagError(tag));
   const { visibleCount, withToggle } = useFilterDisclosure(value.length, {
     maxVisible,
-    moreLabel,
+    moreLabel(count) {
+      const errorCount = errors?.slice(-count).filter(Boolean).length;
+      return errorCount ? moreWithErrorsLabel(count, errorCount) : moreLabel(count);
+    },
     collapseLabel,
   });
 
@@ -323,6 +330,7 @@ function TagList({
       key={`tag-${tag}`}
       {...props}
       tag={tag}
+      error={errors?.[index]}
       hidden={index >= visibleCount}
       focusTag={focusTag}
       onRemove={() => remove(index)}
@@ -360,6 +368,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     tagCount,
     maxVisible,
     moreLabel,
+    moreWithErrorsLabel,
     collapseLabel,
     duplicateMessage = 'This tag already exists.',
     limitMessage = maxTags === 0
@@ -434,6 +443,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
           readOnly={field.readOnly}
           maxVisible={maxVisible}
           moreLabel={moreLabel}
+          moreWithErrorsLabel={moreWithErrorsLabel}
           collapseLabel={collapseLabel}
           ignoreCase={ignoreCase}
           duplicateMessage={duplicateMessage}
