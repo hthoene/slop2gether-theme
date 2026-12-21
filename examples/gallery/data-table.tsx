@@ -214,6 +214,26 @@ type ReportTableProps = ReportHeadersProps &
     };
   };
 
+function PageDetailsButton({ items, expansion }: Pick<ReportTableProps, 'items' | 'expansion'>) {
+  const { expandedIds, onExpansionChange } = expansion;
+  const allExpanded = items.every(({ file }) => expandedIds.has(file));
+
+  function toggle() {
+    const next = new Set(expandedIds);
+    for (const { file } of items) {
+      if (allExpanded) next.delete(file);
+      else next.add(file);
+    }
+    onExpansionChange(next);
+  }
+
+  return (
+    <Button onClick={toggle} style={{ flex: '0 1 16rem' }}>
+      {allExpanded ? 'Hide' : 'Show'} all details on this page
+    </Button>
+  );
+}
+
 function ReportTable({
   tableRef,
   items,
@@ -481,6 +501,7 @@ export function DataTableDemo() {
           <bdi>{count > 1 ? `${position} of ${total}` : total}</bdi>
         </p>
         <Pagination aria-label="Recent exports" style={{ flex: '0 1 18rem' }} {...paging} />
+        {count > 0 && <PageDetailsButton items={table.items} expansion={table.expansion} />}
       </div>
       {count ? (
         <ReportTable
