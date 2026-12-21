@@ -7,7 +7,7 @@ choice or [Checkbox](checkbox.md) for a few visible choices. Load the full theme
 ## HTML
 
 The search field offers only unselected options. Keep selected values in a separate list.
-This example shows the closed state after adding Typography. Implement the popup with the
+Here, Accessibility is required and Typography is optional. Implement the popup with the
 [Combobox keyboard and positioning rules](combobox.md#html) and the Popover API.
 
 ```html
@@ -63,6 +63,21 @@ This example shows the closed state after adding Typography. Implement the popup
     <div aria-live="polite">
       <ul class="s2g-active-filters" role="list" aria-label="Selected topics">
         <li>
+          <span data-fixed>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <rect x="3" y="7" width="10" height="7" rx="1.5" />
+              <path d="M5 7V5a3 3 0 0 1 6 0v2" />
+            </svg>
+            <span>Required: Accessibility</span>
+          </span>
+        </li>
+        <li>
           <button type="button" aria-label="Remove Typography">
             <span>Typography</span>
             <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
@@ -71,10 +86,11 @@ This example shows the closed state after adding Typography. Implement the popup
           </button>
         </li>
         <li role="none">
-          <button type="button" data-clear-all>Clear all topics</button>
+          <button type="button" data-clear-all>Clear optional topics</button>
         </li>
       </ul>
     </div>
+    <input type="hidden" name="topics" value="a11y" />
     <input type="hidden" name="topics" value="type" />
   </fieldset>
 </div>
@@ -83,11 +99,12 @@ This example shows the closed state after adding Typography. Implement the popup
 - Type to filter and use Up or Down to move through matches. Enter or a click adds the
   highlighted or clicked option once. Close the popup, clear the query and keep input focus.
   Escape and blur discard only the query. Distinguish no matches from all options selected.
-- Tab to a selected item. Click, Space or Enter removes it and makes it available again.
-  Follow [ActiveFilters](active-filters.md) for focus after removal. Focus the next item,
-  the previous one at the end or the search field when the list empties. Omit an empty list.
-- Optionally append a `data-clear-all` button after the last choice. On activation, remove
-  all selections and their hidden inputs, then return focus to the search field.
+- Mark required choices with `data-fixed` text and a lock as in [ActiveFilters](active-filters.md).
+  Tab visits only removable choices. Click, Space or Enter removes one and makes it available
+  again. Focus the next removable choice, the previous one at the end or the search field
+  after the last optional choice is removed. Omit an empty list.
+- Optionally append a `data-clear-all` button while any choice is removable. Clear only optional
+  choices and their hidden inputs, then return focus to the search field.
 - At a selection limit, close the popup, stop loading suggestions, make the search input
   read-only and disable the toggle. Keep removal buttons available. Link a visible
   `role="status"` message directly inside the fieldset to the input with `aria-describedby`.
@@ -102,11 +119,12 @@ import { useState } from 'react';
 import { FormField, MultiSelect } from '@slop2gether/react';
 
 export function Topics() {
-  const [selected, setSelected] = useState(['type']);
+  const [selected, setSelected] = useState(['a11y', 'type']);
   return (
     <FormField label="Workshop topics">
       <MultiSelect
         options={[
+          { value: 'a11y', label: 'Accessibility' },
           { value: 'type', label: 'Typography', group: 'Visual design' },
           {
             value: 'color',
@@ -118,7 +136,8 @@ export function Topics() {
           { value: 'motion', label: 'Motion design', group: 'Interaction' },
           { value: 'viz', label: 'Data visualization', keywords: 'charts graphs' },
         ]}
-        maxSelections={2}
+        fixedValues={['a11y']}
+        maxSelections={3}
         name="topics"
         value={selected}
         onValueChange={setSelected}
@@ -126,7 +145,7 @@ export function Topics() {
         listLabel="Workshop topics"
         unavailableLabel="Full"
         selectedLabel="Selected topics"
-        clearAllLabel="Clear all topics"
+        clearAllLabel="Clear optional topics"
       />
     </FormField>
   );
@@ -137,14 +156,18 @@ For local filtering, pass the complete list with unique, nonempty option values.
 in selection order without duplicates. Read values with `formData.getAll('topics')`.
 Add FormField styles if using the wrapper.
 
-Pass a localized `clearAllLabel` to show a button whenever the selection is nonempty.
-Activating it calls `onValueChange([])` once and returns focus to the search field. You can
-immediately search for the same choices again, including loaded options, even after reaching
-the selection limit. Omit the label to offer individual removal only.
+Include required IDs in both `value` and `fixedValues`. Only IDs in `value` are selected.
+Fixed choices count toward `maxSelections`, stay in the form and have no remove button.
+Localize the visible “Required” text with `fixedLabel={(label) => ...}`.
+
+Pass a localized `clearAllLabel` to show a button while any choice is removable. Activating
+it calls `onValueChange` once with the fixed IDs in selection order (an empty array if none
+are fixed) and returns focus to the search field. You can immediately search for the removed
+choices again, including loaded options. Omit the label to offer individual removal only.
 
 Use [option descriptions](combobox.md#describe-suggestions) to distinguish suggestions with
 the same label by city or team. Each chip includes the description in parentheses, for example
-“Maya Patel (Bristol)”. The remove button and your `removeLabel` callback use that full text.
+“Maya Patel (Bristol)”. Both `removeLabel` and `fixedLabel` receive that full text.
 The form submits only the unique value.
 
 Add [local search keywords](combobox.md#search-local-options) to an option to match alternative
@@ -154,7 +177,7 @@ with that label and submits `viz`. Selected options stay hidden until removed.
 Set `group` on initial or loaded options to [group suggestions](combobox.md#group-suggestions).
 Only groups with matching, unselected options appear. Arrow keys skip headings and disabled
 options. Set `disabled: true` to keep a suggestion visible while preventing selection. Customize
-its “Unavailable” text with `unavailableLabel`. A previously selected item stays removable.
+its “Unavailable” text with `unavailableLabel`. A selected item stays removable unless fixed.
 
 The ref, label and field descriptions target the search input. Localize `selectedLabel`,
 `removeLabel={(label) => ...}` and `allSelectedMessage` alongside the Combobox labels and
@@ -166,7 +189,7 @@ between search and selections, `--s2g-active-filters-gap` between items and
 
 Pass a nonnegative integer as `maxSelections` to cap both local and loaded choices. Omit it
 for unlimited selections. At the limit the input shows the count, keeps focus and stops
-accepting searches. Tab to a choice and press Space to remove it. Customize `limitMessage`
+accepting searches. Tab to an optional choice and press Space to remove it. Customize `limitMessage`
 to explain how to make room in the user's language. Keep any existing choices when lowering
 the limit. They remain visible and submit until removed.
 
