@@ -1,6 +1,6 @@
 {
   "name": "LineChart",
-  "useWhen": "Show a trend or compare time series on one scale with gaps, latest readings, a zero line, a target or a target range.",
+  "useWhen": "Show a trend or compare time series on one scale with gaps, highs and lows, latest readings, a zero line, a target or a target range.",
   "selector": ".s2g-line-chart",
   "spec": "line-chart.md"
 }
