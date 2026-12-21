@@ -8,6 +8,7 @@ import {
   FormField,
   Highlight,
   SearchField,
+  Select,
   SettingRow,
   Stack,
   Switch,
@@ -20,11 +21,28 @@ type HistoryProps = { events: readonly Activity[]; presets?: DateRangeFieldProps
 
 const allDates = { start: '', end: '' };
 
-function prepareEvents(events: readonly Activity[]) {
+function prepareEvents(events: readonly Activity[], timeZone: string) {
+  const format = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
   return events
     .map((item) => {
-      const dateTime = new Date(item.dateTime).toISOString();
-      return { ...item, dateTime, day: dateTime.slice(0, 10), time: dateTime.slice(11, 16) };
+      const instant = new Date(item.dateTime);
+      const { year, month, day, hour, minute } = Object.fromEntries(
+        format.formatToParts(instant).map(({ type, value }) => [type, value]),
+      );
+      return {
+        ...item,
+        dateTime: instant.toISOString(),
+        day: `${year.padStart(4, '0')}-${month}-${day}`,
+        time: `${hour}:${minute}`,
+      };
     })
     .sort((a, b) => b.dateTime.localeCompare(a.dateTime));
 }
@@ -57,14 +75,16 @@ function HistoryResults({
   events,
   query,
   range,
+  timeZone,
   ignoreAccents,
 }: {
   events: readonly Activity[];
   query: string;
+  timeZone: string;
   ignoreAccents: boolean;
   range: DateRangeFieldProps['value'];
 }) {
-  const timeline = useMemo(() => prepareEvents(events), [events]);
+  const timeline = useMemo(() => prepareEvents(events, timeZone), [events, timeZone]);
   const { start, end } = range;
   const invalid = (start && !isCalendarDate(start)) || (end && !isCalendarDate(end));
   const reversed = end && start > end;
@@ -95,7 +115,7 @@ function HistoryResults({
         aria-label="Activity by day"
         items={items}
         groupByDay
-        timeZone="UTC"
+        timeZone={timeZone}
         locale="en-GB"
       />
     </>
@@ -106,6 +126,7 @@ export function ActivityHistory({ events, presets }: HistoryProps) {
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [ignoreAccents, setIgnoreAccents] = useState(false);
+  const [timeZone, setTimeZone] = useState('UTC');
   const [range, setRange] = useState(allDates);
   const filters = [];
   if (query.trim()) filters.push({ id: 'query', label: `Search: ${query.trim()}` });
@@ -128,8 +149,15 @@ export function ActivityHistory({ events, presets }: HistoryProps) {
           onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
         />
       </SettingRow>
+      <SettingRow label="Time zone">
+        <Select value={timeZone} onChange={(event) => setTimeZone(event.currentTarget.value)}>
+          <option value="UTC">UTC</option>
+          <option value="America/New_York">New York</option>
+          <option value="Europe/Berlin">Berlin</option>
+        </Select>
+      </SettingRow>
       <DateRangeField
-        legend="Date range (UTC)"
+        legend="Date range"
         value={range}
         onValueChange={setRange}
         presets={presets}
@@ -147,7 +175,13 @@ export function ActivityHistory({ events, presets }: HistoryProps) {
           setRange(allDates);
         }}
       />
-      <HistoryResults events={events} query={query} range={range} ignoreAccents={ignoreAccents} />
+      <HistoryResults
+        events={events}
+        query={query}
+        range={range}
+        timeZone={timeZone}
+        ignoreAccents={ignoreAccents}
+      />
     </Stack>
   );
 }
@@ -161,13 +195,13 @@ const activity = [
   },
   {
     id: 'approved',
-    dateTime: '2026-03-06T08:15:00Z',
+    dateTime: '2026-03-06T00:15:00Z',
     event: 'Café guide draft approved',
     details: 'Maya approved Studio notes.',
   },
   {
     id: 'updated',
-    dateTime: '2026-03-05T16:40:00Z',
+    dateTime: '2026-03-05T23:40:00Z',
     event: 'Café guide cover updated',
     details: 'Théo added a photo to Studio notes.',
   },

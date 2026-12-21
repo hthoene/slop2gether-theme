@@ -63,7 +63,10 @@ Remove individual filters or choose **Clear all filters** to restore the full ti
 Copy [ActivityHistory](activity-history.tsx) from **Code examples** into a themed React app.
 Pass `events` with stable IDs, ISO timestamps including a time zone, event titles and optional
 text details. Supply optional date shortcuts via `presets`. Both date bounds are inclusive
-and can be left open. Filtering and grouping use UTC, with the newest events first.
+and can be left open. The selected time zone (UTC by default) determines which events match
+the dates, how they group by day and which times appear. The newest events always come first.
+Try **6 Mar** with no search terms. Berlin includes the cover update, while in New York
+even the approval falls on the previous day.
 
 ## Notification inbox template
 
