@@ -36,6 +36,16 @@ Pass an array of members, `'loading'` or `'error'` as `members` and your load fu
 `onRetry`. Keep the list mounted across requests to preserve the query. The sample team and
 `SearchableListDemo` are only needed for the interactive preview.
 
+## List and detail template
+
+Choose **Templates** or open `#example-list-detail`. Select a workshop to see its details
+alongside the list. Set the card width to **320 px**, search for `studio`, scroll down and
+open **Bookbinding**. **Back to workshops** restores focus to that workshop in the filtered list.
+
+Copy [ListDetail](list-detail.tsx) from **Code examples** into a themed React app. Pass
+`workshops` with stable, unique IDs. Keep the list mounted while viewing details to preserve
+its scroll position. The layout switches to a single pane below 560 px of container width.
+
 ## Follow the system in another app
 
 With the theme CSS loaded, subscribe to the current mode and subsequent changes. The callback
