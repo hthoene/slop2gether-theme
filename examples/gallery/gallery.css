@@ -250,6 +250,7 @@ h1 {
     > :is(
       #example-side-navigation,
       #example-site-footer,
+      #example-contact-section,
       #example-feature-section,
       #example-breadcrumbs,
       #example-pagination,
@@ -257,7 +258,9 @@ h1 {
       #example-responsive-grid,
       #example-resizable-panels,
       #example-page-header,
+      #example-site-header,
       #example-hero,
+      #example-pricing-section,
       #example-list-detail,
       #example-notification-inbox,
       #example-metrics-dashboard,

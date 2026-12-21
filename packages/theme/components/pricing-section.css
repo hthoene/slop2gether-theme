@@ -1,0 +1,47 @@
+@import './section.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-pricing-section > div > dl {
+  container-type: inline-size;
+  margin: 0;
+  border-block-end: var(--s2g-border-width) solid var(--s2g-border);
+
+  & > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(40%);
+    grid-template-areas:
+      'name price'
+      'includes includes';
+    align-items: baseline;
+    gap: var(--s2g-space-1) var(--s2g-space-3);
+    padding-block: var(--s2g-pricing-section-row-padding, var(--s2g-space-4));
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+
+    @container (inline-size >= 36em) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 0.65fr);
+      grid-template-areas: 'name includes price';
+      column-gap: var(--s2g-space-5);
+    }
+
+    & > dt {
+      grid-area: name;
+      font-weight: var(--s2g-weight-semibold);
+    }
+
+    & > dd {
+      margin: 0;
+    }
+
+    & > dd:first-of-type {
+      grid-area: includes;
+      color: var(--s2g-text-secondary);
+      text-wrap: pretty;
+    }
+
+    & > dd:last-of-type {
+      grid-area: price;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--s2g-weight-semibold);
+      text-align: end;
+    }
+  }
+}

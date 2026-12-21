@@ -273,7 +273,7 @@ const templateCards = [
     id: 'example-metrics-dashboard',
     selector:
       'MetricsDashboard SegmentedControl ResponsiveGrid Metric BarChart DataTable ' +
-      'SettingRow Switch Card Stack KPI date range',
+      'SettingRow Switch Button Stack Typography KPI date range',
     useWhen: 'Compare visits, orders or conversion with an earlier month for each traffic source.',
     icon: 'M3 3v18h18 M7 17v-6h2v6z M12 17V5h2v12z M17 17V8h2v9z',
     render: MetricsDashboardDemo,

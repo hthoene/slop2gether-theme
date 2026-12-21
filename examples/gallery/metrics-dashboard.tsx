@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   BarChart,
   Button,
-  Card,
   DataTable,
   Metric,
   type MetricProps,
@@ -63,20 +62,17 @@ function PeriodMetrics({ period, previous }: { period: Period; previous?: Period
   }
 
   return (
-    <ResponsiveGrid
-      aria-live="polite"
-      aria-atomic="true"
-      style={{ '--s2g-grid-min-width': '12rem', gridAutoRows: 'minmax(4.5lh, auto)' }}
-    >
+    <div className="store-summary" aria-live="polite" aria-atomic="true">
+      <Metric
+        className="store-orders"
+        label="Orders"
+        value={count.format(current.orders)}
+        comparison={comparison('orders')}
+      />
       <Metric
         label="Visits"
         value={count.format(current.visits)}
         comparison={comparison('visits')}
-      />
-      <Metric
-        label="Orders"
-        value={count.format(current.orders)}
-        comparison={comparison('orders')}
       />
       <Metric
         label="Conversion"
@@ -84,7 +80,7 @@ function PeriodMetrics({ period, previous }: { period: Period; previous?: Period
         missingLabel="—"
         comparison={comparison('conversion')}
       />
-    </ResponsiveGrid>
+    </div>
   );
 }
 
@@ -186,9 +182,12 @@ function ChannelBreakdown({ period, previous, periods }: ChannelBreakdownProps) 
   const rows = channelRows(period.channels, metric.id, baseline, sort);
 
   return (
-    <ResponsiveGrid style={{ '--s2g-grid-min-width': '27rem' }}>
-      <Card heading={`${metric.label} by source`} headingAs="h3">
-        <Stack>
+    <ResponsiveGrid style={{ '--s2g-grid-min-width': '27rem', alignItems: 'start' }}>
+      <Stack>
+        <Typography as="h3" variant="heading" style={{ fontSize: '1rem' }}>
+          {metric.label} by source
+        </Typography>
+        <Stack gap="small">
           <SegmentedControl
             label="Chart metric"
             items={chartMetrics.map(({ id, label }) => ({ value: id, label }))}
@@ -207,7 +206,7 @@ function ChannelBreakdown({ period, previous, periods }: ChannelBreakdownProps) 
           </SettingRow>
           <BarChart {...chartProps(periods, period.label, rows, metric, baseline)} />
         </Stack>
-      </Card>
+      </Stack>
       <ChannelTable
         label={baseline ? `${period.label} · Change from ${baseline.label}` : period.label}
         rows={rows}
@@ -292,19 +291,14 @@ function SourceFilter({ sources, selected, onChange }: SourceFilterProps) {
   }
 
   return (
-    <Stack direction="row" gap="small" role="group" aria-label="Traffic sources">
-      <Button
-        aria-pressed={!selected.length}
-        variant={selected.length ? 'secondary' : 'primary'}
-        onClick={() => onChange([])}
-      >
+    <Stack className="store-sources" direction="row" role="group" aria-label="Traffic sources">
+      <Button aria-pressed={!selected.length} onClick={() => onChange([])}>
         All sources
       </Button>
       {sources.map((source) => (
         <Button
           key={source}
           aria-pressed={selected.includes(source)}
-          variant={selected.includes(source) ? 'primary' : 'secondary'}
           onClick={() => toggle(source)}
         >
           {source}
@@ -346,12 +340,13 @@ export function MetricsDashboard({ periods: allPeriods }: { periods: Period[] })
   }
 
   return (
-    <Stack>
+    <Stack className="store-dashboard">
+      <style>{dashboardStyles}</style>
       <Stack direction="row" justify="space-between">
         <Typography as="h3" variant="heading">
           Online store
         </Typography>
-        <Stack direction="row" gap="small">
+        <Stack className="store-period" direction="row" gap="small">
           <span>Reporting month</span>
           <SegmentedControl
             label="Reporting month"
@@ -361,7 +356,7 @@ export function MetricsDashboard({ periods: allPeriods }: { periods: Period[] })
           />
         </Stack>
         {periods.length > 1 && (
-          <Stack direction="row" gap="small">
+          <Stack className="store-period" direction="row" gap="small">
             <span>Compare with</span>
             <SegmentedControl
               label="Compare with earlier month"
@@ -378,6 +373,95 @@ export function MetricsDashboard({ periods: allPeriods }: { periods: Period[] })
     </Stack>
   );
 }
+
+const dashboardStyles = `
+  .store-dashboard {
+    container-type: inline-size;
+  }
+
+  @container (inline-size < 21rem) {
+    .store-dashboard .store-period {
+      flex-direction: column;
+      align-items: stretch;
+      inline-size: 100%;
+    }
+  }
+
+  .store-dashboard .store-sources {
+    gap: var(--s2g-space-1);
+  }
+
+  .store-dashboard .store-sources > .s2g-button {
+    padding-inline: var(--s2g-space-2);
+    border-color: transparent;
+    background: transparent;
+    color: var(--s2g-text-secondary);
+
+    @container (inline-size < 24rem) {
+      min-inline-size: 25%;
+    }
+
+    &:hover {
+      background: var(--s2g-surface-sunken);
+      color: var(--s2g-text);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--s2g-border-control);
+      background: var(--s2g-surface-sunken);
+      color: var(--s2g-accent-text);
+
+      @media (forced-colors: active) {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .store-dashboard .store-summary {
+    --s2g-metric-value-size: 1.375rem;
+    display: grid;
+    gap: var(--s2g-space-3) var(--s2g-space-6);
+    padding-block: var(--s2g-space-4);
+    margin-block: var(--s2g-space-1);
+    border-block: var(--s2g-border-width) solid var(--s2g-border);
+
+    @container (inline-size >= 18rem) {
+      grid-template-columns: 2fr 3fr;
+    }
+
+    @container (inline-size >= 40rem) {
+      grid-template-columns: 32% 1fr 1.7fr;
+      align-items: center;
+    }
+
+    & > .s2g-metric {
+      min-block-size: 4.5rem;
+    }
+
+    & .store-orders {
+      --s2g-metric-value-size: 2.375rem;
+      grid-column: 1 / -1;
+      min-block-size: 6rem;
+
+      @container (inline-size >= 40rem) {
+        grid-column: auto;
+        padding-inline-end: var(--s2g-space-4);
+        border-inline-end: var(--s2g-border-width) solid var(--s2g-border);
+      }
+
+      & > dt {
+        color: var(--s2g-text);
+        font-size: var(--s2g-font-size-body);
+        font-weight: var(--s2g-weight-semibold);
+      }
+    }
+
+    & .s2g-metric-comparison > [aria-hidden] {
+      inline-size: auto;
+      background: transparent;
+    }
+  }
+`;
 
 const months = [
   {
