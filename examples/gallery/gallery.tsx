@@ -14,6 +14,7 @@ import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
 import { components } from '../../catalog/manifest.json';
 import componentAliases from '../../packages/theme/bin/component-aliases.json';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
+import { FileUpload } from './file-upload';
 import { ListDetailDemo } from './list-detail';
 import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MultiStepForm } from './multi-step-form';
@@ -190,6 +191,16 @@ const cards = [
       'Save or discard profile and alert changes together. Saved settings last until reset or reload.',
     icon: 'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10 M7 4h4v4H7z M13 10h4v4h-4z M7 16h4v4H7z',
     render: SettingsPage,
+  },
+  {
+    name: 'File upload',
+    group: 'Templates',
+    id: 'example-file-upload',
+    selector:
+      'FileUpload FileInput FormField UploadList Stack attachments drop zone progress retry',
+    useWhen: 'Choose files to track their progress. Cancel an upload and retry it from the start.',
+    icon: 'M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5',
+    render: FileUpload,
   },
   {
     name: 'Searchable list',

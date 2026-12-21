@@ -25,6 +25,15 @@ Copy [SettingsPage](settings-page.tsx) from **Code examples** and render it insi
 themed container with the theme CSS loaded. For persistent settings, replace the sample
 values with your data and update the saved snapshot only after a successful save.
 
+## File upload template
+
+Choose **Templates** or open `#example-file-upload`. Pick or drop files to start a local simulation.
+Choose **Cancel** on one file, then **Retry** to restart it while the others continue.
+
+Copy [FileUpload](file-upload.tsx) from **Code examples** into a themed React app. The simulation
+keeps only file names. For real uploads, keep each file by ID before clearing the input and
+replace the timer with progress, cancellation and completion events from your upload service.
+
 ## Searchable list template
 
 Choose **Templates** or open `#example-searchable-list`. Search for `designer`, select **Error**

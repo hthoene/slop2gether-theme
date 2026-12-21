@@ -1,0 +1,58 @@
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { FileInput, FormField, Stack, UploadList, type UploadItem } from '@slop2gether/react';
+
+function advance(item: UploadItem): UploadItem {
+  if (item.status !== 'uploading') return item;
+  const progress = (item.progress ?? 0) + 5;
+  if (progress >= 100) return { id: item.id, name: item.name, status: 'completed' };
+  return { ...item, progress };
+}
+
+export function FileUpload() {
+  const [items, setItems] = useState<UploadItem[]>([]);
+  const nextId = useRef(0);
+  const active = items.some((item) => item.status === 'uploading');
+
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setInterval(() => setItems((current) => current.map(advance)), 500);
+    return () => window.clearInterval(timer);
+  }, [active]);
+
+  function addFiles(event: ChangeEvent<HTMLInputElement>) {
+    const field = event.currentTarget;
+    const additions = Array.from(field.files ?? [], ({ name }): UploadItem => ({
+      id: String(nextId.current++),
+      name,
+      status: 'uploading',
+      progress: 0,
+    }));
+    field.value = '';
+    setItems((current) => [...current, ...additions]);
+  }
+
+  function update(id: string, status: 'canceled' | 'uploading') {
+    setItems((current) =>
+      current.map((item): UploadItem => {
+        if (item.id !== id) return item;
+        const { name } = item;
+        return status === 'canceled' ? { id, name, status } : { id, name, status, progress: 0 };
+      }),
+    );
+  }
+
+  return (
+    <Stack>
+      <FormField label="Attachments" hint="Local simulation only. Files stay on your device.">
+        <FileInput multiple dropLabel="Drop files here or choose files" onChange={addFiles} />
+      </FormField>
+      <UploadList
+        aria-label="Simulated uploads"
+        items={items}
+        labels={{ uploading: 'Simulating upload', completed: 'Simulation complete' }}
+        onCancel={(id) => update(id, 'canceled')}
+        onRetry={(id) => update(id, 'uploading')}
+      />
+    </Stack>
+  );
+}
