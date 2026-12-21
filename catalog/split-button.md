@@ -72,5 +72,8 @@ The main [Button](button.md) defaults to `variant="primary"` and `type="button"`
 and the ref target it. Only this button can submit a form. Set `disabled` or `loading` to block
 both controls. Disable individual menu items with `disabled`. An empty list leaves a single button.
 
+For items with a `shortcut`, pass `shortcutLabels={{ keyNames: { '⇧': 'Shift' } }}` to give the
+[ActionMenu](action-menu.md) a spoken name for the symbol while keeping it visible on the keycap.
+
 `className` and `style` target the wrapper. Adjust `--s2g-action-menu-width` there to fit longer
 commands. Let the main label wrap so the chevron keeps its full touch target.

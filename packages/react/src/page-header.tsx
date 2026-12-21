@@ -4,7 +4,10 @@ import { ActionMenu, type ActionMenuItem, type ActionMenuProps } from './action-
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 
-type SecondaryActions = Pick<ActionMenuProps, 'label' | 'iconOnly' | 'onAction'> & {
+type SecondaryActions = Pick<
+  ActionMenuProps,
+  'label' | 'iconOnly' | 'onAction' | 'shortcutLabels'
+> & {
   items: readonly (Omit<ActionMenuItem, 'children' | 'backLabel' | 'checked'> & {
     children?: never;
     checked?: never;
@@ -21,7 +24,7 @@ export type PageHeaderProps = Omit<ControlProps<'header'>, 'children'> & {
 
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-function PageCommands({ items, onAction, label, iconOnly }: SecondaryActions) {
+function PageCommands({ items, onAction, label, iconOnly, shortcutLabels }: SecondaryActions) {
   const secondary = useRef<HTMLDivElement>(null);
   useClientLayoutEffect(() => connectPageHeaderActions(secondary.current!), []);
 
@@ -42,7 +45,7 @@ function PageCommands({ items, onAction, label, iconOnly }: SecondaryActions) {
           ))}
         </div>
       </div>
-      <ActionMenu {...{ items, onAction, label, iconOnly }} />
+      <ActionMenu {...{ items, onAction, label, iconOnly, shortcutLabels }} />
     </>
   );
 }

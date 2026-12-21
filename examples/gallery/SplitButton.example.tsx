@@ -9,10 +9,11 @@ function SplitButtonDemo() {
     <>
       <SplitButton
         menuLabel="Add a different duration"
-        style={{ '--s2g-action-menu-width': '10.5rem' }}
+        shortcutLabels={{ keyNames: { '⇧': 'Shift' } }}
+        style={{ '--s2g-action-menu-width': '16rem' }}
         items={[
-          { value: '30', label: 'Add 30 minutes' },
-          { value: '60', label: 'Add 1 hour' },
+          { value: '30', label: 'Add 30 minutes', shortcut: ['⇧', 'M'] },
+          { value: '60', label: 'Add 1 hour', shortcut: ['⇧', 'H'] },
         ]}
         onClick={() => setMinutes(minutes + 15)}
         onAction={(value) => setMinutes(minutes + Number(value))}

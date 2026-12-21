@@ -12,6 +12,7 @@ function PageHeaderDemo() {
     <PageHeader
       heading="Community workshop schedule"
       headingAs="h3"
+      style={{ '--s2g-action-menu-width': '17rem' }}
       description={
         <span aria-live="polite">
           {monthLabel.format(new Date(2026, month, 1))} ·{' '}
@@ -25,9 +26,20 @@ function PageHeaderDemo() {
       }
       secondaryActions={{
         label: 'More',
+        shortcutLabels: { keyNames: { Ctrl: 'Control', '←': 'Left arrow' } },
         items: [
-          { value: 'previous', label: 'Previous month', disabled: month === 8 },
-          { value: 'start', label: 'First month', disabled: month === 8 },
+          {
+            value: 'previous',
+            label: 'Previous month',
+            shortcut: ['Ctrl', '←'],
+            disabled: month === 8,
+          },
+          {
+            value: 'start',
+            label: 'First month',
+            shortcut: ['Ctrl', 'Home'],
+            disabled: month === 8,
+          },
           {
             value: 'venue',
             label: hasVenue ? 'Remove venue' : 'Restore venue',
