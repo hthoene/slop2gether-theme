@@ -71,4 +71,5 @@ export function connectTimeField(
   validationMessages?: TimeValidationMessages,
   getEmptyPickerTime?: () => string | undefined,
   getPickerPreview?: (time: string) => string,
+  disabledReason?: (block: string) => string | undefined,
 ): () => void;

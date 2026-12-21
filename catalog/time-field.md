@@ -94,6 +94,7 @@ import { FormField, TimeField } from '@slop2gether/react';
       { label: 'Afternoon · 14:00', value: '14:00' },
     ]}
     disabledTimes={['11:15', '12:00-13:00']}
+    disabledReason={(block) => (block === '11:15' ? 'Already booked' : 'Lunch break')}
     min="09:00"
     max="17:00"
     step={900}
@@ -159,8 +160,14 @@ to `connectTimeField(input, trigger, panel, onEdit, pickerLabels)`. Use `undefin
 - Use `disabledTimes` in React or space-separated entries in `data-s2g-disabled-times` in HTML.
   A single time blocks that exact instant. A range includes its start and excludes its end,
   so `12:00-13:00` leaves 13:00 available. Ranges can overlap or cross midnight.
-  The picker strikes through options with no available times and skips them during navigation.
+  The picker strikes through options with no available times.
   Typing a blocked time keeps the text visible and prevents valid submission.
+- To explain a blocked option, pass `disabledReason(block)` in React or as the ninth argument
+  to `connectTimeField`. Return a short localized reason for the original `disabledTimes` entry,
+  such as `12:00-13:00`. A column option needs the same nonblank reason for every block that
+  covers a step within its bounds. Otherwise the picker skips it during keyboard navigation.
+  Hover, tap or move focus with the arrow keys to read a reason. Screen readers get the same
+  description. Inspecting a blocked option leaves the proposal, preview and input unchanged.
 - Pass `validationMessages` in React or as the sixth argument to `connectTimeField`.
   Each `TimeValidationMessages` entry is optional. Use strings for `invalidFormat` and
   `unavailable`. Return complete messages from `min(min)`, `max(max)`, `range(min, max)`

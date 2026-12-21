@@ -1,6 +1,6 @@
 {
   "name": "TimeRangeField",
-  "useWhen": "Choose a preset or enter start and end times. Show duration, set limits, allow overnight shifts across midnight and check availability at both endpoints or throughout the shift. Translate both pickers and time validation messages together. Explain unavailable presets. Clear both times together. Submit both values even in read-only mode. Suggest the nearest valid start or end for an empty field.",
+  "useWhen": "Choose a preset or enter start and end times. Show duration, set limits, allow overnight shifts across midnight and check availability at both endpoints or throughout the shift. Translate both pickers and time validation messages together. Explain unavailable presets and blocked times in the picker. Clear both times together. Submit both values even in read-only mode. Suggest the nearest valid start or end for an empty field.",
   "selector": ".s2g-time-range-field",
   "spec": "time-range-field.md"
 }
