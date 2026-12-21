@@ -45,6 +45,10 @@
         display: grid;
       }
 
+      &:has(> [data-line='']) {
+        counter-reset: s2g-line calc(var(--s2g-code-start, 1) - 1);
+      }
+
       & > mark {
         background: color-mix(in srgb, var(--s2g-accent) 18%, var(--s2g-surface-sunken));
         color: inherit;
@@ -64,6 +68,14 @@
           color: var(--s2g-text-muted);
           text-align: end;
           user-select: none;
+        }
+      }
+
+      & > [data-line=''] {
+        counter-increment: s2g-line;
+
+        &::before {
+          content: counter(s2g-line) / '';
         }
       }
 

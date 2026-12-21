@@ -17,9 +17,9 @@ Load the base and `components/code-block.css`, which includes [Checkbox](checkbo
       role="group"
       aria-labelledby="styles-label"
       dir="ltr"
-    ><code id="styles"><span data-line="1">.workshop-card {
-</span><mark data-line="2">  --s2g-card-padding: 1rem;
-</mark><span data-line="3">}</span></code></pre>
+    ><code id="styles" style="--s2g-code-start: 98; --s2g-code-digits: 3"><span data-line>.workshop-card {
+</span><mark data-line>  --s2g-card-padding: 1rem;
+</mark><span data-line>}</span></code></pre>
     <span class="s2g-copy-button">
       <button class="s2g-button" type="button" aria-describedby="styles-result">Copy CSS</button>
       <span
@@ -39,9 +39,11 @@ Load the base and `components/code-block.css`, which includes [Checkbox](checkbo
 - **Source** — Insert dynamic snippets as plain text with `code.textContent`. Preserve spaces,
   tabs and line breaks. Set `--s2g-code-tab-size` to change the displayed tab width (default 4).
 - **Line numbers** — For numbered code, wrap each source line including its line break in a
-  `span` with `data-line` set to its number. Include blank lines and add no whitespace between
-  spans. CSS displays each number once, even when the line wraps. Set `--s2g-code-digits` on
-  `code` to the digit count of the largest number (default 2). Omit the spans for plain code.
+  `span` with an empty `data-line` attribute. Set `--s2g-code-start` on `code` to the first
+  source line (default 1) and `--s2g-code-digits` to the digit count of the largest number
+  (default 2). The example shows lines 98–100 and highlights 99. To supply explicit numbers,
+  set each attribute to its number, e.g. `data-line="98"`. Include blank lines and add no
+  whitespace between spans. Omit the spans for plain code.
 - **Highlights** — Use `mark` instead of `span` for each highlighted source line, including
   every line in a range. Omit `data-line` on all lines to hide the numbers. Keep the line
   wrappers so the highlight covers the full width and follows wrapped text.
@@ -66,7 +68,8 @@ export function Command({ command }: { command: string }) {
       label="Terminal"
       text={command}
       lineNumbers
-      highlightLines={[2, [4, 6]]}
+      startLine={98}
+      highlightLines={[99, [101, 103]]}
       defaultWrap
       copyButtonProps={{ children: 'Copy command' }}
     />
@@ -74,10 +77,11 @@ export function Command({ command }: { command: string }) {
 }
 ```
 
-Set `lineNumbers` to number source lines from 1 and size the column automatically.
-Use `highlightLines` with or without numbers. Each entry is a one-based line number or an
-inclusive `[start, end]` pair. The example highlights line 2 and lines 4 through 6. Blank
-lines count, wrapped continuations do not.
+Set `lineNumbers` to show an automatically sized number column. Set `startLine` to the
+first source line (default 1). If any line number would fall outside the positive safe
+integers, numbering starts at 1. `highlightLines` uses source numbers even when the column
+is hidden. Each entry is a single number or an inclusive `[start, end]` pair. The example
+highlights line 99 and lines 101 through 103. Blank lines count, wrapped continuations do not.
 
 Each block starts with horizontal scrolling unless you set `defaultWrap`. Use `wrapLabel` to
 translate “Wrap lines”. The same `text` string supplies the visible code and the clipboard.
