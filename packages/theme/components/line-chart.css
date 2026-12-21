@@ -201,7 +201,8 @@
     }
   }
 
-  & [data-target-difference] {
+  & [data-target-difference],
+  & [data-range-status] {
     display: block;
     color: var(--s2g-text-secondary);
     font-size: var(--s2g-font-size-sm);

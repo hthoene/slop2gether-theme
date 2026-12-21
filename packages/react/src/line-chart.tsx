@@ -34,6 +34,10 @@ export type LineChartProps = Omit<ControlProps<'figure'>, 'children'> & {
   targetDifferenceLabel?: string;
   formatTargetDifference?: (difference: number) => string;
   targetRange?: TargetRange;
+  showTargetRangeStatus?: boolean;
+  belowRangeLabel?: string;
+  withinRangeLabel?: string;
+  aboveRangeLabel?: string;
   zeroLine?: boolean;
   highlightLatest?: boolean;
   latestLabel?: string;
@@ -190,14 +194,23 @@ function SeriesLine({ line, points, index, lower, upper }: SeriesLineProps) {
 type Reading = {
   text: string;
   targetDifference?: { label: string; text: string };
+  rangeStatus?: string;
 };
 
-function TargetDifference({ difference }: { difference: Reading['targetDifference'] }) {
-  if (!difference) return null;
+function ReadingDetails({ targetDifference, rangeStatus }: Reading) {
   return (
-    <span data-target-difference="">
-      <bdi>{difference.label}</bdi> <bdi>{difference.text}</bdi>
-    </span>
+    <>
+      {targetDifference && (
+        <span data-target-difference="">
+          <bdi>{targetDifference.label}</bdi> <bdi>{targetDifference.text}</bdi>
+        </span>
+      )}
+      {rangeStatus && (
+        <span data-range-status="">
+          <bdi>{rangeStatus}</bdi>
+        </span>
+      )}
+    </>
   );
 }
 
@@ -257,11 +270,10 @@ function useTimeCursor({
     values.push({ label: differenceLabel, text: point.difference });
   }
 
-  const text = values.map(({ label, text, targetDifference }) => {
-    const reading = `${label} ${text}`;
-    return targetDifference
-      ? `${reading} ${targetDifference.label} ${targetDifference.text}`
-      : reading;
+  const text = values.map(({ label, text, targetDifference, rangeStatus }) => {
+    let reading = `${label} ${text}`;
+    if (targetDifference) reading += ` ${targetDifference.label} ${targetDifference.text}`;
+    return rangeStatus ? `${reading}, ${rangeStatus}` : reading;
   });
   return {
     point,
@@ -349,14 +361,14 @@ function Plot(props: ChartData & CursorOptions & { zeroLine?: boolean }) {
       {cursor && (
         <p data-readings="">
           <bdi>{cursor.point.label}</bdi>
-          {cursor.values.map(({ label, text, targetDifference }, index) => (
+          {cursor.values.map((reading, index) => (
             <span key={index}>
               {index < lines.length && <LegendSample index={index} />}
-              <bdi>{label}</bdi>
+              <bdi>{reading.label}</bdi>
               <strong>
-                <bdi>{text}</bdi>
+                <bdi>{reading.text}</bdi>
               </strong>
-              <TargetDifference difference={targetDifference} />
+              <ReadingDetails {...reading} />
             </span>
           ))}
         </p>
@@ -420,6 +432,10 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     series,
     target,
     targetRange,
+    showTargetRangeStatus,
+    belowRangeLabel = 'Below range',
+    withinRangeLabel = 'Within range',
+    aboveRangeLabel = 'Above range',
     zeroLine,
     highlightLatest,
     latestLabel = 'Latest',
@@ -469,25 +485,29 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
   if (!data.points.length) return null;
   function readingFor(value: number | undefined): Reading {
     if (value === undefined) return { text: missingLabel };
-    const text = formatValue(value);
-    if (!showTargetDifference || !validTarget) return { text };
-    const difference = value - validTarget.value;
-    return {
-      text,
-      targetDifference: {
+    const reading: Reading = { text: formatValue(value) };
+    if (showTargetRangeStatus && range) {
+      if (value < range.lower) reading.rangeStatus = belowRangeLabel;
+      else if (value > range.upper) reading.rangeStatus = aboveRangeLabel;
+      else reading.rangeStatus = withinRangeLabel;
+    }
+    if (showTargetDifference && validTarget) {
+      const difference = value - validTarget.value;
+      reading.targetDifference = {
         label: targetDifferenceLabel ?? `vs ${validTarget.label}`,
         text: Number.isFinite(difference) ? formatTargetDifference(difference) : missingLabel,
-      },
-    };
+      };
+    }
+    return reading;
   }
 
   function display({ readings, latestTime, lowest, highest }: ChartLine, time: number) {
     const value = readings.get(time);
-    const { text, targetDifference } = readingFor(value);
+    const result = readingFor(value);
     const reading = (
       <>
-        <bdi>{text}</bdi>
-        <TargetDifference difference={targetDifference} />
+        <bdi>{result.text}</bdi>
+        <ReadingDetails {...result} />
       </>
     );
     if (value !== lowest && value !== highest && time !== latestTime) return reading;

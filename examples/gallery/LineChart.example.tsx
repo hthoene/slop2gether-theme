@@ -37,6 +37,7 @@ function LineChartDemo() {
   const [showTarget, setShowTarget] = useState(true);
   const [showTargetDifference, setShowTargetDifference] = useState(false);
   const [showRange, setShowRange] = useState(true);
+  const [showRangeStatus, setShowRangeStatus] = useState(false);
   const [showZero, setShowZero] = useState(true);
   const [highlightLatest, setHighlightLatest] = useState(true);
   const [highlightExtremes, setHighlightExtremes] = useState(true);
@@ -93,6 +94,14 @@ function LineChartDemo() {
           />
         </label>
         <label className="row">
+          Show range status
+          <Switch
+            checked={showRangeStatus}
+            disabled={!showRange}
+            onChange={(event) => setShowRangeStatus(event.currentTarget.checked)}
+          />
+        </label>
+        <label className="row">
           Show zero line
           <Switch
             checked={showZero}
@@ -136,6 +145,7 @@ function LineChartDemo() {
         highlightLatest={highlightLatest}
         highlightExtremes={highlightExtremes}
         {...(day === 'Compare' ? { series } : { items: series[day === 'Today' ? 0 : 1].items })}
+        showTargetRangeStatus={showRangeStatus}
         targetRange={
           showRange ? { label: 'Target range', lower: target - 2, upper: target + 2 } : undefined
         }

@@ -12,6 +12,8 @@ value in its list item, table cell and interactive summary. Wrap the label and s
 in separate `bdi` elements. Omit the span for gaps.
 For a target range, draw an outlined band behind the readings and target line. Repeat the
 outline beside the range label and both formatted limits so the range is clear without color.
+To describe each reading's position, follow the value and any target difference with a
+`span` carrying `data-range-status` and wrap the description in a `bdi`.
 
 When the scale crosses zero, you can replace the middle guide with a solid zero line.
 For example, on a scale from −4 to 8, zero sits two thirds of the way down the plot.
@@ -165,6 +167,7 @@ export function Temperature() {
       interactive
       showDifference
       showTargetDifference
+      showTargetRangeStatus
       formatDifference={(value) => `${value > 0 ? '+' : ''}${value} °C`}
       highlightLatest
       highlightExtremes
@@ -228,6 +231,10 @@ export function Temperature() {
   Both limits extend the scale as needed and use `formatValue`. The chart ignores the range
   unless both limits are finite and `lower < upper`. Use `--s2g-line-chart-target-range` to
   customize the band and its legend sample together.
+- Enable `showTargetRangeStatus` to label readings in the list or table, interactive summary
+  and slider's `aria-valuetext`. Use `belowRangeLabel`, `withinRangeLabel` and `aboveRangeLabel`
+  to translate “Below range”, “Within range” and “Above range”. The chart compares unrounded
+  readings against both inclusive limits. Gaps and invalid or absent ranges get no status.
 - Supply `null` for a missing reading. Nonfinite values and times present only in other series
   also break the affected line and display `missingLabel` (default `No data`). With no finite
   readings the chart omits the plot. With no valid times it renders nothing.
