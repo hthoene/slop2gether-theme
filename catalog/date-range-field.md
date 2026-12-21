@@ -88,6 +88,7 @@ export function ReportingPeriod() {
     <DateRangeField
       legend="Reporting period"
       hint="Choose 3 to 7 days, starting and ending on weekdays."
+      dayCount
       minDays={3}
       maxDays={7}
       isDateDisabled={isWeekend}
@@ -111,6 +112,10 @@ the order check and blocks native form submission while reversed. Set `startLabe
 and `orderError` to localize the text. Use `required` for both dates and indicate it in the legend.
 Pass `min` and `max` to limit both calendars. Equal dates count as one day.
 The ref, `disabled` and group attributes target the fieldset. The `form` ID also reaches both inputs.
+
+Set `dayCount` to show the inclusive calendar day count below the dates for complete, valid
+ranges. Pass a function such as `dayCount={(days) => formatDays(days)}` to return a localized
+label. The formatter receives the same count used for the length limits.
 
 Set `minDays`, `maxDays` or both to positive integers to limit the number of calendar days.
 Both dates count, so Monday through Wednesday meets `minDays={3}` and `maxDays={1}` allows

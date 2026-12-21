@@ -17,11 +17,8 @@ function DateRangeFieldDemo() {
     <div className="field-demo">
       <DateRangeField
         legend="Reporting period through June 30, 2027"
-        hint={
-          minimum || limited
-            ? 'The day count includes both dates and any weekends in between.'
-            : 'Choose a period or edit either date.'
-        }
+        hint="The count includes both dates and any weekends in between."
+        dayCount
         max="2027-06-30"
         minDays={minimum ? 3 : undefined}
         maxDays={limited ? 7 : undefined}
