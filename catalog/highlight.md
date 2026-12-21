@@ -1,6 +1,6 @@
 # Highlight
 
-Mark a search term inside a plain-text result title or excerpt. Keep filtering in the app.
+Mark a phrase or several search terms in a plain-text title or excerpt. Keep filtering in the app.
 Pair with [SearchField](search-field.md) to let readers change or clear the query.
 
 ## HTML
@@ -11,13 +11,13 @@ Insert the returned parts as text so punctuation and HTML characters stay litera
 
 ```html
 <p data-s2g-theme="keynote">
-  <span class="s2g-highlight"><mark>Print</mark> at the <mark>print</mark> studio.</span>
+  <span class="s2g-highlight"><mark>Print</mark> at the <mark>studio</mark>.</span>
 </p>
 <script type="module">
   import { splitHighlights } from '@slop2gether/theme/components/highlight.mjs';
 
   const result = document.querySelector('.s2g-highlight');
-  const parts = splitHighlights(result.textContent, 'print');
+  const parts = splitHighlights(result.textContent, ['print', 'studio']);
   result.replaceChildren(
     ...parts.map(({ text, match }) => {
       if (!match) return text;
@@ -31,14 +31,20 @@ Insert the returned parts as text so punctuation and HTML characters stay litera
 
 To filter many results, create `const pattern = highlightPattern(query)` once for a nonempty
 query. Import it from the same module and call `pattern.test(text)` on each candidate to
-apply the same matching rules before rendering.
+check for a match before rendering. For an array, any matching term is enough.
 
 ## React
 
 ```tsx
 import { Highlight } from '@slop2gether/react/highlight';
 
-export function SearchResult({ query, title }: { query: string; title: string }) {
+export function SearchResult({
+  query,
+  title,
+}: {
+  query: string | readonly string[];
+  title: string;
+}) {
   return <Highlight query={query}>{title}</Highlight>;
 }
 ```
@@ -47,9 +53,13 @@ Pass a string as the child. Native attributes and the ref target the inline `spa
 
 ## Behavior
 
-- Both APIs find all non-overlapping matches from left to right, ignoring case and retaining
-  the original spelling. Spaces and punctuation count, so `C++` matches only that literal text.
-- An empty query or a query with no matches leaves the full text unmarked.
+- Pass a string like `"print studio"` to mark non-overlapping occurrences of the whole phrase.
+  Both APIs ignore case, preserve the original spelling and treat spaces and punctuation literally.
+- Pass an array like `["print", "studio"]` to mark each term independently. Terms can include
+  spaces. To search individual words from an input, pass `search.split(/\s+/)`.
+- Overlapping array matches share one mark, regardless of term order. For example,
+  `["print", "inter"]` marks all of `printer` once.
+- Empty terms are ignored. An empty query or no matches leaves the full text unmarked.
 - Marks add no tab stops or keyboard actions. Keep the search field focused while typing.
 
 Try the [interactive example](../examples/gallery/Highlight.example.tsx).

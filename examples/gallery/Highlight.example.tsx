@@ -1,26 +1,42 @@
 import { useState } from 'react';
-import { FormField, Highlight, SearchField, Typography } from '@slop2gether/react';
+import {
+  FormField,
+  Highlight,
+  SearchField,
+  SegmentedControl,
+  Typography,
+} from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function HighlightDemo() {
-  const [query, setQuery] = useState('print');
+  const [search, setSearch] = useState('print studio');
+  const [mode, setMode] = useState('words');
+  const query = mode === 'words' ? search.split(/\s+/) : search;
 
   return (
     <div className="field-demo">
       <FormField label="Find in this result">
         <SearchField
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Try print or studio"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Try print studio"
         />
       </FormField>
+      <SegmentedControl
+        label="Match"
+        items={[
+          { value: 'words', label: 'Any word' },
+          { value: 'phrase', label: 'Exact phrase' },
+        ]}
+        value={mode}
+        onValueChange={setMode}
+      />
       <Typography as="h3" variant="heading">
         <Highlight query={query}>Printmaking at Studio No. 3</Highlight>
       </Typography>
       <Typography>
         <Highlight query={query}>
-          Print a two-color poster on the studio letterpress. Take home your print and a set of
-          postcards.
+          Print a two-color poster in our print studio. Take home your print and a set of postcards.
         </Highlight>
       </Typography>
     </div>
