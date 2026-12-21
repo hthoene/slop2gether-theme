@@ -2,12 +2,13 @@ import { forwardRef } from 'react';
 import { getRangeSliderBounds } from '@slop2gether/theme/components/range-slider.mjs';
 import { classes, type ControlProps } from './control.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
+import { SliderMarks } from './slider-marks.js';
 import { Slider, type SliderProps } from './slider.js';
 
 export type SliderRange = { lower: number; upper: number };
 
 export type RangeSliderProps = Omit<FormGroupProps, 'children'> &
-  Pick<SliderProps, 'min' | 'max' | 'step' | 'showBounds' | 'formatValue'> & {
+  Pick<SliderProps, 'min' | 'max' | 'step' | 'marks' | 'showBounds' | 'formatValue'> & {
     value: SliderRange;
     minSpan?: number;
     maxSpan?: number;
@@ -27,6 +28,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
     min = 0,
     max = 100,
     step,
+    marks,
     showBounds,
     formatValue,
     lowerLabel = 'Minimum',
@@ -75,6 +77,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
           value={lower}
           onChange={(event) => onValueChange({ lower: event.currentTarget.valueAsNumber, upper })}
         />
+        <SliderMarks min={min} max={max} marks={marks} />
         <Slider
           {...shared}
           label={upperLabel}

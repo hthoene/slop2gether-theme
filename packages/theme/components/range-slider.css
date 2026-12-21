@@ -33,6 +33,16 @@
       background: var(--s2g-accent-text);
     }
 
+    & > [data-marks] {
+      position: absolute;
+      /* Equal values meet between two adjacent thumbs, one thumb in from each end. */
+      inset-inline: var(--thumb);
+      inset-block-end: calc(-1 * var(--s2g-space-1));
+      block-size: var(--s2g-space-2);
+      pointer-events: none;
+    }
+
+    &:has(input:disabled) > [data-marks],
     &:has(input:disabled)::after,
     &:has(input:disabled)::before {
       opacity: 0.6;
@@ -158,6 +168,7 @@
       --s2g-border-control: GrayText;
       --s2g-accent-text: Highlight;
       --s2g-accent-hover: Highlight;
+      --s2g-text-secondary: CanvasText;
       --s2g-surface: Canvas;
       --s2g-accent-soft: Canvas;
       color: CanvasText;

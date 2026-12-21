@@ -23,6 +23,9 @@ Load the base and `components/range-slider.css`, which includes Slider and FormG
         <span aria-hidden="true">$50</span>
         <input type="range" name="minPrice" min="30" max="130" step="5" value="50" />
       </label>
+      <span data-marks aria-hidden="true">
+        <i style="inset-inline-start: 50%"></i>
+      </span>
       <label class="s2g-slider">
         <span>Maximum</span>
         <span aria-hidden="true">$180</span>
@@ -78,6 +81,10 @@ Load the base and `components/range-slider.css`, which includes Slider and FormG
 - Give the group a legend and each limit a distinct label. Tab visits the lower limit first.
   Use arrows for one step or Home and End for the current limits. By default the values can
   meet. Even then, the two touch targets sit side by side in the same order.
+- To mark reference values, place one `data-marks` group between the two labels. Set each
+  tick’s `inset-inline-start` to `(point - min) / (max - min) * 100%` on the full scale.
+  A tick sits between the thumbs when both values equal that reference. Marks are visual
+  only, so explain important values in text too.
 - Optionally place one `data-bounds` row after `.s2g-range-scale`. Show the full minimum
   first and maximum second. Set the direction on the fieldset so the row follows the track.
 - Set `minSpan` in value units to keep the limits apart. A span of 48 with a step of 5
@@ -110,6 +117,7 @@ export function PriceFilter() {
       upperName="maxPrice"
       max={250}
       step={5}
+      marks={[125]}
       showBounds
       minSpan={50}
       maxSpan={150}
@@ -128,6 +136,9 @@ If the pair exceeds `maxSpan`, the slider lowers the upper value to fit.
 Update the controlled pair synchronously in `onValueChange`. Customize “Minimum” and “Maximum”
 with `lowerLabel` and `upperLabel`.
 `formatValue` supplies the visible text and the accessible value for both sliders.
-With `showBounds`, it also formats the fixed `min` and `max` below the track, even when
+Pass `marks` in the same units as the limits. The marks stay fixed as either thumb moves.
+Duplicates and values outside the full scale are ignored. Marks can fall between steps
+without changing the step size or snapping either thumb.
+With `showBounds`, `formatValue` also formats the fixed `min` and `max` below the track, even when
 `minSpan` or `maxSpan` restricts either slider.
 The ref and group attributes target the fieldset.
