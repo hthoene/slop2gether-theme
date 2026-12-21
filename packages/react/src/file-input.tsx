@@ -38,6 +38,9 @@ export type FileInputProps = FileValidation &
     showFileSize?: boolean;
     showTotalSize?: boolean;
     totalSizeLabel?: string;
+    showRemainingSize?: boolean;
+    remainingSizeLabel?: string;
+    excessSizeLabel?: string;
     locale?: string;
     clearLabel?: string;
     clearAllLabel?: string;
@@ -88,11 +91,15 @@ function selectionTotal(files: File[], rules: FileInputProps, id: string) {
   const { maxTotalSize, showTotalSize, totalSizeError, locale } = rules;
   const bytes = files.reduce((sum, file) => sum + file.size, 0);
   const size = showTotalSize && files.length ? formatFileSize(bytes, locale) : undefined;
+  const remaining =
+    rules.showRemainingSize && maxTotalSize !== undefined && Number.isFinite(maxTotalSize)
+      ? maxTotalSize - bytes
+      : undefined;
   const error =
     maxTotalSize !== undefined && bytes > maxTotalSize
       ? totalSizeError || `Total size exceeds the limit of ${formatFileSize(maxTotalSize, locale)}.`
       : '';
-  return { id, size, error };
+  return { id, size, remaining, error };
 }
 
 function ImagePreview({ file }: { file: File }) {
@@ -246,7 +253,7 @@ function useFileValidation(
     if (row.error || row.hint) descriptions.push(row.id);
   }
   descriptions.push(count?.description);
-  if (total.size || total.error) descriptions.push(total.id);
+  if (total.size || total.remaining !== undefined || total.error) descriptions.push(total.id);
   return {
     rows,
     countStatus: count?.status,
@@ -267,6 +274,9 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     showFileSize,
     showTotalSize,
     totalSizeLabel = 'Total size',
+    showRemainingSize,
+    remainingSizeLabel = 'Remaining',
+    excessSizeLabel = 'Over limit',
     locale,
     clearLabel,
     clearAllLabel,
@@ -304,6 +314,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       sizeError,
       totalSizeError,
       showTotalSize,
+      showRemainingSize,
       locale,
     },
   );
@@ -397,6 +408,12 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
             <div>
               <span>{totalSizeLabel}</span>
               <bdi lang={locale}>{total.size}</bdi>
+            </div>
+          )}
+          {total.remaining !== undefined && (
+            <div>
+              <span>{total.remaining < 0 ? excessSizeLabel : remainingSizeLabel}</span>
+              <bdi lang={locale}>{formatFileSize(Math.abs(total.remaining), locale)}</bdi>
             </div>
           )}
           {total.error && <span className="s2g-file-error">{total.error}</span>}
