@@ -41,8 +41,14 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
   const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [submitted, setSubmitted] = useState<string>();
   const [maxHeight, setMaxHeight] = useState('8rem');
-  const [threshold, setThreshold] = useState('5');
-  const characterCount = threshold === 'off' || { warnAt: Number(threshold) };
+  const [countMode, setCountMode] = useState('5');
+  const countProps =
+    countMode === 'entered'
+      ? { characterCount: { entered: true as const } }
+      : {
+          maxLength: type === 'TextField' ? 20 : 90,
+          characterCount: countMode === 'remaining' || { warnAt: Number(countMode) },
+        };
   const { label, error } = fields[type];
   const props = {
     readOnly: state === 'Read only',
@@ -75,11 +81,12 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
       )}
       {(type === 'TextField' || type === 'Textarea') && (
         <label className="row">
-          Warn at
-          <Select value={threshold} onChange={(event) => setThreshold(event.target.value)}>
-            <option value="off">Off</option>
-            <option value="5">5 left</option>
-            <option value="10">10 left</option>
+          Character count
+          <Select value={countMode} onChange={(event) => setCountMode(event.target.value)}>
+            <option value="entered">No limit</option>
+            <option value="remaining">Remaining</option>
+            <option value="5">Warn at 5</option>
+            <option value="10">Warn at 10</option>
           </Select>
         </label>
       )}
@@ -94,12 +101,7 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
         error={state === 'Error' ? error : null}
       >
         {type === 'TextField' ? (
-          <TextField
-            {...props}
-            defaultValue="Studio notes"
-            maxLength={20}
-            characterCount={characterCount}
-          />
+          <TextField {...props} defaultValue="Studio notes" {...countProps} />
         ) : type === 'PasswordField' ? (
           <PasswordField
             {...props}
@@ -119,8 +121,7 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
             autoGrow
             style={{ '--s2g-textarea-max-height': maxHeight }}
             defaultValue="Weekly sketches and notes from the studio, collected in one place for the whole team."
-            maxLength={90}
-            characterCount={characterCount}
+            {...countProps}
           />
         ) : (
           <Select {...props} name="visibility" defaultValue="team" ignoreAccents={ignoreAccents}>
