@@ -170,6 +170,7 @@ function ReportHeaders({
 }
 
 type ReportTableProps = ReportHeadersProps & {
+  compact: boolean;
   stickyColumnHeaders: boolean;
   items: typeof reports;
   expansion: {
@@ -182,6 +183,7 @@ type ReportTableProps = ReportHeadersProps & {
 
 function ReportTable({
   items,
+  compact,
   stickyColumnHeaders,
   selectedIds,
   onSelectionChange,
@@ -192,6 +194,7 @@ function ReportTable({
   return (
     <DataTable
       caption="Recent exports"
+      compact={compact}
       stickyColumnHeaders={stickyColumnHeaders}
       stickyRowHeaders={headers.stickyRowHeaders}
       style={{
@@ -296,6 +299,7 @@ function useReports() {
 
 export function DataTableDemo() {
   const { controls, picker, table, paging, pageSize, changePageSize, count, start } = useReports();
+  const [compact, setCompact] = useState(false);
   const [stickyHeadings, setStickyHeadings] = useState(true);
   const [stickyNames, setStickyNames] = useState(true);
   const [widths, setWidths] = useState(initialWidths);
@@ -328,6 +332,10 @@ export function DataTableDemo() {
             onChange={(event) => setStickyNames(event.currentTarget.checked)}
           />
         </label>
+        <label>
+          Compact rows
+          <Switch checked={compact} onChange={(event) => setCompact(event.currentTarget.checked)} />
+        </label>
       </div>
       <div className="bar">
         <FormField label="Rows per page">
@@ -347,6 +355,7 @@ export function DataTableDemo() {
       {count ? (
         <ReportTable
           {...table}
+          compact={compact}
           stickyColumnHeaders={stickyHeadings}
           stickyRowHeaders={stickyNames}
           widths={widths}
