@@ -167,9 +167,14 @@ function ReportHeaders({
   );
 }
 
+function formatReportNumber(column: 'rows' | 'size', value: number) {
+  return column === 'size' ? formatFileSize(value, 'en-US') : value.toLocaleString('en-US');
+}
+
 type ReportTableProps = ReportHeadersProps &
   ReportSelectionProps & {
     compact: boolean;
+    showTotal: boolean;
     stickyColumnHeaders: boolean;
     stickyFooter: boolean;
     terms: string[];
@@ -184,6 +189,7 @@ function ReportTable({
   items,
   terms,
   compact,
+  showTotal,
   stickyColumnHeaders,
   stickyFooter,
   selectedIds,
@@ -198,7 +204,7 @@ function ReportTable({
       caption="Recent exports"
       compact={compact}
       stickyColumnHeaders={stickyColumnHeaders}
-      stickyFooter={stickyFooter}
+      stickyFooter={showTotal && stickyFooter}
       stickyRowHeaders={headers.stickyRowHeaders}
       style={{
         '--s2g-table-max-height': 'min(18rem, 60svh)',
@@ -243,24 +249,32 @@ function ReportTable({
             {headers.optional.map(({ id }) => (
               <td key={id} data-numeric={id !== 'file' || undefined}>
                 <bdi>
-                  {id === 'file' && <Highlight query={terms}>{values.file}</Highlight>}
-                  {id === 'rows' && values.rows.toLocaleString('en-US')}
-                  {id === 'size' && formatFileSize(values.size, 'en-US')}
+                  {id === 'file' ? (
+                    <Highlight query={terms}>{values.file}</Highlight>
+                  ) : (
+                    formatReportNumber(id, values[id])
+                  )}
                 </bdi>
               </td>
             ))}
           </ExpandableTableRow>
         ))}
       </tbody>
-      {headers.optional.some(({ id }) => id === 'rows') && (
+      {showTotal && (
         <tfoot>
           <tr>
             <td />
             <th scope="row">Page total</th>
             {headers.optional.map(({ id }) => (
-              <td key={id} data-numeric={id === 'rows' || undefined}>
-                {id === 'rows' &&
-                  items.reduce((sum, item) => sum + item.rows, 0).toLocaleString('en-US')}
+              <td key={id} data-numeric={id !== 'file' || undefined}>
+                {id !== 'file' && (
+                  <bdi>
+                    {formatReportNumber(
+                      id,
+                      items.reduce((sum, item) => sum + item[id], 0),
+                    )}
+                  </bdi>
+                )}
               </td>
             ))}
           </tr>
@@ -315,6 +329,7 @@ function useReports() {
       terms,
       expansion: { expandedIds, onExpansionChange: setExpandedIds },
       optional: optionalColumns.filter(({ id }) => visible.has(id)),
+      showTotal: visible.has('rows') || visible.has('size'),
       sort,
       onSort: changeSort,
     },
@@ -335,7 +350,6 @@ export function DataTableDemo() {
   const [stickyNames, setStickyNames] = useState(true);
   const [widths, setWidths] = useState(initialWidths);
 
-  const showTotal = picker.visibleColumns.has('rows');
   const end = start + table.items.length;
   const position = table.items.length === 1 ? end : `${start + 1}–${end}`;
   const total = count === 1 ? '1 export' : `${count} exports`;
@@ -368,7 +382,7 @@ export function DataTableDemo() {
         <label>
           Keep page total in view
           <Switch
-            disabled={!showTotal}
+            disabled={!table.showTotal}
             checked={stickyTotal}
             onChange={(event) => setStickyTotal(event.currentTarget.checked)}
           />
@@ -403,7 +417,7 @@ export function DataTableDemo() {
           {...table}
           compact={compact}
           stickyColumnHeaders={stickyHeadings}
-          stickyFooter={showTotal && stickyTotal}
+          stickyFooter={stickyTotal}
           stickyRowHeaders={stickyNames}
           widths={widths}
           onResize={(column, width) => setWidths((previous) => ({ ...previous, [column]: width }))}
