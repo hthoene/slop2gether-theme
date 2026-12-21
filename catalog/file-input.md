@@ -18,14 +18,39 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
 <script>
   const picker = document.getElementById('attachments');
   const names = document.createElement('ul');
+  names.setAttribute('role', 'list');
   picker.after(names);
+
+  function removeFile(index) {
+    if (picker.matches(':disabled')) return;
+    const remaining = new DataTransfer();
+    Array.from(picker.files).forEach((file, position) => {
+      if (position !== index) remaining.items.add(file);
+    });
+    picker.files = remaining.files;
+    picker.dispatchEvent(new Event('input', { bubbles: true }));
+    picker.dispatchEvent(new Event('change', { bubbles: true }));
+    const buttons = names.querySelectorAll('button');
+    (buttons[index] ?? buttons[index - 1] ?? picker).focus();
+  }
+
   function showNames() {
     names.replaceChildren(
-      ...Array.from(picker.files, (file) => {
+      ...Array.from(picker.files, (file, index) => {
         const item = document.createElement('li');
         const name = document.createElement('bdi');
         name.textContent = file.name;
         item.append(name);
+        if (picker.multiple) {
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 's2g-button s2g-icon-button';
+          remove.disabled = picker.disabled;
+          remove.setAttribute('aria-label', `Remove ${file.name}`);
+          remove.textContent = '×';
+          remove.addEventListener('click', () => removeFile(index));
+          item.append(remove);
+        }
         return item;
       }),
     );
@@ -37,8 +62,12 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
 
 - **Selection** — Omit `multiple` for one file. Use `accept` to suggest formats, describe them in
   the hint and validate files before processing. Selection alone does not upload anything.
+- **Removal** — With `multiple`, give each file a separate button outside the picker. Remove by
+  position so duplicate filenames work. Assign the remaining files in order to `input.files`
+  before notifying listeners. This keeps the list, required validation and form data in sync.
 - **Keyboard** — Tab to the input and press Space or Enter to open the system picker. Keep the
-  visible label linked to the input. The browser supplies the button text and selection status.
+  visible label linked to the input. Tab to a remove button and press Space or Enter. Focus
+  moves to the next file, the previous file at the end, or the picker when the list is empty.
 - **Layout** — Adding the adjacent list gives the native button the full width. Render each
   `File.name` as isolated text so long names wrap and mixed text directions stay separate.
   Without the script, the browser shows its standard selection summary.
@@ -90,7 +119,10 @@ export function Attachments() {
 ```
 
 Set `dropLabel` to a localized instruction to enable the drop zone. Omit it for the compact
-picker. FileInput manages the list. Native props, handlers and the ref target the input. Read
-`event.currentTarget.files` in `onChange`. Keep the input uncontrolled and mounted across view
+picker. With `multiple`, FileInput includes remove buttons. Use `removeLabel(name, index)` to
+localize their accessible names. The index starts at zero.
+
+Native props, handlers and the ref target the input. Read `event.currentTarget.files` in
+`onChange` after selection or removal. Keep the input uncontrolled and mounted across view
 changes. Use a native form reset to clear both the files and their names. If clearing just the
 input through its ref, set its value to an empty string and dispatch a bubbling `change` event.

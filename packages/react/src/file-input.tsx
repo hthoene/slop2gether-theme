@@ -8,16 +8,36 @@ import {
   useState,
 } from 'react';
 import type { ControlProps } from './control.js';
+import { IconButton } from './icon-button.js';
 
 export type FileInputProps = Omit<
   ControlProps<'input'>,
   'children' | 'type' | 'value' | 'defaultValue' | 'readOnly'
 > & {
   dropLabel?: string;
+  removeLabel?: (name: string, index: number) => string;
 };
 
 function selectedNames(input: HTMLInputElement) {
   return Array.from(input.files ?? [], (file) => file.name);
+}
+
+function removeFile(field: HTMLInputElement, index: number, button: HTMLButtonElement) {
+  const files = field.files;
+  if (!files?.[index] || field.matches(':disabled')) return;
+
+  const remaining = new DataTransfer();
+  Array.from(files).forEach((file, position) => {
+    if (position !== index) remaining.items.add(file);
+  });
+  field.files = remaining.files;
+
+  // Rows are keyed by position, so the next file inherits this button.
+  const previous = button.parentElement?.previousElementSibling?.querySelector('button');
+  const target = index < remaining.files.length ? button : (previous ?? field);
+  target.focus();
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  field.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 function useDropZone({ dropLabel, ...props }: FileInputProps) {
@@ -59,14 +79,9 @@ function useDropZone({ dropLabel, ...props }: FileInputProps) {
   return { inputProps, prompt };
 }
 
-export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function FileInput(
-  { onChange, ...props },
-  ref,
-) {
+function useFileSelection(formId?: string) {
   const input = useRef<HTMLInputElement>(null);
-  const { inputProps, prompt } = useDropZone(props);
   const [names, setNames] = useState<string[]>([]);
-  useImperativeHandle(ref, () => input.current!, []);
 
   useEffect(() => {
     const field = input.current!;
@@ -78,7 +93,18 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     }
     form.addEventListener('reset', reset);
     return () => form.removeEventListener('reset', reset);
-  }, [props.form]);
+  }, [formId]);
+
+  return { input, names, setNames };
+}
+
+export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function FileInput(
+  { onChange, removeLabel = (name) => `Remove ${name}`, ...props },
+  ref,
+) {
+  const { input, names, setNames } = useFileSelection(props.form);
+  const { inputProps, prompt } = useDropZone(props);
+  useImperativeHandle(ref, () => input.current!, []);
 
   return (
     <div className="s2g-file-input">
@@ -93,10 +119,21 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
         }}
       />
       {prompt}
-      <ul>
+      <ul role="list">
         {names.map((name, index) => (
           <li key={index}>
             <bdi>{name}</bdi>
+            {props.multiple && (
+              <IconButton
+                disabled={props.disabled}
+                label={removeLabel(name, index)}
+                onClick={(event) => removeFile(input.current!, index, event.currentTarget)}
+              >
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor">
+                  <path d="M4 4l8 8M12 4l-8 8" strokeWidth="1.75" strokeLinecap="round" />
+                </svg>
+              </IconButton>
+            )}
           </li>
         ))}
       </ul>

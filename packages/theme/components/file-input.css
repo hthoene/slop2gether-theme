@@ -1,3 +1,5 @@
+@import './icon-button.css';
+
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-file-input {
   min-inline-size: 0;
 
@@ -71,7 +73,18 @@
     }
 
     & > li + li {
-      margin-block-start: var(--s2g-space-1);
+      margin-block-start: var(--s2g-space-2);
+    }
+
+    &:has(> li > button) {
+      padding-inline-start: 0;
+
+      & > li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--s2g-space-2);
+        align-items: center;
+      }
     }
   }
 }
