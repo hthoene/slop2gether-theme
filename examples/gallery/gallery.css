@@ -109,7 +109,7 @@ h1 {
   gap: var(--s2g-space-2);
 
   & .s2g-select {
-    inline-size: auto;
+    inline-size: 9em;
     max-inline-size: 100%;
   }
 }
