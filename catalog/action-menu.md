@@ -213,8 +213,10 @@ Provide stable, unique item values. Set `children` on an item to open a submenu.
 commands and toggles. For a toggle, pass a boolean `checked` and update it in `onAction` using
 the item's value. Omit `checked` for a regular command. A submenu opener ignores `checked`.
 
-An empty list renders nothing. Set `disabled` on ActionMenu
-to disable the whole trigger. If a command removes the button, move focus to a logical successor.
+An empty list renders nothing. Set `disabled` to remove the trigger from the tab order or
+`aria-disabled="true"` to keep it focusable while blocking all commands. Locking an open menu
+closes it at any level without running a command and returns focus to the focusable trigger.
+If a command removes the button, move focus to a logical successor.
 The ref, class and style target the wrapper. Adjust `--s2g-action-menu-width` there to override
 the default width of 13rem. Long labels wrap.
 

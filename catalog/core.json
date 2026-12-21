@@ -56,7 +56,7 @@
     },
     {
       "name": "ActionMenu",
-      "useWhen": "Group commands, toggles and radio options such as sort order in menus and submenus with multi-step shortcuts and reasons for disabled items. Optionally ignore accents during typeahead navigation.",
+      "useWhen": "Group commands, toggles and radio options such as sort order in menus and submenus with multi-step shortcuts and reasons for disabled items. Optionally ignore accents during typeahead navigation or lock the menu while keeping its trigger focusable.",
       "selector": ".s2g-action-menu",
       "spec": "action-menu.md"
     },

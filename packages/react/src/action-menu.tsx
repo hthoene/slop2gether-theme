@@ -130,14 +130,18 @@ function useMenu(disabled: boolean, items: readonly MenuEntry[]) {
 
   useFocusEffect(() => {
     search.current.prefix = '';
-    if (open && button.current && menu.current) focusLevel(button.current, menu.current, level);
-  }, [open, level, parent?.value]);
+    if (!disabled && open && button.current && menu.current) {
+      focusLevel(button.current, menu.current, level);
+    }
+  }, [disabled, open, level, parent?.value]);
 
-  useEffect(() => {
+  useFocusEffect(() => {
     const trigger = button.current;
     const panel = menu.current;
     if (!trigger || !panel || disabled) {
+      const restoreFocus = panel?.contains(document.activeElement);
       panel?.hidePopover();
+      if (restoreFocus) trigger?.focus({ preventScroll: true });
       setOpen(false);
       return;
     }
@@ -164,12 +168,13 @@ function useMenu(disabled: boolean, items: readonly MenuEntry[]) {
   }
 
   function show(last = false) {
+    if (disabled) return;
     button.current?.focus({ preventScroll: true });
     menu.current?.showPopover();
     navigation.reset(last);
   }
 
-  return { button, menu, open, close, show, search, ...navigation };
+  return { button, menu, open, close, show, search, locked: disabled, ...navigation };
 }
 
 function navigate(
@@ -239,6 +244,7 @@ function MenuTrigger({ id, label, iconOnly, disabled, controls }: MenuTriggerPro
       id={id}
       ref={button}
       disabled={disabled}
+      aria-disabled={controls.locked && !disabled ? true : undefined}
       aria-label={iconOnly ? label : undefined}
       aria-haspopup="menu"
       aria-expanded={open}
@@ -288,7 +294,7 @@ function renderEntry(entry: MenuEntry, controls: ReturnType<typeof useMenu>, act
 
 function renderCommand(
   { value, label, variant, shortcut, disabled, disabledReason, children, checked }: ActionMenuItem,
-  { close, enter }: ReturnType<typeof useMenu>,
+  { close, enter, locked }: ReturnType<typeof useMenu>,
   { onAction, shortcutLabels, reasonId }: MenuActions,
   selected?: boolean,
 ) {
@@ -310,7 +316,7 @@ function renderCommand(
       aria-expanded={children ? false : undefined}
       tabIndex={-1}
       onClick={() => {
-        if (unavailable) return;
+        if (locked || unavailable) return;
         if (children) return enter(value);
         if (!toggle) close();
         if (!selected) onAction(value);
@@ -344,7 +350,8 @@ export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function A
   ref,
 ) {
   const id = useId();
-  const controls = useMenu(disabled || !items.length, items);
+  const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+  const controls = useMenu(disabled || locked || !items.length, items);
   const { button, menu, parent, commands, back } = controls;
   if (!items.length) return null;
 
