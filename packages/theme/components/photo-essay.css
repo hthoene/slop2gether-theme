@@ -1,0 +1,24 @@
+@import './figure.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-photo-essay {
+  container: s2g-photo-essay / inline-size;
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: var(--s2g-photo-essay-max-width, 52rem);
+  margin-inline: auto;
+
+  &:not([hidden]),
+  & > .s2g-photo-essay-pair:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s2g-photo-essay-gap, var(--s2g-space-6));
+  }
+
+  @container s2g-photo-essay (min-width: 36rem) {
+    & > .s2g-photo-essay-pair:not([hidden]) {
+      grid-template-columns: var(--s2g-photo-essay-columns, 1fr 1fr);
+      column-gap: var(--s2g-photo-essay-gutter, var(--s2g-space-4));
+      align-items: start;
+    }
+  }
+}
