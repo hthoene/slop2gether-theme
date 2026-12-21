@@ -9,6 +9,7 @@ import {
   Pagination,
   SearchField,
   Select,
+  Stack,
 } from '@slop2gether/react';
 
 const pageSize = 6;
@@ -204,25 +205,49 @@ function VariableRow({
   );
 }
 
-function VariableList({ variables, ...links }: { variables: Variable[] } & ExampleLinks) {
+type ComparisonProps = ExampleLinks & {
+  favorites: { name: string; variables: string[] }[];
+};
+
+function VariableList({
+  variables,
+  favorites,
+  ...links
+}: { variables: Variable[] } & ComparisonProps) {
   const [query, setQuery] = useState('');
   const [differencesOnly, setDifferencesOnly] = useState(false);
+  const [sharedOnly, setSharedOnly] = useState(false);
   const [page, setPage] = useState(1);
   const terms = query.trim().toLowerCase().split(/\s+/);
-  const matches = variables.filter(({ reference, dark, light }) => {
+  const scope = sharedOnly
+    ? variables.filter(
+        ({ name }) =>
+          favorites.length > 0 && favorites.every((card) => card.variables.includes(name)),
+      )
+    : variables;
+  const matches = scope.filter(({ reference, dark, light }) => {
     if (differencesOnly && dark === light) return false;
     const text = `${reference} ${dark} ${light}`.toLowerCase();
     return terms.every((term) => text.includes(term));
   });
-  const emptyMessage = differencesOnly
-    ? 'No matching differences. Try another search or turn off “Differences only”.'
-    : 'No matches. Try another name or value.';
+  function status() {
+    if (sharedOnly && !favorites.length) {
+      return 'Star a component to compare its variables. Templates are excluded.';
+    }
+    if (sharedOnly && !scope.length) {
+      return 'No shared theme variables. Change your favorites or turn off “Used by all favorites”.';
+    }
+    if (matches.length) return `${matches.length} of ${scope.length} variables`;
+    return differencesOnly
+      ? 'No matching differences. Try another search or turn off “Differences only”.'
+      : 'No matches. Try another name or value.';
+  }
   const pageCount = Math.ceil(matches.length / pageSize);
   const current = Math.min(page, pageCount || 1);
   const start = (current - 1) * pageSize;
 
   return (
-    <div className="theme-variables">
+    <Stack className="theme-variables" gap="small">
       <div className="bar">
         <SearchField
           aria-label="Search theme variables by name or value"
@@ -244,8 +269,27 @@ function VariableList({ variables, ...links }: { variables: Variable[] } & Examp
           />
           Differences only
         </label>
+        <label className="s2g-choice">
+          <Checkbox
+            checked={sharedOnly}
+            onChange={(event) => {
+              setSharedOnly(event.currentTarget.checked);
+              setPage(1);
+            }}
+          />
+          Used by all favorites
+        </label>
+      </div>
+      <div className="bar">
         <p role="status">
-          {matches.length ? `${matches.length} of ${variables.length} variables` : emptyMessage}
+          {status()}
+          {sharedOnly && favorites.length > 0 && (
+            <>
+              <br />
+              Checking direct use in {favorites.map(({ name }) => name).join(', ')}. Templates are
+              excluded.
+            </>
+          )}
         </p>
         <Pagination
           aria-label="Theme variables"
@@ -259,11 +303,11 @@ function VariableList({ variables, ...links }: { variables: Variable[] } & Examp
           <VariableRow key={variable.reference} {...variable} terms={terms} {...links} />
         ))}
       </ul>
-    </div>
+    </Stack>
   );
 }
 
-export function ThemeVariables(links: ExampleLinks) {
+export function ThemeVariables(props: ComparisonProps) {
   const keynote = useRef<HTMLSpanElement>(null);
   const daylight = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
@@ -297,7 +341,7 @@ export function ThemeVariables(links: ExampleLinks) {
       <span hidden ref={keynote} data-s2g-theme="keynote" />
       <span hidden ref={daylight} data-s2g-theme="daylight" />
       <TextContrast variables={variables} />
-      <VariableList variables={variables} {...links} />
+      <VariableList variables={variables} {...props} />
     </Disclosure>
   );
 }

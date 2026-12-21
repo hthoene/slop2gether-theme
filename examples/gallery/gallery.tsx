@@ -843,6 +843,7 @@ function Gallery() {
         <div hidden={!!filters.usage.variable}>
           <FavoriteImports cards={filters.favorites.selected} />
           <ThemeVariables
+            favorites={filters.favorites.selected.filter(({ name }) => componentsByName.has(name))}
             countExamples={(name) => variableExamples.get(name)?.size ?? 0}
             onShow={filters.usage.show}
           />
