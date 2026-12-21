@@ -44,9 +44,10 @@ text field, button and active filter styles.
 
 Wire the controls in your application.
 
-- Trim leading and trailing whitespace. Disable Add for empty text and exact duplicates.
+- Trim leading and trailing whitespace. Disable Add for empty text and duplicates.
+  Match exactly by default. To ignore case, compare lowercase copies for all three operations.
   Keep spaces and commas inside a tag. Render user text with `textContent`.
-- For an exact match, show a message after the buttons in the same row. Use the status
+- For a duplicate, show a message after the buttons in the same row. Use the status
   region for Add and a uniquely identified `div` inside the live list item for edits.
   Set `aria-invalid="true"` and append the message ID to that input’s `aria-describedby`.
   Clear the message and restore previous attributes when the conflict ends. Exclude the
@@ -54,7 +55,7 @@ Wire the controls in your application.
 - On Add or Enter, append the tag, clear the draft and focus the input. Prevent Enter from
   submitting the form. Leave Enter alone during input method composition.
 - To support lists, intercept paste only when the plain text contains a line break.
-  Trim each line and append new tags in order, skipping blank lines, exact duplicates and
+  Trim each line and append new tags in order, skipping blank lines, duplicates and
   tags longer than `maxLength`. Preserve the draft and let the browser handle single-line paste.
 - For optional paste feedback, update a separate `role="status"` after the list. Report the
   number added and group skipped tags by reason. Continue checking lines after the limit is
@@ -99,6 +100,7 @@ export function ArticleTags() {
     >
       <TagInput
         editable
+        ignoreCase
         pasteLines
         pasteFeedback
         maxLength={40}
@@ -119,7 +121,10 @@ during editing. Moving focus leaves edits open. Localize `editLabel={(tag) => ..
 `saveLabel` and `cancelLabel`.
 
 Use `duplicateMessage` to translate “This tag already exists.” for both new tags and edits.
-Matching is case-sensitive after trimming. An unchanged tag keeps Save disabled without a warning.
+Matching is case-sensitive after trimming by default. Enable `ignoreCase` to compare lowercase
+copies when adding, editing or pasting tags. You can rename “Color” to “COLOR” but cannot add
+“color” alongside it. Tags and paste feedback keep the original spelling. An unchanged tag
+keeps Save disabled without a warning.
 
 Enable `pasteLines` to append a multiline list in one `onValueChange` call. Commas stay
 inside each tag. If no new tags remain, the callback does not run. By default, pasting
@@ -128,7 +133,7 @@ edits the draft only.
 With `pasteLines`, enable `pasteFeedback` for a summary below the tags. For custom wording,
 pass a function such as `pasteFeedback={({ added }) => added.length + ' added'}`. It receives
 a `TagPasteResult` with four arrays of trimmed strings in input order. Each nonblank line
-counts once. Check for exact matches with existing or newly added tags (`duplicates`), then
+counts once. Check for matches with existing or newly added tags (`duplicates`), then
 `maxLength` (`tooLong`), then available slots (`overLimit`). All other lines go into `added`.
 The next multiline paste replaces the summary. Typing in the draft or adding, removing or
 renaming a tag clears it.
