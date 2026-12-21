@@ -37,6 +37,11 @@ Keep the status node mounted and update its text with `data-state` on the bar.
 - **error** — Unlock the form, keep both the draft and saved snapshot, and describe the failure
   in the status. Allow another save. Clear the error on edit, retry or discard.
 
+If saving is temporarily unavailable with pending edits, keep editing and Discard enabled.
+Append the reason to the status, give the reason a unique ID and reference it with
+`aria-describedby` on the disabled Save button. Guard the submit handler with the same
+condition so Enter and programmatic submissions cannot save the draft.
+
 Only replace the snapshot on success. Discard restores that snapshot, including earlier
 successful edits. It never submits the form. Keep both values above views that unmount.
 
@@ -50,6 +55,7 @@ import { FormSaveBar } from '@slop2gether/react/form-save-bar';
   dirty={draft !== saved}
   saving={saving}
   error={error}
+  saveDisabledReason={offline ? 'Connection lost. Reconnect to save.' : undefined}
   onDiscard={() => {
     setDraft(saved);
     setError(null);
@@ -61,6 +67,10 @@ import { FormSaveBar } from '@slop2gether/react/form-save-bar';
 For a separate bar, pass the target form's unique ID as `form`. Only the Save button receives
 this attribute, so the browser validates the linked form before calling its submit handler.
 Omit `form` when the bar is inside the form. Other native attributes and the ref target the bar.
+
+Pass a localized `saveDisabledReason` to block Save in the unsaved and error states.
+The reason appears alongside the current message. Clear it to allow saving the same draft.
+Blank reasons are ignored.
 
 Compare individual fields for object drafts. Pass a localized error string on failure and
 customize `savedLabel`, `unsavedLabel`, `savingLabel`, `discardLabel` and `saveLabel`.

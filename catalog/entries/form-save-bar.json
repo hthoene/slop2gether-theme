@@ -1,6 +1,6 @@
 {
   "name": "FormSaveBar",
-  "useWhen": "Show unsaved changes with save and discard actions inside or outside a form.",
+  "useWhen": "Show unsaved changes, offer Save and Discard, and explain when saving is unavailable.",
   "selector": ".s2g-form-save-bar",
   "spec": "form-save-bar.md"
 }
