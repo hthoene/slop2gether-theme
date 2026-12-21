@@ -1,30 +1,36 @@
 import { useState } from 'react';
-import { CopyButton, FormField, TagInput } from '@slop2gether/react';
+import { Checkbox, CopyButton, FormField, TagInput } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const sample = [
   'Layout',
-  'Color',
+  'color',
   '',
   'Writing accessible labels for interactive forms',
   'Forms',
-  'Layout',
+  'LAYOUT',
   'Navigation',
 ].join('\n');
 
 function TagInputDemo() {
   const [tags, setTags] = useState(['Typography', 'Color', 'Icons']);
+  const [ignoreCase, setIgnoreCase] = useState(true);
   return (
     <div className="field-demo">
+      <label className="s2g-choice">
+        <Checkbox checked={ignoreCase} onChange={(event) => setIgnoreCase(event.target.checked)} />
+        Ignore case when checking for duplicates
+      </label>
       <CopyButton text={sample} successMessage="List copied" errorMessage="Copy failed.">
         Copy sample list
       </CopyButton>
       <FormField
         label="Article tags"
-        hint="Try adding Color or renaming Icons to Color. Add or paste up to five tags, 40 characters each."
+        hint="Add “color”, rename “Color” to “COLOR” or paste the list. Up to five tags, 40 characters each."
       >
         <TagInput
           editable
+          ignoreCase={ignoreCase}
           duplicateMessage="This article already has that tag."
           pasteLines
           pasteFeedback

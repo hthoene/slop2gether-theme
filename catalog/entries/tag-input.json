@@ -1,6 +1,6 @@
 {
   "name": "TagInput",
-  "useWhen": "Add, edit or remove tags with duplicate warnings, limits and feedback on pasted lists of keywords.",
+  "useWhen": "Add, edit or remove tags with optional case-insensitive duplicate checks, limits and paste feedback.",
   "selector": ".s2g-tag-input",
   "spec": "tag-input.md"
 }

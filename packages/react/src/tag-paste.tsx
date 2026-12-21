@@ -8,9 +8,14 @@ export type TagPasteResult = {
 };
 
 export type TagPasteProps = {
+  ignoreCase?: boolean;
   pasteLines?: boolean;
   pasteFeedback?: boolean | ((result: TagPasteResult) => ReactNode);
 };
+
+export function tagKey(tag: string, ignoreCase?: boolean) {
+  return ignoreCase ? tag.toLowerCase() : tag;
+}
 
 function tagsFromLines(
   text: string,
@@ -18,20 +23,22 @@ function tagsFromLines(
   maxLength: number,
   remaining: number,
   report: boolean,
+  ignoreCase?: boolean,
 ) {
-  const seen = new Set(value);
+  const seen = new Set(value.map((tag) => tagKey(tag, ignoreCase)));
   const result: TagPasteResult = { added: [], duplicates: [], tooLong: [], overLimit: [] };
   for (const line of text.split(/\r\n?|\n/)) {
     const tag = line.trim();
     if (!tag) continue;
-    if (seen.has(tag)) {
+    const key = tagKey(tag, ignoreCase);
+    if (seen.has(key)) {
       if (report) result.duplicates.push(tag);
     } else if (maxLength >= 0 && tag.length > maxLength) {
       if (report) result.tooLong.push(tag);
     } else if (result.added.length >= remaining) {
       result.overLimit.push(tag);
     } else {
-      seen.add(tag);
+      seen.add(key);
       result.added.push(tag);
       if (!report && result.added.length >= remaining) break;
     }
@@ -69,7 +76,7 @@ function pasteSummary({ added, duplicates, tooLong, overLimit }: TagPasteResult)
 }
 
 export function useTagPaste(
-  { pasteLines, pasteFeedback }: TagPasteProps,
+  { pasteLines, pasteFeedback, ignoreCase }: TagPasteProps,
   value: readonly string[],
   onValueChange: (value: string[]) => void,
   remaining: number,
@@ -82,7 +89,14 @@ export function useTagPaste(
     const text = event.clipboardData.getData('text/plain');
     if (!/[\r\n]/.test(text)) return;
     event.preventDefault();
-    const next = tagsFromLines(text, value, event.currentTarget.maxLength, remaining, !!report);
+    const next = tagsFromLines(
+      text,
+      value,
+      event.currentTarget.maxLength,
+      remaining,
+      !!report,
+      ignoreCase,
+    );
     if (report) setResult(next);
     if (next.added.length) onValueChange([...value, ...next.added]);
   }

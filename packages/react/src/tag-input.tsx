@@ -2,7 +2,7 @@ import { forwardRef, type RefObject, useId, useImperativeHandle, useRef, useStat
 import { ActiveFilters } from './active-filters.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
-import { useTagPaste, type TagPasteProps } from './tag-paste.js';
+import { tagKey, useTagPaste, type TagPasteProps } from './tag-paste.js';
 import { TextField } from './text-field.js';
 
 export type { TagPasteResult } from './tag-paste.js';
@@ -23,12 +23,17 @@ type DraftFieldProps = Pick<
   | 'onKeyDown'
 >;
 
-type EditorProps = DraftFieldProps & {
-  value: readonly string[];
-  onValueChange: (value: string[]) => void;
-  addLabel?: string;
-  duplicateMessage?: string;
-};
+type TagRules = Pick<DraftFieldProps, 'maxLength'> &
+  Pick<TagPasteProps, 'ignoreCase'> & {
+    value: readonly string[];
+  };
+
+type EditorProps = DraftFieldProps &
+  TagRules & {
+    onValueChange: (value: string[]) => void;
+    addLabel?: string;
+    duplicateMessage?: string;
+  };
 
 type TagLabels = {
   tagsLabel?: string;
@@ -47,9 +52,15 @@ export type TagInputProps = EditorProps &
     limitMessage?: string;
   };
 
-function validateTag(tag: string, value: readonly string[], maxLength = -1, original?: string) {
+function validateTag(
+  tag: string,
+  { value, maxLength = -1, ignoreCase }: TagRules,
+  original?: string,
+) {
   const changed = tag !== original;
-  const duplicate = changed && value.includes(tag);
+  const key = tagKey(tag, ignoreCase);
+  const duplicate =
+    changed && value.some((item) => item !== original && tagKey(item, ignoreCase) === key);
   const withinLimit = maxLength < 0 || tag.length <= maxLength;
   return { duplicate, canCommit: changed && tag !== '' && !duplicate && withinLimit };
 }
@@ -60,6 +71,7 @@ function TagEditor({
   onValueChange,
   addLabel = 'Add',
   duplicateMessage,
+  ignoreCase,
   remaining,
   ...field
 }: EditorProps &
@@ -70,7 +82,11 @@ function TagEditor({
   const [draft, setDraft] = useState('');
   const duplicateId = useId();
   const tag = draft.trim();
-  const { duplicate, canCommit } = validateTag(tag, value, field.maxLength);
+  const { duplicate, canCommit } = validateTag(tag, {
+    value,
+    ignoreCase,
+    maxLength: field.maxLength,
+  });
   const canAdd = remaining > 0 && canCommit;
   const descriptions = [field['aria-describedby'], duplicate && duplicateId];
 
@@ -112,7 +128,8 @@ function TagEditor({
 }
 
 type TagListProps = TagLabels &
-  Pick<EditorProps, 'value' | 'onValueChange' | 'maxLength' | 'duplicateMessage'> & {
+  TagRules &
+  Pick<EditorProps, 'onValueChange' | 'duplicateMessage'> & {
     input: RefObject<HTMLInputElement | null>;
     editable?: boolean;
   };
@@ -188,7 +205,7 @@ function EditableTag(props: EditableTagProps) {
   if (draft === null) return <TagActions {...props} onEdit={() => setDraft(tag)} />;
 
   const next = draft.trim();
-  const { duplicate, canCommit: canSave } = validateTag(next, value, maxLength, tag);
+  const { duplicate, canCommit: canSave } = validateTag(next, props, tag);
   return (
     <li
       data-editing="true"
@@ -262,6 +279,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     editLabel,
     saveLabel,
     cancelLabel,
+    ignoreCase,
     pasteLines,
     pasteFeedback,
     maxTags,
@@ -279,7 +297,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
   const limitId = useId();
   const remaining = (maxTags ?? Infinity) - value.length;
   const { onPaste, clearFeedback, feedback } = useTagPaste(
-    { pasteLines, pasteFeedback },
+    { pasteLines, pasteFeedback, ignoreCase },
     value,
     onValueChange,
     remaining,
@@ -303,6 +321,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         {...field}
         input={input}
         remaining={remaining}
+        ignoreCase={ignoreCase}
         duplicateMessage={duplicateMessage}
         onPaste={onPaste}
         onInput={clearFeedback}
@@ -318,6 +337,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
           onValueChange={updateTags}
           maxLength={field.maxLength}
           editable={editable}
+          ignoreCase={ignoreCase}
           duplicateMessage={duplicateMessage}
           tagsLabel={tagsLabel}
           removeLabel={removeLabel}
