@@ -49,7 +49,7 @@ function ComponentVariables({ name }: { name: string }) {
   );
 }
 
-function CodeExamples({ name }: { name: string }) {
+export function CodeExamples({ name }: { name: string }) {
   const { html, react } = catalogExamples[name];
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState(html.length ? 'HTML' : 'React');

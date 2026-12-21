@@ -14,7 +14,8 @@ import {
 import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
 import { components } from '../../catalog/manifest.json';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
-import { ComponentImports } from './component-imports';
+import { SettingsPage } from './settings-page';
+import { CodeExamples, ComponentImports } from './component-imports';
 import { ProgressDemo } from './progress';
 import {
   ButtonDemo,
@@ -163,11 +164,24 @@ const examples: Record<string, Example> = {
   ...extraExamples,
 };
 
-const cards = Object.entries(examples).flatMap(([name, example]) => {
+const componentCards = Object.entries(examples).flatMap(([name, example]) => {
   const component = components.find((entry) => entry.name === name);
   const id = 'example-' + name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
   return component ? [{ ...component, ...example, id }] : [];
 });
+const cards = [
+  ...componentCards,
+  {
+    name: 'Workspace settings',
+    group: 'Templates',
+    id: 'example-workspace-settings',
+    selector: 'SettingsPage Tabs SettingRow FormSaveBar Profile Alerts',
+    useWhen:
+      'Save or discard profile and alert changes together. Saved settings last until reset or reload.',
+    icon: 'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10 M7 4h4v4H7z M13 10h4v4h-4z M7 16h4v4H7z',
+    render: SettingsPage,
+  },
+];
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];
 
 function Icon({ path }: { path: string }) {
@@ -240,7 +254,7 @@ function Header({ mode, change }: { mode: string; change: (mode: string) => void
 
 function Filters({ filter, change }: { filter: string; change: (group: string) => void }) {
   return (
-    <div className="filters" role="group" aria-label="Filter components">
+    <div className="filters" role="group" aria-label="Filter examples">
       {groups.map((group) => (
         <button key={group} aria-pressed={group === filter} onClick={() => change(group)}>
           {group}
@@ -355,7 +369,11 @@ function ExampleCard({ card, favorites, current, hidden, direction }: ExampleCar
       <div dir={direction}>
         <card.render key={reset} />
       </div>
-      <ComponentImports name={card.name} spec={card.spec} />
+      {'spec' in card ? (
+        <ComponentImports name={card.name} spec={card.spec} />
+      ) : (
+        <CodeExamples name={card.name} />
+      )}
     </article>
   );
 }
@@ -374,7 +392,7 @@ function Results({ filters, width, direction, reset }: ResultsProps) {
       <div className="bar categories">
         <Filters filter={filter} change={setFilter} />
         <p role="status">
-          {matches.size} of {cards.length} components
+          {matches.size} of {cards.length} examples
         </p>
       </div>
       <main id="gallery-results" tabIndex={-1}>
@@ -386,7 +404,7 @@ function Results({ filters, width, direction, reset }: ResultsProps) {
             />
           ) : (
             <EmptyState
-              heading="No matching components"
+              heading="No matching examples"
               description={
                 favorites.only
                   ? 'Try another search or category, or turn off Favorites.'
@@ -447,9 +465,9 @@ function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
   return (
     <div className="row gallery-search">
       <SearchField
-        aria-label="Search components by name, purpose or CSS class"
+        aria-label="Search examples by name, purpose or CSS class"
         placeholder="Name, purpose or CSS class"
-        clearLabel="Clear component search"
+        clearLabel="Clear example search"
         value={filters.query}
         onChange={(event) => filters.setQuery(event.target.value)}
       />
@@ -472,7 +490,7 @@ function Gallery() {
 
   return (
     <div data-s2g-theme={mode === 'system' ? systemTheme : mode}>
-      <SkipLink href="#gallery-results">Skip to components</SkipLink>
+      <SkipLink href="#gallery-results">Skip to examples</SkipLink>
       <div className="gallery-layout">
         <Header mode={mode} change={setMode} />
         <div className="bar tools">
