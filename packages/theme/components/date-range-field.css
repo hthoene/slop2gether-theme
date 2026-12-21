@@ -1,0 +1,15 @@
+@import './date-field.css';
+@import './form-group.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-date-range-field {
+  & > .s2g-date-range-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--s2g-date-range-gap, var(--s2g-space-3));
+
+    & > .s2g-form-field {
+      flex: 1 1 var(--s2g-date-range-min-width, 11rem);
+    }
+  }
+}

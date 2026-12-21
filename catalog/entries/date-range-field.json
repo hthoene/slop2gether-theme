@@ -1,0 +1,6 @@
+{
+  "name": "DateRangeField",
+  "useWhen": "Choose a start and end date together and flag a date range that ends before it starts.",
+  "selector": ".s2g-date-range-field",
+  "spec": "date-range-field.md"
+}
