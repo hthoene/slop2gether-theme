@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Button, CopyButton, FormField, Notice, Select, Stack, TagInput } from '@slop2gether/react';
 
 const roles = [
@@ -79,7 +80,11 @@ function useInvitations(initialEmails: string[]) {
     event.preventDefault();
     const draft = input.current;
     if (!draft) return;
-    const editor = event.currentTarget.querySelector<HTMLInputElement>('li input');
+    const list = event.currentTarget.querySelector('.s2g-tag-input ul');
+    const toggle = list?.querySelector<HTMLButtonElement>('button[aria-expanded="false"]');
+    // Collapsed recipients keep their drafts but have no editor or error in the DOM.
+    if (toggle) flushSync(() => toggle.click());
+    const editor = list?.querySelector<HTMLInputElement>('li input');
     if (editor) {
       setPending('Finish or cancel the open edit first.');
       editor.focus();
@@ -92,9 +97,7 @@ function useInvitations(initialEmails: string[]) {
       return;
     }
     if (emails.some(addressError)) {
-      const invalid = event.currentTarget.querySelector<HTMLButtonElement>(
-        'button:has([data-error])',
-      );
+      const invalid = list?.querySelector<HTMLButtonElement>('button:has([data-error])');
       (invalid ?? draft).focus();
       return;
     }
@@ -131,6 +134,10 @@ function RecipientField({
         ref={input}
         editable
         tagError={addressError}
+        maxVisible={3}
+        moreLabel={(count) => `Show ${count} more ${count === 1 ? 'recipient' : 'recipients'}`}
+        collapseLabel="Show fewer recipients"
+        firstErrorLabel="Go to first invalid address"
         ignoreCase
         duplicateMessage="This address is already listed."
         pasteLines
@@ -196,7 +203,7 @@ export function TeamInvitationsDemo() {
   return (
     <Stack style={{ paddingBlockEnd: 'var(--s2g-space-4)' }}>
       <CopyButton
-        text={'maya@example.com, sam.example.com; Alex@example.com\njo@example'}
+        text={'maya@example.com, lee@example.com; Alex@example.com\nsam.example.com, jo@example'}
         successMessage="List copied"
         errorMessage="Copy failed."
       >
