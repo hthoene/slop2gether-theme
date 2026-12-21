@@ -26,8 +26,9 @@ browser blocks clipboard access. Load the base and `components/copy-button.css`,
   const button = status.previousElementSibling;
   let timer;
   button.addEventListener('click', async () => {
+    if (status.dataset.state === 'pending') return;
     clearTimeout(timer);
-    button.disabled = true;
+    button.setAttribute('aria-disabled', 'true');
     button.setAttribute('aria-busy', 'true');
     status.dataset.state = 'pending';
     status.firstElementChild.textContent = '';
@@ -43,7 +44,7 @@ browser blocks clipboard access. Load the base and `components/copy-button.css`,
       status.dataset.state = 'error';
       status.firstElementChild.textContent = status.dataset.error;
     } finally {
-      button.disabled = false;
+      button.removeAttribute('aria-disabled');
       button.removeAttribute('aria-busy');
     }
   });
@@ -51,8 +52,10 @@ browser blocks clipboard access. Load the base and `components/copy-button.css`,
 ```
 
 - **Activation** — Use HTTPS or localhost. Call `writeText` directly from the click handler.
-  Tab to the button and press Enter or Space, or click or tap it. Disable repeat activation
-  during the write. Report success only when the promise resolves.
+  Tab to the button and press Enter or Space, or click or tap it. Report success only when
+  the promise resolves.
+- **Focus** — Keep the button focusable during the write with `aria-disabled` and `aria-busy`.
+  Ignore repeat clicks in the handler. Leave focus where the user moved it when the write ends.
 - **Feedback** — Keep the live region mounted outside the busy button. Its inner span shares
   a grid cell with invisible copies of both messages so even wrapped translations fit from
   the start. Give each status a unique ID. Clear stale results when the source changes.
