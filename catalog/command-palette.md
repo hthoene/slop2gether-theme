@@ -110,10 +110,14 @@ use the React component. Keep IDs unique across instances.
   filtering. While the recent group is visible, you can offer a “Clear history” button in the
   footer outside the listbox. Keep pinned commands in place and focus search without closing
   the dialog or running a command.
-- For editable pins, put one [IconButton](icon-button.md) per match after the listbox,
-  outside the options and groups. Use `s2g-command-pin`, `data-pinned` and an accessible name
-  that includes the command. Align buttons using one-based grid rows, counting each heading
-  and option. Span each group across its heading and options and the listbox across all rows.
+- For editable pins, place a named `role="toolbar"` with `aria-orientation="vertical"` after
+  the listbox. Add one [IconButton](icon-button.md) per match with `s2g-command-pin`,
+  `data-pinned` and an accessible name that includes the command. Align buttons using one-based
+  grid rows, counting each heading and option. Span each group across its heading and options
+  and both the listbox and toolbar across all rows.
+- Give only the active command’s pin (or the first pin if all commands are unavailable)
+  `tabindex="0"`. While inside the toolbar, move this tab stop with focus. Use `tabindex="-1"`
+  for all other pins. Leave Tab and Shift+Tab to the browser.
 - With focus in search, Up and Down wrap through enabled actions across groups.
   Keep `aria-activedescendant` and `aria-selected` in sync and scroll the active option into view.
   Preserve IME composition.
@@ -210,9 +214,13 @@ commands stay visible. Localize the headings with `pinnedLabel` (default “Pinn
 
 The application controls pins and history, including persistence and updates from shortcuts.
 Pass `onPinnedValuesChange` to let users pin and unpin any result, including disabled commands.
-Click or tap its pin button, or Tab to it and press Enter or Space. The callback receives a
-new array with the command added at the end or removed. Focus returns to search. The palette
-keeps the query, active command and history without running an action. Use
+Tab into the vertical toolbar at the active command’s pin, or the first pin if none is active.
+Up and Down wrap through all pins without changing the active command. Tab or Shift+Tab leaves
+the toolbar. Localize its name with `pinToolbarLabel` and its keyboard instructions with `pinHint`.
+
+Click or tap a pin, or press Enter or Space on it. The callback receives a new array
+with the command added at the end or removed. Focus returns to search. The palette keeps
+the query, active command and history without running an action. Use
 `formatPinLabel(label, pinned)` to translate the button name and tooltip (by default “Pin”
 or “Unpin” followed by the command label). Omit the callback to hide the buttons.
 

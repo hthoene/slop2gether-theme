@@ -90,12 +90,13 @@ function CommandPaletteDemo() {
         </div>
       </FormGroup>
       <p>
-        Open the palette and use the pin buttons beside the results to update the same list. Choose
-        “Clear history” to keep only pinned commands at the top. Search for “show delivery” to match
-        names and descriptions, or “Alt+2” for drafts. Try “Ctrl+K R” or “Control” to find the
-        shortcut for reversing the order. Search for “already active” to find the current filter.
-        Choose “Show drafts” with Alt+2, reopen the palette and search for “reverse two” to see why
-        you can’t reverse the order.
+        Open the palette and press Tab to reach the active command’s pin. Use Up and Down to reach
+        other pins, including “Show all issues” when it’s unavailable. Press Enter to toggle a pin
+        or Tab to leave the group. Choose “Clear history” to keep only pinned commands at the top.
+        Search for “show delivery” to match names and descriptions, or “Alt+2” for drafts. Try
+        “Ctrl+K R” or “Control” to find the shortcut for reversing the order. Search for “already
+        active” to find the current filter. Choose “Show drafts” with Alt+2, reopen the palette and
+        search for “reverse two” to see why you can’t reverse the order.
       </p>
       <Button
         aria-haspopup="dialog"
