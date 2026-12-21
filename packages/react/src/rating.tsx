@@ -1,6 +1,6 @@
 import { forwardRef, useId, useRef } from 'react';
 import { Button } from './button.js';
-import { classes } from './control.js';
+import { classes, lockedChoiceProps } from './control.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
 
 export type RatingProps = Omit<FormGroupProps, 'children' | 'defaultValue'> & {
@@ -58,6 +58,8 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rati
   const count = Number.isSafeInteger(max) && max > 0 ? max : 5;
   const scores = Array.from({ length: count }, (_, index) => index + 1);
   const score = Math.max(0, Math.min(count, value ?? defaultValue ?? 0));
+  const ariaDisabled = group['aria-disabled'];
+  const locked = lockedChoiceProps({ 'aria-disabled': ariaDisabled }, 'radio');
 
   function radio(option: number) {
     return (
@@ -67,10 +69,12 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rati
         form={group.form}
         value={option}
         aria-label={formatValue(option, count)}
+        aria-disabled={ariaDisabled}
         required={required}
         checked={value === undefined ? undefined : value === option}
         defaultChecked={value === undefined ? defaultValue === option : undefined}
         onChange={() => onValueChange?.(option)}
+        {...locked}
       />
     );
   }
@@ -106,7 +110,9 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rati
         })}
         {readOnly && <bdi>{formatValue(score, count)}</bdi>}
         {clearLabel && !readOnly && !required && (
-          <Button onClick={clearRating}>{clearLabel}</Button>
+          <Button aria-disabled={ariaDisabled} onClick={clearRating}>
+            {clearLabel}
+          </Button>
         )}
       </div>
     </FormGroup>

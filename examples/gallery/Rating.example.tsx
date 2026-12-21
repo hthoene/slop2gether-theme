@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Button, Rating } from '@slop2gether/react';
+import { Button, Rating, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function RatingDemo() {
   const [score, setScore] = useState(0);
   const [materials, setMaterials] = useState(0);
   const [checked, setChecked] = useState(false);
+  const [locked, setLocked] = useState(false);
 
   return (
     <form
@@ -14,18 +15,27 @@ function RatingDemo() {
       onSubmit={(event) => {
         event.preventDefault();
         setChecked(true);
-        if (!score) event.currentTarget.querySelector('input')?.focus();
+        if (!score)
+          event.currentTarget.querySelector<HTMLInputElement>('input[type=radio]')?.focus();
       }}
       onReset={() => {
         setScore(0);
         setMaterials(0);
         setChecked(false);
+        setLocked(false);
       }}
     >
       <Rating legend="Workshop average" readOnly value={4.5} />
+      <label className="row">
+        Lock ratings
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <Rating
         legend="Your rating (required)"
-        hint="Choose a star or use the arrow keys."
+        aria-disabled={locked}
+        hint={
+          locked ? 'Unlock ratings to change your score.' : 'Choose a star or use the arrow keys.'
+        }
         name="workshop-rating"
         required
         value={score}
@@ -37,7 +47,12 @@ function RatingDemo() {
       />
       <Rating
         legend="Workshop materials (optional)"
-        hint="Choose either half of a star or use the arrow keys to rate in half steps."
+        aria-disabled={locked}
+        hint={
+          locked
+            ? 'Unlock ratings to change or remove this score.'
+            : 'Choose either half of a star or use the arrow keys to rate in half steps.'
+        }
         step={0.5}
         name="materials-rating"
         clearLabel="Remove rating"
