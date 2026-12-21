@@ -3,7 +3,9 @@ import { Button, Toast, useToastQueue } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function ToastDemo() {
-  const { enqueue, count, toastProps } = useToastQueue();
+  const { enqueue, count, toastProps } = useToastQueue({
+    dismissAllLabel: 'Dismiss all',
+  });
   const [preview, setPreview] = useState('Select a file to preview.');
 
   function queueUpdates() {

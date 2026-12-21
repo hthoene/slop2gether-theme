@@ -11,7 +11,7 @@ Load the full theme or combine `@slop2gether/theme/base.css` and
 ## HTML
 
 Keep the polite status region mounted before the first action. The hidden copy reserves space for
-the message without announcing it. Keep both buttons outside the live region. For a simple
+the message without announcing it. Keep all buttons outside the live region. For a simple
 confirmation, omit the Undo button and keep the dismiss button last.
 
 ```html
@@ -35,7 +35,7 @@ confirmation, omit the Undo button and keep the dismiss button last.
   from the group. Replace the contents of the status with a plain text node. Leave focus in place.
 - **Update** — Replace the text and optional action together. Keep the same status element.
 - **Act** — Tab to Undo and press Enter or Space, or click or tap it. Restore the item and close.
-- **Dismiss** — Activate the dismiss button or press Escape on either button to close without
+- **Dismiss** — Activate the dismiss button or press Escape on any button to close without
   undoing. When closing with focus in the group, return it to the control focused before entering
   the group. Restore the initial attributes and wrap the message in an `aria-hidden="true"` span.
 
@@ -91,11 +91,18 @@ In React, call `useToastQueue` once per queue and keep one `Toast` mounted. Pass
 Spread `toastProps` onto the toast so dismissal, Escape and the action all advance the queue.
 Its `messageKey` refreshes the text inside the live region. Keep the toast itself unkeyed.
 
+Pass a localized `dismissAllLabel` to show a separate button before the close icon when at least
+two messages remain. It clears the visible and waiting messages without running their actions.
+Escape still dismisses only the visible message. The next `enqueue` starts a fresh queue.
+For a control outside the toast, omit the label and call the hook's `dismissAll()` instead.
+
 ```tsx
 import { Button, Toast, useToastQueue } from '@slop2gether/react';
 
 export function UploadUpdates({ preview }: { preview: (file: string) => void }) {
-  const { enqueue, count, toastProps } = useToastQueue();
+  const { enqueue, count, toastProps } = useToastQueue({
+    dismissAllLabel: 'Dismiss all',
+  });
 
   function showUpdates() {
     for (const file of ['Agenda', 'Notes']) {
