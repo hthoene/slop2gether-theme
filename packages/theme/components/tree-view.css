@@ -1,3 +1,4 @@
+@import './button.css';
 @import './form-field.css';
 @import './search-field.css';
 
@@ -9,6 +10,18 @@
     margin-block: var(--s2g-space-2);
     color: var(--s2g-text-muted);
     font-size: var(--s2g-font-size-sm);
+  }
+
+  & > .s2g-tree-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2g-space-2);
+    margin-block-end: var(--s2g-space-2);
+
+    & > .s2g-button {
+      min-inline-size: 0;
+      font-size: var(--s2g-font-size-sm);
+    }
   }
 
   & > .s2g-tree-view {

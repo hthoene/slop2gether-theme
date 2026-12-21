@@ -79,6 +79,19 @@ const filter = filterTree(items, query);
   filter and focuses the field. Restore the original expansion and retain the selection,
   including any explicit new choice.
 
+### Optional expansion controls
+
+Inside `.s2g-tree-search`, put two [buttons](button.md) in a `.s2g-tree-actions` wrapper
+just before the tree. The search field is optional. Omit the controls for flat lists.
+
+- Import `treeBranchIds(items)` from `@slop2gether/theme/components/tree-view.mjs` to get
+  a set of all branch IDs, including nested branches behind closed parents. During a search,
+  use `filter.branches` instead.
+- **Expand all** opens every branch in the current view. **Collapse all** closes every
+  branch, including descendants. Disable each action when it would leave the view unchanged.
+- Keep the selection. Return focus to the last focused row or the tree's tab stop. When
+  collapsing, focus its top-level ancestor before removing the child rows.
+
 ## React
 
 ```tsx
@@ -87,6 +100,7 @@ import { TreeView } from '@slop2gether/react/tree-view';
 <TreeView
   aria-label="Newsletter files"
   searchLabel="Search files and folders"
+  expansionControls
   items={[
     {
       id: 'art',
@@ -104,7 +118,10 @@ An empty child array creates a leaf. An empty tree renders nothing. Branches sta
 closed unless listed in `defaultExpandedIds`. Include all ancestors of a selection
 to show it initially.
 
-Supply `searchLabel` to enable the search field. Omit it for a standalone tree.
+Set `expansionControls` to show both actions. Use `expandAllLabel` and `collapseAllLabel`
+to translate their labels. The actions work with or without a search field.
+
+Supply `searchLabel` to enable the search field.
 Use `clearLabel` and `formatResults(count)` to localize the clear button and the status
 message, including the zero-match case.
 
