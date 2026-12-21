@@ -105,6 +105,57 @@ function TabList({ label, items, prefix, selected, select }: TabListProps) {
   );
 }
 
+type TabPanelProps = Pick<TabListProps, 'prefix' | 'selected' | 'select'> & {
+  item: TabItem;
+  index: number;
+};
+
+function TabPanel({ item, index, prefix, selected, select }: TabPanelProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const focusField = useRef<(() => void) | null>(null);
+  const hidden = item.value !== selected;
+
+  useFocusEffect(() => {
+    const panel = ref.current!;
+    if (!hidden) {
+      focusField.current?.();
+      focusField.current = null;
+      return;
+    }
+
+    function reveal(event: Event) {
+      const field = event.target;
+      if (!(field instanceof HTMLElement)) return;
+      const origin = panel.ownerDocument.activeElement;
+      focusField.current = () => {
+        if (
+          panel.ownerDocument.activeElement === origin ||
+          origin?.closest('[role="tabpanel"][hidden]')
+        ) {
+          field.focus();
+        }
+      };
+      select(item.value);
+    }
+
+    panel.addEventListener('s2g:reveal-field', reveal);
+    return () => panel.removeEventListener('s2g:reveal-field', reveal);
+  }, [hidden, item.value, select]);
+
+  return (
+    <div
+      ref={ref}
+      role="tabpanel"
+      id={`${prefix}-panel-${index}`}
+      aria-labelledby={`${prefix}-tab-${index}`}
+      hidden={hidden}
+      tabIndex={0}
+    >
+      {item.panel}
+    </div>
+  );
+}
+
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   { label, items, value, defaultValue, onValueChange, className, ...props },
   ref,
@@ -129,17 +180,15 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
         selected={selected.value}
         select={select}
       />
-      {items.map(({ value, panel }, index) => (
-        <div
-          key={value}
-          role="tabpanel"
-          id={`${prefix}-panel-${index}`}
-          aria-labelledby={`${prefix}-tab-${index}`}
-          hidden={value !== selected.value}
-          tabIndex={0}
-        >
-          {panel}
-        </div>
+      {items.map((item, index) => (
+        <TabPanel
+          key={item.value}
+          item={item}
+          index={index}
+          prefix={prefix}
+          selected={selected.value}
+          select={select}
+        />
       ))}
     </div>
   );

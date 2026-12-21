@@ -22,7 +22,11 @@ function focusField(event: MouseEvent<HTMLAnchorElement>, fieldId: string) {
       }
       section = section.parentElement?.closest('details') ?? null;
     }
-    field.focus();
+    if (field.closest('[role="tabpanel"][hidden]')) {
+      field.dispatchEvent(new Event('s2g:reveal-field', { bubbles: true }));
+    } else {
+      field.focus();
+    }
   }
 }
 
