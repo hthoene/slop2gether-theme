@@ -41,17 +41,18 @@ function SideNavigationDemo() {
     );
   }
 
-  function group(summary: string, projects: Project[], open = false) {
+  function draftStatus(projects: Project[]) {
     const count = projects.filter(hasDraft).length;
+    return {
+      dirty: count > 0,
+      unsavedLabel:
+        count === 1 ? '1 project with an unsaved draft' : `${count} projects with unsaved drafts`,
+    };
+  }
+
+  function group(summary: string, projects: Project[], open = false) {
     return (
-      <Disclosure
-        summary={summary}
-        open={open}
-        dirty={count > 0}
-        unsavedLabel={
-          count === 1 ? '1 project with an unsaved draft' : `${count} projects with unsaved drafts`
-        }
-      >
+      <Disclosure summary={summary} open={open} {...draftStatus(projects)}>
         {projects.map(link)}
       </Disclosure>
     );
@@ -60,6 +61,7 @@ function SideNavigationDemo() {
   return (
     <SideNavigation
       label="Projects"
+      {...draftStatus([...active, ...archived])}
       items={
         <>
           {group('In progress', active, true)}
