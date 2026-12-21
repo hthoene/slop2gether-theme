@@ -89,8 +89,12 @@ Run `node tools/find-component.mjs --imports PageHeader` to see which component 
 it loads directly and indirectly. Before editing Button's
 stylesheet, run `node tools/find-component.mjs --imported-by Button` to see which components load it.
 
-Run `node tools/component-imports.mjs Button TextField` to generate both import blocks from
-catalog names. `TextField`, `textfield` and `text-field` all match once. After local installation, use
+Where a command expects a component name, you can also use its unique CSS class or exact import
+path. For example, run `node tools/find-component.mjs --spec @slop2gether/react/text-field`.
+
+Run `node tools/component-imports.mjs Button TextField` to generate both import blocks.
+`TextField`, `.s2g-text-field` and `@slop2gether/theme/components/text-field.css` together
+produce just one import per block for that component. After local installation, use
 `npm exec --offline -- s2g-component-imports Button TextField`. Add `--css` or `--react` to
 either command for a single block. Add `--no-base` if your project already loads `base.css`.
 With `--json`, each requested block is a string under its own key (`css` or `react`).
