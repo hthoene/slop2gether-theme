@@ -6,7 +6,7 @@ mark column headings with `scope="col"` and use `scope="row"` for the label that
 ```html
 <div data-s2g-theme="daylight">
   <div class="s2g-table-scroll" role="region" aria-labelledby="exports" tabindex="0">
-    <table class="s2g-data-table">
+    <table class="s2g-data-table" data-sticky-row-headers>
       <caption id="exports">
         Recent exports
       </caption>
@@ -42,7 +42,7 @@ mark column headings with `scope="col"` and use `scope="row"` for the label that
 ```tsx
 import { DataTable } from '@slop2gether/react/data-table';
 
-<DataTable caption="Recent exports" style={{ '--s2g-table-column-min': '12ch' }}>
+<DataTable caption="Recent exports" stickyRowHeaders style={{ '--s2g-table-column-min': '12ch' }}>
   <thead>
     <tr>
       <th scope="col">Report</th>
@@ -63,6 +63,14 @@ import { DataTable } from '@slop2gether/react/data-table';
 The component connects the scroll region to the generated caption. Native attributes and the
 ref target the table. Supply the table sections as children. For standalone styles, load
 `@slop2gether/theme/base.css` and `@slop2gether/theme/components/data-table.css`.
+
+## Sticky row headers
+
+Add `data-sticky-row-headers` to the table or pass `stickyRowHeaders` in React to keep row labels
+visible during horizontal scrolling. Omit the option for ordinary scrolling. Put each
+`th scope="row"` and its column heading first, after any selection cell. The checkboxes scroll
+away while the labels and their heading stay at the start edge. Long labels wrap to leave
+room for values. For right-to-left layouts, set `dir="rtl"` on the scroll region or on `DataTable`.
 
 ## Optional column sorting
 

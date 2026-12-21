@@ -10,6 +10,7 @@ import {
   SearchField,
   Select,
   SortableHeader,
+  Switch,
   TableColumnPicker,
   TableSelectionCell,
   type SortDirection,
@@ -131,6 +132,7 @@ function ReportHeaders({ optional, sort, onSort }: ReportHeadersProps) {
 
 type ReportTableProps = ReportHeadersProps & {
   items: typeof reports;
+  stickyRowHeaders: boolean;
   expansion: {
     expandedIds: Set<string>;
     onExpansionChange: (ids: Set<string>) => void;
@@ -141,6 +143,7 @@ type ReportTableProps = ReportHeadersProps & {
 
 function ReportTable({
   items,
+  stickyRowHeaders,
   selectedIds,
   onSelectionChange,
   expansion,
@@ -148,7 +151,11 @@ function ReportTable({
 }: ReportTableProps) {
   const selection = { selectedIds, onSelectionChange };
   return (
-    <DataTable caption="Recent exports" style={{ '--s2g-table-inset': 'var(--s2g-space-2)' }}>
+    <DataTable
+      caption="Recent exports"
+      stickyRowHeaders={stickyRowHeaders}
+      style={{ '--s2g-table-column-min': '14ch', '--s2g-table-inset': 'var(--s2g-space-2)' }}
+    >
       <thead>
         <tr>
           <TableSelectionCell
@@ -194,7 +201,7 @@ function useReports() {
   const search = useRef<HTMLInputElement>(null);
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(1);
-  const [visible, setVisible] = useState(new Set<Column['id']>(['rows', 'size']));
+  const [visible, setVisible] = useState(new Set<Column['id']>(['file', 'rows', 'size']));
   const [expandedIds, setExpandedIds] = useState(new Set<string>());
   const [selectedIds, setSelectedIds] = useState(new Set<string>());
   const [sort, setSort] = useState<Sort>();
@@ -237,6 +244,7 @@ function useReports() {
 
 export function DataTableDemo() {
   const { controls, picker, table, paging, count, start } = useReports();
+  const [sticky, setSticky] = useState(true);
 
   const end = start + table.items.length;
   const position = table.items.length === 1 ? end : `${start + 1}–${end}`;
@@ -251,6 +259,12 @@ export function DataTableDemo() {
     <div className="field-demo">
       <ReportFilters {...controls} />
       <TableColumnPicker label="Optional columns" {...picker} />
+      <div className="settings">
+        <label>
+          Keep report names in view
+          <Switch checked={sticky} onChange={(event) => setSticky(event.currentTarget.checked)} />
+        </label>
+      </div>
       <div className="bar">
         <p role="status" style={{ marginBlockStart: 0 }}>
           <bdi>{count > 1 ? `${position} of ${total}` : total}</bdi>
@@ -260,7 +274,7 @@ export function DataTableDemo() {
         <Pagination aria-label="Recent exports" style={{ flex: '0 1 18rem' }} {...paging} />
       </div>
       {count ? (
-        <ReportTable {...table} />
+        <ReportTable {...table} stickyRowHeaders={sticky} />
       ) : (
         <EmptyState
           heading="No matching exports"

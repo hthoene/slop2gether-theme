@@ -9,6 +9,11 @@
   border-radius: var(--s2g-radius-md);
   background: var(--s2g-surface);
 
+  &:has(> .s2g-data-table[data-sticky-row-headers]) {
+    container-type: inline-size;
+    scroll-padding-inline-start: min(45%, 10rem);
+  }
+
   &:focus-visible {
     outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
     outline-offset: var(--s2g-focus-offset);
@@ -65,7 +70,9 @@
   }
 
   & > tbody > tr:has(> .s2g-table-selection > label > input:checked) {
-    background: var(--s2g-accent-soft);
+    --_s2g-row-background: var(--s2g-accent-soft);
+
+    background: var(--_s2g-row-background);
   }
 
   & > tbody > tr > th {
@@ -190,6 +197,43 @@
   &[aria-sort='ascending'] > button > span[aria-hidden]::after,
   &[aria-sort='descending'] > button > span[aria-hidden]::before {
     content: none;
+  }
+}
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight'])
+  .s2g-data-table[data-sticky-row-headers] {
+  & > caption {
+    position: sticky;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: 100cqi;
+  }
+
+  & > thead > tr > th:nth-child(1 of :not(.s2g-table-selection)),
+  & > tbody > tr > th[scope='row'] {
+    --_s2g-header-width: min(45cqi, 10rem);
+
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    inline-size: var(--_s2g-header-width);
+    min-inline-size: var(--_s2g-header-width);
+    border-inline-end: var(--s2g-border-width) solid var(--s2g-border);
+
+    & > button {
+      min-inline-size: 0;
+    }
+
+    & ~ :has(:focus-visible) {
+      position: relative;
+      z-index: 2;
+    }
+  }
+
+  & > tbody > tr > th[scope='row'],
+  & > tbody > tr > th[scope='row'] ~ td:has(:focus-visible) {
+    background: var(--_s2g-row-background, var(--s2g-surface));
   }
 }
 
