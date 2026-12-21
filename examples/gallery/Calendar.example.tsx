@@ -64,7 +64,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
   const { locale, dir } = calendar;
   const today = localCalendarDate();
   const [date, setDate] = useState(today.slice(0, 8) + (today.endsWith('-16') ? '17' : '16'));
-  const [range, setRange] = useState({ start: '2027-06-09', end: '2027-06-18' });
+  const [range, setRange] = useState({ start: '2027-06-09', end: '' });
   const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
   const meeting =
     locale === 'ar-EG' ? 'اجتماع الفريق' : locale === 'de-DE' ? 'Teambesprechung' : 'Team meeting';
@@ -89,6 +89,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
           label={period}
           {...calendar}
           dayMarker={dayMarker}
+          isDateDisabled={(day) => day === '2027-06-22'}
           value={range}
           onValueChange={setRange}
         />
