@@ -36,6 +36,21 @@ Use `--help` for usage. The exit code is 0 for matches or help, 1 for no matches
 for invalid arguments or a missing required query. With no matches, JSON mode prints `[]`
 and sends the hint to stderr.
 
+## Identify a component
+
+For `--spec`, `--example`, `--imports`, `--imported-by`, `--component` and `s2g-component-imports`,
+use a catalog name, a unique CSS class (with or without the dot) or an exact CSS or React import
+path. For example, these commands all select `TextField`.
+
+```sh
+npm exec --offline -- s2g-find-component --spec @slop2gether/react/text-field
+npm exec --offline -- s2g-find-token --component @slop2gether/theme/components/text-field.css
+npm exec --offline -- s2g-component-imports .s2g-text-field
+```
+
+Paths are case-sensitive and must match a component in the catalog. Package roots, shared
+stylesheets such as `base.css` and local file paths do not identify a component.
+
 ## Find components that use a CSS variable
 
 Pass one public variable name to `--token`, with or without the `--s2g-` prefix.
@@ -143,7 +158,7 @@ An unknown name or missing example returns exit code 1 with a message on stderr 
 
 ## Generate CSS and React imports
 
-Pass each catalog name as a separate argument. Matching ignores case, hyphens and whitespace,
+Pass each component as a separate argument. Name matching ignores case, hyphens and whitespace,
 so `TextField`, `textfield`, `text-field` and `"text field"` all select the same component.
 
 ```sh

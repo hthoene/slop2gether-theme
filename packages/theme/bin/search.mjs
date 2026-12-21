@@ -196,26 +196,27 @@ function readQuery(command, usage, example, allowExamples = false) {
   const format = allowExamples ? readCatalogFormat(args) : undefined;
   const { scope, lines } = allowExamples ? readCatalogSearch(args, format) : {};
   const tokenOptions = allowExamples ? {} : readTokenOptions(args);
-  const query = args
+  const input = args
     .filter((arg) => arg !== '--json')
     .join(' ')
-    .trim()
-    .toLowerCase();
+    .trim();
+  const lower = input.toLowerCase();
   if (
-    !query &&
+    !input &&
     tokenOptions.differencesOnly &&
     !tokenOptions.byComponent &&
     !tokenOptions.includeValues
   ) {
     return { list: true, json, differencesOnly: true };
   }
-  if (!query || query === '--help' || query === '-h') {
+  if (!input || lower === '--help' || lower === '-h') {
     const needsQuery =
       json || format || scope || tokenOptions.byComponent || tokenOptions.includeValues;
-    const print = needsQuery && !query ? console.error : console.log;
+    const print = needsQuery && !input ? console.error : console.log;
     printUsage(print, command, usage, example, allowExamples);
-    process.exit(query ? 0 : 2);
+    process.exit(input ? 0 : 2);
   }
+  const query = format || tokenOptions.byComponent ? input : lower;
   return { query, json, format, scope, lines, ...tokenOptions };
 }
 
@@ -435,7 +436,10 @@ function splitComponentQuery(components, query) {
     if (!names.some((name) => name.startsWith(prefix))) break;
     if (names.includes(prefix)) end = index + 1;
   }
-  return { name: words.slice(0, end).join(' '), terms: words.slice(end) };
+  return {
+    name: words.slice(0, end).join(' '),
+    terms: words.slice(end).map((term) => term.toLowerCase()),
+  };
 }
 
 function formatToken({ name, values, sources }) {
