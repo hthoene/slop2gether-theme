@@ -3,18 +3,20 @@ import { classes, type ControlProps } from './control.js';
 
 export type SparklineProps = Omit<ControlProps<'span'>, 'children'> & {
   label: string;
+  min?: number;
+  max?: number;
   values: readonly (number | null)[];
 };
 
 export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sparkline(
-  { label, values, className, ...props },
+  { label, values, min = Infinity, max = -Infinity, className, ...props },
   ref,
 ) {
   const readings = values.filter((value): value is number => Number.isFinite(value));
   if (!readings.length) return null;
 
-  const lower = Math.min(...readings);
-  const upper = Math.max(...readings);
+  const lower = Math.min(Number.isFinite(min) ? min : Infinity, ...readings);
+  const upper = Math.max(Number.isFinite(max) ? max : -Infinity, ...readings);
   const points = values.map((value, index) => {
     if (value === null || !Number.isFinite(value)) return null;
     return {
