@@ -8,8 +8,8 @@ import { componentTokens, themeTokens } from './tokens.mjs';
 function printUsage(print, command, usage, example, allowExamples) {
   print(`Usage: ${command} [--json] <${usage}>`);
   print(`Example: ${command} ${example}`);
+  print(`Usage: ${command} [--json] --list`);
   if (allowExamples) {
-    print(`Usage: ${command} [--json] --list`);
     print(`Usage: ${command} [--json] --token <variable>`);
     print(`Example: ${command} --token --s2g-surface`);
     print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
@@ -23,7 +23,7 @@ function printUsage(print, command, usage, example, allowExamples) {
 function readQuery(command, usage, example, allowExamples = false) {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
-  if (allowExamples && args.includes('--list')) {
+  if (args.includes('--list')) {
     if (args.filter((arg) => arg !== '--json').length !== 1) {
       console.error('Use --list alone or with --json.');
       process.exit(2);
@@ -177,18 +177,23 @@ export function findComponent(command, components, catalog, root = '.') {
   );
 }
 
-function searchTokens(query) {
-  const tokens = themeTokens();
+function searchTokens(query, list) {
+  const tokens = Array.from(themeTokens(), ([name, values]) => ({ name, values }));
+  if (list) return tokens;
+
   const terms = query.split(/\s+/);
   const target = '--s2g-' + query.replace(/^--s2g-/, '').replace(/\s+/g, '-');
-  return [...tokens.keys()]
-    .filter((name) => terms.every((term) => name.toLowerCase().includes(term)))
-    .sort((a, b) => Number(b === target) - Number(a === target))
-    .map((name) => ({ name, values: tokens.get(name) }));
+  return tokens
+    .filter(({ name }) => terms.every((term) => name.toLowerCase().includes(term)))
+    .sort((a, b) => Number(b.name === target) - Number(a.name === target));
 }
 
 export function findToken(command, components, catalog) {
-  const { query, json, byComponent } = readQuery(command, 'token name or words', 'border control');
+  const { query, json, byComponent, list } = readQuery(
+    command,
+    'token name or words',
+    'border control',
+  );
   let matches;
   let hint = 'No matching tokens. Try fewer words or a token name.';
   if (byComponent) {
@@ -201,7 +206,7 @@ export function findToken(command, components, catalog) {
     matches = componentTokens(component, catalog);
     hint = `No public CSS variables found for ${component.name}.`;
   } else {
-    matches = searchTokens(query);
+    matches = searchTokens(query, list);
   }
 
   printMatches(matches, json, hint, ({ name, values }) => {
