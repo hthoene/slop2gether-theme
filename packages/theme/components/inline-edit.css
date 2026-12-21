@@ -32,13 +32,13 @@
     }
   }
 
-  &[data-multiline='true'] > div:last-child > span {
-    flex-basis: 100%;
-  }
-
   & > div[aria-live] > span {
     color: var(--s2g-text-secondary);
     font-size: var(--s2g-font-size-sm);
+  }
+
+  &[data-multiline='true'] > div:last-child > span {
+    flex-basis: 100%;
   }
 
   & > strong {
