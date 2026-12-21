@@ -74,7 +74,7 @@
     },
     {
       "name": "SearchField",
-      "useWhen": "Filter as you type, announce loading and result counts, and clear the query in place.",
+      "useWhen": "Filter as you type, announce loading and result counts, and clear the query in place or lock it while keeping it focusable.",
       "selector": ".s2g-search-field",
       "spec": "search-field.md"
     },

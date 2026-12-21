@@ -14,6 +14,7 @@ export function SearchFieldDemo() {
   const [query, setQuery] = useState('Studio');
   const [resultQuery, setResultQuery] = useState(query);
   const [ignoreAccents, setIgnoreAccents] = useState(false);
+  const [locked, setLocked] = useState(false);
   const loading = query !== resultQuery;
 
   useEffect(() => {
@@ -30,9 +31,11 @@ export function SearchFieldDemo() {
     <div className="field-demo">
       <FormField
         label="Search projects"
-        hint="Try “cafe” with Ignore accents on and off. Press Escape to clear."
+        hint="Try “cafe” with Ignore accents on and off. When unlocked, Escape clears the query."
       >
         <SearchField
+          name="q"
+          aria-disabled={locked}
           value={query}
           loading={loading}
           loadingMessage="Updating results…"
@@ -51,6 +54,12 @@ export function SearchFieldDemo() {
           checked={ignoreAccents}
           onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
         />
+      </SettingRow>
+      <SettingRow
+        label="Lock search"
+        description="Prevent edits and clearing while keeping the query available to copy."
+      >
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
       </SettingRow>
       <ul aria-busy={loading} style={{ minBlockSize: `${projects.length}lh` }}>
         {matches.map((name) => (

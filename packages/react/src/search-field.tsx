@@ -37,6 +37,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
 ) {
   const input = useRef<HTMLInputElement>(null);
   const statusId = useId();
+  const ariaDisabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
   const showResults = resultCount !== undefined;
   const descriptions = [description, showResults && statusId].filter(Boolean);
   useImperativeHandle(ref, () => input.current!, []);
@@ -47,6 +48,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
         {...props}
         ref={input}
         type="search"
+        readOnly={props.readOnly || ariaDisabled}
         aria-busy={loading ?? props['aria-busy']}
         aria-describedby={descriptions.join(' ') || undefined}
         placeholder={placeholder || ' '}
