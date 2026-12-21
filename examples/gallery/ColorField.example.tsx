@@ -1,18 +1,25 @@
 import { useState } from 'react';
-import { ColorField } from '@slop2gether/react';
+import { Button, ColorField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function ColorFieldDemo() {
   const [color, setColor] = useState('#168A73');
+  const [saved, setSaved] = useState('');
 
   return (
-    <div className="field-demo">
+    <form
+      className="field-demo"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSaved(String(new FormData(event.currentTarget).get('color')));
+      }}
+    >
       <ColorField label="Calendar color" name="color" value={color} onValueChange={setColor} />
       <div className="row">
-        <span>Current color</span>
-        <code>{color}</code>
+        <Button type="submit">Save color</Button>
+        <output>{saved && `Saved ${saved}`}</output>
       </div>
-    </div>
+    </form>
   );
 }
 

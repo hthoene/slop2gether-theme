@@ -1,6 +1,6 @@
 {
   "name": "ColorField",
-  "useWhen": "Choose a color with a native picker or type a hex value while previewing the last valid color.",
+  "useWhen": "Adjust red, green and blue in a themed popover or type a hex value with a live color preview.",
   "selector": ".s2g-color-field",
   "spec": "color-field.md"
 }
