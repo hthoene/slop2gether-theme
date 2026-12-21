@@ -5,12 +5,14 @@ import type { Example } from './gallery';
 const trends = [
   {
     label: 'Net subscribers · Web',
+    delayed: false,
     goal: 12,
     range: { label: 'Range', lower: 8, upper: 16 },
     readings: [-8, -3, 5, 2, -4, 3, 10, 6, -6, -2, 4, 10, 7, 15],
   },
   {
     label: 'Net subscribers · Mobile',
+    delayed: true,
     goal: 0,
     range: { label: 'Range', lower: -4, upper: 4 },
     readings: [6, 3, -3, -6, -1, 4, 8, 3, -2, -7, -4, -3, 1, 5],
@@ -24,11 +26,13 @@ type TrendProps = (typeof trends)[number] & {
   showTargets: boolean;
   showRanges: boolean;
   showZero: boolean;
+  highlightLatest: boolean;
 };
 
 function Trend({
   label,
   readings,
+  delayed,
   goal,
   range,
   days,
@@ -37,27 +41,35 @@ function Trend({
   showTargets,
   showRanges,
   showZero,
+  highlightLatest,
 }: TrendProps) {
-  const values = readings
-    .slice(-days)
-    .map((value, index) => (missing && index === days - 4 ? null : value));
-  const summary = `${label} over ${days} days, from ${values[0]} to ${values.at(-1)}.`;
+  const lag = missing && delayed ? 2 : 0;
+  const values = readings.slice(-days).map((value, index) => {
+    if (missing && index === days - 4) return null;
+    return index >= days - lag ? null : value;
+  });
+  const latest = values.at(-1 - lag);
+  const summary = `${label} over ${days} days, from ${values[0]} to ${latest}.`;
+  const gaps = lag
+    ? ' Last reading two days ago. No reading three days ago.'
+    : ' No reading three days ago.';
   const limits = showRanges ? ` · ${range.label} ${range.lower}–${range.upper}` : '';
   return (
     <Metric
-      label={label}
+      label={lag ? `${label} (${lag} days ago)` : label}
       comparison={{ text: `Target ${goal}${limits}` }}
       value={
         <span className="row">
-          {readings[readings.length - 1]}
+          {latest}
           <Sparkline
             values={values}
             target={showTargets ? { label: 'Target', value: goal } : undefined}
             targetRange={showRanges ? range : undefined}
             zeroLine={showZero}
+            highlightLatest={highlightLatest}
             min={shared ? -10 : undefined}
             max={shared ? 20 : undefined}
-            label={missing ? `${summary} No reading three days ago.` : summary}
+            label={missing ? summary + gaps : summary}
           />
         </span>
       }
@@ -72,6 +84,7 @@ function SparklineDemo() {
   const [showTargets, setShowTargets] = useState(true);
   const [showRanges, setShowRanges] = useState(true);
   const [showZero, setShowZero] = useState(true);
+  const [highlightLatest, setHighlightLatest] = useState(true);
 
   return (
     <div className="field-demo">
@@ -94,7 +107,7 @@ function SparklineDemo() {
         onValueChange={setScale}
       />
       <label className="row">
-        Missing day
+        Missing days
         <Switch checked={missing} onChange={(event) => setMissing(event.currentTarget.checked)} />
       </label>
       <label className="row">
@@ -115,6 +128,13 @@ function SparklineDemo() {
         Show zero line
         <Switch checked={showZero} onChange={(event) => setShowZero(event.currentTarget.checked)} />
       </label>
+      <label className="row">
+        Highlight latest reading
+        <Switch
+          checked={highlightLatest}
+          onChange={(event) => setHighlightLatest(event.currentTarget.checked)}
+        />
+      </label>
       {trends.map((trend) => (
         <Trend
           key={trend.label}
@@ -125,6 +145,7 @@ function SparklineDemo() {
           showTargets={showTargets}
           showRanges={showRanges}
           showZero={showZero}
+          highlightLatest={highlightLatest}
         />
       ))}
     </div>

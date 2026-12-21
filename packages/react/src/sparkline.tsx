@@ -6,6 +6,7 @@ export type SparklineProps = Omit<ControlProps<'span'>, 'children'> & {
   target?: { label: string; value: number };
   targetRange?: { label: string; lower: number; upper: number };
   zeroLine?: boolean;
+  highlightLatest?: boolean;
   formatValue?: (value: number) => string;
   min?: number;
   max?: number;
@@ -39,8 +40,10 @@ function chartData(
     upper === lower ? '50%' : `${((upper - value) / (upper - lower)) * 100}%`;
   const targetY = validTarget && position(validTarget.value);
   const zeroY = lower < 0 && upper > 0 && validTarget?.value !== 0 ? position(0) : undefined;
+  let latestIndex = -1;
   const points = values.map((value, index) => {
     if (value === null || !Number.isFinite(value)) return null;
+    latestIndex = index;
     return {
       x: values.length === 1 ? '50%' : `${(index / (values.length - 1)) * 100}%`,
       y: position(value),
@@ -52,7 +55,7 @@ function chartData(
     y: position(range.upper),
     height: `${((range.upper - range.lower) / (upper - lower)) * 100}%`,
   };
-  return { points, validTarget, targetY, zeroY, band };
+  return { points, latestIndex, validTarget, targetY, zeroY, band };
 }
 
 export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sparkline(
@@ -62,6 +65,7 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
     target,
     targetRange,
     zeroLine,
+    highlightLatest,
     formatValue = String,
     min = Infinity,
     max = -Infinity,
@@ -73,6 +77,7 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
   const data = chartData(values, min, max, target, targetRange);
   if (!data) return null;
   const { points, validTarget, targetY, zeroY, band } = data;
+  const latest = highlightLatest && points[data.latestIndex];
   let name = label;
   if (validTarget) name += ` ${validTarget.label} ${formatValue(validTarget.value)}`;
   if (band) {
@@ -98,9 +103,12 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
           if (previous) {
             return <line key={index} x1={previous.x} y1={previous.y} x2={point.x} y2={point.y} />;
           }
-          if (!points[index + 1]) return <circle key={index} cx={point.x} cy={point.y} r="2.5" />;
+          if (point !== latest && !points[index + 1]) {
+            return <circle key={index} cx={point.x} cy={point.y} r="2.5" />;
+          }
           return null;
         })}
+        {latest && <circle data-latest="" cx={latest.x} cy={latest.y} r="3" />}
       </svg>
     </span>
   );
