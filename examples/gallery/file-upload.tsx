@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { FileInput, FormField, Stack, UploadList, type UploadItem } from '@slop2gether/react';
+import {
+  FileInput,
+  FormField,
+  Stack,
+  Switch,
+  UploadList,
+  type UploadItem,
+} from '@slop2gether/react';
 
-type SimulatedUpload = UploadItem & { progress: number };
+type SimulatedUpload = UploadItem & { progress: number; failFirstAttempt: boolean };
 
 function schedule(items: SimulatedUpload[], paused = false) {
   if (paused && items.some((item) => item.status === 'paused')) return { items, paused };
@@ -18,10 +25,18 @@ function schedule(items: SimulatedUpload[], paused = false) {
 function advance(item: SimulatedUpload): SimulatedUpload {
   if (item.status !== 'uploading') return item;
   const progress = item.progress + 5;
+  if (item.failFirstAttempt && progress >= 50) {
+    return {
+      ...item,
+      progress,
+      status: 'failed',
+      error: 'Simulated interruption. Retry to finish.',
+    };
+  }
   return { ...item, progress, status: progress >= 100 ? 'completed' : 'uploading' };
 }
 
-function useSimulatedUploads() {
+function useSimulatedUploads(failFirstAttempt: boolean) {
   const [{ items }, setQueue] = useState(() => schedule([]));
   const input = useRef<HTMLInputElement>(null);
   const nextId = useRef(0);
@@ -43,6 +58,7 @@ function useSimulatedUploads() {
       size,
       status: 'queued',
       progress: 0,
+      failFirstAttempt,
     }));
     field.value = '';
     setQueue((current) => schedule([...current.items, ...additions], current.paused));
@@ -54,7 +70,9 @@ function useSimulatedUploads() {
       const updated = current.items.map((item): SimulatedUpload => {
         if (!selected.has(item.id) || item.status === 'completed') return item;
         if (action === 'cancel') return { ...item, status: 'canceled' };
-        if (action === 'retry') return { ...item, status: 'queued', progress: 0 };
+        if (action === 'retry') {
+          return { ...item, status: 'queued', progress: 0, failFirstAttempt: false };
+        }
         if (action === 'resume') return { ...item, status: 'queued' };
         return { ...item, status: 'paused' };
       });
@@ -76,10 +94,18 @@ function useSimulatedUploads() {
 }
 
 export function FileUpload() {
-  const { input, items, addFiles, update, clearUploads } = useSimulatedUploads();
+  const [failFirstAttempt, setFailFirstAttempt] = useState(false);
+  const { input, items, addFiles, update, clearUploads } = useSimulatedUploads(failFirstAttempt);
 
   return (
     <Stack>
+      <label className="row">
+        <Switch
+          checked={failFirstAttempt}
+          onChange={(event) => setFailFirstAttempt(event.currentTarget.checked)}
+        />
+        Fail the first attempt for new files
+      </label>
       <FormField
         label="Attachments"
         hint="Try three or more files. Two uploads are simulated at a time, entirely on your device."
@@ -108,6 +134,7 @@ export function FileUpload() {
         onPauseAll={(ids) => update(ids, 'pauseAll')}
         onResumeAll={(ids) => update(ids, 'resume')}
         onCancelAll={(ids) => update(ids, 'cancel')}
+        onRetryFailed={(ids) => update(ids, 'retry')}
         onClearCompleted={clearUploads}
         onClearCanceled={clearUploads}
       />
