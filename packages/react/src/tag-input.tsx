@@ -2,6 +2,7 @@ import { forwardRef, type RefObject, useId, useImperativeHandle, useRef, useStat
 import { ActiveFilters } from './active-filters.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useFilterDisclosure, type FilterDisclosureOptions } from './filter-disclosure.js';
 import { tagKey, useTagPaste, type TagPasteProps } from './tag-paste.js';
 import { TextField } from './text-field.js';
 
@@ -44,6 +45,7 @@ type TagLabels = {
 };
 
 export type TagInputProps = EditorProps &
+  Partial<FilterDisclosureOptions> &
   TagLabels &
   TagPasteProps &
   Pick<ControlProps<'input'>, 'name' | 'className' | 'style'> & {
@@ -128,66 +130,43 @@ function TagEditor({
 }
 
 type TagListProps = TagLabels &
+  Partial<FilterDisclosureOptions> &
   TagRules &
   Pick<EditorProps, 'onValueChange' | 'duplicateMessage'> & {
     input: RefObject<HTMLInputElement | null>;
     editable?: boolean;
   };
 
-function selectDraft(input: HTMLInputElement | null) {
-  input?.focus();
-  input?.select();
-}
+type FocusTarget = { tag: string; action: 'edit' | 'remove' };
 
 type EditableTagProps = TagListProps & {
   tag: string;
-  focusTag: { current: string | null };
+  hidden: boolean;
+  onRemove: () => void;
+  focusTag: { current: FocusTarget | null };
 };
 
 function TagActions({
   tag,
-  value,
   editLabel = (label) => `Edit ${label}`,
   removeLabel = (label) => `Remove ${label}`,
-  onValueChange,
-  input,
-  focusTag,
+  onRemove,
   onEdit,
 }: EditableTagProps & { onEdit: () => void }) {
   return (
-    <li>
-      <button
-        type="button"
-        ref={(button) => {
-          if (button && focusTag.current === tag) {
-            button.focus();
-            focusTag.current = null;
-          }
-        }}
-        aria-label={editLabel(tag)}
-        onClick={onEdit}
-      >
+    <>
+      <button type="button" aria-label={editLabel(tag)} onClick={onEdit}>
         <span dir="auto">{tag}</span>
         <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
           <path d="M2 14l1-4 9-9 3 3-9 9zM10 3l3 3" strokeWidth="1.5" strokeLinejoin="round" />
         </svg>
       </button>
-      <button
-        type="button"
-        aria-label={removeLabel(tag)}
-        onClick={(event) => {
-          const item = event.currentTarget.parentElement!;
-          const neighbor = item.nextElementSibling ?? item.previousElementSibling;
-          const target = neighbor?.querySelector<HTMLElement>('input, button:last-child');
-          (target ?? input.current)?.focus();
-          onValueChange(value.filter((item) => item !== tag));
-        }}
-      >
+      <button type="button" aria-label={removeLabel(tag)} onClick={onRemove}>
         <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
           <path d="M4 4l8 8M12 4l-8 8" strokeWidth="1.75" strokeLinecap="round" />
         </svg>
       </button>
-    </li>
+    </>
   );
 }
 
@@ -196,18 +175,45 @@ function EditableTag(props: EditableTagProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const duplicateId = useId();
 
+  if (props.hidden) return null;
+
+  function focusItem(item: HTMLLIElement | null) {
+    const target = props.focusTag.current;
+    if (!item || target?.tag !== tag) return;
+    props.focusTag.current = null;
+    const input = item.querySelector('input');
+    if (input) {
+      input.focus();
+      if (target.action === 'edit') input.select();
+    } else {
+      const selector = target.action === 'edit' ? 'button:first-child' : 'button:last-child';
+      item.querySelector<HTMLButtonElement>(selector)?.focus();
+    }
+  }
+
   function finish(label: string) {
-    props.focusTag.current = label;
+    props.focusTag.current = { tag: label, action: 'edit' };
     setDraft(null);
     if (label !== tag) props.onValueChange(value.map((item) => (item === tag ? label : item)));
   }
 
-  if (draft === null) return <TagActions {...props} onEdit={() => setDraft(tag)} />;
+  if (draft === null) {
+    function edit() {
+      props.focusTag.current = { tag, action: 'edit' };
+      setDraft(tag);
+    }
+    return (
+      <li ref={focusItem}>
+        <TagActions {...props} onEdit={edit} />
+      </li>
+    );
+  }
 
   const next = draft.trim();
   const { duplicate, canCommit: canSave } = validateTag(next, props, tag);
   return (
     <li
+      ref={focusItem}
       data-editing="true"
       onKeyDown={(event) => {
         if (event.defaultPrevented || event.nativeEvent.isComposing) return;
@@ -221,7 +227,6 @@ function EditableTag(props: EditableTagProps) {
       }}
     >
       <TextField
-        ref={selectDraft}
         aria-invalid={duplicate || undefined}
         aria-describedby={duplicate ? duplicateId : undefined}
         aria-label={editLabel?.(tag) ?? `Edit ${tag}`}
@@ -245,27 +250,66 @@ function EditableTag(props: EditableTagProps) {
   );
 }
 
-function TagList({ editable, tagsLabel = 'Tags', ...props }: TagListProps) {
-  const focusTag = useRef<string | null>(null);
-  const { value, input, onValueChange, removeLabel = (tag) => `Remove ${tag}` } = props;
-  if (!value.length) return null;
-  if (!editable) {
-    return (
-      <ActiveFilters
-        aria-label={tagsLabel}
-        filters={value.map((label) => ({ id: label, label }))}
-        emptyFocusRef={input}
-        removeLabel={({ label }) => removeLabel(label)}
-        onRemove={(id) => onValueChange(value.filter((item) => item !== id))}
-      />
-    );
+function EditableTags({
+  tagsLabel,
+  maxVisible,
+  moreLabel,
+  collapseLabel,
+  ...props
+}: TagListProps & FilterDisclosureOptions) {
+  const focusTag = useRef<FocusTarget | null>(null);
+  const { value, input, onValueChange } = props;
+  const { visibleCount, withToggle } = useFilterDisclosure(value.length, {
+    maxVisible,
+    moreLabel,
+    collapseLabel,
+  });
+
+  function remove(index: number) {
+    const neighbor = value[index + 1] ?? value[index - 1];
+    if (neighbor) focusTag.current = { tag: neighbor, action: 'remove' };
+    else input.current?.focus();
+    onValueChange(value.filter((_, position) => position !== index));
   }
+
+  const items = value.map((tag, index) => (
+    <EditableTag
+      key={`tag-${tag}`}
+      {...props}
+      tag={tag}
+      hidden={index >= visibleCount}
+      focusTag={focusTag}
+      onRemove={() => remove(index)}
+    />
+  ));
   return (
     <ul className="s2g-active-filters" role="list" aria-label={tagsLabel} data-editable="true">
-      {value.map((tag) => (
-        <EditableTag key={tag} {...props} tag={tag} focusTag={focusTag} />
-      ))}
+      {withToggle(items)}
     </ul>
+  );
+}
+
+function TagList({
+  editable,
+  tagsLabel = 'Tags',
+  maxVisible,
+  moreLabel = (count) => (count === 1 ? 'Show 1 more tag' : `Show ${count} more tags`),
+  collapseLabel = 'Show fewer tags',
+  ...props
+}: TagListProps) {
+  const disclosure = { maxVisible, moreLabel, collapseLabel };
+  const { value, input, onValueChange, removeLabel = (tag) => `Remove ${tag}` } = props;
+  if (!value.length) return null;
+  if (editable) return <EditableTags {...props} {...disclosure} tagsLabel={tagsLabel} />;
+  return (
+    <ActiveFilters
+      {...disclosure}
+      aria-label={tagsLabel}
+      filters={value.map((label) => ({ id: label, label }))}
+      emptyFocusRef={input}
+      removeLabel={({ label }) => removeLabel(label)}
+      onRemove={(id) => onValueChange(value.filter((item) => item !== id))}
+    />
   );
 }
 
@@ -283,6 +327,9 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     pasteLines,
     pasteFeedback,
     maxTags,
+    maxVisible,
+    moreLabel,
+    collapseLabel,
     duplicateMessage = 'This tag already exists.',
     limitMessage = maxTags === 0
       ? 'No tags allowed.'
@@ -337,6 +384,9 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
           onValueChange={updateTags}
           maxLength={field.maxLength}
           editable={editable}
+          maxVisible={maxVisible}
+          moreLabel={moreLabel}
+          collapseLabel={collapseLabel}
           ignoreCase={ignoreCase}
           duplicateMessage={duplicateMessage}
           tagsLabel={tagsLabel}

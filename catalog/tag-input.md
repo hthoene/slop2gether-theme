@@ -69,6 +69,10 @@ Wire the controls in your application.
   Return focus to the tag. Leave the new tag draft and any other edits intact.
 - Use the separate × button to remove a tag. Focus the next remove button, the previous one at
   the end, or the input when the list empties. Omit the empty list but keep its live region.
+- To collapse a long list, place the [ActiveFilters](active-filters.md) toggle after the
+  initial tags. Keep drafts keyed by tag when hiding editors. Leave focus on the toggle so
+  Tab reaches the first revealed tag. After removal, include the newly revealed tag when
+  choosing the next focus target.
 - Submit one hidden input per tag under the same name. Leave the draft unnamed.
   Disable the fieldset to prevent changes and exclude all tags from submission.
 
@@ -105,6 +109,7 @@ export function ArticleTags() {
         pasteFeedback
         maxLength={40}
         maxTags={5}
+        maxVisible={2}
         name="tags"
         value={tags}
         onValueChange={setTags}
@@ -119,6 +124,12 @@ Enable `editable` for separate edit and remove buttons. By default the entire ta
 as in [ActiveFilters](active-filters.md). Only saving a valid change calls `onValueChange`
 during editing. Moving focus leaves edits open. Localize `editLabel={(tag) => ...}`,
 `saveLabel` and `cancelLabel`.
+
+Set `maxVisible` to a positive integer to show the first few tags. Omit it to show all tags.
+When more tags exist, translate the toggle with `moreLabel(count)` and `collapseLabel`
+(defaults “Show 3 more tags” and “Show fewer tags”). Collapsing keeps new and edited drafts.
+Hidden tags still count toward `maxTags`, participate in duplicate checks and submit in order.
+Only committed values are submitted.
 
 Use `duplicateMessage` to translate “This tag already exists.” for both new tags and edits.
 Matching is case-sensitive after trimming by default. Enable `ignoreCase` to compare lowercase
