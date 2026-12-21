@@ -11,6 +11,7 @@ import {
   SearchField,
   SegmentedControl,
   Select,
+  SettingRow,
   SortableHeader,
   Switch,
   TableColumnPicker,
@@ -18,7 +19,7 @@ import {
   type SortDirection,
 } from '@slop2gether/react';
 import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
-import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 import { disabledIds, ReportSelection, type ReportSelectionProps } from './report-selection';
 import { reports } from './reports';
 
@@ -33,7 +34,7 @@ const sizeRanges = [
   { id: 'medium', min: mediumBytes, max: largeBytes },
   { id: 'large', min: largeBytes, max: Infinity },
 ];
-const initialFilters = { query: '', range: '', sizeRange: '' };
+const initialFilters = { query: '', range: '', sizeRange: '', ignoreAccents: false };
 
 const optionalColumns = [
   { id: 'file', label: 'File name' },
@@ -51,14 +52,15 @@ type ColumnId = (typeof columns)[number]['id'];
 type Sort = { column: ColumnId; direction: SortDirection };
 
 function findReports(terms: string[], filters: typeof initialFilters, sort?: Sort) {
-  const patterns = terms.map(highlightPattern);
+  const { ignoreAccents } = filters;
+  const matchers = terms.map((term) => createHighlightMatcher(term, { ignoreAccents }));
   const limit = ranges.find(({ id }) => id === filters.range);
   const sizeLimit = sizeRanges.find(({ id }) => id === filters.sizeRange);
   const matches = reports.filter(
     ({ title, file, rows, size }) =>
       (!limit || limit.matches(rows)) &&
       (!sizeLimit || (size >= sizeLimit.min && size < sizeLimit.max)) &&
-      patterns.every((pattern) => pattern.test(title) || pattern.test(file)),
+      matchers.every((matcher) => matcher.test(title) || matcher.test(file)),
   );
   if (!sort) return matches;
   const { column, direction } = sort;
@@ -76,6 +78,7 @@ type ReportFiltersProps = {
   filters: typeof initialFilters;
   formatSize: ReportSelectionProps['formatSize'];
   onChange: (filters: typeof initialFilters) => void;
+  onClear: () => void;
 };
 
 function reportFilterFields(formatSize: ReportFiltersProps['formatSize']) {
@@ -90,7 +93,7 @@ function reportFilterFields(formatSize: ReportFiltersProps['formatSize']) {
   ] as const;
 }
 
-function ReportFilters({ search, filters, formatSize, onChange }: ReportFiltersProps) {
+function ReportFilters({ search, filters, formatSize, onChange, onClear }: ReportFiltersProps) {
   const { query } = filters;
   const fields = reportFilterFields(formatSize);
   const active = [];
@@ -128,11 +131,20 @@ function ReportFilters({ search, filters, formatSize, onChange }: ReportFiltersP
           </FormField>
         ))}
       </div>
+      <SettingRow
+        label="Ignore accents"
+        description="Try “cafe montreal” to match Café in the report title and Montréal in the file name."
+      >
+        <Switch
+          checked={filters.ignoreAccents}
+          onChange={(event) => onChange({ ...filters, ignoreAccents: event.currentTarget.checked })}
+        />
+      </SettingRow>
       <ActiveFilters
         aria-label="Active export filters"
         filters={active}
         onRemove={(id) => onChange({ ...filters, [id]: '' })}
-        onClearAll={() => onChange(initialFilters)}
+        onClearAll={onClear}
         emptyFocusRef={search}
       />
     </>
@@ -207,7 +219,7 @@ type ReportTableProps = ReportHeadersProps &
     showTotal: boolean;
     stickyColumnHeaders: boolean;
     stickyFooter: boolean;
-    terms: string[];
+    marking: { query: string[]; ignoreAccents: boolean };
     expansion: {
       expandedIds: Set<string>;
       onExpansionChange: (ids: Set<string>) => void;
@@ -238,7 +250,7 @@ function ReportTable({
   tableRef,
   items,
   formatSize,
-  terms,
+  marking,
   compact,
   showTotal,
   stickyColumnHeaders,
@@ -285,7 +297,7 @@ function ReportTable({
             rowId={values.file}
             label={
               <span>
-                <Highlight query={terms}>{title}</Highlight>
+                <Highlight {...marking}>{title}</Highlight>
                 {locked && ' (locked)'}
               </span>
             }
@@ -306,7 +318,7 @@ function ReportTable({
               <td key={id} data-numeric={id !== 'file' || undefined}>
                 <bdi>
                   {id === 'file' ? (
-                    <Highlight query={terms}>{values.file}</Highlight>
+                    <Highlight {...marking}>{values.file}</Highlight>
                   ) : (
                     formatReportNumber(id, values[id])
                   )}
@@ -385,7 +397,12 @@ function useReports() {
     onSelectionChange: (ids: Set<string>) => setSelection({ selectedIds: ids }),
   };
   return {
-    controls: { search, filters, onChange: changeFilters },
+    controls: {
+      search,
+      filters,
+      onChange: changeFilters,
+      onClear: () => changeFilters({ ...initialFilters, ignoreAccents: filters.ignoreAccents }),
+    },
     actions: {
       ...selection,
       matches,
@@ -397,7 +414,7 @@ function useReports() {
     picker: { columns, visibleColumns: visible, onVisibilityChange: changeColumns },
     table: {
       ...selection,
-      terms,
+      marking: { query: terms, ignoreAccents: filters.ignoreAccents },
       expansion: { expandedIds, onExpansionChange: setExpandedIds },
       optional: optionalColumns.filter(({ id }) => visible.has(id)),
       showTotal: visible.has('rows') || visible.has('size'),
@@ -429,7 +446,7 @@ export function DataTableDemo() {
   const total = count === 1 ? '1 export' : `${count} exports`;
 
   function reset() {
-    controls.onChange(initialFilters);
+    controls.onClear();
     controls.search.current?.focus();
   }
 
