@@ -15,6 +15,7 @@ import {
   nextCalendarRange,
   type CalendarOptions,
   type CalendarRange,
+  type CalendarRangeLimits,
 } from '@slop2gether/theme/components/calendar.mjs';
 import { connectCalendarNavigation } from '@slop2gether/theme/components/calendar-navigation.mjs';
 import { classes, type ControlProps } from './control.js';
@@ -32,7 +33,10 @@ export type CalendarProps = Omit<ControlProps<'div'>, 'children' | 'defaultValue
     readOnly?: boolean;
     dayMarker?: (date: string) => string | undefined;
     isDateDisabled?: (date: string) => boolean;
-  } & (({ mode?: 'single' } & Selection<string>) | ({ mode: 'range' } & Selection<CalendarRange>));
+  } & (
+    | ({ mode?: 'single'; minDays?: never; maxDays?: never } & Selection<string>)
+    | ({ mode: 'range' } & CalendarRangeLimits & Selection<CalendarRange>)
+  );
 
 function MonthArrow({ target }: { target: GridProps['month']['previous'] }) {
   return (
@@ -128,6 +132,7 @@ function useCalendar(
 
 type GridProps = ReturnType<typeof useCalendar> & {
   range?: CalendarRange;
+  nextRange: (date: string) => CalendarRange;
   readOnly?: boolean;
   select: (date: string) => void;
   isDateDisabled: CalendarProps['isDateDisabled'];
@@ -166,15 +171,12 @@ function WeekNumber({ month, row }: { month: GridProps['month']; row: number }) 
 }
 
 function useCalendarCells(props: GridProps) {
-  const { range, month, readOnly, isDateDisabled, navigate, browse } = props;
+  const { range, month, readOnly, nextRange, navigate, browse } = props;
   const [target, setTarget] = useState('');
   const pending = !readOnly && range?.start && !range.end;
   if (!pending && target) setTarget('');
   const date = target === 'focus' ? month.active : target;
-  const next =
-    pending && date && date !== range.start
-      ? nextCalendarRange(range, date, isDateDisabled)
-      : undefined;
+  const next = pending && date && date !== range.start ? nextRange(date) : undefined;
 
   return {
     onBlur: () => setTarget(''),
@@ -255,6 +257,8 @@ function useCalendarSelection({
   value,
   defaultValue,
   onValueChange,
+  minDays,
+  maxDays,
   isDateDisabled,
   ...props
 }: CalendarProps) {
@@ -265,9 +269,13 @@ function useCalendarSelection({
   const range = mode === 'range' ? (value ?? dates) : dates;
   const selected = mode === 'range' ? range.end || range.start : (value ?? single);
 
+  function nextRange(date: string) {
+    return nextCalendarRange(range, date, isDateDisabled, { minDays, maxDays });
+  }
+
   function select(date: string) {
     if (mode === 'range') {
-      const next = nextCalendarRange(range, date, isDateDisabled);
+      const next = nextRange(date);
       if (value === undefined) setDates(next);
       onValueChange?.(next);
     } else if (date !== selected) {
@@ -276,11 +284,18 @@ function useCalendarSelection({
     }
   }
 
-  return { selected, range: mode === 'range' ? range : undefined, select, isDateDisabled, props };
+  return {
+    selected,
+    range: mode === 'range' ? range : undefined,
+    nextRange,
+    select,
+    isDateDisabled,
+    props,
+  };
 }
 
 export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(input, ref) {
-  const { selected, range, select, isDateDisabled, props } = useCalendarSelection(input);
+  const { selected, select, props, ...selection } = useCalendarSelection(input);
   const {
     label,
     today = localCalendarDate(),
@@ -316,9 +331,8 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
         todayLabel={todayLabel}
         readOnly={readOnly}
         dayMarker={dayMarker}
-        range={range}
+        {...selection}
         select={choose}
-        isDateDisabled={isDateDisabled}
       />
     </div>
   );

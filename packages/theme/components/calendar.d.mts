@@ -42,10 +42,13 @@ export function calendarMonth(
 
 export type CalendarRange = { start: string; end: string };
 
+export type CalendarRangeLimits = { minDays?: number; maxDays?: number };
+
 export function nextCalendarRange(
   range: CalendarRange,
   date: string,
   isDateDisabled?: (date: string) => boolean,
+  limits?: CalendarRangeLimits,
 ): CalendarRange;
 export function calendarRangePart(
   range: CalendarRange,
