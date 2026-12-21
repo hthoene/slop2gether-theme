@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Breadcrumbs, Button, Switch } from '@slop2gether/react';
+import { Breadcrumbs, Button, Slider, Switch } from '@slop2gether/react';
 
 const path = [
   'Library',
@@ -13,19 +13,31 @@ const recording = path.length - 1;
 
 export function BreadcrumbsDemo() {
   const [level, setLevel] = useState(recording);
-  const [compact, setCompact] = useState(true);
+  const [compact, setCompact] = useState(false);
+  const [width, setWidth] = useState(510);
   const action = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="field-demo">
+      <Slider
+        label="Maximum path width"
+        min={240}
+        max={800}
+        step={10}
+        value={width}
+        formatValue={(value) => `${value} px`}
+        onChange={(event) => setWidth(event.currentTarget.valueAsNumber)}
+      />
       <label className="row">
-        Compact path
+        Limit to two parents
         <Switch checked={compact} onChange={(event) => setCompact(event.currentTarget.checked)} />
       </label>
       <Breadcrumbs
         aria-label="Recording location"
         aria-live="polite"
         aria-atomic="true"
+        fitToWidth
+        style={{ maxInlineSize: width }}
         maxVisibleParents={compact ? 2 : undefined}
         current={path[level]}
         parents={path.slice(0, level).map((label, index) => ({
