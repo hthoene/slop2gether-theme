@@ -26,6 +26,23 @@ export function getFileCountError(count, maxFiles, message) {
   );
 }
 
+export function getDuplicateFileIndices(files) {
+  const first = new Map();
+  const duplicates = new Set();
+  let index = 0;
+  for (const file of files) {
+    const key = `${file.size}:${file.lastModified}:${file.name}`;
+    if (first.has(key)) {
+      duplicates.add(first.get(key));
+      duplicates.add(index);
+    } else {
+      first.set(key, index);
+    }
+    index++;
+  }
+  return duplicates;
+}
+
 export function clearFileSelection(field) {
   if (!field.multiple || !field.files?.length || field.matches(':disabled')) return;
   field.value = '';
