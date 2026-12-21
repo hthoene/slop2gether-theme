@@ -1,4 +1,4 @@
-import { forwardRef, useId, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Disclosure, type DisclosureProps } from './disclosure.js';
@@ -17,6 +17,27 @@ export type AccordionProps = ExpansionOptions &
     items: readonly AccordionItem[];
     multiple?: boolean;
   };
+
+function navigateHeadings(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const { key, currentTarget, target } = event;
+  if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) return;
+
+  const headings = Array.from(
+    currentTarget.querySelectorAll<HTMLElement>(
+      ':scope > details:not([hidden], [inert]) > summary',
+    ),
+  );
+  const index = headings.findIndex((heading) => heading === target);
+  if (index < 0) return;
+
+  event.preventDefault();
+  const step = key === 'ArrowDown' ? 1 : -1;
+  if (key === 'Home') headings[0].focus();
+  else if (key === 'End') headings.at(-1)?.focus();
+  else headings[(index + step + headings.length) % headings.length].focus();
+}
 
 function ExpansionControls({
   expandAllLabel = 'Expand all',
@@ -80,6 +101,10 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(function Acc
       className={classes('s2g-accordion', className)}
       role="group"
       aria-label={label}
+      onKeyDown={(event) => {
+        props.onKeyDown?.(event);
+        navigateHeadings(event);
+      }}
     >
       {multiple && expansionControls && items.length > 1 && (
         <ExpansionControls expandAllLabel={expandAllLabel} collapseAllLabel={collapseAllLabel} />
