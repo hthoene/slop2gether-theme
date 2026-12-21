@@ -50,6 +50,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     options,
     loadOptions,
     minQueryLength,
+    debounceMs,
     value,
     onValueChange,
     selectedLabel = 'Selected options',
@@ -94,6 +95,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
         options={unselected}
         loadOptions={search}
         minQueryLength={minQueryLength}
+        debounceMs={debounceMs}
         value=""
         onValueChange={(id) => onValueChange([...value, id])}
         emptyMessage={allSelected ? allSelectedMessage : field.emptyMessage}

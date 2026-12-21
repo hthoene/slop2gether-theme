@@ -10,6 +10,7 @@ export type ComboboxOption = {
 export type ComboboxSource = {
   options: readonly ComboboxOption[];
   minQueryLength?: number;
+  debounceMs?: number;
   loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ComboboxOption[]>;
 };
 
@@ -60,18 +61,17 @@ function isTooShort(term: string, minimum: number) {
 }
 
 export function useSuggestions(
-  { options, loadOptions, minQueryLength = 1 }: ComboboxSource,
+  { options, loadOptions, minQueryLength = 1, debounceMs = 0 }: ComboboxSource,
   query?: string,
 ): Suggestions {
   const term = query?.trim();
   const tooShort = loadOptions && minQueryLength > 1 && isTooShort(term ?? '', minQueryLength);
-  const request = useMemo(
-    () =>
-      loadOptions && term && !tooShort
-        ? (signal: AbortSignal) => loadOptions(term, signal)
-        : undefined,
-    [term, loadOptions, tooShort],
-  );
+  const input = debounceMs > 0 ? query : term;
+  const request = useMemo(() => {
+    const text = input?.trim();
+    if (!loadOptions || !text || tooShort) return;
+    return { loadOptions, text, debounceMs };
+  }, [input, loadOptions, tooShort, debounceMs]);
   const [response, setResponse] = useState<Suggestions & { request: typeof request }>();
 
   useEffect(() => {
@@ -81,15 +81,19 @@ export function useSuggestions(
 
     const run = async () => {
       try {
-        const matches = await request(signal);
+        const matches = await request.loadOptions(request.text, signal);
         if (!signal.aborted) setResponse({ request, ...groupSuggestions(matches) });
       } catch {
         if (!signal.aborted) setResponse({ request, matches: [], groups: [], state: 'error' });
       }
     };
 
-    void run();
-    return () => controller.abort();
+    const timer = request.debounceMs > 0 ? setTimeout(run, request.debounceMs) : undefined;
+    if (timer === undefined) void run();
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [request]);
 
   if (tooShort) return { ...groupSuggestions(term ? [] : options), state: 'too-short' };
