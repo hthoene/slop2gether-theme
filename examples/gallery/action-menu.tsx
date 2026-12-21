@@ -9,35 +9,54 @@ const formats = [
 
 export function ActionMenuDemo() {
   const [pinned, setPinned] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [updates, setUpdates] = useState(true);
+  const [author, setAuthor] = useState(true);
+  const [date, setDate] = useState(false);
   const [format, setFormat] = useState('');
 
   return (
     <div className="bar" style={{ alignItems: 'end' }}>
       <div style={{ flexBasis: '11em' }}>
         <strong>Studio notes</strong>
-        <p role="status">
-          {pinned ? 'Pinned' : 'Unpinned'} · {muted ? 'Muted' : 'Updates on'}
+        <p>
+          {pinned ? 'Pinned' : 'Unpinned'} · {updates ? 'Updates on' : 'Muted'}
           <br />
-          {format ? `Export as ${format}` : 'No export selected'}
+          {[author && 'Maya Chen', date && 'Sep 8'].filter(Boolean).join(' · ') || 'Details hidden'}
         </p>
+        <p role="status">{format ? `Export as ${format}` : 'No export selected'}</p>
       </div>
       <ActionMenu
         label="More actions"
         items={[
-          { value: 'pin', label: pinned ? 'Unpin from top' : 'Pin to top' },
-          { value: 'mute', label: muted ? 'Unmute updates' : 'Mute updates' },
+          { value: 'pin', label: 'Pin to top', checked: pinned },
+          { value: 'updates', label: 'Get updates', checked: updates },
+          {
+            value: 'details',
+            label: 'Visible details',
+            children: [
+              { value: 'author', label: 'Show author', checked: author },
+              { value: 'date', label: 'Show date', checked: date },
+            ],
+          },
           { value: 'export', label: 'Export as', children: formats },
-          { value: 'reset', label: 'Reset settings', disabled: !pinned && !muted && !format },
+          {
+            value: 'reset',
+            label: 'Reset settings',
+            disabled: !pinned && updates && author && !date && !format,
+          },
         ]}
         onAction={(action) => {
           const selected = formats.find(({ value }) => value === action);
           if (selected) setFormat(selected.label);
           if (action === 'pin') setPinned(!pinned);
-          if (action === 'mute') setMuted(!muted);
+          if (action === 'updates') setUpdates(!updates);
+          if (action === 'author') setAuthor(!author);
+          if (action === 'date') setDate(!date);
           if (action === 'reset') {
             setPinned(false);
-            setMuted(false);
+            setUpdates(true);
+            setAuthor(true);
+            setDate(false);
             setFormat('');
           }
         }}

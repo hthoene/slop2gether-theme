@@ -15,6 +15,7 @@ export type ActionMenuItem = {
   value: string;
   label: string;
   shortcut?: readonly string[];
+  checked?: boolean;
   children?: readonly ActionMenuItem[];
   backLabel?: string;
   disabled?: boolean;
@@ -233,17 +234,19 @@ function MenuTrigger({ id, label, iconOnly, disabled, controls }: MenuTriggerPro
 }
 
 function renderCommand(
-  { value, label, shortcut, disabled, children }: ActionMenuItem,
+  { value, label, shortcut, disabled, children, checked }: ActionMenuItem,
   { close, enter }: ReturnType<typeof useMenu>,
   onAction: ActionMenuProps['onAction'],
 ) {
+  const toggle = !children && checked !== undefined;
   const unavailable = children?.length === 0 || disabled;
   return (
     <button
       key={value}
       value={value}
       type="button"
-      role="menuitem"
+      role={toggle ? 'menuitemcheckbox' : 'menuitem'}
+      aria-checked={toggle ? checked : undefined}
       aria-disabled={unavailable}
       aria-haspopup={children ? 'menu' : undefined}
       aria-expanded={children ? false : undefined}
@@ -251,7 +254,7 @@ function renderCommand(
       onClick={() => {
         if (unavailable) return;
         if (children) return enter(value);
-        close();
+        if (!toggle) close();
         onAction(value);
       }}
     >

@@ -22,6 +22,9 @@ button. Use Select for choosing a value and links for navigation. Load `base.css
       </svg>
     </button>
     <div id="draft-menu" role="menu" aria-labelledby="draft-actions" popover="auto">
+      <button type="button" role="menuitemcheckbox" aria-checked="true" tabindex="-1">
+        Show comments
+      </button>
       <button type="button" role="menuitem" tabindex="-1">Duplicate</button>
       <button
         type="button"
@@ -50,9 +53,17 @@ behavior in your application before exposing menu roles. React supplies it below
 - Up and Down wrap. Home and End focus the first and last commands. A printable character
   moves to the next label starting with it. Keep unavailable commands focusable and suppress
   activation for `aria-disabled="true"`.
-- Click, tap, Enter or Space closes the menu and returns focus to the button before running the
-  command. Escape cancels. Tab and Shift+Tab close and continue from the button in page order.
-  Respect focus moving to another control on outside interaction.
+- For a regular command, click, tap, Enter or Space closes the menu and returns focus to the
+  button before running the command. Escape dismisses the menu. Tab and Shift+Tab close and
+  continue from the button in page order. Respect focus moving to another control on outside
+  interaction.
+
+## Toggle settings
+
+Use `role="menuitemcheckbox"` with `aria-checked="true"` or `"false"` for independent settings
+at any level. Keep the label stable. On click, tap, Enter or Space, update the setting and
+`aria-checked` together. The theme draws the checkmark. Leave focus on the item and the menu
+open so more settings can change. Dismissing the menu keeps those changes.
 
 ## Submenus
 
@@ -65,7 +76,7 @@ no extra space is needed beside the trigger.
   `<button type="button" role="menuitem" tabindex="-1" data-back>Back</button>`.
 - Back, Left or Escape restores the previous list, its accessible name and focus on the opener.
   Reverse Left and Right in right-to-left layouts. Arrow navigation includes Back.
-- Only a leaf runs a command. Tab or selecting a command closes all levels. Reopen at the root.
+- Tab or selecting a regular command closes all levels. Reopen at the root.
 
 ## React
 
@@ -74,6 +85,7 @@ import { useState } from 'react';
 import { ActionMenu } from '@slop2gether/react/action-menu';
 
 export function DraftActions() {
+  const [comments, setComments] = useState(true);
   const [action, setAction] = useState('');
   return (
     <>
@@ -81,6 +93,7 @@ export function DraftActions() {
         label="Draft actions"
         style={{ '--s2g-action-menu-width': '15rem' }}
         items={[
+          { value: 'comments', label: 'Show comments', checked: comments },
           { value: 'duplicate', label: 'Duplicate' },
           {
             value: 'export',
@@ -91,7 +104,10 @@ export function DraftActions() {
             ],
           },
         ]}
-        onAction={setAction}
+        onAction={(value) => {
+          if (value === 'comments') setComments((visible) => !visible);
+          else setAction(value);
+        }}
       />
       <p role="status">Last command: {action}</p>
     </>
@@ -101,7 +117,8 @@ export function DraftActions() {
 
 Provide stable, unique item values. Set `children` on an item to open a submenu. Use its
 `backLabel` to translate “Back”. Empty groups are unavailable. Omit `children` for direct
-commands and add shortcuts only to those commands.
+commands and toggles. For a toggle, pass a boolean `checked` and update it in `onAction` using
+the item's value. Omit `checked` for a regular command. A submenu opener ignores `checked`.
 
 An empty list renders nothing. Set `disabled` on ActionMenu
 to disable the whole trigger. If a command removes the button, move focus to a logical successor.

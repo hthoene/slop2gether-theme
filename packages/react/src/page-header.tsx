@@ -5,7 +5,10 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 
 type SecondaryActions = Pick<ActionMenuProps, 'label' | 'iconOnly' | 'onAction'> & {
-  items: readonly (Omit<ActionMenuItem, 'children' | 'backLabel'> & { children?: never })[];
+  items: readonly (Omit<ActionMenuItem, 'children' | 'backLabel' | 'checked'> & {
+    children?: never;
+    checked?: never;
+  })[];
 };
 
 export type PageHeaderProps = Omit<ControlProps<'header'>, 'children'> & {
