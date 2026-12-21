@@ -26,7 +26,7 @@
     background: transparent;
     color: var(--s2g-text-secondary);
 
-    &:hover {
+    &:not([aria-disabled='true']):hover {
       border-color: var(--s2g-border-strong);
       background: var(--s2g-surface-sunken);
     }

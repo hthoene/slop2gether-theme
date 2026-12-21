@@ -55,6 +55,7 @@ const actions = [
 
 function CommandPaletteDemo() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [locked, setLocked] = useState(false);
   const [ignoreAccents, setIgnoreAccents] = useState(true);
   const [filter, setFilter] = useState('All');
   const [pinned, setPinned] = useState(['Draft']);
@@ -85,6 +86,7 @@ function CommandPaletteDemo() {
           {actions.map(({ value, label }) => (
             <label key={value} className="s2g-choice">
               <Checkbox
+                aria-disabled={locked}
                 checked={pinned.includes(value)}
                 onChange={(event) =>
                   setPinned(
@@ -115,6 +117,12 @@ function CommandPaletteDemo() {
           onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
         />
       </SettingRow>
+      <SettingRow
+        label="Lock commands"
+        description="Keep search and Close available while commands, pins and history are locked."
+      >
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </SettingRow>
       <Button
         aria-haspopup="dialog"
         onClick={(event) => {
@@ -128,6 +136,8 @@ function CommandPaletteDemo() {
         ref={dialog}
         label="Newsletter commands"
         style={{ '--s2g-command-results-height': '26rem' }}
+        aria-disabled={locked}
+        unavailableMessage={locked ? 'Commands, pins and history are locked.' : undefined}
         items={commands}
         ignoreAccents={ignoreAccents}
         formatResults={(total, available) =>
@@ -143,7 +153,7 @@ function CommandPaletteDemo() {
           if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
           if (event.defaultPrevented || event.nativeEvent.isComposing || event.repeat) return;
           const command = commands.find(({ shortcut }) => shortcut?.[1] === event.key);
-          if (!command || command.disabled) return;
+          if (locked || !command || command.disabled) return;
           event.preventDefault();
           event.currentTarget.close();
           run(command.value);

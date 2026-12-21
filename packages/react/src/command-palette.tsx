@@ -115,14 +115,18 @@ function matchCommands(source: CommandSource, query: string) {
   return { groups, matches, terms };
 }
 
-function useCommands(source: CommandSource, onAction: CommandPaletteProps['onAction']) {
+function useCommands(
+  source: CommandSource,
+  onAction: CommandPaletteProps['onAction'],
+  locked: boolean,
+) {
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const selected = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [value, setValue] = useState<string>();
   const { groups, matches, terms } = matchCommands(source, query);
-  const enabled = matches.filter((item) => !item.disabled);
+  const enabled = locked ? [] : matches.filter((item) => !item.disabled);
   const current = enabled.find((item) => item.value === value) ?? enabled[0];
   const active = matches.indexOf(current);
 
@@ -131,7 +135,7 @@ function useCommands(source: CommandSource, onAction: CommandPaletteProps['onAct
   }, [active, current?.value, query]);
 
   function run(item: CommandPaletteItem) {
-    if (item.disabled || !dialog.current?.open) return;
+    if (locked || item.disabled || !dialog.current?.open) return;
     dialog.current.close();
     onAction(item.value);
   }
@@ -169,6 +173,7 @@ function useCommands(source: CommandSource, onAction: CommandPaletteProps['onAct
     dialog,
     search,
     selected,
+    locked,
     groups,
     matches,
     terms,
@@ -202,7 +207,7 @@ function CommandSearch({
       aria-autocomplete="list"
       aria-controls={id + '-list'}
       aria-activedescendant={active >= 0 ? id + '-' + active : undefined}
-      aria-describedby={id + '-hint'}
+      aria-describedby={commands.matches.length ? id + '-hint' : undefined}
       value={query}
       onFocus={(event) => {
         event.currentTarget.select();
@@ -234,7 +239,7 @@ function navigatePins(event: KeyboardEvent<HTMLButtonElement>) {
 }
 
 function useCommandPins(
-  { groups, matches, active, restoreSelection }: CommandControls['commands'],
+  { groups, matches, active, restoreSelection, locked }: CommandControls['commands'],
   { pinnedValues = [], onPinnedValuesChange, formatPinLabel }: PinControls,
 ) {
   const [focusedPin, setFocusedPin] = useState<string>();
@@ -256,6 +261,7 @@ function useCommandPins(
           style={{ gridRow: rows }}
           label={action}
           title={action}
+          aria-disabled={locked}
           data-pinned={isPinned}
           tabIndex={value === entry.value ? 0 : -1}
           onFocus={() => setFocusedPin(value)}
@@ -317,7 +323,8 @@ function CommandResults({
     const optionId = id + '-' + index;
     const description = item.description?.trim();
     const reason = visibleReason(item);
-    const steps = !item.disabled && item.shortcut ? shortcutSteps(item.shortcut) : [];
+    const disabled = commands.locked || item.disabled;
+    const steps = !disabled && item.shortcut ? shortcutSteps(item.shortcut) : [];
     const descriptionId = description ? optionId + '-description' : undefined;
     const reasonId = reason ? optionId + '-reason' : undefined;
     const shortcutId = steps.some((step) => step.length) ? optionId + '-shortcut' : undefined;
@@ -329,7 +336,7 @@ function CommandResults({
         id={optionId}
         role="option"
         aria-selected={index === active}
-        aria-disabled={item.disabled}
+        aria-disabled={disabled}
         aria-label={item.label}
         aria-describedby={details || undefined}
         onMouseDown={(event) => event.preventDefault()}
@@ -339,7 +346,7 @@ function CommandResults({
           {highlight(item.label)}
           {description && <small id={descriptionId}>{highlight(description)}</small>}
         </span>
-        {item.disabled ? (
+        {disabled ? (
           <small id={reasonId} aria-hidden={!reason}>
             {reason ? highlight(reason) : unavailableLabel}
           </small>
@@ -382,7 +389,7 @@ function CommandResults({
           role="toolbar"
           aria-orientation="vertical"
           aria-label={pinControls.pinToolbarLabel}
-          aria-description={pinControls.pinHint}
+          aria-description={commands.locked ? undefined : pinControls.pinHint}
           style={{ gridRow: `1 / span ${rows}` }}
         >
           {buttons}
@@ -420,11 +427,13 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       unavailableMessage = 'All matches are unavailable.',
       hint = '↑ ↓ to navigate · Enter to run',
       className,
+      'aria-disabled': ariaDisabled,
       ...props
     },
     ref,
   ) {
     const id = useId();
+    const locked = ariaDisabled === true || ariaDisabled === 'true';
     const commands = useCommands(
       {
         items,
@@ -436,6 +445,7 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
         shortcutLabels,
       },
       onAction,
+      locked,
     );
     const { dialog, matches, available } = commands;
     const unavailable = matches.length > 0 && available === 0;
@@ -476,15 +486,16 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
               {formatResults && <span className="s2g-command-count">{summary}</span>}
               {unavailable && <span id={id + '-hint'}>{unavailableMessage}</span>}
             </span>
-            {!unavailable && (
+            {!unavailable && matches.length > 0 && (
               <span className="s2g-command-hints">
                 <span id={id + '-hint'}>{hint}</span>
-                {onPinnedValuesChange && matches.length > 0 && <span>{pinHint}</span>}
+                {onPinnedValuesChange && <span>{pinHint}</span>}
               </span>
             )}
           </span>
           {onClearRecent && commands.groups.some((group) => group.key === 'recent') && (
             <Button
+              aria-disabled={locked}
               onClick={() => {
                 onClearRecent();
                 commands.search.current?.focus();
