@@ -99,6 +99,38 @@ export function CodeExamples({ name }: { name: string }) {
 
 type ComponentImportsProps = { name: string; spec: string };
 
+type FavoriteImportsProps = { components: ComponentImportsProps[]; hasTemplates: boolean };
+
+export function FavoriteImports({ components, hasTemplates }: FavoriteImportsProps) {
+  const { css, react } = formatComponentImports(components);
+  return (
+    <Disclosure
+      className="theme-settings favorite-imports"
+      summary={`CSS & React imports for favorites (${components.length})`}
+    >
+      {hasTemplates && <p>Templates have no package imports and are excluded.</p>}
+      {components.length === 0 ? (
+        <p>Star a component to copy its imports here.</p>
+      ) : (
+        <>
+          <CodeBlock
+            label="CSS"
+            text={css}
+            defaultWrap
+            copyButtonProps={{ 'aria-label': 'Copy CSS imports for all favorites' }}
+          />
+          <CodeBlock
+            label="React"
+            text={react}
+            defaultWrap
+            copyButtonProps={{ 'aria-label': 'Copy React imports for all favorites' }}
+          />
+        </>
+      )}
+    </Disclosure>
+  );
+}
+
 export function ComponentImports({ name, spec }: ComponentImportsProps) {
   const { css, react } = formatComponentImports([{ name, spec }]);
 

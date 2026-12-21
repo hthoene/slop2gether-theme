@@ -15,7 +15,7 @@ function readFavorites(cards: { name: string }[]) {
   return new Set<string>();
 }
 
-export function useFavorites(cards: { name: string }[]) {
+export function useFavorites(cards: { name: string; spec?: string }[]) {
   const [names, setNames] = useState(() => readFavorites(cards));
   const [only, setOnly] = useState(false);
   const filterButton = useRef<HTMLButtonElement>(null);
@@ -33,7 +33,11 @@ export function useFavorites(cards: { name: string }[]) {
     }
   }
 
-  return { names, toggle, only, setOnly, filterButton };
+  const components = cards.flatMap(({ name, spec }) =>
+    spec && names.has(name) ? [{ name, spec }] : [],
+  );
+
+  return { names, components, toggle, only, setOnly, filterButton };
 }
 
 type Favorites = ReturnType<typeof useFavorites>;

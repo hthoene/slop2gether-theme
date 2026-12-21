@@ -17,7 +17,12 @@ import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { ListDetailDemo } from './list-detail';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
-import { CodeExamples, ComponentImports, exampleVariables } from './component-imports';
+import {
+  CodeExamples,
+  ComponentImports,
+  exampleVariables,
+  FavoriteImports,
+} from './component-imports';
 import { ProgressDemo } from './progress';
 import {
   ButtonDemo,
@@ -603,6 +608,10 @@ function Gallery() {
           </div>
         </div>
         <div hidden={!!filters.usage.variable}>
+          <FavoriteImports
+            components={filters.favorites.components}
+            hasTemplates={filters.favorites.names.size > filters.favorites.components.length}
+          />
           <ThemeVariables
             countExamples={(name) => variableExamples.get(name)?.size ?? 0}
             onShow={filters.usage.show}
