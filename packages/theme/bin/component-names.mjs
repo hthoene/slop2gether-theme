@@ -1,12 +1,20 @@
 import { componentImportPaths } from './format-imports.mjs';
 
 export const componentNameHelp =
-  'Use a catalog name or CSS class such as TextField, s2g-text-field or .s2g-text-field.\n' +
+  'Use a catalog name (TextField), React props type (TextFieldProps) or CSS class ' +
+  '(s2g-text-field or .s2g-text-field).\n' +
   'Exact import paths also work, such as @slop2gether/theme/components/text-field.css ' +
   'or @slop2gether/react/text-field.';
 
 export function normalizeComponentName(query) {
   return query.toLowerCase().replace(/[\s-]+/g, '');
+}
+
+export function lookupPropsComponent(components, query) {
+  const type = query.toLowerCase();
+  if (!type.endsWith('props')) return;
+  const matches = components.filter(({ name }) => `${name}Props`.toLowerCase() === type);
+  if (matches.length === 1) return matches[0];
 }
 
 export function lookupComponent(components, query) {
@@ -21,6 +29,9 @@ export function lookupComponent(components, query) {
   const target = normalizeComponentName(query);
   const named = components.find(({ name }) => name.toLowerCase() === target);
   if (named) return named;
+
+  const byProps = lookupPropsComponent(components, input);
+  if (byProps) return byProps;
 
   const selector = (input.startsWith('.') ? input : `.${input}`).toLowerCase();
   const matches = components.filter((component) => component.selector.toLowerCase() === selector);

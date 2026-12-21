@@ -6,6 +6,7 @@ import aliases from './component-aliases.json' with { type: 'json' };
 import {
   componentNameHelp,
   lookupComponent,
+  lookupPropsComponent,
   normalizeComponentName,
   suggestComponentNames,
 } from './component-names.mjs';
@@ -360,7 +361,9 @@ function matchingLines({ text: source, line }, terms) {
   });
 }
 
-function searchComponents(components, query, catalogDirectory, scope, lines) {
+function searchComponents(components, input, catalogDirectory, scope, lines) {
+  const byProps = scope ? undefined : lookupPropsComponent(components, input);
+  const query = byProps?.name.toLowerCase() ?? input;
   const terms = query.split(/\s+/);
   const target = normalizeComponentName(query);
   const codeOnly = scope === 'html' || scope === 'react';
