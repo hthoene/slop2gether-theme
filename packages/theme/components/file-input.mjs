@@ -54,6 +54,7 @@ export function pasteFileSelection(field, event) {
   const files = event.clipboardData?.files;
   if (!files?.length) return;
 
+  const { DataTransfer } = field.ownerDocument.defaultView;
   const transfer = new DataTransfer();
   for (const file of files) {
     transfer.items.add(file);
