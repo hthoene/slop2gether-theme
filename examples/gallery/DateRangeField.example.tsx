@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, DateRangeField, Switch } from '@slop2gether/react';
 import { useDatePickerWeeks } from './date-picker-weeks';
+import { ChoiceForm } from './choices';
 import type { Example } from './gallery';
 
 function teamMeeting(date: string) {
@@ -26,33 +27,6 @@ function DateRangeFieldDemo() {
         <span aria-hidden="true">━ </span>
         Team meeting
       </span>
-      <DateRangeField
-        {...weeks.options}
-        todayLabel="Today"
-        legend="Reporting period through June 30, 2027"
-        hint="The count includes both dates and any weekends in between."
-        dayMarker={teamMeeting}
-        dayCount
-        max="2027-06-30"
-        minDays={minimum ? 3 : undefined}
-        maxDays={limited ? 7 : undefined}
-        isDateDisabled={weekdaysOnly ? isWeekend : undefined}
-        checkInteriorDates={checkInterior}
-        disabledDateError="This period includes a weekend. Choose dates within one workweek."
-        presets={[
-          { label: 'Fri–Mon', start: '2027-06-11', end: '2027-06-14' },
-          { label: 'Sat–Mon', start: '2027-06-12', end: '2027-06-14' },
-          { label: 'Fri–Thu', start: '2027-06-11', end: '2027-06-17' },
-          { label: 'Mon–Tue', start: '2027-06-14', end: '2027-06-15' },
-          { label: 'Mon–Fri', start: '2027-06-14', end: '2027-06-18' },
-          { label: 'Mon–Sun', start: '2027-06-14', end: '2027-06-20' },
-          { label: 'Full month', start: '2027-06-01', end: '2027-06-30' },
-        ]}
-        startName="from"
-        endName="to"
-        value={range}
-        onValueChange={setRange}
-      />
       <div className="row">
         <label className="row">
           Start and end on weekdays
@@ -77,8 +51,47 @@ function DateRangeFieldDemo() {
           Limit to 7 days
           <Switch checked={limited} onChange={(event) => setLimited(event.currentTarget.checked)} />
         </label>
-        <Button onClick={() => setRange({ start: range.end, end: range.start })}>Swap dates</Button>
       </div>
+      <ChoiceForm label="Date range mode">
+        {(readOnly) => (
+          <>
+            <DateRangeField
+              readOnly={readOnly}
+              {...weeks.options}
+              todayLabel="Today"
+              legend="Reporting period through June 30, 2027"
+              hint="The count includes both dates and any weekends in between."
+              dayMarker={teamMeeting}
+              dayCount
+              max="2027-06-30"
+              minDays={minimum ? 3 : undefined}
+              maxDays={limited ? 7 : undefined}
+              isDateDisabled={weekdaysOnly ? isWeekend : undefined}
+              checkInteriorDates={checkInterior}
+              disabledDateError="This period includes a weekend. Choose dates within one workweek."
+              presets={[
+                { label: 'Fri–Mon', start: '2027-06-11', end: '2027-06-14' },
+                { label: 'Sat–Mon', start: '2027-06-12', end: '2027-06-14' },
+                { label: 'Fri–Thu', start: '2027-06-11', end: '2027-06-17' },
+                { label: 'Mon–Tue', start: '2027-06-14', end: '2027-06-15' },
+                { label: 'Mon–Fri', start: '2027-06-14', end: '2027-06-18' },
+                { label: 'Mon–Sun', start: '2027-06-14', end: '2027-06-20' },
+                { label: 'Full month', start: '2027-06-01', end: '2027-06-30' },
+              ]}
+              startName="from"
+              endName="to"
+              value={range}
+              onValueChange={setRange}
+            />
+            <Button
+              disabled={readOnly}
+              onClick={() => setRange({ start: range.end, end: range.start })}
+            >
+              Swap dates
+            </Button>
+          </>
+        )}
+      </ChoiceForm>
     </div>
   );
 }

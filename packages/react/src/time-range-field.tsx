@@ -13,7 +13,7 @@ export type TimeRange = { start: string; end: string };
 export type TimeRangePreset = TimeRange & { label: string };
 
 export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
-  Pick<TimeFieldProps, 'min' | 'max' | 'step' | 'disabledTimes' | 'required'> & {
+  Pick<TimeFieldProps, 'min' | 'max' | 'step' | 'disabledTimes' | 'required' | 'readOnly'> & {
     value: TimeRange;
     onValueChange: (range: TimeRange) => void;
     presets?: readonly TimeRangePreset[];
@@ -43,10 +43,11 @@ function durationLabel(milliseconds: number) {
 
 function RangePresets({
   presets,
+  readOnly,
   value,
   onValueChange,
   isAvailable,
-}: Pick<TimeRangeFieldProps, 'presets' | 'value' | 'onValueChange'> & {
+}: Pick<TimeRangeFieldProps, 'presets' | 'readOnly' | 'value' | 'onValueChange'> & {
   isAvailable: (range: TimeRange) => boolean;
 }) {
   if (!presets?.length) return null;
@@ -63,7 +64,7 @@ function RangePresets({
         return (
           <Button
             key={label}
-            disabled={disabled}
+            disabled={readOnly || disabled}
             variant={active ? 'primary' : 'secondary'}
             aria-current={active || undefined}
             onClick={() => onValueChange({ start, end })}
@@ -97,6 +98,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       overnightHint = 'Ends the next day.',
       duration,
       required,
+      readOnly,
       min,
       max,
       step,
@@ -107,7 +109,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
     ref,
   ) {
     const messageId = useId();
-    const fieldProps = { form: group.form, min, max, step, disabledTimes, required };
+    const fieldProps = { form: group.form, min, max, step, disabledTimes, required, readOnly };
     const [stepBase] = useState(value);
     const rules = { ...fieldProps, stepBase, allowOvernight, minMinutes, maxMinutes };
     const { state, durationMs } = getTimeRangeDetails({ ...value, ...rules });
@@ -124,6 +126,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       <FormGroup {...group} ref={ref} className={classes('s2g-time-range-field', className)}>
         <RangePresets
           presets={presets}
+          readOnly={readOnly}
           value={value}
           onValueChange={onValueChange}
           isAvailable={(range) => getTimeRangeDetails({ ...range, ...rules }).durationMs !== null}

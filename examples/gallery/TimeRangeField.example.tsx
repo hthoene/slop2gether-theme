@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Switch, TimeRangeField } from '@slop2gether/react';
+import { ChoiceForm } from './choices';
 import type { Example } from './gallery';
 
 function TimeRangeFieldDemo() {
@@ -30,29 +31,34 @@ function TimeRangeFieldDemo() {
         Show shift duration
         <Switch checked={duration} onChange={(event) => setDuration(event.currentTarget.checked)} />
       </label>
-      <TimeRangeField
-        legend="Support shift"
-        hint="Edit times in 15-minute steps. Avoid starting or ending at 22:30 or during the 23:00–01:00 break."
-        presets={[
-          { label: 'Day', start: '09:00', end: '17:00' },
-          { label: 'Evening', start: '17:00', end: '22:00' },
-          { label: 'Overnight', start: '22:00', end: '02:00' },
-          { label: '2-hour cover', start: '12:00', end: '14:00' },
-          { label: '10-hour shift', start: '08:00', end: '18:00' },
-        ]}
-        step={900}
-        disabledTimes={['22:30', '23:00-01:00']}
-        startName="from"
-        endName="to"
-        allowOvernight={overnight}
-        duration={duration}
-        minMinutes={minimum ? 240 : undefined}
-        minMinutesError="Choose a shift of at least 4 hours."
-        maxMinutes={maximum ? 480 : undefined}
-        maxMinutesError="Choose a shift of 8 hours or less."
-        value={range}
-        onValueChange={setRange}
-      />
+      <ChoiceForm label="Time range mode">
+        {(readOnly) => (
+          <TimeRangeField
+            readOnly={readOnly}
+            legend="Support shift"
+            hint="Times use 15-minute steps. Shifts cannot start or end at 22:30 or during the 23:00–01:00 break."
+            presets={[
+              { label: 'Day', start: '09:00', end: '17:00' },
+              { label: 'Evening', start: '17:00', end: '22:00' },
+              { label: 'Overnight', start: '22:00', end: '02:00' },
+              { label: '2-hour cover', start: '12:00', end: '14:00' },
+              { label: '10-hour shift', start: '08:00', end: '18:00' },
+            ]}
+            step={900}
+            disabledTimes={['22:30', '23:00-01:00']}
+            startName="from"
+            endName="to"
+            allowOvernight={overnight}
+            duration={duration}
+            minMinutes={minimum ? 240 : undefined}
+            minMinutesError="Choose a shift of at least 4 hours."
+            maxMinutes={maximum ? 480 : undefined}
+            maxMinutesError="Choose a shift of 8 hours or less."
+            value={range}
+            onValueChange={setRange}
+          />
+        )}
+      </ChoiceForm>
     </div>
   );
 }
