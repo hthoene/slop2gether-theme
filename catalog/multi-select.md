@@ -191,6 +191,10 @@ color” finds Color theory above and highlights all three words. A disabled wor
 reason “Workshop full” also highlights “full” when it matches. This mode only affects local
 suggestions.
 
+Both local search modes distinguish accents by default. Set `ignoreAccents` to find “Résumé”
+with “resume” and highlight the original spelling. For `loadOptions`, this affects only
+highlighting. The data source receives the same query and controls which options match.
+
 Set `group` on initial or loaded options to [group suggestions](combobox.md#group-suggestions).
 Only groups with matching, unselected options appear. Arrow keys skip headings and disabled
 options. Set `disabled: true` to keep a suggestion visible while preventing selection. Customize

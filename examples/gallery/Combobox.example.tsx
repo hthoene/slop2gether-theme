@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import { Combobox, FormField } from '@slop2gether/react';
+import { Combobox, FormField, Switch } from '@slop2gether/react';
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 import type { Example } from './gallery';
 
 const destinations = [
@@ -19,6 +20,7 @@ const destinations = [
     disabledReason: 'No flights on this date',
   },
   { value: 'LHR', label: 'London Heathrow', group: 'Northern Europe' },
+  { value: 'AGP', label: 'Málaga–Costa del Sol', group: 'Southern Europe' },
   { value: 'MAD', label: 'Madrid–Barajas', group: 'Southern Europe' },
   {
     value: 'JFK',
@@ -42,32 +44,44 @@ function formatAirports(total: number, available: number) {
 function ComboboxDemo() {
   const [departure, setDeparture] = useState('PDX');
   const [destination, setDestination] = useState('');
+  const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [lastQuery, setLastQuery] = useState('');
   const failedOnce = useRef(false);
-  const loadAirports = useCallback(async (query: string, signal: AbortSignal) => {
-    setLastQuery(query);
-    const term = query.toLowerCase();
-    // Let shorter searches finish later to exercise out-of-order responses.
-    await new Promise((resolve) => setTimeout(resolve, term.length === 2 ? 1200 : 550));
-    if (term === 'error' || (term === 'paris' && !failedOnce.current && !signal.aborted)) {
-      if (term === 'paris') failedOnce.current = true;
-      throw new Error('Airport search unavailable');
-    }
-    return destinations.filter(
-      ({ label, value }) =>
-        label.toLowerCase().includes(term) || value.toLowerCase().includes(term),
-    );
-  }, []);
+  const loadAirports = useCallback(
+    async (query: string, signal: AbortSignal) => {
+      setLastQuery(query);
+      const term = query.toLowerCase();
+      // Let shorter searches finish later to exercise out-of-order responses.
+      await new Promise((resolve) => setTimeout(resolve, term.length === 2 ? 1200 : 550));
+      if (term === 'error' || (term === 'paris' && !failedOnce.current && !signal.aborted)) {
+        if (term === 'paris') failedOnce.current = true;
+        throw new Error('Airport search unavailable');
+      }
+      const matcher = createHighlightMatcher(query, { ignoreAccents });
+      return destinations.filter(
+        ({ label, value }) => matcher.test(label) || value.toLowerCase().includes(term),
+      );
+    },
+    [ignoreAccents],
+  );
 
   return (
     <div className="field-demo">
+      <label className="row">
+        Ignore accents
+        <Switch
+          checked={ignoreAccents}
+          onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+        />
+      </label>
       <FormField
         label="Departure airport"
-        hint="Try “London flights” or “NYC Kennedy”. ↓ skips unavailable airports. Enter selects, Escape cancels."
+        hint="Try “London flights” or ignore accents for “Malaga”. ↓ skips unavailable airports. Enter selects."
       >
         <Combobox
           options={destinations}
           searchMode="words"
+          ignoreAccents={ignoreAccents}
           name="departure"
           value={departure}
           onValueChange={setDeparture}
@@ -87,6 +101,7 @@ function ComboboxDemo() {
       <FormField label="Destination airport">
         <Combobox
           options={destinations.slice(0, 3)}
+          ignoreAccents={ignoreAccents}
           loadOptions={loadAirports}
           minQueryLength={2}
           debounceMs={300}

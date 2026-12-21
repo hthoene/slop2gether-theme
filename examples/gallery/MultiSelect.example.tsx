@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Button, FormField, MultiSelect, Switch } from '@slop2gether/react';
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 import type { Example } from './gallery';
 
 function topicGroup(group: string, labels: string[]) {
@@ -12,6 +13,7 @@ const topics = [
     'Color theory',
     'Iconography',
     'Illustration',
+    'Résumé design',
     'Typography',
   ]),
   ...topicGroup('Interaction', [
@@ -61,6 +63,7 @@ const speakers = [
   { value: 'mp2', label: 'Maya Patel', description: 'Bristol', group: 'Panelists' },
   { value: 'jl', label: 'Jordan Lee', group: 'Facilitators' },
   { value: 'mr', label: 'Maya Rivera', group: 'Facilitators' },
+  { value: 'jg', label: 'José García', group: 'Facilitators' },
   { value: 'sl', label: 'Sam Lee', group: 'Facilitators' },
 ];
 
@@ -79,18 +82,23 @@ function MultiSelectDemo() {
     'User research',
   ]);
   const [guests, setGuests] = useState<string[]>([]);
+  const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [lastQuery, setLastQuery] = useState('');
   const failedOnce = useRef(false);
-  const loadSpeakers = useCallback(async (query: string, signal: AbortSignal) => {
-    setLastQuery(query);
-    const term = query.toLowerCase();
-    await new Promise((resolve) => setTimeout(resolve, term.length === 3 ? 1200 : 550));
-    if (term === 'error' || (term === 'sam' && !failedOnce.current && !signal.aborted)) {
-      if (term === 'sam') failedOnce.current = true;
-      throw new Error('Speaker search unavailable');
-    }
-    return speakers.filter(({ label }) => label.toLowerCase().includes(term));
-  }, []);
+  const loadSpeakers = useCallback(
+    async (query: string, signal: AbortSignal) => {
+      setLastQuery(query);
+      const term = query.toLowerCase();
+      await new Promise((resolve) => setTimeout(resolve, term.length === 3 ? 1200 : 550));
+      if (term === 'error' || (term === 'sam' && !failedOnce.current && !signal.aborted)) {
+        if (term === 'sam') failedOnce.current = true;
+        throw new Error('Speaker search unavailable');
+      }
+      const matcher = createHighlightMatcher(query, { ignoreAccents });
+      return speakers.filter(({ label }) => matcher.test(label));
+    },
+    [ignoreAccents],
+  );
 
   return (
     <form
@@ -101,15 +109,27 @@ function MultiSelectDemo() {
         setSubmitted(Array.from(data, ([key, value]) => `${key}=${value}`).join(', '));
       }}
     >
-      <label className="row">
-        Read only
-        <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
-      </label>
+      <div className="row">
+        <label className="row">
+          Read only
+          <Switch
+            checked={readOnly}
+            onChange={(event) => setReadOnly(event.currentTarget.checked)}
+          />
+        </label>
+        <label className="row">
+          Ignore accents
+          <Switch
+            checked={ignoreAccents}
+            onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+          />
+        </label>
+      </div>
       <FormField
         label="Topics"
         hint={
           !readOnly && selected.length < topicLimit
-            ? 'Try “systems full” or “charts information”. ↓ skips full workshops. Space removes the focused topic.'
+            ? 'Try “systems full” or ignore accents for “resume”. Space removes the focused topic.'
             : undefined
         }
       >
@@ -117,6 +137,7 @@ function MultiSelectDemo() {
           readOnly={readOnly}
           options={topics}
           searchMode="words"
+          ignoreAccents={ignoreAccents}
           fixedValues={['Accessibility']}
           maxSelections={topicLimit}
           selectionCount
@@ -141,7 +162,7 @@ function MultiSelectDemo() {
         label="Guest speakers"
         hint={
           !readOnly && guests.length < speakerLimit
-            ? '“Sam” fails once. Tap Retry or press Enter. Try “Lee” for a conflict or “Maya” for both cities.'
+            ? '“Sam” fails once. Tap Retry or press Enter. Try “Lee” or ignore accents for “Jose”.'
             : undefined
         }
       >
@@ -150,6 +171,7 @@ function MultiSelectDemo() {
           options={speakers.slice(0, 3)}
           maxSelections={speakerLimit}
           selectionCount={(count, limit) => `${count} of ${limit} speakers selected`}
+          ignoreAccents={ignoreAccents}
           loadOptions={loadSpeakers}
           minQueryLength={3}
           debounceMs={300}

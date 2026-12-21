@@ -172,8 +172,10 @@ a reason such as “No flights on this date” to match “London flights”. [H
 marks matching words in all visible fields. Keywords stay hidden. The fallback `unavailableLabel`
 and reasons on enabled options are excluded.
 
-Neither mode searches the submitted value. With `loadOptions`, the data source handles the
-whole query and the component skips local filtering in both modes.
+Neither mode searches the submitted value. Both distinguish accents by default. Set
+`ignoreAccents` to match “Malaga” with “Málaga” and highlight the original spelling.
+With `loadOptions`, the component still sends the trimmed query with its accents intact.
+The data source handles filtering. Only highlighting changes for loaded suggestions.
 
 ### Group suggestions
 

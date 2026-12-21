@@ -98,7 +98,7 @@
     },
     {
       "name": "Combobox",
-      "useWhen": "Choose a single option from a long list or grouped search suggestions. Highlights matching text in suggestions. Shows option descriptions in results and below the closed field. Supports local search keywords, optional multi-word search across groups, labels, descriptions and visible reasons for unavailability, a minimum search length, debounced requests, retry after a failed search, optional counts of matching and available suggestions, unavailable options, an optional clear button and a read-only state.",
+      "useWhen": "Choose a single option from a long list or grouped search suggestions. Highlights matching text in suggestions. Use ignoreAccents for accent-insensitive local search and highlighting. Shows option descriptions in results and below the closed field. Supports local search keywords, optional multi-word search across groups, labels, descriptions and visible reasons for unavailability, a minimum search length, debounced requests, retry after a failed search, optional counts of matching and available suggestions, unavailable options, an optional clear button and a read-only state.",
       "selector": ".s2g-combobox",
       "spec": "combobox.md"
     },

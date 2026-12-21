@@ -136,7 +136,9 @@ function useCombobox(props: ComboboxProps) {
   const active = open && matches[search.active] ? enabledIndex(matches, search.active, 1) : -1;
   const { leaving, setLeaving, ...refs } = usePopup(open, active, query);
 
-  const results = open ? { ...suggestions, active, query: query?.trim() } : leaving;
+  const results = open
+    ? { ...suggestions, active, query: query?.trim(), ignoreAccents: props.ignoreAccents }
+    : leaving;
 
   function close() {
     if (open) setLeaving(results);
@@ -282,6 +284,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     emptyMessage,
     formatResults,
     searchMode,
+    ignoreAccents,
     minQueryLength,
     debounceMs,
     minQueryMessage = `Type at least ${minQueryLength} characters to search.`,
@@ -296,7 +299,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   } = props;
   const { disabled, form } = field;
   const locked = disabled || field.readOnly;
-  const source = { options, loadOptions, searchMode, minQueryLength, debounceMs };
+  const source = { options, loadOptions, searchMode, ignoreAccents, minQueryLength, debounceMs };
   const controls = useCombobox({ ...source, value, onValueChange, disabled: locked });
   const labels = {
     listLabel,
