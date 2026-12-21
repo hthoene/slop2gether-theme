@@ -22,7 +22,7 @@ use the React component. Keep IDs unique across instances.
         autocomplete="off"
         aria-label="Search actions"
         placeholder="Search actions"
-        value="status issues show"
+        value="status show delivery"
         aria-autocomplete="list"
         aria-controls="actions"
         aria-activedescendant="drafts"
@@ -45,15 +45,31 @@ use the React component. Keep IDs unique across instances.
             aria-selected="false"
             aria-disabled="true"
             aria-label="Show sent issues"
-            aria-describedby="sent-reason"
+            aria-describedby="sent-description sent-reason"
             id="sent"
           >
-            <span class="s2g-highlight"><mark>Show</mark> sent <mark>issues</mark></span>
+            <span>
+              <span class="s2g-highlight"><mark>Show</mark> sent issues</span>
+              <small id="sent-description">
+                <span class="s2g-highlight"><mark>Delivery</mark> complete</span>
+              </small>
+            </span>
             <small id="sent-reason">Filter already active</small>
           </div>
-          <div role="option" aria-selected="true" id="drafts">
-            <span class="s2g-highlight"><mark>Show</mark> draft <mark>issues</mark></span>
-            <kbd class="s2g-keyboard-shortcut">
+          <div
+            role="option"
+            aria-selected="true"
+            aria-label="Show draft issues"
+            aria-describedby="draft-description draft-shortcut"
+            id="drafts"
+          >
+            <span>
+              <span class="s2g-highlight"><mark>Show</mark> draft issues</span>
+              <small id="draft-description">
+                <span class="s2g-highlight">No <mark>delivery</mark> date set</span>
+              </small>
+            </span>
+            <kbd class="s2g-keyboard-shortcut" id="draft-shortcut">
               <span><kbd>Alt</kbd></span>
               <span> + <kbd>2</kbd></span>
             </kbd>
@@ -73,10 +89,14 @@ use the React component. Keep IDs unique across instances.
 - Focus the trigger before calling `showModal()` so [Dialog](dialog.md) restores focus on
   dismissal. Keep search first in the tab order. Select the existing query on focus.
 - Split the query on whitespace. Match every term against the command's group heading, label,
-  keywords or shortcut in any order. Ignore case and treat punctuation literally.
-- Pass the terms as an array to [Highlight](highlight.md) to mark matches in headings and labels.
+  description, keywords or shortcut in any order. Ignore case and treat punctuation literally.
+- Pass the terms as an array to [Highlight](highlight.md) to mark matches in headings,
+  labels and descriptions.
   Underline matches in the active row to preserve its contrast. Start with the first enabled match.
   Clear search restores the full list and focuses the field.
+- Wrap the label and optional `<small>` description in one `<span>`. Use the label as the
+  accessible name and reference the description and shortcut or disabled reason with
+  `aria-describedby`. Keep the shortcut or reason outside the span so it can wrap below.
 - Optionally wrap related options in a `role="group"` labelled by its visible heading.
   Hide groups without matches. Keep ungrouped options directly in the listbox.
 - When the trimmed query is empty, optionally move recent commands into a labelled group
@@ -125,6 +145,7 @@ export function Issues() {
           {
             value: 'Sent',
             label: 'Show sent issues',
+            description: 'Delivery complete',
             group: 'Filter by status',
             keywords: 'published',
             disabled: view === 'Sent',
@@ -133,6 +154,7 @@ export function Issues() {
           {
             value: 'Drafts',
             label: 'Show draft issues',
+            description: 'No delivery date set',
             group: 'Filter by status',
             shortcut: ['Alt', '2'],
             disabled: view === 'Drafts',
@@ -157,6 +179,10 @@ followed by groups in order of first appearance. Actions keep their order within
 Omit `group` on all items for a flat list. Searching for “status” shows every command in
 “Filter by status”. Searching for “status issues published” finds only “Show sent issues”
 through its keyword and highlights “status” in the heading and “issues” in the label.
+
+Use `description` for a short second line that distinguishes similar commands. Searching for
+“show delivery” highlights “Show” in both labels and “delivery” in both descriptions.
+Keep synonyms that do not need to be displayed in `keywords`.
 
 Pass `recentValues` in display order to move those commands above even the ungrouped actions
 while the trimmed query is empty. The first occurrence wins. Unknown values are ignored and
