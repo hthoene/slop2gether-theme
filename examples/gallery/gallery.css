@@ -153,6 +153,7 @@ h1 {
       #example-side-navigation,
       #example-responsive-grid,
       #example-resizable-panels,
+      #example-page-header,
       #example-workspace-settings
     ) {
     grid-column: 1 / -1;

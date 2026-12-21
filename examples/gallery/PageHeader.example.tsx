@@ -5,7 +5,7 @@ import type { Example } from './gallery';
 const monthLabel = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
 
 function PageHeaderDemo() {
-  const [month, setMonth] = useState(8);
+  const [month, setMonth] = useState(10);
 
   return (
     <PageHeader
@@ -17,11 +17,18 @@ function PageHeaderDemo() {
         </span>
       }
       actions={
-        <>
-          <Button onClick={() => setMonth(month - 1)}>Previous month</Button>
-          <Button onClick={() => setMonth(month + 1)}>Next month</Button>
-        </>
+        <Button variant="primary" onClick={() => setMonth(month + 1)}>
+          Next month
+        </Button>
       }
+      secondaryActions={{
+        label: 'More',
+        items: [
+          { value: 'previous', label: 'Previous month', disabled: month === 8 },
+          { value: 'start', label: 'First month', disabled: month === 8 },
+        ],
+        onAction: (action) => setMonth(action === 'previous' ? month - 1 : 8),
+      }}
     />
   );
 }
