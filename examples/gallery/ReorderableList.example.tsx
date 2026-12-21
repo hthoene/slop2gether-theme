@@ -76,6 +76,9 @@ function ReorderableListDemo() {
         />
         Show top and bottom buttons
       </label>
+      <Typography variant="caption">
+        Focus any move button and press Alt+↑ or Alt+↓ to move to the next free position.
+      </Typography>
       <ReorderableList
         ref={list}
         aria-label="Newsletter sections"

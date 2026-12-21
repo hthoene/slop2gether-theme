@@ -155,11 +155,15 @@ By default each movable row has up and down buttons. Set `showBoundaryButtons` t
 to the top and bottom. Localize those buttons with `boundaryLabel(item, boundary)` (`top` or
 `bottom`).
 
+With any move button focused, press Alt+ArrowUp or Alt+ArrowDown to move to the next free
+position in that direction. Focus stays on the same button, even when its own action becomes
+unavailable. The shortcut in the opposite direction still works.
+
 React adds a six-dot grip when there are at least two movable entries. Drag it past another movable row’s
 midpoint and release at the highlighted position. Hold near the visible top or bottom edge to
 scroll the list, its scrollable container or the page. The insertion marker updates while the
 pointer stays still. Move away from the edge to stop scrolling. Escape or releasing outside
-the visible list cancels the move. Both dragging and the buttons use the same `onReorder`
+the visible list cancels the move. Dragging, buttons and shortcuts use the same `onReorder`
 and `moveMessage` callbacks.
 
 Use a unique, stable string `id` for each entry. Apply the new array from `onReorder` immediately

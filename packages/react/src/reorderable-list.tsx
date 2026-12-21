@@ -10,6 +10,11 @@ export type ReorderableListItem = {
 type Direction = 'up' | 'down';
 type Boundary = 'top' | 'bottom';
 
+const shortcuts: Partial<Record<Direction | Boundary, string>> = {
+  up: 'Alt+ArrowUp',
+  down: 'Alt+ArrowDown',
+};
+
 const arrows = {
   top: 'M3 2h10M3 10l5-5 5 5M8 5v9',
   up: 'M3 8l5-5 5 5M8 3v10',
@@ -269,15 +274,21 @@ function MoveButton({
   direction: Direction | Boundary;
   label: string;
   unavailable: boolean;
-  onMove: (button: HTMLButtonElement) => void;
+  onMove: (action: Direction | Boundary, button: HTMLButtonElement) => void;
 }) {
   return (
     <button
       type="button"
       aria-label={label}
       aria-disabled={unavailable}
-      onClick={(event) => {
-        if (!unavailable) onMove(event.currentTarget);
+      aria-keyshortcuts={shortcuts[direction]}
+      onClick={(event) => onMove(direction, event.currentTarget)}
+      onKeyDown={(event) => {
+        if (event.defaultPrevented || !event.altKey) return;
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+        event.preventDefault();
+        onMove(event.key === 'ArrowUp' ? 'up' : 'down', event.currentTarget);
       }}
     >
       <svg
@@ -324,6 +335,12 @@ function MoveButtons({
   const directions = showBoundaryButtons
     ? (['top', 'up', 'down', 'bottom'] as const)
     : (['up', 'down'] as const);
+
+  function onMove(action: Direction | Boundary, button: HTMLButtonElement) {
+    const to = targets[action];
+    if (to !== undefined && to !== index) move(index, to, button);
+  }
+
   return directions.map((direction) => {
     const to = targets[direction] ?? index;
     const label =
@@ -336,7 +353,7 @@ function MoveButtons({
         direction={direction}
         label={label}
         unavailable={to === index}
-        onMove={(button) => move(index, to, button)}
+        onMove={onMove}
       />
     );
   });
