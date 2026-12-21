@@ -6,25 +6,41 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react';
-import { connectColumnResize } from '@slop2gether/theme/components/data-table.mjs';
+import {
+  connectColumnResize,
+  connectStickyColumnHeaders,
+} from '@slop2gether/theme/components/data-table.mjs';
 import { Checkbox } from './checkbox.js';
 import { classes, type ControlProps } from './control.js';
 
 export type DataTableProps = Omit<ComponentPropsWithoutRef<'table'>, 'style'> &
   Pick<ControlProps<'div'>, 'style'> & {
     caption: string;
+    stickyColumnHeaders?: boolean;
     stickyRowHeaders?: boolean;
     children: ReactNode;
   };
 
 export const DataTable = forwardRef<HTMLTableElement, DataTableProps>(function DataTable(
-  { caption, children, className, stickyRowHeaders, ...props },
+  { caption, children, className, stickyColumnHeaders, stickyRowHeaders, ...props },
   ref,
 ) {
   const captionId = useId();
+  const region = useRef<HTMLDivElement>(null);
+  const maxHeight = props.style?.['--s2g-table-max-height'];
+  const regionStyle: ControlProps<'div'>['style'] =
+    maxHeight === undefined ? undefined : { '--s2g-table-max-height': maxHeight };
+
+  useLayoutEffect(() => {
+    if (stickyColumnHeaders) {
+      return connectStickyColumnHeaders(region.current!.querySelector('table')!);
+    }
+  }, [stickyColumnHeaders]);
   return (
     <div
       className="s2g-table-scroll"
+      ref={region}
+      style={regionStyle}
       dir={props.dir}
       role="region"
       aria-labelledby={captionId}
@@ -32,6 +48,7 @@ export const DataTable = forwardRef<HTMLTableElement, DataTableProps>(function D
     >
       <table
         {...props}
+        data-sticky-column-headers={stickyColumnHeaders || undefined}
         data-sticky-row-headers={stickyRowHeaders || undefined}
         className={classes('s2g-data-table', className)}
         ref={ref}
