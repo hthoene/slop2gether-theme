@@ -80,7 +80,7 @@
     },
     {
       "name": "FileInput",
-      "useWhen": "Choose, drop or paste files in one or more steps, preview images, flag possible duplicates, show the selected file count, localized decimal or binary file sizes, total size and remaining space, and clear a single file or remove some or all attachments. Undo the last removal. Check formats, file count, minimum and maximum file sizes and the total size limit. Search by file name, filter by file errors or possible duplicates, or jump to the first invalid file.",
+      "useWhen": "Choose, drop or paste files in one or more steps, preview images, flag possible duplicates, show the selected file count, localized decimal or binary file sizes, total size and remaining space, and clear a single file or remove some or all attachments. Undo the last removal. Check formats, file count, minimum and maximum file sizes and the total size limit. Search by file name and highlight matches, optionally ignoring accents. Filter by file errors or possible duplicates, or jump to the first invalid file.",
       "selector": ".s2g-file-input",
       "spec": "file-input.md"
     },

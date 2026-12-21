@@ -1,5 +1,13 @@
 import { useRef, useState } from 'react';
-import { Button, FileInput, FormField, SegmentedControl, Select } from '@slop2gether/react';
+import {
+  Button,
+  FileInput,
+  FormField,
+  SegmentedControl,
+  Select,
+  SettingRow,
+  Switch,
+} from '@slop2gether/react';
 import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
 import { portrait } from './portrait';
 
@@ -17,11 +25,11 @@ function addSamples(field: HTMLInputElement | null) {
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     canvas.toBlob((blob) => {
       if (!blob || !field.isConnected) return;
-      const photo = new File([blob], 'Portrait.png', { type: blob.type });
+      const photo = new File([blob], 'Élodie.png', { type: blob.type });
       const samples = new DataTransfer();
       samples.items.add(photo);
       samples.items.add(photo);
-      samples.items.add(new File(['Sample notes'], 'Notes.txt', { type: 'text/plain' }));
+      samples.items.add(new File(['Sample notes'], 'Résumé.txt', { type: 'text/plain' }));
       field.files = samples.files;
       field.focus();
       field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -33,6 +41,7 @@ function addSamples(field: HTMLInputElement | null) {
 
 export function FileInputDemo() {
   const attachments = useRef<HTMLInputElement>(null);
+  const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [locale, setLocale] = useState('en-US');
   const [units, setUnits] = useState('decimal');
   const showFileSize = locale !== 'hidden';
@@ -75,11 +84,18 @@ export function FileInputDemo() {
           {...sizeProps}
         />
       </FormField>
+      <SettingRow label="Ignore accents">
+        <Switch
+          checked={ignoreAccents}
+          onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+        />
+      </SettingRow>
       <FormField
         label="Attachments"
         hint={
           `Nonempty PDF or PNG files, up to ${perFile} each and ${total} total. ` +
-          'The samples include two copies of a PNG and an invalid text file. Files stay on your device.'
+          'Add the samples and turn on “Ignore accents”. Try “elodie” for duplicate images or ' +
+          '“resume” for the invalid text file. Files stay on your device.'
         }
       >
         <FileInput
@@ -94,6 +110,7 @@ export function FileInputDemo() {
           duplicateHint="Possible duplicate"
           duplicatesOnlyLabel="Possible duplicates only"
           searchLabel="Search by file name"
+          ignoreAccents={ignoreAccents}
           invalidOnlyLabel="Invalid only"
           firstErrorLabel="Go to first invalid file"
           removeInvalidLabel="Remove invalid files"

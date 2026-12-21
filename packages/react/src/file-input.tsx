@@ -19,6 +19,7 @@ import { Button } from './button.js';
 import type { ControlProps } from './control.js';
 import { FileSize } from './file-size.js';
 import { FormField } from './form-field.js';
+import { Highlight } from './highlight.js';
 import { IconButton } from './icon-button.js';
 import { SearchField } from './search-field.js';
 
@@ -57,6 +58,7 @@ export type FileInputProps = FileValidation &
     firstErrorLabel?: string;
     invalidOnlyLabel?: string;
     searchLabel?: string;
+    ignoreAccents?: boolean;
     clearSearchLabel?: string;
     formatResults?: (count: number) => string;
     removeInvalidLabel?: string;
@@ -264,7 +266,7 @@ function useFileValidation(
   { input, files }: ReturnType<typeof useFileList>,
   describedBy: string | undefined,
   filter: FileFilter | null,
-  query: string,
+  term: string,
   rules: FileInputProps,
 ) {
   const baseId = useId();
@@ -286,8 +288,7 @@ function useFileValidation(
     hint: duplicates?.has(index) ? rules.duplicateHint : undefined,
   }));
   const first = rows.find((row) => row.error);
-  const term = query.trim();
-  const matcher = term && createHighlightMatcher(term);
+  const matcher = term && createHighlightMatcher(term, { ignoreAccents: rules.ignoreAccents });
   const matches = matcher ? rows.filter(({ file }) => matcher.test(file.name)) : rows;
   const errors = matches.filter((row) => row.error);
   const repeated = matches.filter((row) => row.duplicate);
@@ -350,6 +351,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     firstErrorLabel,
     invalidOnlyLabel,
     searchLabel,
+    ignoreAccents,
     clearSearchLabel,
     formatResults,
     removeInvalidLabel,
@@ -384,7 +386,9 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   if (!showSearch && query) setQuery('');
   const activeFilter = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const validation = useFileValidation(selection, inputProps['aria-describedby'], filter, query, {
+  const term = query.trim();
+  const validation = useFileValidation(selection, inputProps['aria-describedby'], filter, term, {
+    ignoreAccents,
     accept: props.accept,
     duplicateHint: props.multiple ? duplicateHint : undefined,
     duplicatesOnlyLabel: props.multiple ? duplicatesOnlyLabel?.trim() : undefined,
@@ -567,7 +571,15 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
           >
             {previewImages && file.type.startsWith('image/') && <ImagePreview file={file} />}
             <span id={id}>
-              <bdi>{file.name}</bdi>
+              <bdi>
+                {term ? (
+                  <Highlight query={term} ignoreAccents={ignoreAccents}>
+                    {file.name}
+                  </Highlight>
+                ) : (
+                  file.name
+                )}
+              </bdi>
               {showFileSize && (
                 <>
                   {' '}
