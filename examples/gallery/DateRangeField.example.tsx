@@ -10,6 +10,7 @@ function DateRangeFieldDemo() {
   const [range, setRange] = useState({ start: '2027-06-11', end: '2027-06-14' });
   const [weekdaysOnly, setWeekdaysOnly] = useState(true);
   const [checkInterior, setCheckInterior] = useState(false);
+  const [minimum, setMinimum] = useState(true);
   const [limited, setLimited] = useState(true);
 
   return (
@@ -17,11 +18,12 @@ function DateRangeFieldDemo() {
       <DateRangeField
         legend="Reporting period through June 30, 2027"
         hint={
-          limited
-            ? 'Both dates and any weekends count toward the 7-day limit.'
+          minimum || limited
+            ? 'The day count includes both dates and any weekends in between.'
             : 'Choose a period or edit either date.'
         }
         max="2027-06-30"
+        minDays={minimum ? 3 : undefined}
         maxDays={limited ? 7 : undefined}
         isDateDisabled={weekdaysOnly ? isWeekend : undefined}
         checkInteriorDates={checkInterior}
@@ -30,6 +32,7 @@ function DateRangeFieldDemo() {
           { label: 'Fri–Mon', start: '2027-06-11', end: '2027-06-14' },
           { label: 'Sat–Mon', start: '2027-06-12', end: '2027-06-14' },
           { label: 'Fri–Thu', start: '2027-06-11', end: '2027-06-17' },
+          { label: 'Mon–Tue', start: '2027-06-14', end: '2027-06-15' },
           { label: 'Mon–Fri', start: '2027-06-14', end: '2027-06-18' },
           { label: 'Mon–Sun', start: '2027-06-14', end: '2027-06-20' },
           { label: 'Full month', start: '2027-06-01', end: '2027-06-30' },
@@ -54,6 +57,10 @@ function DateRangeFieldDemo() {
             disabled={!weekdaysOnly}
             onChange={(event) => setCheckInterior(event.currentTarget.checked)}
           />
+        </label>
+        <label className="row">
+          Require at least 3 days
+          <Switch checked={minimum} onChange={(event) => setMinimum(event.currentTarget.checked)} />
         </label>
         <label className="row">
           Limit to 7 days
