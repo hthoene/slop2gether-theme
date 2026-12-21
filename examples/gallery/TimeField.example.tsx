@@ -2,12 +2,9 @@ import { useState } from 'react';
 import { FormField, TimeField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-function timeError(validity: ValidityState) {
-  if (validity.badInput || validity.valueMissing) return 'Enter a complete time.';
-  if (validity.rangeUnderflow || validity.rangeOverflow)
-    return 'Choose a time from 09:00 to 17:00.';
-  if (validity.stepMismatch) return 'Choose a quarter hour, such as 10:15.';
-  return null;
+function timeError(input: HTMLInputElement) {
+  if (input.validity.valueMissing) return 'Enter a complete time.';
+  return input.validationMessage || null;
 }
 
 function TimeFieldDemo() {
@@ -15,7 +12,7 @@ function TimeFieldDemo() {
   return (
     <FormField
       label="Appointment time (required)"
-      hint="09:00 to 17:00 in 15-minute steps."
+      hint="Type HH:MM or use the clock. Choose 09:00 to 17:00 in 15-minute steps."
       error={error}
     >
       <TimeField
@@ -25,9 +22,9 @@ function TimeFieldDemo() {
         max="17:00"
         step={900}
         required
-        onBlur={(event) => setError(timeError(event.currentTarget.validity))}
+        onBlur={(event) => setError(timeError(event.currentTarget))}
         onInput={(event) => {
-          if (error) setError(timeError(event.currentTarget.validity));
+          if (error) setError(timeError(event.currentTarget));
         }}
       />
     </FormField>
