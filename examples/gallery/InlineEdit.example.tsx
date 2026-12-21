@@ -3,20 +3,28 @@ import { InlineEdit, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 type TeamFieldProps = {
+  locked: boolean;
   readOnly: boolean;
   offline: boolean;
   multiline?: boolean;
 };
 
-function TeamField({ readOnly, offline, multiline = false }: TeamFieldProps) {
+function TeamField({ locked, readOnly, offline, multiline = false }: TeamFieldProps) {
   const [value, setValue] = useState(multiline ? '' : 'Garden Club');
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  let hint = multiline
+    ? 'Optional. Enter starts a new line. Save with Ctrl+Enter or Cmd+Enter.'
+    : 'Use at least three characters.';
+  if (readOnly) hint = 'Turn off Read only to continue editing this draft.';
+  if (locked) hint = 'Turn off Lock editing to resume this draft.';
 
   return (
     <InlineEdit
       label={multiline ? 'Description' : 'Team name'}
       emptyLabel={multiline ? 'No description' : undefined}
+      aria-disabled={locked}
       readOnly={readOnly}
       saveDisabledReason={offline ? 'Connection lost. Reconnect to save.' : null}
       multiline={multiline}
@@ -24,13 +32,7 @@ function TeamField({ readOnly, offline, multiline = false }: TeamFieldProps) {
       characterCount
       value={value}
       draft={draft}
-      hint={
-        readOnly
-          ? 'Turn off Read only to continue editing this draft.'
-          : multiline
-            ? 'Optional. Enter starts a new line. Save with Ctrl+Enter or Cmd+Enter.'
-            : 'Use at least three characters.'
-      }
+      hint={hint}
       error={error}
       onDraftChange={(next) => {
         setDraft(next);
@@ -50,11 +52,16 @@ function TeamField({ readOnly, offline, multiline = false }: TeamFieldProps) {
 }
 
 function InlineEditDemo() {
+  const [locked, setLocked] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
   const [offline, setOffline] = useState(false);
 
   return (
     <div className="field-demo">
+      <label className="row">
+        Lock editing
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <label className="row">
         Read only
         <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
@@ -63,8 +70,8 @@ function InlineEditDemo() {
         Simulate connection loss
         <Switch checked={offline} onChange={(event) => setOffline(event.currentTarget.checked)} />
       </label>
-      <TeamField readOnly={readOnly} offline={offline} />
-      <TeamField readOnly={readOnly} offline={offline} multiline />
+      <TeamField locked={locked} readOnly={readOnly} offline={offline} />
+      <TeamField locked={locked} readOnly={readOnly} offline={offline} multiline />
     </div>
   );
 }
