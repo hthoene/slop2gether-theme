@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, FormField, FormSteps, TextField } from '@slop2gether/react';
+import { Button, DescriptionList, FormField, FormSteps, TextField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const steps = ['Event', 'Venue', 'Review'];
 
 function useStepFocus(step: number) {
   const field = useRef<HTMLInputElement>(null);
-  const review = useRef<HTMLParagraphElement>(null);
+  const review = useRef<HTMLHeadingElement>(null);
   const previous = useRef(step);
 
   useEffect(() => {
@@ -17,8 +17,30 @@ function useStepFocus(step: number) {
   return { field, review };
 }
 
+function ReviewDetails({ values, onEdit }: { values: string[]; onEdit: (step: number) => void }) {
+  return (
+    <DescriptionList
+      items={values.map((value, index) => ({
+        id: steps[index],
+        label: `${steps[index]} name`,
+        value: (
+          <div className="row">
+            <bdi>{value}</bdi>
+            <Button
+              aria-label={`Edit ${steps[index].toLowerCase()} name`}
+              onClick={() => onEdit(index + 1)}
+            >
+              Edit
+            </Button>
+          </div>
+        ),
+      }))}
+    />
+  );
+}
+
 function FormStepsDemo() {
-  const [step, setStep] = useState(1);
+  const [{ step, editing }, navigate] = useState({ step: 1, editing: false });
   const [eventName, setEventName] = useState('');
   const [venue, setVenue] = useState('');
   const { field, review } = useStepFocus(step);
@@ -29,16 +51,22 @@ function FormStepsDemo() {
       className="field-demo"
       onSubmit={(event) => {
         event.preventDefault();
-        if (step < steps.length) setStep(step + 1);
+        if (step < steps.length) {
+          navigate({ step: editing ? steps.length : step + 1, editing: false });
+        }
       }}
     >
       <FormSteps aria-label="Event details" steps={steps} current={step} />
       {step === steps.length ? (
-        <p ref={review} tabIndex={-1}>
-          <strong>{position} · Review</strong>
-          <br />
-          {eventName || 'Untitled event'} at {venue || 'a venue to be confirmed'}
-        </p>
+        <>
+          <h3 ref={review} tabIndex={-1}>
+            {position} · Review
+          </h3>
+          <ReviewDetails
+            values={[eventName || 'Untitled event', venue || 'To be confirmed']}
+            onEdit={(step) => navigate({ step, editing: true })}
+          />
+        </>
       ) : (
         <FormField key={step} label={`${position} · ${steps[step - 1]} name`}>
           <TextField
@@ -50,12 +78,12 @@ function FormStepsDemo() {
         </FormField>
       )}
       <div className="row">
-        <Button disabled={step === 1} onClick={() => setStep(step - 1)}>
+        <Button disabled={step === 1} onClick={() => navigate({ step: step - 1, editing: false })}>
           Back
         </Button>
         {step < steps.length && (
           <Button type="submit" variant="primary">
-            Next
+            {editing ? 'Return to review' : 'Next'}
           </Button>
         )}
       </div>
