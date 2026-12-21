@@ -49,6 +49,9 @@ Use a native search input with a separate button to clear just this query. Load
   clears when there are several. Keep the button outside the label and use `type="button"`.
 - **States** — The button is hidden for empty, read-only and disabled inputs. Keep a placeholder
   (a single space is enough) so `:placeholder-shown` tracks an empty value, including after reset.
+  To lock a query while keeping it focusable and included in form submissions, pair
+  `aria-disabled="true"` with `readonly` in HTML. React SearchField sets `readOnly` automatically
+  for `aria-disabled={true}` or `aria-disabled="true"`. Users can still select and copy the query.
 - **Results** — Link the status to the input with `aria-describedby` alongside any hint or
   error IDs. Update the same `bdi` after filtering, including “No results” for zero matches.
   Keep a single live region so each change is announced once. For local filtering omit `aria-busy`.
@@ -59,8 +62,8 @@ Use a native search input with a separate button to clear just this query. Load
   with the current results. Ignore stale responses after edits or clearing.
   For a loading announcement alone, omit the `s2g-search-results` class and status description
   reference, and clear the message when idle.
-- **Keyboard** — Tab from a filled input to the button and press Space or Enter. Escape in the
-  input also clears the query. Focus returns to the input. Enter in the input retains native
+- **Keyboard** — Tab from a filled, editable input to the button and press Space or Enter. Escape
+  in the input also clears the query. Focus returns to the input. Enter in the input retains native
   form submission. Listen for `input` to update results.
 - **Layout** — Long queries scroll inside the input. Keep the reserved button space and set
   `min-inline-size: 0` on enclosing flex or grid items. Adjust `--s2g-control-height` on the
