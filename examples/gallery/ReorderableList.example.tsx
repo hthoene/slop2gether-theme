@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ReorderableList } from '@slop2gether/react';
+import { ReorderableList, Typography } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function ReorderableListDemo() {
@@ -11,7 +11,12 @@ function ReorderableListDemo() {
   ]);
 
   return (
-    <ReorderableList aria-label="Newsletter sections" items={sections} onReorder={setSections} />
+    <div className="field-demo">
+      <ReorderableList aria-label="Newsletter sections" items={sections} onReorder={setSections} />
+      <Typography variant="caption">
+        Drag the six dots to the insertion line. Press Escape or release outside the list to cancel.
+      </Typography>
+    </div>
   );
 }
 

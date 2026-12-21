@@ -1,6 +1,6 @@
 {
   "name": "ReorderableList",
-  "useWhen": "Move list items up or down by keyboard or touch and see their new position.",
+  "useWhen": "Drag items with a mouse or touch, or use the arrow buttons to reorder them one step at a time.",
   "selector": ".s2g-reorderable-list",
   "spec": "reorderable-list.md"
 }

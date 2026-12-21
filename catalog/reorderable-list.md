@@ -36,7 +36,7 @@ saved order in sync. Give each list a name and each entry a distinct label.
     const button = event.target.closest('button');
     if (!button || button.getAttribute('aria-disabled') === 'true') return;
     const row = button.closest('li');
-    if (button === button.parentElement.firstElementChild) {
+    if (button === button.parentElement.querySelector('button')) {
       row.previousElementSibling.before(row);
     } else {
       row.nextElementSibling.after(row);
@@ -63,6 +63,13 @@ saved order in sync. Give each list a name and each entry a distinct label.
 - The focused row highlights its position. Below 18em of list width the buttons move below the
   label. Adjust `--s2g-reorderable-list-gap` and `--s2g-reorderable-list-radius` locally.
 
+For pointer dragging, add an `aria-hidden="true"` SVG with class `.s2g-reorderable-list-grip`
+before the two buttons in each group. Keep the buttons as the keyboard and single-tap alternative.
+Capture the primary pointer on the grip only so the rest of the row still scrolls. Mark the source `li` with
+`data-dragging` and the target `li` with `data-drop="before"` or `data-drop="after"`. Clear both
+on release, Escape, pointer cancellation or lost capture. Only commit and announce a changed
+position on release inside the list.
+
 ## React
 
 ```tsx
@@ -80,6 +87,10 @@ export function SectionOrder() {
   );
 }
 ```
+
+React adds a six-dot grip when there are at least two entries. Drag it past another row’s
+midpoint and release at the highlighted position. Escape or releasing outside the list cancels
+the move. Both dragging and the buttons use the same `onReorder` and `moveMessage` callbacks.
 
 Use a unique, stable string `id` for each entry. Apply the new array from `onReorder` immediately
 and persist the sequence of IDs in the application. The original array is unchanged. Localize
