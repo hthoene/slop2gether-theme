@@ -9,10 +9,17 @@ with `base.css`.
 ```html
 <div data-s2g-theme="daylight">
   <ul class="s2g-tree-view" role="tree" aria-label="Newsletter files">
-    <li role="treeitem" aria-label="Artwork" aria-expanded="true" tabindex="-1">
+    <li
+      role="treeitem"
+      aria-label="Artwork"
+      aria-description="8 unread comments"
+      aria-expanded="true"
+      tabindex="-1"
+    >
       <div class="s2g-tree-row">
         <span data-toggle aria-hidden="true"></span>
         <span><bdi>Artwork</bdi></span>
+        <bdi class="s2g-tree-count" aria-hidden="true">8</bdi>
       </div>
       <ul role="group">
         <li role="treeitem" aria-label="Cover.jpg" aria-selected="true" tabindex="0">
@@ -32,6 +39,10 @@ and a toggle only for items with children. Hide the group when collapsed. Set
 to change the step. Indentation is capped to leave room for wrapping labels.
 For optional decorative icons, place a span with `aria-hidden="true"` around an SVG before
 the label. Keep other interactive controls outside the tree.
+
+For an optional count, add a `.s2g-tree-count` element after the label. Give the tree item
+an `aria-description` with the value and its meaning. Hide the visual count from assistive
+technology to avoid repeating it. Keep the name separate for search and keyboard navigation.
 
 CSS displays a check and fill for selection and an outline for keyboard focus.
 In plain HTML, implement these interactions before exposing the tree.
@@ -56,7 +67,8 @@ Wrap a labeled [SearchField](search-field.md), an initially empty `<div role="st
 and the tree in `<div class="s2g-tree-search">`. The tree stylesheet includes the field
 and [Highlight](highlight.md) styles.
 Keep the entire data set available, including children of collapsed folders.
-Below 15em, the searchable tree hides decorative icons to leave room for file names.
+Below 15em, trees with search, expansion controls or counts hide decorative icons to leave
+room for file names.
 
 ```js
 import { filterTree } from '@slop2gether/theme/components/tree-view.mjs';
@@ -113,6 +125,8 @@ function FileTree() {
         {
           id: 'art',
           label: 'Artwork',
+          count: 8,
+          countLabel: '8 unread comments',
           selectable: false,
           children: [{ id: 'cover', label: 'Cover.jpg' }],
         },
@@ -128,6 +142,10 @@ unique across the tree, a plain text `label` and optional `icon` and `children`.
 An empty child array creates a leaf. An empty tree renders nothing. Branches start
 closed unless listed in `defaultExpandedIds`. Include all ancestors of a selection
 to show it initially.
+
+Pass a number or formatted string as an item's `count`. Zero stays visible. Omit `count` or
+pass `null` to hide it. Use `countLabel` for a localized description including the value.
+It defaults to the displayed count. Filtering does not recalculate counts or search their text.
 
 Items are selectable by default. Set `selectable: false` on individual folders to let
 people browse without changing the selected file or firing `onSelectionChange`. Children

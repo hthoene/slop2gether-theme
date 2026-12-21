@@ -16,29 +16,36 @@ function icon(path: string) {
   );
 }
 
+function comments(count: number) {
+  return { count, countLabel: `${count} unread comments` };
+}
+
 const folder = icon('M3 5h7l2 2h9v12H3z M3 10h18');
 const file = icon('M5 3h9l5 5v13H5z M14 3v6h5 M8 13h8 M8 17h6');
-const cover = { id: 'cover', label: 'Cover photo.jpg', icon: file };
+const cover = { id: 'cover', label: 'Cover photo.jpg', icon: file, ...comments(8) };
 const issues = [
   {
     id: 'spring',
     label: 'Spring issue',
+    ...comments(12),
     icon: folder,
     selectable: false,
     children: [
       {
         id: 'art',
         label: 'Artwork',
+        ...comments(8),
         icon: folder,
         selectable: false,
-        children: [cover, { id: 'map', label: 'Garden map.svg', icon: file }],
+        children: [cover, { id: 'map', label: 'Garden map.svg', icon: file, ...comments(0) }],
       },
-      { id: 'intro', label: 'Welcome.md', icon: file },
+      { id: 'intro', label: 'Welcome.md', icon: file, ...comments(4) },
     ],
   },
   {
     id: 'archive',
     label: 'Archive',
+    ...comments(0),
     icon: folder,
     selectable: false,
     children: [
@@ -54,7 +61,12 @@ const issues = [
       },
     ],
   },
-  { id: 'calendar', label: 'Editorial calendar.xlsx', icon: file },
+  {
+    id: 'calendar',
+    label: 'Editorial calendar and production deadlines.xlsx',
+    icon: file,
+    ...comments(106),
+  },
 ];
 
 function TreeViewDemo() {
@@ -64,8 +76,8 @@ function TreeViewDemo() {
   return (
     <Stack gap="small">
       <Typography variant="caption">
-        Click a folder or press Enter to open or close it. Your file stays selected. Search for
-        “cover” to see both issues.
+        Counts show unread comments. Click a folder or press Enter to toggle it without changing the
+        selected file. Search for “cover” to see both issues.
       </Typography>
       <TreeView
         aria-label="Newsletter files"
