@@ -39,6 +39,7 @@ export function BreadcrumbsDemo() {
         fitToWidth
         style={{ maxInlineSize: width }}
         maxVisibleParents={compact ? 2 : undefined}
+        moreLabel={(count) => (count === 1 ? 'Show 1 more folder' : `Show ${count} more folders`)}
         current={path[level]}
         parents={path.slice(0, level).map((label, index) => ({
           label,
