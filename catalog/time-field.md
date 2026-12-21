@@ -107,6 +107,10 @@ Use `defaultValue` for an initial time or `value` with `onChange` for controlled
 Keep partial edits in state. Refs and handlers target the text input. Set `pickerLabel`
 to name the clock button. Try the [gallery example](../examples/gallery/TimeField.example.tsx).
 
+Set `aria-disabled={true}` or `aria-disabled="true"` to keep the time focusable and included
+in form submissions. The input becomes read-only, any open picker closes and the clock,
+presets and clear button are disabled.
+
 Pass optional `presets` as a list of `TimePreset` objects with unique labels and 24-hour
 `value` strings. Each button sets the input just like the picker's Set button. Invalid,
 out-of-range, off-step and blocked times are disabled. A read-only or disabled field locks

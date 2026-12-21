@@ -9,7 +9,7 @@ import {
   type TimeValidationMessages,
 } from '@slop2gether/theme/components/time-field.mjs';
 import { Button } from './button.js';
-import { classes, type ControlProps } from './control.js';
+import { classes, isTextReadOnly, type ControlProps } from './control.js';
 import { FieldActions } from './field-actions.js';
 
 export type { TimeValidationMessages } from '@slop2gether/theme/components/time-field.mjs';
@@ -75,7 +75,8 @@ function useTimeField(field: TimeFieldProps) {
   const [initial] = useState(props.value);
   const [draft, setDraft] = useState(props.defaultValue ?? '');
   const track = props.value == null && Boolean(presets?.length || clearLabel?.trim());
-  const { form, min, max, step, value, defaultValue, readOnly, disabled } = props;
+  const { form, min, max, step, value, defaultValue, disabled } = props;
+  const readOnly = isTextReadOnly(props);
   useEffect(() => {
     const picker = panel.current!;
     if (picker.matches(':popover-open')) picker.hidePopover();
@@ -113,6 +114,7 @@ function useTimeField(field: TimeFieldProps) {
   }
   const inputProps = {
     ...props,
+    readOnly,
     'data-s2g-disabled-times': exclusions,
     'data-s2g-time-error': validationError || undefined,
     'data-s2g-step-base': initial,
@@ -159,7 +161,7 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
           aria-label={pickerLabel}
           title={pickerLabel}
           popoverTarget={id}
-          disabled={field.disabled || field.readOnly}
+          disabled={inputProps.disabled || inputProps.readOnly}
         >
           <ClockIcon />
         </Button>
