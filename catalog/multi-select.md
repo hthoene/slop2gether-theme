@@ -97,7 +97,7 @@ Here, Accessibility is required and Typography is optional. Implement the popup 
 ```
 
 - Type to filter and use Up or Down to move through matches. Enter or a click adds the
-  highlighted or clicked option once. Close the popup, clear the query and keep input focus.
+  active or clicked option once. Close the popup, clear the query and keep input focus.
   Escape and blur discard only the query. Distinguish no matches from all options selected.
 - Mark required choices with `data-fixed` text and a lock as in [ActiveFilters](active-filters.md).
   Tab visits only removable choices. Click, Space or Enter removes one and makes it available
@@ -172,7 +172,8 @@ The form submits only the unique value.
 
 Add [local search keywords](combobox.md#search-local-options) to an option to match alternative
 names. Typing “charts” or “graphs” finds “Data visualization” above. Selecting it adds a chip
-with that label and submits `viz`. Selected options stay hidden until removed.
+with that label and submits `viz`. As in [Combobox](combobox.md#html), matching text is highlighted
+in suggestion labels and descriptions. Selected options stay hidden until removed.
 
 Set `group` on initial or loaded options to [group suggestions](combobox.md#group-suggestions).
 Only groups with matching, unselected options appear. Arrow keys skip headings and disabled

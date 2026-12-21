@@ -2,7 +2,8 @@
 
 Use this for one choice from a long list of known options. Prefer [Select](select.md) for a
 short list and [SearchField](search-field.md) for free text. Load the full theme or `base.css`
-and `components/combobox.css` (includes TextField). Add FormField styles if using the wrapper.
+and `components/combobox.css` (includes TextField and Highlight). Add FormField styles if
+using the wrapper.
 
 ## HTML
 
@@ -63,17 +64,20 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
 
 - Open on input, click, tap or Up/Down. Keep both `aria-expanded` values synchronized.
   For static options, match the trimmed query anywhere in a label or its optional keywords,
-  ignoring case. Highlight the first enabled match.
+  ignoring case. Activate the first enabled match.
+- Use [Highlight](highlight.md) for occurrences of the trimmed query in visible labels and
+  descriptions, including loaded suggestions. Underline matches in the active row to preserve
+  its text contrast. Leave keyword-only matches unmarked.
 - To distinguish similar options, put the label and a short `<small>` description in one
   `<span>`. Keep both in the accessible name. Place any unavailable badge outside the span.
 - Keep unavailable matches visible with `aria-disabled="true"` and a visible label. Skip them
   on arrow navigation and ignore Enter, click and tap on them. If all matches are disabled,
-  leave the list open with no highlight or `aria-activedescendant`.
+  leave the list open with no active option or `aria-activedescendant`.
 - Optionally wrap related options in a `role="group"` labelled by its visible heading.
   Omit empty groups. Keep ungrouped options directly in the listbox. Skip headings during
   navigation and selection.
 - Keep focus in the input. Up and Down wrap through results. Set `aria-activedescendant` to
-  the highlighted option ID, mark that option `aria-selected="true"` and scroll it into view.
+  the active option ID, mark that option `aria-selected="true"` and scroll it into view.
   Preserve normal text editing and IME composition.
 - Enter or tapping an option commits its value and displays its label. Escape, closing with the
   arrow or leaving the field restores the last confirmed choice. Tab continues in page order.

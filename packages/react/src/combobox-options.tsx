@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Highlight } from './highlight.js';
 
 export type ComboboxOption = {
   value: string;
@@ -21,7 +22,7 @@ type Suggestions = {
   state?: 'too-short' | 'loading' | 'error';
 };
 
-export type ResultsSnapshot = Suggestions & { active: number };
+export type ResultsSnapshot = Suggestions & { active: number; query?: string };
 
 function groupSuggestions(options: readonly ComboboxOption[], term?: string): Suggestions {
   if (!term && !options.some((option) => option.group)) {
@@ -124,6 +125,10 @@ export function ResultOptions({
   unavailableLabel?: string;
   choose: (option: ComboboxOption) => void;
 }) {
+  function highlight(text: string) {
+    return results.query ? <Highlight query={results.query}>{text}</Highlight> : text;
+  }
+
   return results.groups.map(({ name, options, start }) => {
     const rows = options.map((option, index) => (
       <div
@@ -135,8 +140,8 @@ export function ResultOptions({
         onClick={() => choose(option)}
       >
         <span>
-          {option.label}
-          {option.description && <small>{option.description}</small>}
+          {highlight(option.label)}
+          {option.description && <small>{highlight(option.description)}</small>}
         </span>
         {option.disabled && <small aria-hidden="true">{unavailableLabel}</small>}
       </div>

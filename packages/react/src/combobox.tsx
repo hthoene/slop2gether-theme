@@ -133,8 +133,10 @@ function useCombobox(props: ComboboxProps) {
   const active = open && matches[search.active] ? enabledIndex(matches, search.active, 1) : -1;
   const { leaving, setLeaving, ...refs } = usePopup(open, active, query);
 
+  const results = open ? { ...suggestions, active, query: query?.trim() } : leaving;
+
   function close() {
-    if (open) setLeaving({ ...suggestions, active });
+    if (open) setLeaving(results);
     setSearch(undefined);
   }
 
@@ -157,7 +159,7 @@ function useCombobox(props: ComboboxProps) {
 
   return {
     ...refs,
-    results: open ? { ...suggestions, active } : leaving,
+    results,
     open,
     active,
     matches,
