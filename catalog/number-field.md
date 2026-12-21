@@ -124,6 +124,9 @@ export function Weight() {
 ```
 
 Pass `unit` to display a fixed suffix. The ref and native attributes target the input.
+Set `aria-disabled={true}` or `aria-disabled="true"` to make the input read-only and disable
+both step buttons. The input stays focusable and its value is submitted with the form.
+
 For controlled editing, pass `value` and store
 `event.currentTarget.value` in `onChange`, including the empty string. Button steps also trigger
 `onChange`. Localize `decreaseLabel` and `increaseLabel` (defaults “Decrease” and “Increase”) and

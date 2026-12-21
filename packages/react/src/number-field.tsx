@@ -76,11 +76,13 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
 ) {
   const { input, decreaseBlocked, increaseBlocked } = useNumberInput(props);
   useImperativeHandle(ref, () => input.current!, []);
-  const locked = props.disabled || props.readOnly;
+  const ariaDisabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+  const readOnly = props.readOnly || ariaDisabled;
+  const locked = props.disabled || readOnly;
 
   return (
     <div className="s2g-number-field">
-      <AffixField {...props} ref={input} type="number" suffixText={unit} />
+      <AffixField {...props} ref={input} type="number" readOnly={readOnly} suffixText={unit} />
       <div>
         <Button
           aria-label={decreaseLabel}
