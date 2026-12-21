@@ -113,7 +113,7 @@
     font: inherit;
     cursor: pointer;
 
-    &:hover:not([aria-disabled='true']) {
+    &:hover:not([aria-disabled='true'], :where(.s2g-calendar > table)[aria-readonly='true'] *) {
       background: var(--s2g-surface-sunken);
 
       @media (prefers-reduced-motion: no-preference) {
@@ -208,7 +208,7 @@
     background: var(--s2g-accent-soft);
     color: var(--s2g-accent-text);
 
-    &:hover:not([aria-disabled='true']) {
+    &:hover:not([aria-disabled='true'], :where(.s2g-calendar > table)[aria-readonly='true'] *) {
       background: var(--s2g-accent-soft);
       text-decoration: underline;
     }
@@ -224,7 +224,7 @@
     color: var(--s2g-on-primary);
     font-weight: var(--s2g-weight-semibold);
 
-    &:hover:not([aria-disabled='true']) {
+    &:hover:not([aria-disabled='true'], :where(.s2g-calendar > table)[aria-readonly='true'] *) {
       background: var(--s2g-primary-hover);
       transition: none;
     }
@@ -232,5 +232,9 @@
     @media (forced-colors: active) {
       border-color: Highlight;
     }
+  }
+
+  & [aria-readonly='true'] button:not([aria-disabled='true']) {
+    cursor: default;
   }
 }
