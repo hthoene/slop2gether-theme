@@ -1,6 +1,6 @@
 {
   "name": "ChoiceCard",
-  "useWhen": "Compare options with descriptions and choose one radio card or several checkbox cards. Read-only cards retain their form values.",
+  "useWhen": "Compare options and choose one radio card or several checkbox cards. Disabled cards can show a reason alongside the description. Read-only cards retain their form values.",
   "selector": ".s2g-choice-card",
   "spec": "choice-card.md"
 }

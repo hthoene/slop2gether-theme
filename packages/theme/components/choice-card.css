@@ -22,6 +22,11 @@
       & > span {
         color: var(--s2g-text-secondary);
       }
+
+      & > small {
+        color: var(--s2g-text-secondary);
+        font-size: var(--s2g-font-size-sm);
+      }
     }
 
     @media (prefers-reduced-motion: no-preference) {

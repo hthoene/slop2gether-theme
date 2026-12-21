@@ -26,6 +26,16 @@ function ChoiceCardDemo() {
               label="Spreadsheet"
               description="Explore the data, change formulas and filter rows in your spreadsheet app."
             />
+            <ChoiceCard
+              readOnly={readOnly}
+              type="radio"
+              name="report-format"
+              value="pptx"
+              label="Slide deck"
+              description="Create one slide per chart."
+              disabled
+              disabledReason="Requires the Pro plan."
+            />
           </fieldset>
           <fieldset className="s2g-choice-group">
             <legend>Extra files{readOnly && ' (read only)'}</legend>
@@ -44,6 +54,16 @@ function ChoiceCardDemo() {
               name="extras"
               value="notes"
               label="Reviewer notes"
+            />
+            <ChoiceCard
+              readOnly={readOnly}
+              type="checkbox"
+              name="extras"
+              value="source"
+              label="Source data"
+              description="Include the original CSV file."
+              disabled
+              disabledReason="Only report owners can export source data."
             />
           </fieldset>
         </>
