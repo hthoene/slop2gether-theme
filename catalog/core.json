@@ -164,7 +164,7 @@
     },
     {
       "name": "SidebarItem",
-      "useWhen": "Navigate to a destination in a sidebar, optionally showing a count.",
+      "useWhen": "Navigate to a destination in a sidebar, optionally showing a count. Keep disabled links focusable.",
       "selector": ".s2g-sidebar-item",
       "spec": "sidebar-item.md"
     },

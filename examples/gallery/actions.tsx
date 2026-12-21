@@ -49,38 +49,46 @@ export function ButtonDemo() {
 
 export function SidebarDemo() {
   const [folder, setFolder] = useState('Inbox');
+  const [locked, setLocked] = useState(false);
   return (
-    <nav aria-label="Folders">
-      {['Inbox', 'Drafts', 'Archive'].map((name, i) => (
-        <SidebarItem
-          key={name}
-          href="#folder"
-          count={[12, 3, null][i]}
-          icon={
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            >
-              <path d="M3 5h7l2 3h9v12H3z" />
-            </svg>
-          }
-          aria-current={folder === name ? 'page' : undefined}
-          onClick={(event) => {
-            event.preventDefault();
-            setFolder(name);
-          }}
-        >
-          {name}
-        </SidebarItem>
-      ))}
-      <p role="status" id="folder">
-        Viewing {folder}
-      </p>
-    </nav>
+    <Stack>
+      <label className="row">
+        Disable Archive
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
+      <nav aria-label="Folders">
+        {['Inbox', 'Drafts', 'Archive'].map((name, i) => (
+          <SidebarItem
+            key={name}
+            href="#folder"
+            aria-disabled={name === 'Archive' && locked}
+            count={[12, 3, null][i]}
+            icon={
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              >
+                <path d="M3 5h7l2 3h9v12H3z" />
+              </svg>
+            }
+            aria-current={folder === name ? 'page' : undefined}
+            onClick={(event) => {
+              event.preventDefault();
+              setFolder(name);
+            }}
+          >
+            {name}
+          </SidebarItem>
+        ))}
+        <p role="status" id="folder">
+          Viewing {folder}
+        </p>
+      </nav>
+    </Stack>
   );
 }
 

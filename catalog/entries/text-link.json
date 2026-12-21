@@ -1,6 +1,6 @@
 {
   "name": "TextLink",
-  "useWhen": "Link to a page or section within a paragraph of body text.",
+  "useWhen": "Link to a page or section within a paragraph of body text. Keep disabled links focusable.",
   "selector": ".s2g-text-link",
   "spec": "text-link.md"
 }
