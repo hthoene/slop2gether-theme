@@ -64,9 +64,10 @@ Set `disabled` on an unavailable item and optionally pass a localized `disabledR
 The reason appears below the label and becomes the radio's accessible description.
 Blank reasons and reasons on enabled options are ignored.
 
-Set `readOnly` on the group to keep the selection focusable and available for submission.
-The group exposes `aria-readonly="true"`. Clicking, tapping or pressing keys cannot change the
-selection or fire `onValueChange`. Disabled items remain unfocusable and excluded from submission.
+Set `readOnly` for a read-only group (`aria-readonly="true"`) or `aria-disabled="true"` to
+lock the whole group. Both keep the selection focusable and available for submission.
+Clicks, taps and key presses cannot change the selection or fire `onValueChange`.
+Individually disabled items remain unfocusable and excluded from submission.
 
 Pass `form={formId}` and a stable `name` to submit the selection from outside the form.
 The component forwards both to every radio. A native form reset restores the initial
