@@ -241,9 +241,9 @@ const cards = [
     name: 'List and detail',
     group: 'Templates',
     id: 'example-list-detail',
-    selector: 'ListDetail SearchField Button Card Badge DescriptionList workshops',
+    selector: 'ListDetail SearchField Highlight Button Card Badge DescriptionList workshops',
     useWhen:
-      'Search for “studio” and open a workshop. At 320 px, return to the same spot in the list.',
+      'Try “Maya north” and add “print” to narrow the results. At 320 px, open a workshop and go back.',
     icon: 'M3 4h18v16H3z M11 4v16 M6 8h2 M6 12h2 M6 16h2 M14 8h4 M14 12h3',
     render: ListDetailDemo,
   },
