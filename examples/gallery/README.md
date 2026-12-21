@@ -55,6 +55,16 @@ Copy [MetricsDashboard](metrics-dashboard.tsx) from **Code examples** into a the
 Pass `periods` with unique labels and one row per traffic source in each period's `channels`.
 Overall conversion divides total orders by total visits. A dash indicates zero visits.
 
+## Multi-step form template
+
+Choose **Templates** or open `#example-multi-step-form`. Enter a sample name and email,
+choose a workshop and add notes. On **Review**, use **Edit attendee** to correct the name.
+**Return to review** keeps the workshop and notes. Submission stays in memory.
+
+Copy [MultiStepForm](multi-step-form.tsx) from **Code examples** into a themed React app.
+Replace the sample sessions and submit `draft` in the review branch of `advance`. Set
+`submitted` only after a successful response and keep the draft available on failure.
+
 ## Follow the system in another app
 
 With the theme CSS loaded, subscribe to the current mode and subsequent changes. The callback

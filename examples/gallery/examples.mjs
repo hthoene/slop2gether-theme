@@ -33,6 +33,7 @@ if (import.meta.main) {
     'Workspace settings': 'settings-page.tsx',
     'List and detail': 'list-detail.tsx',
     'Metrics dashboard': 'metrics-dashboard.tsx',
+    'Multi-step form': 'multi-step-form.tsx',
     'Searchable list': 'searchable-list.tsx',
   };
   for (const [name, file] of Object.entries(templates)) {
