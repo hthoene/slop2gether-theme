@@ -1,0 +1,99 @@
+import { forwardRef, useCallback, useId, useRef } from 'react';
+import { Button } from './button.js';
+import { classes, type ControlProps } from './control.js';
+import { Notice } from './notice.js';
+import { Progress } from './progress.js';
+
+export type UploadItem = { id: string; name: string } & (
+  | { status: 'uploading'; progress?: number }
+  | { status: 'failed'; error: string }
+  | { status: 'canceled' | 'completed' }
+);
+
+const defaults = {
+  uploading: 'Uploading',
+  failed: 'Upload failed',
+  canceled: 'Canceled',
+  completed: 'Uploaded',
+  cancel: 'Cancel',
+  retry: 'Retry',
+};
+
+export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel'> & {
+  'aria-label': string;
+  items: readonly UploadItem[];
+  onCancel: (id: string) => void;
+  onRetry: (id: string) => void;
+  labels?: Partial<typeof defaults>;
+};
+
+type RowProps = Pick<UploadListProps, 'onCancel' | 'onRetry'> & {
+  item: UploadItem;
+  labels: typeof defaults;
+};
+
+function UploadRow({ item, onCancel, onRetry, labels }: RowProps) {
+  const id = useId();
+  const action = useRef<HTMLButtonElement | null>(null);
+  const actionRef = useCallback((button: HTMLButtonElement | null) => {
+    const previous = action.current;
+    if (!button && previous?.matches(':focus'))
+      previous.parentElement?.focus({ preventScroll: true });
+    action.current = button;
+  }, []);
+  const uploading = item.status === 'uploading';
+  const percent = uploading ? item.progress : undefined;
+  const progress =
+    percent === undefined || !Number.isFinite(percent)
+      ? undefined
+      : Math.min(100, Math.max(0, Math.floor(percent)));
+
+  return (
+    <li data-status={item.status} tabIndex={-1}>
+      <div>
+        <div role="status" aria-atomic="true">
+          <bdi id={id}>{item.name}</bdi>
+          {item.status === 'failed' ? (
+            <Notice variant="error" label={labels.failed}>
+              {item.error}
+            </Notice>
+          ) : (
+            <span>{labels[item.status]}</span>
+          )}
+        </div>
+        {uploading && (
+          <div className="s2g-upload-progress">
+            <Progress aria-labelledby={id} max={100} value={progress} />
+            {progress !== undefined && <span aria-hidden="true">{progress}%</span>}
+          </div>
+        )}
+      </div>
+      {item.status !== 'completed' && (
+        <Button
+          ref={actionRef}
+          id={`${id}-action`}
+          aria-labelledby={`${id}-action ${id}`}
+          onClick={() => (uploading ? onCancel : onRetry)(item.id)}
+        >
+          {uploading ? labels.cancel : labels.retry}
+        </Button>
+      )}
+    </li>
+  );
+}
+
+export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function UploadList(
+  { items, onCancel, onRetry, labels, className, ...props },
+  ref,
+) {
+  if (!items.length) return null;
+  const text = { ...defaults, ...labels };
+
+  return (
+    <ul role="list" {...props} className={classes('s2g-upload-list', className)} ref={ref}>
+      {items.map((item) => (
+        <UploadRow key={item.id} item={item} labels={text} onCancel={onCancel} onRetry={onRetry} />
+      ))}
+    </ul>
+  );
+});
