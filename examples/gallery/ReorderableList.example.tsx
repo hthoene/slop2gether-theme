@@ -18,15 +18,17 @@ const initialSections: ReorderableListItem[] = [
   { id: 'preview', label: 'Next issue' },
 ];
 
+type SectionHistory = { action: 'undo' | 'redo'; sections: ReorderableListItem[] };
+
 function useSectionOrder() {
   const [sections, setSections] = useState(initialSections);
-  const [previous, setPrevious] = useState<ReorderableListItem[]>();
+  const [history, setHistory] = useState<SectionHistory>();
   const [restored, setRestored] = useState<number>();
   const list = useRef<HTMLOListElement>(null);
   const movedId = useRef<string | null>(null);
 
   function onReorder(next: ReorderableListItem[]) {
-    setPrevious(sections);
+    setHistory({ action: 'undo', sections });
     setSections(next);
     setRestored(undefined);
   }
@@ -36,11 +38,11 @@ function useSectionOrder() {
     return `${item.label} moved to position ${position} of ${total}.`;
   }
 
-  function undo() {
-    if (!previous) return;
-    setRestored(previous.findIndex((section) => section.id === movedId.current));
-    setSections(previous);
-    setPrevious(undefined);
+  function restore() {
+    if (!history) return;
+    setRestored(history.sections.findIndex((section) => section.id === movedId.current));
+    setSections(history.sections);
+    setHistory({ action: history.action === 'undo' ? 'redo' : 'undo', sections });
   }
 
   useLayoutEffect(() => {
@@ -52,21 +54,62 @@ function useSectionOrder() {
     row?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [restored]);
 
-  return { list, sections, onReorder, moveMessage, undo, canUndo: !!previous, restored };
+  const action = history?.action;
+  const status =
+    restored === undefined
+      ? 'Ctrl+Z or Cmd+Z to undo. Add Shift to redo.'
+      : `${action === 'redo' ? 'Undone' : 'Redone'}. ${sections[restored].label} at #${restored + 1}.`;
+  return { list, sections, onReorder, moveMessage, action, restore, status };
+}
+
+function MoveHistory({
+  action,
+  restore,
+  status,
+}: Pick<ReturnType<typeof useSectionOrder>, 'action' | 'restore' | 'status'>) {
+  return (
+    <div className="row">
+      <Button
+        disabled={action !== 'undo'}
+        aria-label="Undo last move"
+        aria-keyshortcuts="Control+z Meta+z"
+        onClick={restore}
+      >
+        Undo
+      </Button>
+      <Button
+        disabled={action !== 'redo'}
+        aria-label="Redo last move"
+        aria-keyshortcuts="Control+Shift+z Meta+Shift+z"
+        onClick={restore}
+      >
+        Redo
+      </Button>
+      <Typography
+        as="span"
+        variant="caption"
+        role="status"
+        style={{ marginBlockStart: 0, flex: '1 1 16rem' }}
+      >
+        {status}
+      </Typography>
+    </div>
+  );
 }
 
 function ReorderableListDemo() {
   const [showBoundaryButtons, setShowBoundaryButtons] = useState(true);
-  const { list, sections, onReorder, moveMessage, undo, canUndo, restored } = useSectionOrder();
+  const { list, sections, onReorder, moveMessage, action, restore, status } = useSectionOrder();
 
   return (
     <div
       className="field-demo"
       onKeyDown={(event) => {
-        if (!canUndo || event.altKey || event.shiftKey || event.repeat) return;
+        if (event.altKey || event.repeat || event.defaultPrevented) return;
         if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z') return;
+        if (action !== (event.shiftKey ? 'redo' : 'undo')) return;
         event.preventDefault();
-        undo();
+        restore();
       }}
     >
       <label className="row">
@@ -92,14 +135,7 @@ function ReorderableListDemo() {
         moveMessage={moveMessage}
         showBoundaryButtons={showBoundaryButtons}
       />
-      <div className="row">
-        <Button disabled={!canUndo} aria-keyshortcuts="Control+z Meta+z" onClick={undo}>
-          Undo last move
-        </Button>
-        <Typography as="span" variant="caption" role="status" style={{ marginBlockStart: 0 }}>
-          {restored === undefined ? 'Ctrl+Z or Cmd+Z' : `Restored to #${restored + 1}`}
-        </Typography>
-      </div>
+      <MoveHistory action={action} restore={restore} status={status} />
       <Typography variant="caption">
         Drag the six dots and hold near the top or bottom edge to scroll. Release to move or press
         Escape to cancel. The events section stays in second place.
