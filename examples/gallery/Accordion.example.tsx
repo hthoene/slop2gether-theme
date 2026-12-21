@@ -9,7 +9,7 @@ const sections = [
 ];
 
 function AccordionDemo() {
-  const [mode, setMode] = useState('single');
+  const [mode, setMode] = useState('multiple');
 
   return (
     <div className="field-demo">
@@ -24,6 +24,7 @@ function AccordionDemo() {
       />
       <Accordion
         label="Workshop details"
+        expansionControls
         multiple={mode === 'multiple'}
         items={sections.map(({ id, summary, label, value }) => ({
           id,
