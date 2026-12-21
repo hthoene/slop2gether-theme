@@ -1,9 +1,9 @@
-function needsMenu(secondary, menu) {
+function needsMenu(win, secondary, menu) {
   const actions = secondary.parentElement;
   const header = actions.parentElement;
-  const style = getComputedStyle(header);
+  const style = win.getComputedStyle(header);
   const width = header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-  const gap = parseFloat(getComputedStyle(actions).columnGap);
+  const gap = parseFloat(win.getComputedStyle(actions).columnGap);
   let required = secondary.firstElementChild.getBoundingClientRect().width;
   for (const action of actions.children) {
     if (action !== secondary && action !== menu && action.getClientRects().length) {
@@ -14,6 +14,7 @@ function needsMenu(secondary, menu) {
 }
 
 export function connectPageHeaderActions(secondary) {
+  const win = secondary.ownerDocument.defaultView;
   const actions = secondary.parentElement;
   const menu = secondary.nextElementSibling;
   const trigger = menu.querySelector('[aria-haspopup="menu"]');
@@ -44,19 +45,19 @@ export function connectPageHeaderActions(secondary) {
   }
 
   let frame;
-  const observer = new ResizeObserver(() => {
-    const compact = needsMenu(secondary, menu);
+  const observer = new win.ResizeObserver(() => {
+    const compact = needsMenu(win, secondary, menu);
     if (compact === secondary.hasAttribute('data-compact')) return;
     // Switching controls can resize the header itself during this frame.
     observer.disconnect();
     setCompact(compact);
-    frame = requestAnimationFrame(observe);
+    frame = win.requestAnimationFrame(observe);
   });
   secondary.setAttribute('data-responsive', '');
-  setCompact(needsMenu(secondary, menu));
+  setCompact(needsMenu(win, secondary, menu));
   observe();
   return () => {
-    cancelAnimationFrame(frame);
+    win.cancelAnimationFrame(frame);
     observer.disconnect();
     secondary.removeAttribute('data-responsive');
     secondary.removeAttribute('data-compact');
