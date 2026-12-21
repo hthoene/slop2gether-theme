@@ -5,9 +5,11 @@ import {
   Card,
   DescriptionList,
   FormField,
+  Highlight,
   SearchField,
   Stack,
 } from '@slop2gether/react';
+import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
 
 type Workshop = {
   id: string;
@@ -68,9 +70,12 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
   const current = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const wasShowingDetail = useRef(false);
-  const term = query.trim().toLowerCase();
-  const matches = workshops.filter(({ title, location }) =>
-    `${title} ${location}`.toLowerCase().includes(term),
+  const terms = query.match(/\S+/g) ?? [];
+  const patterns = terms.map(highlightPattern);
+  const matches = workshops.filter(({ title, location, host }) =>
+    patterns.every(
+      (pattern) => pattern.test(title) || pattern.test(location) || pattern.test(host),
+    ),
   );
   const selected = matches.find(({ id }) => id === selectedId) ?? matches[0];
   const showDetail = compact && open && !!selected;
@@ -84,9 +89,9 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
   return (
     <Stack ref={container} direction={compact ? 'column' : 'row'} align="stretch">
       <Stack hidden={showDetail} style={{ flex: compact ? 'auto' : '0 0 38%' }}>
-        <FormField label="Find a workshop">
+        <FormField label="Find a workshop" hint="Search by title, location or instructor.">
           <SearchField
-            placeholder="Title or location"
+            placeholder="Try “Maya north”"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -107,13 +112,31 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
               ref={workshop === selected ? current : undefined}
               aria-current={workshop === selected || undefined}
               variant={workshop === selected ? 'primary' : 'secondary'}
-              style={{ flexShrink: 0, justifyContent: 'start', textAlign: 'start' }}
+              style={{
+                flexShrink: 0,
+                flexDirection: 'column',
+                alignItems: 'stretch',
+                gap: 'var(--s2g-space-1)',
+                paddingBlock: 'var(--s2g-space-2)',
+                borderRadius: 'var(--s2g-radius-md)',
+                textAlign: 'start',
+              }}
               onClick={() => {
                 setSelectedId(workshop.id);
                 setOpen(compact);
               }}
             >
-              {workshop.title}
+              <Highlight query={terms}>{workshop.title}</Highlight>
+              <span
+                style={{
+                  fontSize: 'var(--s2g-font-size-sm)',
+                  fontWeight: 'var(--s2g-weight-normal)',
+                }}
+              >
+                <Highlight query={terms}>{workshop.location}</Highlight>
+                {' · '}
+                <Highlight query={terms}>{workshop.host}</Highlight>
+              </span>
             </Button>
           ))}
         </Stack>

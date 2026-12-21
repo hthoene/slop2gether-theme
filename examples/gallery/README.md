@@ -71,8 +71,10 @@ mark one as unread. The demo keeps changes in memory.
 
 ## List and detail template
 
-Choose **Templates** or open `#example-list-detail`. Select a workshop to see its details
-alongside the list. Set the card width to **320 px**, search for `studio`, scroll down and
+Choose **Templates** or open `#example-list-detail`. Search for `Maya north print` to see
+matches highlighted across instructor, location and title. All words must match the same
+workshop, regardless of order or case. Select a workshop to see its details alongside the list.
+Set the card width to **320 px**, search for `studio`, scroll down and
 open **Bookbinding**. **Back to workshops** restores focus to that workshop in the filtered list.
 
 Copy [ListDetail](list-detail.tsx) from **Code examples** into a themed React app. Pass
