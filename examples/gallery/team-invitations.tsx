@@ -26,9 +26,40 @@ function duplicateError(emails: string[]) {
   return null;
 }
 
-function useInvitations(initialEmails: string[]) {
+function hasAddress(emails: string[], address: string) {
+  const key = address.toLowerCase();
+  return emails.some((email) => email.toLowerCase() === key);
+}
+
+function useRecipients(initialEmails: string[], onChange: (emails: string[]) => void) {
   const input = useRef<HTMLInputElement>(null);
   const [emails, setEmails] = useState(initialEmails);
+  const [removed, setRemoved] = useState<{ address: string; index: number } | null>(null);
+
+  function changeEmails(next: string[]) {
+    if (next.length < emails.length) {
+      const index = emails.findIndex((email, i) => email !== next[i]);
+      const address = emails[index];
+      setRemoved(hasAddress(next, address) ? null : { address, index });
+    } else if (removed && hasAddress(next, removed.address)) {
+      setRemoved(null);
+    }
+    setEmails(next);
+    onChange(next);
+  }
+
+  function undoRemoval() {
+    if (!removed) return;
+    const next = [...emails];
+    next.splice(removed.index, 0, removed.address);
+    changeEmails(next);
+    input.current?.focus();
+  }
+
+  return { input, emails, changeEmails, removed, undoRemoval };
+}
+
+function useInvitations(initialEmails: string[]) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [complete, setComplete] = useState(false);
@@ -38,11 +69,11 @@ function useInvitations(initialEmails: string[]) {
     setComplete(false);
   }
 
-  function changeEmails(next: string[]) {
-    setEmails(next);
+  const recipients = useRecipients(initialEmails, (next) => {
     setError(duplicateError(next));
     clearFeedback();
-  }
+  });
+  const { input, emails } = recipients;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,10 +85,9 @@ function useInvitations(initialEmails: string[]) {
       editor.focus();
       return;
     }
-    const text = draft.value.trim().toLowerCase();
+    const text = draft.value.trim();
     if (text) {
-      const duplicate = emails.some((email) => email.toLowerCase() === text);
-      setPending(duplicate ? null : 'Add or clear the address first.');
+      setPending(hasAddress(emails, text) ? null : 'Add or clear the address first.');
       draft.focus();
       return;
     }
@@ -74,7 +104,7 @@ function useInvitations(initialEmails: string[]) {
     else setComplete(true);
   }
 
-  return { input, emails, changeEmails, error: pending ?? error, clearFeedback, complete, submit };
+  return { ...recipients, error: pending ?? error, clearFeedback, complete, submit };
 }
 
 function RecipientField({
@@ -127,6 +157,14 @@ export function TeamInvitations({ initialEmails = [] }: { initialEmails?: string
     <form aria-label="Invite teammates" onSubmit={form.submit}>
       <Stack>
         <RecipientField {...form} />
+        {form.removed && (
+          <Stack direction="row" gap="small" justify="space-between">
+            <span role="status">
+              Removed <bdi>{form.removed.address}</bdi>
+            </span>
+            <Button onClick={form.undoRemoval}>Undo</Button>
+          </Stack>
+        )}
         <FormField label="Role for everyone" hint={role.hint}>
           <Select
             value={role.name}
