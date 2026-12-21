@@ -150,6 +150,9 @@ to `connectTimeField(input, trigger, panel, onEdit, pickerLabels)`. Use `undefin
   the seventh argument to `connectTimeField`. Return a 24-hour time or `undefined` for the
   usual starting point. The picker selects the nearest available time and preserves partial
   edits. [TimeRangeField](time-range-field.md) uses this to suggest a matching start or end.
+- Pass `getPickerPreview(time)` in React or as the eighth argument to `connectTimeField` to
+  describe the proposed time when the picker opens and as the selection changes. Return a
+  short status message or an empty string to clear it. Keep field updates in the change handler.
 - Inclusive `min` and `max` can span midnight. Set `step` in seconds (default 60) from
   `min`, otherwise the initial value or midnight. Use `step="any"` to remove the step limit.
   The panel adds seconds or milliseconds when needed.

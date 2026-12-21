@@ -99,7 +99,10 @@ function TimeRangeFieldDemo() {
         <Switch checked={duration} onChange={(event) => setDuration(event.currentTarget.checked)} />
       </label>
       {picker.control}
-      <span>Open the clock for an empty field to preview the shortest available shift.</span>
+      <span>
+        Open the end time picker to see the shortest available shift. Adjust either time to preview
+        the duration before confirming.
+      </span>
       <ChoiceForm label="Time range mode">
         {(readOnly) => (
           <>
@@ -124,12 +127,12 @@ function TimeRangeFieldDemo() {
               startName="from"
               endName="to"
               allowOvernight={overnight}
-              duration={duration}
               minMinutes={minimum ? 240 : undefined}
               minMinutesError="Choose a shift of at least 4 hours."
               maxMinutes={maximum ? 480 : undefined}
               maxMinutesError="Choose a shift of 8 hours or less."
               {...picker.range}
+              duration={duration && (picker.range?.duration ?? true)}
               value={range}
               onValueChange={setRange}
             />

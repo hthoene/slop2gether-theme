@@ -44,6 +44,15 @@
       font-variant-numeric: tabular-nums;
     }
 
+    & > small {
+      align-content: center;
+      min-block-size: 2lh;
+      text-align: center;
+      text-wrap: balance;
+      font-size: var(--s2g-font-size-sm);
+      color: var(--s2g-text-secondary);
+    }
+
     & > div {
       display: grid;
       grid-auto-columns: minmax(0, 1fr);
@@ -91,7 +100,7 @@
         cursor: not-allowed;
       }
 
-      &:enabled:hover {
+      &:enabled:hover:where([aria-pressed='false']) {
         background: var(--s2g-surface-sunken);
         @media (prefers-reduced-motion: no-preference) {
           transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);

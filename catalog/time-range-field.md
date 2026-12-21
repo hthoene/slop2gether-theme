@@ -137,20 +137,29 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
       undefined,
       undefined,
       () => getTimeRangeSuggestion(readRange()),
+      (time) => {
+        const proposal = getTimeRangeDetails({ ...readRange(), [id]: time });
+        return proposal.durationMs === null ? '' : describe(proposal);
+      },
     );
   }
 
+  function describe({ state, durationMs }) {
+    const hint = state === 'overnight' ? 'Ends the next day.' : '';
+    const duration = durationMs === null ? '' : `Duration: ${durationMs / 60000} min`;
+    return [hint, duration].filter(Boolean).join(' ');
+  }
+
   function checkRange() {
-    const { state, durationMs } = getTimeRangeDetails(readRange());
+    const details = getTimeRangeDetails(readRange());
+    const { state } = details;
     let error = '';
     if (state === 'orderError') error = 'Choose an end time at or after the start time.';
     if (state === 'tooShort') error = 'Choose a shift of at least 4 hours.';
     if (state === 'tooLong') error = 'Choose a shift of 8 hours or less.';
     if (state === 'disabledTime') error = 'This shift includes unavailable time.';
     message.className = error ? 's2g-form-field-error' : 's2g-form-field-hint';
-    const hint = state === 'overnight' ? 'Ends the next day.' : '';
-    const duration = durationMs === null ? '' : `Duration: ${durationMs / 60000} min`;
-    message.textContent = error || [hint, duration].filter(Boolean).join(' ');
+    message.textContent = error || describe(details);
     end.setAttribute('aria-invalid', String(Boolean(error)));
     validateTime(end, error);
   }
@@ -220,8 +229,10 @@ export function SupportShift() {
   Set a preset's `disabledReason` to a short localized explanation. It appears below the button
   as its accessible description only when range rules block that preset. Read-only mode alone
   does not show it. The text never affects availability.
-- Enable `duration` to show elapsed time alongside the overnight hint. Omit it to hide the
-  duration. Pass a function to localize the entire label, for example
+- Enable `duration` to show elapsed time below the fields and preview it in either picker.
+  The preview updates as you select a time and includes `overnightHint` for a next-day end.
+  Only confirmation changes the field value and validation. Omit `duration` to hide both
+  duration labels. Pass a function to localize the entire label, for example
   `duration={(ms) => t('shiftMinutes', { count: ms / 60000 })}` for whole-minute steps.
   Only complete ranges within the duration limits and with two available times on the step
   grid show a duration. The formatter receives exact milliseconds, including zero.

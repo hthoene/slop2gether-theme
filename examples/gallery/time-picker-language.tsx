@@ -17,6 +17,8 @@ type PickerTranslation = {
     TimeRangeFieldProps,
     | 'startLabel'
     | 'endLabel'
+    | 'duration'
+    | 'overnightHint'
     | 'orderError'
     | 'minMinutesError'
     | 'maxMinutesError'
@@ -31,6 +33,8 @@ const translations: Partial<Record<string, PickerTranslation>> = {
     range: {
       startLabel: 'Beginn',
       endLabel: 'Ende',
+      overnightHint: 'Endet am Folgetag.',
+      duration: (ms) => `Dauer: ${ms / 60000} Min.`,
       orderError: 'Das Ende darf nicht vor dem Beginn liegen.',
       minMinutesError: 'Wähle eine Schicht von mindestens 4 Stunden.',
       maxMinutesError: 'Wähle eine Schicht von höchstens 8 Stunden.',
@@ -63,6 +67,8 @@ const translations: Partial<Record<string, PickerTranslation>> = {
     range: {
       startLabel: 'وقت البدء',
       endLabel: 'وقت الانتهاء',
+      overnightHint: 'تنتهي في اليوم التالي.',
+      duration: (ms) => `المدة: ${ms / 60000} دقيقة`,
       orderError: 'اختر وقت انتهاء لا يسبق وقت البدء.',
       minMinutesError: 'اختر مناوبة لا تقل عن 4 ساعات.',
       maxMinutesError: 'اختر مناوبة لا تزيد على 8 ساعات.',

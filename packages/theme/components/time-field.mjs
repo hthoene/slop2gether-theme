@@ -294,7 +294,7 @@ function centerSelection(list) {
   list.scrollTop = button.offsetTop - (list.clientHeight - button.offsetHeight) / 2;
 }
 
-function createPicker(panel, last, labels) {
+function createPicker(panel, last, labels, getPickerPreview) {
   const doc = panel.ownerDocument;
   const columns = doc.createElement('div');
   const headings = [
@@ -313,10 +313,15 @@ function createPicker(panel, last, labels) {
   apply.className = 's2g-button';
   apply.dataset.variant = 'primary';
   panel.replaceChildren(columns, apply);
-  return { lists, apply };
+  const preview = getPickerPreview && doc.createElement('small');
+  if (preview) {
+    preview.setAttribute('role', 'status');
+    panel.insertBefore(preview, apply);
+  }
+  return { lists, apply, preview };
 }
 
-function showPicker(input, panel, labels = {}, getEmptyPickerTime) {
+function showPicker(input, panel, labels = {}, getEmptyPickerTime, getPickerPreview) {
   const limits = constraints(input);
   const { min, nearest, stride } = limits;
   let time = nearest(parse(input.value || getEmptyPickerTime?.()) ?? min);
@@ -325,7 +330,7 @@ function showPicker(input, panel, labels = {}, getEmptyPickerTime) {
     return;
   }
   const last = precision(input, time, stride);
-  const { lists, apply } = createPicker(panel, last, labels);
+  const { lists, apply, preview } = createPicker(panel, last, labels, getPickerPreview);
   const selectedTime = () => format(time, Math.min(last, precision(input, time, stride)));
 
   function choose(start, changed) {
@@ -343,6 +348,7 @@ function showPicker(input, panel, labels = {}, getEmptyPickerTime) {
       if (index > changed && changed >= 0) centerSelection(list);
     });
     const value = selectedTime();
+    if (preview) preview.textContent = getPickerPreview(value);
     apply.textContent = labels.confirm?.(value).trim() || 'Set ' + value;
   }
   apply.onclick = () => {
@@ -386,13 +392,14 @@ export function connectTimeField(
   pickerLabels,
   validationMessages,
   getEmptyPickerTime,
+  getPickerPreview,
 ) {
   const disconnect = connectPopover(trigger, panel);
   fieldMessages.set(input, validationMessages);
   function open(event) {
     if (event.newState !== 'open') return;
     if (input.readOnly || input.matches(':disabled')) return event.preventDefault();
-    showPicker(input, panel, pickerLabels, getEmptyPickerTime);
+    showPicker(input, panel, pickerLabels, getEmptyPickerTime, getPickerPreview);
   }
   const step = (event) => stepTime(input, event);
   function update() {
