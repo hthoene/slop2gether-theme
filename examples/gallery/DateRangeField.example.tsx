@@ -68,8 +68,8 @@ function DateRangeFieldDemo() {
   }
 
   const emptyHint = german
-    ? 'Zeige im Kalender des leeren Felds mit Maus oder Pfeiltasten die Anzahl der Kalendertage an.'
-    : 'Hover or use arrow keys in the empty field’s calendar to count days. Try Swap dates.';
+    ? 'Prüfe im Kalender des leeren Felds mit Maus oder Pfeiltasten die Dauer und ihre Grenzen.'
+    : 'Hover or use arrow keys in the empty field’s calendar to check the day count and limits.';
   const endpointHint = german
     ? 'Gib 2027-06-12 in eines der Felder ein, um den Sperrgrund zu sehen.'
     : 'Type 2027-06-12 in either field to see why it is unavailable.';
@@ -175,6 +175,7 @@ function DateRangeFieldDemo() {
               hint={hasOneDate ? previewHint : labels.hint}
               showEventList
               max={max}
+              previewDayLimits
               minDays={minimum ? 3 : undefined}
               maxDays={limited ? 7 : undefined}
               isDateDisabled={isDateDisabled}

@@ -83,6 +83,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       getRange,
       getRangePreview,
       rangeConflict,
+      rangeLimitMessages,
       dayCount,
       validationMessages,
       presets,
@@ -98,7 +99,14 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
     } = field;
     const input = useRef<HTMLInputElement>(null);
     const previewEnabled = !!getRangePreview;
-    const options = { getEmptyFocusDate, getRange, getRangePreview, rangeConflict, dayCount };
+    const options = {
+      getEmptyFocusDate,
+      getRange,
+      getRangePreview,
+      rangeConflict,
+      rangeLimitMessages,
+      dayCount,
+    };
     const calendar = useRef(options);
     useImperativeHandle(ref, () => input.current!, []);
     useEffect(
@@ -111,6 +119,9 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
             : undefined,
           get rangeConflict() {
             return calendar.current.rangeConflict;
+          },
+          get rangeLimitMessages() {
+            return calendar.current.rangeLimitMessages;
           },
           get dayCount() {
             return calendar.current.dayCount;

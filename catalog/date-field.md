@@ -63,6 +63,9 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   with the input value at either end. Selection still edits just this field.
   For an empty input, use `getRangePreview(date)` to return a valid range with the hovered
   or focused date at either end. Return `undefined` to omit the preview.
+  To explain a length limit, return `{ start, end, limit: 'tooShort' }` or use `'tooLong'`.
+  Provide the matching text in `rangeLimitMessages` under `tooShort` or `tooLong`. Only
+  ordered, available endpoints show the hint, which replaces the highlight and count.
   To explain a blocked range, return `{ disabledDate }` for the first unavailable date
   between valid endpoints and pass `rangeConflict(date, reason)` to format the hint.
   The reason is the trimmed `disabledReason(date)` or `undefined` when absent or blank.

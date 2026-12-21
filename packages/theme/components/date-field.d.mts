@@ -10,6 +10,8 @@ export type DateValidationMessages = {
   unavailable?: string;
 };
 
+type RangeLimit = 'tooShort' | 'tooLong';
+
 export type DateFieldCalendarOptions = DateFieldWeekOptions & {
   validationMessages?: DateValidationMessages;
   closeLabel?: string;
@@ -17,7 +19,10 @@ export type DateFieldCalendarOptions = DateFieldWeekOptions & {
   showEventList?: boolean;
   getEmptyFocusDate?: () => string | undefined;
   getRange?: () => CalendarRange | undefined;
-  getRangePreview?: (date: string) => CalendarRange | { disabledDate: string } | undefined;
+  getRangePreview?: (
+    date: string,
+  ) => (CalendarRange & { limit?: RangeLimit }) | { disabledDate: string } | undefined;
+  rangeLimitMessages?: Partial<Record<RangeLimit, string>>;
   rangeConflict?: (date: string, reason: string | undefined) => string;
   dayCount?: DayCount;
   disabledReason?: (date: string) => string | undefined;

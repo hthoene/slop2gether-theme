@@ -144,6 +144,7 @@ export function ReportingPeriod() {
       todayLabel="Today"
       showEventList
       dayMarker={(date) => (date === '2027-06-11' ? 'Team meeting' : undefined)}
+      previewDayLimits
       minDays={3}
       maxDays={7}
       isDateDisabled={isWeekend}
@@ -191,6 +192,11 @@ only the same date. Weekends count even when unavailable as endpoints. Daylight 
 do not affect the count. Presets outside the limits are disabled. A typed or picked range
 that is too short or too long stays editable and blocks submission. The end field explains
 the limit. Set `minDaysError` and `maxDaysError` to translate the messages.
+
+Enable `previewDayLimits` to show the same messages on hover or keyboard focus in the
+empty start or end calendar. The hint appears for ordered, available endpoints even
+without `dayCount`. It replaces the range highlight and count until the proposed length
+is valid. Both inputs and their validation stay unchanged until you choose a day.
 
 Pass the same `isDateDisabled(date)` rule as for DateField. Return `true` for a `YYYY-MM-DD`
 date to block it in both calendars. A typed unavailable date stays editable and blocks form
