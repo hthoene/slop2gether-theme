@@ -36,8 +36,11 @@ use the React component. Keep IDs unique across instances.
     </div>
     <div class="s2g-command-results" tabindex="-1">
       <div role="listbox" id="actions" aria-labelledby="commands">
-        <div role="option" aria-selected="true" id="drafts">Show drafts</div>
-        <div role="option" aria-selected="false" id="sent">Show sent issues</div>
+        <div role="group" aria-labelledby="status-filter">
+          <h3 id="status-filter">Filter by status</h3>
+          <div role="option" aria-selected="true" id="drafts">Show drafts</div>
+          <div role="option" aria-selected="false" id="sent">Show sent issues</div>
+        </div>
       </div>
       <div role="status"></div>
     </div>
@@ -53,8 +56,11 @@ use the React component. Keep IDs unique across instances.
   dismissal. Keep search first in the tab order. Select the existing query on focus.
 - Match the trimmed query anywhere in a label or its keywords, ignoring case. Start with
   the first match. Clear search restores the full list and focuses the field.
-- With focus in search, Up and Down wrap through results. Keep `aria-activedescendant` and
-  `aria-selected` in sync and scroll the active option into view. Preserve IME composition.
+- Optionally wrap related options in a `role="group"` labelled by its visible heading.
+  Hide groups without matches. Keep ungrouped options directly in the listbox.
+- With focus in search, Up and Down wrap through actions across groups, skipping headings.
+  Keep `aria-activedescendant` and `aria-selected` in sync and scroll the active option into view.
+  Preserve IME composition.
   With no matches, remove `aria-activedescendant`, announce the empty message and ignore Enter.
 - Enter runs the active action. Clicking or tapping runs the chosen row. Close before
   dispatching the command so the action can move focus to its destination.
@@ -88,8 +94,14 @@ export function Issues() {
         ref={palette}
         label="Newsletter commands"
         items={[
-          { value: 'Drafts', label: 'Show drafts' },
-          { value: 'Sent', label: 'Show sent issues', keywords: 'published' },
+          { value: 'Calendar', label: 'Open calendar', group: 'Navigate' },
+          { value: 'Drafts', label: 'Show drafts', group: 'Filter by status' },
+          {
+            value: 'Sent',
+            label: 'Show sent issues',
+            group: 'Filter by status',
+            keywords: 'published',
+          },
         ]}
         onAction={setView}
       />
@@ -98,6 +110,10 @@ export function Issues() {
   );
 }
 ```
+
+Set `group` to a localized heading on each related item. Ungrouped actions appear first,
+followed by groups in order of first appearance. Actions keep their order within each group.
+Search matches labels and keywords only. Omit `group` on all items for a flat list.
 
 Pass only available actions with unique, stable string values. The application owns permissions
 and confirmation for destructive commands. The ref targets the native dialog. Keeping it mounted

@@ -12,7 +12,12 @@ import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
 import { SearchField } from './search-field.js';
 
-export type CommandPaletteItem = { value: string; label: string; keywords?: string };
+export type CommandPaletteItem = {
+  value: string;
+  label: string;
+  keywords?: string;
+  group?: string;
+};
 
 export type CommandPaletteProps = Omit<
   ControlProps<'dialog'>,
@@ -30,11 +35,27 @@ export type CommandPaletteProps = Omit<
 
 function matchCommands(items: readonly CommandPaletteItem[], query: string) {
   const term = query.trim().toLocaleLowerCase();
-  return term
-    ? items.filter(({ label, keywords = '' }) =>
-        [label, keywords].some((text) => text.toLocaleLowerCase().includes(term)),
-      )
-    : items;
+  const byGroup = new Map<string, CommandPaletteItem[]>([['', []]]);
+  for (const item of items) {
+    const name = item.group?.trim() ?? '';
+    const actions = byGroup.get(name) ?? [];
+    byGroup.set(name, actions);
+    if (
+      !term ||
+      [item.label, item.keywords ?? ''].some((text) => text.toLocaleLowerCase().includes(term))
+    ) {
+      actions.push(item);
+    }
+  }
+
+  const matches: CommandPaletteItem[] = [];
+  const groups = [];
+  for (const [name, actions] of byGroup) {
+    if (!actions.length) continue;
+    groups.push({ name, actions, start: matches.length });
+    matches.push(...actions);
+  }
+  return { groups, matches };
 }
 
 function useCommands(items: readonly CommandPaletteItem[], onAction: (value: string) => void) {
@@ -42,7 +63,7 @@ function useCommands(items: readonly CommandPaletteItem[], onAction: (value: str
   const selected = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [value, setValue] = useState<string>();
-  const matches = matchCommands(items, query);
+  const { groups, matches } = matchCommands(items, query);
   const active = Math.max(
     0,
     matches.findIndex((item) => item.value === value),
@@ -82,7 +103,7 @@ function useCommands(items: readonly CommandPaletteItem[], onAction: (value: str
     setQuery(text);
     setValue(undefined);
   }
-  return { dialog, selected, matches, active, query, filter, navigate, run };
+  return { dialog, selected, groups, matches, active, query, filter, navigate, run };
 }
 
 type CommandControls = { id: string; commands: ReturnType<typeof useCommands> };
@@ -120,23 +141,38 @@ function CommandResults({
   commands,
   emptyMessage,
 }: CommandControls & { emptyMessage: string }) {
-  const { active, selected, matches, run } = commands;
+  const { active, selected, groups, matches, run } = commands;
+
+  function option(item: CommandPaletteItem, index: number) {
+    return (
+      <div
+        key={item.value}
+        ref={index === active ? selected : undefined}
+        id={id + '-' + index}
+        role="option"
+        aria-selected={index === active}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => run(item)}
+      >
+        {item.label}
+      </div>
+    );
+  }
+
   return (
     <div className="s2g-command-results" tabIndex={-1}>
       <div role="listbox" aria-labelledby={id} id={id + '-list'}>
-        {matches.map((item, index) => (
-          <div
-            key={item.value}
-            ref={index === active ? selected : undefined}
-            id={id + '-' + index}
-            role="option"
-            aria-selected={index === active}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => run(item)}
-          >
-            {item.label}
-          </div>
-        ))}
+        {groups.map(({ name, actions, start }) => {
+          const options = actions.map((item, index) => option(item, start + index));
+          if (!name) return options;
+          const heading = id + '-group-' + start;
+          return (
+            <div key={name} role="group" aria-labelledby={heading}>
+              <h3 id={heading}>{name}</h3>
+              {options}
+            </div>
+          );
+        })}
       </div>
       <div role="status">{!matches.length && emptyMessage}</div>
     </div>
