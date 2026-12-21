@@ -1,0 +1,40 @@
+@import './text-field.css';
+@import './button.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-number-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2g-space-2);
+  min-inline-size: 0;
+
+  & > .s2g-text-field {
+    flex: 1 1 calc(5ch + 2 * var(--s2g-space-3));
+    appearance: textfield;
+    font-variant-numeric: tabular-nums;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+  }
+
+  & > div {
+    display: flex;
+    gap: var(--s2g-space-2);
+    margin-inline-start: auto;
+  }
+
+  & .s2g-button {
+    inline-size: var(--s2g-control-height);
+    padding: 0;
+    font-size: var(--s2g-font-size-lg);
+
+    &:enabled[aria-disabled='true'] {
+      background: var(--s2g-surface-raised);
+      border-color: var(--s2g-border-control);
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
