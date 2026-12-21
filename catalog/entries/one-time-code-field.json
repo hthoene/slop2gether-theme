@@ -1,0 +1,6 @@
+{
+  "name": "OneTimeCodeField",
+  "useWhen": "Type, paste or autofill a numeric one-time code in a single field. Keep leading zeros and edit individual digits.",
+  "selector": ".s2g-one-time-code-field",
+  "spec": "one-time-code-field.md"
+}

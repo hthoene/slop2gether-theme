@@ -29,6 +29,7 @@
   "MultiSelect": ["multiple choice dropdown"],
   "Notice": ["alert", "callout", "banner"],
   "NumberField": ["number input", "spinbutton", "numeric stepper"],
+  "OneTimeCodeField": ["OTP", "verification code", "one time password", "2FA"],
   "Pagination": ["pager"],
   "PasswordField": ["password input"],
   "Progress": ["progress bar", "loading indicator"],
