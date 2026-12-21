@@ -72,6 +72,7 @@ export function Contributors() {
       label="Contributors"
       maxVisible={2}
       searchLabel="Name or team"
+      searchMode="words"
       availabilityLabels={{ available: 'Open to chat', away: 'Back soon', busy: 'Do not disturb' }}
       people={[
         { id: 'maya', name: 'Maya Chen', src: '/people/maya.webp', availability: 'available' },
@@ -95,8 +96,12 @@ export function Contributors() {
   When only the button fits, it lists everyone. Set `maxVisible={0}` for this layout at any width.
   Pass `moreLabel(count)` to localize the accessible label, keeping the visible `+N` in it.
 - Pass `searchLabel` to focus a search field when the list opens. Omit it for a plain list.
-  Search matches literal text in the remaining names or details, ignoring case and trimming
-  surrounding spaces. Availability and the visible stack do not participate.
+  Search ignores case and trims surrounding spaces. Availability and the visible stack do
+  not participate.
+- By default, `searchMode="phrase"` matches the entire query in a name or detail. With
+  `searchMode="words"`, each whitespace-separated word must appear in the same person's name
+  or detail, in any order. For example, “Leila Support” finds only Leila Noor in Customer
+  Support. Both fields highlight matches and each person counts once.
 - Accents matter by default. Set `ignoreAccents` to match “Jose” in both “José Reyes” and
   “San José Support”. Highlights preserve the original spelling.
 - Use `clearLabel` and `formatResults(count)` to localize the clear button and search status.
