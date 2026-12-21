@@ -33,10 +33,10 @@ function BarChartDemo() {
   const [month, setMonth] = useState('Compare');
   const [showTarget, setShowTarget] = useState(true);
   const [showTargetDifference, setShowTargetDifference] = useState(false);
-  const [showRange, setShowRange] = useState(true);
+  const [showRange, setShowRange] = useState(false);
   const [showRangeStatus, setShowRangeStatus] = useState(false);
   const [showZero, setShowZero] = useState(true);
-  const [highlightExtremes, setHighlightExtremes] = useState(true);
+  const [highlightExtremes, setHighlightExtremes] = useState(false);
   const [showDifference, setShowDifference] = useState(false);
   const [target, setTarget] = useState(500);
 

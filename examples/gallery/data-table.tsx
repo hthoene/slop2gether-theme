@@ -151,7 +151,7 @@ function ReportFilters({ search, filters, formatSize, onChange, onClear }: Repor
   );
 }
 
-const initialWidths = { title: 160, file: 206, rows: 108, size: 96 };
+const initialWidths = { title: 160, file: 238, rows: 96, size: 108 };
 
 type ReportHeadersProps = {
   stickyRowHeaders: boolean;
@@ -275,7 +275,7 @@ function ReportTable({
       stickyFooter={showTotal && stickyFooter}
       stickyRowHeaders={headers.stickyRowHeaders}
       style={{
-        '--s2g-table-max-height': 'min(18rem, 60svh)',
+        '--s2g-table-max-height': 'min(22rem, 60svh)',
         '--s2g-table-column-min': '14ch',
         '--s2g-table-inset': 'var(--s2g-space-2)',
       }}

@@ -13,10 +13,11 @@
   padding: var(--s2g-selection-actions-inset, var(--s2g-space-3));
   border: var(--s2g-border-width) solid var(--s2g-border);
   border-radius: var(--s2g-radius-md);
-  background: var(--s2g-surface-sunken);
+  background: var(--s2g-accent-soft);
   overflow-wrap: anywhere;
 
   & > span {
+    color: var(--s2g-accent-text);
     font-weight: var(--s2g-weight-semibold);
     font-variant-numeric: tabular-nums;
   }

@@ -1,7 +1,8 @@
 @import './popover.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-timestamp {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: normal;
   overflow-wrap: anywhere;
 
   & > button {
@@ -13,6 +14,8 @@
     background: transparent;
     color: inherit;
     font: inherit;
+    font-variant-numeric: inherit;
+    text-align: start;
     text-decoration: underline dotted;
     text-underline-offset: 0.2em;
     overflow-wrap: anywhere;
@@ -22,6 +25,7 @@
       transition: color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
     }
 
+    &:has(+ :popover-open),
     &:hover,
     &:focus-visible {
       color: var(--s2g-accent-text);

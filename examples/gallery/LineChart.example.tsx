@@ -36,11 +36,11 @@ function LineChartDemo() {
   const [showDifference, setShowDifference] = useState(false);
   const [showTarget, setShowTarget] = useState(true);
   const [showTargetDifference, setShowTargetDifference] = useState(false);
-  const [showRange, setShowRange] = useState(true);
+  const [showRange, setShowRange] = useState(false);
   const [showRangeStatus, setShowRangeStatus] = useState(false);
   const [showZero, setShowZero] = useState(true);
   const [highlightLatest, setHighlightLatest] = useState(true);
-  const [highlightExtremes, setHighlightExtremes] = useState(true);
+  const [highlightExtremes, setHighlightExtremes] = useState(false);
   const [target, setTarget] = useState(2);
 
   return (

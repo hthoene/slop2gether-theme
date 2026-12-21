@@ -219,7 +219,6 @@ type CursorOptions = {
   label: string;
   timeLabel: string;
   readingFor: (value: number | undefined) => Reading;
-  formatValue: (value: number) => string;
 };
 
 function nearestTime(event: PointerEvent<SVGSVGElement>, points: ChartData['points']) {
@@ -256,7 +255,7 @@ function useTimeCursor({
   readingFor,
 }: ChartData & CursorOptions) {
   const [time, setTime] = useState<number>();
-  if (!interactive) return;
+  if (!interactive || lines.every(({ readings }) => !readings.size)) return;
 
   const last = points.length - 1;
   const found = points.findIndex((point) => point.time === time);
@@ -308,9 +307,15 @@ function LegendSample({ index }: { index: number }) {
   );
 }
 
-function Plot(props: ChartData & CursorOptions & { zeroLine?: boolean }) {
-  const { lines, points, lower, upper, targetY, targetRange, formatValue, zeroLine } = props;
-  const cursor = useTimeCursor(props);
+type PlotProps = ChartData & {
+  cursor: ReturnType<typeof useTimeCursor>;
+  formatValue: (value: number) => string;
+  zeroLine?: boolean;
+};
+
+function Plot(props: PlotProps) {
+  const { lines, points, lower, upper, targetY, targetRange, formatValue, zeroLine, cursor } =
+    props;
   if (lines.every(({ readings }) => !readings.size)) return null;
 
   const zeroY = zeroLine && lower < 0 && upper > 0 ? position(0, upper, lower) : undefined;
@@ -381,9 +386,18 @@ type ReadingsProps = Pick<ChartData, 'lines' | 'points' | 'differenceLabel'> & {
   label: string;
   timeLabel: string;
   display: (line: ChartLine, time: number) => ReactNode;
+  currentTime?: number;
 };
 
-function Comparison({ lines, points, label, timeLabel, display, differenceLabel }: ReadingsProps) {
+function Comparison({
+  lines,
+  points,
+  label,
+  timeLabel,
+  display,
+  differenceLabel,
+  currentTime,
+}: ReadingsProps) {
   return (
     <section aria-label={label} tabIndex={0}>
       <table data-difference={differenceLabel !== undefined ? '' : undefined}>
@@ -405,7 +419,7 @@ function Comparison({ lines, points, label, timeLabel, display, differenceLabel 
         </thead>
         <tbody>
           {points.map(({ time, label, difference }) => (
-            <tr key={time}>
+            <tr key={time} aria-current={time === currentTime || undefined}>
               <th scope="row">
                 <bdi>{label}</bdi>
               </th>
@@ -482,6 +496,7 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     validTarget?.value,
     range,
   );
+  const cursor = useTimeCursor({ ...data, interactive, label, timeLabel, readingFor });
   if (!data.points.length) return null;
   function readingFor(value: number | undefined): Reading {
     if (value === undefined) return { text: missingLabel };
@@ -544,21 +559,19 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
           </span>
         </p>
       )}
-      <Plot
-        {...data}
-        interactive={interactive}
-        label={label}
-        timeLabel={timeLabel}
-        readingFor={readingFor}
-        zeroLine={zeroLine}
-        formatValue={formatValue}
-      />
+      <Plot {...data} cursor={cursor} zeroLine={zeroLine} formatValue={formatValue} />
       {series ? (
-        <Comparison {...data} label={label} timeLabel={timeLabel} display={display} />
+        <Comparison
+          {...data}
+          label={label}
+          timeLabel={timeLabel}
+          display={display}
+          currentTime={cursor?.point.time}
+        />
       ) : (
         <dl>
           {data.points.map(({ time, label }) => (
-            <div key={time}>
+            <div key={time} aria-current={time === cursor?.point.time || undefined}>
               <dt>
                 <bdi>{label}</bdi>
               </dt>

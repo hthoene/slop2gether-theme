@@ -198,7 +198,8 @@ export function Temperature() {
   Arrow keys step through timestamps. Home and End select the first and last. The plot is a
   slider named with `label` and `timeLabel`. Its accessible value and the summary below the
   plot include the time and every series’ formatted reading or `missingLabel`. Keep the full
-  list or table available.
+  list or table available. Mark the matching table row or description list group with
+  `aria-current="true"` as the cursor moves. React keeps this in sync with the slider.
 - With exactly two series, enable `showDifference` to include the second reading minus the
   first in the table, interactive summary and slider's `aria-valuetext`. The scale stays
   unchanged. Only compare readings at the same numeric time. Gaps and nonfinite results
@@ -242,4 +243,6 @@ export function Temperature() {
   (plot height), `--s2g-line-chart-width` (stroke width), `--s2g-line-chart-grid` (guide color)
   and `--s2g-line-chart-color` (default series color) locally or on an ancestor. Use
   `--s2g-line-chart-second`, `--s2g-line-chart-third` and `--s2g-line-chart-fourth`
-  to change the corresponding series and legend samples together.
+  to change the corresponding series and legend samples together. The first series follows
+  `--s2g-accent-text`. When customizing the accent, keep adjacent lines distinct in both modes
+  and retain the stroke patterns and marker shapes.

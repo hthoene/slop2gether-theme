@@ -15,17 +15,20 @@
     }
 
     & + div {
-      margin-block-start: var(--s2g-space-3);
-      padding-block-start: var(--s2g-space-3);
+      margin-block-start: var(--s2g-space-2);
+      padding-block-start: var(--s2g-space-2);
       border-block-start: var(--s2g-border-width) solid var(--s2g-border);
     }
 
     & > dt {
+      font-size: var(--s2g-font-size-sm);
+      font-weight: var(--s2g-weight-medium);
       color: var(--s2g-text-secondary);
     }
 
     & > dd {
       margin: 0;
+      font-variant-numeric: tabular-nums;
       color: var(--s2g-text);
       font-weight: var(--s2g-weight-medium);
     }

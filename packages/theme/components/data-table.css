@@ -7,7 +7,7 @@
   overflow-x: auto;
   border: var(--s2g-border-width) solid var(--s2g-border);
   border-radius: var(--s2g-radius-md);
-  background: var(--s2g-surface);
+  background: var(--s2g-page);
 
   &:has(> .s2g-data-table:is([data-sticky-column-headers], [data-sticky-footer])) {
     max-block-size: var(--s2g-table-max-height, min(20rem, 60svh));
@@ -37,6 +37,7 @@
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-data-table {
   inline-size: 100%;
   border-spacing: 0;
+  font-variant-numeric: lining-nums tabular-nums;
   text-align: start;
   overflow-wrap: anywhere;
 
@@ -86,11 +87,18 @@
     vertical-align: middle;
   }
 
+  & > tfoot {
+    --_s2g-row-background: var(--s2g-surface-raised);
+
+    background: var(--_s2g-row-background);
+    font-weight: var(--s2g-weight-semibold);
+  }
+
   &[data-sticky-column-headers] > thead,
   &[data-sticky-footer] > tfoot {
     position: sticky;
     z-index: 3;
-    background: var(--s2g-surface-sunken);
+    background: var(--s2g-surface-raised);
   }
 
   &[data-sticky-column-headers] > thead {
@@ -98,29 +106,53 @@
   }
 
   &[data-sticky-footer] > tfoot {
-    --_s2g-row-background: var(--s2g-surface-sunken);
-
     inset-block-end: var(--_s2g-foot-inset, 0);
-    font-weight: var(--s2g-weight-semibold);
   }
 
   & > thead > tr > th {
-    background: var(--s2g-surface-sunken);
-    font-weight: var(--s2g-weight-semibold);
+    background: var(--s2g-surface-raised);
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-medium);
+    vertical-align: middle;
   }
 
-  & > tbody > tr:has(> .s2g-table-selection > label > input:checked) {
-    --_s2g-row-background: var(--s2g-accent-soft);
+  & > tbody > tr {
+    background: var(--_s2g-row-background, var(--s2g-page));
 
-    background: var(--_s2g-row-background);
+    &:focus-within {
+      --_s2g-row-background: var(--s2g-surface);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        --_s2g-row-background: var(--s2g-surface);
+      }
+    }
+  }
+
+  & > tbody > tr > td {
+    color: var(--s2g-text-secondary);
   }
 
   & > tbody > tr > th {
     font-weight: var(--s2g-weight-medium);
   }
 
+  & > tbody > tr:has(> :where(.s2g-table-selection) > label > input:checked) {
+    --_s2g-row-background: var(--s2g-accent-soft);
+
+    & > :where(td) {
+      color: var(--s2g-text);
+    }
+
+    & > :where(th) {
+      color: var(--s2g-accent-text);
+    }
+  }
+
   & > tbody > tr > .s2g-table-details {
-    background: var(--s2g-surface-sunken);
+    background: var(--s2g-surface-raised);
 
     & > div {
       contain: inline-size;
@@ -160,9 +192,13 @@
     overflow-wrap: anywhere;
     cursor: pointer;
 
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+
     &:hover {
-      text-decoration: underline;
-      text-underline-offset: var(--s2g-space-1);
+      background: var(--s2g-accent-soft);
+      color: var(--s2g-accent-text);
     }
 
     &:focus-visible {
@@ -194,29 +230,23 @@
     }
   }
 
-  &[data-numeric] > button {
-    --_s2g-label-min: 5ch;
-
-    justify-content: end;
-  }
-
   & > button > span[aria-hidden] {
     display: grid;
     place-content: center;
     flex: none;
     inline-size: var(--s2g-icon-size);
     block-size: var(--s2g-icon-size);
-    scale: 0.7;
+    gap: var(--s2g-space-1);
     color: var(--s2g-text-muted);
 
     &::before,
     &::after {
       content: '';
       box-sizing: border-box;
-      inline-size: 0.5rem;
-      block-size: 0.5rem;
-      border-top: 0.125rem solid;
-      border-left: 0.125rem solid;
+      inline-size: 0.4rem;
+      block-size: 0.4rem;
+      border-top: var(--s2g-border-width) solid;
+      border-left: var(--s2g-border-width) solid;
       transform: translateY(20%) rotate(45deg);
     }
 
@@ -225,12 +255,22 @@
     }
   }
 
+  &[data-numeric] > button {
+    --_s2g-label-min: 5ch;
+
+    justify-content: end;
+
+    & > span[aria-hidden] {
+      order: -1;
+    }
+  }
+
   &[aria-sort] {
-    background: var(--s2g-accent-soft);
     color: var(--s2g-accent-text);
 
     & > button > span[aria-hidden] {
       color: inherit;
+      scale: 1.2;
     }
   }
 
@@ -344,7 +384,7 @@
 
   & > :is(tbody, tfoot) > tr > th[scope='row'],
   & > :is(tbody, tfoot) > tr > th[scope='row'] ~ td:has(:focus-visible) {
-    background: var(--_s2g-row-background, var(--s2g-surface));
+    background: var(--_s2g-row-background, var(--s2g-page));
   }
 }
 
