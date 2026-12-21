@@ -40,6 +40,14 @@ function isClosed(date: string) {
   return day === 0 || day === 6 || date === '2027-06-16';
 }
 
+function closureReason(date: string) {
+  return date === '2027-06-16' ? 'Campus closed for maintenance' : 'Closed on weekends';
+}
+
+function germanClosureReason(date: string) {
+  return date === '2027-06-16' ? 'Wegen Wartung geschlossen' : 'Am Wochenende geschlossen';
+}
+
 function DateFieldDemo() {
   const { german, control, options } = useDatePickerLanguage();
   const weeks = useDatePickerWeeks();
@@ -99,6 +107,7 @@ function DateFieldDemo() {
           dayMarker={german ? germanVisitEvent : visitEvent}
           {...limits}
           isDateDisabled={isDateDisabled}
+          disabledReason={german ? germanClosureReason : closureReason}
           value={date}
           onChange={(event) => setDate(event.currentTarget.value)}
         />

@@ -99,6 +99,10 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   step checks. Crossed-out days are marked `aria-disabled` and remain reachable with arrow
   keys. They cannot be selected. Typing one preserves the draft and blocks submission
   with “This date is unavailable. Choose another date.” Explain the rule in the field hint.
+- To explain a crossed-out day, pass `disabledReason(date)` as a React prop or in the fourth
+  argument to `connectDateField`. Return a short localized reason or `undefined` for dates
+  blocked by `isDateDisabled`. Hover, focus or tap the day to read the reason without changing
+  the draft or closing the picker. Screen readers get both the event and the reason.
 - In HTML connect once after mounting in a browser with the Popover API. The helper adds
   the button and calendar and validates the text input on edits and form reset. After
   programmatic changes call `validateDateField(input)` from the same module. Call `disconnect()`
