@@ -14,6 +14,7 @@
       "import": "./dist/index.js"
     },
     "./index": null,
+    "./combobox-options": null,
     "./control": null,
     "./field-messages": null,
     "./character-count": null,

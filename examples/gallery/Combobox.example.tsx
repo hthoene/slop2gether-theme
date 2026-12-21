@@ -21,23 +21,48 @@ const destinations = [
   { value: 'VIE', label: 'Vienna International' },
 ];
 
+async function searchAirports(query: string) {
+  const term = query.toLowerCase();
+  // Let shorter searches finish later to exercise out-of-order responses.
+  await new Promise((resolve) => setTimeout(resolve, term.length === 1 ? 1200 : 550));
+  if (term === 'error') throw new Error('Airport search unavailable');
+  return destinations.filter(
+    ({ label, value }) => label.toLowerCase().includes(term) || value.toLowerCase().includes(term),
+  );
+}
+
 function ComboboxDemo() {
+  const [departure, setDeparture] = useState('BER');
   const [destination, setDestination] = useState('');
   return (
-    <div>
+    <div className="field-demo">
       <FormField
-        label="Destination airport"
-        hint="Try London or New York. Use ↑ and ↓, then Enter to choose or Escape to cancel."
+        label="Departure airport"
+        hint="Use ↑ and ↓, then Enter to choose or Escape to cancel."
       >
         <Combobox
           options={destinations}
+          value={departure}
+          onValueChange={setDeparture}
+          listLabel="Departure airports"
+        />
+      </FormField>
+      <p>
+        Try “London” or “JFK” for suggestions, “zzz” for no matches or “error” for a failed search.
+      </p>
+      <FormField label="Destination airport">
+        <Combobox
+          options={destinations.slice(0, 3)}
+          loadOptions={searchAirports}
+          loadingMessage="Searching airports…"
+          errorMessage="Airport search failed. Try another city or code."
           value={destination}
           onValueChange={setDestination}
-          placeholder="Search airports"
+          placeholder="Search by city or airport code"
           listLabel="Destination airports"
         />
       </FormField>
-      <p role="status">Airport code: {destination || 'None selected'}</p>
+      <p role="status">Destination code: {destination || 'None selected'}</p>
     </div>
   );
 }

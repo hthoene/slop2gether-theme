@@ -3,7 +3,10 @@ import { ActiveFilters } from './active-filters.js';
 import { Combobox, type ComboboxOption, type ComboboxProps } from './combobox.js';
 import { classes } from './control.js';
 
-export type MultiSelectProps = Omit<ComboboxProps, 'value' | 'onValueChange'> & {
+export type MultiSelectProps = Omit<
+  ComboboxProps,
+  'value' | 'onValueChange' | 'loadOptions' | 'loadingMessage' | 'errorMessage'
+> & {
   value: readonly string[];
   onValueChange: (value: string[]) => void;
   selectedLabel?: string;

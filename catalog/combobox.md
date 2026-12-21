@@ -51,7 +51,8 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
 ```
 
 - Open on input, click, tap or Up/Down. Keep both `aria-expanded` values synchronized.
-  Match typed text anywhere in the label, ignoring case. Highlight the first match.
+  For static options, match typed text anywhere in the label, ignoring case. Highlight the
+  first match.
 - Keep focus in the input. Up and Down wrap through results. Set `aria-activedescendant` to
   the highlighted option ID, mark that option `aria-selected="true"` and scroll it into view.
   Preserve normal text editing and IME composition.
@@ -93,3 +94,34 @@ Use stable, unique nonempty values. Keep the confirmed value in the parent and r
 to skip focus and submission. The ref and label target the visible input. Localize `listLabel`,
 `toggleLabel` and `emptyMessage`. The wrapper accepts `className` and `style`, including
 `--s2g-combobox-height` for the maximum popup height (default `16rem`).
+
+### Load suggestions as you type
+
+Pass `loadOptions` to search by city, airport code or other application data. The list shows
+`options` on opening and when the query is blank. Include the label for any preselected value
+there, or use `[]` for no initial options. The field keeps the label of a choice made from
+loaded results, even if it is missing from the initial list.
+
+```tsx
+<Combobox
+  aria-label="Destination airport"
+  options={popularAirports}
+  value={airport}
+  onValueChange={setAirport}
+  loadOptions={searchAirports}
+  loadingMessage="Searching airports…"
+  emptyMessage="No airports found."
+  errorMessage="Airport search failed. Try another city or code."
+/>
+```
+
+- Supply a stable function `searchAirports(query, signal)` returning a promise of options.
+  The query is trimmed. Results appear in the returned order without local filtering. Resolve
+  with `[]` for no matches and reject on failure. Editing the query starts another search.
+- Pass the `AbortSignal` to your data source. Changing the query or loader, closing the popup
+  or unmounting cancels the request. Late results and errors are ignored even if the data
+  source cannot cancel. See the [local simulation](../examples/gallery/Combobox.example.tsx).
+- While loading, clear the options and active descendant and set `aria-busy="true"` on the
+  listbox. Use the adjacent `role="status"` for loading, empty and error messages. Set
+  `data-state="loading"` or `data-state="error"` on the status for the corresponding style.
+  Clear the busy state on completion. Only a choice can change the confirmed value.
