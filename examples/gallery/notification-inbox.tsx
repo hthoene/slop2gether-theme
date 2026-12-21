@@ -5,30 +5,35 @@ type Notification = { id: string; sender: string; message: string; read: boolean
 type InboxProps = {
   notifications: readonly Notification[];
   onMarkRead: (ids: string[]) => void;
+  onMarkUnread: (id: string) => void;
 };
 
-function NotificationRow({ item, onRead }: { item: Notification; onRead: () => void }) {
+function NotificationRow({ item, onToggle }: { item: Notification; onToggle: () => void }) {
+  const action = item.read ? 'Mark as unread' : 'Mark as read';
   return (
     <Stack role="listitem" direction="row" justify="space-between" gap="small">
       <Stack direction="row" style={{ flex: '1 1 16rem' }}>
         <Avatar name={item.sender} aria-hidden="true" />
         <div style={{ flex: 1 }}>
-          <strong>{item.sender}</strong>
+          <Stack direction="row" gap="small">
+            <strong>{item.sender}</strong>
+            {item.read ? <Badge>Read</Badge> : <Badge variant="info">Unread</Badge>}
+          </Stack>
           <div style={{ color: 'var(--s2g-text-secondary)' }}>{item.message}</div>
         </div>
       </Stack>
-      {item.read ? (
-        <Badge>Read</Badge>
-      ) : (
-        <Button aria-label={`Mark as read: ${item.sender} — ${item.message}`} onClick={onRead}>
-          Mark as read
-        </Button>
-      )}
+      <Button
+        style={{ inlineSize: '9rem' }}
+        aria-label={`${action}: ${item.sender} — ${item.message}`}
+        onClick={onToggle}
+      >
+        {action}
+      </Button>
     </Stack>
   );
 }
 
-export function NotificationInbox({ notifications, onMarkRead }: InboxProps) {
+export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: InboxProps) {
   const [view, setView] = useState('all');
   const filter = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -36,10 +41,12 @@ export function NotificationInbox({ notifications, onMarkRead }: InboxProps) {
   const visible = view === 'all' ? notifications : unread;
 
   function markRead(item?: Notification) {
-    const buttons = list.current?.querySelectorAll('button');
-    const index = item ? unread.indexOf(item) : -1;
-    const next = item && (buttons?.[index + 1] ?? buttons?.[index - 1]);
-    (next ?? filter.current?.querySelector<HTMLInputElement>('input:checked'))?.focus();
+    if (!item || view === 'unread') {
+      const buttons = list.current?.querySelectorAll('button');
+      const index = item ? visible.indexOf(item) : -1;
+      const next = item && (buttons?.[index + 1] ?? buttons?.[index - 1]);
+      (next ?? filter.current?.querySelector<HTMLInputElement>('input:checked'))?.focus();
+    }
     onMarkRead(item ? [item.id] : unread.map(({ id }) => id));
   }
 
@@ -68,7 +75,11 @@ export function NotificationInbox({ notifications, onMarkRead }: InboxProps) {
       {visible.length ? (
         <Stack ref={list} role="list" aria-label="Notifications" gap="large">
           {visible.map((item) => (
-            <NotificationRow key={item.id} item={item} onRead={() => markRead(item)} />
+            <NotificationRow
+              key={item.id}
+              item={item}
+              onToggle={() => (item.read ? onMarkUnread(item.id) : markRead(item))}
+            />
           ))}
         </Stack>
       ) : (
@@ -116,14 +127,17 @@ const sample = [
 export function NotificationInboxDemo() {
   const [notifications, setNotifications] = useState(sample);
 
+  function setRead(ids: string[], read: boolean) {
+    setNotifications((items) =>
+      items.map((item) => (ids.includes(item.id) ? { ...item, read } : item)),
+    );
+  }
+
   return (
     <NotificationInbox
       notifications={notifications}
-      onMarkRead={(ids) => {
-        setNotifications((items) =>
-          items.map((item) => (ids.includes(item.id) ? { ...item, read: true } : item)),
-        );
-      }}
+      onMarkRead={(ids) => setRead(ids, true)}
+      onMarkUnread={(id) => setRead([id], false)}
     />
   );
 }
