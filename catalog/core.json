@@ -170,7 +170,7 @@
     },
     {
       "name": "Pagination",
-      "useWhen": "Browse pages of a list or table, or jump directly to a page by number.",
+      "useWhen": "Browse a list or table using numbered pages or jump to a page by typing its number.",
       "selector": ".s2g-pagination",
       "spec": "pagination.md"
     },

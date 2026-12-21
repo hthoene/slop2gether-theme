@@ -1,4 +1,5 @@
-import { forwardRef, useState } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { connectPageNumbers } from '@slop2gether/theme/components/pagination.mjs';
 import { classes, type ControlProps } from './control.js';
 
 type Direction = 'first' | 'previous' | 'next' | 'last';
@@ -8,6 +9,8 @@ export type PaginationProps = Omit<ControlProps<'nav'>, 'children'> & {
   page: number;
   pageCount: number;
   onPageChange: (page: number) => void;
+  showPageNumbers?: boolean;
+  pageLabel?: (page: number) => string;
   labels?: Partial<Record<Direction | 'page', string>>;
 };
 
@@ -61,8 +64,52 @@ function PageNumber({
   );
 }
 
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+function pageItems(page: number, count: number) {
+  if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
+  if (page <= 4) return [1, 2, 3, 4, 5, 'end', count];
+  if (page >= count - 3) return [1, 'start', count - 4, count - 3, count - 2, count - 1, count];
+  return [1, 'start', page - 1, page, page + 1, 'end', count];
+}
+
+function PageNumbers({
+  page,
+  pageCount,
+  onPageChange,
+  pageLabel = (number) => `Page ${number}`,
+}: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange' | 'pageLabel'>) {
+  const pages = useRef<HTMLSpanElement>(null);
+  useClientLayoutEffect(() => connectPageNumbers(pages.current!), []);
+  return (
+    <span ref={pages} className="s2g-pagination-pages">
+      <span>
+        {pageItems(page, pageCount).map((item) =>
+          typeof item === 'number' ? (
+            <button
+              key={item}
+              type="button"
+              aria-current={item === page ? 'page' : undefined}
+              aria-label={pageLabel(item)}
+              onClick={() => {
+                if (item !== page) onPageChange(item);
+              }}
+            >
+              {item}
+            </button>
+          ) : (
+            <span key={item} aria-hidden="true">
+              …
+            </span>
+          ),
+        )}
+      </span>
+    </span>
+  );
+}
+
 export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagination(
-  { page, pageCount, onPageChange, labels, className, ...props },
+  { page, pageCount, onPageChange, labels, showPageNumbers, pageLabel, className, ...props },
   ref,
 ) {
   if (!Number.isSafeInteger(pageCount) || pageCount < 2) return null;
@@ -100,6 +147,14 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     <nav {...props} className={classes('s2g-pagination', className)} ref={ref}>
       {button('first', 1)}
       {button('previous', current - 1)}
+      {showPageNumbers && (
+        <PageNumbers
+          page={current}
+          pageCount={pageCount}
+          onPageChange={onPageChange}
+          pageLabel={pageLabel}
+        />
+      )}
       <PageNumber
         page={current}
         pageCount={pageCount}

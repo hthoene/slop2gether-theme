@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pagination } from '@slop2gether/react';
+import { Pagination, Switch } from '@slop2gether/react';
 
 const issues = Array.from({ length: 72 }, (_, index) => {
   const date = new Date(2020, index, 1);
@@ -8,10 +8,15 @@ const issues = Array.from({ length: 72 }, (_, index) => {
 
 export function PaginationDemo() {
   const [page, setPage] = useState(6);
+  const [numbered, setNumbered] = useState(true);
   const start = (page - 1) * 3;
 
   return (
-    <>
+    <div className="field-demo">
+      <label className="row">
+        Numbers if space allows
+        <Switch checked={numbered} onChange={(event) => setNumbered(event.currentTarget.checked)} />
+      </label>
       <ol className="issues" aria-label="Monthly issues" start={start + 1}>
         {issues.slice(start, start + 3).map((month) => (
           <li key={month}>{month}</li>
@@ -19,6 +24,7 @@ export function PaginationDemo() {
       </ol>
       <Pagination
         aria-label="Issue archive"
+        showPageNumbers={numbered}
         page={page}
         pageCount={issues.length / 3}
         onPageChange={setPage}
@@ -26,6 +32,6 @@ export function PaginationDemo() {
       <p role="status">
         Issues {start + 1}–{start + 3} of {issues.length}
       </p>
-    </>
+    </div>
   );
 }

@@ -8,6 +8,17 @@ Place a named navigation region next to a list or table with a known page count.
   <nav class="s2g-pagination" aria-label="Issue archive">
     <button type="button" aria-label="First page" aria-disabled="true">«</button>
     <button type="button" aria-label="Previous page" aria-disabled="true">‹</button>
+    <span class="s2g-pagination-pages">
+      <span>
+        <button type="button" aria-label="Page 1" aria-current="page">1</button>
+        <button type="button" aria-label="Page 2">2</button>
+        <button type="button" aria-label="Page 3">3</button>
+        <button type="button" aria-label="Page 4">4</button>
+        <button type="button" aria-label="Page 5">5</button>
+        <span aria-hidden="true">…</span>
+        <button type="button" aria-label="Page 24">24</button>
+      </span>
+    </span>
     <span>
       <input
         type="number"
@@ -32,13 +43,24 @@ Place a named navigation region next to a list or table with a known page count.
 - **State** — Number pages from 1. Hide navigation for zero or one page. After filtering, reset
   or clamp the page before reading results. Keep the field, its maximum, the total and the
   result status in sync. Place the navigation outside other forms to isolate validation.
-- **Interaction** — Wire the four buttons in the order shown. Keep unavailable actions focusable
+- **Interaction** — Wire the four directional buttons. Keep unavailable actions focusable
   with `aria-disabled="true"` and guard their handlers. Tab moves between controls. Enter or
   Space activates a button. In the field, type a page or use Up and Down, then press Enter.
   Validate the range before updating results. Escape or leaving the field cancels an uncommitted edit.
 - **Layout** — Below 18rem of available width, the first and last buttons disappear. The field
   still reaches any page. Set its width for the longest page number. Override `--s2g-primary`
   and `--s2g-on-primary` together on the navigation to change the current page treatment locally.
+
+## Numbered pages
+
+The `.s2g-pagination-pages` group is optional. Omit it for field-only navigation. To enable it,
+call `connectPageNumbers(group)` from `@slop2gether/theme/components/pagination.mjs` after
+mounting and call its returned cleanup on removal. It shows the numbers in place of the field
+and outer arrows only when the full row fits.
+
+Show up to seven slots. Keep both ends and the immediate neighbors visible, with a noninteractive
+ellipsis for each omitted range. Mark the current button with `aria-current="page"` and ignore
+repeat activation. Keep focus on the chosen page as the range shifts.
 
 ## React
 
@@ -61,6 +83,7 @@ export function Archive({ issues }: { issues: string[] }) {
       </ul>
       <Pagination
         aria-label="Issue archive"
+        showPageNumbers
         page={current}
         pageCount={pageCount}
         onPageChange={setPage}
@@ -70,6 +93,9 @@ export function Archive({ issues }: { issues: string[] }) {
   );
 }
 ```
+
+Omit `showPageNumbers` to always use the field. Set `pageLabel` to translate number button
+names, for example `pageLabel={(number) => "Go to page " + number}`.
 
 `page` is controlled. `onPageChange` receives a different, valid page number. Use the optional
 `labels` object to translate `first`, `previous`, `page`, `next` and `last`. Include the Enter
