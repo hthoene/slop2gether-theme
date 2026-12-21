@@ -4,6 +4,7 @@ import {
   Dialog,
   Disclosure,
   FormField,
+  SegmentedControl,
   SidebarItem,
   Tabs,
   TextField,
@@ -94,26 +95,42 @@ export function TabsDemo() {
   );
 }
 
+const placements = [
+  { value: 'start', label: 'Start' },
+  { value: 'center', label: 'Center' },
+  { value: 'end', label: 'End' },
+] as const;
+
 export function DialogDemo() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [placement, setPlacement] = useState('end');
   const [title, setTitle] = useState('Studio notes');
   const [draft, setDraft] = useState(title);
   return (
     <>
-      <Button onClick={() => dialog.current?.showModal()}>Edit title</Button>
+      <div className="field-demo">
+        <SegmentedControl
+          label="Dialog placement"
+          items={placements}
+          value={placement}
+          onValueChange={setPlacement}
+        />
+        <Button onClick={() => dialog.current?.showModal()}>Edit title</Button>
+      </div>
       <p role="status">Title: {title}</p>
-      <Dialog ref={dialog} aria-labelledby="edit-title">
+      <Dialog
+        ref={dialog}
+        placement={placements.find((item) => item.value === placement)?.value}
+        aria-labelledby="edit-title"
+        aria-describedby="newsletter-details"
+      >
         <h2 className="s2g-dialog-title" id="edit-title">
-          Edit title
+          Newsletter details
         </h2>
-        <form
-          className="s2g-dialog-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setTitle(draft.trim());
-            dialog.current?.close();
-          }}
-        >
+        <p className="s2g-dialog-description" id="newsletter-details">
+          Sent every Friday to 348 subscribers.
+        </p>
+        <form className="s2g-dialog-form" method="dialog" onSubmit={() => setTitle(draft.trim())}>
           <FormField
             label="Title"
             hint="Click or tap outside, press Escape or choose Close to keep your draft."
