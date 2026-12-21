@@ -63,10 +63,11 @@ and can be left open. Filtering and grouping use UTC, with the newest events fir
 ## Notification inbox template
 
 Choose **Templates** or open `#example-notification-inbox`. Search for `notes Maya` to match
-words across the sender and message in any order. Try `studio notes` and switch between **All**
-and **Unread**. **Mark matches as read** affects only unread matches. Clear the search to
-mark all unread notifications as read. **Undo** restores the last batch even if you change
-the search or view. Later changes to individual notifications are kept.
+words across the sender and message in any order. Try `studio notes` and switch between **All**,
+**Unread** and **Read**. **Mark matches as read** affects only visible unread matches and is
+disabled in **Read**. Clear the search in **All** or **Unread** to mark all unread notifications
+as read. **Undo** restores the last batch even if you change the search or view. Later changes to
+individual notifications are kept.
 
 Copy [NotificationInbox](notification-inbox.tsx) from **Code examples** into a themed React app.
 Pass `notifications` with unique IDs, sender names, messages and read flags in display order.
