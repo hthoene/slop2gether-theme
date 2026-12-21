@@ -16,6 +16,8 @@ export type TimeRange = { start: string; end: string };
 
 export type TimeRangePreset = TimeRange & { label: string; disabledReason?: string };
 
+type RangeConflict = (time: string, reason: string | undefined) => string;
+
 export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
   Pick<
     TimeFieldProps,
@@ -41,7 +43,8 @@ export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     endName?: string;
     allowOvernight?: boolean;
     checkInteriorTimes?: boolean;
-    disabledTimeError?: string | ((time: string, reason: string | undefined) => string);
+    disabledTimeError?: string | RangeConflict;
+    rangeConflict?: RangeConflict;
     minMinutes?: number;
     minMinutesError?: string;
     maxMinutes?: number;
@@ -76,6 +79,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       endName,
       allowOvernight = false,
       checkInteriorTimes,
+      rangeConflict,
       disabledTimeError = defaultDisabledTimeError,
       minMinutes,
       minMinutesError = `Choose a range of at least ${minMinutes} ${minMinutes === 1 ? 'minute' : 'minutes'}.`,
@@ -143,10 +147,18 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       return [hint, label].filter(Boolean).join(' ');
     }
     function preview(endpoint: keyof TimeRange) {
-      if (!duration) return;
+      const conflict = checkInteriorTimes && disabledTimes?.length ? rangeConflict : undefined;
+      if (!duration && !conflict) return;
       return (time: string) => {
-        const proposal = getTimeRangeDetails({ ...range, [endpoint]: time });
-        return proposal.durationMs === null ? '' : describe(proposal);
+        const proposal = getTimeRangeDetails({
+          ...range,
+          [endpoint]: time,
+          disabledReason: conflict ? disabledReason : undefined,
+        });
+        if (proposal.disabledTime && conflict) {
+          return conflict(proposal.disabledTime, proposal.disabledReason).trim();
+        }
+        return duration && proposal.durationMs !== null ? describe(proposal) : '';
       };
     }
     function fieldError(key: keyof TimeRange) {
