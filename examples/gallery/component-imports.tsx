@@ -25,6 +25,7 @@ declare const catalogExamples: Record<
     react: string[];
     variables: CSSVariable[];
     imports?: string[];
+    related?: string[];
     stylesheets?: StylesheetLinks & { stylesheet: string };
     importedBy?: StylesheetLinks;
   }
@@ -193,15 +194,26 @@ function LinkRow({ links, onVisit }: LinkRowProps) {
   );
 }
 
-export function ExampleLinks({ name, links, onVisit }: LinkRowProps & { name: string }) {
-  if (!links.length) return null;
+type ExampleLinksProps = LinkRowProps & { name: string; related?: LinkRowProps['links'] };
+
+export function ExampleLinks({ name, links, related, onVisit }: ExampleLinksProps) {
   const isTemplate = !!catalogExamples[name].imports;
   const label = isTemplate ? `Components used in ${name}` : `Templates using ${name}`;
   return (
-    <nav className="template-components" aria-label={label}>
-      <strong>{isTemplate ? 'Components used' : 'Used in templates'}</strong>
-      <LinkRow links={links} onVisit={onVisit} />
-    </nav>
+    <>
+      {related && related.length > 0 && (
+        <nav className="template-components" aria-label={`Related components for ${name}`}>
+          <strong>Related components in the catalog</strong>
+          <LinkRow links={related} onVisit={onVisit} />
+        </nav>
+      )}
+      {links.length > 0 && (
+        <nav className="template-components" aria-label={label}>
+          <strong>{isTemplate ? 'Components used' : 'Used in templates'}</strong>
+          <LinkRow links={links} onVisit={onVisit} />
+        </nav>
+      )}
+    </>
   );
 }
 

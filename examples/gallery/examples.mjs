@@ -57,7 +57,7 @@ if (import.meta.main) {
     components.map((component) => [
       component.name,
       {
-        ...readExamples(join(catalog, component.spec)),
+        ...readExamples(component, components, catalog),
         stylesheets: stylesheetImports(component),
         importedBy: { direct: [], indirect: [] },
         variables: componentTokens(component, catalog),
