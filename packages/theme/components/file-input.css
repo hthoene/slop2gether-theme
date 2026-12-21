@@ -58,6 +58,30 @@
     }
   }
 
+  & > .s2g-file-total:not(:empty) {
+    margin-block-start: var(--s2g-space-3);
+    padding-block-start: var(--s2g-space-2);
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+    overflow-wrap: anywhere;
+
+    & > div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--s2g-space-1) var(--s2g-space-2);
+      font-weight: var(--s2g-weight-medium);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  & .s2g-file-error {
+    display: block;
+    color: var(--s2g-danger);
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-medium);
+    white-space: normal;
+  }
+
   & > ul {
     margin: var(--s2g-space-2) 0 0;
     padding-inline-start: var(--s2g-space-5);
@@ -74,14 +98,6 @@
       color: var(--s2g-text-secondary);
       font-size: var(--s2g-font-size-sm);
       font-variant-numeric: tabular-nums;
-      white-space: normal;
-    }
-
-    & .s2g-file-error {
-      display: block;
-      color: var(--s2g-danger);
-      font-size: var(--s2g-font-size-sm);
-      font-weight: var(--s2g-weight-medium);
       white-space: normal;
     }
 

@@ -14,6 +14,8 @@ import { IconButton } from './icon-button.js';
 type FileValidation = {
   validateAccept?: boolean;
   maxFileSize?: number;
+  maxTotalSize?: number;
+  totalSizeError?: string;
   formatError?: string;
   sizeError?: string;
 };
@@ -23,6 +25,8 @@ export type FileInputProps = FileValidation &
     dropLabel?: string;
     previewImages?: boolean;
     showFileSize?: boolean;
+    showTotalSize?: boolean;
+    totalSizeLabel?: string;
     locale?: string;
     removeLabel?: (name: string, index: number) => string;
   };
@@ -43,6 +47,17 @@ function fileError(file: File, formats: string[], rules: FileValidation) {
     errors.push(rules.sizeError || `File exceeds the limit of ${rules.maxFileSize} bytes.`);
   }
   return errors.join(' ');
+}
+
+function selectionTotal(files: File[], rules: FileInputProps, id: string) {
+  const { maxTotalSize, showTotalSize, totalSizeError, locale } = rules;
+  const bytes = files.reduce((sum, file) => sum + file.size, 0);
+  const size = showTotalSize && files.length ? formatFileSize(bytes, locale) : undefined;
+  const error =
+    maxTotalSize !== undefined && bytes > maxTotalSize
+      ? totalSizeError || `Total size exceeds the limit of ${formatFileSize(maxTotalSize, locale)}.`
+      : '';
+  return { id, size, error };
 }
 
 function ImagePreview({ file }: { file: File }) {
@@ -118,7 +133,7 @@ function useDropZone({ dropLabel, ...props }: FileInputProps) {
 function useFileSelection(
   formId: string | undefined,
   describedBy: string | undefined,
-  rules: FileValidation & { accept?: string },
+  rules: FileInputProps,
 ) {
   const input = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -150,7 +165,8 @@ function useFileSelection(
   }));
   const invalid = rows.filter((row) => row.error);
   const first = invalid[0];
-  const message = first ? `${first.file.name}: ${first.error}` : '';
+  const total = selectionTotal(files, rules, `${baseId}-total`);
+  const message = first ? `${first.file.name}: ${first.error}` : total.error;
   useEffect(() => {
     if (!message) return;
     const field = input.current!;
@@ -158,13 +174,15 @@ function useFileSelection(
     return () => field.setCustomValidity('');
   }, [input, message]);
 
-  const descriptions = [describedBy, ...invalid.map((row) => row.id)].filter(Boolean);
+  const descriptions = [describedBy, ...invalid.map((row) => row.id)];
+  if (total.size || total.error) descriptions.push(total.id);
   return {
     input,
     setFiles,
     rows,
-    invalid: !!first,
-    describedBy: descriptions.join(' ') || undefined,
+    invalid: !!message,
+    total,
+    describedBy: descriptions.filter(Boolean).join(' ') || undefined,
   };
 }
 
@@ -173,10 +191,14 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     onChange,
     previewImages,
     showFileSize,
+    showTotalSize,
+    totalSizeLabel = 'Total size',
     locale,
     removeLabel = (name) => `Remove ${name}`,
     validateAccept,
     maxFileSize,
+    maxTotalSize,
+    totalSizeError,
     formatError,
     sizeError,
     ...props
@@ -184,15 +206,19 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   ref,
 ) {
   const { inputProps, prompt } = useDropZone(props);
-  const { input, setFiles, rows, invalid, describedBy } = useFileSelection(
+  const { input, setFiles, rows, invalid, describedBy, total } = useFileSelection(
     props.form,
     inputProps['aria-describedby'],
     {
       accept: props.accept,
       validateAccept,
       maxFileSize,
+      maxTotalSize,
       formatError,
       sizeError,
+      totalSizeError,
+      showTotalSize,
+      locale,
     },
   );
   useImperativeHandle(ref, () => input.current!, []);
@@ -247,6 +273,17 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
           </li>
         ))}
       </ul>
+      {(showTotalSize || maxTotalSize !== undefined) && (
+        <div className="s2g-file-total" id={total.id} role="status">
+          {total.size && (
+            <div>
+              <span>{totalSizeLabel}</span>
+              <bdi lang={locale}>{total.size}</bdi>
+            </div>
+          )}
+          {total.error && <span className="s2g-file-error">{total.error}</span>}
+        </div>
+      )}
     </div>
   );
 });

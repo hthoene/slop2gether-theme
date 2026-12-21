@@ -105,6 +105,17 @@ It uses [formatNumber](formatted-number.md) with the runtime locale by default. 
 in its own `bdi` so it can wrap below the filename. To hide sizes, append just `name` to the item.
 Compare limits against `file.size` in bytes because the display rounds to two decimal places.
 
+To show the total, sum the original byte counts on each change and reset. Format the sum once.
+Place a status region after the list and include its ID in the input's `aria-describedby` when
+it has content. Clear the region when the selection is empty.
+
+```html
+<div class="s2g-file-total" id="attachments-total" role="status">
+  <div><span>Total size</span><bdi lang="en-US">3.5 MB</bdi></div>
+  <span class="s2g-file-error">Remove files to stay within the 3 MB total limit.</span>
+</div>
+```
+
 ## Local image previews
 
 The example uses a local object URL for each file with an `image/*` MIME type. Keep the filename
@@ -174,18 +185,21 @@ import { FileInput, FormField } from '@slop2gether/react';
 
 export function Attachments() {
   return (
-    <FormField label="Attachments" hint="PDF or PNG, up to 2 MB each.">
+    <FormField label="Attachments" hint="PDF or PNG, up to 2 MB each and 3 MB total.">
       <FileInput
         name="attachments"
         multiple
         previewImages
         showFileSize
+        showTotalSize
         locale="en-US"
         accept=".pdf,.png,application/pdf,image/png"
         validateAccept
         maxFileSize={2_000_000}
+        maxTotalSize={3_000_000}
         formatError="Choose a PDF or PNG file."
         sizeError="File exceeds the 2 MB limit."
+        totalSizeError="Remove files to stay within the 3 MB total limit."
         dropLabel="Drop files here or choose files"
       />
     </FormField>
@@ -200,10 +214,16 @@ localize their accessible names. The index starts at zero.
 Set `previewImages` to show local thumbnails beside filenames for single or multiple selections.
 FileInput releases the object URLs on removal, replacement, reset, disabling previews or unmount.
 
-Set `showFileSize` to display each file's size next to its name. Change `locale` to reformat
-the selection in place. Sizes are hidden by default.
+Set `showFileSize` for individual sizes and `showTotalSize` for the combined size of a nonempty
+selection, including invalid files. Both displays are optional and hidden by default. Change
+`locale` to reformat sizes in place and `totalSizeLabel` to translate “Total size”.
 
-Both checks are optional. Set `validateAccept` to enforce the comma-separated `accept` hints.
+Set `maxTotalSize` in bytes to enforce an inclusive limit even when sizes are hidden. Use
+`totalSizeError` to customize the selection error. It updates on removal alongside the total.
+If both limits fail, the list and the summary show their own errors. Native validation reports
+the first invalid file before the total.
+
+All checks are optional. Set `validateAccept` to enforce the comma-separated `accept` hints.
 A filename extension, MIME type or wildcard such as `image/*` can match, ignoring case. Include
 extensions for files with no reported MIME type. Set `maxFileSize` in bytes per file, inclusive.
 Use `formatError` and `sizeError` to localize the messages. Both appear if both checks fail.
