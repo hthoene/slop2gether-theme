@@ -33,6 +33,27 @@
       font-variant-numeric: tabular-nums;
     }
 
+    &[data-fixed] {
+      grid-template-columns: auto minmax(0, 1fr) fit-content(40%);
+
+      & > span:last-child {
+        padding: var(--s2g-space-1) var(--s2g-space-2);
+        border-radius: var(--s2g-radius-sm);
+        background: var(--s2g-surface-sunken);
+        color: var(--s2g-text-secondary);
+        font-size: var(--s2g-font-size-sm);
+      }
+
+      @container (inline-size < 18em) {
+        grid-template-columns: auto minmax(0, 1fr);
+
+        & > span:last-child {
+          grid-column: 2;
+          justify-self: start;
+        }
+      }
+    }
+
     &[data-dragging] {
       background: var(--s2g-accent-soft);
     }

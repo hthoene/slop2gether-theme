@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { ReorderableList, Switch, Typography } from '@slop2gether/react';
+import type { ReorderableListItem } from '@slop2gether/react/reorderable-list';
 import type { Example } from './gallery';
 
 function ReorderableListDemo() {
   const [showBoundaryButtons, setShowBoundaryButtons] = useState(true);
-  const [sections, setSections] = useState([
+  const [sections, setSections] = useState<ReorderableListItem[]>([
     { id: 'updates', label: 'Studio news' },
-    { id: 'events', label: 'Workshops and events' },
+    { id: 'events', label: 'Workshops and events', fixed: true },
     { id: 'interview', label: 'Artist interview' },
     { id: 'links', label: 'Recommended reading' },
   ]);
@@ -27,8 +28,9 @@ function ReorderableListDemo() {
         showBoundaryButtons={showBoundaryButtons}
       />
       <Typography variant="caption">
-        Use Enter or Space on an arrow to move a section. Drag the six dots to the insertion line.
-        Press Escape or release outside the list to cancel.
+        Drag the six dots or use the arrows to move Studio news past Workshops and events. The
+        events section stays in second place. Press Escape or release outside the list to cancel a
+        drag.
       </Typography>
     </div>
   );
