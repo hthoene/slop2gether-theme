@@ -16,6 +16,7 @@ import componentAliases from '../../packages/theme/bin/component-aliases.json';
 import { ActivityHistoryDemo } from './activity-history';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { FileUpload } from './file-upload';
+import { InterruptedSaveDemo } from './interrupted-save';
 import { KeyboardShortcutsDemo } from './keyboard-shortcuts';
 import { ListDetailDemo } from './list-detail';
 import { MetricsDashboardDemo } from './metrics-dashboard';
@@ -267,6 +268,17 @@ const cards = [
       'Register for a workshop with sample details. Review and edit your answers before submitting locally.',
     icon: 'M6 3h12v18H6z M9 7h6 M9 11h6 M9 15l2 2 4-4',
     render: MultiStepForm,
+  },
+  {
+    name: 'Interrupted save',
+    group: 'Templates',
+    id: 'example-interrupted-save',
+    selector:
+      'DraftForm FormField TextField Textarea Button Notice Stack offline connection error retry',
+    useWhen:
+      'Edit the draft and save. This local demo drops the connection on the first attempt. Retry without retyping.',
+    icon: 'M3 3l18 18 M6 6a7 7 0 0 0-1 5 4 4 0 0 0 1 8h10 M10 4a7 7 0 0 1 8 6 5 5 0 0 1 3 8',
+    render: InterruptedSaveDemo,
   },
   {
     name: 'Sign-in form',

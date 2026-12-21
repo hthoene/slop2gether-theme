@@ -95,6 +95,17 @@ Copy [MultiStepForm](multi-step-form.tsx) from **Code examples** into a themed R
 Replace the sample sessions and submit `draft` in the review branch of `advance`. Set
 `submitted` only after a successful response and keep the draft available on failure.
 
+## Interrupted save template
+
+Open `#example-interrupted-save` under **Templates**. Edit the workshop and choose **Save draft**.
+The first attempt simulates a dropped connection. Keep editing or choose **Retry save** right
+away. The demo runs in memory. Reset the example to repeat the interruption.
+
+Copy [DraftForm](interrupted-save.tsx) from **Code examples** into a themed React app. Pass
+`initialDraft` and an `onSave` callback that resolves on success and rejects on connection loss.
+Each retry submits the current draft. Use an idempotent save so a lost response cannot create
+a duplicate.
+
 ## Sign-in form template
 
 Open `#example-sign-in-form` under **Templates**. Change the sample password to see an error,

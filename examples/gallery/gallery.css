@@ -312,6 +312,7 @@ article {
 :is(
     #example-activity-history,
     #example-file-upload,
+    #example-interrupted-save,
     #example-list-detail,
     #example-notification-inbox,
     #example-metrics-dashboard,
