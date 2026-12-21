@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Checkbox,
   CodeBlock,
   CopyButton,
   Disclosure,
@@ -195,10 +196,26 @@ function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
   );
 }
 
-type FavoriteImportsProps = { components: { name: string; spec: string }[]; hasTemplates: boolean };
+type ImportComponent = { name: string; spec: string };
+type FavoriteImportsProps = { components: ImportComponent[]; hasTemplates: boolean };
+
+function useComponentImports(components: ImportComponent[], label: string) {
+  const [includeBase, setIncludeBase] = useState(true);
+  const baseOption = (
+    <label className="s2g-choice">
+      <Checkbox
+        aria-label={`Include base.css for ${label}`}
+        checked={includeBase}
+        onChange={(event) => setIncludeBase(event.currentTarget.checked)}
+      />
+      Include base.css
+    </label>
+  );
+  return { ...formatComponentImports(components, includeBase), baseOption };
+}
 
 export function FavoriteImports({ components, hasTemplates }: FavoriteImportsProps) {
-  const { css, react } = formatComponentImports(components);
+  const { css, react, baseOption } = useComponentImports(components, 'all favorites');
   return (
     <Disclosure
       className="theme-settings favorite-imports"
@@ -209,6 +226,7 @@ export function FavoriteImports({ components, hasTemplates }: FavoriteImportsPro
         <p>Star a component to copy its imports here.</p>
       ) : (
         <>
+          {baseOption}
           <CodeBlock
             label="CSS"
             text={css}
@@ -232,11 +250,12 @@ export function ComponentImports({
   spec,
   codeMatches,
 }: CodeExamplesProps & { spec: string }) {
-  const { css, react } = formatComponentImports([{ name, spec }]);
+  const { css, react, baseOption } = useComponentImports([{ name, spec }], name);
 
   return (
     <>
       <Disclosure className="component-imports" summary="CSS & React imports">
+        {baseOption}
         <code>{css}</code>
         <CopyButton
           text={css}
