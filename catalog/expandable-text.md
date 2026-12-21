@@ -49,6 +49,10 @@ export function Studio({ description }: { description: string }) {
 Pass a string as the child. Line breaks are preserved. Translate both labels together.
 Native attributes and the ref target the wrapper.
 
+- **Search** — Pass a literal phrase or an array of terms to `highlightQuery` to mark matches
+  in both the preview and the full text. As in [Highlight](highlight.md), matching ignores case.
+  Add `ignoreAccents` to match “café” with “cafe”. Changing or clearing the query preserves
+  the current expansion state.
 - **Local state** — Omit `expanded` to start collapsed. Changing `lines` resets the preview.
 - **Controlled state** — Pass `expanded` and `onExpandedChange` to manage the preview in a parent.
   The button requests the next boolean value. The text follows `expanded` even when `lines` changes.
