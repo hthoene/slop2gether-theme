@@ -122,7 +122,7 @@
     },
     {
       "name": "ErrorSummary",
-      "useWhen": "Jump to invalid fields in other tabs, collapsed panels or closed sections without losing edits.",
+      "useWhen": "Find form errors by heading and jump to invalid fields in other tabs, collapsed panels or closed sections without losing edits.",
       "selector": ".s2g-error-summary",
       "spec": "error-summary.md"
     },

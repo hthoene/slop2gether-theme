@@ -8,7 +8,10 @@
   color: var(--s2g-text);
   overflow-wrap: anywhere;
 
-  & > strong {
+  & > :is(strong, h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
     font-weight: var(--s2g-weight-semibold);
   }
 
