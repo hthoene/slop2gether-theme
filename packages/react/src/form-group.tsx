@@ -1,11 +1,11 @@
 import { forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
-import { useFieldMessages } from './field-messages.js';
+import { useFieldMessages, type FieldErrors } from './field-messages.js';
 
 export type FormGroupProps = ControlProps<'fieldset'> & {
   legend: ReactNode;
   hint?: string;
-  error?: string | null;
+  error?: FieldErrors;
   children: ReactNode;
 };
 

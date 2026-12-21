@@ -112,13 +112,14 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
 }
 
 export function FormFieldDemo() {
-  const [name, setName] = useState('ui');
+  const [name, setName] = useState('2A');
+  const errors = [];
+  if (name.length < 3) errors.push('Use at least three characters.');
+  if (name && !/^[a-z]/i.test(name)) errors.push('Start with a letter.');
+  if (/[^a-z0-9-]/.test(name)) errors.push('Use only lowercase letters, digits and hyphens.');
+
   return (
-    <FormField
-      label="Workspace ID"
-      hint="Use at least three characters."
-      error={name.trim().length < 3 ? 'Enter a longer ID.' : null}
-    >
+    <FormField label="Workspace ID" hint="This appears in your URL. Try studio-42." error={errors}>
       <TextField value={name} onChange={(e) => setName(e.target.value)} />
     </FormField>
   );
