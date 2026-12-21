@@ -128,6 +128,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
     const rules = { min, max, minDays, maxDays, isDateDisabled, checkInteriorDates };
     const { issue, days, disabledDate } = getRangeDetails(value, rules);
     const pending = Boolean(value.start) !== Boolean(value.end);
+    const ariaDisabled = group['aria-disabled'];
     const limitMessages = { tooShort: minDaysError, tooLong: maxDaysError };
     const fieldProps = {
       getRange: () => (issue ? undefined : value),
@@ -149,6 +150,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       dayCount: value.start || value.end ? dayCount : undefined,
       form: group.form,
       lang: group.lang,
+      'aria-disabled': ariaDisabled,
       min,
       max,
       required,
@@ -190,7 +192,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
           className="s2g-date-range-presets"
           clearLabel={clearLabel}
           presets={presets}
-          readOnly={readOnly}
+          readOnly={readOnly || ariaDisabled === true || ariaDisabled === 'true'}
           value={value}
           onValueChange={onValueChange}
           isEqual={(left, right) => left === right}
