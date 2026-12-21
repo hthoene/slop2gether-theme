@@ -38,7 +38,7 @@ function advance(item: SimulatedUpload): SimulatedUpload {
 
 function useSimulatedUploads(failFirstAttempt: boolean) {
   const [{ items }, setQueue] = useState(() => schedule([]));
-  const input = useRef<HTMLInputElement>(null);
+  const [removed, setRemoved] = useState(new Set<string>());
   const nextId = useRef(0);
   const active = items.some((item) => item.status === 'uploading');
 
@@ -82,20 +82,26 @@ function useSimulatedUploads(failFirstAttempt: boolean) {
   }
 
   function clearUploads(ids: string[]) {
-    const cleared = new Set(ids);
-    if (cleared.size === items.length) input.current?.focus();
+    setRemoved(new Set(ids));
     setQueue((current) => ({
       ...current,
-      items: current.items.filter((item) => !cleared.has(item.id)),
+      items: current.items.filter((item) => !removed.has(item.id)),
     }));
   }
 
-  return { input, items, addFiles, update, clearUploads };
+  return {
+    items: items.filter((item) => !removed.has(item.id)),
+    addFiles,
+    update,
+    clearUploads,
+    undoRemoval: removed.size ? () => setRemoved(new Set()) : undefined,
+  };
 }
 
 export function FileUpload() {
   const [failFirstAttempt, setFailFirstAttempt] = useState(false);
-  const { input, items, addFiles, update, clearUploads } = useSimulatedUploads(failFirstAttempt);
+  const { items, addFiles, update, clearUploads, undoRemoval } =
+    useSimulatedUploads(failFirstAttempt);
 
   return (
     <Stack>
@@ -110,12 +116,7 @@ export function FileUpload() {
         label="Attachments"
         hint="Try three or more files. Two uploads are simulated at a time, entirely on your device."
       >
-        <FileInput
-          ref={input}
-          multiple
-          dropLabel="Drop files here or choose files"
-          onChange={addFiles}
-        />
+        <FileInput multiple dropLabel="Drop files here or choose files" onChange={addFiles} />
       </FormField>
       <UploadList
         aria-label="Simulated uploads"
@@ -125,7 +126,9 @@ export function FileUpload() {
           uploading: 'Simulating upload',
           completed: 'Simulation complete',
           remove: 'Dismiss',
+          undoRemoval: 'Undo dismissal',
         }}
+        onUndoRemoval={undoRemoval}
         onPause={(id) => update([id], 'pause')}
         onResume={(id) => update([id], 'resume')}
         onCancel={(id) => update([id], 'cancel')}

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button, SegmentedControl, UploadList, type UploadItem } from '@slop2gether/react';
 import type { Example } from './gallery';
 
@@ -37,7 +37,8 @@ function advance(item: UploadItem): UploadItem {
 function UploadListDemo() {
   const [items, setItems] = useState(initial);
   const [units, setUnits] = useState('decimal');
-  const simulation = useRef<HTMLButtonElement>(null);
+  const [removed, setRemoved] = useState(new Set<string>());
+  const visible = items.filter((item) => !removed.has(item.id));
   const canAdvance = items.some((item) => item.status === 'uploading' || item.status === 'queued');
 
   function update(ids: string[], status: 'canceled' | 'uploading' | 'paused') {
@@ -54,9 +55,8 @@ function UploadListDemo() {
   }
 
   function clearUploads(ids: string[]) {
-    const cleared = new Set(ids);
-    if (cleared.size === items.length) simulation.current?.focus();
-    setItems((current) => current.filter((item) => !cleared.has(item.id)));
+    setItems(visible);
+    setRemoved(new Set(ids));
   }
 
   return (
@@ -77,7 +77,9 @@ function UploadListDemo() {
         failedOnlyLabel="Failed only"
         showSizeSummary
         binary={units === 'binary'}
-        items={items}
+        items={visible}
+        onUndoRemoval={removed.size ? () => setRemoved(new Set()) : undefined}
+        labels={{ undoRemoval: `Undo removal (${removed.size})` }}
         onPause={(id) => update([id], 'paused')}
         onResume={(id) => update([id], 'uploading')}
         onCancel={(id) => update([id], 'canceled')}
@@ -90,7 +92,15 @@ function UploadListDemo() {
         onClearCompleted={clearUploads}
         onClearCanceled={clearUploads}
       />
-      <Button ref={simulation} onClick={() => setItems(canAdvance ? items.map(advance) : initial)}>
+      <Button
+        onClick={() => {
+          if (canAdvance) setItems(items.map(advance));
+          else {
+            setItems(initial);
+            setRemoved(new Set());
+          }
+        }}
+      >
         {canAdvance ? 'Advance simulated uploads' : 'Restart simulation'}
       </Button>
       <span>Local simulation only. No files are sent or deleted.</span>

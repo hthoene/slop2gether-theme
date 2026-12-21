@@ -35,6 +35,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
         Clear canceled uploads (0)
       </button>
       <button class="s2g-button" type="button">Go to first failed upload</button>
+      <button class="s2g-button" type="button">Undo removal</button>
     </li>
     <li data-status="paused" tabindex="-1">
       <div>
@@ -93,7 +94,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
 
 - For optional overall progress, count only completed files and set the maximum to all listed
   files, including failed and canceled ones. Update both numbers when rows change or leave.
-  Hide the entire list when empty.
+  When empty, show only the undo action if available. Otherwise hide the list.
 - For the optional size summary, sum the bytes of completed files and of all listed files
   separately. Include queued, active, paused, failed and canceled files only in the total.
   Show “Unknown” for each sum that depends on a missing or invalid size. Zero bytes is valid.
@@ -117,6 +118,8 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
 - Offer “Remove” only for completed, failed or canceled entries. Keep “Retry” first when
   available. Remove just the row and keep the file. If the removed row had focus, focus the
   next row or the previous one when removing the last row.
+- Offer “Undo removal” for the last removed row or batch. If removal empties the list, focus
+  this button. After undo, reveal and focus the first restored row.
 - Tab reaches each action. Enter and Space activate the native button. Include the filename in
   each row action's accessible name. On cancel, set `data-status="canceled"`, replace the status
   text with “Canceled”, remove progress and change the same button to “Retry”. On completion,
@@ -143,6 +146,7 @@ export function ExhibitionUploads({
   onCancel,
   onRetry,
   onRemove,
+  onUndoRemoval,
   onPauseAll,
   onResumeAll,
   onCancelAll,
@@ -157,6 +161,7 @@ export function ExhibitionUploads({
   | 'onCancel'
   | 'onRetry'
   | 'onRemove'
+  | 'onUndoRemoval'
   | 'onPauseAll'
   | 'onResumeAll'
   | 'onCancelAll'
@@ -177,6 +182,7 @@ export function ExhibitionUploads({
       onCancel={onCancel}
       onRetry={onRetry}
       onRemove={onRemove}
+      onUndoRemoval={onUndoRemoval}
       onPauseAll={onPauseAll}
       onResumeAll={onResumeAll}
       onCancelAll={onCancelAll}
@@ -210,7 +216,7 @@ Use `status: 'uploading'` or `'paused'` with optional numeric `progress` from 0 
 `'failed'` with an `error` message, `'canceled'` or `'completed'`. Override any status label,
 `pause`, `resume`, `cancel`, `retry`, `pauseAll`, `resumeAll`, `cancelAll`, `retryFailed`,
 `clearCompleted` or `clearCanceled` through `labels`. The ref and native attributes target the list.
-An empty array renders nothing.
+An empty array renders nothing unless undo is available.
 
 Supply `onPause` for uploading files and `onResume` for paused files. Each receives one file ID.
 Omit both for transfers that cannot pause. Keep cancellation available in either state. Change
@@ -219,7 +225,14 @@ the status once the service confirms the action and resume from the saved offset
 Pass `onRemove` to show a button labeled by `labels.remove` (default “Remove”) on `completed`,
 `failed` and `canceled` rows. Filter the supplied ID out of `items` without deleting the file.
 UploadList moves focus to a neighboring row when the focused row disappears. When removing
-the only row, move focus to a nearby control such as the file picker.
+the only row without undo, move focus to a nearby control such as the file picker.
+
+Pass `onUndoRemoval` only while the last removal can be undone. Translate the button with
+`labels.undoRemoval` (default “Undo removal”). Keep UploadList mounted even when `items` is empty.
+In the application, hide the IDs from the latest remove or clear action and discard the previous
+removal. On undo, reveal those IDs in place with their original status and omit the handler.
+Keep current progress and new files intact. Undo never retries a transfer. Clear the saved IDs
+when resetting the queue. The failure filter stays active if it includes the restored row.
 
 Set `firstErrorLabel` to a localized button label to jump to the first failed upload without
 changing any transfers. Canceled uploads are skipped. The button works without batch actions.
