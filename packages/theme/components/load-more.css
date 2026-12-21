@@ -1,0 +1,54 @@
+@import './button.css';
+@import './notice.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-load-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2g-space-3);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  & > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & > li {
+      padding-block: var(--s2g-load-more-padding, var(--s2g-space-2));
+
+      &:not(:last-child) {
+        border-block-end: var(--s2g-border-width) solid var(--s2g-border);
+      }
+
+      &:focus-visible {
+        outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+        outline-offset: var(--s2g-focus-offset);
+      }
+    }
+  }
+
+  & > .s2g-button {
+    display: inline-grid;
+    justify-self: center;
+
+    & > span {
+      grid-area: 1 / 1;
+    }
+
+    & > [aria-hidden='true'] {
+      visibility: hidden;
+    }
+  }
+
+  & > [role='status'] {
+    margin: 0;
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+
+    & > .s2g-notice {
+      text-align: start;
+    }
+  }
+}

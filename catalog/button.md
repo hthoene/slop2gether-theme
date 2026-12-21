@@ -60,6 +60,9 @@ Keep a status region mounted outside the busy button and update its text for ann
 after focus leaves. Guard the action itself if other controls can trigger it. On success or failure,
 clear the busy state, restore the previous disabled state and report the outcome.
 
+To keep focus during loading, [LoadMore](load-more.md) uses `aria-disabled="true"` with
+`aria-busy="true"` for the same indicator. This requires an explicit guard in the click handler.
+
 ## React
 
 ```tsx
