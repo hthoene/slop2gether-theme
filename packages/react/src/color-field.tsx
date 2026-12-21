@@ -1,9 +1,20 @@
-import { forwardRef, useId, useState, type ChangeEvent, type FocusEvent } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react';
 import { classes, type ControlProps } from './control.js';
 import { Button } from './button.js';
 import { Popover, type PopoverProps } from './popover.js';
 import { Slider } from './slider.js';
 
+const shortHexColor = /^#[0-9a-f]{3}$/i;
 const hexColor = /^#[0-9a-f]{6}$/i;
 
 export type ColorFieldProps = Pick<
@@ -22,6 +33,7 @@ export type ColorFieldProps = Pick<
 };
 
 function useHexDraft(value: string, onValueChange: ColorFieldProps['onValueChange']) {
+  const field = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<{ base: string; text: string; invalid: boolean }>();
   if (draft && draft.base !== value) setDraft(undefined);
 
@@ -35,10 +47,25 @@ function useHexDraft(value: string, onValueChange: ColorFieldProps['onValueChang
   }
 
   function validate() {
-    if (draft) setDraft({ ...draft, invalid: true });
+    const input = field.current;
+    if (!draft || !input || input.disabled || input.readOnly) return;
+    if (shortHexColor.test(input.value)) {
+      // FormData and blur handlers can read the field before React renders the new value.
+      input.value = input.value.replace(/[0-9a-f]/gi, '$&$&');
+      change(input.value);
+    } else if (!hexColor.test(input.value)) {
+      setDraft({ ...draft, invalid: true });
+    }
   }
 
-  return { text: draft?.text ?? value, invalid: draft?.invalid, change, validate };
+  useEffect(() => {
+    const form = field.current?.form;
+    if (!form || !draft || !shortHexColor.test(draft.text)) return;
+    form.addEventListener('submit', validate, true);
+    return () => form.removeEventListener('submit', validate, true);
+  });
+
+  return { field, text: draft?.text ?? value, invalid: draft?.invalid, change, validate };
 }
 
 function replaceChannel(color: string, index: number, level: number) {
@@ -126,8 +153,8 @@ function useColorField({
   palette,
   channelLabels,
   doneLabel,
-  hint = 'Pick a color or type #RRGGBB.',
-  formatError = 'Use # followed by six digits (0–9, A–F).',
+  hint = 'Pick a color or type #RGB or #RRGGBB.',
+  formatError = 'Use # followed by three or six digits (0–9, A–F).',
   className,
   style,
   onBlur,
@@ -136,7 +163,7 @@ function useColorField({
   const base = useId();
   const labelId = `${base}-label`;
   const messageId = `${base}-message`;
-  const { text, invalid, change, validate } = useHexDraft(value, onValueChange);
+  const { field, text, invalid, change, validate } = useHexDraft(value, onValueChange);
   const onChange = (event: ChangeEvent<HTMLInputElement>) => change(event.currentTarget.value);
   const picker = {
     triggerProps: {
@@ -154,12 +181,18 @@ function useColorField({
   };
   const input = {
     ...props,
+    ref: field,
     id: props.id ?? base,
     'aria-invalid': invalid || undefined,
     'aria-describedby': messageId,
     value: text,
     onChange,
     onInvalid: validate,
+    onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+      if (event.key === 'Enter' && !event.nativeEvent.isComposing && !event.defaultPrevented) {
+        validate();
+      }
+    },
     onBlur(event: FocusEvent<HTMLInputElement>) {
       validate();
       onBlur?.(event);
@@ -174,6 +207,7 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(
   function ColorField(props, ref) {
     const { wrapper, label, labelId, picker, input, message, messageId, invalid } =
       useColorField(props);
+    useImperativeHandle(ref, () => input.ref.current!, []);
 
     return (
       <div {...wrapper} data-s2g-popover-anchor="">
@@ -184,13 +218,12 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(
           <ColorPicker {...picker} />
           <input
             {...input}
-            ref={ref}
             className="s2g-text-field"
             type="text"
             dir="ltr"
             spellCheck={false}
             required
-            pattern="#[0-9a-fA-F]{6}"
+            pattern="#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?"
           />
         </div>
         <div

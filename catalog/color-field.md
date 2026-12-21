@@ -74,13 +74,13 @@ the base and `components/color-field.css`, which includes FormField, TextField, 
         dir="ltr"
         spellcheck="false"
         required
-        pattern="#[0-9a-fA-F]{6}"
+        pattern="#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?"
         aria-describedby="calendar-message"
         value="#168A73"
       />
     </div>
     <div id="calendar-message" class="s2g-form-field-hint" aria-live="polite">
-      Pick a color or type #RRGGBB.
+      Pick a color or type #RGB or #RRGGBB.
     </div>
   </div>
 </div>
@@ -101,8 +101,8 @@ the base and `components/color-field.css`, which includes FormField, TextField, 
     const error = !valid && (validate || !/^(#[0-9a-f]{0,5})?$/i.test(hex.value));
     hex.setAttribute('aria-invalid', String(error));
     message.className = error ? 's2g-form-field-error' : 's2g-form-field-hint';
-    message.textContent = error ? 'Use # followed by six digits (0–9, A–F).' : hint;
-    if (!valid) return;
+    message.textContent = error ? 'Use # followed by three or six digits (0–9, A–F).' : hint;
+    if (!valid || hex.value.length !== 7) return;
 
     const color = hex.value;
     panel.querySelector('code').textContent = color;
@@ -136,8 +136,21 @@ the base and `components/color-field.css`, which includes FormField, TextField, 
   panel.addEventListener('input', () => {
     choose('#' + sliders.map((s) => s.valueAsNumber.toString(16).padStart(2, '0')).join(''));
   });
+  function finish() {
+    if (hex.disabled || hex.readOnly) return;
+    if (/^#[0-9a-f]{3}$/i.test(hex.value)) {
+      choose(hex.value.replace(/[0-9a-f]/gi, '$&$&'));
+    } else {
+      update(true);
+    }
+  }
+
   hex.addEventListener('input', () => update());
-  hex.addEventListener('blur', () => update(true));
+  hex.addEventListener('blur', finish);
+  hex.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.isComposing && !event.defaultPrevented) finish();
+  });
+  hex.form?.addEventListener('submit', finish, true);
   hex.addEventListener('invalid', () => update(true));
   update();
 </script>
@@ -189,8 +202,10 @@ Apply `className` and `style` to customize the wrapper.
   Drag or tap a track to change the color.
 - Changes apply immediately. Done, Escape and clicking or tapping outside close the picker
   without submitting the form. Opening and closing alone preserves unfinished hex input.
-- Typing preserves letter case and previews the last complete color. Choosing a preset, moving a slider
-  or supplying a different React `value` replaces the draft. Malformed input shows an error
-  immediately, unfinished input on blur or attempted submission.
+- Type or paste `#RGB` and press Enter, leave the field or submit the form to expand it to
+  `#RRGGBB` (for example, `#abc` becomes `#aabbcc`). Keep typing to enter six digits instead.
+  The preview keeps the last complete color until expansion or the sixth digit. Letter case is preserved.
+- Choosing a preset, moving a slider or supplying a different React `value` replaces the draft.
+  Malformed input shows an error immediately, unfinished input on blur or attempted submission.
 - Adjust `--s2g-color-picker-width` (swatch button), `--s2g-popover-width` (panel) and
   `--s2g-color-field-gap` on the wrapper. The fields wrap when space is tight.
