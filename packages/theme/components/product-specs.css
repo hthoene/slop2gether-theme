@@ -1,11 +1,11 @@
 @import './section.css';
 @import './description-list.css';
 
-:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-product-specifications > div {
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-product-specs > div {
   container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s2g-product-specifications-group-gap, var(--s2g-space-5));
+  gap: var(--s2g-product-specs-group-gap, var(--s2g-space-5));
 
   & > div {
     display: grid;
@@ -16,7 +16,7 @@
 
     @container (inline-size >= 42em) {
       grid-template-columns:
-        min(30%, var(--s2g-product-specifications-heading-width, 14rem))
+        min(30%, var(--s2g-product-specs-heading-width, 14rem))
         minmax(0, 1fr);
     }
 

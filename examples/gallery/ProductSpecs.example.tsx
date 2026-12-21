@@ -1,4 +1,4 @@
-import { ProductSpecifications } from '@slop2gether/react';
+import { ProductSpecs } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const groups = [
@@ -29,9 +29,9 @@ const groups = [
   },
 ];
 
-function ProductSpecificationsDemo() {
+function ProductSpecsDemo() {
   return (
-    <ProductSpecifications
+    <ProductSpecs
       heading="Ridge 4 travel tripod"
       headingAs="h3"
       intro="Heights run from the ground to the camera plate with the ball head fitted."
@@ -47,6 +47,6 @@ function ProductSpecificationsDemo() {
 export default {
   fullWidth: true,
   group: 'Layout',
-  render: ProductSpecificationsDemo,
+  render: ProductSpecsDemo,
   icon: 'M3 4h18v16H3zM3 9h18M3 14h18M12 9v11',
 } satisfies Example;

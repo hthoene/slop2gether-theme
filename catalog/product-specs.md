@@ -1,4 +1,4 @@
-# ProductSpecifications
+# ProductSpecs
 
 Help a visitor check whether one product fits their space, equipment or intended use.
 Put decisive measurements first. Keep labels, units and measurement conditions consistent
@@ -8,14 +8,14 @@ across models. Use [DescriptionList](description-list.md) for a single set of fa
 ## HTML
 
 Load `@slop2gether/theme/base.css` and
-`@slop2gether/theme/components/product-specifications.css`. The latter includes
+`@slop2gether/theme/components/product-specs.css`. The latter includes
 [Section](section.md) and DescriptionList. Repeat the group heading and description list
 in a separate wrapper for each topic. Keep a measurement and unit in the same definition
 with a nonbreaking space and isolate their text direction with `bdi`.
 
 ```html
 <div data-s2g-theme="daylight">
-  <section class="s2g-section s2g-product-specifications">
+  <section class="s2g-section s2g-product-specs">
     <header>
       <h2 class="s2g-section-title">Ridge 4 travel tripod</h2>
     </header>
@@ -50,9 +50,9 @@ with a nonbreaking space and isolate their text direction with `bdi`.
 ## React
 
 ```tsx
-import { ProductSpecifications } from '@slop2gether/react/product-specifications';
+import { ProductSpecs } from '@slop2gether/react/product-specs';
 
-<ProductSpecifications
+<ProductSpecs
   heading="Ridge 4 travel tripod"
   groups={[
     {
@@ -86,6 +86,6 @@ import { ProductSpecifications } from '@slop2gether/react/product-specifications
 
 Group headings move above their lists below `42em` of available width. Below `16em` of
 list width each value sits directly under its label. Adjust the Section tokens for
-outer spacing and width, `--s2g-product-specifications-group-gap` for group spacing,
-and `--s2g-product-specifications-heading-width` and `--s2g-description-list-label-width`
+outer spacing and width, `--s2g-product-specs-group-gap` for group spacing,
+and `--s2g-product-specs-heading-width` and `--s2g-description-list-label-width`
 for the two label columns. Both default to `14rem` and are capped to leave room for values.
