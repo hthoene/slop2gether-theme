@@ -7,7 +7,7 @@
   overflow-wrap: anywhere;
   font-weight: var(--s2g-weight-medium);
 
-  & > [aria-hidden='true'] {
+  & > [aria-hidden='true']:not([data-bounds]) {
     min-inline-size: 5ch;
     padding: var(--s2g-space-1) var(--s2g-space-2);
     border-radius: var(--s2g-radius-xs);
@@ -16,6 +16,16 @@
     font-weight: var(--s2g-weight-semibold);
     font-variant-numeric: tabular-nums;
     text-align: center;
+  }
+
+  & > [data-bounds] {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s2g-space-2);
+    color: var(--s2g-text-muted);
+    font-size: var(--s2g-font-size-sm);
+    font-variant-numeric: tabular-nums;
   }
 
   & > input {

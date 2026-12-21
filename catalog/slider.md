@@ -9,6 +9,7 @@ need to type an exact value.
     <span>Volume</span>
     <span aria-hidden="true" id="volume-value">70%</span>
     <input type="range" name="volume" min="0" max="100" step="5" value="70" aria-valuetext="70%" />
+    <span data-bounds aria-hidden="true"><bdi>0%</bdi><bdi>100%</bdi></span>
   </label>
 </div>
 <script>
@@ -25,6 +26,9 @@ need to type an exact value.
 
 - Keep the label stable. Hide the changing visual value from assistive technology and use
   `aria-valuetext` for units. For plain numbers, the native value is enough.
+- Optionally add `data-bounds` below the track. List the minimum first and the maximum second
+  in the same units as the current value. The input already exposes both limits to assistive
+  technology. Set the direction on the whole label so the limits follow the track in RTL.
 - Update the display on every input and after any programmatic change or form reset.
   Keep values within the bounds and aligned with the step. Defaults are 0 to 100 in steps of 1.
 - Tab to focus, use arrow keys to step, or Home and End to reach the limits. Tap the track or
@@ -44,6 +48,7 @@ export function Volume() {
       label="Volume"
       name="volume"
       step={5}
+      showBounds
       value={volume}
       formatValue={(value) => `${value}%`}
       onChange={(event) => setVolume(event.currentTarget.valueAsNumber)}
@@ -53,5 +58,6 @@ export function Volume() {
 ```
 
 The controlled `Slider` takes a numeric `value`. Update it synchronously in `onChange`.
-`formatValue` supplies both the visible value and `aria-valuetext`. Pass an explicit
+`showBounds` displays `min` and `max` below the track (0 and 100 by default).
+`formatValue` formats the current value, its `aria-valuetext` and both visible limits. Pass an explicit
 `aria-valuetext` when a symbol needs a spoken equivalent. Native props and the ref target the input.
