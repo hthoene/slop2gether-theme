@@ -26,6 +26,7 @@ import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
 import { PageNotFoundDemo } from './page-not-found';
+import { PortfolioPage } from './portfolio-page';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
@@ -243,6 +244,17 @@ const templateCards = [
       'Plan a visit to a fictional canal print day. Find the programme, hosts and walking route.',
     icon: 'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 14h3 M7 17h3 M13 14h4 M13 17h4',
     render: () => <EventWebsite embedded />,
+  },
+  {
+    name: 'Portfolio page',
+    group: 'Templates',
+    id: 'example-portfolio-page',
+    fullWidth: true,
+    selector:
+      'PortfolioPage PortfolioSection StorySection SiteHeader SiteFooter website artist textile work',
+    useWhen: 'Compare three wall quilts, see how Night Bus was made and email the artist.',
+    icon: 'M3 4h18v16H3z M3 8h18 M7 8v7 M11 8v7 M3 15h18 M6 18h6',
+    render: PortfolioPage,
   },
   {
     name: 'Benchmark comparison',

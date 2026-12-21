@@ -80,6 +80,7 @@ if (import.meta.main) {
   const templates = {
     'Workspace settings': 'settings-page.tsx',
     'Website homepage': ['website-homepage.tsx', 'north-point.tsx'],
+    'Portfolio page': ['portfolio-page.tsx', 'quilt-studies.tsx'],
     'Activity history': 'activity-history.tsx',
     'Benchmark comparison': 'benchmark-comparison.tsx',
     'Event website': ['event-website.tsx', 'kingfisher.tsx', 'canal-portraits.tsx'],
