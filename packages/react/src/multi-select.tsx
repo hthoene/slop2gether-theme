@@ -6,6 +6,8 @@ import { classes } from './control.js';
 export type MultiSelectProps = Omit<ComboboxProps, 'value' | 'onValueChange' | 'readOnly'> & {
   value: readonly string[];
   onValueChange: (value: string[]) => void;
+  fixedValues?: readonly string[];
+  fixedLabel?: (label: string) => string;
   selectedLabel?: string;
   clearAllLabel?: string;
   removeLabel?: (label: string) => string;
@@ -18,6 +20,7 @@ function useMultiSelectOptions(
   options: readonly ComboboxOption[],
   value: readonly string[],
   loadOptions: ComboboxProps['loadOptions'],
+  fixedValues?: readonly string[],
 ) {
   const [loaded, setLoaded] = useState<readonly ComboboxOption[]>([]);
   const search = useMemo<ComboboxProps['loadOptions']>(() => {
@@ -43,9 +46,14 @@ function useMultiSelectOptions(
       selected.set(option.value, { ...option, description });
     } else unselected.push(option);
   }
+  const fixed = new Set(fixedValues);
   const filters = Array.from(selected, ([id, option]) => {
     const label = option?.label ?? id;
-    return { id, label: option?.description ? `${label} (${option.description})` : label };
+    return {
+      id,
+      fixed: fixed.has(id),
+      label: option?.description ? `${label} (${option.description})` : label,
+    };
   });
   const allSelected = !loadOptions && options.length > 0 && !unselected.length;
   return { unselected, search, filters, allSelected };
@@ -59,14 +67,14 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     debounceMs,
     value,
     onValueChange,
+    fixedValues,
+    fixedLabel = (label) => `Required: ${label}`,
     selectedLabel = 'Selected options',
     clearAllLabel,
     removeLabel = (label) => `Remove ${label}`,
     allSelectedMessage = 'All options selected.',
     maxSelections,
-    limitMessage = maxSelections === 0
-      ? 'No selections allowed.'
-      : 'Limit reached. Remove a choice to add another.',
+    limitMessage,
     className,
     style,
     name,
@@ -82,9 +90,16 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     options,
     value,
     loadOptions,
+    fixedValues,
   );
 
   const atLimit = maxSelections !== undefined && filters.length >= maxSelections;
+  const defaultLimitMessage =
+    maxSelections === 0
+      ? 'No selections allowed.'
+      : filters.every((filter) => filter.fixed)
+        ? 'Selection limit reached.'
+        : 'Limit reached. Remove a choice to add another.';
   const description = field['aria-describedby'];
 
   return (
@@ -113,14 +128,17 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
           filters={filters}
           emptyFocusRef={input}
           clearAllLabel={clearAllLabel}
-          onClearAll={clearAllLabel ? () => onValueChange([]) : undefined}
+          onClearAll={
+            clearAllLabel ? (remaining) => onValueChange(remaining.map(({ id }) => id)) : undefined
+          }
+          fixedLabel={({ label }) => fixedLabel(label)}
           removeLabel={({ label }) => removeLabel(label)}
           onRemove={(id) => onValueChange(value.filter((item) => item !== id))}
         />
       </div>
       {maxSelections !== undefined && (
         <div id={limitId} role="status" dir="auto">
-          {atLimit && limitMessage}
+          {atLimit && (limitMessage ?? defaultLimitMessage)}
         </div>
       )}
       {name &&

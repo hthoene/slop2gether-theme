@@ -62,7 +62,7 @@ const topicLimit = 3;
 const speakerLimit = 2;
 
 function MultiSelectDemo() {
-  const [selected, setSelected] = useState(['Typography', 'Accessibility']);
+  const [selected, setSelected] = useState(['Accessibility', 'Typography']);
   const [guests, setGuests] = useState<string[]>([]);
   const [lastQuery, setLastQuery] = useState('');
   const loadSpeakers = useCallback((query: string) => {
@@ -76,12 +76,13 @@ function MultiSelectDemo() {
         label={`Topics (up to ${topicLimit})`}
         hint={
           selected.length < topicLimit
-            ? 'Try “charts” or “design”. ↓ skips full workshops. Tab to a topic and press Space to remove it.'
+            ? 'Try “charts” or “design”. ↓ skips full workshops. Space removes the focused topic.'
             : undefined
         }
       >
         <MultiSelect
           options={topics}
+          fixedValues={['Accessibility']}
           maxSelections={topicLimit}
           value={selected}
           onValueChange={setSelected}
@@ -90,7 +91,7 @@ function MultiSelectDemo() {
           listLabel="Workshop topics"
           unavailableLabel="Full"
           selectedLabel="Selected topics"
-          clearAllLabel="Clear all topics"
+          clearAllLabel="Clear optional topics"
         />
       </FormField>
       <p>Last speaker request: {lastQuery || 'None'}</p>
