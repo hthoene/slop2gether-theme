@@ -25,23 +25,58 @@ const topics = [
   'User research',
 ].map((label) => ({ value: label, label }));
 
+const speakers = [
+  { value: 'nk', label: 'Nina Kim' },
+  { value: 'al', label: 'Avery Lee' },
+  { value: 'mp', label: 'Maya Patel' },
+  { value: 'jl', label: 'Jordan Lee' },
+  { value: 'mr', label: 'Maya Rivera' },
+  { value: 'sl', label: 'Sam Lee' },
+];
+
+async function searchSpeakers(query: string) {
+  const term = query.toLowerCase();
+  await new Promise((resolve) => setTimeout(resolve, term.length === 1 ? 1200 : 550));
+  if (term === 'error') throw new Error('Speaker search unavailable');
+  return speakers.filter(({ label }) => label.toLowerCase().includes(term));
+}
+
 function MultiSelectDemo() {
   const [selected, setSelected] = useState(['Typography', 'Accessibility']);
+  const [guests, setGuests] = useState(['nk']);
   return (
-    <FormField
-      label="Workshop topics"
-      hint="Try “design” or “research”. Press Tab to reach selected topics and Space to remove one."
-    >
-      <MultiSelect
-        options={topics}
-        value={selected}
-        onValueChange={setSelected}
-        name="topics"
-        placeholder="Search topics"
-        listLabel="Available topics"
-        selectedLabel="Selected topics"
-      />
-    </FormField>
+    <div className="field-demo">
+      <FormField
+        label="Workshop topics"
+        hint="Try “design” or “research”. Press Tab to reach selected topics and Space to remove one."
+      >
+        <MultiSelect
+          options={topics}
+          value={selected}
+          onValueChange={setSelected}
+          name="topics"
+          placeholder="Search topics"
+          listLabel="Available topics"
+          selectedLabel="Selected topics"
+        />
+      </FormField>
+      <p>Search for “Maya” or “Lee”. Try “zzz” for no matches or “error” for a failed search.</p>
+      <FormField label="Guest speakers">
+        <MultiSelect
+          options={speakers.slice(0, 2)}
+          loadOptions={searchSpeakers}
+          loadingMessage="Searching speakers…"
+          emptyMessage="No more matches. Try another name."
+          errorMessage="Speaker search failed. Try another name."
+          value={guests}
+          onValueChange={setGuests}
+          name="speakers"
+          placeholder="Search speakers"
+          listLabel="Available speakers"
+          selectedLabel="Selected speakers"
+        />
+      </FormField>
+    </div>
   );
 }
 
