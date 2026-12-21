@@ -19,8 +19,8 @@ declare const catalogExamples: Record<
   { html: string[]; react: string[]; variables: CSSVariable[]; imports?: string[] }
 >;
 
-export function exampleVariables(name: string) {
-  return catalogExamples[name].variables;
+export function exampleData(name: string) {
+  return catalogExamples[name];
 }
 
 function VariableRow({
@@ -58,7 +58,7 @@ function VariableRow({
 }
 
 function ComponentVariables({ name }: { name: string }) {
-  const variables = exampleVariables(name);
+  const { variables } = exampleData(name);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const terms = query.toLowerCase().match(/\S+/g) ?? [];

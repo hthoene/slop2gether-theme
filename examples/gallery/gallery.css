@@ -111,11 +111,17 @@ h1 {
 }
 
 .gallery-search {
-  flex: 1 1 28rem;
+  flex: 1 1 36rem;
 
   & .s2g-search-field {
     flex: 1 1 18rem;
     max-inline-size: 32rem;
+  }
+
+  @media (width < 26rem) {
+    & > button {
+      padding-inline: var(--s2g-space-2);
+    }
   }
 
   & > button > span {
