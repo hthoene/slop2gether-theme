@@ -19,6 +19,7 @@
     "./tree-expansion": null,
     "./typeahead": null,
     "./field-messages": null,
+    "./field-reveal": null,
     "./character-count": null,
     "./tag-paste": null,
     "./*": {

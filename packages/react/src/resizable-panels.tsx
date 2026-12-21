@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useFieldReveal } from './field-reveal.js';
 
 export type ResizablePanelsProps = Omit<ControlProps<'div'>, 'children'> & {
   children: [ReactNode, ReactNode];
@@ -183,43 +184,64 @@ function Separator(props: SeparatorProps) {
   );
 }
 
+function usePanelRestore(size: number, change: (size: number) => void) {
+  const previousSplit = useRef(50);
+  useLayoutEffect(() => {
+    if (size > 0 && size < 100) previousSplit.current = size;
+  }, [size]);
+
+  return () => change(previousSplit.current);
+}
+
 function usePanelToggle(
   option: ResizablePanelsProps['collapsible'],
   size: number,
   firstId: string,
   secondId: string,
+  change: (size: number) => void,
 ) {
   const [collapsedPanel, setCollapsedPanel] = useState<'first' | 'second'>();
-  if (!option) return {};
-  if (size === 0 || size === 100) return { toggle: null };
+  const restore = usePanelRestore(size, change);
+  const atLimit = size === 0 || size === 100;
+
+  function expand() {
+    setCollapsedPanel(undefined);
+    if (atLimit) restore();
+  }
+
+  const collapsed = !!option && !atLimit && collapsedPanel === option.panel;
+  const firstHidden = size === 0 || (collapsed && collapsedPanel === 'first');
+  const secondHidden = size === 100 || (collapsed && collapsedPanel === 'second');
+  const first = { hidden: firstHidden, ref: useFieldReveal(firstHidden, expand) };
+  const second = { hidden: secondHidden, ref: useFieldReveal(secondHidden, expand) };
+  const panels = { first, second, collapsed };
+  if (!option) return { ...panels, toggle: undefined };
+  if (atLimit) return { ...panels, toggle: null };
 
   const { panel, collapseLabel, expandLabel } = option;
-  const collapsed = collapsedPanel === panel;
   const label = collapsed ? expandLabel : collapseLabel;
-  return {
-    hiddenPanel: collapsed ? panel : undefined,
-    toggle: (
-      <Button
-        aria-label={label}
-        title={label}
-        aria-controls={panel === 'first' ? firstId : secondId}
-        aria-expanded={!collapsed}
-        onClick={() => setCollapsedPanel(collapsed ? undefined : panel)}
+  const toggle = (
+    <Button
+      aria-label={label}
+      title={label}
+      aria-controls={panel === 'first' ? firstId : secondId}
+      aria-expanded={!collapsed}
+      onClick={() => setCollapsedPanel(collapsed ? undefined : panel)}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d={panel === 'first' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
-        </svg>
-      </Button>
-    ),
-  };
+        <path d={panel === 'first' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
+      </svg>
+    </Button>
+  );
+  return { ...panels, toggle };
 }
 
 export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
@@ -234,7 +256,7 @@ export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
     const [localSize, setLocalSize] = useState(defaultSize);
     const current = clamp(size ?? localSize);
     const [initialSize] = useState(current);
-    const { hiddenPanel, toggle } = usePanelToggle(collapsible, current, firstId, secondId);
+
     function change(value: number) {
       const next = clamp(value);
       if (next === current) return;
@@ -242,6 +264,13 @@ export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
       onSizeChange?.(next);
     }
 
+    const { first, second, collapsed, toggle } = usePanelToggle(
+      collapsible,
+      current,
+      firstId,
+      secondId,
+      change,
+    );
     const layout: ControlProps<'div'>['style'] = { ...style, '--s2g-panel-size': current };
 
     return (
@@ -251,13 +280,7 @@ export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
         className={classes('s2g-resizable-panels', className)}
         style={layout}
       >
-        <div
-          id={firstId}
-          role="group"
-          aria-label={firstLabel}
-          tabIndex={0}
-          hidden={current === 0 || hiddenPanel === 'first'}
-        >
+        <div {...first} id={firstId} role="group" aria-label={firstLabel} tabIndex={0}>
           {children[0]}
         </div>
         <Separator
@@ -267,19 +290,13 @@ export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
           minimum={minimum}
           maximum={maximum}
           change={change}
-          collapsed={!!hiddenPanel}
+          collapsed={collapsed}
           toggle={toggle}
           resetLabel={resetLabel}
           resetSize={clamp(initialSize)}
           stackBelow={stackBelow}
         />
-        <div
-          id={secondId}
-          role="group"
-          aria-label={secondLabel}
-          tabIndex={0}
-          hidden={current === 100 || hiddenPanel === 'second'}
-        >
+        <div {...second} id={secondId} role="group" aria-label={secondLabel} tabIndex={0}>
           {children[1]}
         </div>
       </div>

@@ -83,9 +83,10 @@ export function ProjectFields() {
 
 Supply the heading and a list of `FieldError` objects. Match each `fieldId` to the input's
 explicit ID. An empty list renders nothing. The ref and native props target the region.
-Activating a link selects the enclosing [Tabs](tabs.md) panel and opens any collapsed
-[Disclosure](disclosure.md) or native `<details>` sections hiding the control. Focus moves to the
-field without changing the URL fragment. For controlled tabs, update `value` in `onValueChange`.
+Activating a link selects the enclosing [Tabs](tabs.md) panel, restores the previous split in
+[ResizablePanels](resizable-panels.md) and opens any [Disclosure](disclosure.md) or native
+`<details>` sections hiding the control. Focus moves to the field without changing the URL fragment.
+For controlled tabs, update `value` in `onValueChange`.
 Keep panels mounted so edits survive the switch. Load
 `components/disclosure.css` for the styled section in this example. See the
 [interactive form](../examples/gallery/error-summary.tsx) for validation and focus on submission.
