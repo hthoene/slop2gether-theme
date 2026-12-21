@@ -35,14 +35,14 @@ function useMultiSelectOptions(
   for (const option of loaded) {
     if (selected.has(option.value)) selected.set(option.value, option.label);
   }
-  const available: ComboboxOption[] = [];
+  const unselected: ComboboxOption[] = [];
   for (const option of options) {
     if (selected.has(option.value)) selected.set(option.value, option.label);
-    else available.push(option);
+    else unselected.push(option);
   }
   const filters = Array.from(selected, ([id, label]) => ({ id, label }));
-  const allSelected = !loadOptions && options.length > 0 && !available.length;
-  return { available, search, filters, allSelected };
+  const allSelected = !loadOptions && options.length > 0 && !unselected.length;
+  return { unselected, search, filters, allSelected };
 }
 
 export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(function MultiSelect(
@@ -69,7 +69,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
 
-  const { available, search, filters, allSelected } = useMultiSelectOptions(
+  const { unselected, search, filters, allSelected } = useMultiSelectOptions(
     options,
     value,
     loadOptions,
@@ -90,7 +90,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
         readOnly={atLimit}
         placeholder={atLimit ? `${filters.length} / ${maxSelections}` : field.placeholder}
         aria-describedby={atLimit ? [description, limitId].filter(Boolean).join(' ') : description}
-        options={available}
+        options={unselected}
         loadOptions={search}
         value=""
         onValueChange={(id) => onValueChange([...value, id])}

@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import {
+  enabledIndex,
   ResultOptions,
   resultMessage,
   useSuggestions,
@@ -128,7 +129,7 @@ function useCombobox(props: ComboboxProps) {
   const { matches } = suggestions;
   const selected = options.find((option) => option.value === value);
   const label = selected?.label ?? (chosen?.value === value ? chosen.label : '');
-  const active = open && matches[search.active] ? search.active : -1;
+  const active = open && matches[search.active] ? enabledIndex(matches, search.active, 1) : -1;
   const { leaving, setLeaving, ...refs } = usePopup(open, active, query);
 
   function close() {
@@ -141,7 +142,7 @@ function useCombobox(props: ComboboxProps) {
   }, [disabled]);
 
   function choose(option: ComboboxOption) {
-    if (disabled) return;
+    if (disabled || option.disabled) return;
     close();
     if (loadOptions) setChosen(option);
     if (value !== option.value) onValueChange(option.value);
@@ -150,7 +151,7 @@ function useCombobox(props: ComboboxProps) {
   function show() {
     refs.input.current!.focus();
     refs.input.current!.select();
-    setSearch({ active: selected ? matches.indexOf(selected) : -1 });
+    setSearch({ active: selected && !selected.disabled ? matches.indexOf(selected) : -1 });
   }
 
   return {
@@ -187,9 +188,8 @@ function navigate(event: KeyboardEvent<HTMLInputElement>, controls: Controls) {
     case 'ArrowUp': {
       if (!open) show();
       if (!matches.length) break;
-      const last = matches.length - 1;
-      if (event.key === 'ArrowDown') move(active >= last ? 0 : active + 1);
-      else move(active <= 0 ? last : active - 1);
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      move(enabledIndex(matches, active + step, step));
       break;
     }
     default:
@@ -205,7 +205,14 @@ function Results({ controls, labels }: { controls: Controls; labels: ResultLabel
   return (
     <div ref={popup} popover="manual" tabIndex={-1} onMouseDown={(event) => event.preventDefault()}>
       <div role="listbox" id={listId} aria-label={listLabel} aria-busy={state === 'loading'}>
-        {results && <ResultOptions results={results} listId={listId} choose={choose} />}
+        {results && (
+          <ResultOptions
+            results={results}
+            listId={listId}
+            choose={choose}
+            unavailableLabel={labels.unavailableLabel}
+          />
+        )}
       </div>
       <div role="status" data-state={state}>
         {resultMessage(results, labels)}
@@ -251,6 +258,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     name,
     toggleLabel = 'Toggle options',
     listLabel,
+    unavailableLabel,
     emptyMessage,
     loadingMessage,
     errorMessage,
@@ -263,7 +271,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const { disabled, form } = field;
   const locked = disabled || field.readOnly;
   const controls = useCombobox({ options, value, onValueChange, disabled: locked, loadOptions });
-  const labels = { listLabel, emptyMessage, loadingMessage, errorMessage };
+  const labels = { listLabel, unavailableLabel, emptyMessage, loadingMessage, errorMessage };
   const { input, listId, open, close, show } = controls;
   useImperativeHandle(ref, () => input.current!, []);
 

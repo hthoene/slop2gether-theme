@@ -42,13 +42,16 @@ This example shows the closed state after adding Typography. Implement the popup
         </svg>
       </button>
       <div popover="manual" tabindex="-1">
-        <div role="listbox" id="topics" aria-label="Available topics">
+        <div role="listbox" id="topics" aria-label="Workshop topics">
           <div role="group" aria-labelledby="visual">
             <h3 id="visual">Visual design</h3>
             <div role="option" id="color" aria-selected="false">Color theory</div>
           </div>
           <div role="group" aria-labelledby="interaction">
             <h3 id="interaction">Interaction</h3>
+            <div role="option" id="animation" aria-disabled="true" aria-selected="false">
+              Animation <small aria-hidden="true">Full</small>
+            </div>
             <div role="option" id="motion" aria-selected="false">Motion design</div>
           </div>
         </div>
@@ -99,6 +102,7 @@ export function Topics() {
         options={[
           { value: 'type', label: 'Typography', group: 'Visual design' },
           { value: 'color', label: 'Color theory', group: 'Visual design' },
+          { value: 'animation', label: 'Animation', group: 'Interaction', disabled: true },
           { value: 'motion', label: 'Motion design', group: 'Interaction' },
         ]}
         maxSelections={2}
@@ -106,7 +110,8 @@ export function Topics() {
         value={selected}
         onValueChange={setSelected}
         placeholder="Search topics"
-        listLabel="Available topics"
+        listLabel="Workshop topics"
+        unavailableLabel="Full"
         selectedLabel="Selected topics"
       />
     </FormField>
@@ -119,8 +124,9 @@ in selection order without duplicates. Reset it to `[]` to clear all choices. Re
 `formData.getAll('topics')`. Add FormField styles if using the wrapper.
 
 Set `group` on initial or loaded options to [group suggestions](combobox.md#group-suggestions).
-Only groups with matching, unselected options appear. Arrow keys skip headings. Adding the
-last available option in a group hides the heading until a choice becomes available again.
+Only groups with matching, unselected options appear. Arrow keys skip headings and disabled
+options. Set `disabled: true` to keep a suggestion visible while preventing selection. Customize
+its “Unavailable” text with `unavailableLabel`. A previously selected item stays removable.
 
 The ref, label and field descriptions target the search input. Localize `selectedLabel`,
 `removeLabel={(label) => ...}` and `allSelectedMessage` alongside the Combobox labels and

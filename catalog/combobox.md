@@ -43,6 +43,9 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
         <div role="group" aria-labelledby="london">
           <h3 id="london">London</h3>
           <div role="option" id="city" aria-selected="false">London City</div>
+          <div role="option" id="gatwick" aria-disabled="true" aria-selected="false">
+            London Gatwick <small aria-hidden="true">Unavailable</small>
+          </div>
           <div role="option" id="heathrow" aria-selected="false">London Heathrow</div>
         </div>
       </div>
@@ -55,7 +58,10 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
 
 - Open on input, click, tap or Up/Down. Keep both `aria-expanded` values synchronized.
   For static options, match typed text anywhere in the label, ignoring case. Highlight the
-  first match.
+  first enabled match.
+- Keep unavailable matches visible with `aria-disabled="true"` and a visible label. Skip them
+  on arrow navigation and ignore Enter, click and tap on them. If all matches are disabled,
+  leave the list open with no highlight or `aria-activedescendant`.
 - Optionally wrap related options in a `role="group"` labelled by its visible heading.
   Omit empty groups. Keep ungrouped options directly in the listbox. Skip headings during
   navigation and selection.
@@ -86,6 +92,7 @@ export function Destination() {
         listLabel="Destination airports"
         options={[
           { value: 'LCY', label: 'London City', group: 'London' },
+          { value: 'LGW', label: 'London Gatwick', group: 'London', disabled: true },
           { value: 'LHR', label: 'London Heathrow', group: 'London' },
           { value: 'JFK', label: 'New York John F. Kennedy International', group: 'New York' },
         ]}
@@ -102,6 +109,10 @@ keeping the input focusable and the value submitted. The ref and label target th
 input. Localize `listLabel`, `toggleLabel` and `emptyMessage`. The wrapper accepts
 `className` and `style`, including
 `--s2g-combobox-height` for the maximum popup height (default `16rem`).
+
+Set `disabled: true` on an individual option in `options` or `loadOptions` results to prevent
+selection. Localize the visible “Unavailable” text with `unavailableLabel`. Disabling an
+option does not clear a previously confirmed value.
 
 ### Group suggestions
 

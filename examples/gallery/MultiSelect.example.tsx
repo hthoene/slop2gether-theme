@@ -29,13 +29,13 @@ const topics = [
     'Internationalization',
   ]),
   ...topicGroup('Research', ['Field research', 'Usability testing', 'User research']),
-  { value: 'Design systems', label: 'Design systems' },
+  { value: 'Design systems', label: 'Design systems', disabled: true },
   { value: 'Accessibility', label: 'Accessibility' },
 ];
 
 const speakers = [
   { value: 'nk', label: 'Nina Kim', group: 'Panelists' },
-  { value: 'al', label: 'Avery Lee', group: 'Panelists' },
+  { value: 'al', label: 'Avery Lee', group: 'Panelists', disabled: true },
   { value: 'mp', label: 'Maya Patel', group: 'Panelists' },
   { value: 'jl', label: 'Jordan Lee', group: 'Facilitators' },
   { value: 'mr', label: 'Maya Rivera', group: 'Facilitators' },
@@ -61,7 +61,7 @@ function MultiSelectDemo() {
         label={`Topics (up to ${topicLimit})`}
         hint={
           selected.length < topicLimit
-            ? 'Try “design” or “research”. Tab to a topic and press Space to remove it.'
+            ? 'Try “design”. ↓ skips full workshops. Tab to a topic and press Space to remove it.'
             : undefined
         }
       >
@@ -72,7 +72,8 @@ function MultiSelectDemo() {
           onValueChange={setSelected}
           name="topics"
           placeholder="Search topics"
-          listLabel="Available topics"
+          listLabel="Workshop topics"
+          unavailableLabel="Full"
           selectedLabel="Selected topics"
         />
       </FormField>
@@ -85,7 +86,7 @@ function MultiSelectDemo() {
         }
       >
         <MultiSelect
-          options={speakers.slice(0, 2)}
+          options={speakers.slice(0, 3)}
           maxSelections={speakerLimit}
           loadOptions={searchSpeakers}
           loadingMessage="Searching speakers…"
@@ -95,7 +96,7 @@ function MultiSelectDemo() {
           onValueChange={setGuests}
           name="speakers"
           placeholder="Search speakers"
-          listLabel="Available speakers"
+          listLabel="Guest speakers"
           selectedLabel="Selected speakers"
         />
       </FormField>
