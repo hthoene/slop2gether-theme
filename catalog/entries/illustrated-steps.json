@@ -1,0 +1,6 @@
+{
+  "name": "IllustratedSteps",
+  "useWhen": "Explain a process with ordered, step-by-step instructions and optional illustrations.",
+  "selector": ".s2g-illustrated-steps",
+  "spec": "illustrated-steps.md"
+}
