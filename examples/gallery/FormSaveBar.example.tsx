@@ -7,11 +7,13 @@ const initialEvent = { name: 'Summer concert', venue: 'Riverside Park' };
 function useEventDraft() {
   const [saved, setSaved] = useState(initialEvent);
   const [draft, setDraft] = useState(saved);
+  const [offline, setOffline] = useState(false);
   const [failNext, setFailNext] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string>();
   const firstField = useRef<HTMLInputElement>(null);
+  const saveDisabledReason = offline ? 'Connection lost. Reconnect to save.' : undefined;
   const dirty = saved.name !== draft.name || saved.venue !== draft.venue;
 
   function edit(next: typeof draft) {
@@ -21,7 +23,7 @@ function useEventDraft() {
   }
 
   async function save() {
-    if (!dirty || saving) return;
+    if (!dirty || saving || saveDisabledReason) return;
     if (document.activeElement instanceof HTMLButtonElement) firstField.current?.focus();
     setSaving(true);
     setError(null);
@@ -48,16 +50,29 @@ function useEventDraft() {
     firstField,
     nameError,
     setNameError,
+    offline,
+    setOffline,
     failNext,
     setFailNext,
-    bar: { dirty, saving, error, onDiscard },
+    bar: { dirty, saving, error, saveDisabledReason, onDiscard },
   };
 }
 
 function FormSaveBarDemo() {
   const formId = useId();
-  const { draft, edit, save, firstField, nameError, setNameError, failNext, setFailNext, bar } =
-    useEventDraft();
+  const {
+    draft,
+    edit,
+    save,
+    firstField,
+    nameError,
+    setNameError,
+    offline,
+    setOffline,
+    failNext,
+    setFailNext,
+    bar,
+  } = useEventDraft();
 
   return (
     <>
@@ -90,6 +105,14 @@ function FormSaveBarDemo() {
             onChange={(event) => edit({ ...draft, venue: event.target.value })}
           />
         </FormField>
+        <label className="s2g-choice">
+          <Checkbox
+            checked={offline}
+            disabled={bar.saving}
+            onChange={(event) => setOffline(event.target.checked)}
+          />
+          Simulate connection loss
+        </label>
         <label className="s2g-choice">
           <Checkbox
             checked={failNext}
