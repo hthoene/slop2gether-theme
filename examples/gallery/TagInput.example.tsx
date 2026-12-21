@@ -21,10 +21,11 @@ function TagInputDemo() {
       </CopyButton>
       <FormField
         label="Article tags"
-        hint="Paste the sample list to see which tags fit. Add up to five tags, 40 characters each."
+        hint="Try adding Color or renaming Icons to Color. Add or paste up to five tags, 40 characters each."
       >
         <TagInput
           editable
+          duplicateMessage="This article already has that tag."
           pasteLines
           pasteFeedback
           maxTags={5}

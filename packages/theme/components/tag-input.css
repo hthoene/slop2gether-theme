@@ -21,6 +21,16 @@
     & > button {
       min-inline-size: 0;
     }
+
+    & > div {
+      flex-basis: 100%;
+      color: var(--s2g-danger);
+      overflow-wrap: anywhere;
+
+      &:empty {
+        position: absolute;
+      }
+    }
   }
 
   & > [role='status'] {
@@ -42,7 +52,7 @@
         padding-inline: var(--s2g-space-3);
       }
 
-      & > button:last-child {
+      & > button:last-of-type {
         background: var(--s2g-surface-raised);
         color: var(--s2g-text);
 
