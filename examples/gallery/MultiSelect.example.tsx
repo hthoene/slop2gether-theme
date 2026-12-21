@@ -58,11 +58,18 @@ async function searchSpeakers(query: string) {
   return speakers.filter(({ label }) => label.toLowerCase().includes(term));
 }
 
-const topicLimit = 3;
+const topicLimit = 7;
 const speakerLimit = 2;
 
 function MultiSelectDemo() {
-  const [selected, setSelected] = useState(['Accessibility', 'Typography']);
+  const [selected, setSelected] = useState([
+    'Accessibility',
+    'Typography',
+    'Animation',
+    'Iconography',
+    'Prototyping',
+    'User research',
+  ]);
   const [guests, setGuests] = useState<string[]>([]);
   const [lastQuery, setLastQuery] = useState('');
   const loadSpeakers = useCallback((query: string) => {
@@ -84,6 +91,9 @@ function MultiSelectDemo() {
           options={topics}
           fixedValues={['Accessibility']}
           maxSelections={topicLimit}
+          maxVisible={2}
+          moreLabel={(count) => (count === 1 ? 'Show 1 more topic' : `Show ${count} more topics`)}
+          collapseLabel="Show fewer topics"
           value={selected}
           onValueChange={setSelected}
           name="topics"
