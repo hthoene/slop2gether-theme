@@ -87,8 +87,9 @@ its scroll position. The layout switches to a single pane below 560 px of contai
 
 ## Metrics dashboard template
 
-Choose **Templates** or open `#example-metrics-dashboard`. Switch months to compare orders
-on a shared chart scale. At **320 px**, scroll the table horizontally to see conversion rates.
+Choose **Templates** or open `#example-metrics-dashboard`. Chart visits, orders or conversion
+by source. Switching months preserves the selected metric, its scale and the table's sort order.
+At **320 px**, scroll the table horizontally to see conversion rates.
 
 Copy [MetricsDashboard](metrics-dashboard.tsx) from **Code examples** into a themed React app.
 Pass `periods` with unique labels and one row per traffic source in each period's `channels`.

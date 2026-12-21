@@ -76,12 +76,13 @@ function PeriodMetrics({ period, previous }: { period: Period; previous?: Period
   );
 }
 
-const columns = [
-  { id: 'source', label: 'Source' },
-  { id: 'visits', label: 'Visits' },
-  { id: 'orders', label: 'Orders' },
-  { id: 'conversion', label: 'Conversion' },
+const chartMetrics = [
+  { id: 'visits', label: 'Visits', format: count.format },
+  { id: 'orders', label: 'Orders', format: count.format },
+  { id: 'conversion', label: 'Conversion', format: percent.format },
 ] as const;
+
+const columns = [{ id: 'source', label: 'Source' }, ...chartMetrics] as const;
 
 type Sort = { column: (typeof columns)[number]['id']; direction: SortDirection };
 type ChannelRow = Channel & { conversion: number | null };
@@ -102,6 +103,47 @@ function channelRows(channels: Channel[], sort?: Sort): ChannelRow[] {
     if (right === null) return -1;
     return sign * (left - right);
   });
+}
+
+type ChannelChartProps = {
+  label: string;
+  periods: Period[];
+  rows: ChannelRow[];
+};
+
+function ChannelChart({ label, periods, rows }: ChannelChartProps) {
+  const [selected, setSelected] = useState('orders');
+  const metric = chartMetrics.find(({ id }) => id === selected);
+  if (!metric) return null;
+
+  const heading = `${metric.label} by source`;
+  const max = Math.max(
+    0,
+    ...periods.flatMap(({ channels }) => channelRows(channels).map((row) => row[metric.id] ?? 0)),
+  );
+
+  return (
+    <Card heading={heading} headingAs="h3">
+      <Stack>
+        <SegmentedControl
+          label="Chart metric"
+          items={chartMetrics.map(({ id, label }) => ({ value: id, label }))}
+          value={metric.id}
+          onValueChange={setSelected}
+        />
+        <BarChart
+          aria-label={`${heading} · ${label}`}
+          max={max}
+          formatValue={metric.format}
+          items={rows.map((row) => ({
+            id: row.source,
+            label: row.source,
+            value: row[metric.id],
+          }))}
+        />
+      </Stack>
+    </Card>
+  );
 }
 
 type ChannelTableProps = {
@@ -157,10 +199,6 @@ export function MetricsDashboard({ periods }: { periods: Period[] }) {
   if (!period) return null;
 
   const rows = channelRows(period.channels, sort);
-  const maxOrders = Math.max(
-    0,
-    ...periods.flatMap(({ channels }) => channels.map((channel) => channel.orders)),
-  );
 
   return (
     <Stack>
@@ -175,18 +213,7 @@ export function MetricsDashboard({ periods }: { periods: Period[] }) {
       </Stack>
       <PeriodMetrics period={period} previous={periods[index - 1]} />
       <ResponsiveGrid style={{ '--s2g-grid-min-width': '27rem' }}>
-        <Card heading="Orders by source" headingAs="h3">
-          <BarChart
-            aria-label={`Orders by source · ${period.label}`}
-            max={maxOrders}
-            formatValue={count.format}
-            items={rows.map(({ source, orders }) => ({
-              id: source,
-              label: source,
-              value: orders,
-            }))}
-          />
-        </Card>
+        <ChannelChart label={period.label} periods={periods} rows={rows} />
         <ChannelTable label={period.label} rows={rows} sort={sort} onSort={setSort} />
       </ResponsiveGrid>
     </Stack>
