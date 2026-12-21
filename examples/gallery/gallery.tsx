@@ -185,10 +185,10 @@ const componentCards = Object.entries(examples).flatMap(([name, example]) => {
   return component ? [{ ...component, ...example, id }] : [];
 });
 const componentsByName = new Map(componentCards.map((card) => [card.name, card]));
-const stylesheetIds = new Map<string, string>();
+const stylesheetCards = new Map<string, { name: string; id: string }>();
 for (const { name, id } of componentCards) {
   const stylesheets = exampleData(name).stylesheets;
-  if (stylesheets) stylesheetIds.set(stylesheets.stylesheet, id);
+  if (stylesheets) stylesheetCards.set(stylesheets.stylesheet, { name, id });
 }
 const templateCards = [
   {
@@ -655,7 +655,7 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
           name={card.name}
           spec={card.spec}
           codeMatches={codeMatches}
-          stylesheetIds={stylesheetIds}
+          stylesheetCards={stylesheetCards}
           onVisit={onVisit}
         />
       ) : (

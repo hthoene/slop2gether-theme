@@ -16,6 +16,8 @@ type CSSVariable = {
   values: { scope: string; conditions: string[]; value: string }[];
 };
 
+type StylesheetLinks = { direct: string[]; indirect: string[] };
+
 declare const catalogExamples: Record<
   string,
   {
@@ -23,7 +25,8 @@ declare const catalogExamples: Record<
     react: string[];
     variables: CSSVariable[];
     imports?: string[];
-    stylesheets?: { stylesheet: string; direct: string[]; indirect: string[] };
+    stylesheets?: StylesheetLinks & { stylesheet: string };
+    importedBy?: StylesheetLinks;
   }
 >;
 
@@ -204,32 +207,38 @@ export function ExampleLinks({ name, links, onVisit }: LinkRowProps & { name: st
 
 type StylesheetProps = {
   name: string;
-  stylesheetIds: Map<string, string>;
+  stylesheetCards: Map<string, { name: string; id: string }>;
   onVisit: (id: string) => void;
 };
 
-function IncludedStylesheets({ name, stylesheetIds, onVisit }: StylesheetProps) {
-  const stylesheets = exampleData(name).stylesheets;
-  if (!stylesheets?.direct.length) return null;
-  return (['direct', 'indirect'] as const).map((kind) => {
-    const links = stylesheets[kind].map((path) => ({
-      name: path.replace(/^components\//, ''),
-      id: stylesheetIds.get(path),
-    }));
+function StylesheetGroups({ name, stylesheetCards, onVisit }: StylesheetProps) {
+  const { stylesheets, importedBy } = exampleData(name);
+  if (!stylesheets || !importedBy) return null;
+
+  function group(label: string, links: LinkRowProps['links']) {
     if (!links.length) return null;
-    const label = kind === 'direct' ? 'Direct CSS imports' : 'Indirect CSS imports';
     return (
-      <div
-        key={kind}
-        className="stylesheet-imports"
-        role="group"
-        aria-label={`${label} for ${name}`}
-      >
+      <div className="stylesheet-imports" role="group" aria-label={`${label} for ${name}`}>
         <strong>{label}</strong>
         <LinkRow links={links} onVisit={onVisit} />
       </div>
     );
-  });
+  }
+
+  const files = (paths: string[]) =>
+    paths.map((path) => ({
+      name: path.replace(/^components\//, ''),
+      id: stylesheetCards.get(path)?.id,
+    }));
+  const importers = (paths: string[]) => paths.flatMap((path) => stylesheetCards.get(path) ?? []);
+  return (
+    <>
+      {group('Direct CSS imports', files(stylesheets.direct))}
+      {group('Indirect CSS imports', files(stylesheets.indirect))}
+      {group('CSS imported directly by', importers(importedBy.direct))}
+      {group('CSS imported indirectly by', importers(importedBy.indirect))}
+    </>
+  );
 }
 
 export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
@@ -371,7 +380,7 @@ export function ComponentImports({
   name,
   spec,
   codeMatches,
-  stylesheetIds,
+  stylesheetCards,
   onVisit,
 }: CodeExamplesProps & StylesheetProps & { spec: string }) {
   const { css, react, baseOption } = useComponentImports([{ name, spec }], name);
@@ -396,7 +405,7 @@ export function ComponentImports({
         >
           Copy React
         </CopyButton>
-        <IncludedStylesheets name={name} stylesheetIds={stylesheetIds} onVisit={onVisit} />
+        <StylesheetGroups name={name} stylesheetCards={stylesheetCards} onVisit={onVisit} />
       </Disclosure>
       <CodeExamples name={name} codeMatches={codeMatches} />
       <ComponentVariables name={name} />
