@@ -1,6 +1,6 @@
 {
   "name": "SideNavigation",
-  "useWhen": "Show sidebar links with optional collapsible groups. Open a side panel on narrow screens.",
+  "useWhen": "Show sidebar links with optional collapsible groups. On narrow screens, open a side panel and optionally mark unsaved changes on its button.",
   "selector": ".s2g-side-navigation",
   "spec": "side-navigation.md"
 }

@@ -56,10 +56,17 @@ import { Disclosure, SidebarItem, SideNavigation, Textarea } from '@slop2gether/
   group state and input values. For route changes, store drafts by record ID above the view as in the
   [gallery demo](../examples/gallery/SideNavigation.example.tsx). Persist drafts before a
   full page navigation.
+- **Menu button** — Pass a boolean `dirty` to reserve space for a dot on the compact button.
+  Set it to true when any destination has unsaved edits, including those in closed groups.
+  Use `unsavedLabel` to translate “Unsaved changes” or describe the number of drafts.
+  Clear `dirty` after the last draft is saved or reverted.
 
 ## HTML
 
 Move one navigation between the sidebar and dialog. Leave the view in place.
+For draft tracking, set `data-dirty="false"` on the menu button. While edits are pending,
+switch to `data-dirty="true"` and add a localized `aria-description`. Remove the description
+when the last draft clears.
 
 ```html
 <div data-s2g-theme="daylight">

@@ -15,6 +15,8 @@ import { Dialog } from './dialog.js';
 export type SideNavigationProps = ControlProps<'div'> & {
   label: string;
   closeLabel?: string;
+  dirty?: boolean;
+  unsavedLabel?: string;
   collapseBelow?: number;
   items: ReactNode;
   children: ReactNode;
@@ -80,17 +82,28 @@ function followLink(event: MouseEvent<HTMLElement>) {
   }
 }
 
-type NavigationDialogProps = Pick<SideNavigationProps, 'label' | 'closeLabel'> & {
+type NavigationDialogProps = Pick<
+  SideNavigationProps,
+  'label' | 'closeLabel' | 'dirty' | 'unsavedLabel'
+> & {
   dialog: RefObject<HTMLDialogElement | null>;
 };
 
-function NavigationDialog({ label, closeLabel = 'Close', dialog }: NavigationDialogProps) {
+function NavigationDialog({
+  label,
+  closeLabel = 'Close',
+  dirty,
+  unsavedLabel = 'Unsaved changes',
+  dialog,
+}: NavigationDialogProps) {
   const id = useId();
   return (
     <>
       <Button
         aria-haspopup="dialog"
         aria-controls={id}
+        data-dirty={dirty}
+        aria-description={dirty ? unsavedLabel : undefined}
         onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true });
           dialog.current?.showModal();
@@ -113,7 +126,17 @@ function NavigationDialog({ label, closeLabel = 'Close', dialog }: NavigationDia
 
 export const SideNavigation = forwardRef<HTMLDivElement, SideNavigationProps>(
   function SideNavigation(
-    { label, closeLabel, items, children, collapseBelow = 480, className, ...props },
+    {
+      label,
+      closeLabel,
+      dirty,
+      unsavedLabel,
+      items,
+      children,
+      collapseBelow = 480,
+      className,
+      ...props
+    },
     ref,
   ) {
     const { compact, panel, dialog, navigation } = useNavigationLayout(collapseBelow);
@@ -126,7 +149,15 @@ export const SideNavigation = forwardRef<HTMLDivElement, SideNavigationProps>(
         data-compact={compact || undefined}
       >
         <div className="s2g-side-navigation-panel" ref={panel}>
-          {compact && <NavigationDialog label={label} closeLabel={closeLabel} dialog={dialog} />}
+          {compact && (
+            <NavigationDialog
+              label={label}
+              closeLabel={closeLabel}
+              dirty={dirty}
+              unsavedLabel={unsavedLabel}
+              dialog={dialog}
+            />
+          )}
           <nav ref={navigation} aria-label={label} onClick={compact ? followLink : undefined}>
             {!compact && <strong>{label}</strong>}
             {items}
