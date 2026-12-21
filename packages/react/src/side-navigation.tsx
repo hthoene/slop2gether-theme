@@ -44,11 +44,12 @@ function useNavigationLayout(collapseBelow: number) {
     const area = panel.current!;
     if (restoreFocus.current) {
       const nav = navigation.current!;
-      const current = nav.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
       const target = compact
         ? area.querySelector('button')
-        : (current?.closest('details:not([open])')?.querySelector('summary') ??
-          current ??
+        : (nav.querySelector<HTMLElement>(
+            'details:not([open]):has(a[aria-current="page"]) > summary',
+          ) ??
+          nav.querySelector<HTMLAnchorElement>('a[aria-current="page"]') ??
           nav.querySelector<HTMLElement>('a, summary'));
       target?.focus();
       restoreFocus.current = false;

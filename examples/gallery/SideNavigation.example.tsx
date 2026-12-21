@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Disclosure, SidebarItem, SideNavigation, Textarea } from '@slop2gether/react';
+import { Disclosure, SidebarItem, SideNavigation, Textarea, Typography } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const folder = (
@@ -71,20 +71,28 @@ function SideNavigationDemo() {
       {...draftStatus([...active, ...archived])}
       items={
         <>
-          {group('In progress', active, true)}
+          <Disclosure summary="In progress" open {...draftStatus(active)}>
+            {group('Editorial', active, true)}
+          </Disclosure>
           {group('Archive', archived)}
         </>
       }
     >
-      <label className="field-demo">
-        <strong>{project.name} · Draft</strong>
-        <Textarea
-          rows={4}
-          placeholder="Write a note, then switch projects or try a narrower card."
-          value={drafts[project.id] ?? ''}
-          onChange={(event) => setDrafts({ ...drafts, [project.id]: event.currentTarget.value })}
-        />
-      </label>
+      <div className="field-demo">
+        <label className="field-demo">
+          <strong>{project.name} · Draft</strong>
+          <Textarea
+            rows={4}
+            placeholder="Write a note, then switch projects or try a narrower card."
+            value={drafts[project.id] ?? ''}
+            onChange={(event) => setDrafts({ ...drafts, [project.id]: event.currentTarget.value })}
+          />
+        </label>
+        <Typography variant="caption">
+          With Studio notes selected, narrow the window and open Projects. Collapse Editorial, then
+          In progress. Widen the window to focus In progress.
+        </Typography>
+      </div>
     </SideNavigation>
   );
 }

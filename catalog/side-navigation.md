@@ -52,8 +52,10 @@ import { Disclosure, SidebarItem, SideNavigation, Textarea } from '@slop2gether/
   Enter follows a link and closes the panel, including for client-side routing. Modified
   clicks, downloads and links targeting a new tab leave the panel open.
 - **Focus** — Opening focuses Close. Escape, Close or a backdrop tap returns focus to the
-  trigger. Widening closes the panel. Focus inside the navigation follows the trigger or
-  current link when the layout changes. If its group is closed, focus goes to the summary.
+  trigger. When the navigation has focus, narrowing moves focus to the trigger. Widening
+  closes the panel and focuses the current link. If nested groups hide that link, focus
+  moves to the summary of the outermost closed group. All groups keep their state and
+  focus outside the navigation stays in place.
 - **Drafts** — Both the view and navigation stay mounted across width changes, preserving
   group state and input values. For route changes, store drafts by record ID above the view as in the
   [gallery demo](../examples/gallery/SideNavigation.example.tsx). Persist drafts before a
@@ -140,9 +142,12 @@ when the last draft clears.
     const destination = compact ? dialog : panel;
     destination.append(nav);
     if (focusInside) {
-      const current = nav.querySelector('[aria-current="page"]');
-      const summary = current?.closest('details:not([open])')?.querySelector('summary');
-      (compact ? trigger : (summary ?? current ?? nav.querySelector('a, summary')))?.focus();
+      const target = compact
+        ? trigger
+        : (nav.querySelector('details:not([open]):has(a[aria-current="page"]) > summary') ??
+          nav.querySelector('a[aria-current="page"]') ??
+          nav.querySelector('a, summary'));
+      target?.focus();
     }
   }).observe(layout);
 </script>
