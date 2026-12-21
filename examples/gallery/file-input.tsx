@@ -64,6 +64,7 @@ export function FileInputDemo() {
           multiple
           appendFiles
           duplicateHint="Possible duplicate"
+          firstErrorLabel="Go to first invalid file"
           removeInvalidLabel="Remove invalid files"
           clearAllLabel="Clear all attachments"
           previewImages

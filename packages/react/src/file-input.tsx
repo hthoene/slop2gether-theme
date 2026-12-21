@@ -50,6 +50,7 @@ export type FileInputProps = FileValidation &
     binary?: boolean;
     clearLabel?: string;
     clearAllLabel?: string;
+    firstErrorLabel?: string;
     removeInvalidLabel?: string;
     removeLabel?: (name: string, index: number) => string;
   };
@@ -273,7 +274,7 @@ function useFileValidation(
     rows,
     countStatus: count?.status,
     invalid: !!message,
-    hasFileErrors: !!first,
+    firstErrorId: first?.id,
     total,
     describedBy: descriptions.filter(Boolean).join(' ') || undefined,
   };
@@ -297,6 +298,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     binary,
     clearLabel,
     clearAllLabel,
+    firstErrorLabel,
     removeInvalidLabel,
     removeLabel = (name) => `Remove ${name}`,
     validateAccept,
@@ -317,7 +319,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   const { inputProps, prompt } = useDropZone(props);
   const selection = useFileList(props.form, props.multiple && appendFiles);
   const { input, append, sync, removeFile } = selection;
-  const { rows, invalid, hasFileErrors, describedBy, countStatus, total } = useFileValidation(
+  const { rows, invalid, firstErrorId, describedBy, countStatus, total } = useFileValidation(
     selection,
     inputProps['aria-describedby'],
     {
@@ -340,7 +342,9 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       binary,
     },
   );
-  const showRemoveInvalid = props.multiple && removeInvalidLabel && hasFileErrors;
+  const errorTarget = useRef<HTMLLIElement>(null);
+  const jumpId = props.multiple && firstErrorLabel?.trim() ? firstErrorId : undefined;
+  const showRemoveInvalid = props.multiple && removeInvalidLabel && firstErrorId;
   const actionLabel = props.multiple ? clearAllLabel : clearLabel?.trim();
   const showClear = actionLabel && rows.length > 0;
   useImperativeHandle(ref, () => input.current!, []);
@@ -370,8 +374,13 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       />
       {prompt}
       {countStatus}
-      {(showRemoveInvalid || showClear) && (
+      {(jumpId || showRemoveInvalid || showClear) && (
         <div className="s2g-file-actions">
+          {jumpId && (
+            <Button disabled={props.disabled} onClick={() => errorTarget.current?.focus()}>
+              {firstErrorLabel}
+            </Button>
+          )}
           {showRemoveInvalid && (
             <Button
               disabled={props.disabled}
@@ -394,7 +403,13 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       )}
       <ul role="list" aria-live="polite">
         {rows.map(({ file, id, error, hint }, index) => (
-          <li key={index}>
+          <li
+            key={index}
+            ref={id === jumpId ? errorTarget : undefined}
+            tabIndex={id === jumpId ? -1 : undefined}
+            aria-label={id === jumpId ? file.name : undefined}
+            aria-describedby={id === jumpId ? `${id}-messages` : undefined}
+          >
             {previewImages && file.type.startsWith('image/') && <ImagePreview file={file} />}
             <span id={id}>
               <bdi>{file.name}</bdi>
