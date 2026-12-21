@@ -68,6 +68,9 @@ This example shows the closed state after adding Typography. Implement the popup
             </svg>
           </button>
         </li>
+        <li role="none">
+          <button type="button" data-clear-all>Clear all topics</button>
+        </li>
       </ul>
     </div>
     <input type="hidden" name="topics" value="type" />
@@ -81,6 +84,8 @@ This example shows the closed state after adding Typography. Implement the popup
 - Tab to a selected item. Click, Space or Enter removes it and makes it available again.
   Follow [ActiveFilters](active-filters.md) for focus after removal. Focus the next item,
   the previous one at the end or the search field when the list empties. Omit an empty list.
+- Optionally append a `data-clear-all` button after the last choice. On activation, remove
+  all selections and their hidden inputs, then return focus to the search field.
 - At a selection limit, close the popup, stop loading suggestions, make the search input
   read-only and disable the toggle. Keep removal buttons available. Link a visible
   `role="status"` message directly inside the fieldset to the input with `aria-describedby`.
@@ -114,6 +119,7 @@ export function Topics() {
         listLabel="Workshop topics"
         unavailableLabel="Full"
         selectedLabel="Selected topics"
+        clearAllLabel="Clear all topics"
       />
     </FormField>
   );
@@ -121,8 +127,13 @@ export function Topics() {
 ```
 
 For local filtering, pass the complete list with unique, nonempty option values. Keep `value`
-in selection order without duplicates. Reset it to `[]` to clear all choices. Read values with
-`formData.getAll('topics')`. Add FormField styles if using the wrapper.
+in selection order without duplicates. Read values with `formData.getAll('topics')`.
+Add FormField styles if using the wrapper.
+
+Pass a localized `clearAllLabel` to show a button whenever the selection is nonempty.
+Activating it calls `onValueChange([])` once and returns focus to the search field. You can
+immediately search for the same choices again, including loaded options, even after reaching
+the selection limit. Omit the label to offer individual removal only.
 
 Add [local search keywords](combobox.md#search-local-options) to an option to match alternative
 names. Typing “charts” or “graphs” finds “Data visualization” above. Selecting it adds a chip

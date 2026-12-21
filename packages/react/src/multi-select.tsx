@@ -7,6 +7,7 @@ export type MultiSelectProps = Omit<ComboboxProps, 'value' | 'onValueChange' | '
   value: readonly string[];
   onValueChange: (value: string[]) => void;
   selectedLabel?: string;
+  clearAllLabel?: string;
   removeLabel?: (label: string) => string;
   allSelectedMessage?: string;
   maxSelections?: number;
@@ -54,6 +55,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     value,
     onValueChange,
     selectedLabel = 'Selected options',
+    clearAllLabel,
     removeLabel = (label) => `Remove ${label}`,
     allSelectedMessage = 'All options selected.',
     maxSelections,
@@ -105,6 +107,8 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
           aria-label={selectedLabel}
           filters={filters}
           emptyFocusRef={input}
+          clearAllLabel={clearAllLabel}
+          onClearAll={clearAllLabel ? () => onValueChange([]) : undefined}
           removeLabel={({ label }) => removeLabel(label)}
           onRemove={(id) => onValueChange(value.filter((item) => item !== id))}
         />
