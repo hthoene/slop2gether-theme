@@ -99,3 +99,24 @@ export function calendarMonth(cursor, options = {}) {
     ...monthGrid(first, column(first), format, clamp),
   };
 }
+
+export function nextCalendarRange(range, date, isDateDisabled) {
+  if (isDateDisabled?.(date)) return range;
+  const restart = { start: date, end: '' };
+  if (!range.start || range.end) return restart;
+  const [start, end] = date < range.start ? [date, range.start] : [range.start, date];
+  if (isDateDisabled) {
+    const day = new Date(start);
+    const stop = Date.parse(end);
+    while (day.setUTCDate(day.getUTCDate() + 1) < stop) {
+      if (isDateDisabled(iso(day))) return restart;
+    }
+  }
+  return { start, end };
+}
+
+export function calendarRangePart({ start, end }, date) {
+  if (date === start) return !end || start === end ? 'single' : 'start';
+  if (date === end) return 'end';
+  if (start < date && date < end) return 'middle';
+}
