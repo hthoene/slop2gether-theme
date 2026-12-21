@@ -39,11 +39,23 @@
   --s2g-control-height: 2.25rem;
   --s2g-icon-size: 1rem;
 
+  --s2g-on-accent: light-dark(#fff, #000);
+  --s2g-accent-hover: color-mix(in srgb, var(--s2g-accent) 80%, light-dark(#000, #aaa));
   --s2g-accent-soft: color-mix(in srgb, var(--s2g-accent) 9%, var(--s2g-page));
   --s2g-primary: var(--s2g-accent);
   --s2g-primary-hover: var(--s2g-accent-hover);
   --s2g-on-primary: var(--s2g-on-accent);
   --s2g-gradient: linear-gradient(var(--s2g-accent), var(--s2g-accent));
+
+  @supports (color: contrast-color(white)) {
+    --s2g-on-accent: contrast-color(var(--s2g-accent));
+    /* Blend towards black or mid-grey in linear light to keep the same ink legible on hover. */
+    --s2g-accent-hover: color-mix(
+      in srgb-linear,
+      var(--s2g-accent) 72%,
+      color-mix(in srgb, contrast-color(var(--s2g-on-accent)) 65%, #000)
+    );
+  }
 
   @media (pointer: coarse), (width < 40rem) {
     --s2g-font-size-body: 1rem;

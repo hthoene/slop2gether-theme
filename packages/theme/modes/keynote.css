@@ -12,9 +12,7 @@
   --s2g-text-secondary: #c6c6c6;
   --s2g-text-muted: #a4a4a4;
   --s2g-accent: #fafafa;
-  --s2g-accent-hover: color-mix(in srgb, var(--s2g-accent) 92%, #000);
   --s2g-accent-text: oklch(from var(--s2g-accent) max(l, 0.78) c h);
-  --s2g-on-accent: #000;
   --s2g-attention: #f5a55c;
   --s2g-attention-text: #ffb672;
   --s2g-success: #6ed5a5;
@@ -22,8 +20,4 @@
   --s2g-danger-hover: #ff9a9a;
   --s2g-on-danger: #000;
   --s2g-danger-soft: #381c1c;
-
-  @supports (color: contrast-color(white)) {
-    --s2g-on-accent: contrast-color(var(--s2g-accent));
-  }
 }
