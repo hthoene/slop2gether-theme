@@ -21,6 +21,20 @@ or `Daylight`), a `conditions` array of enclosing CSS at-rules and the CSS `valu
 Use `--help` for usage. The exit code is 0 for matches or help, 1 for no matches and 2
 for an empty query. With no matches, JSON mode prints `[]` and sends the hint to stderr.
 
+## Read code examples offline
+
+Pass one component name from the search results and choose HTML or React (TSX).
+
+```sh
+npm exec --offline -- s2g-find-component --example html Button
+npm exec --offline -- s2g-find-component --example react DataTable --json
+```
+
+The command prints all matching code blocks in catalog order, separated by a blank line.
+With `--json`, the component result includes an `examples` array of code strings.
+An unknown name or missing example returns exit code 1 with a message on stderr and
+`[]` in JSON mode. An invalid format or missing name returns exit code 2.
+
 ## Generate CSS and React imports
 
 Pass exact component names from the search results as separate arguments.

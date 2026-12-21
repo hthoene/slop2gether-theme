@@ -6,6 +6,8 @@
    `choose several` with a component name or words describing its purpose. The search matches
    all words regardless of case across names, selectors and `useWhen`. Read only the returned
    `catalog/*.md` files you need for HTML, supported states and keyboard behavior.
+   For code alone, run `node tools/find-component.mjs --example html Button` or
+   `node tools/find-component.mjs --example react Button` with a single catalog name.
    To combine the [core catalog](catalog/core.json) and [individual entries](catalog/entries/),
    run `node tools/components.mjs` and read `catalog/manifest.json`.
 2. Compose the native elements inside a `data-s2g-theme` container. Choose `keynote` for dark
@@ -51,6 +53,7 @@ Only gallery examples link back to GitHub.
 
 ```sh
 npm exec --offline -- s2g-find-component choose several
+npm exec --offline -- s2g-find-component --example react Button
 npm exec --offline -- s2g-find-token border control
 ```
 
