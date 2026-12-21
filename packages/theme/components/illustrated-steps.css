@@ -1,0 +1,59 @@
+@import './figure.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-illustrated-steps {
+  container-type: inline-size;
+  margin: 0;
+  padding-inline-start: 2em;
+  color: var(--s2g-text);
+  font-size: max(1rem, var(--s2g-font-size-body));
+  overflow-wrap: anywhere;
+
+  & > li {
+    break-inside: avoid;
+
+    &::marker {
+      font-size: var(--s2g-font-size-lg);
+      font-weight: var(--s2g-weight-semibold);
+    }
+
+    & + li {
+      margin-block-start: var(--s2g-illustrated-steps-gap, var(--s2g-space-8));
+    }
+
+    & > div {
+      display: grid;
+      grid-template-columns: minmax(0, 65ch);
+      gap: var(--s2g-space-3) var(--s2g-space-6);
+      align-items: start;
+
+      @container (inline-size >= 36rem) {
+        &:has(> .s2g-figure) {
+          grid-template-columns: minmax(0, 65ch) var(
+              --s2g-illustrated-steps-image-width,
+              min(32%, 16rem)
+            );
+        }
+      }
+
+      & > div {
+        min-inline-size: 0;
+        text-wrap: pretty;
+
+        & > :where(h1, h2, h3, h4, h5, h6, p) {
+          margin: 0;
+        }
+
+        & > :where(h1, h2, h3, h4, h5, h6) {
+          font-size: var(--s2g-font-size-lg);
+          font-weight: var(--s2g-weight-semibold);
+          line-height: var(--s2g-line-height-tight);
+          letter-spacing: -0.02em;
+        }
+
+        & > p:not(:first-child) {
+          margin-block-start: var(--s2g-space-2);
+        }
+      }
+    }
+  }
+}
