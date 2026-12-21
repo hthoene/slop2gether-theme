@@ -1,6 +1,6 @@
 {
   "name": "UploadList",
-  "useWhen": "Track file upload progress, completion and errors for multiple files and cancel or retry each transfer independently.",
+  "useWhen": "Track upload progress and errors, cancel or retry individual files, or retry all failed uploads together.",
   "selector": ".s2g-upload-list",
   "spec": "upload-list.md"
 }

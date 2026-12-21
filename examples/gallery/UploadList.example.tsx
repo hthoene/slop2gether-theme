@@ -6,7 +6,8 @@ const initial: UploadItem[] = [
   { id: 'cover', name: 'Spring cover.jpg', status: 'uploading', progress: 68 },
   { id: 'notes', name: 'Studio notes.pdf', status: 'completed' },
   { id: 'map', name: 'Workshop map.svg', status: 'failed', error: 'Connection lost. Try again.' },
-  { id: 'photos', name: 'Exhibition-photographs.zip', status: 'uploading', progress: 24 },
+  { id: 'photos', name: 'Exhibition-photographs.zip', status: 'canceled' },
+  { id: 'poster', name: 'Poster.pdf', status: 'failed', error: 'Server timed out. Try again.' },
 ];
 
 function advance(item: UploadItem): UploadItem {
@@ -20,11 +21,12 @@ function UploadListDemo() {
   const [items, setItems] = useState(initial);
   const active = items.some((item) => item.status === 'uploading');
 
-  function update(id: string, status: 'canceled' | 'uploading') {
+  function update(ids: string[], status: 'canceled' | 'uploading') {
+    const selected = new Set(ids);
     setItems((current) =>
       current.map((item): UploadItem => {
-        if (item.id !== id) return item;
-        const { name } = item;
+        const { id, name } = item;
+        if (!selected.has(id)) return item;
         return status === 'canceled' ? { id, name, status } : { id, name, status, progress: 0 };
       }),
     );
@@ -35,8 +37,9 @@ function UploadListDemo() {
       <UploadList
         aria-label="Exhibition files"
         items={items}
-        onCancel={(id) => update(id, 'canceled')}
-        onRetry={(id) => update(id, 'uploading')}
+        onCancel={(id) => update([id], 'canceled')}
+        onRetry={(id) => update([id], 'uploading')}
+        onRetryFailed={(ids) => update(ids, 'uploading')}
       />
       <Button onClick={() => setItems(active ? items.map(advance) : initial)}>
         {active ? 'Advance simulated uploads' : 'Restart simulation'}
