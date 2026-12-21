@@ -5,10 +5,13 @@ import {
   isSameTime,
   isTimeAvailable,
   validateTime,
+  type TimePickerLabels as PickerText,
 } from '@slop2gether/theme/components/time-field.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { FieldActions } from './field-actions.js';
+
+export type TimePickerLabels = PickerText & Pick<ControlProps<'div'>, 'lang' | 'dir'>;
 
 export type TimePreset = { label: string; value: string };
 
@@ -17,6 +20,7 @@ export type TimeFieldProps = Omit<
   'children' | 'list' | 'type' | 'min' | 'max' | 'step' | 'value' | 'defaultValue'
 > & {
   pickerLabel?: string;
+  pickerLabels?: TimePickerLabels;
   clearLabel?: string;
   presets?: readonly TimePreset[];
   validationError?: string;
@@ -42,6 +46,7 @@ function useTimeField(field: TimeFieldProps) {
     presets,
     clearLabel,
     pickerLabel = 'Choose time',
+    pickerLabels,
     validationError,
     disabledTimes,
     ...props
@@ -57,8 +62,14 @@ function useTimeField(field: TimeFieldProps) {
   useEffect(() => {
     const picker = panel.current!;
     if (picker.matches(':popover-open')) picker.hidePopover();
-    return connectTimeField(input.current!, trigger.current!, picker, track ? setDraft : undefined);
-  }, [form, min, max, step, defaultValue, readOnly, disabled, exclusions, track]);
+    return connectTimeField(
+      input.current!,
+      trigger.current!,
+      picker,
+      track ? setDraft : undefined,
+      pickerLabels,
+    );
+  }, [form, min, max, step, defaultValue, readOnly, disabled, exclusions, track, pickerLabels]);
   useEffect(() => validateTime(input.current!), [value, validationError]);
 
   function choose(value: string) {
@@ -106,6 +117,8 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
         />
         <Button
           ref={trigger}
+          lang={field.pickerLabels?.lang}
+          dir={field.pickerLabels?.dir}
           id={id + '-trigger'}
           aria-label={pickerLabel}
           title={pickerLabel}
@@ -116,6 +129,8 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
         </Button>
         <div
           ref={panel}
+          lang={field.pickerLabels?.lang}
+          dir={field.pickerLabels?.dir}
           className="s2g-popover s2g-time-picker"
           id={id}
           role="group"

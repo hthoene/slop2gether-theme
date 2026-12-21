@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Switch, TimeRangeField } from '@slop2gether/react';
 import { ChoiceForm } from './choices';
 import type { Example } from './gallery';
+import { useTimePickerLanguage } from './time-picker-language';
 
 function TimeRangeFieldDemo() {
+  const picker = useTimePickerLanguage();
   const [range, setRange] = useState({ start: '22:00', end: '02:00' });
   const [overnight, setOvernight] = useState(true);
   const [checkInterior, setCheckInterior] = useState(false);
@@ -39,10 +41,14 @@ function TimeRangeFieldDemo() {
         Show shift duration
         <Switch checked={duration} onChange={(event) => setDuration(event.currentTarget.checked)} />
       </label>
+      {picker.control}
       <ChoiceForm label="Time range mode">
         {(readOnly) => (
           <TimeRangeField
             readOnly={readOnly}
+            pickerLabels={picker.pickerLabels}
+            startPickerLabel={picker.startPickerLabel}
+            endPickerLabel={picker.endPickerLabel}
             legend="Support shift"
             hint={
               checkInterior

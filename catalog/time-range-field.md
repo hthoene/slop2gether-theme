@@ -208,6 +208,9 @@ export function SupportShift() {
   22:00 and ending at 02:00 or 06:00 meets the limits exactly. Ending at 01:45 is too short,
   and 06:15 is too long. Both errors appear on the end field and block submission while keeping
   both times editable. Use `minMinutesError` and `maxMinutesError` to translate the messages.
+- Pass [TimeField's `pickerLabels`](time-field.md#picker-language) once to translate the
+  columns, confirmation and empty state in both pickers. In HTML, pass the same object
+  as the fifth argument to both `connectTimeField` calls.
 - Set `startLabel`, `endLabel`, `startPickerLabel`, `endPickerLabel`, `orderError` and `overnightHint`
   to customize the text. The ref and `disabled` target the fieldset. The `form` ID, `required`,
   `min`, `max` and `step` (seconds) apply to both inputs. Mark required fields in the legend.

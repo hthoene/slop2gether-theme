@@ -31,9 +31,19 @@ export function isTimeAvailable(
 ): boolean;
 export function commitTime(input: HTMLInputElement, value: string): void;
 export function validateTime(input: HTMLInputElement, validationError?: string): void;
+export type TimePickerLabels = {
+  hours?: string;
+  minutes?: string;
+  seconds?: string;
+  milliseconds?: string;
+  confirm?: (time: string) => string;
+  empty?: string;
+};
+
 export function connectTimeField(
   input: HTMLInputElement,
   trigger: HTMLButtonElement,
   panel: HTMLElement,
   onEdit?: (value: string) => void,
+  pickerLabels?: TimePickerLabels,
 ): () => void;
