@@ -1,0 +1,6 @@
+{
+  "name": "PricingSection",
+  "useWhen": "Compare offers, included services and prices in a short price list on a website or landing page.",
+  "selector": ".s2g-pricing-section",
+  "spec": "pricing-section.md"
+}
