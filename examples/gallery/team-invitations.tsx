@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Button, FormField, Notice, Select, Stack, TagInput } from '@slop2gether/react';
+import { Button, CopyButton, FormField, Notice, Select, Stack, TagInput } from '@slop2gether/react';
 
 const roles = [
   { name: 'Viewer', hint: 'Can view projects.' },
@@ -77,7 +77,7 @@ function RecipientField({
   return (
     <FormField
       label="Email addresses"
-      hint="Press Enter to add an address or paste one per line. Select an address to edit it."
+      hint="Press Enter to add. Paste lists with commas, semicolons or line breaks. Select an address to edit it."
       error={error}
       onClick={(event) => {
         if (event.target instanceof Element && event.target.closest('button')) clearFeedback();
@@ -93,6 +93,7 @@ function RecipientField({
         ignoreCase
         duplicateMessage="This address is already listed."
         pasteLines
+        pasteSeparators=",;"
         pasteFeedback={({ added, duplicates }) =>
           duplicates.length
             ? `${added.length} added. Skipped duplicates: ${duplicates.join(', ')}`
@@ -144,8 +145,15 @@ export function TeamInvitations({ initialEmails = [] }: { initialEmails?: string
 
 export function TeamInvitationsDemo() {
   return (
-    <div style={{ paddingBlockEnd: 'var(--s2g-space-4)' }}>
+    <Stack style={{ paddingBlockEnd: 'var(--s2g-space-4)' }}>
+      <CopyButton
+        text={'maya@example.com, sam@example.com; Alex@example.com\njo@example.com'}
+        successMessage="List copied"
+        errorMessage="Copy failed."
+      >
+        Copy sample list
+      </CopyButton>
       <TeamInvitations initialEmails={['alex@example.com']} />
-    </div>
+    </Stack>
   );
 }
