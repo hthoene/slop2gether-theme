@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Avatar, SegmentedControl, Switch } from '@slop2gether/react';
+import { availabilityLabels } from './availability';
 import type { Example } from './gallery';
 import { portrait } from './portrait';
 
@@ -40,6 +41,7 @@ function AvatarDemo() {
         <div className="row" key={name} style={{ marginBlockStart: 'var(--s2g-space-4)' }}>
           <Avatar
             availability={showAvailability ? availability : undefined}
+            availabilityLabels={availabilityLabels}
             aria-hidden="true"
             name={name}
             src={src}
@@ -47,8 +49,8 @@ function AvatarDemo() {
           />
           <div>
             <strong>{name}</strong>
-            <p style={{ color: 'var(--s2g-text-muted)', textTransform: 'capitalize' }}>
-              {showAvailability ? availability : picture}
+            <p style={{ color: 'var(--s2g-text-muted)' }}>
+              {showAvailability ? availabilityLabels[availability] : picture}
             </p>
           </div>
         </div>

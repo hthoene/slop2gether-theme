@@ -127,7 +127,10 @@
         display: block;
         color: var(--s2g-text-muted);
         font-size: var(--s2g-font-size-sm);
-        text-transform: capitalize;
+
+        &:not([data-custom-label]) {
+          text-transform: capitalize;
+        }
       }
 
       & + li {

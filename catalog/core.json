@@ -182,7 +182,7 @@
     },
     {
       "name": "Avatar",
-      "useWhen": "Show a person’s profile picture with fallback initials and optional availability (available, away or busy).",
+      "useWhen": "Show a profile picture with fallback initials and custom availability labels (available, away or busy).",
       "selector": ".s2g-avatar",
       "spec": "avatar.md"
     },
