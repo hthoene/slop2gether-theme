@@ -1,6 +1,6 @@
 {
   "name": "Calendar",
-  "useWhen": "Choose a single date or date range, jump to a month and year and show unavailable days.",
+  "useWhen": "Choose a date or range, jump to a month and year, and show unavailable days or ISO week numbers.",
   "selector": ".s2g-calendar",
   "spec": "calendar.md"
 }

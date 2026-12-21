@@ -78,6 +78,25 @@
     overflow-wrap: anywhere;
   }
 
+  & th[data-week-number] {
+    inline-size: 5ch;
+  }
+
+  & th[data-week-number],
+  & th[scope='row'] {
+    border-inline-end: var(--s2g-border-width) solid var(--s2g-border);
+  }
+
+  & th[scope='row'] {
+    border-block-end: 0;
+    line-height: var(--s2g-line-height-tight);
+
+    & span {
+      display: block;
+      font-weight: var(--s2g-weight-normal);
+    }
+  }
+
   & button {
     position: relative;
     display: grid;

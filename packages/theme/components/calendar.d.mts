@@ -1,6 +1,7 @@
 export type CalendarOptions = {
   locale?: string;
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  showWeekNumbers?: boolean;
   min?: string;
   max?: string;
 };
@@ -32,6 +33,7 @@ export function calendarMonth(
     years: Choice<number>[];
     months: Choice<string>[];
   };
+  weekNumbers?: { label: string; rows: ((Heading & { year?: string }) | null)[] };
   weekdays: Heading[];
   weeks: ((Heading & { date: string; outside: boolean }) | null)[][];
 };
