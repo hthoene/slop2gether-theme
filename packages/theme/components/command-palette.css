@@ -2,6 +2,7 @@
 @import './search-field.css';
 @import './button.css';
 @import './keyboard-shortcut.css';
+@import './highlight.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-command-palette {
   --_s2g-command-row: max(
@@ -73,6 +74,13 @@
     &[aria-selected='true'] {
       background: var(--s2g-primary-hover);
       color: var(--s2g-on-primary);
+
+      & .s2g-highlight > mark {
+        background: transparent;
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+      }
 
       @media (forced-colors: active) {
         outline: var(--s2g-focus-width) solid currentColor;
