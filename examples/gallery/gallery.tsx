@@ -10,6 +10,7 @@ import {
   Select,
   SkipLink,
 } from '@slop2gether/react';
+import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
 import { components } from '../../catalog/manifest.json';
 import { ComponentImports } from './component-imports';
 import { ProgressDemo } from './progress';
@@ -220,6 +221,15 @@ function Header({ mode, change }: { mode: string; change: (mode: string) => void
               </>
             ),
           },
+          {
+            value: 'system',
+            label: (
+              <>
+                <Icon path="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 17v4m-4 0h8" />
+                System
+              </>
+            ),
+          },
         ]}
       />
     </header>
@@ -368,12 +378,17 @@ function Results({ filters, width, reset }: ResultsProps) {
 
 function Gallery() {
   const [mode, setMode] = useState('keynote');
+  const [systemTheme, setSystemTheme] = useState('keynote');
   const filters = useGalleryFilters();
   const [width, setWidth] = useState('auto');
   const [reset, setReset] = useState(0);
 
+  useLayoutEffect(() => {
+    if (mode === 'system') return watchSystemTheme(setSystemTheme);
+  }, [mode]);
+
   return (
-    <div data-s2g-theme={mode}>
+    <div data-s2g-theme={mode === 'system' ? systemTheme : mode}>
       <SkipLink href="#gallery-results">Skip to components</SkipLink>
       <div className="gallery-layout">
         <Header mode={mode} change={setMode} />

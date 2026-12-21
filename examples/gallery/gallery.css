@@ -34,6 +34,24 @@ p {
   gap: var(--s2g-space-4);
 }
 
+@media (width < 26rem) {
+  header .s2g-segmented-control {
+    inline-size: 100%;
+
+    @media (width < 18rem) {
+      flex-direction: column;
+    }
+
+    & > label {
+      padding-inline: var(--s2g-space-1);
+    }
+
+    & svg {
+      display: none;
+    }
+  }
+}
+
 header strong {
   font-size: var(--s2g-font-size-body);
   font-weight: var(--s2g-weight-semibold);
