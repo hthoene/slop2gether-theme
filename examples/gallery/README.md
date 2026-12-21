@@ -25,6 +25,17 @@ Copy [SettingsPage](settings-page.tsx) from **Code examples** and render it insi
 themed container with the theme CSS loaded. For persistent settings, replace the sample
 values with your data and update the saved snapshot only after a successful save.
 
+## Searchable list template
+
+Choose **Templates** or open `#example-searchable-list`. Search for `designer`, select **Error**
+and choose **Retry** to see the same two matches after loading. Try `writer` for no matches.
+Select **Empty** to see a team without members, or **Loading** to inspect the placeholders.
+
+Copy [SearchableList](searchable-list.tsx) from **Code examples** into a themed React app.
+Pass an array of members, `'loading'` or `'error'` as `members` and your load function as
+`onRetry`. Keep the list mounted across requests to preserve the query. The sample team and
+`SearchableListDemo` are only needed for the interactive preview.
+
 ## Follow the system in another app
 
 With the theme CSS loaded, subscribe to the current mode and subsequent changes. The callback

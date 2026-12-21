@@ -14,6 +14,7 @@ import {
 import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
 import { components } from '../../catalog/manifest.json';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
+import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { CodeExamples, ComponentImports } from './component-imports';
 import { ProgressDemo } from './progress';
@@ -180,6 +181,16 @@ const cards = [
       'Save or discard profile and alert changes together. Saved settings last until reset or reload.',
     icon: 'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10 M7 4h4v4H7z M13 10h4v4h-4z M7 16h4v4H7z',
     render: SettingsPage,
+  },
+  {
+    name: 'Searchable list',
+    group: 'Templates',
+    id: 'example-searchable-list',
+    selector: 'SearchableList SearchField Avatar Skeleton EmptyState Notice loading retry',
+    useWhen:
+      'Search by name or role. Choose Error and retry without losing your search, or try “writer” for no matches.',
+    icon: 'M3 5h18M3 12h6M3 19h6M12 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0M19 17l3 3',
+    render: SearchableListDemo,
   },
 ];
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];

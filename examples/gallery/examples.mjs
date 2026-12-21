@@ -29,11 +29,17 @@ if (import.meta.main) {
       },
     ]),
   );
-  examples['Workspace settings'] = {
-    html: [],
-    variables: [],
-    react: [readFileSync(join(import.meta.dirname, 'settings-page.tsx'), 'utf8')],
+  const templates = {
+    'Workspace settings': 'settings-page.tsx',
+    'Searchable list': 'searchable-list.tsx',
   };
+  for (const [name, file] of Object.entries(templates)) {
+    examples[name] = {
+      html: [],
+      variables: [],
+      react: [readFileSync(join(import.meta.dirname, file), 'utf8')],
+    };
+  }
   const dist = join(import.meta.dirname, 'dist');
   mkdirSync(dist, { recursive: true });
   writeFileSync(

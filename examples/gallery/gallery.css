@@ -303,6 +303,21 @@ article {
   }
 }
 
+#example-searchable-list {
+  container-type: inline-size;
+
+  & .component-examples {
+    margin-block-start: var(--s2g-space-4);
+  }
+
+  @container (width < 20rem) {
+    & .s2g-segmented-control {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
 .component-variables {
   container-type: inline-size;
 
