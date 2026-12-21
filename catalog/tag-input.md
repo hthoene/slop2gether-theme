@@ -94,6 +94,9 @@ Wire the controls in your application.
   initial tags. Keep drafts keyed by tag when hiding editors. Leave focus on the toggle so
   Tab reaches the first revealed tag. After removal, include the newly revealed tag when
   choosing the next focus target.
+- To pause editing, set `aria-disabled="true"` on the draft inputs and all buttons that
+  change tags or drafts. Make the inputs `readonly` and block clicks, Enter, Escape, list
+  paste and undo. Keep the list toggle and navigation to errors and duplicates available.
 - For read-only review, keep the new tag input focusable with `readonly`. Hide drafts, omit
   editing buttons and skip paste handling. Display each saved tag in a
   `<span data-readonly dir="auto">` inside its list item and keep the list toggle available.
@@ -163,6 +166,10 @@ values in your submit handler before accepting the list.
 Pass `firstErrorLabel` with a localized action label to jump to the first saved tag with a
 `tagError` message. The action appears only while such a tag exists. It expands the list if
 needed and focuses the tag’s editor, Edit button or list item without changing any drafts.
+
+Set `aria-disabled` to `true` or `"true"` to lock editing without moving focus. New tags and
+unfinished renames stay visible as drafts. Only committed tags are submitted. Unlocking
+restores editing and keeps any pending paste undo available.
 
 Set `readOnly` to show only committed tags and keep the input focusable, the list expandable
 and the tags included in form submissions. Translate the “Read only” placeholder with
