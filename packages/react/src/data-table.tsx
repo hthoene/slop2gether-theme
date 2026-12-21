@@ -259,7 +259,8 @@ export type TableColumnPickerProps<Id extends string> = Omit<
   'children'
 > & {
   label: string;
-  columns: readonly { id: Id; label: string }[];
+  columns: readonly { id: Id; label: string; alwaysVisible?: boolean }[];
+  alwaysVisibleLabel?: string;
   visibleColumns: ReadonlySet<Id>;
   onVisibilityChange: (columns: Set<Id>) => void;
 };
@@ -267,6 +268,7 @@ export type TableColumnPickerProps<Id extends string> = Omit<
 export function TableColumnPicker<Id extends string>({
   label,
   columns,
+  alwaysVisibleLabel = 'always visible',
   visibleColumns,
   onVisibilityChange,
   className,
@@ -276,6 +278,9 @@ export function TableColumnPicker<Id extends string>({
     const next = new Set(visibleColumns);
     if (checked) next.add(id);
     else next.delete(id);
+    for (const column of columns) {
+      if (column.alwaysVisible) next.add(column.id);
+    }
     onVisibilityChange(next);
   }
 
@@ -285,10 +290,11 @@ export function TableColumnPicker<Id extends string>({
       {columns.map((column) => (
         <label key={column.id} className="s2g-choice">
           <Checkbox
-            checked={visibleColumns.has(column.id)}
+            checked={column.alwaysVisible || visibleColumns.has(column.id)}
+            disabled={column.alwaysVisible}
             onChange={(event) => toggle(column.id, event.currentTarget.checked)}
           />
-          {column.label}
+          {column.alwaysVisible ? `${column.label} (${alwaysVisibleLabel})` : column.label}
         </label>
       ))}
     </fieldset>

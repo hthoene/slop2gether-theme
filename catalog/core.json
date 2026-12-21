@@ -200,7 +200,7 @@
     },
     {
       "name": "DataTable",
-      "useWhen": "Resize columns, show or hide fields and keep column headings and row labels visible with sticky headers during vertical and horizontal scrolling. Sort rows, expand details and select individual rows or a page while skipping locked rows.",
+      "useWhen": "Resize columns and show or hide optional fields while keeping essential columns always visible. Use sticky headers to keep headings and row labels in view while scrolling. Sort rows, expand details and select individual rows or a page while skipping locked rows.",
       "selector": ".s2g-data-table",
       "spec": "data-table.md"
     }

@@ -333,12 +333,17 @@ function Exports({ page }: { page: ExportRow[] }) {
 ## Column visibility
 
 Put a named group of checkboxes above the scroll region so the controls stay in reach when
-the table scrolls. Include only optional columns. Always render the row identifier and any
-selection cells. The table stylesheet includes the choice group and checkbox styles.
+the table scrolls. Always render the row identifier and any selection cells. To show why
+a column cannot be hidden, use a checked, disabled checkbox and include the reason in its
+label. The table stylesheet includes the choice group and checkbox styles.
 
 ```html
 <fieldset class="s2g-choice-group s2g-table-columns">
-  <legend>Optional columns</legend>
+  <legend>Visible columns</legend>
+  <label class="s2g-choice">
+    <input class="s2g-checkbox" type="checkbox" value="report" checked disabled />
+    Report (always visible)
+  </label>
   <label class="s2g-choice">
     <input class="s2g-checkbox" type="checkbox" value="rows" checked />
     Rows
@@ -346,33 +351,38 @@ selection cells. The table stylesheet includes the choice group and checkbox sty
 </fieldset>
 ```
 
-Tab between checkboxes and press Space, or tap a label. On change, set `hidden` on the
+Tab between enabled checkboxes and press Space, or tap a label. On change, set `hidden` on the
 matching heading and every corresponding cell together. Keep focus on the checkbox.
 Clear sorting if its column disappears. Keep row selection in a separate set of stable IDs.
 
-In React, give `TableColumnPicker` a label and optional columns with unique string IDs.
-It calls `onVisibilityChange` with a new set of visible IDs. Filter the column definitions
-once so headings and cells always follow the same order, even after restoring a column.
+In React, give `TableColumnPicker` a label and columns with unique string IDs. Set
+`alwaysVisible: true` on essential columns. Their checkboxes stay checked and disabled
+even if saved preferences omit their IDs from `visibleColumns`. Use `alwaysVisibleLabel`
+to translate the “always visible” text in each affected checkbox label.
+
+Each change to an optional column calls `onVisibilityChange` with a new set that includes
+all essential IDs. Render essential columns unconditionally, including on the first render.
+Filter optional columns once so headings and cells always follow the same order.
 
 ```tsx
 import { useState } from 'react';
 import { DataTable, TableColumnPicker } from '@slop2gether/react/data-table';
 
-const columns = [
+const optionalColumns = [
   { id: 'rows', label: 'Rows' },
   { id: 'size', label: 'Size' },
 ] as const;
 
 function Exports() {
-  const [visible, setVisible] = useState(new Set<string>(['rows', 'size']));
-  const optional = columns.filter(({ id }) => visible.has(id));
+  const [visible, setVisible] = useState(new Set<string>(['report', 'rows', 'size']));
+  const optional = optionalColumns.filter(({ id }) => visible.has(id));
   const values = { rows: '12,480', size: '1.8 MB' };
 
   return (
     <>
       <TableColumnPicker
-        label="Optional columns"
-        columns={columns}
+        label="Visible columns"
+        columns={[{ id: 'report', label: 'Report', alwaysVisible: true }, ...optionalColumns]}
         visibleColumns={visible}
         onVisibilityChange={setVisible}
       />

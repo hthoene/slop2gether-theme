@@ -26,13 +26,19 @@ const ranges = [
 ];
 const initialFilters = { query: '', range: '' };
 
-const columns = [
+const optionalColumns = [
   { id: 'file', label: 'File name' },
   { id: 'rows', label: 'Rows' },
   { id: 'size', label: 'Size' },
 ] as const;
 
-type Column = (typeof columns)[number];
+const columns = [
+  { id: 'title', label: 'Report', alwaysVisible: true },
+  ...optionalColumns,
+] as const;
+
+type Column = (typeof optionalColumns)[number];
+type ColumnId = (typeof columns)[number]['id'];
 type Sort = { column: 'title' | 'file' | 'rows'; direction: SortDirection };
 
 function findReports({ query, range }: typeof initialFilters, sort?: Sort) {
@@ -240,7 +246,7 @@ function useReports() {
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
-  const [visible, setVisible] = useState(new Set<Column['id']>(['file', 'rows', 'size']));
+  const [visible, setVisible] = useState(new Set(columns.map(({ id }) => id)));
   const [expandedIds, setExpandedIds] = useState(new Set<string>());
   const [selectedIds, setSelectedIds] = useState(new Set<string>());
   const [sort, setSort] = useState<Sort>();
@@ -263,8 +269,8 @@ function useReports() {
     setPage(1);
   }
 
-  function changeColumns(next: Set<Column['id']>) {
-    if (sort && sort.column !== 'title' && !next.has(sort.column)) changeSort();
+  function changeColumns(next: Set<ColumnId>) {
+    if (sort && !next.has(sort.column)) changeSort();
     setVisible(next);
   }
 
@@ -276,7 +282,7 @@ function useReports() {
       expansion: { expandedIds, onExpansionChange: setExpandedIds },
       selectedIds,
       onSelectionChange: setSelectedIds,
-      optional: columns.filter(({ id }) => visible.has(id)),
+      optional: optionalColumns.filter(({ id }) => visible.has(id)),
       sort,
       onSort: changeSort,
     },
@@ -306,7 +312,7 @@ export function DataTableDemo() {
   return (
     <div className="field-demo">
       <ReportFilters {...controls} />
-      <TableColumnPicker label="Optional columns" {...picker} />
+      <TableColumnPicker label="Visible columns" {...picker} />
       <div className="settings">
         <label>
           Keep column headings in view
