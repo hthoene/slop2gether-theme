@@ -1,0 +1,6 @@
+{
+  "name": "SiteFooter",
+  "useWhen": "Group website links by task and place contact details or opening hours at the end of a page.",
+  "selector": ".s2g-site-footer",
+  "spec": "site-footer.md"
+}
