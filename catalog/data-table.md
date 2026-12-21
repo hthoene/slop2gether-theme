@@ -155,9 +155,12 @@ decorative span for the direction indicator. Here the rows are already ordered b
 - Let the application order the rows and update the heading together. Compare raw numbers
   before formatting and use the displayed text for alphabetical order.
 
-In React, use `SortableHeader` inside the header row. The component calls `onSortChange` with
-the next direction. Pass `undefined` for inactive columns. Native props and the ref target the
-`th`. For example, a single sortable column can own its direction in the parent component.
+In React, `SortableHeader` calls `onSortChange` with alternating directions by default.
+Pass `undefined` as the direction for inactive columns. Native props and the ref target the `th`.
+
+To restore the original order on the third activation, provide `onSortClear`. It runs after
+descending order in place of `onSortChange`. Clear the active direction and render the filtered
+rows in their original order. Keep filters and selected IDs unchanged.
 
 ```tsx
 import { useState } from 'react';
@@ -169,17 +172,23 @@ const exportsByReport = [
 ];
 
 function Exports() {
-  const [direction, setDirection] = useState<SortDirection>('ascending');
-  const sorted = [...exportsByReport].sort((a, b) =>
-    direction === 'ascending' ? a.rows - b.rows : b.rows - a.rows,
-  );
+  const [direction, setDirection] = useState<SortDirection>();
+  const sorted = [...exportsByReport];
+  if (direction) {
+    sorted.sort((a, b) => (direction === 'ascending' ? a.rows - b.rows : b.rows - a.rows));
+  }
 
   return (
     <DataTable caption="Recent exports">
       <thead>
         <tr>
           <th scope="col">Report</th>
-          <SortableHeader data-numeric direction={direction} onSortChange={setDirection}>
+          <SortableHeader
+            data-numeric
+            direction={direction}
+            onSortChange={setDirection}
+            onSortClear={() => setDirection(undefined)}
+          >
             Rows
           </SortableHeader>
         </tr>
