@@ -54,7 +54,7 @@ function addHeading(row, scope, { text, label, year }) {
   return th;
 }
 
-function dayGrid(input, panel, month, browse, error) {
+function dayGrid(input, panel, month, browse, error, dayMarker) {
   const table = input.ownerDocument.createElement('table');
   table.role = 'grid';
   table.ariaLabel = month.label;
@@ -80,6 +80,8 @@ function dayGrid(input, panel, month, browse, error) {
       button.type = 'button';
       button.textContent = day.text;
       button.ariaLabel = day.label;
+      const marker = dayMarker?.(day.date)?.trim();
+      if (marker) button.setAttribute('aria-description', marker);
       button.disabled = day.outside;
       const unavailable = Boolean(error(day.date));
       button.ariaDisabled = String(unavailable);
@@ -100,7 +102,7 @@ function dayGrid(input, panel, month, browse, error) {
   return table;
 }
 
-function renderCalendar(input, panel, { weekStartsOn, showWeekNumbers } = {}) {
+function renderCalendar(input, panel, { weekStartsOn, showWeekNumbers, dayMarker } = {}) {
   const calendar = input.ownerDocument.createElement('div');
   calendar.className = 's2g-calendar';
   calendar.innerHTML = `
@@ -128,7 +130,7 @@ function renderCalendar(input, panel, { weekStartsOn, showWeekNumbers } = {}) {
     const month = calendarMonth(cursor, options);
     disconnect?.();
     disconnect = connectCalendarNavigation(header, month, browse);
-    const grid = dayGrid(input, panel, month, browse, error);
+    const grid = dayGrid(input, panel, month, browse, error, dayMarker);
     calendar.querySelector('table')?.remove();
     calendar.append(grid);
     const active = grid.querySelector('[tabindex="0"]');
@@ -176,7 +178,7 @@ export function validateDateField(input, error = input.dataset.s2gDateError ?? '
   input.setCustomValidity(getDateLimits(input).error(input.value) || error);
 }
 
-export function connectDateField(input, pickerLabel, isDateDisabled, weekOptions) {
+export function connectDateField(input, pickerLabel, isDateDisabled, calendarOptions) {
   if (isDateDisabled) disabledDates.set(input, isDateDisabled);
   const { trigger, panel } = createPicker(input, pickerLabel);
   const form = input.form;
@@ -190,7 +192,7 @@ export function connectDateField(input, pickerLabel, isDateDisabled, weekOptions
     if (event.newState !== 'open') return;
     panel.querySelector('.s2g-calendar')?.remove();
     if (input.matches(':disabled, :read-only')) return event.preventDefault();
-    renderCalendar(input, panel, weekOptions);
+    renderCalendar(input, panel, calendarOptions);
   }
   function revealDay() {
     if (panel.matches(':popover-open')) {

@@ -1,7 +1,7 @@
 import { forwardRef, useId, type ReactNode } from 'react';
 import {
   isCalendarDate,
-  type DateFieldWeekOptions,
+  type DateFieldCalendarOptions,
 } from '@slop2gether/theme/components/date-field.mjs';
 import { Button } from './button.js';
 import { classes } from './control.js';
@@ -15,7 +15,7 @@ export type DateRange = { start: string; end: string };
 export type DateRangePreset = DateRange & { label: string };
 
 export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
-  DateFieldWeekOptions & {
+  DateFieldCalendarOptions & {
     value: DateRange;
     onValueChange: (range: DateRange) => void;
     presets?: readonly DateRangePreset[];
@@ -128,6 +128,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       min,
       max,
       isDateDisabled,
+      dayMarker,
       weekStartsOn,
       showWeekNumbers,
       checkInteriorDates,
@@ -144,6 +145,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       max,
       required,
       isDateDisabled,
+      dayMarker,
       weekStartsOn,
       showWeekNumbers,
     };

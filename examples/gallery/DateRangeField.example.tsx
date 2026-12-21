@@ -3,6 +3,10 @@ import { Button, DateRangeField, Switch } from '@slop2gether/react';
 import { useDatePickerWeeks } from './date-picker-weeks';
 import type { Example } from './gallery';
 
+function teamMeeting(date: string) {
+  return new Date(date).getUTCDay() === 5 ? 'Team meeting' : undefined;
+}
+
 function isWeekend(date: string) {
   return [0, 6].includes(new Date(date).getUTCDay());
 }
@@ -18,10 +22,15 @@ function DateRangeFieldDemo() {
   return (
     <div className="field-demo">
       {weeks.control}
+      <span>
+        <span aria-hidden="true">━ </span>
+        Team meeting
+      </span>
       <DateRangeField
         {...weeks.options}
         legend="Reporting period through June 30, 2027"
         hint="The count includes both dates and any weekends in between."
+        dayMarker={teamMeeting}
         dayCount
         max="2027-06-30"
         minDays={minimum ? 3 : undefined}
