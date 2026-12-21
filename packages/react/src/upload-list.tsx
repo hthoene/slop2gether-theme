@@ -17,6 +17,7 @@ const defaults = {
   completed: 'Uploaded',
   cancel: 'Cancel',
   retry: 'Retry',
+  retryFailed: 'Retry failed uploads',
 };
 
 export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel'> & {
@@ -24,6 +25,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel'> 
   items: readonly UploadItem[];
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
+  onRetryFailed?: (ids: string[]) => void;
   labels?: Partial<typeof defaults>;
 };
 
@@ -83,14 +85,27 @@ function UploadRow({ item, onCancel, onRetry, labels }: RowProps) {
 }
 
 export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function UploadList(
-  { items, onCancel, onRetry, labels, className, ...props },
+  { items, onCancel, onRetry, onRetryFailed, labels, className, ...props },
   ref,
 ) {
   if (!items.length) return null;
   const text = { ...defaults, ...labels };
+  const failed = onRetryFailed ? items.filter((item) => item.status === 'failed') : [];
 
   return (
     <ul role="list" {...props} className={classes('s2g-upload-list', className)} ref={ref}>
+      {onRetryFailed && (
+        <li role="presentation">
+          <Button
+            aria-disabled={failed.length === 0}
+            onClick={() => {
+              if (failed.length) onRetryFailed(failed.map((item) => item.id));
+            }}
+          >
+            {text.retryFailed} ({failed.length})
+          </Button>
+        </li>
+      )}
       {items.map((item) => (
         <UploadRow key={item.id} item={item} labels={text} onCancel={onCancel} onRetry={onRetry} />
       ))}

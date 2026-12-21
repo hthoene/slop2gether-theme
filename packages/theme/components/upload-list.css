@@ -34,7 +34,13 @@
     padding-block: var(--s2g-upload-list-padding, var(--s2g-space-3));
 
     @container (inline-size >= 21em) {
-      grid-template-columns: minmax(0, 1fr) fit-content(40%);
+      &[data-status] {
+        grid-template-columns: minmax(0, 1fr) fit-content(40%);
+      }
+
+      &[role='presentation'] {
+        justify-items: end;
+      }
     }
 
     & + li {
@@ -48,6 +54,13 @@
 
     & > .s2g-button {
       min-inline-size: 0;
+
+      &[aria-disabled='true'] {
+        background: var(--s2g-surface-raised);
+        border-color: var(--s2g-border-control);
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
     }
 
     & [role='status'] {
