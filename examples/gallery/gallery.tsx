@@ -9,6 +9,7 @@ import {
   SkipLink,
 } from '@slop2gether/react';
 import { components } from '../../catalog/manifest.json';
+import { ComponentImports } from './component-imports';
 import { ProgressDemo } from './progress';
 import {
   ButtonDemo,
@@ -324,6 +325,7 @@ function Results({ filters, width, reset }: ResultsProps) {
               </h2>
               <p>{card.useWhen}</p>
               <card.render />
+              <ComponentImports name={card.name} spec={card.spec} />
             </article>
           ))}
         </div>
