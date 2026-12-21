@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { ActivityTimeline, Select, SettingRow, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
+const headings = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
+
 const history = [
   {
     id: 'reply',
@@ -26,6 +28,7 @@ function ActivityTimelineDemo() {
   const [highlightNew, setHighlightNew] = useState(true);
   const [newestFirst, setNewestFirst] = useState(true);
   const [groupByDay, setGroupByDay] = useState(true);
+  const [headingAs, setHeadingAs] = useState<(typeof headings)[number]>('h3');
   const [timeZone, setTimeZone] = useState('UTC');
   const format = new Intl.DateTimeFormat('en-GB', {
     timeZone,
@@ -55,6 +58,26 @@ function ActivityTimelineDemo() {
           onChange={(event) => setGroupByDay(event.currentTarget.checked)}
         />
       </SettingRow>
+      <SettingRow
+        label="Day headings"
+        description={
+          groupByDay
+            ? `Each date uses <${headingAs}>.`
+            : 'Enable grouping to show dates as headings.'
+        }
+      >
+        <Select
+          disabled={!groupByDay}
+          value={headingAs}
+          onChange={(event) => setHeadingAs(headings[event.currentTarget.selectedIndex])}
+        >
+          {headings.map((tag, index) => (
+            <option key={tag} value={tag}>
+              Level {index + 1}
+            </option>
+          ))}
+        </Select>
+      </SettingRow>
       <SettingRow label="Newest first">
         <Switch
           checked={newestFirst}
@@ -70,6 +93,7 @@ function ActivityTimelineDemo() {
       <ActivityTimeline
         aria-label="Studio notes activity"
         groupByDay={groupByDay}
+        headingAs={headingAs}
         locale="en-GB"
         timeZone={timeZone}
         items={newestFirst ? items.reverse() : items}

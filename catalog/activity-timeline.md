@@ -32,8 +32,9 @@ reverse chronological order in the DOM so assistive technology follows the same 
   layouts. The dots and connecting lines are decorative.
 
 To group events by day, add `data-group-by-day` to the outer list. Each direct `li` contains
-an `h3` date heading followed by a nested `ol.s2g-activity-timeline` with `role="list"` for
-that day's events. Derive dates and clock times in the same time zone.
+a date heading (`h1` through `h6`) followed by a nested `ol.s2g-activity-timeline` with
+`role="list"` for that day's events. Match the heading level to the page outline so screen
+reader users can navigate by day. Derive dates and clock times in the same time zone.
 
 ## React
 
@@ -73,6 +74,9 @@ Both come from `dateTime` (an ISO timestamp with `Z` or an explicit offset) usin
 `locale` and `timeZone`. These default to the runtime settings. Pass both explicitly for
 consistent server and client rendering. For example, 23:45 UTC on 5 March 2026 and 00:00 UTC
 on 6 March fall under 6 March in Berlin.
+
+With `groupByDay`, day headings default to `h3`. Set `headingAs` to any level from `h1` to `h6`
+without changing the styling. For example, use `headingAs="h4"` under an `h3` section heading.
 
 Set `--s2g-activity-timeline-time-width` for the wide time column (default 9rem, capped at 35%)
 and `--s2g-activity-timeline-marker` for the dots (default `var(--s2g-accent-text)`). For standalone
