@@ -43,6 +43,7 @@
     outline-offset: var(--s2g-focus-offset);
   }
 
+  & > .s2g-button,
   & > [aria-live] > .s2g-button,
   & > [role='status']:not(:empty),
   & .s2g-active-filters {

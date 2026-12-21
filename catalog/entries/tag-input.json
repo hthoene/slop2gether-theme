@@ -1,6 +1,6 @@
 {
   "name": "TagInput",
-  "useWhen": "Add, edit or remove tags with per-tag errors, hidden error counts, a shortcut to the first error, read-only mode, case-insensitive duplicate checks, limits, an optional tag counter, paste separators and feedback.",
+  "useWhen": "Add, edit or remove tags with per-tag errors, hidden error counts, a shortcut to the first error, read-only mode, case-insensitive duplicate checks, limits, an optional tag counter, paste separators, feedback and undo for the last pasted list.",
   "selector": ".s2g-tag-input",
   "spec": "tag-input.md"
 }
