@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import { Button, SelectionActions } from '@slop2gether/react';
+import { formatFileSize } from '@slop2gether/theme/components/file-input.mjs';
 import { reports } from './reports';
 
 export const disabledIds = new Set(
@@ -28,6 +29,10 @@ export function ReportSelection({
   const onPage = items.filter(({ file }) => selectedIds.has(file)).length;
   const selectedMatches = unlocked.filter((file) => selectedIds.has(file)).length;
   const outside = selectedIds.size - selectedMatches;
+  const selectedBytes = reports.reduce(
+    (sum, { file, size }) => (selectedIds.has(file) ? sum + size : sum),
+    0,
+  );
 
   function updateSelection(ids: Set<string>) {
     const header = tableRef.current?.tHead?.querySelector<HTMLInputElement>('input:enabled');
@@ -40,7 +45,7 @@ export function ReportSelection({
       aria-label="Export selection"
       count={selectedIds.size}
       countLabel={(count) =>
-        `${count} selected overall · ${onPage} on this page` +
+        `${count} selected overall (${formatFileSize(selectedBytes, 'en-US')}) · ${onPage} on this page` +
         (outside ? ` · ${outside} outside these results` : '')
       }
       clearLabel="Clear all selections"
