@@ -1,0 +1,28 @@
+@import './text-field.css';
+@import './button.css';
+@import './active-filters.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-tag-input {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  & > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2g-tag-input-gap, var(--s2g-space-2));
+
+    & > .s2g-text-field {
+      flex: 1 1 9em;
+    }
+
+    & > .s2g-button {
+      min-inline-size: 0;
+    }
+  }
+
+  & .s2g-active-filters {
+    margin-block-start: var(--s2g-tag-input-gap, var(--s2g-space-2));
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "TagInput",
+  "useWhen": "Enter custom tags or keywords and remove them individually.",
+  "selector": ".s2g-tag-input",
+  "spec": "tag-input.md"
+}
