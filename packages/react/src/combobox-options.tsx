@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 import { Highlight } from './highlight.js';
 
 export type ComboboxOption = {
@@ -14,6 +14,7 @@ export type ComboboxOption = {
 export type ComboboxSource = {
   options: readonly ComboboxOption[];
   searchMode?: 'phrase' | 'words';
+  ignoreAccents?: boolean;
   minQueryLength?: number;
   debounceMs?: number;
   loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ComboboxOption[]>;
@@ -27,7 +28,11 @@ type Suggestions = {
   retry?: () => void;
 };
 
-export type ResultsSnapshot = Suggestions & { active: number; query?: string };
+export type ResultsSnapshot = Suggestions & {
+  active: number;
+  query?: string;
+  ignoreAccents?: boolean;
+};
 
 function groupSuggestions(
   options: readonly ComboboxOption[],
@@ -59,20 +64,27 @@ function visibleReason(option: ComboboxOption) {
 }
 
 function localSuggestions(
-  options: readonly ComboboxOption[],
+  { options, searchMode, ignoreAccents }: ComboboxSource,
   query?: string,
-  mode?: ComboboxSource['searchMode'],
 ): Suggestions {
   if (!query) return groupSuggestions(options);
-  if (mode === 'words') {
+  if (searchMode === 'words') {
     const terms = query.split(/\s+/);
-    const patterns = terms.map((word) => highlightPattern(word));
+    const matchers = terms.map((word) => createHighlightMatcher(word, { ignoreAccents }));
     const results = groupSuggestions(options, (option) => {
       const { group, label, description, keywords } = option;
       const fields = [group, label, description, keywords, visibleReason(option)];
-      return patterns.every((pattern) => fields.some((text) => text && pattern.test(text)));
+      return matchers.every((matcher) => fields.some((text) => text && matcher.test(text)));
     });
     return { ...results, terms };
+  }
+
+  if (ignoreAccents) {
+    const matcher = createHighlightMatcher(query, { ignoreAccents });
+    return groupSuggestions(
+      options,
+      ({ label, keywords = '' }) => matcher.test(label) || matcher.test(keywords),
+    );
   }
 
   const term = query.toLocaleLowerCase();
@@ -93,10 +105,8 @@ function isTooShort(term: string, minimum: number) {
   return false;
 }
 
-export function useSuggestions(
-  { options, loadOptions, searchMode, minQueryLength = 1, debounceMs = 0 }: ComboboxSource,
-  query?: string,
-): Suggestions {
+export function useSuggestions(source: ComboboxSource, query?: string): Suggestions {
+  const { options, loadOptions, minQueryLength = 1, debounceMs = 0 } = source;
   const term = query?.trim();
   const tooShort = loadOptions && minQueryLength > 1 && isTooShort(term ?? '', minQueryLength);
   const input = debounceMs > 0 ? query : term;
@@ -132,7 +142,7 @@ export function useSuggestions(
   }, [request]);
 
   if (tooShort) return { ...groupSuggestions(term ? [] : options), state: 'too-short' };
-  if (!request) return localSuggestions(options, term, searchMode);
+  if (!request) return localSuggestions(source, term);
   if (response?.request !== request) return { matches: [], groups: [], state: 'loading' };
   if (response.state !== 'error') return response;
   return {
@@ -167,7 +177,13 @@ export function ResultOptions({
 }: ResultOptionsProps) {
   const query = results.terms ?? results.query;
   function highlight(text: string) {
-    return query ? <Highlight query={query}>{text}</Highlight> : text;
+    return query ? (
+      <Highlight query={query} ignoreAccents={results.ignoreAccents}>
+        {text}
+      </Highlight>
+    ) : (
+      text
+    );
   }
 
   return results.groups.map(({ name, options, start }) => {

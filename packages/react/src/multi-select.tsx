@@ -67,6 +67,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     options,
     loadOptions,
     searchMode,
+    ignoreAccents,
     minQueryLength,
     debounceMs,
     value,
@@ -140,6 +141,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
         options={unselected}
         loadOptions={search}
         searchMode={searchMode}
+        ignoreAccents={ignoreAccents}
         minQueryLength={minQueryLength}
         debounceMs={debounceMs}
         value=""
