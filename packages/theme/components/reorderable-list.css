@@ -76,6 +76,32 @@
       gap: var(--s2g-space-2);
     }
 
+    &:has(button:nth-of-type(4)) {
+      @container (inline-size < 26em) {
+        grid-template-columns: auto minmax(0, 1fr);
+
+        & > div {
+          grid-column: 1 / -1;
+        }
+      }
+
+      @container (10.5rem <= inline-size < 17rem) {
+        & > div {
+          display: grid;
+          grid-template-columns: repeat(2, auto);
+          align-items: center;
+
+          &:has(> svg) {
+            grid-template-columns: 1fr repeat(2, auto);
+          }
+
+          & > svg {
+            grid-row: span 2;
+          }
+        }
+      }
+    }
+
     @container (inline-size < 18em) {
       grid-template-columns: auto minmax(0, 1fr);
 

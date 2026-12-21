@@ -7,11 +7,21 @@ export type ReorderableListItem = {
 };
 
 type Direction = 'up' | 'down';
+type Boundary = 'top' | 'bottom';
+
+const arrows = {
+  top: 'M3 2h10M3 10l5-5 5 5M8 5v9',
+  up: 'M3 8l5-5 5 5M8 3v10',
+  down: 'M3 8l5 5 5-5M8 13V3',
+  bottom: 'M3 14h10M3 6l5 5 5-5M8 11V2',
+};
 
 export type ReorderableListProps = Omit<ControlProps<'ol'>, 'children' | 'start' | 'reversed'> & {
   'aria-label': string;
   items: readonly ReorderableListItem[];
   onReorder: (items: ReorderableListItem[]) => void;
+  showBoundaryButtons?: boolean;
+  boundaryLabel?: (item: ReorderableListItem, boundary: Boundary) => string;
   moveLabel?: (item: ReorderableListItem, direction: Direction) => string;
   moveMessage?: (item: ReorderableListItem, position: number, total: number) => string;
 };
@@ -150,12 +160,12 @@ function Grip({ index, drag }: { index: number; drag: ReturnType<typeof useListD
 }
 
 function MoveButton({
-  up,
+  direction,
   label,
   unavailable,
   onMove,
 }: {
-  up: boolean;
+  direction: Direction | Boundary;
   label: string;
   unavailable: boolean;
   onMove: (button: HTMLButtonElement) => void;
@@ -178,31 +188,63 @@ function MoveButton({
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path d={up ? 'M3 8l5-5 5 5M8 3v10' : 'M3 8l5 5 5-5M8 13V3'} />
+        <path d={arrows[direction]} />
       </svg>
     </button>
   );
 }
 
+function MoveButtons({
+  items,
+  index,
+  move,
+  showBoundaryButtons,
+  boundaryLabel,
+  moveLabel,
+}: Pick<ReorderableListProps, 'items' | 'showBoundaryButtons' | 'boundaryLabel' | 'moveLabel'> & {
+  index: number;
+  move: ReturnType<typeof useReorder>['move'];
+}) {
+  const item = items[index];
+  const targets = { top: 0, up: index - 1, down: index + 1, bottom: items.length - 1 };
+  const directions = showBoundaryButtons
+    ? (['top', 'up', 'down', 'bottom'] as const)
+    : (['up', 'down'] as const);
+  return directions.map((direction) => {
+    const to = targets[direction];
+    const label =
+      direction === 'top' || direction === 'bottom'
+        ? (boundaryLabel?.(item, direction) ?? `Move ${item.label} to the ${direction}`)
+        : (moveLabel?.(item, direction) ?? `Move ${item.label} ${direction}`);
+    return (
+      <MoveButton
+        key={direction}
+        direction={direction}
+        label={label}
+        unavailable={to === index || to < 0 || to >= items.length}
+        onMove={(button) => move(index, to, button)}
+      />
+    );
+  });
+}
+
 export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps>(
-  function ReorderableList({ items, onReorder, moveLabel, moveMessage, className, ...props }, ref) {
+  function ReorderableList(
+    {
+      items,
+      onReorder,
+      showBoundaryButtons,
+      boundaryLabel,
+      moveLabel,
+      moveMessage,
+      className,
+      ...props
+    },
+    ref,
+  ) {
     const { status, move } = useReorder(items, onReorder, moveMessage);
     const drag = useListDrag(items, move);
     if (!items.length) return null;
-
-    function button(index: number, direction: Direction) {
-      const item = items[index];
-      const up = direction === 'up';
-      const to = index + (up ? -1 : 1);
-      return (
-        <MoveButton
-          up={up}
-          label={moveLabel?.(item, direction) ?? `Move ${item.label} ${direction}`}
-          unavailable={to < 0 || to >= items.length}
-          onMove={(button) => move(index, to, button)}
-        />
-      );
-    }
 
     return (
       <>
@@ -217,8 +259,9 @@ export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps
               <span>{label}</span>
               <div>
                 {items.length > 1 && <Grip index={index} drag={drag} />}
-                {button(index, 'up')}
-                {button(index, 'down')}
+                <MoveButtons
+                  {...{ items, index, move, showBoundaryButtons, boundaryLabel, moveLabel }}
+                />
               </div>
             </li>
           ))}
