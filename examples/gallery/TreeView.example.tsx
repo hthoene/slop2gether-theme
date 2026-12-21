@@ -102,6 +102,7 @@ function TreeViewDemo() {
   const [saved, setSaved] = useState(expanded);
   const [mode, setMode] = useState('path');
   const [ignoreAccents, setIgnoreAccents] = useState(false);
+  const [disabled, setDisabled] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
   const [selectedId, setSelectedId] = useState(cover.id);
   const selectedPath = filePath(issues, selectedId);
@@ -113,13 +114,28 @@ function TreeViewDemo() {
         “Next match” to see your position above the tree. Row counts show unread comments. Turn on
         “Ignore accents” and try “cafe” by name or “montreal cafe” by path. To try it in the tree,
         search for “jpg”, press <kbd>↓</kbd> and type “e” to focus Éclair.jpg without selecting it.
+        Lock the tree and move focus with the arrow keys. Selection and open folders stay in place.
       </Typography>
-      <label className="row">
-        Read-only selection
-        <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
-      </label>
+      <div className="row">
+        <label className="row">
+          Lock tree
+          <Switch
+            checked={disabled}
+            onChange={(event) => setDisabled(event.currentTarget.checked)}
+          />
+        </label>
+        <label className="row">
+          Read-only selection
+          <Switch
+            aria-disabled={disabled}
+            checked={readOnly}
+            onChange={(event) => setReadOnly(event.currentTarget.checked)}
+          />
+        </label>
+      </div>
       <div className="row">
         <SegmentedControl
+          aria-disabled={disabled}
           label="Search by"
           items={[
             { value: 'name', label: 'Name' },
@@ -131,6 +147,7 @@ function TreeViewDemo() {
         <label className="row">
           Ignore accents
           <Switch
+            aria-disabled={disabled}
             checked={ignoreAccents}
             onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
           />
@@ -138,6 +155,7 @@ function TreeViewDemo() {
       </div>
       <TreeView
         aria-label="Newsletter files"
+        aria-disabled={disabled}
         searchLabel="Search files and folders"
         searchMode={mode === 'path' ? 'path' : 'name'}
         ignoreAccents={ignoreAccents}
@@ -165,7 +183,9 @@ function TreeViewDemo() {
       )}
       <div className="row">
         <Button onClick={() => setSaved(expanded)}>Save view</Button>
-        <Button onClick={() => setExpanded(saved)}>Restore view</Button>
+        <Button aria-disabled={disabled} onClick={() => setExpanded(saved)}>
+          Restore view
+        </Button>
       </div>
       <Typography variant="caption" role="status">
         Saved view · {saved.size} open {saved.size === 1 ? 'folder' : 'folders'}

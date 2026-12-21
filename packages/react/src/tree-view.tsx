@@ -179,7 +179,9 @@ function useTreeState({
   const [focus, setFocus] = useState<string>();
   const search = useRef({ prefix: '', time: 0 });
   const selected = selectedId === undefined ? selection : selectedId;
+  const disabled = listProps['aria-disabled'] === true || listProps['aria-disabled'] === 'true';
   const view = useTreeExpansion({
+    disabled,
     items,
     defaultExpandedIds,
     expandedIds,
@@ -192,6 +194,7 @@ function useTreeState({
   const targets = useTreeSelection(items, view, selected, focus);
 
   function activate(item: TreeViewItem) {
+    if (disabled) return;
     if (readOnly || item.selectable === false) {
       if (view.isBranch(item)) view.toggle(item.id);
       return;
@@ -204,6 +207,7 @@ function useTreeState({
   return {
     items,
     listProps,
+    disabled,
     readOnlyLabel: readOnly ? readOnlyLabel : undefined,
     selected,
     activate,
@@ -237,6 +241,7 @@ function TreeSearch({ state, label }: { state: TreeState; label: string }) {
     <FormField label={label}>
       <SearchField
         ref={state.input}
+        aria-disabled={state.disabled}
         clearLabel={state.clearLabel}
         value={state.query}
         onChange={(event) => state.changeQuery(event.currentTarget.value)}
@@ -262,10 +267,18 @@ function TreeActions({ state }: { state: TreeState }) {
     <div className="s2g-tree-actions">
       {state.matchControls && (
         <>
-          <Button disabled={!state.filter?.matches.size} onClick={() => state.moveMatch(-1)}>
+          <Button
+            aria-disabled={state.disabled}
+            disabled={!state.filter?.matches.size}
+            onClick={() => state.moveMatch(-1)}
+          >
             {state.previousMatchLabel}
           </Button>
-          <Button disabled={!state.filter?.matches.size} onClick={() => state.moveMatch(1)}>
+          <Button
+            aria-disabled={state.disabled}
+            disabled={!state.filter?.matches.size}
+            onClick={() => state.moveMatch(1)}
+          >
             {state.nextMatchLabel}
           </Button>
         </>
@@ -273,12 +286,14 @@ function TreeActions({ state }: { state: TreeState }) {
       {ids && (
         <>
           <Button
+            aria-disabled={state.disabled}
             disabled={ids.every((id) => state.expanded.has(id))}
             onClick={(event) => state.changeAll(event.currentTarget, true)}
           >
             {state.expandAllLabel}
           </Button>
           <Button
+            aria-disabled={state.disabled}
             disabled={!ids.some((id) => state.expanded.has(id))}
             onClick={(event) => state.changeAll(event.currentTarget, false)}
           >
@@ -287,7 +302,11 @@ function TreeActions({ state }: { state: TreeState }) {
         </>
       )}
       {revealSelectionLabel && (
-        <Button disabled={!revealSelection} onClick={revealSelection}>
+        <Button
+          aria-disabled={state.disabled}
+          disabled={!revealSelection}
+          onClick={revealSelection}
+        >
           {revealSelectionLabel}
         </Button>
       )}
@@ -311,7 +330,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
         onKeyDown?.(event);
         if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing)
           return;
-        if (!state.searchLabel || !state.query) return;
+        if (state.disabled || !state.searchLabel || !state.query) return;
         event.preventDefault();
         state.input.current?.focus();
         state.changeQuery('');

@@ -71,6 +71,13 @@ Add `data-readonly` to the tree and describe the restriction in each selectable 
 Ignore selection attempts by pointer, Enter or Space. In this mode, activating any branch
 toggles it, even if it is selectable. Search and all navigation controls remain available.
 
+### Disabled tree
+
+Set `aria-disabled="true"` on the tree. Keep the selection, expanded branches and search
+query in place. Allow clicks, arrow keys, Home, End and prefix typing to focus visible rows.
+Block selection, branch toggles and sibling expansion. Disable search edits, clearing the
+filter and any buttons that can reveal hidden items or change expansion.
+
 ### Optional search
 
 Wrap a labeled [SearchField](search-field.md), an initially empty `<div role="status"></div>`
@@ -189,6 +196,10 @@ keep their own settings. Use only selectable IDs for the selection.
 Set `readOnly` to keep the current selection while browsing. This blocks user changes and
 `onSelectionChange` for both controlled and uncontrolled trees. The application can still
 update `selectedId`. Use `readOnlyLabel` to translate “Selection is read-only”.
+
+Pass `aria-disabled={true}` or `aria-disabled="true"` to also lock expansion and search.
+Visible rows remain focusable. User actions fire neither `onSelectionChange` nor
+`onExpansionChange`. The application can still update `selectedId` and `expandedIds`.
 
 To control expansion, pass `expandedIds` as a read-only set of branch IDs. It takes
 precedence over `defaultExpandedIds`. A toggle or bulk action calls `onExpansionChange`
