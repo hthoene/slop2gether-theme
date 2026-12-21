@@ -44,10 +44,9 @@ export const LoadMore = forwardRef<HTMLDivElement, LoadMoreProps>(function LoadM
         <Button
           aria-controls={id}
           aria-describedby={`${id}-status`}
-          aria-disabled={loading}
+          aria-disabled={loading || props['aria-disabled']}
           aria-busy={loading}
           onClick={(event) => {
-            if (loading) return;
             if (event.currentTarget.matches(':focus')) next.current = items.length;
             onLoadMore();
           }}
