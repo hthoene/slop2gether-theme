@@ -1,6 +1,6 @@
 {
   "name": "DateRangeField",
-  "useWhen": "Choose a date range with preset shortcuts or edit start and end dates by month and year.",
+  "useWhen": "Choose a date range with presets, month and year navigation and unavailable start or end dates.",
   "selector": ".s2g-date-range-field",
   "spec": "date-range-field.md"
 }
