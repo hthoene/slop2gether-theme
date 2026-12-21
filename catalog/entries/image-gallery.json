@@ -1,0 +1,6 @@
+{
+  "name": "ImageGallery",
+  "useWhen": "Browse photos or illustrations with thumbnails, arrow keys and swipes. Enlarge an image in a lightbox or play a slideshow.",
+  "selector": ".s2g-image-gallery",
+  "spec": "image-gallery.md"
+}
