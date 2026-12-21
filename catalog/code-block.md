@@ -1,12 +1,17 @@
 # CodeBlock
 
 Show selectable code or commands with a short caption such as a filename or shell name.
-Load the base and `components/code-block.css`, which includes [CopyButton](copy-button.md).
+Load the base and `components/code-block.css`, which includes [Checkbox](checkbox.md) and
+[CopyButton](copy-button.md).
 
 ```html
 <div data-s2g-theme="keynote">
   <figure class="s2g-code-block">
     <figcaption id="styles-label">styles.css</figcaption>
+    <label class="s2g-choice">
+      <input class="s2g-checkbox" type="checkbox" aria-describedby="styles-label" />
+      Wrap lines
+    </label>
     <pre
       tabindex="0"
       role="group"
@@ -33,8 +38,11 @@ Load the base and `components/code-block.css`, which includes [CopyButton](copy-
 
 - **Source** — Insert dynamic snippets as plain text with `code.textContent`. Preserve spaces,
   tabs and line breaks. Set `--s2g-code-tab-size` to change the displayed tab width (default 4).
-- **Keyboard** — Tab to the named code area and use the left and right arrow keys to scroll.
-  The caption and button stay in place. Tab to the button and press Enter or Space to copy.
+- **Wrapping** — Place the checkbox label immediately before `pre`. Click the label or focus
+  the checkbox and press Space to toggle visual wrapping, even for long unbroken strings.
+  Add `checked` to start wrapped. CSS keeps the original text intact.
+- **Keyboard** — With wrapping off, Tab to the named code area and use the left and right arrow
+  keys to scroll. Tab to the button and press Enter or Space to copy.
 - **Copy** — Wire the [CopyButton handler](copy-button.md) to the code and result IDs above.
   Copy the full `code.textContent` without trimming. Keep IDs unique and the code selectable
   if clipboard access fails.
@@ -46,11 +54,17 @@ import { CodeBlock } from '@slop2gether/react/code-block';
 
 export function Command({ command }: { command: string }) {
   return (
-    <CodeBlock label="Terminal" text={command} copyButtonProps={{ children: 'Copy command' }} />
+    <CodeBlock
+      label="Terminal"
+      text={command}
+      defaultWrap
+      copyButtonProps={{ children: 'Copy command' }}
+    />
   );
 }
 ```
 
-The same `text` string supplies the visible code and the clipboard. Use `copyButtonProps` to
-customize the button label, feedback messages and handlers. The ref and native attributes
-target the figure.
+Each block starts with horizontal scrolling unless you set `defaultWrap`. Use `wrapLabel` to
+translate “Wrap lines”. The same `text` string supplies the visible code and the clipboard.
+Use `copyButtonProps` to customize the button label, feedback messages and handlers.
+The ref and native attributes target the figure.
