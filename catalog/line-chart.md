@@ -7,6 +7,8 @@ distinct stroke and marker, then repeat both in its column header.
 
 To compare readings against a target, draw a dotted line without markers. Repeat its pattern
 beside the target label and formatted value outside the plot so the text stays readable at any width.
+For a target range, draw an outlined band behind the readings and target line. Repeat the
+outline beside the range label and both formatted limits so the range is clear without color.
 
 ## HTML
 
@@ -26,6 +28,12 @@ focusable scroll region so the values remain accessible on narrow screens.
       </svg>
       <span><bdi>Target</bdi> <bdi>8 °C</bdi></span>
     </p>
+    <p>
+      <svg aria-hidden="true" width="36" height="14">
+        <rect data-target-range="" x="1" y="1" width="34" height="12" />
+      </svg>
+      <span><bdi>Target range</bdi> <bdi>6 °C</bdi> – <bdi>9 °C</bdi></span>
+    </p>
     <div aria-hidden="true">
       <div><bdi>10 °C</bdi><bdi>0 °C</bdi></div>
       <svg>
@@ -34,6 +42,7 @@ focusable scroll region so the values remain accessible on narrow screens.
           <line x2="100%" y1="50%" y2="50%" />
           <line x2="100%" y1="100%" y2="100%" />
         </g>
+        <rect data-target-range="" width="100%" y="10%" height="30%" />
         <line data-target="" x2="100%" y1="20%" y2="20%" />
         <g data-series="1">
           <line x1="0%" y1="80%" x2="25%" y2="30%" />
@@ -117,6 +126,7 @@ export function Temperature() {
       min={0}
       max={10}
       target={{ label: 'Target', value: 8 }}
+      targetRange={{ label: 'Target range', lower: 6, upper: 9 }}
       series={[
         { label: 'Today', items: today },
         { label: 'Yesterday', items: yesterday },
@@ -141,6 +151,10 @@ export function Temperature() {
 - Pass `target={{ label, value }}` with either data format. A finite target extends the scale
   when needed and uses the same `formatValue` as readings. Nonfinite targets are ignored.
   Set `--s2g-line-chart-target` to change the line and its legend sample together.
+- Pass `targetRange={{ label, lower, upper }}` with either data format, alone or with `target`.
+  Both limits extend the scale as needed and use `formatValue`. The chart ignores the range
+  unless both limits are finite and `lower < upper`. Use `--s2g-line-chart-target-range` to
+  customize the band and its legend sample together.
 - Supply `null` for a missing reading. Nonfinite values and times present only in other series
   also break the affected line and display `missingLabel` (default `No data`). With no finite
   readings the chart omits the plot. With no valid times it renders nothing.

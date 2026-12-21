@@ -1,6 +1,6 @@
 {
   "name": "LineChart",
-  "useWhen": "Compare multiple time series on one scale or show a single trend with values, gaps and an optional target line.",
+  "useWhen": "Show a trend or compare time series on one scale with gaps, a target line or a target range.",
   "selector": ".s2g-line-chart",
   "spec": "line-chart.md"
 }
