@@ -84,6 +84,14 @@
     }
   }
 
+  & [role='group'] > h3 {
+    margin: 0;
+    padding: var(--s2g-space-2) var(--s2g-space-3) var(--s2g-space-1);
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-semibold);
+  }
+
   & [role='status'] {
     margin: 0;
     color: var(--s2g-text-muted);

@@ -2,36 +2,44 @@ import { useState } from 'react';
 import { FormField, MultiSelect } from '@slop2gether/react';
 import type { Example } from './gallery';
 
+function topicGroup(group: string, labels: string[]) {
+  return labels.map((label) => ({ value: label, label, group }));
+}
+
 const topics = [
-  'Accessibility',
-  'Animation',
-  'Brand design',
-  'Color theory',
-  'Content design',
-  'Data visualization',
-  'Design systems',
-  'Field research',
-  'Iconography',
-  'Illustration',
-  'Information architecture',
-  'Interaction design',
-  'Internationalization',
-  'Mobile design',
-  'Motion design',
-  'Prototyping',
-  'Responsive layouts',
-  'Typography',
-  'Usability testing',
-  'User research',
-].map((label) => ({ value: label, label }));
+  ...topicGroup('Visual design', [
+    'Brand design',
+    'Color theory',
+    'Iconography',
+    'Illustration',
+    'Typography',
+  ]),
+  ...topicGroup('Interaction', [
+    'Animation',
+    'Interaction design',
+    'Mobile design',
+    'Motion design',
+    'Prototyping',
+    'Responsive layouts',
+  ]),
+  ...topicGroup('Information', [
+    'Content design',
+    'Data visualization',
+    'Information architecture',
+    'Internationalization',
+  ]),
+  ...topicGroup('Research', ['Field research', 'Usability testing', 'User research']),
+  { value: 'Design systems', label: 'Design systems' },
+  { value: 'Accessibility', label: 'Accessibility' },
+];
 
 const speakers = [
-  { value: 'nk', label: 'Nina Kim' },
-  { value: 'al', label: 'Avery Lee' },
-  { value: 'mp', label: 'Maya Patel' },
-  { value: 'jl', label: 'Jordan Lee' },
-  { value: 'mr', label: 'Maya Rivera' },
-  { value: 'sl', label: 'Sam Lee' },
+  { value: 'nk', label: 'Nina Kim', group: 'Panelists' },
+  { value: 'al', label: 'Avery Lee', group: 'Panelists' },
+  { value: 'mp', label: 'Maya Patel', group: 'Panelists' },
+  { value: 'jl', label: 'Jordan Lee', group: 'Facilitators' },
+  { value: 'mr', label: 'Maya Rivera', group: 'Facilitators' },
+  { value: 'sl', label: 'Sam Lee', group: 'Facilitators' },
 ];
 
 async function searchSpeakers(query: string) {

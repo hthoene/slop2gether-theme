@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import {
+  ResultOptions,
   resultMessage,
   useSuggestions,
   type ComboboxOption,
@@ -98,10 +99,11 @@ function usePopup(open: boolean, active: number, query?: string) {
   }, [open]);
 
   useLayoutEffect(() => {
-    if (activeId) {
-      popup.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+    if (activeId && popup.current) {
+      if (active === 0) popup.current.scrollTop = 0;
+      popup.current.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
     }
-  }, [activeId, query]);
+  }, [active, activeId, query]);
 
   useLayoutEffect(() => {
     if (!leaving) return;
@@ -121,14 +123,15 @@ function useCombobox(props: ComboboxProps) {
   const [search, setSearch] = useState<{ query?: string; active: number }>();
   const open = !!search;
   const query = search?.query;
-  const selected = options.findIndex((option) => option.value === value);
-  const { matches, state } = useSuggestions(props, query);
-  const label = options[selected]?.label ?? (chosen?.value === value ? chosen.label : '');
+  const suggestions = useSuggestions(props, query);
+  const { matches } = suggestions;
+  const selected = options.find((option) => option.value === value);
+  const label = selected?.label ?? (chosen?.value === value ? chosen.label : '');
   const active = open && matches[search.active] ? search.active : -1;
   const { leaving, setLeaving, ...refs } = usePopup(open, active, query);
 
   function close() {
-    if (open) setLeaving({ matches, active, state });
+    if (open) setLeaving({ ...suggestions, active });
     setSearch(undefined);
   }
 
@@ -145,12 +148,12 @@ function useCombobox(props: ComboboxProps) {
   function show() {
     refs.input.current!.focus();
     refs.input.current!.select();
-    setSearch({ active: selected });
+    setSearch({ active: selected ? matches.indexOf(selected) : -1 });
   }
 
   return {
     ...refs,
-    results: open ? { matches, active, state } : leaving,
+    results: open ? { ...suggestions, active } : leaving,
     open,
     active,
     matches,
@@ -200,17 +203,7 @@ function Results({ controls, labels }: { controls: Controls; labels: ResultLabel
   return (
     <div ref={popup} popover="manual" tabIndex={-1} onMouseDown={(event) => event.preventDefault()}>
       <div role="listbox" id={listId} aria-label={listLabel} aria-busy={state === 'loading'}>
-        {results?.matches.map((option, index) => (
-          <div
-            role="option"
-            key={option.value}
-            id={listId + '-' + index}
-            aria-selected={index === results.active}
-            onClick={() => choose(option)}
-          >
-            {option.label}
-          </div>
-        ))}
+        {results && <ResultOptions results={results} listId={listId} choose={choose} />}
       </div>
       <div role="status" data-state={state}>
         {resultMessage(results, labels)}
