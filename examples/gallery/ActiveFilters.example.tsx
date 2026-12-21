@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActiveFilters, Button } from '@slop2gether/react';
+import { ActiveFilters, Button, SearchField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const initial = [
@@ -11,23 +11,40 @@ const initial = [
 
 function ActiveFiltersDemo() {
   const [filters, setFilters] = useState(initial);
-  const action = useRef<HTMLButtonElement>(null);
-  const allActive = filters.length === initial.length;
+  const search = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const active = query.trim()
+    ? [...filters, { id: 'query', label: `Search: ${query.trim()}` }]
+    : filters;
 
   return (
     <div className="field-demo">
+      <SearchField
+        ref={search}
+        aria-label="Search tasks"
+        placeholder="Search tasks"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
       <ActiveFilters
         aria-label="Active task filters"
-        filters={filters}
-        onRemove={(id) => setFilters(filters.filter((filter) => filter.id !== id))}
-        emptyFocusRef={action}
+        filters={active}
+        onRemove={(id) => {
+          if (id === 'query') setQuery('');
+          else setFilters(filters.filter((filter) => filter.id !== id));
+        }}
+        onClearAll={() => {
+          setFilters([]);
+          setQuery('');
+        }}
+        emptyFocusRef={search}
       />
       <div className="row">
         <span role="status" dir="auto" style={{ marginBlockStart: 0 }}>
-          {filters.length === 1 ? '1 active filter' : `${filters.length} active filters`}
+          {active.length === 1 ? '1 active filter' : `${active.length} active filters`}
         </span>
-        <Button ref={action} onClick={() => setFilters(allActive ? [] : initial)}>
-          {allActive ? 'Clear all' : 'Restore filters'}
+        <Button disabled={filters.length === initial.length} onClick={() => setFilters(initial)}>
+          Restore filters
         </Button>
       </div>
     </div>

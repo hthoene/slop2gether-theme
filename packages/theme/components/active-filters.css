@@ -40,6 +40,13 @@
       transition-timing-function: var(--s2g-motion-easing);
     }
 
+    &[data-clear-all] {
+      padding-inline: var(--s2g-space-3);
+      border-color: var(--s2g-border-control);
+      background: transparent;
+      color: var(--s2g-text);
+    }
+
     &:disabled {
       cursor: not-allowed;
       opacity: 0.6;
