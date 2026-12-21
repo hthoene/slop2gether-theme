@@ -67,6 +67,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
       <div>
         <div role="status" aria-atomic="true">
           <bdi id="map">Workshop map.svg</bdi>
+          <bdi class="s2g-file-size" lang="en">Unknown</bdi>
           <div id="map-error" class="s2g-notice" data-variant="error" role="note">
             <strong class="s2g-notice-label">Upload failed</strong>
             Connection lost. Try again.
@@ -198,6 +199,7 @@ export function ExhibitionUploads({
       searchLabel="Search by file name"
       ignoreAccents
       showSizeSummary
+      showUnknownSizes
       items={items}
       onPause={onPause}
       onResume={onResume}
@@ -219,7 +221,11 @@ export function ExhibitionUploads({
 
 Pass a stable, unique `id` and display `name` for every `UploadItem`. Disambiguate duplicate names
 in the display text. Set `size` to the file size in bytes and keep it through status changes.
-Omit it for unknown sizes. Pass `locale` to format sizes like FileInput. Rows and both sums use
+Omit it for unknown sizes. Rows omit missing or invalid sizes by default. Set `showUnknownSizes`
+to display `labels.unknownSize` (default “Unknown”) beside each affected filename. Rows and totals
+accept only nonnegative safe integers, including zero.
+
+Pass `locale` to format sizes like FileInput. Rows and both sums use
 decimal units (kB, MB) by default. Set `binary` to use binary units (KiB, MiB) throughout the list.
 
 Set `progressLabel` to show a labeled bar above the actions and files. Its default reading
