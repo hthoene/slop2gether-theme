@@ -5,7 +5,7 @@ import type { Example } from './gallery';
 const readings = [
   { time: 6, today: -3, yesterday: -1 },
   { time: 8, today: 0, yesterday: 2 },
-  { time: 10, today: 4, yesterday: null },
+  { time: 10, today: 7, yesterday: null },
   { time: 12, today: 3, yesterday: 6 },
   { time: 14, today: 7, yesterday: 4 },
   { time: 16, today: 5, yesterday: 1 },
@@ -36,6 +36,7 @@ function LineChartDemo() {
   const [showRange, setShowRange] = useState(true);
   const [showZero, setShowZero] = useState(true);
   const [highlightLatest, setHighlightLatest] = useState(true);
+  const [highlightExtremes, setHighlightExtremes] = useState(true);
   const [target, setTarget] = useState(2);
 
   return (
@@ -79,6 +80,13 @@ function LineChartDemo() {
             onChange={(event) => setHighlightLatest(event.currentTarget.checked)}
           />
         </label>
+        <label className="row">
+          Highlight lows and highs
+          <Switch
+            checked={highlightExtremes}
+            onChange={(event) => setHighlightExtremes(event.currentTarget.checked)}
+          />
+        </label>
       </div>
       <Slider
         label="Target temperature"
@@ -95,6 +103,7 @@ function LineChartDemo() {
         max={8}
         zeroLine={showZero}
         highlightLatest={highlightLatest}
+        highlightExtremes={highlightExtremes}
         {...(day === 'Compare' ? { series } : { items: series[day === 'Today' ? 0 : 1].items })}
         targetRange={
           showRange ? { label: 'Target range', lower: target - 2, upper: target + 2 } : undefined

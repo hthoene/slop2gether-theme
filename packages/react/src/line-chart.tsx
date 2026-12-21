@@ -1,4 +1,4 @@
-import { forwardRef, type ReactNode } from 'react';
+import { Fragment, forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 
 export type LineChartItem = {
@@ -23,6 +23,9 @@ export type LineChartProps = Omit<ControlProps<'figure'>, 'children'> & {
   zeroLine?: boolean;
   highlightLatest?: boolean;
   latestLabel?: string;
+  highlightExtremes?: boolean;
+  lowestLabel?: string;
+  highestLabel?: string;
   min?: number;
   max?: number;
   formatValue?: (value: number) => string;
@@ -39,9 +42,9 @@ function chartData(
   series: readonly LineChartSeries[],
   min: number,
   max: number,
+  options: Pick<LineChartProps, 'highlightLatest' | 'highlightExtremes'>,
   targetValue?: number,
   targetRange?: TargetRange,
-  highlightLatest?: boolean,
 ) {
   const times = new Map<number, string>();
   let lower = Number.isFinite(min) ? min : Infinity;
@@ -57,6 +60,8 @@ function chartData(
   const lines = series.map(({ label, items }) => {
     const readings = new Map<number, number>();
     let latestTime = -Infinity;
+    let lowest = Infinity;
+    let highest = -Infinity;
     for (const item of items) {
       const { time, value } = item;
       if (!Number.isFinite(time)) continue;
@@ -65,9 +70,13 @@ function chartData(
       lower = Math.min(lower, value);
       upper = Math.max(upper, value);
       readings.set(time, value);
-      if (highlightLatest) latestTime = Math.max(latestTime, time);
+      if (options.highlightExtremes) {
+        lowest = Math.min(lowest, value);
+        highest = Math.max(highest, value);
+      }
+      if (options.highlightLatest) latestTime = Math.max(latestTime, time);
     }
-    return { label, readings, latestTime };
+    return { label, readings, latestTime, lowest, highest };
   });
   const rows = [...times].sort(([a], [b]) => a - b);
   const points = rows.map(([time, label]) => ({
@@ -106,13 +115,10 @@ type SeriesLineProps = Pick<ChartData, 'points' | 'lower' | 'upper'> & {
 };
 
 function SeriesLine({ line, points, index, lower, upper }: SeriesLineProps) {
-  let latestIndex = -1;
-  const coordinates = points.map(({ time, x }, i) => {
-    if (time === line.latestTime) latestIndex = i;
+  const coordinates = points.map(({ time, x }) => {
     const value = line.readings.get(time);
-    return value === undefined ? null : { time, x, y: position(value, upper, lower) };
+    return value === undefined ? null : { time, value, x, y: position(value, upper, lower) };
   });
-  const latest = coordinates[latestIndex];
   return (
     <g data-series={index + 1}>
       {coordinates.map((point, i) => {
@@ -120,10 +126,24 @@ function SeriesLine({ line, points, index, lower, upper }: SeriesLineProps) {
         if (!previous || !point) return null;
         return <line key={point.time} x1={previous.x} y1={previous.y} x2={point.x} y2={point.y} />;
       })}
-      {latest && <circle data-latest="" cx={latest.x} cy={latest.y} r="9" />}
-      {coordinates.map(
-        (point) => point && <Marker key={point.time} index={index} x={point.x} y={point.y} />,
-      )}
+      {coordinates.map((point) => {
+        if (!point) return null;
+        const { time, value, x, y } = point;
+        const lowest = value === line.lowest;
+        const highest = value === line.highest;
+        return (
+          <Fragment key={time}>
+            {time === line.latestTime && <circle data-latest="" cx={x} cy={y} r="9" />}
+            <Marker index={index} x={x} y={y} />
+            {(lowest || highest) && (
+              <svg x={x} y={y} width="1" height="1" overflow="visible">
+                {lowest && <path data-lowest="" d="M-5 12H5L0 18Z" />}
+                {highest && <path data-highest="" d="M-5 -12H5L0 -18Z" />}
+              </svg>
+            )}
+          </Fragment>
+        );
+      })}
     </g>
   );
 }
@@ -240,6 +260,9 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     zeroLine,
     highlightLatest,
     latestLabel = 'Latest',
+    highlightExtremes,
+    lowestLabel = 'Lowest',
+    highestLabel = 'Highest',
     min = Infinity,
     max = -Infinity,
     formatValue = String,
@@ -262,18 +285,21 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     items ? [{ label, items }] : series,
     min,
     max,
+    { highlightLatest, highlightExtremes },
     validTarget?.value,
     range,
-    highlightLatest,
   );
   if (!data.points.length) return null;
-  function display({ readings, latestTime }: ChartLine, time: number) {
+  function display({ readings, latestTime, lowest, highest }: ChartLine, time: number) {
     const value = readings.get(time);
-    const reading = <bdi>{value === undefined ? missingLabel : formatValue(value)}</bdi>;
-    if (time !== latestTime) return reading;
+    if (value === undefined) return <bdi>{missingLabel}</bdi>;
+    const reading = <bdi>{formatValue(value)}</bdi>;
+    if (value !== lowest && value !== highest && time !== latestTime) return reading;
     return (
       <>
-        <bdi data-latest="">{latestLabel}</bdi> {reading}
+        {value === lowest && <bdi data-lowest="">{lowestLabel}</bdi>}{' '}
+        {value === highest && <bdi data-highest="">{highestLabel}</bdi>}{' '}
+        {time === latestTime && <bdi data-latest="">{latestLabel}</bdi>} {reading}
       </>
     );
   }

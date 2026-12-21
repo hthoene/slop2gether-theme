@@ -25,6 +25,11 @@ To highlight each series’ latest available reading, draw a `circle` with `data
 `r="9"` behind its marker at the same coordinates. Place a `bdi` with `data-latest` and a
 localized label before the corresponding value in the table or description list.
 
+To mark the lowest and highest readings, position a 1 × 1 nested SVG with visible overflow
+at each matching point. Draw a downward triangle below each low and an upward triangle above
+each high. Add matching `data-lowest` or `data-highest` attributes to the paths and the
+localized `bdi` labels before the values. Keep the latest ring when the same point has both roles.
+
 For the optional zero line, replace the middle guide with a `<line data-zero="" x2="100%">`
 after the range band. Set both y coordinates to the position of zero. If the target is zero,
 use its dotted line alone. Add `data-zero` to the vertical axis container, insert a formatted
@@ -61,15 +66,27 @@ zero between the two bounds and set `grid-template-rows` in proportion to their 
           <line x1="0%" y1="80%" x2="25%" y2="30%" />
           <line x1="25%" y1="30%" x2="100%" y2="60%" />
           <circle cx="0%" cy="80%" r="4" />
+          <svg x="0%" y="80%" width="1" height="1" overflow="visible">
+            <path data-lowest="" d="M-5 12H5L0 18Z" />
+          </svg>
           <circle cx="25%" cy="30%" r="4" />
+          <svg x="25%" y="30%" width="1" height="1" overflow="visible">
+            <path data-highest="" d="M-5 -12H5L0 -18Z" />
+          </svg>
           <circle data-latest="" cx="100%" cy="60%" r="9" />
           <circle cx="100%" cy="60%" r="4" />
         </g>
         <g data-series="2">
           <line x1="0%" y1="50%" x2="25%" y2="40%" />
           <rect x="0%" y="50%" width="8" height="8" transform="translate(-4 -4)" />
+          <svg x="0%" y="50%" width="1" height="1" overflow="visible">
+            <path data-lowest="" d="M-5 12H5L0 18Z" />
+          </svg>
           <circle data-latest="" cx="25%" cy="40%" r="9" />
           <rect x="25%" y="40%" width="8" height="8" transform="translate(-4 -4)" />
+          <svg x="25%" y="40%" width="1" height="1" overflow="visible">
+            <path data-highest="" d="M-5 -12H5L0 -18Z" />
+          </svg>
         </g>
       </svg>
       <div><bdi>09:00</bdi><bdi>13:00</bdi></div>
@@ -98,13 +115,15 @@ zero between the two bounds and set `grid-template-rows` in proportion to their 
         <tbody>
           <tr>
             <th scope="row">09:00</th>
-            <td>2 °C</td>
-            <td>5 °C</td>
+            <td><bdi data-lowest="">Lowest</bdi> <bdi>2 °C</bdi></td>
+            <td><bdi data-lowest="">Lowest</bdi> <bdi>5 °C</bdi></td>
           </tr>
           <tr>
             <th scope="row">10:00</th>
-            <td>7 °C</td>
-            <td><bdi data-latest="">Latest</bdi> <bdi>6 °C</bdi></td>
+            <td><bdi data-highest="">Highest</bdi> <bdi>7 °C</bdi></td>
+            <td>
+              <bdi data-highest="">Highest</bdi> <bdi data-latest="">Latest</bdi> <bdi>6 °C</bdi>
+            </td>
           </tr>
           <tr>
             <th scope="row">13:00</th>
@@ -139,6 +158,7 @@ export function Temperature() {
     <LineChart
       label="Outdoor temperature"
       highlightLatest
+      highlightExtremes
       min={0}
       max={10}
       target={{ label: 'Target', value: 8 }}
@@ -164,6 +184,10 @@ export function Temperature() {
 - Enable `highlightLatest` to ring the finite reading with the greatest time in each series.
   Trailing gaps keep their space. The scale and marker shapes stay the same. Localize the
   matching label in the list or table with `latestLabel` (default `Latest`).
+- Enable `highlightExtremes` to mark all tied lows and highs in each series. Only finite
+  readings count. A single reading or a constant series gets both labels. Use `lowestLabel`
+  (default `Lowest`) and `highestLabel` (default `Highest`) to translate them. Combine with
+  `highlightLatest` to keep the ring and latest label on the same reading.
 - Optional finite `min` and `max` extend the shared vertical scale. The range always includes
   all finite values. A constant value with no extra range is centered. Use `formatValue`
   for readings and scale labels.
