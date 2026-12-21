@@ -74,7 +74,7 @@
     },
     {
       "name": "SearchField",
-      "useWhen": "Filter results by typing, show a loading indicator and clear the query without leaving the field.",
+      "useWhen": "Filter as you type, announce loading and result counts, and clear the query in place.",
       "selector": ".s2g-search-field",
       "spec": "search-field.md"
     },
