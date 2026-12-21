@@ -6,7 +6,7 @@ only the local package and match all query words regardless of case.
 ```sh
 npm exec --offline -- s2g-find-component --list
 npm exec --offline -- s2g-find-component choose several
-npm exec --offline -- s2g-find-component --full-text maxVisible
+npm exec --offline -- s2g-find-component --full-text --lines maxVisible
 npm exec --offline -- s2g-find-token --list
 npm exec --offline -- s2g-find-token border control
 ```
@@ -21,6 +21,10 @@ npm exec --offline -- s2g-find-token border control
 
 Add `--json` after either command name to get a JSON array in the same order as the text results.
 Each component has `name`, `selector`, `spec` (relative to the working directory) and `useWhen`.
+With `--full-text --lines`, each component also has a `lines` array of `{ line, text }` objects.
+Line numbers start at 1 in the Markdown file. Each line containing any search term appears once,
+in file order. Matches found only in component metadata have an empty array.
+
 Each token has a `name` and a `values` array. Each value includes its `scope` (`Shared`, `Keynote`
 or `Daylight`), a `conditions` array of enclosing CSS at-rules and the CSS `value`.
 
