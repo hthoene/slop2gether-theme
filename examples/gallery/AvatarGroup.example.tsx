@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { AvatarGroup, SegmentedControl } from '@slop2gether/react';
+import { AvatarGroup, SegmentedControl, Switch } from '@slop2gether/react';
+import { availabilityLabels } from './availability';
 import type { Example } from './gallery';
 import { portrait } from './portrait';
 
@@ -19,6 +20,7 @@ const people = [
 ] as const;
 
 function AvatarGroupDemo() {
+  const [customLabels, setCustomLabels] = useState(true);
   const [limit, setLimit] = useState('5');
   return (
     <>
@@ -34,12 +36,20 @@ function AvatarGroupDemo() {
           { value: '7', label: '7' },
         ]}
       />
+      <label className="row" style={{ marginBlockStart: 'var(--s2g-space-4)' }}>
+        <Switch
+          checked={customLabels}
+          onChange={(event) => setCustomLabels(event.currentTarget.checked)}
+        />
+        Custom availability labels
+      </label>
       <div style={{ marginBlockStart: 'var(--s2g-space-4)' }}>
         <strong>Contributors</strong>
         <AvatarGroup
           label="Contributors"
           searchLabel="Search by name"
           people={people}
+          availabilityLabels={customLabels ? availabilityLabels : undefined}
           maxVisible={Number(limit)}
           style={{ marginBlockStart: 'var(--s2g-space-2)' }}
         />

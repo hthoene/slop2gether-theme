@@ -1,6 +1,6 @@
 {
   "name": "AvatarGroup",
-  "useWhen": "Show group members and their availability. Open the count to search remaining members by name.",
+  "useWhen": "Show members with custom availability labels. Open the count to search remaining members by name.",
   "selector": ".s2g-avatar-group",
   "spec": "avatar-group.md"
 }

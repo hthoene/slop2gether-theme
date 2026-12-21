@@ -41,6 +41,7 @@ export function Author({ picture }: { picture?: string }) {
         name="Maya Chen"
         src={picture}
         availability="available"
+        availabilityLabels={{ available: 'Open to chat' }}
         style={{ '--s2g-avatar-size': '3rem' }}
       />
     </div>
@@ -53,8 +54,9 @@ export function Author({ picture }: { picture?: string }) {
   A missing, blank, loading or failed `src` shows the initials. Changing `src` starts a fresh load.
 - **Availability** — Set `data-availability` in HTML or `availability` in React to `available`
   (check), `away` (clock) or `busy` (minus). Omit it to hide the symbol. In HTML, update the
-  accessible name with the status. React appends the status to the name automatically. Pass a
-  complete localized `aria-label` to override it.
+  accessible name with the status. React appends the status to the name automatically.
+  Pass `availabilityLabels` to customize any of the three labels. Missing keys retain their English
+  defaults. A complete `aria-label` overrides the generated name.
 - **Accessibility** — The outer span names the image in every state. Use `aria-hidden="true"`
   when adjacent text already identifies the person and their status. The avatar has no keyboard
   actions or tab stop. Wrap it in a named link or button for an action. Attributes and the ref

@@ -1,11 +1,14 @@
 import { forwardRef, useState } from 'react';
 import { classes, type ControlProps } from './control.js';
 
+type Availability = 'available' | 'away' | 'busy';
+
 export type AvatarProps = Omit<ControlProps<'span'>, 'children' | 'role'> & {
   name: string;
   src?: string;
   initials?: string;
-  availability?: 'available' | 'away' | 'busy';
+  availability?: Availability;
+  availabilityLabels?: Partial<Record<Availability, string>>;
 };
 
 const graphemes = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : undefined;
@@ -36,14 +39,15 @@ function AvatarImage({ src, fallback }: { src: string; fallback: string }) {
 }
 
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
-  { name, src, initials, availability, className, ...props },
+  { name, src, initials, availability, availabilityLabels, className, ...props },
   ref,
 ) {
+  const status = availability && (availabilityLabels?.[availability] ?? availability);
   const fallback = initials?.trim() || initialsFor(name);
   return (
     <span
       role="img"
-      aria-label={availability ? `${name}, ${availability}` : name}
+      aria-label={status ? `${name}, ${status}` : name}
       data-availability={availability}
       {...props}
       ref={ref}

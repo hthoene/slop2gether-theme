@@ -11,6 +11,7 @@ type Person = Pick<AvatarProps, 'name' | 'initials' | 'src' | 'availability'> & 
 export type AvatarGroupProps = Omit<ControlProps<'div'>, 'children' | 'role'> & {
   label: string;
   people: readonly Person[];
+  availabilityLabels?: AvatarProps['availabilityLabels'];
   maxVisible?: number;
   searchLabel?: string;
   clearLabel?: string;
@@ -64,7 +65,11 @@ function defaultLabel(count: number) {
   return `+${count} more ${count === 1 ? 'person' : 'people'}`;
 }
 
-function PeopleRows({ people, query }: { people: readonly Person[]; query?: string }) {
+type PeopleRowsProps = Pick<AvatarGroupProps, 'people' | 'availabilityLabels'> & {
+  query?: string;
+};
+
+function PeopleRows({ people, query, availabilityLabels }: PeopleRowsProps) {
   return people.map(({ id, name, src, initials, availability }) => (
     <li key={id}>
       <Avatar
@@ -72,11 +77,16 @@ function PeopleRows({ people, query }: { people: readonly Person[]; query?: stri
         src={src}
         initials={initials}
         availability={availability}
+        availabilityLabels={availabilityLabels}
         aria-hidden="true"
       />
       <span>
         <bdi>{query ? <Highlight query={query}>{name}</Highlight> : name}</bdi>
-        {availability && <small>{availability}</small>}
+        {availability && (
+          <small data-custom-label={availabilityLabels?.[availability] != null || undefined}>
+            {availabilityLabels?.[availability] ?? availability}
+          </small>
+        )}
       </span>
     </li>
   ));
@@ -89,7 +99,7 @@ function resultMessage(count: number) {
 
 type PeopleSearchProps = Pick<
   AvatarGroupProps,
-  'label' | 'people' | 'clearLabel' | 'formatResults'
+  'label' | 'people' | 'availabilityLabels' | 'clearLabel' | 'formatResults'
 > & {
   id: string;
   searchLabel: string;
@@ -98,6 +108,7 @@ type PeopleSearchProps = Pick<
 function PeopleSearch({
   id,
   people,
+  availabilityLabels,
   label,
   searchLabel,
   clearLabel,
@@ -130,7 +141,7 @@ function PeopleSearch({
       <div role="status">{query && formatResults(results.length)}</div>
       {results.length > 0 && (
         <ul ref={list} tabIndex={0} aria-label={label}>
-          <PeopleRows people={results} query={query} />
+          <PeopleRows people={results} query={query} availabilityLabels={availabilityLabels} />
         </ul>
       )}
     </div>
@@ -141,6 +152,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
   {
     label,
     people,
+    availabilityLabels,
     maxVisible = 5,
     moreLabel = defaultLabel,
     searchLabel,
@@ -167,7 +179,14 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
     >
       <div className="s2g-avatar-group-stack" ref={stack}>
         {people.slice(0, count).map(({ id, name, src, initials, availability }) => (
-          <Avatar key={id} name={name} src={src} initials={initials} availability={availability} />
+          <Avatar
+            key={id}
+            name={name}
+            src={src}
+            initials={initials}
+            availability={availability}
+            availabilityLabels={availabilityLabels}
+          />
         ))}
       </div>
       {remaining.length > 0 && (
@@ -179,6 +198,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
             <PeopleSearch
               id={id}
               people={remaining}
+              availabilityLabels={availabilityLabels}
               label={label}
               searchLabel={searchLabel}
               clearLabel={clearLabel}
@@ -186,7 +206,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
             />
           ) : (
             <ul id={id} popover="auto" tabIndex={0} aria-label={moreLabel(remaining.length)}>
-              <PeopleRows people={remaining} />
+              <PeopleRows people={remaining} availabilityLabels={availabilityLabels} />
             </ul>
           )}
         </>
