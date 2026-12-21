@@ -49,6 +49,10 @@ accessible name. In the list, show the status below the name and hide the decora
 from assistive technology so each name and status is announced once. Add `data-custom-label`
 to the `small` element to preserve the capitalization of a translated label.
 
+To lock the list, set `aria-disabled="true"` on the group and count button. Prevent the button's
+default click action and call `hidePopover()` on the open panel. If focus was inside, return it
+to the count. Keep the search field mounted to preserve its value.
+
 To distinguish people with the same name, add a `bdi` with `data-detail` after the name
 and before any status. Use a short detail such as the team.
 
@@ -95,6 +99,9 @@ export function Contributors() {
 - React watches the group's width and shows up to `maxVisible` pictures (default 5).
   When only the button fits, it lists everyone. Set `maxVisible={0}` for this layout at any width.
   Pass `moreLabel(count)` to localize the accessible label, keeping the visible `+N` in it.
+- Set `aria-disabled` to `true` or `"true"` to close the list and block opening it. The count
+  stays focusable and receives focus if it was inside the list or search field. Unlocking
+  leaves the list closed. Reopen it to resume the search.
 - Pass `searchLabel` to focus a search field when the list opens. Omit it for a plain list.
   Search ignores case and trims surrounding spaces. Availability and the visible stack do
   not participate.
