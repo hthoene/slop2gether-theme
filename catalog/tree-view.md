@@ -211,6 +211,8 @@ Supply `searchLabel` to enable the search field. The default `searchMode="name"`
 for the whole trimmed query in each name. Use `searchMode="path"` to match and highlight
 terms across a path, such as `art cover` in the example above. Set `ignoreAccents` in
 either mode to match and highlight `Café` when someone types `cafe`.
+The same option applies when typing a prefix directly in the tree, even without a search field.
+Typing `e` can focus a visible `Éclair.jpg` without changing the selection or search text.
 Use `clearLabel` and `formatResults(count)` to localize the clear button and the status
 message, including the zero-match case.
 

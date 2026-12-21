@@ -55,6 +55,7 @@ const issues = [
         children: [
           { id: 'terrace', label: 'Café terrace.jpg', icon: file },
           { id: 'menu', label: 'Café menu.pdf', icon: file },
+          { id: 'eclair', label: 'Éclair.jpg', icon: file },
         ],
       },
       { id: 'intro', label: 'Welcome.md', icon: file, ...comments(4) },
@@ -108,7 +109,8 @@ function TreeViewDemo() {
         Press <kbd>*</kbd> on “Spring issue” to open it and its sibling folders. Choose “Show
         selection” to return to the selected file. Search for “cover”, collapse all folders and use
         “Next match” to see your position above the tree. Row counts show unread comments. Turn on
-        “Ignore accents” and try “cafe” by name or “montreal cafe” by path.
+        “Ignore accents” and try “cafe” by name or “montreal cafe” by path. To try it in the tree,
+        search for “jpg”, press <kbd>↓</kbd> and type “e” to focus Éclair.jpg without selecting it.
       </Typography>
       <label className="row">
         Read-only selection
