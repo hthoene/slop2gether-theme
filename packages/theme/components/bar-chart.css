@@ -26,7 +26,15 @@
     font-variant-numeric: tabular-nums;
   }
 
-  & dd > bdi > bdi {
+  & [data-target-difference] {
+    display: block;
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-medium);
+  }
+
+  & dd > bdi > bdi,
+  & [data-target-difference] > bdi {
     display: inline-block;
     max-inline-size: 100%;
   }
