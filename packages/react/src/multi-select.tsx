@@ -14,6 +14,7 @@ export type MultiSelectProps = Omit<ComboboxProps, 'value' | 'onValueChange' | '
     removeLabel?: (label: string) => string;
     allSelectedMessage?: string;
     maxSelections?: number;
+    selectionCount?: boolean | ((count: number, limit: number) => string);
     limitMessage?: string;
   };
 
@@ -78,6 +79,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     removeLabel = (label) => `Remove ${label}`,
     allSelectedMessage = 'All options selected.',
     maxSelections,
+    selectionCount,
     limitMessage,
     className,
     style,
@@ -98,6 +100,12 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
   );
 
   const atLimit = maxSelections !== undefined && filters.length >= maxSelections;
+  const countLabel =
+    maxSelections !== undefined &&
+    selectionCount &&
+    (typeof selectionCount === 'function'
+      ? selectionCount(filters.length, maxSelections)
+      : `${filters.length} of ${maxSelections} selected`);
   const defaultLimitMessage =
     maxSelections === 0
       ? 'No selections allowed.'
@@ -117,7 +125,9 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
         ref={input}
         readOnly={atLimit}
         placeholder={atLimit ? `${filters.length} / ${maxSelections}` : field.placeholder}
-        aria-describedby={atLimit ? [description, limitId].filter(Boolean).join(' ') : description}
+        aria-describedby={
+          countLabel || atLimit ? [description, limitId].filter(Boolean).join(' ') : description
+        }
         options={unselected}
         loadOptions={search}
         minQueryLength={minQueryLength}
@@ -145,6 +155,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
       </div>
       {maxSelections !== undefined && (
         <div id={limitId} role="status" dir="auto">
+          {countLabel && <div dir="auto">{countLabel}</div>}
           {atLimit && (limitMessage ?? defaultLimitMessage)}
         </div>
       )}

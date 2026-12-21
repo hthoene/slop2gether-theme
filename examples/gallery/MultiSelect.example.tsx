@@ -80,7 +80,7 @@ function MultiSelectDemo() {
   return (
     <div className="field-demo">
       <FormField
-        label={`Topics (up to ${topicLimit})`}
+        label="Topics"
         hint={
           selected.length < topicLimit
             ? 'Try “design” for highlights or “charts”. ↓ skips full workshops. Space removes the focused topic.'
@@ -91,6 +91,7 @@ function MultiSelectDemo() {
           options={topics}
           fixedValues={['Accessibility']}
           maxSelections={topicLimit}
+          selectionCount
           maxVisible={2}
           moreLabel={(count) => (count === 1 ? 'Show 1 more topic' : `Show ${count} more topics`)}
           collapseLabel="Show fewer topics"
@@ -106,7 +107,7 @@ function MultiSelectDemo() {
       </FormField>
       <p>Last speaker request: {lastQuery || 'None'}</p>
       <FormField
-        label={`Guest speakers (up to ${speakerLimit})`}
+        label="Guest speakers"
         hint={
           guests.length < speakerLimit
             ? 'Search “Maya” twice to add both cities. Try “zzz” for no matches or “error” for a failure.'
@@ -116,6 +117,7 @@ function MultiSelectDemo() {
         <MultiSelect
           options={speakers.slice(0, 3)}
           maxSelections={speakerLimit}
+          selectionCount={(count, limit) => `${count} of ${limit} speakers selected`}
           loadOptions={loadSpeakers}
           minQueryLength={3}
           debounceMs={300}
