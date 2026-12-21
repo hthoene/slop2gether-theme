@@ -1,0 +1,6 @@
+{
+  "name": "KeyFigures",
+  "useWhen": "Compare a few key figures in an article with a shared unit, time period, finding and source.",
+  "selector": ".s2g-key-figures",
+  "spec": "key-figures.md"
+}
