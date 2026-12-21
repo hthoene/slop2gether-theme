@@ -137,13 +137,19 @@ const ranges = [
 export function SegmentedControlDemo() {
   const formId = useId();
   const initialRange = 'week';
+  const [readOnly, setReadOnly] = useState(false);
   const [range, setRange] = useState(initialRange);
   const [submitted, setSubmitted] = useState('');
   const selected = ranges.find((item) => item.value === range);
   return (
-    <>
+    <div className="field-demo">
+      <label className="row">
+        <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
+        Read only
+      </label>
       <SegmentedControl
         label="Download period"
+        readOnly={readOnly}
         items={ranges}
         form={formId}
         name="period"
@@ -162,15 +168,17 @@ export function SegmentedControlDemo() {
           setSubmitted('');
         }}
       >
-        <div className="row" style={{ marginBlockStart: 'var(--s2g-space-3)' }}>
+        <div className="row">
           <Button type="submit" variant="primary">
             Run report
           </Button>
-          <Button type="reset">Reset</Button>
+          <Button type="reset" disabled={readOnly}>
+            Reset
+          </Button>
           <output>{selected?.downloads} downloads</output>
         </div>
         <p role="status">Report: {submitted || 'Not run yet'}</p>
       </form>
-    </>
+    </div>
   );
 }

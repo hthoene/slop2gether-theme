@@ -46,6 +46,10 @@
       block-size: var(--s2g-icon-size);
     }
 
+    &:has(> input[readonly]) {
+      cursor: default;
+    }
+
     &:has(> input:disabled) {
       cursor: not-allowed;
       color: var(--s2g-text-muted);
@@ -65,7 +69,7 @@
       }
     }
 
-    &:hover:has(> input:enabled:not(:checked)) {
+    &:hover:has(> input:enabled:not(:checked, [readonly])) {
       color: var(--s2g-text);
 
       &::before {

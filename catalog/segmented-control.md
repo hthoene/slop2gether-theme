@@ -53,6 +53,10 @@ For an uncontrolled group, omit `value` and set `defaultValue` or let the first 
 start selected. Each item accepts `disabled`. Keep the selected value available if the options
 change. The component generates a unique radio name when you omit `name`.
 
+Set `readOnly` on the group to keep the selection focusable and available for submission.
+The group exposes `aria-readonly="true"`. Clicking, tapping or pressing keys cannot change the
+selection or fire `onValueChange`. Disabled items remain unfocusable and excluded from submission.
+
 Pass `form={formId}` and a stable `name` to submit the selection from outside the form.
 The component forwards both to every radio. A native form reset restores the initial
 uncontrolled selection. For a controlled group, reset the state in the form's `onReset` handler.
