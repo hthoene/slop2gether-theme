@@ -1,6 +1,6 @@
 {
   "name": "Calendar",
-  "useWhen": "Choose or clear a date or range, preview ranges with day counts and optional explanations of minimum and maximum lengths, view a read-only selection, jump to today or another month and year, list events, explain unavailable days and blocked range previews or show ISO week numbers.",
+  "useWhen": "Choose or clear a date or range, preview ranges with day counts and optional explanations of minimum and maximum lengths, browse dates with selection read-only or disabled, jump to today or another month and year, list events, explain unavailable days and blocked range previews or show ISO week numbers.",
   "selector": ".s2g-calendar",
   "spec": "calendar.md"
 }

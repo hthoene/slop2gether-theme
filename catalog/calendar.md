@@ -42,6 +42,10 @@ export function Visit() {
 - Set `readOnly` to keep a single date or range fixed, including a pending start. Users can
   still browse months, focus days and inspect event markers. Activating a day leaves the
   selection unchanged and never calls `onValueChange`. The grid exposes `aria-readonly="true"`.
+- Set `aria-disabled={true}` or `aria-disabled="true"` to prevent selection and clearing
+  without calling `onValueChange`. Days and the clear button stay focusable. Users can
+  still browse months and events, then finish a pending range when selection is enabled
+  again. With `readOnly`, the clear button stays out of the tab order.
 - Pass a localized group `label` and BCP 47 `locale`. Dates, weekday names and month buttons
   use that locale or the runtime default. The week starts on the locale's first day when
   available, otherwise Monday. Override with `weekStartsOn` (0 Sunday through 6 Saturday).
@@ -56,7 +60,7 @@ export function Visit() {
 - Set `clearLabel` to a localized label to clear a date or a partial or complete range.
   The action keeps the visible month and calls `onValueChange` with `''` or
   `{ start: '', end: '' }`. Clearing also removes the preview and day count. The action
-  is unavailable for an empty or read-only selection.
+  is unavailable for an empty, read-only or disabled selection.
 - Activate the month and year heading to jump. The side arrows page through nine years
   at a time. Choose a year, then a month. Tab moves between groups and arrow keys move
   within each group. Enter or Space activates the focused choice. Escape or the heading
@@ -140,7 +144,7 @@ export function Stay() {
   The message appears below the grid and in the end date's accessible description.
 - With a start pending, hover over a day or move keyboard focus to preview the range.
   Dashed edges distinguish the preview from the selection. Only activation changes the
-  value or calls `onValueChange`. Read-only calendars omit the preview.
+  value or calls `onValueChange`. Read-only and disabled calendars omit the preview.
 - Enable `dayCount` to reserve a status line below the grid. It shows the inclusive count
   for a valid preview (for example, “Preview · 3 calendar days”) or a completed selection
   (“3 calendar days”). A start alone leaves the line empty. To localize the entire message,
@@ -238,6 +242,10 @@ the header.
 For a clear action, append a labeled `type="button"` directly to the group after the grid,
 count and any Today button. Set `aria-disabled="true"` and guard activation when empty or
 read-only. Clear the date or both endpoints and redraw with the current cursor.
+To disable selection, set `aria-disabled="true"` on the group and clear button and
+`aria-readonly="true"` on the grid. Let available days inherit the group state. Keep
+navigation enabled with `aria-disabled="false"` on usable navigation buttons. Guard day
+and clear actions, suppress previews and preserve both endpoints.
 For day keydowns, call `month.move(event.key, rtl, event.shiftKey)`. When it returns a date,
 prevent the default action, rebuild the month with that cursor and focus the active day.
 

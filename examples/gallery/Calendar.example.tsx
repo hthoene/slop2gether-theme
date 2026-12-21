@@ -20,6 +20,7 @@ function CalendarDemo() {
   const [locale, setLocale] = useState('en-US');
   const [showWeekNumbers, setShowWeekNumbers] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
+  const [disabled, setDisabled] = useState(false);
   return (
     <div className="field-demo">
       <SegmentedControl
@@ -52,7 +53,12 @@ function CalendarDemo() {
         Read-only selection
         <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
       </label>
+      <label className="row">
+        Disable selection
+        <Switch checked={disabled} onChange={(event) => setDisabled(event.currentTarget.checked)} />
+      </label>
       <VisitCalendar
+        aria-disabled={disabled}
         mode={mode}
         readOnly={readOnly}
         {...calendarActions(locale)}
@@ -69,6 +75,7 @@ type VisitProps = Pick<
   CalendarProps,
   'locale' | 'dir' | 'weekStartsOn' | 'showWeekNumbers' | 'todayLabel' | 'clearLabel' | 'readOnly'
 > & {
+  'aria-disabled': boolean;
   mode: string;
 };
 
@@ -94,6 +101,7 @@ function dayLimitMessages(locale?: string) {
 
 function VisitCalendar({ mode, ...calendar }: VisitProps) {
   const { locale, dir } = calendar;
+  const locked = calendar.readOnly || calendar['aria-disabled'];
   const today = localCalendarDate();
   const [date, setDate] = useState(today.slice(0, 8) + (today.endsWith('-16') ? '17' : '16'));
   const [limited, setLimited] = useState(false);
@@ -144,7 +152,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
     const start = new Date(range.start);
     return range.end
       ? format.formatRange(start, new Date(range.end))
-      : format.format(start) + ' – ' + prompt;
+      : format.format(start) + ' – ' + (locked ? '…' : prompt);
   }
 
   return (
@@ -161,9 +169,11 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
             />
           </SettingRow>
           <span>
-            {limited
-              ? 'Hover over or focus an end date to check the length before selecting it.'
-              : 'Hover over or focus an end date beyond June 22 or 26 to check availability.'}
+            {locked
+              ? 'Browse months and events without changing the selection.'
+              : limited
+                ? 'Hover over or focus an end date to check the length before selecting it.'
+                : 'Hover over or focus an end date beyond June 22 or 26 to check availability.'}
           </span>
           <Calendar
             mode="range"
