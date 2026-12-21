@@ -1,6 +1,6 @@
 {
   "name": "TagInput",
-  "useWhen": "Enter custom tags or keywords and remove them individually.",
+  "useWhen": "Enter custom tags or keywords, paste a list and remove tags individually.",
   "selector": ".s2g-tag-input",
   "spec": "tag-input.md"
 }

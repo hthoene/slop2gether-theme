@@ -1,19 +1,30 @@
 import { useState } from 'react';
-import { FormField, TagInput } from '@slop2gether/react';
+import { CopyButton, FormField, TagInput } from '@slop2gether/react';
 import type { Example } from './gallery';
+
+const sample = 'Layout\nColor\n\nForms, fields and labels\nLayout\nNavigation';
 
 function TagInputDemo() {
   const [tags, setTags] = useState(['Typography', 'Color', 'Inclusive interaction design']);
   return (
-    <FormField label="Article tags" hint="Press Enter or tap Add. Select a tag to remove it.">
-      <TagInput
-        name="tags"
-        value={tags}
-        onValueChange={setTags}
-        placeholder="New tag"
-        tagsLabel="Article tags"
-      />
-    </FormField>
+    <div className="field-demo">
+      <CopyButton text={sample} successMessage="List copied" errorMessage="Copy failed.">
+        Copy sample list
+      </CopyButton>
+      <FormField
+        label="Article tags"
+        hint="Press Enter, tap Add or paste one tag per line. Select a tag to remove it."
+      >
+        <TagInput
+          pasteLines
+          name="tags"
+          value={tags}
+          onValueChange={setTags}
+          placeholder="New tag"
+          tagsLabel="Article tags"
+        />
+      </FormField>
+    </div>
   );
 }
 

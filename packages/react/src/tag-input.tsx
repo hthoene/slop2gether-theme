@@ -24,6 +24,7 @@ type EditorProps = DraftFieldProps & {
   value: readonly string[];
   onValueChange: (value: string[]) => void;
   addLabel?: string;
+  pasteLines?: boolean;
 };
 
 export type TagInputProps = EditorProps &
@@ -32,11 +33,24 @@ export type TagInputProps = EditorProps &
     removeLabel?: (tag: string) => string;
   };
 
+function tagsFromLines(text: string, value: readonly string[], maxLength: number) {
+  const seen = new Set(value);
+  const added: string[] = [];
+  for (const line of text.split(/\r\n?|\n/)) {
+    const tag = line.trim();
+    if (!tag || seen.has(tag) || (maxLength >= 0 && tag.length > maxLength)) continue;
+    seen.add(tag);
+    added.push(tag);
+  }
+  return added;
+}
+
 function TagEditor({
   input,
   value,
   onValueChange,
   addLabel = 'Add',
+  pasteLines,
   ...field
 }: EditorProps & {
   input: RefObject<HTMLInputElement | null>;
@@ -60,6 +74,14 @@ function TagEditor({
         autoComplete="off"
         value={draft}
         onChange={(event) => setDraft(event.currentTarget.value)}
+        onPaste={(event) => {
+          if (!pasteLines || field.disabled || event.defaultPrevented) return;
+          const text = event.clipboardData.getData('text/plain');
+          if (!/[\r\n]/.test(text)) return;
+          event.preventDefault();
+          const added = tagsFromLines(text, value, event.currentTarget.maxLength);
+          if (added.length) onValueChange([...value, ...added]);
+        }}
         onKeyDown={(event) => {
           field.onKeyDown?.(event);
           if (event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing) {

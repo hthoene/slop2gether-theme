@@ -1,6 +1,6 @@
 # TagInput
 
-Enter one free-form tag at a time. Use [MultiSelect](multi-select.md) for a fixed set of
+Enter free-form tags individually or paste one per line. Use [MultiSelect](multi-select.md) for a fixed set of
 choices. Load the full theme or `base.css` and `components/tag-input.css`, which includes the
 text field, button and active filter styles.
 
@@ -37,6 +37,9 @@ Wire the controls in your application.
   Keep spaces and commas inside a tag. Render user text with `textContent`.
 - On Add or Enter, append the tag, clear the draft and focus the input. Prevent Enter from
   submitting the form. Leave Enter alone during input method composition.
+- To support lists, intercept paste only when the plain text contains a line break.
+  Trim each line and append new tags in order, skipping blank lines, exact duplicates and
+  tags longer than `maxLength`. Preserve the draft and let the browser handle single-line paste.
 - Tab to a tag and press Enter or Space, or tap anywhere on it to remove it. Follow
   [ActiveFilters](active-filters.md) to focus the next tag, the previous tag at the end,
   or the input when the list empties. Omit the empty list but keep its live region.
@@ -52,12 +55,19 @@ import { FormField, TagInput } from '@slop2gether/react';
 export function ArticleTags() {
   const [tags, setTags] = useState(['Typography']);
   return (
-    <FormField label="Article tags" hint="Press Enter or tap Add. Select a tag to remove it.">
-      <TagInput name="tags" value={tags} onValueChange={setTags} placeholder="New tag" />
+    <FormField
+      label="Article tags"
+      hint="Press Enter, tap Add or paste one tag per line. Select a tag to remove it."
+    >
+      <TagInput pasteLines name="tags" value={tags} onValueChange={setTags} placeholder="New tag" />
     </FormField>
   );
 }
 ```
+
+Enable `pasteLines` to append a multiline list in one `onValueChange` call. Commas stay
+inside each tag. If no new tags remain, the callback does not run. By default, pasting
+edits the draft only.
 
 Pass unique, trimmed, nonempty strings in display order. Read committed tags with
 `formData.getAll('tags')`. Reset the array and change the component key to discard a draft
