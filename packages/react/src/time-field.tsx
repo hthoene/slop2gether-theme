@@ -24,6 +24,7 @@ export type TimeFieldProps = Omit<
 > & {
   pickerLabel?: string;
   pickerLabels?: TimePickerLabels;
+  getEmptyPickerTime?: () => string | undefined;
   clearLabel?: string;
   presets?: readonly TimePreset[];
   validationError?: string;
@@ -51,6 +52,7 @@ function useTimeField(field: TimeFieldProps) {
     clearLabel,
     pickerLabel = 'Choose time',
     pickerLabels,
+    getEmptyPickerTime,
     validationError,
     validationMessages,
     disabledTimes,
@@ -60,6 +62,10 @@ function useTimeField(field: TimeFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const emptyPickerTime = useRef(getEmptyPickerTime);
+  useEffect(() => {
+    emptyPickerTime.current = getEmptyPickerTime;
+  }, [getEmptyPickerTime]);
   const [initial] = useState(props.value);
   const [draft, setDraft] = useState(props.defaultValue ?? '');
   const track = props.value == null && Boolean(presets?.length || clearLabel?.trim());
@@ -74,6 +80,7 @@ function useTimeField(field: TimeFieldProps) {
       track ? setDraft : undefined,
       pickerLabels,
       validationMessages,
+      () => emptyPickerTime.current?.(),
     );
   }, [
     form,

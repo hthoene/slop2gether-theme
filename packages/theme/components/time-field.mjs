@@ -27,18 +27,26 @@ export function getTimeRangeState(range) {
   return getTimeRangeDetails(range).state;
 }
 
+function durationLimits({ minMinutes, maxMinutes }) {
+  return {
+    minimum: Number.isInteger(minMinutes) && minMinutes > 0 ? minMinutes * minute : 0,
+    maximum: Number.isInteger(maxMinutes) && maxMinutes > 0 ? maxMinutes * minute : day - 1,
+  };
+}
+
 export function getTimeRangeDetails(range) {
-  const { start, end, allowOvernight, minMinutes, maxMinutes, stepBase, disabledTimes } = range;
+  const { start, end, allowOvernight, stepBase, disabledTimes } = range;
   const from = parse(start);
   const to = parse(end);
   if (from === null || to === null) return { state: null, durationMs: null };
   const overnight = to < from;
   if (overnight && !allowOvernight) return { state: 'orderError', durationMs: null };
   const duration = to - from + (overnight ? day : 0);
-  if (Number.isInteger(minMinutes) && minMinutes > 0 && duration < minMinutes * minute) {
+  const { minimum, maximum } = durationLimits(range);
+  if (duration < minimum) {
     return { state: 'tooShort', durationMs: null };
   }
-  if (Number.isInteger(maxMinutes) && maxMinutes > 0 && duration > maxMinutes * minute) {
+  if (duration > maximum) {
     return { state: 'tooLong', durationMs: null };
   }
 
@@ -54,6 +62,29 @@ export function getTimeRangeDetails(range) {
     if (overlaps) return { state: 'disabledTime', durationMs: null };
   }
   return { state: overnight ? 'overnight' : null, durationMs: valid ? duration : null };
+}
+
+export function getTimeRangeSuggestion(range) {
+  const missing = range.start === '' ? 'start' : 'end';
+  if (range[missing] !== '') return;
+  const anchor = parse(missing === 'start' ? range.end : range.start);
+  if (anchor === null) return;
+
+  const { minimum, maximum } = durationLimits(range);
+  const { nearest } = optionConstraints({ ...range, stepBase: range.stepBase?.[missing] });
+  const forward = missing === 'end';
+  const low = forward ? anchor + minimum : anchor - maximum;
+  const high = forward ? anchor + maximum : anchor - minimum;
+
+  // Shift only the search window across midnight. The step grid restarts each day.
+  for (const offset of range.allowOvernight ? [0, forward ? day : -day] : [0]) {
+    const time = nearest((forward ? low : high) - offset, low - offset, high - offset);
+    if (time === null) continue;
+    const value = format(time, time % second ? 1 : time % minute ? second : minute);
+    // A blocked interior in the shortest range also blocks every longer range.
+    const { durationMs } = getTimeRangeDetails({ ...range, [missing]: value });
+    return durationMs === null ? undefined : value;
+  }
 }
 
 function digits(value, width = 2) {
@@ -285,10 +316,10 @@ function createPicker(panel, last, labels) {
   return { lists, apply };
 }
 
-function showPicker(input, panel, labels = {}) {
+function showPicker(input, panel, labels = {}, getEmptyPickerTime) {
   const limits = constraints(input);
   const { min, nearest, stride } = limits;
-  let time = nearest(parse(input.value) ?? min);
+  let time = nearest(parse(input.value || getEmptyPickerTime?.()) ?? min);
   if (time === null) {
     panel.textContent = labels.empty?.trim() || 'No times available.';
     return;
@@ -347,13 +378,21 @@ function stepTime(input, event) {
   if (next !== null) commitTime(input, format(next, precision(input, next, stride)));
 }
 
-export function connectTimeField(input, trigger, panel, onEdit, pickerLabels, validationMessages) {
+export function connectTimeField(
+  input,
+  trigger,
+  panel,
+  onEdit,
+  pickerLabels,
+  validationMessages,
+  getEmptyPickerTime,
+) {
   const disconnect = connectPopover(trigger, panel);
   fieldMessages.set(input, validationMessages);
   function open(event) {
     if (event.newState !== 'open') return;
     if (input.readOnly || input.matches(':disabled')) return event.preventDefault();
-    showPicker(input, panel, pickerLabels);
+    showPicker(input, panel, pickerLabels, getEmptyPickerTime);
   }
   const step = (event) => stepTime(input, event);
   function update() {
