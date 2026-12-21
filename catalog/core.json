@@ -68,7 +68,7 @@
     },
     {
       "name": "PasswordField",
-      "useWhen": "Show or hide a password and optionally check requirements as you type.",
+      "useWhen": "Show or hide a password, check requirements or warn when Caps Lock is on.",
       "selector": ".s2g-password-field",
       "spec": "password-field.md"
     },

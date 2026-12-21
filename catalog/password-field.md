@@ -1,7 +1,7 @@
 # PasswordField
 
 Use a masked input with a button to reveal and hide the password. Load the base,
-`components/password-field.css` (includes TextField and Button) and [FormField](form-field.md) styles.
+`components/password-field.css` (includes TextField, Button and Notice) and [FormField](form-field.md) styles.
 
 ```html
 <div data-s2g-theme="daylight">
@@ -39,6 +39,12 @@ Use a masked input with a button to reveal and hide the password. Load the base,
           <path d="M3 3l18 18" visibility="hidden" />
         </svg>
       </button>
+      <div
+        class="s2g-notice s2g-password-caps-lock"
+        role="status"
+        data-variant="warning"
+        data-hint="Caps Lock is on"
+      ></div>
       <ul class="s2g-password-requirements" id="password-requirements" role="list">
         <li data-met="false" aria-live="polite" aria-atomic="true">
           <span aria-hidden="true"></span>
@@ -69,6 +75,18 @@ Use a masked input with a button to reveal and hide the password. Load the base,
   });
   toggle.hidden = false;
 
+  const hint = password.parentElement.querySelector('.s2g-password-caps-lock');
+  function updateCapsLock(event) {
+    const active = !password.readOnly && event.getModifierState('CapsLock');
+    const text = active ? hint.dataset.hint : '';
+    if (hint.textContent !== text) hint.textContent = text;
+  }
+  password.addEventListener('keydown', updateCapsLock);
+  password.addEventListener('keyup', updateCapsLock);
+  password.addEventListener('blur', () => {
+    hint.textContent = '';
+  });
+
   const rules = document.getElementById('password-requirements').children;
   function showResult(rule, met) {
     if (rule.dataset.met === String(met)) return;
@@ -87,6 +105,9 @@ Use a masked input with a button to reveal and hide the password. Load the base,
 
 - **Editing** — Start masked. Use `autocomplete="current-password"` for sign-in and
   `new-password` for creation or replacement. Allow paste and password managers.
+- **Caps Lock** — The optional status region reserves room for the localized `data-hint` text.
+  Keep it empty until the keyboard reports Caps Lock. Clear it on blur or when Caps Lock turns
+  off. Some keyboards never report this state. Do not infer it from the password or block submission.
 - **Requirements** — For a new password, match the labels and checks to the application's rules.
   A check mark means met and an empty circle means pending. Keep the text status in sync for
   screen readers. Append the list ID to any existing `aria-describedby` IDs. Omit the list,
@@ -110,6 +131,7 @@ import { FormField, PasswordField } from '@slop2gether/react';
   <PasswordField
     name="password"
     autoComplete="new-password"
+    capsLockHint="Caps Lock is on"
     requirements={[
       { label: 'At least 12 characters', test: (value) => value.length >= 12 },
       { label: 'A number', test: (value) => /[0-9]/.test(value) },
@@ -121,6 +143,9 @@ import { FormField, PasswordField } from '@slop2gether/react';
 The ref, native attributes and handlers target the input. Supply `value` with `onChange` for
 controlled editing. Changing visibility leaves the value untouched. The button labels default
 to “Show password” and “Hide password”.
+
+Set `capsLockHint` to a short message in the user's language to enable the hint for editable
+passwords. Omit it to keep the default layout without a status row.
 
 Pass `requirements` as a list of unique labels and synchronous tests of the current value.
 Omit it or pass an empty list to hide the checklist. Localize the status text with `metLabel`

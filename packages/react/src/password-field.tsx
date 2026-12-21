@@ -13,6 +13,7 @@ import { TextField, type TextFieldProps } from './text-field.js';
 export type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'characterCount'> & {
   showLabel?: string;
   hideLabel?: string;
+  capsLockHint?: string;
   requirements?: readonly { label: string; test: (password: string) => boolean }[];
   metLabel?: string;
   pendingLabel?: string;
@@ -41,6 +42,43 @@ function usePasswordVisibility(disabled?: boolean) {
   }, [visible]);
 
   return { input, visible, toggle };
+}
+
+function useCapsLockHint(
+  input: { readonly current: HTMLInputElement | null },
+  hint: string | undefined,
+  editable: boolean,
+) {
+  const [active, setActive] = useState(false);
+  const enabled = Boolean(hint && editable);
+  if (!enabled && active) setActive(false);
+
+  useClientLayoutEffect(() => {
+    if (!enabled) return;
+    const field = input.current!;
+    const update = (event: KeyboardEvent) => setActive(event.getModifierState('CapsLock'));
+    const clear = () => setActive(false);
+    field.addEventListener('keydown', update);
+    field.addEventListener('keyup', update);
+    field.addEventListener('blur', clear);
+    return () => {
+      field.removeEventListener('keydown', update);
+      field.removeEventListener('keyup', update);
+      field.removeEventListener('blur', clear);
+    };
+  }, [input, enabled]);
+
+  if (!hint) return null;
+  return (
+    <div
+      className="s2g-notice s2g-password-caps-lock"
+      role="status"
+      data-variant="warning"
+      data-hint={hint}
+    >
+      {active && hint}
+    </div>
+  );
 }
 
 function usePasswordRequirements(
@@ -92,10 +130,11 @@ function usePasswordRequirements(
 
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   function PasswordField(
-    { showLabel = 'Show password', hideLabel = 'Hide password', ...props },
+    { showLabel = 'Show password', hideLabel = 'Hide password', capsLockHint, ...props },
     ref,
   ) {
     const { input, visible, toggle } = usePasswordVisibility(props.disabled);
+    const hint = useCapsLockHint(input, capsLockHint, !props.disabled && !props.readOnly);
     const { inputProps, list } = usePasswordRequirements(input, props);
     const label = visible ? hideLabel : showLabel;
     useImperativeHandle(ref, () => input.current!, []);
@@ -134,6 +173,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             {visible && <path d="M3 3l18 18" />}
           </svg>
         </Button>
+        {hint}
         {list}
       </div>
     );
