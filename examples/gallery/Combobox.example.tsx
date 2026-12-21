@@ -24,7 +24,7 @@ const destinations = [
 async function searchAirports(query: string) {
   const term = query.toLowerCase();
   // Let shorter searches finish later to exercise out-of-order responses.
-  await new Promise((resolve) => setTimeout(resolve, term.length === 1 ? 1200 : 550));
+  await new Promise((resolve) => setTimeout(resolve, term.length === 2 ? 1200 : 550));
   if (term === 'error') throw new Error('Airport search unavailable');
   return destinations.filter(
     ({ label, value }) => label.toLowerCase().includes(term) || value.toLowerCase().includes(term),
@@ -48,12 +48,13 @@ function ComboboxDemo() {
         />
       </FormField>
       <p>
-        Try “London” or “JFK” for suggestions, “zzz” for no matches or “error” for a failed search.
+        Try “L”, then “London” or “JFK”. Use “zzz” for no matches or “error” for a failed search.
       </p>
       <FormField label="Destination airport">
         <Combobox
           options={destinations.slice(0, 3)}
           loadOptions={searchAirports}
+          minQueryLength={2}
           loadingMessage="Searching airports…"
           errorMessage="Airport search failed. Try another city or code."
           value={destination}

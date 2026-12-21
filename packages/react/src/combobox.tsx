@@ -260,6 +260,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     listLabel,
     unavailableLabel,
     emptyMessage,
+    minQueryLength,
+    minQueryMessage = `Type at least ${minQueryLength} characters to search.`,
     loadingMessage,
     errorMessage,
     loadOptions,
@@ -270,8 +272,16 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   } = props;
   const { disabled, form } = field;
   const locked = disabled || field.readOnly;
-  const controls = useCombobox({ options, value, onValueChange, disabled: locked, loadOptions });
-  const labels = { listLabel, unavailableLabel, emptyMessage, loadingMessage, errorMessage };
+  const source = { options, loadOptions, minQueryLength };
+  const controls = useCombobox({ ...source, value, onValueChange, disabled: locked });
+  const labels = {
+    listLabel,
+    unavailableLabel,
+    emptyMessage,
+    minQueryMessage,
+    loadingMessage,
+    errorMessage,
+  };
   const { input, listId, open, close, show } = controls;
   useImperativeHandle(ref, () => input.current!, []);
 

@@ -135,6 +135,7 @@ loaded results, even if it is missing from the initial list.
   value={airport}
   onValueChange={setAirport}
   loadOptions={searchAirports}
+  minQueryLength={2}
   loadingMessage="Searching airports…"
   emptyMessage="No airports found."
   errorMessage="Airport search failed. Try another city or code."
@@ -143,7 +144,13 @@ loaded results, even if it is missing from the initial list.
 
 - Supply a stable function `searchAirports(query, signal)` returning a promise of options.
   The query is trimmed. Results use the same grouping rules without local filtering. Resolve
-  with `[]` for no matches and reject on failure. Editing the query starts another search.
+  with `[]` for no matches and reject on failure.
+- Set `minQueryLength` to a positive integer to start loading only after that many characters
+  (default `1`). Count after trimming spaces. Local filtering ignores this setting.
+- Below a configured minimum of two or more, show the required length in the status with
+  `data-state="too-short"`. Customize the hint with `minQueryMessage`. A blank query still
+  offers initial options. For shorter nonempty queries, remove all options and
+  `aria-activedescendant` immediately. Keep `aria-busy="false"` until the search starts.
 - Pass the `AbortSignal` to your data source. Changing the query or loader, closing the popup
   or unmounting cancels the request. Late results and errors are ignored even if the data
   source cannot cancel. See the [local simulation](../examples/gallery/Combobox.example.tsx).
