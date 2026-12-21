@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   DescriptionList,
   Duration,
+  type DurationProps,
   FormField,
   NumberField,
   SegmentedControl,
@@ -12,7 +13,7 @@ function DurationDemo() {
   const [locale, setLocale] = useState('en-US');
   const [seconds, setSeconds] = useState(4345);
   const valid = Number.isSafeInteger(seconds) && seconds >= 0;
-  const display = (unitDisplay: 'short' | 'long') =>
+  const display = (unitDisplay: DurationProps['unitDisplay']) =>
     valid ? <Duration seconds={seconds} locale={locale} unitDisplay={unitDisplay} /> : '—';
 
   return (
@@ -44,6 +45,7 @@ function DurationDemo() {
         items={[
           { id: 'short', label: 'Compact', value: display('short') },
           { id: 'long', label: 'Full units', value: display('long') },
+          { id: 'digital', label: 'Digital', value: display('digital') },
         ]}
       />
     </div>
