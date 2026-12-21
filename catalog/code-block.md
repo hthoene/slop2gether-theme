@@ -17,9 +17,9 @@ Load the base and `components/code-block.css`, which includes [Checkbox](checkbo
       role="group"
       aria-labelledby="styles-label"
       dir="ltr"
-    ><code id="styles">.workshop-card {
-  --s2g-card-padding: 1rem;
-}</code></pre>
+    ><code id="styles"><span data-line="1">.workshop-card {
+</span><span data-line="2">  --s2g-card-padding: 1rem;
+</span><span data-line="3">}</span></code></pre>
     <span class="s2g-copy-button">
       <button class="s2g-button" type="button" aria-describedby="styles-result">Copy CSS</button>
       <span
@@ -38,13 +38,18 @@ Load the base and `components/code-block.css`, which includes [Checkbox](checkbo
 
 - **Source** — Insert dynamic snippets as plain text with `code.textContent`. Preserve spaces,
   tabs and line breaks. Set `--s2g-code-tab-size` to change the displayed tab width (default 4).
+- **Line numbers** — For numbered code, wrap each source line including its line break in a
+  span with `data-line` set to its number. Include blank lines and add no whitespace between
+  spans. CSS displays each number once, even when the line wraps. Set `--s2g-code-digits` on
+  `code` to the digit count of the largest number (default 2). Omit the spans for plain code.
 - **Wrapping** — Place the checkbox label immediately before `pre`. Click the label or focus
   the checkbox and press Space to toggle visual wrapping, even for long unbroken strings.
   Add `checked` to start wrapped. CSS keeps the original text intact.
 - **Keyboard** — With wrapping off, Tab to the named code area and use the left and right arrow
   keys to scroll. Tab to the button and press Enter or Space to copy.
 - **Copy** — Wire the [CopyButton handler](copy-button.md) to the code and result IDs above.
-  Copy the full `code.textContent` without trimming. Keep IDs unique and the code selectable
+  Copy the full `code.textContent` without trimming. Neither it nor a text selection includes
+  the generated numbers. Keep IDs unique and the code selectable
   if clipboard access fails.
 
 ## React
@@ -57,6 +62,7 @@ export function Command({ command }: { command: string }) {
     <CodeBlock
       label="Terminal"
       text={command}
+      lineNumbers
       defaultWrap
       copyButtonProps={{ children: 'Copy command' }}
     />
@@ -64,6 +70,7 @@ export function Command({ command }: { command: string }) {
 }
 ```
 
+Set `lineNumbers` to number source lines from 1 and size the column automatically.
 Each block starts with horizontal scrolling unless you set `defaultWrap`. Use `wrapLabel` to
 translate “Wrap lines”. The same `text` string supplies the visible code and the clipboard.
 Use `copyButtonProps` to customize the button label, feedback messages and handlers.
