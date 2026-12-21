@@ -7,9 +7,13 @@ The gallery starts in Keynote. Choose **System** to follow your device while edi
 the device appearance switches between Keynote (dark) and Daylight (light) without resetting
 inputs or filters. Select either theme directly to stop following the device.
 
-Filter by group or search for a component. The width menu caps each card at the chosen width.
-Cards shrink further when space is limited. Reset all restores every example, including hidden
-ones. Reloading also clears the gallery settings.
+Use the star on a card to add or remove a favorite. Combine **Favorites** with a group and search
+to narrow the results without losing edits. The gallery remembers favorites across reloads when
+browser storage is available.
+
+The width menu caps each card at the chosen width. Cards shrink further when space is limited.
+Reset all restores every example, including hidden ones. Reloading also clears the gallery
+settings except favorites.
 
 ## Follow the system in another app
 

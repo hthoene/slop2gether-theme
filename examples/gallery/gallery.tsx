@@ -13,6 +13,7 @@ import {
 } from '@slop2gether/react';
 import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
 import { components } from '../../catalog/manifest.json';
+import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { ComponentImports } from './component-imports';
 import { ProgressDemo } from './progress';
 import {
@@ -260,31 +261,40 @@ function matchesSearch({ name, selector, useWhen }: Card, terms: string[]) {
   return terms.every((term) => text.includes(term));
 }
 
+function linkedCard() {
+  return cards.find(({ id }) => id === location.hash.slice(1));
+}
+
 function useGalleryFilters() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
-  const [target, setTarget] = useState<Card>();
+  const [target, setTarget] = useState(linkedCard);
+  const favorites = useFavorites(cards);
+  const { names, only, setOnly } = favorites;
   const terms = searchTerms(query);
   const matches = new Set(
     cards.filter(
-      (card) => (filter === 'All' || card.group === filter) && matchesSearch(card, terms),
+      (card) =>
+        (filter === 'All' || card.group === filter) &&
+        (!only || names.has(card.name)) &&
+        matchesSearch(card, terms),
     ),
   );
   const hidden = target && !matches.has(target);
 
   useLayoutEffect(() => {
     function followLink() {
-      const card = cards.find(({ id }) => id === location.hash.slice(1));
+      const card = linkedCard();
       setTarget(card);
       if (!card) return;
+      if (!names.has(card.name)) setOnly(false);
       setFilter((group) => (group === card.group ? group : 'All'));
       setQuery((text) => (matchesSearch(card, searchTerms(text)) ? text : ''));
     }
 
-    followLink();
     window.addEventListener('hashchange', followLink);
     return () => window.removeEventListener('hashchange', followLink);
-  }, []);
+  }, [names, setOnly]);
 
   useLayoutEffect(() => {
     if (!target) return;
@@ -298,19 +308,20 @@ function useGalleryFilters() {
     article?.scrollIntoView();
   }, [target, hidden]);
 
-  return { query, setQuery, filter, setFilter, matches, target };
+  return { query, setQuery, filter, setFilter, matches, target, favorites };
 }
 
 const resetIcon = 'M3 5v6h6 M3 11a9 9 0 1 1 2 7';
 
 type ExampleCardProps = {
   card: Card;
+  favorites: ReturnType<typeof useFavorites>;
   current: boolean;
   hidden: boolean;
   direction: string;
 };
 
-function ExampleCard({ card, current, hidden, direction }: ExampleCardProps) {
+function ExampleCard({ card, favorites, current, hidden, direction }: ExampleCardProps) {
   const [reset, setReset] = useState(0);
   const label = `Reset ${card.name} example`;
 
@@ -333,9 +344,12 @@ function ExampleCard({ card, current, hidden, direction }: ExampleCardProps) {
             />
           </a>
         </h2>
-        <IconButton label={label} title={label} onClick={() => setReset(reset + 1)}>
-          <Icon path={resetIcon} />
-        </IconButton>
+        <div className="row">
+          <FavoriteButton name={card.name} state={favorites} />
+          <IconButton label={label} title={label} onClick={() => setReset(reset + 1)}>
+            <Icon path={resetIcon} />
+          </IconButton>
+        </div>
       </div>
       <p>{card.useWhen}</p>
       <div dir={direction}>
@@ -354,7 +368,7 @@ type ResultsProps = {
 };
 
 function Results({ filters, width, direction, reset }: ResultsProps) {
-  const { filter, setFilter, matches, target } = filters;
+  const { filter, setFilter, matches, target, favorites } = filters;
   return (
     <>
       <div className="bar categories">
@@ -364,17 +378,28 @@ function Results({ filters, width, direction, reset }: ResultsProps) {
         </p>
       </div>
       <main id="gallery-results" tabIndex={-1}>
-        {matches.size === 0 && (
-          <EmptyState
-            heading="No matching components"
-            description="Try another search or category."
-          />
-        )}
+        {matches.size === 0 &&
+          (favorites.only && !favorites.names.size ? (
+            <EmptyState
+              heading="No favorites yet"
+              description="Turn off Favorites and use the star on a component to save it here."
+            />
+          ) : (
+            <EmptyState
+              heading="No matching components"
+              description={
+                favorites.only
+                  ? 'Try another search or category, or turn off Favorites.'
+                  : 'Try another search or category.'
+              }
+            />
+          ))}
         <div className="cards" data-width={width} key={reset}>
           {cards.map((card) => (
             <ExampleCard
               key={card.name}
               card={card}
+              favorites={favorites}
               direction={direction}
               current={target === card}
               hidden={!matches.has(card)}
@@ -418,6 +443,21 @@ function ResetAllButton({ onConfirm }: { onConfirm: () => void }) {
   );
 }
 
+function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
+  return (
+    <div className="row gallery-search">
+      <SearchField
+        aria-label="Search components by name, purpose or CSS class"
+        placeholder="Name, purpose or CSS class"
+        clearLabel="Clear component search"
+        value={filters.query}
+        onChange={(event) => filters.setQuery(event.target.value)}
+      />
+      <FavoritesFilter state={filters.favorites} />
+    </div>
+  );
+}
+
 function Gallery() {
   const [mode, setMode] = useState('keynote');
   const [systemTheme, setSystemTheme] = useState('keynote');
@@ -436,13 +476,7 @@ function Gallery() {
       <div className="gallery-layout">
         <Header mode={mode} change={setMode} />
         <div className="bar tools">
-          <SearchField
-            aria-label="Search components by name, purpose or CSS class"
-            placeholder="Name, purpose or CSS class"
-            clearLabel="Clear component search"
-            value={filters.query}
-            onChange={(event) => filters.setQuery(event.target.value)}
-          />
+          <GallerySearch filters={filters} />
           <div className="row">
             <SegmentedControl
               label="Example text direction"
