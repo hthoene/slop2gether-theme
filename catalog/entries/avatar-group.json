@@ -1,6 +1,6 @@
 {
   "name": "AvatarGroup",
-  "useWhen": "Group profile pictures and reveal extra names from a count when space is limited.",
+  "useWhen": "Show group members and their availability. Open the count to see the rest of the group.",
   "selector": ".s2g-avatar-group",
   "spec": "avatar-group.md"
 }

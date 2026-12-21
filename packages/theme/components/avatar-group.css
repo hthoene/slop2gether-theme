@@ -15,6 +15,7 @@
 
   & > .s2g-avatar-group-stack {
     display: grid;
+    isolation: isolate;
     grid-auto-flow: column;
     grid-auto-columns: calc(var(--s2g-group-size) - var(--s2g-group-overlap));
     padding-inline-end: var(--s2g-group-overlap);
@@ -27,7 +28,13 @@
     }
 
     & > .s2g-avatar {
+      position: relative;
       box-shadow: 0 0 0 var(--s2g-focus-width) var(--s2g-avatar-group-ring, var(--s2g-surface));
+
+      &::before,
+      &::after {
+        z-index: 1;
+      }
     }
   }
 
@@ -73,6 +80,13 @@
       align-items: center;
       overflow-wrap: anywhere;
       --s2g-avatar-size: var(--s2g-space-8);
+
+      & small {
+        display: block;
+        color: var(--s2g-text-muted);
+        font-size: var(--s2g-font-size-sm);
+        text-transform: capitalize;
+      }
 
       & + li {
         margin-block-start: var(--s2g-space-2);

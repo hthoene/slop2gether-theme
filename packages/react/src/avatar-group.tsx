@@ -3,7 +3,7 @@ import { Avatar, type AvatarProps } from './avatar.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 
-type Person = Pick<AvatarProps, 'name' | 'initials' | 'src'> & { id: string };
+type Person = Pick<AvatarProps, 'name' | 'initials' | 'src' | 'availability'> & { id: string };
 
 export type AvatarGroupProps = Omit<ControlProps<'div'>, 'children' | 'role'> & {
   label: string;
@@ -77,8 +77,8 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
       aria-label={label}
     >
       <div className="s2g-avatar-group-stack" ref={stack}>
-        {people.slice(0, count).map(({ id, name, src, initials }) => (
-          <Avatar key={id} name={name} src={src} initials={initials} />
+        {people.slice(0, count).map(({ id, name, src, initials, availability }) => (
+          <Avatar key={id} name={name} src={src} initials={initials} availability={availability} />
         ))}
       </div>
       {remaining.length > 0 && (
@@ -87,10 +87,19 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
             <bdi dir="ltr">+{remaining.length}</bdi>
           </Button>
           <ul id={id} popover="auto" tabIndex={0} aria-label={moreLabel(remaining.length)}>
-            {remaining.map(({ id, name, src, initials }) => (
+            {remaining.map(({ id, name, src, initials, availability }) => (
               <li key={id}>
-                <Avatar name={name} src={src} initials={initials} aria-hidden="true" />
-                <bdi>{name}</bdi>
+                <Avatar
+                  name={name}
+                  src={src}
+                  initials={initials}
+                  availability={availability}
+                  aria-hidden="true"
+                />
+                <span>
+                  <bdi>{name}</bdi>
+                  {availability && <small>{availability}</small>}
+                </span>
               </li>
             ))}
           </ul>
