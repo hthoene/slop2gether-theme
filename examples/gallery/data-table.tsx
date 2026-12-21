@@ -351,7 +351,15 @@ export function DataTableDemo() {
   return (
     <div className="field-demo">
       <ReportFilters {...controls} />
-      <TableColumnPicker label="Visible columns" {...picker} />
+      <div className="bar">
+        <TableColumnPicker label="Visible columns" {...picker} />
+        <Button
+          disabled={columns.every(({ id }) => widths[id] === initialWidths[id])}
+          onClick={() => setWidths(initialWidths)}
+        >
+          Reset column widths
+        </Button>
+      </div>
       <div className="settings">
         <label>
           Keep column headings in view
