@@ -1,0 +1,6 @@
+{
+  "name": "TreeView",
+  "useWhen": "Expand nested folders and select a single file or folder with the keyboard or pointer.",
+  "selector": ".s2g-tree-view",
+  "spec": "tree-view.md"
+}

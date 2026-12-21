@@ -1,0 +1,68 @@
+import { useState } from 'react';
+import { Stack, TreeView, Typography, type TreeViewItem } from '@slop2gether/react';
+import type { Example } from './gallery';
+
+function icon(path: string) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinejoin="round"
+    >
+      <path d={path} />
+    </svg>
+  );
+}
+
+const folder = icon('M3 5h7l2 2h9v12H3z M3 10h18');
+const file = icon('M5 3h9l5 5v13H5z M14 3v6h5 M8 13h8 M8 17h6');
+const cover = { id: 'cover', label: 'Cover photo.jpg', icon: file };
+const issues = [
+  {
+    id: 'spring',
+    label: 'Spring issue',
+    icon: folder,
+    children: [
+      {
+        id: 'art',
+        label: 'Artwork',
+        icon: folder,
+        children: [cover, { id: 'map', label: 'Garden map.svg', icon: file }],
+      },
+      { id: 'intro', label: 'Welcome.md', icon: file },
+    ],
+  },
+  {
+    id: 'archive',
+    label: 'Archive',
+    icon: folder,
+    children: [{ id: 'winter', label: 'Winter issue.pdf', icon: file }],
+  },
+  { id: 'calendar', label: 'Editorial calendar.xlsx', icon: file },
+];
+
+function TreeViewDemo() {
+  const [selected, setSelected] = useState<TreeViewItem>(cover);
+  return (
+    <Stack gap="small">
+      <TreeView
+        aria-label="Newsletter files"
+        items={issues}
+        defaultExpandedIds={['spring', 'art']}
+        selectedId={selected.id}
+        onSelectionChange={setSelected}
+      />
+      <Typography variant="caption">
+        <bdi>Selected · {selected.label}</bdi>
+      </Typography>
+    </Stack>
+  );
+}
+
+export default {
+  group: 'Navigation',
+  render: TreeViewDemo,
+  icon: 'M3 3h6v5H3z M6 8v11h8 M6 12h8 M14 9h7v5h-7z M14 17h7v5h-7z',
+} satisfies Example;
