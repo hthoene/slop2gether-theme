@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import { Button, SelectionActions } from '@slop2gether/react';
-import { formatFileSize } from '@slop2gether/theme/components/file-input.mjs';
+import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
 import { reports } from './reports';
 
 export const disabledIds = new Set(

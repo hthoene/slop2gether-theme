@@ -1,7 +1,8 @@
 # FormattedNumber
 
 Display a localized number or range in a [Metric](metric.md), a [DataTable](data-table.md)
-or running text. Use [NumberField](number-field.md) for editable values.
+or running text. Use [FileSize](file-size.md) for automatic byte units and
+[NumberField](number-field.md) for editable values.
 
 ## HTML
 

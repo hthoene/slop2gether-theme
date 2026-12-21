@@ -1,3 +1,4 @@
+@import './file-size.css';
 @import './icon-button.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-file-input {
@@ -129,7 +130,6 @@
       max-inline-size: 100%;
       color: var(--s2g-text-secondary);
       font-size: var(--s2g-font-size-sm);
-      font-variant-numeric: tabular-nums;
       white-space: normal;
     }
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, FileInput, FormField, Select } from '@slop2gether/react';
-import { formatFileSize } from '@slop2gether/theme/components/file-input.mjs';
+import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
 
 const maxFileSize = 2_500_000;
 const maxTotalSize = 3_000_000;

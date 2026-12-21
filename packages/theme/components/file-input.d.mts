@@ -1,4 +1,5 @@
-export function formatFileSize(bytes: number, locale?: string): string;
+export { formatFileSize } from './file-size.mjs';
+
 export function getFileCountError(count: number, maxFiles?: number, message?: string): string;
 export function getDuplicateFileIndices(files: Iterable<File>): Set<number>;
 export function pasteFileSelection(

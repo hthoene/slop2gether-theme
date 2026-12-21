@@ -167,7 +167,7 @@ files to keep. Hints leave validity, file counts and form data unchanged.
 ## File sizes
 
 Use `formatFileSize(file.size, locale)` to display bytes through petabytes in steps of 1,000.
-It uses [formatNumber](formatted-number.md) with the runtime locale by default. Keep the size
+It shares the [FileSize](file-size.md) formatter and defaults to the runtime locale. Keep the size
 in its own `bdi` so it can wrap below the filename. To hide sizes, append just `name` to the item.
 Compare limits against `file.size` in bytes because the display rounds to two decimal places.
 

@@ -1,4 +1,5 @@
 @import './button.css';
+@import './file-size.css';
 @import './notice.css';
 @import './progress.css';
 
@@ -113,10 +114,6 @@
         color: var(--s2g-text);
         font-size: var(--s2g-font-size-body);
         font-weight: var(--s2g-weight-semibold);
-      }
-
-      & > .s2g-file-size {
-        font-variant-numeric: tabular-nums;
       }
 
       & > span,
