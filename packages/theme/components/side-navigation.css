@@ -1,0 +1,54 @@
+@import './button.css';
+@import './dialog.css';
+@import './sidebar-item.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-side-navigation {
+  display: grid;
+  grid-template-columns: min(40%, var(--s2g-side-navigation-width, 14rem)) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s2g-space-4);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  &[data-compact] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  & > .s2g-side-navigation-panel {
+    min-inline-size: 0;
+
+    & > nav {
+      padding-inline-end: var(--s2g-space-4);
+      border-inline-end: var(--s2g-border-width) solid var(--s2g-border);
+    }
+
+    & > .s2g-dialog {
+      inline-size: var(--s2g-dialog-width, 20rem);
+    }
+
+    & > nav,
+    & > .s2g-dialog > nav {
+      display: grid;
+      gap: var(--s2g-space-1);
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    & strong {
+      font-weight: var(--s2g-weight-semibold);
+    }
+
+    & > nav > strong {
+      padding-inline: var(--s2g-space-2);
+      margin-block-end: var(--s2g-space-1);
+    }
+  }
+
+  & .s2g-side-navigation-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--s2g-space-2);
+    font-size: var(--s2g-font-size-lg);
+  }
+}
