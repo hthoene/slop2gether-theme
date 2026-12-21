@@ -123,14 +123,17 @@ export function DisclosureDemo() {
   );
 }
 
+const collections = ['Spring', 'Summer', 'Autumn'];
+const alternatives = new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(collections);
+
 export function EmptyStateDemo() {
   const [query, setQuery] = useState('Winter');
   const input = useRef<HTMLInputElement>(null);
-  const matches = ['Spring', 'Summer', 'Autumn'].filter((item) =>
-    item.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const term = query.trim();
+  const matches = collections.filter((item) => item.toLowerCase().includes(term.toLowerCase()));
+
   return (
-    <Stack>
+    <Stack style={{ '--s2g-stack-gap': 'var(--s2g-space-4)' }}>
       <FormField label="Find a collection">
         <TextField
           type="search"
@@ -139,9 +142,22 @@ export function EmptyStateDemo() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </FormField>
-      <Typography variant="caption" role="status">
-        <bdi>{matches.length} collections found</bdi>
-      </Typography>
+      <div role="status">
+        {matches.length ? (
+          <Typography variant="caption">
+            <bdi>
+              {matches.length} {matches.length === 1 ? 'collection' : 'collections'} found
+            </bdi>
+          </Typography>
+        ) : (
+          <EmptyState
+            compact
+            headingAs="h3"
+            heading={`No collections for “\u2068${term}\u2069”`}
+            description={`Try ${alternatives}.`}
+          />
+        )}
+      </div>
       {matches.length ? (
         <ul>
           {matches.map((item) => (
@@ -149,28 +165,15 @@ export function EmptyStateDemo() {
           ))}
         </ul>
       ) : (
-        <EmptyState
-          headingAs="h3"
-          heading="No matches"
-          description="Try a different season."
-          icon={
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <circle cx="10" cy="10" r="7" />
-              <path d="m15 15 6 6" />
-            </svg>
-          }
-          action={
-            <Button
-              variant="primary"
-              onClick={() => {
-                setQuery('');
-                input.current?.focus();
-              }}
-            >
-              Clear search
-            </Button>
-          }
-        />
+        <Button
+          style={{ alignSelf: 'start' }}
+          onClick={() => {
+            setQuery('');
+            input.current?.focus();
+          }}
+        >
+          Show all collections
+        </Button>
       )}
     </Stack>
   );

@@ -31,7 +31,9 @@ inside a `div.s2g-empty-state-action` after the description. Use a link for navi
 ## No search results in React
 
 Keep the query visible. Clear it only on request, preserving other filters and drafts.
-Use a persistent status region for changing result counts. Keep the action outside that region.
+Use `compact` (HTML `data-compact`) directly below a search field to align the message with the
+start of the field. Echo the search term and suggest available options. Use one persistent status
+region for the count or the empty state. Keep the action outside that region.
 
 ```tsx
 import { useRef, useState } from 'react';
@@ -44,9 +46,8 @@ const subscribers = ['Ada Chen', 'Sam Ellis', 'Jo Park'];
 export function SubscriberSearch() {
   const [query, setQuery] = useState('');
   const input = useRef<HTMLInputElement>(null);
-  const matches = subscribers.filter((name) =>
-    name.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const term = query.trim();
+  const matches = subscribers.filter((name) => name.toLowerCase().includes(term.toLowerCase()));
 
   function clearSearch() {
     setQuery('');
@@ -64,7 +65,17 @@ export function SubscriberSearch() {
           onChange={(event) => setQuery(event.currentTarget.value)}
         />
       </label>
-      <div role="status">Results: {matches.length}</div>
+      <div role="status">
+        {matches.length ? (
+          `Results: ${matches.length}`
+        ) : (
+          <EmptyState
+            compact
+            heading={`No subscribers for “\u2068${term}\u2069”`}
+            description="Try a first name or part of a last name."
+          />
+        )}
+      </div>
       {matches.length ? (
         <ul>
           {matches.map((name) => (
@@ -72,17 +83,7 @@ export function SubscriberSearch() {
           ))}
         </ul>
       ) : (
-        <EmptyState
-          icon={
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="10" cy="10" r="7" />
-              <path d="m15 15 6 6" />
-            </svg>
-          }
-          heading="No matching subscribers"
-          description="Try a different name or clear the search to see all subscribers."
-          action={<Button onClick={clearSearch}>Clear search</Button>}
-        />
+        <Button onClick={clearSearch}>Show all subscribers</Button>
       )}
     </div>
   );
@@ -97,4 +98,4 @@ export function SubscriberSearch() {
   button, return focus to the search field.
 - **Layout** — Text and actions wrap without a fixed height. Adjust `--s2g-empty-state-width`
   (description limit, default `42ch`) or `--s2g-empty-state-padding` (block padding, default
-  `var(--s2g-space-8)`) on a single instance or its container.
+  `var(--s2g-space-8)` or zero in compact mode) on a single instance or its container.
