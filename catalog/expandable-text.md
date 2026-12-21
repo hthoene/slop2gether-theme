@@ -30,6 +30,8 @@ const disconnect = connectExpandableText(document.querySelector('.s2g-expandable
 - **Interaction** — Click, tap or press Enter or Space on the button to toggle the preview.
   The button reserves space for both labels and updates `aria-expanded`. The full text stays
   in the paragraph.
+- **Locked preview** — Set `aria-disabled="true"` on the button to keep it focusable and
+  preserve the current view. Remove the attribute to allow toggling again.
 - **Cleanup** — Call `disconnect()` before removing the component to stop observing changes
   and restore the full paragraph.
 
@@ -58,6 +60,9 @@ Native attributes and the ref target the wrapper.
 - **Controlled state** — Pass `expanded` and `onExpandedChange` to manage the preview in a parent.
   The button requests the next boolean value. The text follows `expanded` even when `lines` changes.
   The callback also works in local mode and only runs on button activation.
+- **Locked preview** — Set `aria-disabled` to `true` or `"true"` on `ExpandableText`. The button
+  stays focusable. Clicks, taps, Enter and Space leave the text as it is and do not call
+  `onExpandedChange`. The parent can still change `expanded`, for example with an “Expand all” button.
 - **Multiple previews** — Keep expanded IDs in the parent. For each item, pass
   `expanded={expandedIds.has(item.id)}` and update its ID in `onExpandedChange`. Set all IDs or
   clear the set to expand or collapse the group. Text that fits has no visible toggle.

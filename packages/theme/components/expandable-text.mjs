@@ -32,6 +32,12 @@ export function connectExpandableText(root) {
   let expanded = false;
 
   function toggle() {
+    if (
+      root.getAttribute('aria-disabled') === 'true' ||
+      button.getAttribute('aria-disabled') === 'true'
+    ) {
+      return;
+    }
     expanded = !expanded;
     button.setAttribute('aria-expanded', String(expanded));
     text.toggleAttribute('data-preview', !expanded);
