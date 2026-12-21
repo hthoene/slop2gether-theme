@@ -46,5 +46,13 @@ export function Studio({ description }: { description: string }) {
 }
 ```
 
-Pass a string as the child. Line breaks are preserved. Set `lines` to override the CSS default. Changing this prop returns
-to the preview. Translate both labels together. Native attributes and the ref target the wrapper.
+Pass a string as the child. Line breaks are preserved. Translate both labels together.
+Native attributes and the ref target the wrapper.
+
+- **Local state** — Omit `expanded` to start collapsed. Changing `lines` resets the preview.
+- **Controlled state** — Pass `expanded` and `onExpandedChange` to manage the preview in a parent.
+  The button requests the next boolean value. The text follows `expanded` even when `lines` changes.
+  The callback also works in local mode and only runs on button activation.
+- **Multiple previews** — Keep expanded IDs in the parent. For each item, pass
+  `expanded={expandedIds.has(item.id)}` and update its ID in `onExpandedChange`. Set all IDs or
+  clear the set to expand or collapse the group. Text that fits has no visible toggle.
