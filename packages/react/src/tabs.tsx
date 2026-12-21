@@ -14,6 +14,7 @@ import { classes, type ControlProps } from './control.js';
 export type TabItem = {
   value: string;
   label: string;
+  count?: number | string | null;
   panel: ReactNode;
   disabled?: boolean;
 };
@@ -80,7 +81,7 @@ function TabList({ label, items, prefix, selected, select, activationMode }: Tab
 
   return (
     <div role="tablist" aria-label={label} {...listProps}>
-      {items.map(({ value, label, disabled }, index) => (
+      {items.map(({ value, label, count, disabled }, index) => (
         <button
           key={value}
           type="button"
@@ -107,6 +108,7 @@ function TabList({ label, items, prefix, selected, select, activationMode }: Tab
           }}
         >
           {label}
+          {count != null && <span className="s2g-tab-count">{count}</span>}
         </button>
       ))}
     </div>

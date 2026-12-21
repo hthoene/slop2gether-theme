@@ -176,7 +176,7 @@
     },
     {
       "name": "Tabs",
-      "useWhen": "Switch between related views without losing edits. Use manual activation for slow panels.",
+      "useWhen": "Switch between related views without losing edits. Show optional item counts. Use manual activation for slow panels.",
       "selector": ".s2g-tabs",
       "spec": "tabs.md"
     },
