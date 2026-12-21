@@ -1,0 +1,6 @@
+{
+  "name": "Hero",
+  "useWhen": "Introduce a website homepage or landing page with a headline, supporting text, optional imagery and actions. Stack the image below the text in narrow spaces.",
+  "selector": ".s2g-hero",
+  "spec": "hero.md"
+}
