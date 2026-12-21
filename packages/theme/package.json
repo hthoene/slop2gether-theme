@@ -4,6 +4,8 @@
   "private": true,
   "files": [
     "*.css",
+    "catalog/manifest.json",
+    "catalog/*.md",
     "components/*.mjs",
     "components/*.d.mts",
     "components/*.css",
@@ -13,6 +15,8 @@
     ".": "./index.css",
     "./index.css": "./index.css",
     "./base.css": "./base.css",
+    "./catalog/manifest.json": "./catalog/manifest.json",
+    "./catalog/*.md": "./catalog/*.md",
     "./tokens.css": "./tokens.css",
     "./modes/*.css": "./modes/*.css",
     "./components/*.css": "./components/*.css",

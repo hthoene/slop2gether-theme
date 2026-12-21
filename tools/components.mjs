@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import core from '../catalog/core.json' with { type: 'json' };
 
@@ -48,6 +48,27 @@ function moduleNames() {
   return [...modules];
 }
 
+function writeCatalog() {
+  const output = join(root, 'packages/theme/catalog');
+  const manifest = JSON.stringify({ components }, null, 2) + '\n';
+  writeFileSync(join(root, 'catalog/manifest.json'), manifest);
+
+  mkdirSync(output, { recursive: true });
+  const specs = new Set(components.map(({ spec }) => spec));
+  for (const file of readdirSync(output)) {
+    if (file.endsWith('.md') && !specs.has(file)) rmSync(join(output, file), { force: true });
+  }
+  writeFileSync(join(output, 'manifest.json'), manifest);
+  for (const spec of specs) {
+    const source = readFileSync(join(root, 'catalog', spec), 'utf8');
+    const packaged = source.replaceAll(
+      '](../examples/',
+      '](https://github.com/hthoene/slop2gether-theme/blob/main/examples/',
+    );
+    writeFileSync(join(output, spec), packaged);
+  }
+}
+
 if (import.meta.main) {
   const modules = moduleNames();
   const imports = modules.map((slug) => `@import './components/${slug}.css';`);
@@ -59,10 +80,7 @@ if (import.meta.main) {
       `export * from './${slug}.js';`,
     ];
   });
-  writeFileSync(
-    join(root, 'catalog/manifest.json'),
-    JSON.stringify({ components }, null, 2) + '\n',
-  );
+  writeCatalog();
   writeFileSync(
     join(root, 'packages/theme/index.css'),
     ["@import './base.css';", ...imports, ''].join('\n'),
