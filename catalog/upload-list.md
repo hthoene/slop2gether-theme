@@ -58,14 +58,25 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
         </div>
       </div>
       <button class="s2g-button" type="button" id="retry" aria-labelledby="retry map">Retry</button>
+      <button class="s2g-button" type="button" id="remove-map" aria-labelledby="remove-map map">
+        Remove
+      </button>
     </li>
     <li data-status="completed" tabindex="-1">
       <div>
         <div role="status" aria-atomic="true">
-          <bdi>Studio notes.pdf</bdi>
+          <bdi id="notes">Studio notes.pdf</bdi>
           <span>Uploaded</span>
         </div>
       </div>
+      <button
+        class="s2g-button"
+        type="button"
+        id="remove-notes"
+        aria-labelledby="remove-notes notes"
+      >
+        Remove
+      </button>
     </li>
   </ul>
 </div>
@@ -83,6 +94,9 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
   Count only matching rows. At zero, set `aria-disabled="true"` and ignore activation to keep
   focus in place. Offer separate actions to clear completed or canceled rows from the view.
   Keep files and other rows intact. If the list disappears, move focus to a nearby control.
+- Offer “Remove” only for completed, failed or canceled entries. Keep “Retry” first when
+  available. Remove just the row and keep the file. If the removed row had focus, focus the
+  next row or the previous one when removing the last row.
 - Tab reaches each action. Enter and Space activate the native button. Include the filename in
   each row action's accessible name. On cancel, set `data-status="canceled"`, replace the status
   text with “Canceled”, remove progress and change the same button to “Retry”. On completion,
@@ -108,6 +122,7 @@ export function ExhibitionUploads({
   onResume,
   onCancel,
   onRetry,
+  onRemove,
   onPauseAll,
   onResumeAll,
   onCancelAll,
@@ -121,6 +136,7 @@ export function ExhibitionUploads({
   | 'onResume'
   | 'onCancel'
   | 'onRetry'
+  | 'onRemove'
   | 'onPauseAll'
   | 'onResumeAll'
   | 'onCancelAll'
@@ -137,13 +153,14 @@ export function ExhibitionUploads({
       onResume={onResume}
       onCancel={onCancel}
       onRetry={onRetry}
+      onRemove={onRemove}
       onPauseAll={onPauseAll}
       onResumeAll={onResumeAll}
       onCancelAll={onCancelAll}
       onRetryFailed={onRetryFailed}
       onClearCompleted={onClearCompleted}
       onClearCanceled={onClearCanceled}
-      labels={{ completed: 'Uploaded', retry: 'Try again' }}
+      labels={{ completed: 'Uploaded', retry: 'Try again', remove: 'Dismiss' }}
     />
   );
 }
@@ -170,6 +187,11 @@ An empty array renders nothing.
 Supply `onPause` for uploading files and `onResume` for paused files. Each receives one file ID.
 Omit both for transfers that cannot pause. Keep cancellation available in either state. Change
 the status once the service confirms the action and resume from the saved offset.
+
+Pass `onRemove` to show a button labeled by `labels.remove` (default “Remove”) on `completed`,
+`failed` and `canceled` rows. Filter the supplied ID out of `items` without deleting the file.
+UploadList moves focus to a neighboring row when the focused row disappears. When removing
+the only row, move focus to a nearby control such as the file picker.
 
 Each optional batch action calls its handler once with matching IDs in list order.
 

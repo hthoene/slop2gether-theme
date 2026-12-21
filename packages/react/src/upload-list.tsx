@@ -23,6 +23,7 @@ const defaults = {
   resume: 'Resume',
   cancel: 'Cancel',
   retry: 'Retry',
+  remove: 'Remove',
   pauseAll: 'Pause all',
   resumeAll: 'Resume all',
   cancelAll: 'Cancel all',
@@ -41,6 +42,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   onResume?: (id: string) => void;
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
+  onRemove?: (id: string) => void;
   onPauseAll?: (ids: string[]) => void;
   onResumeAll?: (ids: string[]) => void;
   onCancelAll?: (ids: string[]) => void;
@@ -52,7 +54,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
 
 type RowProps = Pick<
   UploadListProps,
-  'locale' | 'onCancel' | 'onRetry' | 'onPause' | 'onResume'
+  'locale' | 'onCancel' | 'onRetry' | 'onRemove' | 'onPause' | 'onResume'
 > & {
   item: UploadItem;
   labels: typeof defaults;
@@ -84,7 +86,30 @@ function canCancel({ status }: UploadItem) {
   return status === 'queued' || status === 'uploading' || status === 'paused';
 }
 
-function UploadRow({ item, locale, onCancel, onRetry, onPause, onResume, labels }: RowProps) {
+function useUploadRowRef() {
+  const row = useRef<HTMLLIElement | null>(null);
+  return useCallback((element: HTMLLIElement | null) => {
+    const previous = row.current;
+    if (!element && previous?.matches(':focus-within')) {
+      const neighbor = previous.nextElementSibling ?? previous.previousElementSibling;
+      if (neighbor instanceof HTMLLIElement && neighbor.hasAttribute('data-status'))
+        neighbor.focus();
+    }
+    row.current = element;
+  }, []);
+}
+
+function UploadRow({
+  item,
+  locale,
+  onCancel,
+  onRetry,
+  onRemove,
+  onPause,
+  onResume,
+  labels,
+}: RowProps) {
+  const rowRef = useUploadRowRef();
   const id = useId();
   const paused = item.status === 'paused';
   const started = item.status === 'uploading' || paused;
@@ -97,7 +122,7 @@ function UploadRow({ item, locale, onCancel, onRetry, onPause, onResume, labels 
       : Math.min(100, Math.max(0, Math.floor(percent)));
 
   return (
-    <li data-status={item.status} tabIndex={-1}>
+    <li ref={rowRef} data-status={item.status} tabIndex={-1}>
       <div>
         <div role="status" aria-atomic="true">
           <bdi id={id}>{item.name}</bdi>
@@ -135,6 +160,9 @@ function UploadRow({ item, locale, onCancel, onRetry, onPause, onResume, labels 
           onClick={() => (cancelable ? onCancel : onRetry)(item.id)}
         />
       )}
+      {!cancelable && onRemove && (
+        <UploadAction filenameId={id} label={labels.remove} onClick={() => onRemove(item.id)} />
+      )}
     </li>
   );
 }
@@ -150,6 +178,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     onResume,
     onCancel,
     onRetry,
+    onRemove,
     onPauseAll,
     onResumeAll,
     onCancelAll,
@@ -219,6 +248,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           onResume={onResume}
           onCancel={onCancel}
           onRetry={onRetry}
+          onRemove={onRemove}
         />
       ))}
     </ul>
