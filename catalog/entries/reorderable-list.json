@@ -1,6 +1,6 @@
 {
   "name": "ReorderableList",
-  "useWhen": "Drag items with a mouse or touch, or use the arrow buttons to reorder them one step at a time.",
+  "useWhen": "Drag items with a mouse or touch, or use arrow buttons to move them one step or straight to the top or bottom.",
   "selector": ".s2g-reorderable-list",
   "spec": "reorderable-list.md"
 }

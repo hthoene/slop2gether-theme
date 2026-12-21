@@ -1,6 +1,6 @@
 # ReorderableList
 
-Use for a short ordered collection whose sequence the user controls, such as newsletter
+Use for an ordered collection whose sequence the user controls, such as newsletter
 sections. Load `components/reorderable-list.css` with `base.css`. Keep the DOM, numbers and
 saved order in sync. Give each list a name and each entry a distinct label.
 
@@ -13,17 +13,58 @@ saved order in sync. Give each list a name and each entry a distinct label.
       <span>1</span>
       <span>Studio news</span>
       <div>
-        <button type="button" aria-label="Move Studio news up" aria-disabled="true">↑</button>
-        <button type="button" aria-label="Move Studio news down">↓</button>
+        <button
+          type="button"
+          data-move="top"
+          aria-label="Move Studio news to the top"
+          aria-disabled="true"
+        >
+          ⤒
+        </button>
+        <button type="button" data-move="up" aria-label="Move Studio news up" aria-disabled="true">
+          ↑
+        </button>
+        <button type="button" data-move="down" aria-label="Move Studio news down">↓</button>
+        <button type="button" data-move="bottom" aria-label="Move Studio news to the bottom">
+          ⤓
+        </button>
       </div>
     </li>
     <li>
       <span>2</span>
+      <span>Workshops</span>
+      <div>
+        <button type="button" data-move="top" aria-label="Move Workshops to the top">⤒</button>
+        <button type="button" data-move="up" aria-label="Move Workshops up">↑</button>
+        <button type="button" data-move="down" aria-label="Move Workshops down">↓</button>
+        <button type="button" data-move="bottom" aria-label="Move Workshops to the bottom">
+          ⤓
+        </button>
+      </div>
+    </li>
+    <li>
+      <span>3</span>
       <span>Artist interview</span>
       <div>
-        <button type="button" aria-label="Move Artist interview up">↑</button>
-        <button type="button" aria-label="Move Artist interview down" aria-disabled="true">
+        <button type="button" data-move="top" aria-label="Move Artist interview to the top">
+          ⤒
+        </button>
+        <button type="button" data-move="up" aria-label="Move Artist interview up">↑</button>
+        <button
+          type="button"
+          data-move="down"
+          aria-label="Move Artist interview down"
+          aria-disabled="true"
+        >
           ↓
+        </button>
+        <button
+          type="button"
+          data-move="bottom"
+          aria-label="Move Artist interview to the bottom"
+          aria-disabled="true"
+        >
+          ⤓
         </button>
       </div>
     </li>
@@ -36,17 +77,21 @@ saved order in sync. Give each list a name and each entry a distinct label.
     const button = event.target.closest('button');
     if (!button || button.getAttribute('aria-disabled') === 'true') return;
     const row = button.closest('li');
-    if (button === button.parentElement.querySelector('button')) {
-      row.previousElementSibling.before(row);
-    } else {
-      row.nextElementSibling.after(row);
-    }
+    const move = button.dataset.move;
+    if (move === 'top') list.prepend(row);
+    if (move === 'up') row.previousElementSibling.before(row);
+    if (move === 'down') row.nextElementSibling.after(row);
+    if (move === 'bottom') list.append(row);
     const rows = [...list.children];
     rows.forEach((entry, index) => {
       entry.firstElementChild.textContent = index + 1;
-      const [up, down] = entry.querySelectorAll('button');
-      up.setAttribute('aria-disabled', String(index === 0));
-      down.setAttribute('aria-disabled', String(index === rows.length - 1));
+      for (const control of entry.querySelectorAll('button')) {
+        const earlier = ['top', 'up'].includes(control.dataset.move);
+        control.setAttribute(
+          'aria-disabled',
+          String(earlier ? index === 0 : index === rows.length - 1),
+        );
+      }
     });
     button.focus();
     button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -56,15 +101,17 @@ saved order in sync. Give each list a name and each entry a distinct label.
 </script>
 ```
 
-- Tab or Shift+Tab between controls. Press Enter or Space, or tap an arrow, to move one place.
-  Keep focus on the same action for the same entry and announce its new position.
+- Tab or Shift+Tab between controls. Press Enter or Space, or tap an arrow. Plain arrows move one
+  place. Arrows with a bar move straight to the top or bottom. Omit the `top` and `bottom` buttons
+  for stepwise moves only. Keep focus on the same action and announce the new position.
 - Mark unavailable directions with `aria-disabled="true"` and guard activation in code so the
-  button stays focusable at the boundary. For one entry, disable both directions. Omit empty lists.
-- The focused row highlights its position. Below 18em of list width the buttons move below the
-  label. Adjust `--s2g-reorderable-list-gap` and `--s2g-reorderable-list-radius` locally.
+  button stays focusable at the boundary. For one entry, disable all actions. Omit empty lists.
+- The focused row highlights its position. Buttons move below the label when the list is narrower
+  than 18em with two buttons or 26em with four. Adjust
+  `--s2g-reorderable-list-gap` and `--s2g-reorderable-list-radius` locally.
 
 For pointer dragging, add an `aria-hidden="true"` SVG with class `.s2g-reorderable-list-grip`
-before the two buttons in each group. Keep the buttons as the keyboard and single-tap alternative.
+before the buttons in each group. Keep the buttons as the keyboard and single-tap alternative.
 Capture the primary pointer on the grip only so the rest of the row still scrolls. Mark the source `li` with
 `data-dragging` and the target `li` with `data-drop="before"` or `data-drop="after"`. Clear both
 on release, Escape, pointer cancellation or lost capture. Only commit and announce a changed
@@ -79,14 +126,24 @@ import { ReorderableList } from '@slop2gether/react/reorderable-list';
 export function SectionOrder() {
   const [sections, setSections] = useState([
     { id: 'news', label: 'Studio news' },
+    { id: 'events', label: 'Workshops' },
     { id: 'interview', label: 'Artist interview' },
   ]);
 
   return (
-    <ReorderableList aria-label="Newsletter sections" items={sections} onReorder={setSections} />
+    <ReorderableList
+      aria-label="Newsletter sections"
+      items={sections}
+      onReorder={setSections}
+      showBoundaryButtons
+    />
   );
 }
 ```
+
+By default each row has up and down buttons. Set `showBoundaryButtons` to add direct moves
+to the top and bottom. Localize those buttons with `boundaryLabel(item, boundary)` (`top` or
+`bottom`).
 
 React adds a six-dot grip when there are at least two entries. Drag it past another row’s
 midpoint and release at the highlighted position. Escape or releasing outside the list cancels
@@ -94,6 +151,6 @@ the move. Both dragging and the buttons use the same `onReorder` and `moveMessag
 
 Use a unique, stable string `id` for each entry. Apply the new array from `onReorder` immediately
 and persist the sequence of IDs in the application. The original array is unchanged. Localize
-button names with `moveLabel(item, direction)` (`up` or `down`) and announcements with
+step buttons with `moveLabel(item, direction)` (`up` or `down`) and announcements with
 `moveMessage(item, position, total)` (one-based position). Native props and the forwarded ref
 target the ordered list. An empty array renders nothing.
