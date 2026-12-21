@@ -1,0 +1,6 @@
+{
+  "name": "Typography",
+  "useWhen": "Style headings, paragraphs and supporting text.",
+  "selector": ".s2g-typography",
+  "spec": "typography.md"
+}
