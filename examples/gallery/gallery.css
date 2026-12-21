@@ -12,7 +12,7 @@ p {
   overflow-wrap: anywhere;
 }
 
-main {
+.gallery-layout {
   max-inline-size: 72rem;
   margin-inline: auto;
   padding: clamp(var(--s2g-space-4), 4vw, var(--s2g-space-12));
@@ -231,5 +231,37 @@ article {
   & .row {
     justify-content: space-between;
     color: var(--s2g-text-secondary);
+  }
+}
+
+#gallery-results,
+#gallery-notes {
+  scroll-margin-block: var(--s2g-space-4);
+  border-radius: var(--s2g-radius-sm);
+
+  &:focus-visible {
+    outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+    outline-offset: var(--s2g-focus-offset);
+  }
+}
+
+.skip-demo {
+  & nav a {
+    color: var(--s2g-accent-text);
+    text-underline-offset: 0.2em;
+  }
+
+  & .skip-preview {
+    position: relative;
+    display: grid;
+    min-block-size: calc(1lh + 2 * var(--s2g-space-2));
+  }
+
+  & .s2g-skip-link {
+    --s2g-skip-link-inset: 0;
+
+    position: absolute;
+    inline-size: 100%;
+    min-block-size: 100%;
   }
 }
