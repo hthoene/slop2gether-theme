@@ -1,0 +1,64 @@
+# FormSaveBar
+
+Keep a form's save status and actions together below its fields. Load the base and
+`components/form-save-bar.css`, which includes [Button](button.md). Load
+[text field styles](text-field.md) separately for this example.
+
+```html
+<div data-s2g-theme="keynote">
+  <form>
+    <div class="s2g-form-save-fields">
+      <label>Venue <input class="s2g-text-field" name="venue" value="Riverside Park" /></label>
+    </div>
+    <div class="s2g-form-save-bar" data-state="unsaved">
+      <span role="status">Unsaved changes</span>
+      <div>
+        <button class="s2g-button" type="button">Discard</button>
+        <button class="s2g-button" type="submit" data-variant="primary">Save</button>
+      </div>
+    </div>
+  </form>
+</div>
+```
+
+Keep the bar in normal flow. For long forms, the optional `.s2g-form-save-fields`
+wrapper scrolls independently and leaves space for focus rings. Set
+`--s2g-form-save-fields-height` to cap its height in a panel. Adjust
+`--s2g-form-save-gap` between status and actions. Leave room for both to wrap.
+
+## Behavior
+
+Keep the status node mounted and update its text with `data-state` on the bar.
+
+- **saved** — Disable both actions while the draft matches the last successful save.
+- **unsaved** — Enable both actions. Tab moves through Discard and Save. Enter in a text
+  input submits the form. Handle Save in the form's submit handler so validation still runs.
+- **saving** — Guard against repeat submissions, lock edits and disable both buttons.
+  Set `aria-busy="true"` on Save and keep its label so the spinner preserves its dimensions.
+  Keep focus in the current field or return it to a field before disabling a focused button.
+- **error** — Unlock the form, keep both the draft and saved snapshot, and describe the failure
+  in the status. Allow another save. Clear the error on edit, retry or discard.
+
+Only replace the snapshot on success. Discard restores that snapshot, including earlier
+successful edits. It never submits the form. Keep both values above views that unmount.
+
+## React
+
+```tsx
+import { FormSaveBar } from '@slop2gether/react/form-save-bar';
+
+<FormSaveBar
+  dirty={draft !== saved}
+  saving={saving}
+  error={error}
+  onDiscard={() => {
+    setDraft(saved);
+    setError(null);
+    field.current?.focus();
+  }}
+/>;
+```
+
+Place the bar inside the form. Compare individual fields for object drafts. Pass a localized
+error string on failure and customize `savedLabel`, `unsavedLabel`, `savingLabel`, `discardLabel`
+and `saveLabel`. Native attributes and the ref target the bar.
