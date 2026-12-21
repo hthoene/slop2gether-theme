@@ -205,9 +205,14 @@ for each [DateField](date-field.md).
 
 Set `checkInteriorDates` to apply `isDateDisabled` to the days in between as well. This
 disables the Friday–Monday preset in the weekend example. A range typed or picked across
-an unavailable day stays editable and blocks submission. Set `disabledDateError` to translate
-the end field message or explain the rule. The check stops at the first unavailable day.
-Use a fast predicate and consider `maxDays` for long periods.
+an unavailable day stays editable and blocks submission. The check stops at the first
+unavailable day. Use a fast predicate and consider `maxDays` for long periods.
+
+Pass a fixed string to `disabledDateError` or use `disabledDateError={(date, reason) => ...}`
+to explain the first unavailable day between valid endpoints. The callback receives the
+`YYYY-MM-DD` date and the trimmed `disabledReason(date)`, or `undefined` for a missing or
+blank reason. A blank callback result uses the default range error.
+The end field references the message for assistive technology.
 
 Pass optional `presets` as a list of `DateRangePreset` objects with unique labels and inclusive
 `YYYY-MM-DD` dates. Compute relative periods such as “Last 7 days” in the application's time zone.

@@ -1,6 +1,6 @@
 {
   "name": "DateRangeField",
-  "useWhen": "Choose a date range with presets, event markers and lists, ISO week numbers and an inclusive day count. Open an empty field’s calendar on the other date and preview valid ranges and their day counts on hover or keyboard focus. Highlight valid ranges across months and jump to today in either calendar. Set length limits and block dates at the endpoints or throughout the range. Explain unavailable dates in the calendar and during text entry, and label disabled presets. Clear both dates together. Submit both values even in read-only mode. Translate date validation messages and calendar controls with distinct start and end labels.",
+  "useWhen": "Choose a date range with presets, event markers and lists, ISO week numbers and an inclusive day count. Open an empty field’s calendar on the other date and preview valid ranges and their day counts on hover or keyboard focus. Highlight valid ranges across months and jump to today in either calendar. Set length limits and block dates at the endpoints or throughout the range. Explain unavailable dates in the calendar and during text entry, name the first unavailable day between valid endpoints and label disabled presets. Clear both dates together. Submit both values even in read-only mode. Translate date validation messages and calendar controls with distinct start and end labels.",
   "selector": ".s2g-date-range-field",
   "spec": "date-range-field.md"
 }
