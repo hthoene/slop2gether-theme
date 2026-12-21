@@ -13,6 +13,7 @@ import {
   type SortDirection,
   Stack,
   Switch,
+  Typography,
 } from '@slop2gether/react';
 
 type Channel = { source: string; visits: number; orders: number };
@@ -347,7 +348,9 @@ export function MetricsDashboard({ periods: allPeriods }: { periods: Period[] })
   return (
     <Stack>
       <Stack direction="row" justify="space-between">
-        <strong>Online store</strong>
+        <Typography as="h3" variant="heading">
+          Online store
+        </Typography>
         <Stack direction="row" gap="small">
           <span>Reporting month</span>
           <SegmentedControl

@@ -7,6 +7,7 @@ import {
   KeyboardShortcut,
   SearchField,
   Stack,
+  Typography,
 } from '@slop2gether/react';
 
 const labels = { keyNames: { Ctrl: 'Control', '↑': 'Up arrow', '↓': 'Down arrow' } };
@@ -22,16 +23,9 @@ function ShortcutSection({ name, shortcuts }: ShortcutGroup) {
   const title = useId();
   return (
     <Stack gap="small">
-      <h3
-        id={title}
-        style={{
-          margin: 0,
-          fontSize: 'var(--s2g-font-size-sm)',
-          color: 'var(--s2g-text-secondary)',
-        }}
-      >
+      <Typography as="h3" variant="caption" id={title}>
         {name}
-      </h3>
+      </Typography>
       <Stack role="list" aria-labelledby={title} gap="small">
         {shortcuts.map(({ action, ...shortcut }) => (
           <Stack key={action} role="listitem" direction="row" justify="space-between" gap="small">
@@ -91,7 +85,7 @@ export function KeyboardShortcuts({ groups }: { groups: readonly ShortcutGroup[]
         <div className="s2g-dialog-actions" style={{ alignItems: 'center' }}>
           <span
             role="status"
-            style={{ marginBlock: 0, marginInlineEnd: 'auto', color: 'var(--s2g-text-secondary)' }}
+            style={{ marginInlineEnd: 'auto', color: 'var(--s2g-text-secondary)' }}
           >
             {count} {count === 1 ? 'shortcut' : 'shortcuts'}
           </span>

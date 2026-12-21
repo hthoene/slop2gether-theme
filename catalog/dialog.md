@@ -54,7 +54,7 @@ with the [Button](button.md) and [TextField](text-field.md) styles used below.
   cancellation.
 - **Layout** — By default the dialog scrolls as a unit and actions wrap in reading order. Where supported,
   the dialog and backdrop fade without moving or delaying focus. Reduced motion skips the fade.
-  Set `--s2g-dialog-width` (default `28rem`), `--s2g-radius-xl` or `--s2g-dialog-backdrop`
+  Set `--s2g-dialog-width` (default `28rem`), `--s2g-radius-lg` or `--s2g-dialog-backdrop`
   locally. Keep enough contrast between the dialog and its surroundings.
 
 ## Open a side panel

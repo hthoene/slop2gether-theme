@@ -3,9 +3,16 @@
 After installing dependencies at the repository root, run `npm --prefix examples/gallery run build`.
 Serve `examples/gallery/dist/` as a static directory or open its `index.html` directly.
 
-The gallery starts in Keynote. Choose **System** to follow your device while editing. Changing
+The gallery starts in Studio’s Keynote mode. Choose **System** to follow your device while editing. Changing
 the device appearance switches between Keynote (dark) and Daylight (light) without resetting
 inputs or filters. Select either theme directly to stop following the device.
+
+Each mode starts with Graphite. Choose a preset or enter a custom accent. Switching modes
+keeps both choices. **Reset accent to Graphite** restores only the active mode.
+Open **Compare theme variables** to see how each choice affects `--s2g-primary` and
+`--s2g-primary-hover`. Compare both backgrounds with `--s2g-on-primary`. The catalog and CLI
+show the package defaults. To reuse a color, [set the accent](../../AGENTS.md#use-one-component-and-adjust-it-locally)
+on the corresponding theme container.
 
 Use the star on a card to add or remove a favorite. Combine **Favorites** with a group and search
 to narrow the results without losing edits. The gallery remembers favorites across reloads when
@@ -203,7 +210,8 @@ Open **Choices** and toggle a switch, check an item or move between segments wit
 The focus outline and selected text should be clear immediately. Hover the search field and press
 Reset all to compare field and button feedback. Repeat in both themes with reduced motion enabled
 to see the same states without transitions. To adjust the timing locally, override
-`--s2g-motion-duration-fast` (120ms) and `--s2g-motion-easing` (ease-out) on a card.
+`--s2g-motion-duration-fast` and `--s2g-motion-easing` on a card. Run
+`node tools/find-token.mjs motion` from the repository root for the current defaults.
 
 ## Add a demo
 

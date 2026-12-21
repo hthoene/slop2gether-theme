@@ -97,7 +97,7 @@ export function DraftForm(props: DraftFormProps) {
         >
           {status === 'failed' ? 'Retry save' : 'Save draft'}
         </Button>
-        <div role="status" aria-atomic="true" style={{ margin: 0 }}>
+        <div role="status" aria-atomic="true">
           <Notice variant={status === 'failed' ? 'error' : 'info'} label={label}>
             {message}
           </Notice>

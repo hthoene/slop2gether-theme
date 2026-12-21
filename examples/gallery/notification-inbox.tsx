@@ -242,7 +242,7 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
               { value: 'read', label: 'Read' },
             ]}
           />
-          <div role="status" style={{ margin: 0 }}>
+          <div role="status">
             {showingRead ? (
               <Badge>{`${visible.length} read`}</Badge>
             ) : (

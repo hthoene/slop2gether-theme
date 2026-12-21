@@ -5,9 +5,15 @@ The framework-independent CSS lives in `packages/theme/` and React bindings in `
 See the [local installation and imports](AGENTS.md#install-local-packages) and
 [core catalog](catalog/core.json) with [individual component entries](catalog/entries/).
 
-Use the theme entry point or load the shared tokens and just the components you need.
-Set `data-s2g-theme="keynote"` or `data-s2g-theme="daylight"` on a container.
-Override public `--s2g-` tokens on that container to customize a section independently.
+## Studio
+
+Studio uses local Mona Sans, tabular figures and a Graphite accent on dark Keynote or
+paper-white Daylight surfaces. Open the [HTML overview](examples/index.html) directly
+to compare both modes and switch each to Bordeaux. It loads only the CSS modules it uses.
+
+The [component gallery](examples/gallery/) lets you try custom colors and compare live
+variables. Follow the [Studio guidelines](AGENTS.md#studio-guidelines) to set
+`--s2g-accent` on a theme container and reuse the same controls in HTML and React.
 
 Try the [newsletter settings example](examples/newsletters/) to switch between both modes,
 navigate subscriber lists and edit sender details with React.

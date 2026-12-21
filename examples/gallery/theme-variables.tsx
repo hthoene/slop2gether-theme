@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import {
   Badge,
   Button,
@@ -11,21 +11,39 @@ import {
   Select,
   Stack,
 } from '@slop2gether/react';
+import { AccentContext, accentStyle } from './gallery-accent';
 
 const pageSize = 6;
 const order = new Intl.Collator('en', { numeric: true });
 
-function readVariables(keynote: CSSStyleDeclaration, daylight: CSSStyleDeclaration) {
-  const names = new Set([...keynote, ...daylight]);
-  return [...names]
-    .filter((name) => name.startsWith('--s2g-'))
-    .sort(order.compare)
-    .map((name) => ({
-      name,
-      reference: `var(${name})`,
-      dark: keynote.getPropertyValue(name).trim(),
-      light: daylight.getPropertyValue(name).trim(),
-    }));
+function readMode(probe: HTMLElement) {
+  const style = getComputedStyle(probe);
+  const values = new Map<string, string>();
+  for (const name of style) {
+    if (!name.startsWith('--s2g-')) continue;
+    const value = style.getPropertyValue(name).trim();
+    // Resolve derived colors in their own color scheme before drawing them on a canvas.
+    if (value.includes('(') && CSS.supports('color', value)) {
+      probe.style.color = value;
+      values.set(name, style.color);
+    } else {
+      values.set(name, value);
+    }
+  }
+  probe.style.removeProperty('color');
+  return values;
+}
+
+function readVariables(keynote: HTMLElement, daylight: HTMLElement) {
+  const dark = readMode(keynote);
+  const light = readMode(daylight);
+  const names = new Set([...dark.keys(), ...light.keys()]);
+  return [...names].sort(order.compare).map((name) => ({
+    name,
+    reference: `var(${name})`,
+    dark: dark.get(name) ?? '',
+    light: light.get(name) ?? '',
+  }));
 }
 
 type Variable = ReturnType<typeof readVariables>[number];
@@ -336,6 +354,7 @@ function VariableList({
 }
 
 export function ThemeVariables(props: ComparisonProps) {
+  const accents = useContext(AccentContext);
   const keynote = useRef<HTMLSpanElement>(null);
   const daylight = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
@@ -345,9 +364,7 @@ export function ThemeVariables(props: ComparisonProps) {
     if (!open) return;
     function update() {
       if (keynote.current && daylight.current) {
-        setVariables(
-          readVariables(getComputedStyle(keynote.current), getComputedStyle(daylight.current)),
-        );
+        setVariables(readVariables(keynote.current, daylight.current));
       }
     }
     const pointer = window.matchMedia('(pointer: coarse)');
@@ -358,7 +375,7 @@ export function ThemeVariables(props: ComparisonProps) {
       pointer.removeEventListener('change', update);
       window.removeEventListener('resize', update);
     };
-  }, [open]);
+  }, [open, accents]);
 
   return (
     <Disclosure
@@ -366,9 +383,11 @@ export function ThemeVariables(props: ComparisonProps) {
       summary="Compare theme variables"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <span hidden ref={keynote} data-s2g-theme="keynote" />
-      <span hidden ref={daylight} data-s2g-theme="daylight" />
-      <p className="theme-defaults">Values and contrast use each mode’s default accent.</p>
+      <span hidden ref={keynote} data-s2g-theme="keynote" style={accentStyle(accents.keynote)} />
+      <span hidden ref={daylight} data-s2g-theme="daylight" style={accentStyle(accents.daylight)} />
+      <p className="theme-defaults">
+        Values and contrast reflect the accent selected in each mode.
+      </p>
       <TextContrast variables={variables} />
       <VariableList variables={variables} {...props} />
     </Disclosure>

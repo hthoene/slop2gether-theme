@@ -16,7 +16,7 @@ import {
   normalTextMinimum,
 } from './theme-variables';
 
-const defaults = { padding: 1.25, gap: 0.75, radius: 0.625 };
+const defaults = { padding: 1, gap: 0.75, radius: 0.5 };
 const controls = [
   { key: 'padding', label: 'Card padding', min: 0.5, max: 2.5 },
   { key: 'gap', label: 'Content gap', min: 0, max: 2 },
@@ -37,7 +37,7 @@ function readColors(element: HTMLElement) {
     backdrop: color('--s2g-surface-sunken'),
     text: color('--s2g-text'),
     body: color('--s2g-text-secondary'),
-    background: color('--s2g-surface'),
+    background: color('--s2g-surface-raised'),
   };
 }
 

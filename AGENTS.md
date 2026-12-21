@@ -25,6 +25,28 @@
    action visual priority. Keep focus visible and explain errors in text. Check both modes,
    keyboard operation, narrow layouts and long translated labels.
 
+### Studio guidelines
+
+- Start with Graphite. Keynote uses light controls on dark surfaces. Daylight uses dark
+  controls on paper white. Give pages, sections and cards their own level with `--s2g-page`,
+  `--s2g-surface` and `--s2g-surface-raised`. Separate them with fine borders and spacing.
+  Keep logos and mode icons on plain backgrounds.
+- Load `base.css` with its local Mona Sans font and license in `fonts/`. Use
+  [Typography](catalog/typography.md) for heading levels and captions. Keep tabular figures.
+  Use [Stack](catalog/stack.md) and [ResponsiveGrid](catalog/responsive-grid.md) for spacing
+  and wrapping. Keep the compact button corners and the larger touch targets from the theme.
+- Use one primary action per group. Match the accent to the mode on the theme container.
+  Primary actions, selected segments, softer selections and focus indicators derive from it.
+  Keep status colors independent. Use [Notice](catalog/notice.md) with its folded corner
+  for messages. Include a text label so the meaning is clear without color.
+- Use themed menus and pickers. Dismiss dialogs on Escape or backdrop activation while
+  preserving drafts. Keep actions in place during loading. For custom transitions use
+  `--s2g-motion-duration-fast` and `--s2g-motion-easing` under
+  `@media (prefers-reduced-motion: no-preference)`.
+- Compare both modes in the [HTML overview](examples/index.html) and
+  [gallery](examples/gallery/). Check keyboard focus, selected states and the text on
+  primary buttons at rest and on hover. Try narrow widths and long labels.
+
 ### Preserve edits during navigation
 
 Keep drafts above views that unmount during navigation. Key each draft by a stable record ID
@@ -80,6 +102,8 @@ sources. Keep generated files and local archives out of commits.
 
 ### Use one component and adjust it locally
 
+Run `node tools/find-token.mjs --differences accent` to see the mode defaults.
+Use `node tools/find-token.mjs --values "var(--s2g-accent)"` to find derived tokens.
 Run `node tools/find-token.mjs --list` to see all public theme variables and their defaults.
 Use `node tools/find-token.mjs --component Card` to see the component's public CSS variables,
 their defaults and the theme tokens used in its stylesheet. Add `--include-imports` to search
@@ -110,8 +134,12 @@ server, serve the theme package directory intact and link its `index.css` or the
 @import '@slop2gether/theme/base.css';
 @import '@slop2gether/theme/components/button.css';
 
-.project-area .s2g-button {
-  --s2g-space-3: 1.25rem;
+.project-area[data-s2g-theme='keynote'] {
+  --s2g-accent: #f3a5b5;
+}
+
+.project-area[data-s2g-theme='daylight'] {
+  --s2g-accent: #8e3044;
 }
 ```
 
@@ -121,8 +149,10 @@ server, serve the theme package directory intact and link its `index.css` or the
 </div>
 ```
 
-The override increases the button's inline padding inside this area. Both HTML and React use the
-same styles. React components leave CSS loading to the app.
+The two rules apply Bordeaux only to this area. Change the theme attribute to switch modes.
+Set the accent on the element that declares the theme so its dependent variables update.
+A nested theme container starts with its own defaults. Both HTML and React use the same styles.
+React components leave CSS loading to the app.
 
 ```tsx
 import { Button } from '@slop2gether/react/button';
@@ -146,7 +176,7 @@ import { Button, Dialog, SidebarItem, Switch, Tabs, TextField } from '@slop2geth
 ```
 
 Native attributes, handlers and refs target the underlying element. Use `className` for
-additional classes or `style={{ '--s2g-space-3': '1.25rem' }}` for a local token override.
+additional classes or `style={{ '--s2g-card-padding': '1.25rem' }}` on a Card for local spacing.
 
 ## Contribute to this repository
 
