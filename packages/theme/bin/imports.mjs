@@ -3,16 +3,16 @@ import process from 'node:process';
 import { formatComponentImports } from './format-imports.mjs';
 
 export function printComponentImports(command, components) {
-  const args = process.argv.slice(2);
-  if (!args.length || args.includes('--help') || args.includes('-h')) {
-    const print = args.length ? console.log : console.error;
-    print(`Usage: ${command} <ComponentName> [ComponentName ...]`);
+  const remaining = new Set(process.argv.slice(2));
+  const json = remaining.delete('--json');
+  if (!remaining.size || remaining.has('--help') || remaining.has('-h')) {
+    const print = remaining.size ? console.log : console.error;
+    print(`Usage: ${command} [--json] <ComponentName> [ComponentName ...]`);
     print(`Example: ${command} Button TextField`);
-    process.exitCode = args.length ? 0 : 2;
+    process.exitCode = remaining.size ? 0 : 2;
     return;
   }
 
-  const remaining = new Set(args);
   const selected = components.filter(({ name }) => remaining.delete(name));
 
   if (remaining.size) {
@@ -23,6 +23,6 @@ export function printComponentImports(command, components) {
     return;
   }
 
-  const { css, react } = formatComponentImports(selected);
-  console.log(`${css}\n\n${react}`);
+  const imports = formatComponentImports(selected);
+  console.log(json ? JSON.stringify(imports) : `${imports.css}\n\n${imports.react}`);
 }
