@@ -4,14 +4,14 @@ import type { Example } from './gallery';
 import { portrait } from './portrait';
 
 const people = [
-  { id: 'maya', name: 'Maya Chen', src: portrait },
-  { id: 'sam', name: 'Sam Rivera' },
-  { id: 'leila', name: 'Leila Noor' },
+  { id: 'maya', name: 'Maya Chen', src: portrait, availability: 'available' },
+  { id: 'sam', name: 'Sam Rivera', availability: 'away' },
+  { id: 'leila', name: 'Leila Noor', availability: 'busy' },
   { id: 'jo', name: 'Jo Park' },
-  { id: 'dani', name: 'Dani Costa' },
-  { id: 'alex', name: 'Alex Morgan' },
-  { id: 'imani', name: 'Imani Okafor' },
-];
+  { id: 'dani', name: 'Dani Costa', availability: 'available' },
+  { id: 'alex', name: 'Alex Morgan', availability: 'busy' },
+  { id: 'imani', name: 'Imani Okafor', availability: 'away' },
+] as const;
 
 function AvatarGroupDemo() {
   const [limit, setLimit] = useState('5');
