@@ -1,4 +1,11 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Button } from './button.js';
 import { TextField, type TextFieldProps } from './text-field.js';
 
@@ -15,46 +22,59 @@ export type NumberFieldProps = Omit<
   increaseLabel?: string;
 };
 
-function adjust(input: HTMLInputElement, direction: 'stepDown' | 'stepUp') {
+type Direction = 'stepDown' | 'stepUp';
+
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+function canStep(input: HTMLInputElement, direction: Direction) {
+  const probe = input.cloneNode() as HTMLInputElement;
+  probe[direction]();
+  if (input.value === '') return probe.value !== '';
+  return direction === 'stepUp'
+    ? probe.valueAsNumber > input.valueAsNumber
+    : probe.valueAsNumber < input.valueAsNumber;
+}
+
+function adjust(input: HTMLInputElement, direction: Direction) {
   if (input.readOnly || input.matches(':disabled')) return;
   const previous = input.value;
   input[direction]();
   if (input.value !== previous) input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-function useNumberInput({ value, defaultValue, form }: NumberFieldProps) {
+function useNumberInput({ value, defaultValue, form, min, max, step }: NumberFieldProps) {
   const input = useRef<HTMLInputElement>(null);
-  const [draft, setDraft] = useState(defaultValue ?? '');
-  const controlled = value != null;
+  const [decreaseBlocked, setDecreaseBlocked] = useState(false);
+  const [increaseBlocked, setIncreaseBlocked] = useState(false);
 
-  useEffect(() => {
-    if (controlled) return;
+  useClientLayoutEffect(() => {
     const field = input.current!;
-    const owner = field.form;
-    const update = () => setDraft(field.value);
-    const reset = () => setTimeout(update, 0);
+    const update = () => {
+      setDecreaseBlocked(!canStep(field, 'stepDown'));
+      setIncreaseBlocked(!canStep(field, 'stepUp'));
+    };
     update();
+    if (value != null) return;
+    const owner = field.form;
+    const reset = () => setTimeout(update, 0);
     field.addEventListener('input', update);
     owner?.addEventListener('reset', reset);
     return () => {
       field.removeEventListener('input', update);
       owner?.removeEventListener('reset', reset);
     };
-  }, [controlled, form]);
+  }, [value, defaultValue, form, min, max, step]);
 
-  const raw = value ?? draft;
-  return { input, current: raw === '' ? NaN : Number(raw) };
+  return { input, decreaseBlocked, increaseBlocked };
 }
 
 export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
   { decreaseLabel = 'Decrease', increaseLabel = 'Increase', ...props },
   ref,
 ) {
-  const { input, current } = useNumberInput(props);
+  const { input, decreaseBlocked, increaseBlocked } = useNumberInput(props);
   useImperativeHandle(ref, () => input.current!, []);
   const locked = props.disabled || props.readOnly;
-  const atMin = props.min != null && current <= props.min;
-  const atMax = props.max != null && current >= props.max;
 
   return (
     <div className="s2g-number-field">
@@ -64,8 +84,8 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
           aria-label={decreaseLabel}
           aria-controls={props.id}
           disabled={locked}
-          aria-disabled={atMin || undefined}
-          onClick={() => !atMin && adjust(input.current!, 'stepDown')}
+          aria-disabled={decreaseBlocked || undefined}
+          onClick={() => !decreaseBlocked && adjust(input.current!, 'stepDown')}
         >
           <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor">
             <path d="M3 8h10" strokeWidth="1.75" strokeLinecap="round" />
@@ -75,8 +95,8 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
           aria-label={increaseLabel}
           aria-controls={props.id}
           disabled={locked}
-          aria-disabled={atMax || undefined}
-          onClick={() => !atMax && adjust(input.current!, 'stepUp')}
+          aria-disabled={increaseBlocked || undefined}
+          onClick={() => !increaseBlocked && adjust(input.current!, 'stepUp')}
         >
           <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor">
             <path d="M3 8h10M8 3v10" strokeWidth="1.75" strokeLinecap="round" />
