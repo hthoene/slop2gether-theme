@@ -1,9 +1,11 @@
 # Select
 
-Use a native select to choose from a predefined list in a compact space. For a few choices that
+Use a compact dropdown to choose from a predefined list. For a few choices that
 should all be visible, use [Radio](radio.md). This example shows a missing selection after submission.
 
 Use [FormField](form-field.md) for the label and messages. Include its CSS with the control styles.
+Connect the select after inserting it. CSS styles the native picker where supported. The helper
+provides a themed listbox in other browsers and uses system colors in forced colors mode.
 
 ```html
 <div data-s2g-theme="keynote">
@@ -27,14 +29,25 @@ Use [FormField](form-field.md) for the label and messages. Include its CSS with 
     <div class="s2g-form-field-error" id="audience-error">Choose who can read the summary.</div>
   </div>
 </div>
+<script type="module">
+  import { connectSelect } from '@slop2gether/theme/components/select.mjs';
+
+  const picker = connectSelect(document.querySelector('#audience'));
+</script>
 ```
 
 - **Selection** — Match the visible label to a unique ID. Give each option a stable value.
-  An empty first value keeps the required dropdown invalid until the user chooses. Preserve native
-  Tab, arrow keys, type-ahead and the platform picker. Disabled controls skip focus and submission.
+  An empty first value keeps the required dropdown invalid until the user chooses. Disabled controls
+  skip focus and submission. Multiple and multi-row selects stay native.
+- **Interaction** — Click, tap or press Space to open. Use arrow keys, Home, End or type a prefix.
+  In the fallback list, Enter or Space commits the focused option. Escape or Tab dismisses without
+  committing. The checkmark stays on the current choice until you commit.
+- **Updates** — Call `picker.update()` after changing values, labels or options in code and
+  `picker.disconnect()` before removing the select. Keep the helper loaded for single-row dropdowns.
+  Without JavaScript, browsers without picker styling can only provide their platform menu.
 - **Validation** — Start with the hint alone. After failure, preserve other entries and explain
   what to select. Once valid, remove the error, its description ID and `aria-invalid`.
-- **Layout** — Let labels and messages wrap. A closed native dropdown can truncate long text.
+- **Layout** — Let labels and messages wrap. A closed dropdown can truncate long text.
   Put distinguishing words first and keep longer explanations in the associated hint.
 
 ## React
@@ -51,5 +64,6 @@ import { FormField, Select } from '@slop2gether/react';
 </FormField>;
 ```
 
+React connects and updates the picker automatically. The ref and change events target the select.
 Set `defaultValue` on the select for an initial choice or pass `value` with `onChange` for a
 controlled selection. Pass a validation message to FormField via `error`.

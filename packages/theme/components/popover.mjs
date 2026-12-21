@@ -1,4 +1,4 @@
-function position(trigger, panel, blockAnchor) {
+export function positionPopover(trigger, panel, blockAnchor) {
   const doc = panel.ownerDocument;
   const win = doc.defaultView;
   const viewport = win.visualViewport;
@@ -33,7 +33,7 @@ export function connectPopover(trigger, panel, anchor = trigger) {
   const update = () => {
     if (!panel.matches(':popover-open')) return;
     if (!trigger.getClientRects().length) panel.hidePopover();
-    else position(anchor, panel, blockAnchor);
+    else positionPopover(anchor, panel, blockAnchor);
   };
   const observer = new win.ResizeObserver(update);
   function leave(event) {

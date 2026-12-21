@@ -80,6 +80,7 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
           <Select {...props} defaultValue="Team only">
             <option>Only me</option>
             <option>Team only</option>
+            <option disabled>Invited guests</option>
             <option>Anyone with the link</option>
           </Select>
         )}

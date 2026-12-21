@@ -1,3 +1,8 @@
+export function positionPopover(
+  trigger: HTMLElement,
+  panel: HTMLElement,
+  blockAnchor?: HTMLElement,
+): void;
 export function connectPopover(
   trigger: HTMLButtonElement,
   panel: HTMLElement,

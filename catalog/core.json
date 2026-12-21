@@ -92,7 +92,7 @@
     },
     {
       "name": "Select",
-      "useWhen": "Choose from a predefined list in a native dropdown when space is limited.",
+      "useWhen": "Choose from a predefined list in a themed dropdown when space is limited.",
       "selector": ".s2g-select",
       "spec": "select.md"
     },
