@@ -93,7 +93,15 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
       : locale === 'de-DE'
         ? ['Rundgang', 'Teambesprechung', 'Designworkshop', 'Projektbesprechung', 'Produktdemo']
         : ['Site tour', 'Team meeting', 'Design workshop', 'Project review', 'Product demo'];
+  function disabledReason(day: string) {
+    const full = day.endsWith('-12') || day.endsWith('-26');
+    if (locale === 'ar-EG') return full ? 'اكتمل الحجز' : 'المبنى مغلق للصيانة';
+    if (locale === 'de-DE') return full ? 'Ausgebucht' : 'Wegen Wartungsarbeiten geschlossen';
+    return full ? 'Fully booked' : 'Closed for maintenance';
+  }
+
   function dayMarker(day: string) {
+    if (day === '2027-06-22') return events[1];
     const index = ['03', '09', '14', '16', '24'].indexOf(day.slice(-2));
     return events[index] ?? (day === today ? events[1] : undefined);
   }
@@ -138,6 +146,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
             maxDays={limited ? 7 : undefined}
             showEventList
             dayMarker={dayMarker}
+            disabledReason={disabledReason}
             isDateDisabled={(day) => day === '2027-06-22'}
             value={range}
             onValueChange={setRange}
@@ -151,6 +160,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
           dayMarker={dayMarker}
           value={date}
           onValueChange={setDate}
+          disabledReason={disabledReason}
           isDateDisabled={(day) =>
             day !== today && ['05', '12', '19', '26'].includes(day.slice(-2))
           }

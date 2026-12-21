@@ -38,6 +38,7 @@ export type CalendarProps = Omit<ControlProps<'div'>, 'children' | 'defaultValue
     showEventList?: boolean;
     dayMarker?: (date: string) => string | undefined;
     isDateDisabled?: (date: string) => boolean;
+    disabledReason?: (date: string) => string | undefined;
   } & (
     | ({ mode?: 'single'; dayCount?: never; minDays?: never; maxDays?: never } & Selection<string>)
     | ({ mode: 'range'; dayCount?: DayCount } & CalendarRangeLimits & Selection<CalendarRange>)
@@ -100,6 +101,15 @@ function CalendarView({
       <CalendarGrid {...grid} cells={cells} />
       {dayCount && (
         <output aria-atomic="true">{days !== undefined && format(days, !!cells.preview)}</output>
+      )}
+      {cells.reasons.size > 0 && (
+        <p aria-hidden="true">
+          {Array.from(cells.reasons, ([date, { text, reason }]) => (
+            <span key={date} data-active={date === cells.target}>
+              {text} · {reason}
+            </span>
+          ))}
+        </p>
       )}
       {todayLabel && (
         <button
@@ -178,6 +188,7 @@ type GridProps = ReturnType<typeof useCalendar> & {
   readOnly?: boolean;
   select: (date: string) => void;
   isDateDisabled: CalendarProps['isDateDisabled'];
+  disabledReason: CalendarProps['disabledReason'];
   dayMarker: CalendarProps['dayMarker'];
 };
 
@@ -212,38 +223,49 @@ function WeekNumber({ month, row }: { month: GridProps['month']; row: number }) 
   );
 }
 
-function calendarMarkers({ month, dayMarker }: GridProps) {
+function calendarDays({ month, dayMarker, isDateDisabled, disabledReason }: GridProps) {
   const markers = new Map<string, { text: string; label: string; description: string }>();
-  if (dayMarker) {
-    for (const day of month.weeks.flat()) {
-      if (!day) continue;
-      const description = dayMarker(day.date)?.trim();
-      if (description) markers.set(day.date, { text: day.text, label: day.label, description });
-    }
+  const disabled = new Set<string>();
+  const reasons = new Map<string, { text: string; reason: string }>();
+  for (const day of month.weeks.flat()) {
+    if (!day) continue;
+    const { date, text, label } = day;
+    const description = dayMarker?.(date)?.trim();
+    if (description) markers.set(date, { text, label, description });
+    if (day.outside || !isDateDisabled?.(date)) continue;
+    disabled.add(date);
+    const reason = disabledReason?.(date)?.trim();
+    if (reason) reasons.set(date, { text, reason });
   }
-  return markers;
+  return { markers, disabled, reasons };
 }
 
 function useCalendarCells(props: GridProps) {
   const { range, month, readOnly, nextRange, navigate, browse } = props;
   const [target, setTarget] = useState('');
   const pending = !readOnly && range?.start && !range.end;
-  if (!pending && target) setTarget('');
+  const days = calendarDays(props);
+  const track = pending || days.reasons.size > 0;
+  if (!track && target) setTarget('');
   const date = target === 'focus' ? month.active : target;
-  const next = pending && date && date !== range.start ? nextRange(date) : undefined;
+  const next =
+    pending && date && date !== range.start && !days.disabled.has(date)
+      ? nextRange(date)
+      : undefined;
   const preview = next?.end ? next : undefined;
 
   return {
-    markers: calendarMarkers(props),
+    ...days,
+    target: date,
     preview,
     onBlur: () => setTarget(''),
     onFocus(day: string) {
       if (day !== month.active) browse(day);
-      if (pending) setTarget('focus');
+      if (track) setTarget('focus');
     },
     onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
       navigate(event);
-      if (pending && event.defaultPrevented) setTarget('focus');
+      if (track && event.defaultPrevented) setTarget('focus');
     },
     cellProps(day: string, disabled?: boolean) {
       const part = range && calendarRangePart(range, day);
@@ -252,13 +274,25 @@ function useCalendarCells(props: GridProps) {
         'aria-selected': range ? !!part : day === props.selected,
         'data-preview': preview ? calendarRangePart(preview, day) : undefined,
         onPointerEnter(event: PointerEvent) {
-          if (pending && event.pointerType !== 'touch') setTarget(disabled ? '' : day);
+          if (event.pointerType === 'touch') return;
+          if (track) setTarget(disabled && !days.reasons.has(day) ? '' : day);
         },
-        onPointerLeave() {
-          if (target === day) setTarget('');
+        onPointerLeave(event: PointerEvent) {
+          if (target !== day) return;
+          const focused = event.currentTarget.closest('table')?.matches(':focus-within');
+          setTarget(focused && days.reasons.has(month.active) ? 'focus' : '');
         },
       };
     },
+  };
+}
+
+function dayDescription(cells: ReturnType<typeof useCalendarCells>, date: string) {
+  const marker = cells.markers.get(date)?.description;
+  const reason = cells.reasons.get(date)?.reason;
+  return {
+    'aria-description': [marker, reason].filter(Boolean).join(' · ') || undefined,
+    'data-event': reason ? !!marker : undefined,
   };
 }
 
@@ -281,7 +315,7 @@ function CalendarGrid(props: GridProps & { cells: ReturnType<typeof useCalendarC
             {week.map((day, column) => {
               if (!day) return <td key={column} />;
               const active = day.date === month.active;
-              const disabled = day.outside || props.isDateDisabled?.(day.date);
+              const disabled = day.outside || props.cells.disabled.has(day.date);
               return (
                 <td key={column} {...cellProps(day.date, disabled)}>
                   <button
@@ -290,12 +324,15 @@ function CalendarGrid(props: GridProps & { cells: ReturnType<typeof useCalendarC
                     tabIndex={active ? 0 : -1}
                     aria-current={day.date === month.today.date ? 'date' : undefined}
                     aria-label={day.label}
-                    aria-description={props.cells.markers.get(day.date)?.description}
+                    {...dayDescription(props.cells, day.date)}
                     disabled={day.outside}
                     aria-disabled={disabled}
                     onFocus={() => onFocus(day.date)}
                     onKeyDown={onKeyDown}
-                    onClick={() => !disabled && select(day.date)}
+                    onClick={(event) => {
+                      if (!disabled) select(day.date);
+                      else if (props.cells.reasons.has(day.date)) event.currentTarget.focus();
+                    }}
                   >
                     {day.text}
                   </button>
@@ -318,6 +355,7 @@ function useCalendarSelection({
   minDays,
   maxDays,
   isDateDisabled,
+  disabledReason,
   ...props
 }: CalendarProps) {
   const [single, setSingle] = useState(mode === 'range' ? '' : (defaultValue ?? ''));
@@ -349,6 +387,7 @@ function useCalendarSelection({
     dayCount,
     select,
     isDateDisabled,
+    disabledReason,
     props,
   };
 }
