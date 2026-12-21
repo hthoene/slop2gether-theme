@@ -363,6 +363,7 @@ article {
 
   & > summary {
     padding-inline-end: var(--s2g-space-1);
+    border-radius: 0;
     color: var(--s2g-text-secondary);
   }
 
