@@ -34,6 +34,7 @@ function LineChartDemo() {
   const [day, setDay] = useState('Compare');
   const [showTarget, setShowTarget] = useState(true);
   const [showRange, setShowRange] = useState(true);
+  const [showZero, setShowZero] = useState(true);
   const [target, setTarget] = useState(2);
 
   return (
@@ -63,6 +64,13 @@ function LineChartDemo() {
             onChange={(event) => setShowRange(event.currentTarget.checked)}
           />
         </label>
+        <label className="row">
+          Show zero line
+          <Switch
+            checked={showZero}
+            onChange={(event) => setShowZero(event.currentTarget.checked)}
+          />
+        </label>
       </div>
       <Slider
         label="Target temperature"
@@ -77,6 +85,7 @@ function LineChartDemo() {
         label="Outdoor temperature"
         min={-4}
         max={8}
+        zeroLine={showZero}
         {...(day === 'Compare' ? { series } : { items: series[day === 'Today' ? 0 : 1].items })}
         targetRange={
           showRange ? { label: 'Target range', lower: target - 2, upper: target + 2 } : undefined
