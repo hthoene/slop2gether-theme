@@ -24,6 +24,8 @@ export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     startName?: string;
     endName?: string;
     allowOvernight?: boolean;
+    checkInteriorTimes?: boolean;
+    disabledTimeError?: string;
     minMinutes?: number;
     minMinutesError?: string;
     maxMinutes?: number;
@@ -90,6 +92,8 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       startName,
       endName,
       allowOvernight = false,
+      checkInteriorTimes,
+      disabledTimeError = 'Choose a range without unavailable times.',
       minMinutes,
       minMinutesError = `Choose a range of at least ${minMinutes} ${minMinutes === 1 ? 'minute' : 'minutes'}.`,
       maxMinutes,
@@ -111,12 +115,20 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
     const messageId = useId();
     const fieldProps = { form: group.form, min, max, step, disabledTimes, required, readOnly };
     const [stepBase] = useState(value);
-    const rules = { ...fieldProps, stepBase, allowOvernight, minMinutes, maxMinutes };
+    const rules = {
+      ...fieldProps,
+      stepBase,
+      allowOvernight,
+      checkInteriorTimes,
+      minMinutes,
+      maxMinutes,
+    };
     const { state, durationMs } = getTimeRangeDetails({ ...value, ...rules });
     let error = '';
     if (state === 'orderError') error = orderError;
     if (state === 'tooShort') error = minMinutesError;
     if (state === 'tooLong') error = maxMinutesError;
+    if (state === 'disabledTime') error = disabledTimeError;
     const format = typeof duration === 'function' ? duration : durationLabel;
     const hint = state === 'overnight' ? overnightHint : '';
     const label = duration && durationMs !== null ? format(durationMs) : '';
