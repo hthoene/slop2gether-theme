@@ -9,6 +9,7 @@ const trends = [
 
 function SparklineDemo() {
   const [period, setPeriod] = useState('14');
+  const [scale, setScale] = useState('shared');
   const days = Number(period);
   const [missing, setMissing] = useState(false);
 
@@ -22,6 +23,15 @@ function SparklineDemo() {
         ]}
         value={period}
         onValueChange={setPeriod}
+      />
+      <SegmentedControl
+        label="Scale"
+        items={[
+          { value: 'auto', label: 'Auto' },
+          { value: 'shared', label: 'Shared 0–100' },
+        ]}
+        value={scale}
+        onValueChange={setScale}
       />
       <label className="row">
         Missing day
@@ -37,6 +47,8 @@ function SparklineDemo() {
             <Metric label={label} value={readings[readings.length - 1]} />
             <Sparkline
               values={values}
+              min={scale === 'shared' ? 0 : undefined}
+              max={scale === 'shared' ? 100 : undefined}
               label={missing ? `${summary} No reading three days ago.` : summary}
             />
           </div>

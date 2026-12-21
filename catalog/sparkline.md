@@ -1,14 +1,14 @@
 # Sparkline
 
 Place a short, evenly spaced trend beside a [Metric](metric.md). Keep the current value
-visible. Use [LineChart](line-chart.md) for irregular timestamps, labeled values or a
-shared scale across series.
+visible. Use [LineChart](line-chart.md) for irregular timestamps, labeled values or
+multiple series in one plot.
 
 ## HTML
 
 Load `base.css`, `components/sparkline.css` and, for this example, `components/metric.css`.
 Position each reading as a percentage of the time span and its distance down from the
-highest value. Connect neighbors only. Draw isolated readings with
+top of the scale. Connect neighbors only. Draw isolated readings with
 `<circle cx="50%" cy="50%" r="2.5"></circle>` at the corresponding coordinates.
 
 ```html
@@ -64,8 +64,11 @@ export function OrdersToday() {
 - Pass `values` in chronological order, one slot per interval from left to right.
   Use `null` for missing readings. Nonfinite numbers also leave gaps. If no finite values
   remain, React renders nothing. Show a visible message when data is unavailable.
-- Each line spans its own minimum and maximum. A flat series sits at mid-height.
-  A single slot is centered horizontally.
+- By default each line spans its own minimum and maximum. A flat series sits at mid-height
+  when the bounds coincide. A single slot is centered horizontally.
+- Set the same `min` and `max` on related trends to compare changes in the same units.
+  Choose bounds that cover all series. Each line expands its range to include readings
+  outside the bounds. Omitted or nonfinite bounds are automatic.
 - Supply a localized `label` summarizing the trend, period and gaps. It names the image
   for assistive technology. The graphic has no tab stop. Native attributes and the ref
   target the outer `span`.
