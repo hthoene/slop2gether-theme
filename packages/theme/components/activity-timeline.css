@@ -6,21 +6,6 @@
   list-style: none;
   overflow-wrap: anywhere;
 
-  &[data-group-by-day] > li {
-    & + li {
-      margin-block-start: var(--s2g-space-5);
-      border-block-start: var(--s2g-border-width) solid var(--s2g-border);
-      padding-block-start: var(--s2g-space-4);
-    }
-
-    & > h3 {
-      margin: 0 0 var(--s2g-space-3);
-      color: var(--s2g-text);
-      font: inherit;
-      font-weight: var(--s2g-weight-semibold);
-    }
-  }
-
   &:where(:not([data-group-by-day])) > li {
     position: relative;
     display: grid;
@@ -65,6 +50,21 @@
     & > div > strong:first-child {
       display: block;
       color: var(--s2g-text);
+      font-weight: var(--s2g-weight-semibold);
+    }
+  }
+
+  &[data-group-by-day] > li {
+    & + li {
+      margin-block-start: var(--s2g-space-5);
+      border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+      padding-block-start: var(--s2g-space-4);
+    }
+
+    & > h3 {
+      margin: 0 0 var(--s2g-space-3);
+      color: var(--s2g-text);
+      font: inherit;
       font-weight: var(--s2g-weight-semibold);
     }
   }
