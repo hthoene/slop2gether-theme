@@ -62,6 +62,7 @@ function scrollAfterExpansion(target: HTMLElement) {
 }
 
 export function useTreeExpansion({
+  disabled,
   items,
   defaultExpandedIds,
   expandedIds,
@@ -70,7 +71,7 @@ export function useTreeExpansion({
   searchMode,
   ignoreAccents,
   expansionControls,
-}: TreeExpansionOptions) {
+}: TreeExpansionOptions & { disabled: boolean }) {
   const [localIds, setLocalIds] = useState(() => new Set(defaultExpandedIds));
   const [query, setQuery] = useState('');
   const [filteredIds, setFilteredIds] = useState<Set<string>>();
@@ -92,6 +93,7 @@ export function useTreeExpansion({
   const [jump, setJump] = useState<string>();
 
   function setExpanded(next: Set<string>) {
+    if (disabled) return;
     if (filter) {
       setFilteredIds(next);
       return;
