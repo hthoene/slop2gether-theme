@@ -59,6 +59,9 @@ and `aria-invalid` until validation fails.
   an enclosing dialog stays open. Ignore shortcuts during text composition.
 - **Focus** — Allow Tab to leave without saving or discarding. After saving or canceling,
   restore the saved view and focus Edit.
+- **Temporary save restriction** — Disable Save and consume its shortcuts. Show the reason
+  beside the actions in a polite live region. Include its ID in `aria-describedby` on both the
+  field and Save. Keep typing, Cancel and Escape available.
 - **Read only** — Disable Edit for saved values. For open drafts, set `readonly` on the input
   or textarea so users can focus and copy the text. Disable Save and Cancel and consume their
   shortcuts without changing the draft.
@@ -148,5 +151,11 @@ Toggle `readOnly` without changing `draft` to pause editing and resume with the 
 `onDraftChange` receives the saved value on Edit, each input change and `null` on cancellation.
 Keep this state above views that unmount. For remote saves, set `saving` while pending to lock
 the draft and actions. On failure, clear `saving`, set `error` and leave both values untouched.
+
+Pass a localized `saveDisabledReason` such as “Connection lost. Reconnect to save.” to block
+`onSave` while keeping the draft editable. Clear the reason to allow saving the same draft.
+Blank strings have no effect. The reason is hidden in the saved view and while `readOnly`
+or `saving` locks both actions.
+
 Localize `editLabel`, `saveLabel`, `cancelLabel` and the optional `hint`. The ref and native
 attributes target the group.
