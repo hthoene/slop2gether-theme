@@ -36,11 +36,13 @@ the accent line marks the open tab.
         role="tab"
         id="results"
         aria-controls="results-panel"
+        aria-description="Send the message first."
         aria-selected="false"
         tabindex="-1"
         disabled
       >
         Opens <span class="s2g-tab-count">0</span>
+        <small aria-hidden="true">Send the message first.</small>
       </button>
     </div>
     <div role="tabpanel" id="draft-panel" aria-labelledby="draft" tabindex="0">
@@ -112,7 +114,10 @@ Use unique IDs for every instance and a distinct accessible name for each list.
 
 - For editable tabs, set `data-dirty="false"` to reserve space for a dot. While the panel has
   unsaved changes, set it to `"true"` and add a localized `aria-description`. Clear both the
-  dot and description when edits are reverted or a save succeeds. Keep the tab name stable.
+  dot and unsaved message when edits are reverted or a save succeeds. Keep the tab name stable.
+- Explain a disabled tab with a short, localized message in a trailing `<small aria-hidden="true">`.
+  Include the same text in `aria-description` after any unsaved message. Remove just the reason
+  from both places when the tab becomes available.
 - For an item count, put a `.s2g-tab-count` span after the label inside the button. Keep the
   number in the accessible name and choose a label that explains what it counts.
 - Click, Enter and Space open the focused tab. Keep one tab in the Tab order. While browsing,
@@ -172,7 +177,14 @@ export function MessageSettings({ savedSubject = '' }) {
             </FormField>
           ),
         },
-        { value: 'results', label: 'Opens', count: 0, disabled: true, panel: 'No opens yet.' },
+        {
+          value: 'results',
+          label: 'Opens',
+          count: 0,
+          disabled: true,
+          disabledReason: 'Send the message first.',
+          panel: 'No opens yet.',
+        },
       ]}
     />
   );
@@ -192,6 +204,10 @@ the count and the selection line.
 
 Pass a number or formatted string as an item's `count`. Zero stays visible. Omit `count` or
 pass `null` to hide it. Counts are independent of selection and availability.
+
+Set an item's `disabledReason` to a short localized explanation. While disabled, the tab shows
+it below the label and includes it in the accessible description alongside any unsaved message.
+Blank reasons and reasons on enabled tabs are ignored.
 
 Give each item a stable, unique string `value` to preserve its
 panel across reordering. Toggle `disabled` on an item to change its availability without losing
