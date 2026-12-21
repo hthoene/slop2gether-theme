@@ -35,6 +35,7 @@ import { NoticeDemo } from './notice';
 import { PaginationDemo } from './pagination';
 import { SearchFieldDemo } from './search-field';
 import { ThemePreview } from './theme-preview';
+import { ThemeVariables } from './theme-variables';
 
 export type Example = { group: string; render: ComponentType; icon: string };
 
@@ -400,6 +401,7 @@ function Gallery() {
             </Button>
           </div>
         </div>
+        <ThemeVariables />
         <Disclosure className="theme-settings" summary="Customize card spacing and corners">
           <ThemePreview key={reset} />
         </Disclosure>
