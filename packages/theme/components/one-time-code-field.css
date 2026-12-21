@@ -8,6 +8,11 @@
   letter-spacing: var(--s2g-one-time-code-spacing, var(--s2g-space-2));
   text-align: center;
 
+  &:enabled[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
   &::placeholder {
     font: normal var(--s2g-font-size-body) var(--s2g-font-sans);
     letter-spacing: normal;
