@@ -3,7 +3,7 @@
 Show the state of each transfer after file selection. Use [FileInput](file-input.md) for picking
 files and validation. Load the theme base and `components/upload-list.css`, which imports
 [Progress](progress.md), [Button](button.md), [Notice](notice.md), [FileSize](file-size.md),
-[FormField](form-field.md) and [SearchField](search-field.md).
+[FormField](form-field.md), [SearchField](search-field.md) and [Highlight](highlight.md).
 
 ```html
 <div data-s2g-theme="daylight">
@@ -193,6 +193,7 @@ export function ExhibitionUploads({
       firstErrorLabel="Go to first failed upload"
       failedOnlyLabel="Failed only"
       searchLabel="Search by file name"
+      ignoreAccents
       showSizeSummary
       items={items}
       onPause={onPause}
@@ -258,9 +259,11 @@ Keep current progress and new files intact. Undo never retries a transfer. Clear
 when resetting the queue. Undo clears only filters that hide the first restored row.
 
 Set `searchLabel` to offer a filename search. The trimmed query matches literal text anywhere
-in the name, including the extension. Translate the clear button with `clearLabel` and the
-visible count (including zero) with `formatResults(count)`. Escape or the clear button clears
-only the search and keeps focus in the field.
+in the name, including the extension. Highlight marks each match in the original spelling.
+By default, accents matter. Set `ignoreAccents` to match “resume” in “Résumé.pdf” even when
+the accents are separate combining characters. Translate the clear button with `clearLabel`
+and the visible count (including zero) with `formatResults(count)`. Escape or the clear button
+clears only the search and keeps focus in the field.
 
 Set `firstErrorLabel` to a localized button label to jump to the first visible failure without
 changing any transfers. Canceled uploads are skipped. The button works without batch actions.

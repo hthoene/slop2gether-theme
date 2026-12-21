@@ -13,6 +13,7 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { FileSize } from './file-size.js';
 import { FormField } from './form-field.js';
+import { Highlight } from './highlight.js';
 import { Notice } from './notice.js';
 import { Progress } from './progress.js';
 import { SearchField } from './search-field.js';
@@ -59,6 +60,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   firstErrorLabel?: string;
   failedOnlyLabel?: string;
   searchLabel?: string;
+  ignoreAccents?: boolean;
   clearLabel?: string;
   formatResults?: (count: number) => string;
   showSizeSummary?: boolean;
@@ -80,9 +82,17 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
 
 type RowProps = Pick<
   UploadListProps,
-  'locale' | 'binary' | 'onCancel' | 'onRetry' | 'onRemove' | 'onPause' | 'onResume'
+  | 'locale'
+  | 'binary'
+  | 'ignoreAccents'
+  | 'onCancel'
+  | 'onRetry'
+  | 'onRemove'
+  | 'onPause'
+  | 'onResume'
 > & {
   item: UploadItem;
+  term: string;
   activeFilter?: RefObject<HTMLButtonElement | null>;
   search: RefObject<HTMLInputElement | null>;
   labels: typeof defaults;
@@ -153,6 +163,8 @@ function useUploadRowRef(activeFilter: RowProps['activeFilter'], search: RowProp
 
 function UploadRow({
   item,
+  term,
+  ignoreAccents,
   activeFilter,
   search,
   locale,
@@ -187,7 +199,15 @@ function UploadRow({
     >
       <div>
         <div role="status" aria-atomic="true">
-          <bdi id={id}>{item.name}</bdi>
+          <bdi id={id}>
+            {term ? (
+              <Highlight query={term} ignoreAccents={ignoreAccents}>
+                {item.name}
+              </Highlight>
+            ) : (
+              item.name
+            )}
+          </bdi>
           {item.size !== undefined && item.size >= 0 && Number.isFinite(item.size) && (
             <FileSize bytes={item.size} locale={locale} binary={binary} />
           )}
@@ -266,6 +286,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     firstErrorLabel,
     failedOnlyLabel,
     searchLabel,
+    ignoreAccents,
     clearLabel,
     formatResults,
     showSizeSummary,
@@ -292,8 +313,8 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
   const showSearch = !!searchLabel?.trim();
-  const term = showSearch && query.trim();
-  const matcher = term && createHighlightMatcher(term);
+  const term = showSearch ? query.trim() : '';
+  const matcher = term && createHighlightMatcher(term, { ignoreAccents });
   const matches = matcher ? items.filter((item) => matcher.test(item.name)) : items;
 
   const [failedOnly, setFailedOnly] = useState(false);
@@ -472,6 +493,8 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
         <UploadRow
           key={item.id}
           item={item}
+          term={term}
+          ignoreAccents={ignoreAccents}
           activeFilter={failedOnly ? filter : undefined}
           search={search}
           locale={locale}
