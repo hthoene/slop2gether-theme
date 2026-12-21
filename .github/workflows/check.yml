@@ -20,17 +20,26 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Identify compatible TypeScript builds
+        id: build
+        env:
+          CONFIG: >-
+            ${{ hashFiles(
+              'package-lock.json', 'packages/react/package.json', 'packages/react/tsconfig.json',
+              'examples/newsletters/package.json', 'examples/newsletters/tsconfig.json') }}
+        shell: bash
+        run: |
+          # A changed file list can leave obsolete modules in dist after an incremental build.
+          paths=$(git ls-files -z packages/react/src 'examples/newsletters/*.tsx' | git hash-object --stdin)
+          echo "prefix=typescript-$RUNNER_OS-$CONFIG-$paths-" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: |
             packages/react/dist
             examples/newsletters/dist
           key: >-
-            typescript-${{ runner.os }}-${{ hashFiles(
-              'package-lock.json', 'packages/react/package.json',
-              'packages/react/tsconfig.json', 'packages/react/src/**',
-              'examples/newsletters/package.json', 'examples/newsletters/tsconfig.json',
-              'examples/newsletters/*.tsx') }}
+            ${{ steps.build.outputs.prefix }}${{ hashFiles('packages/react/src/**', 'examples/newsletters/*.tsx') }}
+          restore-keys: ${{ steps.build.outputs.prefix }}
       - run: npm run check
         env:
           CHROME_BIN: /usr/bin/google-chrome
