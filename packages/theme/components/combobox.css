@@ -1,4 +1,5 @@
 @import './text-field.css';
+@import './highlight.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-combobox {
   --_s2g-toggle-width: max(
@@ -160,6 +161,13 @@
     &[aria-selected='true'] {
       background: var(--s2g-primary-hover);
       color: var(--s2g-on-primary);
+
+      & .s2g-highlight > mark {
+        background: transparent;
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+      }
 
       @media (forced-colors: active) {
         outline: var(--s2g-focus-width) solid currentColor;

@@ -76,7 +76,7 @@ function MultiSelectDemo() {
         label={`Topics (up to ${topicLimit})`}
         hint={
           selected.length < topicLimit
-            ? 'Try “charts” or “design”. ↓ skips full workshops. Space removes the focused topic.'
+            ? 'Try “design” for highlights or “charts”. ↓ skips full workshops. Space removes the focused topic.'
             : undefined
         }
       >
