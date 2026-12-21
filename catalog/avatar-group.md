@@ -55,8 +55,9 @@ and before any status. Use a short detail such as the team.
 For optional search, move the popover attributes and ID from the list to a wrapping
 `div.s2g-avatar-group-search`. Inside it, place a labeled [SearchField](search-field.md)
 with `autofocus`, a `div` with `role="status"` and the focusable list in that order.
-On input, trim the query and filter the additional people by name or detail with
-[`highlightPattern` and `splitHighlights`](highlight.md). Mark matches in both fields,
+Pass the trimmed query to [`createHighlightMatcher`](highlight.md), optionally with
+`{ ignoreAccents: true }`. Use the matcher's `test` method to filter additional people by name
+or detail and `split` to mark matches in both fields. Keep the original spelling,
 announce the match count in the status and replace an empty list with a message there.
 Keep the original button count. Clearing the search restores the full list and clears the status.
 
@@ -96,6 +97,8 @@ export function Contributors() {
 - Pass `searchLabel` to focus a search field when the list opens. Omit it for a plain list.
   Search matches literal text in the remaining names or details, ignoring case and trimming
   surrounding spaces. Availability and the visible stack do not participate.
+- Accents matter by default. Set `ignoreAccents` to match “Jose” in both “José Reyes” and
+  “San José Support”. Highlights preserve the original spelling.
 - Use `clearLabel` and `formatResults(count)` to localize the clear button and search status.
   Return a helpful message for zero matches. In the field, Escape clears a nonempty search.
   Press Escape again to dismiss. Closing and reopening the popover preserves the search.
