@@ -417,7 +417,11 @@ export function DataTableDemo() {
     <div className="field-demo">
       <ReportFilters {...controls} formatSize={formatSize} />
       <div className="bar">
-        <TableColumnPicker label="Visible columns" {...picker} />
+        <TableColumnPicker
+          label="Visible columns"
+          allOptionalLabel="All optional columns"
+          {...picker}
+        />
         <Button
           disabled={columns.every(({ id }) => widths[id] === initialWidths[id])}
           onClick={() => setWidths(initialWidths)}

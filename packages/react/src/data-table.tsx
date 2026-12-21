@@ -295,6 +295,7 @@ export type TableColumnPickerProps<Id extends string> = Omit<
   label: string;
   columns: readonly { id: Id; label: string; alwaysVisible?: boolean }[];
   alwaysVisibleLabel?: string;
+  allOptionalLabel?: string;
   visibleColumns: ReadonlySet<Id>;
   onVisibilityChange: (columns: Set<Id>) => void;
 };
@@ -303,15 +304,22 @@ export function TableColumnPicker<Id extends string>({
   label,
   columns,
   alwaysVisibleLabel = 'always visible',
+  allOptionalLabel,
   visibleColumns,
   onVisibilityChange,
   className,
   ...props
 }: TableColumnPickerProps<Id>) {
-  function toggle(id: Id, checked: boolean) {
+  const optionalIds = columns.filter((column) => !column.alwaysVisible).map(({ id }) => id);
+  const allVisible = optionalIds.every((id) => visibleColumns.has(id));
+  const mixed = !allVisible && optionalIds.some((id) => visibleColumns.has(id));
+
+  function toggle(ids: readonly Id[], checked: boolean) {
     const next = new Set(visibleColumns);
-    if (checked) next.add(id);
-    else next.delete(id);
+    for (const id of ids) {
+      if (checked) next.add(id);
+      else next.delete(id);
+    }
     for (const column of columns) {
       if (column.alwaysVisible) next.add(column.id);
     }
@@ -321,12 +329,22 @@ export function TableColumnPicker<Id extends string>({
   return (
     <fieldset {...props} className={classes('s2g-choice-group s2g-table-columns', className)}>
       <legend>{label}</legend>
+      {allOptionalLabel && optionalIds.length > 0 && (
+        <label className="s2g-choice">
+          <Checkbox
+            checked={allVisible}
+            indeterminate={mixed}
+            onChange={(event) => toggle(optionalIds, event.currentTarget.checked)}
+          />
+          {allOptionalLabel}
+        </label>
+      )}
       {columns.map((column) => (
         <label key={column.id} className="s2g-choice">
           <Checkbox
             checked={column.alwaysVisible || visibleColumns.has(column.id)}
             disabled={column.alwaysVisible}
-            onChange={(event) => toggle(column.id, event.currentTarget.checked)}
+            onChange={(event) => toggle([column.id], event.currentTarget.checked)}
           />
           {column.alwaysVisible ? `${column.label} (${alwaysVisibleLabel})` : column.label}
         </label>
