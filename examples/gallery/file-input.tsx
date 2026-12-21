@@ -20,7 +20,7 @@ export function FileInputDemo() {
       </FormField>
       <FormField
         label="Attachments"
-        hint="PDF or PNG, up to 2 MB each and 3 MB total. Files stay on your device."
+        hint="Up to 3 PDF or PNG files, 2 MB each and 3 MB total. Files stay on your device."
       >
         <FileInput
           {...sizeProps}
@@ -31,6 +31,7 @@ export function FileInputDemo() {
           dropLabel="Drop files here or choose files"
           accept=".pdf,.png,application/pdf,image/png"
           validateAccept
+          maxFiles={3}
           maxFileSize={2_000_000}
           maxTotalSize={3_000_000}
           formatError="Choose a PDF or PNG file."

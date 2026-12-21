@@ -7,12 +7,14 @@ import {
   useRef,
   useState,
 } from 'react';
-import { formatFileSize } from '@slop2gether/theme/components/file-input.mjs';
+import { formatFileSize, getFileCountError } from '@slop2gether/theme/components/file-input.mjs';
 import type { ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
 
 type FileValidation = {
   validateAccept?: boolean;
+  maxFiles?: number;
+  fileCountError?: string;
   maxFileSize?: number;
   maxTotalSize?: number;
   totalSizeError?: string;
@@ -166,7 +168,9 @@ function useFileSelection(
   const invalid = rows.filter((row) => row.error);
   const first = invalid[0];
   const total = selectionTotal(files, rules, `${baseId}-total`);
-  const message = first ? `${first.file.name}: ${first.error}` : total.error;
+  const countError = getFileCountError(files.length, rules.maxFiles, rules.fileCountError);
+  const countId = `${baseId}-count`;
+  const message = first ? `${first.file.name}: ${first.error}` : countError || total.error;
   useEffect(() => {
     if (!message) return;
     const field = input.current!;
@@ -175,11 +179,14 @@ function useFileSelection(
   }, [input, message]);
 
   const descriptions = [describedBy, ...invalid.map((row) => row.id)];
+  if (countError) descriptions.push(countId);
   if (total.size || total.error) descriptions.push(total.id);
   return {
     input,
     setFiles,
     rows,
+    countError,
+    countId,
     invalid: !!message,
     total,
     describedBy: descriptions.filter(Boolean).join(' ') || undefined,
@@ -196,6 +203,8 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     locale,
     removeLabel = (name) => `Remove ${name}`,
     validateAccept,
+    maxFiles,
+    fileCountError,
     maxFileSize,
     maxTotalSize,
     totalSizeError,
@@ -206,12 +215,12 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   ref,
 ) {
   const { inputProps, prompt } = useDropZone(props);
-  const { input, setFiles, rows, invalid, describedBy, total } = useFileSelection(
-    props.form,
-    inputProps['aria-describedby'],
-    {
+  const { input, setFiles, rows, invalid, describedBy, countError, countId, total } =
+    useFileSelection(props.form, inputProps['aria-describedby'], {
       accept: props.accept,
       validateAccept,
+      maxFiles: props.multiple ? maxFiles : undefined,
+      fileCountError,
       maxFileSize,
       maxTotalSize,
       formatError,
@@ -219,8 +228,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       totalSizeError,
       showTotalSize,
       locale,
-    },
-  );
+    });
   useImperativeHandle(ref, () => input.current!, []);
 
   return (
@@ -238,6 +246,11 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
         }}
       />
       {prompt}
+      {props.multiple && maxFiles !== undefined && (
+        <span className="s2g-file-error" id={countId} role="status">
+          {countError}
+        </span>
+      )}
       <ul role="list" aria-live="polite">
         {rows.map(({ file, id, error }, index) => (
           <li key={index}>
