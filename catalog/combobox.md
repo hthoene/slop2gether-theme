@@ -40,8 +40,11 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
     </button>
     <div popover="manual" tabindex="-1">
       <div role="listbox" id="airports" aria-label="Destination airports">
-        <div role="option" id="city" aria-selected="false">London City</div>
-        <div role="option" id="heathrow" aria-selected="false">London Heathrow</div>
+        <div role="group" aria-labelledby="london">
+          <h3 id="london">London</h3>
+          <div role="option" id="city" aria-selected="false">London City</div>
+          <div role="option" id="heathrow" aria-selected="false">London Heathrow</div>
+        </div>
       </div>
       <div role="status"></div>
     </div>
@@ -53,6 +56,9 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
 - Open on input, click, tap or Up/Down. Keep both `aria-expanded` values synchronized.
   For static options, match typed text anywhere in the label, ignoring case. Highlight the
   first match.
+- Optionally wrap related options in a `role="group"` labelled by its visible heading.
+  Omit empty groups. Keep ungrouped options directly in the listbox. Skip headings during
+  navigation and selection.
 - Keep focus in the input. Up and Down wrap through results. Set `aria-activedescendant` to
   the highlighted option ID, mark that option `aria-selected="true"` and scroll it into view.
   Preserve normal text editing and IME composition.
@@ -79,9 +85,9 @@ export function Destination() {
         onValueChange={setAirport}
         listLabel="Destination airports"
         options={[
-          { value: 'LCY', label: 'London City' },
-          { value: 'LHR', label: 'London Heathrow' },
-          { value: 'JFK', label: 'New York John F. Kennedy International' },
+          { value: 'LCY', label: 'London City', group: 'London' },
+          { value: 'LHR', label: 'London Heathrow', group: 'London' },
+          { value: 'JFK', label: 'New York John F. Kennedy International', group: 'New York' },
         ]}
       />
     </FormField>
@@ -94,6 +100,13 @@ Use stable, unique nonempty values. Keep the confirmed value in the parent and r
 to skip focus and submission. The ref and label target the visible input. Localize `listLabel`,
 `toggleLabel` and `emptyMessage`. The wrapper accepts `className` and `style`, including
 `--s2g-combobox-height` for the maximum popup height (default `16rem`).
+
+### Group suggestions
+
+Set `group` on each related option to the same localized heading. Omit it for a flat list.
+Ungrouped options (including blank headings) appear first, followed by groups in order of
+first appearance. Options keep their order within each group. Local search matches option
+labels only. Groups disappear when none of their options match.
 
 ### Load suggestions as you type
 
@@ -116,7 +129,7 @@ loaded results, even if it is missing from the initial list.
 ```
 
 - Supply a stable function `searchAirports(query, signal)` returning a promise of options.
-  The query is trimmed. Results appear in the returned order without local filtering. Resolve
+  The query is trimmed. Results use the same grouping rules without local filtering. Resolve
   with `[]` for no matches and reject on failure. Editing the query starts another search.
 - Pass the `AbortSignal` to your data source. Changing the query or loader, closing the popup
   or unmounting cancels the request. Late results and errors are ignored even if the data

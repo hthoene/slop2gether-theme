@@ -43,8 +43,14 @@ This example shows the closed state after adding Typography. Implement the popup
       </button>
       <div popover="manual" tabindex="-1">
         <div role="listbox" id="topics" aria-label="Available topics">
-          <div role="option" id="color" aria-selected="false">Color theory</div>
-          <div role="option" id="motion" aria-selected="false">Motion design</div>
+          <div role="group" aria-labelledby="visual">
+            <h3 id="visual">Visual design</h3>
+            <div role="option" id="color" aria-selected="false">Color theory</div>
+          </div>
+          <div role="group" aria-labelledby="interaction">
+            <h3 id="interaction">Interaction</h3>
+            <div role="option" id="motion" aria-selected="false">Motion design</div>
+          </div>
         </div>
         <div role="status"></div>
       </div>
@@ -87,9 +93,9 @@ export function Topics() {
     <FormField label="Workshop topics">
       <MultiSelect
         options={[
-          { value: 'type', label: 'Typography' },
-          { value: 'color', label: 'Color theory' },
-          { value: 'motion', label: 'Motion design' },
+          { value: 'type', label: 'Typography', group: 'Visual design' },
+          { value: 'color', label: 'Color theory', group: 'Visual design' },
+          { value: 'motion', label: 'Motion design', group: 'Interaction' },
         ]}
         name="topics"
         value={selected}
@@ -106,6 +112,10 @@ export function Topics() {
 For local filtering, pass the complete list with unique, nonempty option values. Keep `value`
 in selection order without duplicates. Reset it to `[]` to clear all choices. Read values with
 `formData.getAll('topics')`. Add FormField styles if using the wrapper.
+
+Set `group` on initial or loaded options to [group suggestions](combobox.md#group-suggestions).
+Only groups with matching, unselected options appear. Arrow keys skip headings. Adding the
+last available option in a group hides the heading until a choice becomes available again.
 
 The ref, label and field descriptions target the search input. Localize `selectedLabel`,
 `removeLabel={(label) => ...}` and `allSelectedMessage` alongside the Combobox labels and

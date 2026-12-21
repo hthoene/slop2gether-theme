@@ -1,0 +1,117 @@
+import { useEffect, useMemo, useState } from 'react';
+
+export type ComboboxOption = { value: string; label: string; group?: string };
+export type ComboboxSource = {
+  options: readonly ComboboxOption[];
+  loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ComboboxOption[]>;
+};
+
+type Suggestions = {
+  matches: readonly ComboboxOption[];
+  groups: { name: string; options: readonly ComboboxOption[]; start: number }[];
+  state?: 'loading' | 'error';
+};
+
+export type ResultsSnapshot = Suggestions & { active: number };
+
+function groupSuggestions(options: readonly ComboboxOption[], term?: string): Suggestions {
+  if (!term && !options.some((option) => option.group)) {
+    return { matches: options, groups: [{ name: '', options, start: 0 }] };
+  }
+  const byGroup = new Map<string, ComboboxOption[]>([['', []]]);
+  for (const option of options) {
+    const name = option.group?.trim() ?? '';
+    const items = byGroup.get(name) ?? [];
+    byGroup.set(name, items);
+    if (!term || option.label.toLocaleLowerCase().includes(term)) items.push(option);
+  }
+
+  const matches: ComboboxOption[] = [];
+  const groups = [];
+  for (const [name, items] of byGroup) {
+    if (!items.length) continue;
+    groups.push({ name, options: items, start: matches.length });
+    for (const item of items) matches.push(item);
+  }
+  return { matches, groups };
+}
+
+export function useSuggestions(
+  { options, loadOptions }: ComboboxSource,
+  query?: string,
+): Suggestions {
+  const term = query?.trim();
+  const request = useMemo(
+    () => (loadOptions && term ? (signal: AbortSignal) => loadOptions(term, signal) : undefined),
+    [term, loadOptions],
+  );
+  const [response, setResponse] = useState<Suggestions & { request: typeof request }>();
+
+  useEffect(() => {
+    if (!request) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    const run = async () => {
+      try {
+        const matches = await request(signal);
+        if (!signal.aborted) setResponse({ request, ...groupSuggestions(matches) });
+      } catch {
+        if (!signal.aborted) setResponse({ request, matches: [], groups: [], state: 'error' });
+      }
+    };
+
+    void run();
+    return () => controller.abort();
+  }, [request]);
+
+  if (!request) return groupSuggestions(options, term?.toLocaleLowerCase());
+  return response?.request === request ? response : { matches: [], groups: [], state: 'loading' };
+}
+
+export function ResultOptions({
+  results,
+  listId,
+  choose,
+}: {
+  results: ResultsSnapshot;
+  listId: string;
+  choose: (option: ComboboxOption) => void;
+}) {
+  return results.groups.map(({ name, options, start }) => {
+    const rows = options.map((option, index) => (
+      <div
+        role="option"
+        key={option.value}
+        id={listId + '-' + (start + index)}
+        aria-selected={start + index === results.active}
+        onClick={() => choose(option)}
+      >
+        {option.label}
+      </div>
+    ));
+    if (!name) return rows;
+    const heading = listId + '-group-' + start;
+    return (
+      <div key={name} role="group" aria-labelledby={heading}>
+        <h3 id={heading}>{name}</h3>
+        {rows}
+      </div>
+    );
+  });
+}
+
+export type ResultLabels = {
+  listLabel?: string;
+  loadingMessage?: string;
+  errorMessage?: string;
+  emptyMessage?: string;
+};
+
+export function resultMessage(results: Suggestions | undefined, labels: ResultLabels) {
+  if (!results || results.matches.length) return null;
+  if (results.state === 'loading') return labels.loadingMessage ?? 'Loading suggestions…';
+  if (results.state === 'error')
+    return labels.errorMessage ?? 'Could not load suggestions. Try again.';
+  return labels.emptyMessage ?? 'No matches. Try a different search.';
+}
