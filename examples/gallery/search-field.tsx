@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'react';
-import { FormField, SearchField } from '@slop2gether/react';
+import { FormField, Highlight, SearchField, SettingRow, Switch } from '@slop2gether/react';
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 
-const projects = ['Garden journal', 'Studio notes', 'Studio portraits', 'Travel sketches'];
+const projects = [
+  'Café interiors',
+  'Garden journal',
+  'Studio notes',
+  'Studio portraits',
+  'Travel sketches',
+];
 
 export function SearchFieldDemo() {
   const [query, setQuery] = useState('Studio');
   const [resultQuery, setResultQuery] = useState(query);
+  const [ignoreAccents, setIgnoreAccents] = useState(false);
   const loading = query !== resultQuery;
 
   useEffect(() => {
@@ -14,13 +22,16 @@ export function SearchFieldDemo() {
     return () => window.clearTimeout(timer);
   }, [loading, query]);
 
-  const matches = projects.filter((name) =>
-    name.toLowerCase().includes(resultQuery.trim().toLowerCase()),
-  );
+  const term = resultQuery.trim();
+  const matcher = createHighlightMatcher(term, { ignoreAccents });
+  const matches = term ? projects.filter(matcher.test) : projects;
 
   return (
-    <div>
-      <FormField label="Search projects" hint="Type to search. Press Escape to clear.">
+    <div className="field-demo">
+      <FormField
+        label="Search projects"
+        hint="Try “cafe” with Ignore accents on and off. Press Escape to clear."
+      >
         <SearchField
           value={query}
           loading={loading}
@@ -35,9 +46,19 @@ export function SearchFieldDemo() {
           clearLabel="Clear project search"
         />
       </FormField>
+      <SettingRow label="Ignore accents">
+        <Switch
+          checked={ignoreAccents}
+          onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+        />
+      </SettingRow>
       <ul aria-busy={loading} style={{ minBlockSize: `${projects.length}lh` }}>
         {matches.map((name) => (
-          <li key={name}>{name}</li>
+          <li key={name}>
+            <Highlight query={term} ignoreAccents={ignoreAccents}>
+              {name}
+            </Highlight>
+          </li>
         ))}
       </ul>
     </div>
