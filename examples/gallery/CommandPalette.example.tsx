@@ -61,9 +61,9 @@ function CommandPaletteDemo() {
   return (
     <>
       <p>
-        Choose “Show drafts” and reopen the palette to see why two commands are unavailable. Search
-        for “status issues published” to find only sent issues. Screen readers announce “Alt key
-        plus 2” for “Show drafts”. “Reverse issue order” shows a sample sequence without binding it.
+        Search for “Alt+2” to find drafts or “status issues published” to find sent issues. Try
+        “Ctrl+K R” or “Control” to find the sample sequence for reversing the order. Choose “Show
+        drafts”, reopen the palette and clear the search to see why two commands are unavailable.
       </p>
       <Button
         aria-haspopup="dialog"

@@ -14,7 +14,7 @@ import { Dialog } from './dialog.js';
 import { Highlight } from './highlight.js';
 import type { KeyboardShortcutProps } from './keyboard-shortcut.js';
 import { SearchField } from './search-field.js';
-import { ShortcutHint, type Shortcut } from './shortcut-hint.js';
+import { ShortcutHint, shortcutTerms, type Shortcut } from './shortcut-hint.js';
 
 export type CommandPaletteItem = {
   value: string;
@@ -45,13 +45,14 @@ export type CommandPaletteProps = Omit<
   hint?: string;
 };
 
-function matchCommands(
-  items: readonly CommandPaletteItem[],
-  query: string,
-  recentValues?: readonly string[],
-) {
+type CommandSource = Pick<CommandPaletteProps, 'items' | 'recentValues' | 'shortcutLabels'>;
+
+function matchCommands({ items, recentValues, shortcutLabels }: CommandSource, query: string) {
   const terms = query.match(/\S+/g) ?? [];
-  const patterns = terms.map(highlightPattern);
+  const patterns = terms.map((term) => ({
+    pattern: highlightPattern(term),
+    key: term.toLowerCase(),
+  }));
   const byGroup = new Map<string | null, CommandPaletteItem[]>();
   const recent = new Set(terms.length ? [] : recentValues);
   if (recent.size) {
@@ -70,14 +71,16 @@ function matchCommands(
     const actions = byGroup.get(name) ?? [];
     byGroup.set(name, actions);
     if (recent.has(item.value)) continue;
-    if (
-      patterns.every(
-        (pattern) =>
-          pattern.test(name) || pattern.test(item.label) || pattern.test(item.keywords ?? ''),
-      )
-    ) {
-      actions.push(item);
-    }
+    let keys: Set<string> | undefined;
+    const matched = patterns.every(({ pattern, key }) => {
+      if (pattern.test(name) || pattern.test(item.label) || pattern.test(item.keywords ?? '')) {
+        return true;
+      }
+      if (!item.shortcut) return false;
+      keys ??= shortcutTerms(item.shortcut, shortcutLabels, terms.length > 1);
+      return keys.has(key);
+    });
+    if (matched) actions.push(item);
   }
 
   const matches: CommandPaletteItem[] = [];
@@ -90,16 +93,12 @@ function matchCommands(
   return { groups, matches, terms };
 }
 
-function useCommands({
-  items,
-  recentValues,
-  onAction,
-}: Pick<CommandPaletteProps, 'items' | 'recentValues' | 'onAction'>) {
+function useCommands(source: CommandSource, onAction: CommandPaletteProps['onAction']) {
   const dialog = useRef<HTMLDialogElement>(null);
   const selected = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [value, setValue] = useState<string>();
-  const { groups, matches, terms } = matchCommands(items, query, recentValues);
+  const { groups, matches, terms } = matchCommands(source, query);
   const enabled = matches.filter((item) => !item.disabled);
   const current = enabled.find((item) => item.value === value) ?? enabled[0];
   const active = matches.indexOf(current);
@@ -264,7 +263,7 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
     ref,
   ) {
     const id = useId();
-    const commands = useCommands({ items, recentValues, onAction });
+    const commands = useCommands({ items, recentValues, shortcutLabels }, onAction);
     const { dialog, matches, active } = commands;
     useImperativeHandle(ref, () => dialog.current!, []);
 

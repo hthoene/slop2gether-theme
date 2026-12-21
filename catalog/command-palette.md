@@ -72,8 +72,8 @@ use the React component. Keep IDs unique across instances.
 
 - Focus the trigger before calling `showModal()` so [Dialog](dialog.md) restores focus on
   dismissal. Keep search first in the tab order. Select the existing query on focus.
-- Split the query on whitespace. Match every term against the command's group heading, label
-  or keywords in any order. Ignore case and treat punctuation literally.
+- Split the query on whitespace. Match every term against the command's group heading, label,
+  keywords or shortcut in any order. Ignore case and treat punctuation literally.
 - Pass the terms as an array to [Highlight](highlight.md) to mark matches in headings and labels.
   Underline matches in the active row to preserve its contrast. Start with the first enabled match.
   Clear search restores the full list and focuses the field.
@@ -169,6 +169,10 @@ the [KeyboardShortcut](keyboard-shortcut.md) after the label inside the option. 
 below the label when space is tight. The palette registers no shortcuts or extra focus stops.
 Pass `shortcutLabels={{ keyNames: { Alt: 'Alt key' }, then: 'then' }}` to `CommandPalette` to
 localize spoken key names and the visible and spoken step separator in recent and filtered results.
+
+Search by whole key symbols or words in `keyNames` to avoid partial matches such as “ct” for
+“Ctrl”. With `Ctrl` named “Control”, try “Ctrl+K R”, “Control + K then R” or “Control” to find
+the sequence above. Combine shortcut terms with text, such as “draft Alt+2”.
 
 Set `disabled: true` to keep an unavailable command searchable. Supply a short, localized
 `disabledReason` to replace its shortcut and describe the option to screen readers. A missing
