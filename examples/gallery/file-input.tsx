@@ -52,7 +52,7 @@ export function FileInputDemo() {
         label="Attachments"
         hint={
           `Nonempty PDF or PNG files, up to ${perFile} each and ${total} total. ` +
-          'Add a file twice to see the duplicate hint. Files stay on your device.'
+          'Add a file twice to try the duplicate filter. Files stay on your device.'
         }
       >
         <FileInput
@@ -64,6 +64,7 @@ export function FileInputDemo() {
           multiple
           appendFiles
           duplicateHint="Possible duplicate"
+          duplicatesOnlyLabel="Possible duplicates only"
           invalidOnlyLabel="Invalid only"
           firstErrorLabel="Go to first invalid file"
           removeInvalidLabel="Remove invalid files"
