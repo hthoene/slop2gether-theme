@@ -6,6 +6,7 @@ import {
   EmptyState,
   ExpandableTableRow,
   FormField,
+  Highlight,
   Pagination,
   SearchField,
   Select,
@@ -16,6 +17,7 @@ import {
   TableSelectionCell,
   type SortDirection,
 } from '@slop2gether/react';
+import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
 import { reports } from './reports';
 
 const disabledIds = new Set(reports.filter((report) => report.locked).map((report) => report.file));
@@ -41,13 +43,13 @@ type Column = (typeof optionalColumns)[number];
 type ColumnId = (typeof columns)[number]['id'];
 type Sort = { column: 'title' | 'file' | 'rows'; direction: SortDirection };
 
-function findReports({ query, range }: typeof initialFilters, sort?: Sort) {
-  const term = query.trim().toLowerCase();
+function findReports(terms: string[], range: string, sort?: Sort) {
+  const patterns = terms.map(highlightPattern);
   const limit = ranges.find(({ id }) => id === range);
   const matches = reports.filter(
     ({ title, file, rows }) =>
-      (title.toLowerCase().includes(term) || file.toLowerCase().includes(term)) &&
-      (!limit || limit.matches(rows)),
+      (!limit || limit.matches(rows)) &&
+      patterns.every((pattern) => pattern.test(title) || pattern.test(file)),
   );
   if (!sort) return matches;
   const { column, direction } = sort;
@@ -76,7 +78,7 @@ function ReportFilters({ search, filters, onChange }: ReportFiltersProps) {
         <FormField label="Search exports" style={{ flex: '2 1 14rem' }}>
           <SearchField
             ref={search}
-            placeholder="Report or file name"
+            placeholder="Report and file name"
             value={query}
             clearLabel="Clear export search"
             onChange={(event) => onChange({ ...filters, query: event.target.value })}
@@ -173,6 +175,7 @@ type ReportTableProps = ReportHeadersProps & {
   compact: boolean;
   stickyColumnHeaders: boolean;
   items: typeof reports;
+  terms: string[];
   expansion: {
     expandedIds: Set<string>;
     onExpansionChange: (ids: Set<string>) => void;
@@ -183,6 +186,7 @@ type ReportTableProps = ReportHeadersProps & {
 
 function ReportTable({
   items,
+  terms,
   compact,
   stickyColumnHeaders,
   selectedIds,
@@ -218,7 +222,12 @@ function ReportTable({
           <ExpandableTableRow
             key={values.file}
             rowId={values.file}
-            label={locked ? `${title} (locked)` : title}
+            label={
+              <span>
+                <Highlight query={terms}>{title}</Highlight>
+                {locked && ' (locked)'}
+              </span>
+            }
             {...expansion}
             colSpan={2 + headers.optional.length}
             details={
@@ -234,7 +243,11 @@ function ReportTable({
           >
             {headers.optional.map(({ id }) => (
               <td key={id} data-numeric={id !== 'file' || undefined}>
-                <bdi>{id === 'rows' ? values.rows.toLocaleString('en-US') : values[id]}</bdi>
+                <bdi>
+                  {id === 'file' && <Highlight query={terms}>{values.file}</Highlight>}
+                  {id === 'rows' && values.rows.toLocaleString('en-US')}
+                  {id === 'size' && values.size}
+                </bdi>
               </td>
             ))}
           </ExpandableTableRow>
@@ -253,7 +266,8 @@ function useReports() {
   const [expandedIds, setExpandedIds] = useState(new Set<string>());
   const [selectedIds, setSelectedIds] = useState(new Set<string>());
   const [sort, setSort] = useState<Sort>();
-  const matches = findReports(filters, sort);
+  const terms = filters.query.match(/\S+/g) ?? [];
+  const matches = findReports(terms, filters.range, sort);
   const start = (page - 1) * pageSize;
   const items = matches.slice(start, start + pageSize);
 
@@ -282,6 +296,7 @@ function useReports() {
     picker: { columns, visibleColumns: visible, onVisibilityChange: changeColumns },
     table: {
       items,
+      terms,
       expansion: { expandedIds, onExpansionChange: setExpandedIds },
       selectedIds,
       onSelectionChange: setSelectedIds,

@@ -205,7 +205,7 @@ export type ExpandableTableRowProps<Id extends string | number> = Omit<
   'children'
 > & {
   rowId: Id;
-  label: string;
+  label: ReactNode;
   expandedIds: ReadonlySet<Id>;
   onExpansionChange: (expanded: Set<Id>) => void;
   colSpan: number;
