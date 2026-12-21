@@ -1,5 +1,15 @@
-import { useState } from 'react';
-import { Badge, Button, Card, CopyButton, Slider, type CardProps } from '@slop2gether/react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  Badge,
+  Button,
+  Card,
+  ColorField,
+  CopyButton,
+  Disclosure,
+  Slider,
+  type CardProps,
+} from '@slop2gether/react';
+import { contrastRatio } from './theme-variables';
 
 const defaults = { padding: 1.25, gap: 0.75, radius: 1.125 };
 const controls = [
@@ -12,7 +22,32 @@ function rem(value: number) {
   return `${value}rem`;
 }
 
-function Workshop({ style }: Pick<CardProps, 'style'>) {
+function readColors(element: HTMLElement) {
+  const style = getComputedStyle(element);
+  function color(name: string) {
+    const value = style.getPropertyValue(name).trim();
+    return value.replace(/^#(\w)(\w)(\w)$/, '#$1$1$2$2$3$3');
+  }
+  return {
+    backdrop: color('--s2g-surface-sunken'),
+    text: color('--s2g-text'),
+    body: color('--s2g-text-secondary'),
+    background: color('--s2g-surface'),
+  };
+}
+
+type Colors = ReturnType<typeof readColors>;
+
+function Workshop({ style, colors }: Pick<CardProps, 'style'> & { colors: Colors }) {
+  const { backdrop, background, text, body } = colors;
+  const titleContrast = useMemo(
+    () => contrastRatio(backdrop, background, text),
+    [backdrop, background, text],
+  );
+  const bodyContrast = useMemo(
+    () => contrastRatio(backdrop, background, body),
+    [backdrop, background, body],
+  );
   return (
     <div>
       <h2>{style ? 'Custom' : 'Default'}</h2>
@@ -27,54 +62,125 @@ function Workshop({ style }: Pick<CardProps, 'style'>) {
           <Badge variant="success">3 seats left</Badge>
         </div>
       </Card>
+      <p role="status">
+        Contrast · Title <strong>{titleContrast}</strong>
+        {' · '}Body <strong>{bodyContrast}</strong>
+      </p>
     </div>
   );
 }
 
-export function ThemePreview() {
-  const [values, setValues] = useState(defaults);
-  const style = {
-    '--s2g-card-padding': rem(values.padding),
-    '--s2g-card-gap': rem(values.gap),
-    '--s2g-card-radius': rem(values.radius),
-  };
+function CardExport({ style }: { style: Record<string, string> }) {
   const declarations = Object.entries(style).map(([name, value]) => `  ${name}: ${value};`);
   const css = `.workshop-card {\n${declarations.join('\n')}\n}`;
 
   return (
-    <div className="theme-preview">
-      <div className="bar">
-        {controls.map(({ key, label, min, max }) => (
-          <Slider
-            key={key}
-            label={label}
-            min={min}
-            max={max}
-            step={0.125}
-            value={values[key]}
-            formatValue={rem}
-            onChange={(event) => setValues({ ...values, [key]: event.currentTarget.valueAsNumber })}
-          />
-        ))}
-        <Button onClick={() => setValues(defaults)}>Reset card</Button>
-      </div>
-      <div className="theme-comparison">
-        <Workshop />
-        <Workshop style={style} />
-      </div>
-      <div className="theme-export">
-        <pre>
-          <code>{css}</code>
-        </pre>
-        <div className="field-demo">
-          <p>
-            Add the <code>workshop-card</code> class to a card inside your theme.
-          </p>
-          <CopyButton text={css} variant="primary" successMessage="CSS copied">
-            Copy CSS
-          </CopyButton>
-        </div>
+    <div className="theme-export">
+      <pre dir="ltr">
+        <code>{css}</code>
+      </pre>
+      <div className="field-demo">
+        <p>
+          Add the <code>workshop-card</code> class to a card inside your theme.
+        </p>
+        <CopyButton text={css} variant="primary" successMessage="CSS copied">
+          Copy CSS
+        </CopyButton>
       </div>
     </div>
+  );
+}
+
+type SpacingProps = {
+  values: typeof defaults;
+  setValues: (values: typeof defaults) => void;
+  resetCard: () => void;
+};
+
+function CardSpacing({ values, setValues, resetCard }: SpacingProps) {
+  return (
+    <div className="bar">
+      {controls.map(({ key, label, min, max }) => (
+        <Slider
+          key={key}
+          label={label}
+          min={min}
+          max={max}
+          step={0.125}
+          value={values[key]}
+          formatValue={rem}
+          onChange={(event) => setValues({ ...values, [key]: event.currentTarget.valueAsNumber })}
+        />
+      ))}
+      <Button onClick={resetCard}>Reset card</Button>
+    </div>
+  );
+}
+
+function CardEditor({ original }: { original: Colors }) {
+  const [values, setValues] = useState(defaults);
+  const [colors, setColors] = useState<{ text?: string; background?: string }>({});
+  const [reset, setReset] = useState(0);
+  const custom = { ...original, ...colors, body: colors.text ?? original.body };
+
+  function resetCard() {
+    setValues(defaults);
+    setColors({});
+    setReset(reset + 1);
+  }
+
+  const style = {
+    ...(colors.text && { '--s2g-text': colors.text, '--s2g-text-secondary': 'var(--s2g-text)' }),
+    ...(colors.background && { '--s2g-card-background': colors.background }),
+    '--s2g-card-padding': rem(values.padding),
+    '--s2g-card-gap': rem(values.gap),
+    '--s2g-card-radius': rem(values.radius),
+  };
+  return (
+    <>
+      <CardSpacing values={values} setValues={setValues} resetCard={resetCard} />
+      <div className="bar" key={reset}>
+        <ColorField
+          label="Text color"
+          pickerLabel="Choose text color"
+          hint="Applies to the title and body."
+          value={custom.text}
+          onValueChange={(text) => setColors({ ...colors, text })}
+        />
+        <ColorField
+          label="Background color"
+          pickerLabel="Choose background color"
+          value={custom.background}
+          onValueChange={(background) => setColors({ ...colors, background })}
+        />
+      </div>
+      <div className="theme-comparison">
+        <Workshop colors={original} />
+        <Workshop style={style} colors={custom} />
+      </div>
+      <CardExport style={style} />
+    </>
+  );
+}
+
+export function ThemePreview({ theme, reset }: { theme: string; reset: number }) {
+  const preview = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [original, setOriginal] = useState<Colors>();
+
+  useLayoutEffect(() => {
+    if (open && preview.current) setOriginal(readColors(preview.current));
+  }, [open, theme]);
+
+  return (
+    <Disclosure
+      className="theme-settings"
+      summary="Customize card colors, spacing and corners"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <div className="theme-preview" ref={preview}>
+        {original && <CardEditor key={reset} original={original} />}
+      </div>
+    </Disclosure>
   );
 }

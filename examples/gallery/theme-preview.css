@@ -7,7 +7,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s2g-space-4);
 
-  & .s2g-slider {
+  & > .bar > :is(.s2g-slider, .s2g-color-field) {
     flex: 1 1 15rem;
   }
 
@@ -32,6 +32,13 @@
 .theme-comparison {
   background: var(--s2g-surface-sunken);
   border-radius: var(--s2g-radius-md);
+
+  & p {
+    margin-block-start: var(--s2g-space-2);
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
 
   & h2 {
     margin-block-end: var(--s2g-space-2);
