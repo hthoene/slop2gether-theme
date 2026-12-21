@@ -8,6 +8,16 @@ Use a native search input with a separate button to clear just this query. Load
   <div class="s2g-form-field">
     <label for="project-search">Search projects</label>
     <div class="s2g-search-field">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+      >
+        <circle cx="7" cy="7" r="5" />
+        <path d="m11 11 3.5 3.5" />
+      </svg>
       <input
         class="s2g-text-field"
         id="project-search"

@@ -7,6 +7,17 @@
   grid-template-columns: minmax(0, 1fr);
   min-inline-size: 0;
 
+  & > svg {
+    grid-row: 1 / 2;
+    position: absolute;
+    inset-inline-start: var(--s2g-space-3);
+    align-self: center;
+    inline-size: var(--s2g-icon-size);
+    block-size: var(--s2g-icon-size);
+    color: var(--s2g-text-muted);
+    pointer-events: none;
+  }
+
   & > button {
     grid-row: 1 / 2;
     position: absolute;
@@ -25,7 +36,7 @@
       inline-size: var(--s2g-icon-size);
       block-size: var(--s2g-icon-size);
       padding: var(--s2g-space-1);
-      border-radius: var(--s2g-radius-pill);
+      border-radius: var(--s2g-radius-xs);
 
       @media (prefers-reduced-motion: no-preference) {
         transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
@@ -33,7 +44,7 @@
     }
 
     &:is(:hover, :focus-visible) > svg {
-      background: var(--s2g-surface-sunken);
+      background: var(--s2g-accent-soft);
       color: var(--s2g-text);
     }
 
@@ -64,9 +75,14 @@
     }
   }
 
+  & > svg + .s2g-text-field {
+    padding-inline-start: calc(var(--s2g-space-3) + var(--s2g-icon-size) + var(--s2g-space-2));
+  }
+
   & > .s2g-search-results {
     margin-block-start: var(--s2g-space-1);
     color: var(--s2g-text-muted);
+    font-size: var(--s2g-font-size-sm);
     font-variant-numeric: tabular-nums;
     text-align: end;
     overflow-wrap: anywhere;

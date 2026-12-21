@@ -44,6 +44,16 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
 
   return (
     <div className="s2g-search-field">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
+        <circle cx="7" cy="7" r="5" />
+        <path d="m11 11 3.5 3.5" />
+      </svg>
       <TextField
         {...props}
         ref={input}

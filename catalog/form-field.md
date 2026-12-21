@@ -39,7 +39,7 @@ a conflict after saving a project.
   first invalid control or the [ErrorSummary](error-summary.md) once the messages are rendered.
   Avoid moving focus during editing.
 - **Layout** — Labels and messages wrap to the available width. Leave room for multiple lines.
-  Adjust `--s2g-space-1` on the wrapper to change the gap.
+  Adjust `--s2g-space-2` on the wrapper to change the gap.
 
 ## React
 

@@ -2,12 +2,19 @@
   :is(.s2g-form-field, .s2g-form-group) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s2g-space-1);
+  gap: var(--s2g-space-2);
+  align-content: start;
   min-inline-size: 0;
   overflow-wrap: anywhere;
 
-  &:where(.s2g-form-field) > label {
+  &:where(.s2g-form-field) > label,
+  &:where(.s2g-form-group) > legend {
+    line-height: var(--s2g-line-height-tight);
     font-weight: var(--s2g-weight-semibold);
+  }
+
+  & > :is(.s2g-form-field-hint, .s2g-form-field-error) {
+    font-size: var(--s2g-font-size-sm);
   }
 
   & > .s2g-form-field-hint {

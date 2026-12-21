@@ -1,14 +1,48 @@
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-error-summary {
+  --_s2g-fold: var(--s2g-space-4);
+
+  position: relative;
+  isolation: isolate;
   box-sizing: border-box;
   min-inline-size: 0;
   padding: var(--s2g-error-summary-padding, var(--s2g-space-3) var(--s2g-space-4));
-  border: var(--s2g-border-width) solid var(--s2g-danger);
   border-radius: var(--s2g-radius-sm);
-  background: var(--s2g-danger-soft);
   color: var(--s2g-text);
   overflow-wrap: anywhere;
 
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+  }
+
+  &::before {
+    inset: 0;
+    border-radius: inherit;
+    background: var(--s2g-danger-soft);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--_s2g-fold)) 0,
+      100% var(--_s2g-fold),
+      100% 100%,
+      0 100%
+    );
+  }
+
+  &::after {
+    top: 0;
+    right: 0;
+    width: var(--_s2g-fold);
+    height: var(--_s2g-fold);
+    border-bottom-left-radius: var(--s2g-radius-xs);
+    background: var(--s2g-danger);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+  }
+
   & > :is(strong, h1, h2, h3, h4, h5, h6) {
+    display: block;
+    padding-right: var(--_s2g-fold);
     margin: 0;
     font: inherit;
     letter-spacing: inherit;
@@ -20,6 +54,10 @@
     padding-inline-start: var(--s2g-space-4);
   }
 
+  & > ul > li + li {
+    margin-block-start: var(--s2g-space-1);
+  }
+
   & li::marker {
     color: var(--s2g-danger);
   }
@@ -29,10 +67,12 @@
     align-items: center;
     min-block-size: var(--s2g-control-height);
     color: inherit;
+    border-radius: var(--s2g-radius-xs);
     text-decoration: underline;
     text-underline-offset: 0.2em;
 
     &:hover {
+      text-decoration-color: var(--s2g-danger);
       text-decoration-thickness: var(--s2g-focus-width);
     }
   }

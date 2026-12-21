@@ -12,7 +12,9 @@
     padding: var(--s2g-space-1) var(--s2g-space-2);
     border: var(--s2g-border-width) solid var(--s2g-border-control);
     border-radius: inherit;
-    background: var(--s2g-surface-sunken);
+    background: var(--s2g-surface);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--s2g-weight-medium);
     color: var(--s2g-affix-color, var(--s2g-text-secondary));
     overflow-wrap: anywhere;
     line-height: var(--s2g-line-height-tight);
@@ -38,6 +40,24 @@
   & > :not(:last-child) {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:focus-within) > span {
+      transition: border-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+  }
+
+  &:where(:has(> .s2g-text-field:read-write:hover)) > span {
+    border-color: var(--s2g-text-secondary);
+  }
+
+  &:focus-within > span {
+    border-color: var(--s2g-accent-text);
+  }
+
+  &:has(> .s2g-text-field:enabled:is([aria-invalid='true'], :user-invalid)) > span {
+    border-color: var(--s2g-danger);
   }
 
   &:has(> .s2g-text-field:focus-visible) {
