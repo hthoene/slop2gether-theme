@@ -176,7 +176,7 @@
     },
     {
       "name": "Tabs",
-      "useWhen": "Switch between related views in place while preserving unfinished input.",
+      "useWhen": "Switch between related views in place, skipping disabled tabs and preserving unfinished input.",
       "selector": ".s2g-tabs",
       "spec": "tabs.md"
     },
