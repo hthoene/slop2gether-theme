@@ -29,8 +29,9 @@ With CSS alone, supply the following behavior in the application. Give the first
 ID and name the separator after it. Keep both panels focusable so each can scroll independently.
 
 - Set `--s2g-panel-size` and `aria-valuenow` to the first panel's whole percentage of the space
-  excluding the separator. Update `aria-valuetext` with the percentage. Keep the value between
-  25 and 75 so both panels stay available.
+  excluding the separator. Update `aria-valuetext` with the percentage. Use the same
+  limits for dragging, keyboard controls, `aria-valuemin` and `aria-valuemax` (25 and 75 by default).
+  If a panel can shrink to zero, set `hidden` on it while collapsed.
 - Use pointer capture for mouse, touch and pen drags. Apply the movement relative to the combined
   panel width. In right-to-left layouts the first panel is on the right and grows to the left.
 - Left and Right move a vertical separator in the indicated direction by five percentage points.
@@ -44,7 +45,13 @@ ID and name the separator after it. Keep both panels focusable so each can scrol
 ```tsx
 import { ResizablePanels } from '@slop2gether/react/resizable-panels';
 
-<ResizablePanels firstLabel="Draft" secondLabel="Preview" defaultSize={45}>
+<ResizablePanels
+  firstLabel="Draft"
+  secondLabel="Preview"
+  defaultSize={45}
+  minSize={40}
+  maxSize={60}
+>
   <textarea aria-label="Draft text" />
   <p>Preview content</p>
 </ResizablePanels>;
@@ -54,6 +61,11 @@ Pass two children in reading order. React handles dragging, keyboard controls an
 resizing. The initial `defaultSize` is 50. For controlled use, pass `size` and update it from
 `onSizeChange`, which receives the first panel's percentage. Set `stackBelow` to adjust the
 breakpoint in pixels. Native attributes and the ref target the outer div.
+
+Set `minSize` (default 25) and `maxSize` (default 75) on each splitter to limit the first panel.
+For example, `maxSize={60}` reserves at least 40% for the second panel, even when stacked. React
+rounds limits to whole percentages from 0 to 100 and treats a maximum below the minimum as equal
+to the minimum. The range applies to `defaultSize`, `size` and all user changes.
 
 Load `@slop2gether/theme/base.css` and `@slop2gether/theme/components/resizable-panels.css`.
 Override `--s2g-panels-height` (12rem) and `--s2g-panels-stacked-height` (23rem) locally to
