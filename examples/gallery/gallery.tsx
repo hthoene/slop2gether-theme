@@ -27,7 +27,7 @@ import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
 import {
-  CodeExamples,
+  TemplateExamples,
   ComponentImports,
   exampleVariables,
   FavoriteImports,
@@ -187,6 +187,7 @@ const componentCards = Object.entries(examples).flatMap(([name, example]) => {
   const id = 'example-' + name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
   return component ? [{ ...component, ...example, id }] : [];
 });
+const componentIds = new Map(componentCards.map(({ name, id }) => [name, id]));
 const cards = [
   ...componentCards,
   {
@@ -458,10 +459,19 @@ function useVariableExamples() {
   return { variable, setVariable, direct, show, back };
 }
 
+type TemplateVisit = {
+  template: Card;
+  componentId: string;
+  filter: string;
+  query: string;
+  only: boolean;
+};
+
 function useGalleryFilters() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
   const [target, setTarget] = useState(linkedCard);
+  const [visit, setVisit] = useState<TemplateVisit>();
   const usage = useVariableExamples();
   const { direct, setVariable } = usage;
   const favorites = useFavorites(cards);
@@ -479,11 +489,23 @@ function useGalleryFilters() {
     );
   const hidden = target && !matches.has(target);
 
+  function visitComponent(template: Card, componentId: string) {
+    history.replaceState(history.state, '', '#' + template.id);
+    setVisit({ template, componentId, filter, query, only });
+  }
+
   useLayoutEffect(() => {
     function followLink() {
       const card = linkedCard();
       setTarget(card);
+      if (card?.id !== visit?.componentId) setVisit(undefined);
       if (!card || direct?.has(card)) return;
+      if (card === visit?.template) {
+        setFilter(visit.filter);
+        setQuery(visit.query);
+        setOnly(visit.only && names.has(card.name));
+        return;
+      }
       setVariable(undefined);
       if (!names.has(card.name)) setOnly(false);
       setFilter((group) => (group === card.group ? group : 'All'));
@@ -492,7 +514,7 @@ function useGalleryFilters() {
 
     window.addEventListener('hashchange', followLink);
     return () => window.removeEventListener('hashchange', followLink);
-  }, [direct, names, setOnly, setVariable]);
+  }, [direct, names, setOnly, setVariable, visit]);
 
   useLayoutEffect(() => {
     if (!target) return;
@@ -506,25 +528,41 @@ function useGalleryFilters() {
     article?.scrollIntoView();
   }, [target, hidden]);
 
-  return { query, setQuery, filter, setFilter, matches, target, favorites, usage };
+  return {
+    query,
+    setQuery,
+    filter,
+    setFilter,
+    matches,
+    target,
+    favorites,
+    usage,
+    visit,
+    visitComponent,
+  };
 }
 
 const resetIcon = 'M3 5v6h6 M3 11a9 9 0 1 1 2 7';
 
 type ExampleCardProps = {
   card: Card;
-  favorites: ReturnType<typeof useFavorites>;
-  current: boolean;
-  hidden: boolean;
+  filters: ReturnType<typeof useGalleryFilters>;
   direction: string;
 };
 
-function ExampleCard({ card, favorites, current, hidden, direction }: ExampleCardProps) {
+function ExampleCard({ card, filters, direction }: ExampleCardProps) {
+  const { favorites, target, matches, visit, visitComponent } = filters;
+  const current = target === card;
   const [reset, setReset] = useState(0);
   const label = `Reset ${card.name} example`;
 
   return (
-    <article id={card.id} tabIndex={-1} hidden={hidden}>
+    <article id={card.id} tabIndex={-1} hidden={!matches.has(card)}>
+      {current && visit?.componentId === card.id && (
+        <a className="template-back" href={'#' + visit.template.id}>
+          ← Back to {visit.template.name}
+        </a>
+      )}
       <div className="example-heading">
         <h2>
           <a
@@ -556,7 +594,11 @@ function ExampleCard({ card, favorites, current, hidden, direction }: ExampleCar
       {'spec' in card ? (
         <ComponentImports name={card.name} spec={card.spec} />
       ) : (
-        <CodeExamples name={card.name} />
+        <TemplateExamples
+          name={card.name}
+          components={componentIds}
+          onVisit={(id) => visitComponent(card, id)}
+        />
       )}
     </article>
   );
@@ -570,7 +612,7 @@ type ResultsProps = {
 };
 
 function Results({ filters, width, direction, reset }: ResultsProps) {
-  const { filter, setFilter, matches, target, favorites, usage } = filters;
+  const { filter, setFilter, matches, favorites, usage } = filters;
   const { variable, setVariable, back } = usage;
   return (
     <>
@@ -614,14 +656,7 @@ function Results({ filters, width, direction, reset }: ResultsProps) {
           ))}
         <div className="cards" data-width={width} key={reset}>
           {cards.map((card) => (
-            <ExampleCard
-              key={card.name}
-              card={card}
-              favorites={favorites}
-              direction={direction}
-              current={target === card}
-              hidden={!matches.has(card)}
-            />
+            <ExampleCard key={card.name} card={card} filters={filters} direction={direction} />
           ))}
         </div>
       </main>
