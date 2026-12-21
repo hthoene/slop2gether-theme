@@ -3,11 +3,12 @@ import { Button, Meter, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const capacity = 128;
-const step = 16;
+const step = 8;
 
 function MeterDemo() {
   const [showThreshold, setShowThreshold] = useState(true);
   const [showRange, setShowRange] = useState(true);
+  const [showRangeStatus, setShowRangeStatus] = useState(false);
   const [used, setUsed] = useState(80);
 
   return (
@@ -18,6 +19,7 @@ function MeterDemo() {
         max={capacity}
         threshold={showThreshold ? { label: 'Warn at', value: 96 } : undefined}
         targetRange={showRange ? { label: 'Target range', lower: 48, upper: 88 } : undefined}
+        showTargetRangeStatus={showRangeStatus}
         formatValue={(value) => `${value} GB`}
       />
       <div className="row">
@@ -41,6 +43,14 @@ function MeterDemo() {
           <Switch
             checked={showRange}
             onChange={(event) => setShowRange(event.currentTarget.checked)}
+          />
+        </label>
+        <label className="row">
+          Show range status
+          <Switch
+            checked={showRangeStatus}
+            disabled={!showRange}
+            onChange={(event) => setShowRangeStatus(event.currentTarget.checked)}
           />
         </label>
       </div>

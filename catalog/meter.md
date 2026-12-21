@@ -28,7 +28,9 @@ on the reading and both ends of the scale so the numbers make sense without colo
       style="--s2g-meter-target-lower: 37.5%; --s2g-meter-target-upper: 68.75%"
     ></span>
     <span data-target-range id="storage-target" aria-hidden="true">
-      <bdi>Target range <bdi>48 GB</bdi> – <bdi>88 GB</bdi></bdi>
+      <bdi>
+        Target range <bdi>48 GB</bdi> – <bdi>88 GB</bdi> (<bdi data-range-status>Within range</bdi>)
+      </bdi>
     </span>
   </label>
 </div>
@@ -39,6 +41,7 @@ are hidden from assistive technology to avoid repeating the value in the accessi
 
 For an optional target band, set each boundary to its percentage along the scale from `min`
 to `max`. Include the range label's ID in `aria-describedby` alongside any other descriptions.
+Keep the optional status inside this label and update it whenever the reading or limits change.
 
 ## React
 
@@ -53,6 +56,7 @@ export function Storage({ used }: { used: number }) {
       max={128}
       threshold={{ label: 'Warn at', value: 96 }}
       targetRange={{ label: 'Target range', lower: 48, upper: 88 }}
+      showTargetRangeStatus
       formatValue={(n) => `${n} GB`}
     />
   );
@@ -67,6 +71,9 @@ export function Storage({ used }: { used: number }) {
   limits also describe the meter. The band and label appear only if
   `min <= lower < upper <= max`. Set `--s2g-meter-target-range` (default `--s2g-text-secondary`)
   on the label or an ancestor to change the band and legend color.
+- Enable `showTargetRangeStatus` to describe the clamped reading in the target range label.
+  Both limits count as within range. Localize “Below range”, “Within range” and “Above range”
+  with `belowRangeLabel`, `withinRangeLabel` and `aboveRangeLabel`. The threshold is independent.
 - Use `formatValue` to localize all numbers and include units. Override `aria-valuetext`
   for a spoken description. Native attributes and the ref target the read-only `meter`, which
   has no tab stop.

@@ -17,6 +17,10 @@ export type MeterProps = Omit<
   max: number;
   value: number;
   targetRange?: { label: string; lower: number; upper: number };
+  showTargetRangeStatus?: boolean;
+  belowRangeLabel?: string;
+  withinRangeLabel?: string;
+  aboveRangeLabel?: string;
   threshold?: { label: string; value: number };
   formatValue?: (value: number) => string;
 };
@@ -50,7 +54,20 @@ function meterReferences(
 }
 
 export const Meter = forwardRef<HTMLMeterElement, MeterProps>(function Meter(
-  { label, min = 0, max, value, threshold, targetRange, formatValue = String, ...props },
+  {
+    label,
+    min = 0,
+    max,
+    value,
+    threshold,
+    targetRange,
+    showTargetRangeStatus,
+    belowRangeLabel = 'Below range',
+    withinRangeLabel = 'Within range',
+    aboveRangeLabel = 'Above range',
+    formatValue = String,
+    ...props
+  },
   ref,
 ) {
   const thresholdId = useId();
@@ -65,6 +82,12 @@ export const Meter = forwardRef<HTMLMeterElement, MeterProps>(function Meter(
     Boolean,
   );
   const reading = Math.min(max, Math.max(min, value));
+  let rangeStatus;
+  if (showTargetRangeStatus && range) {
+    if (reading < range.lower) rangeStatus = belowRangeLabel;
+    else if (reading > range.upper) rangeStatus = aboveRangeLabel;
+    else rangeStatus = withinRangeLabel;
+  }
   const current = formatValue(reading);
   const lower = formatValue(min);
   const upper = formatValue(max);
@@ -107,6 +130,12 @@ export const Meter = forwardRef<HTMLMeterElement, MeterProps>(function Meter(
             <bdi>
               {range.label} <bdi>{formatValue(range.lower)}</bdi> –{' '}
               <bdi>{formatValue(range.upper)}</bdi>
+              {rangeStatus && (
+                <>
+                  {' '}
+                  (<bdi data-range-status="">{rangeStatus}</bdi>)
+                </>
+              )}
             </bdi>
           </span>
         </>
