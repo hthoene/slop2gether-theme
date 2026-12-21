@@ -56,7 +56,8 @@ Pass one catalog name to list the public variables used in that component's own 
 ```sh
 npm exec --offline -- s2g-find-token --component Card
 npm exec --offline -- s2g-find-token --component Card --s2g-card-background
-npm exec --offline -- s2g-find-token --json --component Card padding space
+npm exec --offline -- s2g-find-token --json --component Card --local padding space
+npm exec --offline -- s2g-find-token --component Card --theme surface "#fff"
 ```
 
 Add words after the component name to filter by variable name or CSS default, as in the
@@ -64,10 +65,12 @@ gallery. Every word must match somewhere in the same variable's name or values. 
 `padding space` finds `--s2g-card-padding` because its default is `var(--s2g-space-5)`.
 Each match keeps all its defaults and its position in the original order.
 
-Documented component variables come first, followed by the shared and mode-specific tokens
-referenced in the stylesheet. For example, `--s2g-card-background` defaults to
-`var(--s2g-surface)`. The `--s2g-surface` result gives the color in each mode.
-Look up imported components separately.
+By default, the command lists both groups in this order. Choose one flag to narrow the results.
+
+- `--local` lists documented component variables, including inputs without a CSS default.
+  For example, `--s2g-card-background` defaults to `var(--s2g-surface)`.
+- `--theme` lists shared and mode-specific tokens referenced in the component's stylesheet.
+  The `--s2g-surface` result gives the color in each mode. Look up imported components separately.
 
 For local variables, `scope` is the component name and `conditions` can include nested selectors.
 Values preserve CSS declarations and `var()` fallbacks. An input without a CSS default has an

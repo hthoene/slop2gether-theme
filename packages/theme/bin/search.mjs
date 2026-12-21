@@ -34,9 +34,12 @@ function printUsage(print, command, usage, example, allowExamples) {
     print('List only variables whose declared CSS values differ between Keynote and Daylight.');
     print('Narrow the list by name or add --values to search names and values.');
     print(`Example: ${command} --differences --values surface "#fff"`);
-    print(`Usage: ${command} [--json] --component <ComponentName> [search terms...]`);
+    print(
+      `Usage: ${command} [--json] --component <ComponentName> [--local|--theme] [search terms...]`,
+    );
+    print('Use --local for component variables or --theme for theme tokens used by the component.');
     print('Filter by variable name or CSS default. All terms must match, ignoring case.');
-    print(`Example: ${command} --component Card padding space`);
+    print(`Example: ${command} --component Card --local padding space`);
   }
 }
 
@@ -91,6 +94,15 @@ function readTokenOptions(args) {
   const byComponent = args.includes('--component');
   const includeValues = args.includes('--values');
   const differencesOnly = args.includes('--differences');
+  const origins = args.filter((arg) => arg === '--local' || arg === '--theme');
+  const [origin] = origins;
+  if (origin) {
+    if (!byComponent || origins.length > 1) {
+      console.error('Use either --local or --theme once with --component.');
+      process.exit(2);
+    }
+    args.splice(args.indexOf(origin), 1);
+  }
   if (differencesOnly) {
     args.splice(args.indexOf('--differences'), 1);
     if (byComponent || args.includes('--differences')) {
@@ -112,7 +124,7 @@ function readTokenOptions(args) {
       process.exit(2);
     }
   }
-  return { byComponent, includeValues, differencesOnly };
+  return { byComponent, includeValues, differencesOnly, origin };
 }
 
 function readQuery(command, usage, example, allowExamples = false) {
@@ -355,7 +367,7 @@ function splitComponentQuery(components, query) {
 }
 
 export function findToken(command, components, catalog) {
-  const { query, json, byComponent, includeValues, differencesOnly, list } = readQuery(
+  const { query, json, byComponent, includeValues, differencesOnly, list, origin } = readQuery(
     command,
     'token name or words',
     'border control',
@@ -366,8 +378,14 @@ export function findToken(command, components, catalog) {
     const { name, terms } = splitComponentQuery(components, query);
     const component = resolveComponent(components, name, json, 'Card');
     if (!component) return;
-    matches = componentTokens(component, catalog);
+    const theme = themeTokens();
+    matches = componentTokens(component, catalog, theme);
     hint = `No public CSS variables found for ${component.name}.`;
+    if (origin) {
+      const fromTheme = origin === '--theme';
+      matches = matches.filter(({ name }) => theme.has(name) === fromTheme);
+      hint = `No ${fromTheme ? 'theme' : 'local'} CSS variables found for ${component.name}.`;
+    }
     if (matches.length && terms.length) {
       matches = filterTokens(matches, terms, true);
       hint = `No matching CSS variables for ${component.name}. Try another name or value.`;
