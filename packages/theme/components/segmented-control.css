@@ -9,6 +9,7 @@
 
   & > label {
     position: relative;
+    isolation: isolate;
     display: flex;
     flex: auto;
     align-items: center;
@@ -18,12 +19,16 @@
     min-inline-size: 0;
     min-block-size: var(--s2g-control-height);
     padding: var(--s2g-space-1) var(--s2g-space-3);
-    border-radius: var(--s2g-radius-sm);
+    border-radius: var(--s2g-radius-md);
     color: var(--s2g-text-secondary);
     font-weight: var(--s2g-weight-medium);
     text-align: center;
     overflow-wrap: anywhere;
     cursor: pointer;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: border-radius var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
 
     & > input {
       position: absolute;
@@ -46,12 +51,30 @@
       color: var(--s2g-text-muted);
     }
 
-    &:hover:has(> input:enabled:not(:checked)) {
+    &:has(> input:enabled:not(:checked))::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
       background: var(--s2g-surface-raised);
+      opacity: 0;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+    }
+
+    &:hover:has(> input:enabled:not(:checked)) {
       color: var(--s2g-text);
+
+      &::before {
+        opacity: 1;
+      }
     }
 
     &:has(> input:checked) {
+      border-radius: var(--s2g-radius-sm);
       background: var(--s2g-primary-hover);
       color: var(--s2g-on-primary);
 

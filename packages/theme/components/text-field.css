@@ -10,6 +10,12 @@
   background: var(--s2g-surface);
   color: var(--s2g-text);
 
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(.s2g-select, :focus) {
+      transition: border-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+  }
+
   &::placeholder {
     color: var(--s2g-text-muted);
     opacity: 1;

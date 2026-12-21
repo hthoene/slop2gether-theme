@@ -7,6 +7,14 @@ Filter by group and switch between Keynote and Daylight while editing. The width
 card at the chosen width. Cards shrink further when space is limited. Reset all restores every
 example, including hidden ones. Reloading also clears the gallery settings.
 
+## Try control transitions
+
+Open **Choices** and toggle a switch, check an item or move between segments with the arrow keys.
+The focus outline and selected text should be clear immediately. Hover the search field and press
+Reset all to compare field and button feedback. Repeat in both themes with reduced motion enabled
+to see the same states without transitions. To adjust the timing locally, override
+`--s2g-motion-duration-fast` (120ms) and `--s2g-motion-easing` (ease-out) on a card.
+
 ## Add a demo
 
 Create `<Name>.example.tsx` here using the exact component name from

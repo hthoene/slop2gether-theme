@@ -30,6 +30,9 @@
   --s2g-radius-2xl: 1.75rem;
   --s2g-radius-pill: 9999px;
 
+  --s2g-motion-duration-fast: 120ms;
+  --s2g-motion-easing: ease-out;
+
   --s2g-border-width: 1px;
   --s2g-focus-width: 2px;
   --s2g-focus-offset: 2px;
