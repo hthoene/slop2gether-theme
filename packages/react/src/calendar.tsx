@@ -28,6 +28,7 @@ export type CalendarProps = Omit<ControlProps<'div'>, 'children' | 'defaultValue
   CalendarOptions & {
     label: string;
     todayLabel?: string;
+    dayMarker?: (date: string) => string | undefined;
     isDateDisabled?: (date: string) => boolean;
   } & (({ mode?: 'single' } & Selection<string>) | ({ mode: 'range' } & Selection<CalendarRange>));
 
@@ -127,6 +128,7 @@ type GridProps = ReturnType<typeof useCalendar> & {
   range?: CalendarRange;
   select: (date: string) => void;
   isDateDisabled: CalendarProps['isDateDisabled'];
+  dayMarker: CalendarProps['dayMarker'];
 };
 
 function Weekdays({ month }: Pick<GridProps, 'month'>) {
@@ -183,6 +185,7 @@ function CalendarGrid(props: GridProps) {
                     tabIndex={active ? 0 : -1}
                     aria-current={day.date === month.today.date ? 'date' : undefined}
                     aria-label={day.label}
+                    aria-description={props.dayMarker?.(day.date)?.trim() || undefined}
                     disabled={day.outside}
                     aria-disabled={disabled}
                     onFocus={() => !active && browse(day.date)}
@@ -236,6 +239,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     label,
     today = localCalendarDate(),
     todayLabel,
+    dayMarker,
     locale,
     weekStartsOn,
     showWeekNumbers,
@@ -263,6 +267,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
       <CalendarView
         {...grid}
         todayLabel={todayLabel}
+        dayMarker={dayMarker}
         range={range}
         select={choose}
         isDateDisabled={isDateDisabled}

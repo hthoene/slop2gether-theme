@@ -60,6 +60,14 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
   const [date, setDate] = useState(today.slice(0, 8) + (today.endsWith('-16') ? '17' : '16'));
   const [range, setRange] = useState({ start: '2027-06-09', end: '2027-06-18' });
   const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
+  const meeting =
+    locale === 'ar-EG' ? 'اجتماع الفريق' : locale === 'de-DE' ? 'Teambesprechung' : 'Team meeting';
+  function dayMarker(day: string) {
+    return day === today || ['03', '09', '14', '16', '24'].includes(day.slice(-2))
+      ? meeting
+      : undefined;
+  }
+
   const period =
     locale === 'ar-EG' ? 'فترة الزيارة' : locale === 'de-DE' ? 'Zeitraum' : 'Visit dates';
   const prompt =
@@ -74,6 +82,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
           mode="range"
           label={period}
           {...calendar}
+          dayMarker={dayMarker}
           value={range}
           onValueChange={setRange}
         />
@@ -81,6 +90,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
         <Calendar
           label={label}
           {...calendar}
+          dayMarker={dayMarker}
           value={date}
           onValueChange={setDate}
           isDateDisabled={(day) =>
@@ -88,6 +98,10 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
           }
         />
       )}
+      <span lang={locale} dir={dir}>
+        <span aria-hidden="true">━ </span>
+        {meeting}
+      </span>
       <div className="row" lang={locale} dir={dir}>
         <span>{mode === 'range' ? period : label}</span>
         <output>
