@@ -4,6 +4,8 @@ import { Button } from './button.js';
 import { Popover, type PopoverProps } from './popover.js';
 import { Slider } from './slider.js';
 
+const hexColor = /^#[0-9a-f]{6}$/i;
+
 export type ColorFieldProps = Pick<
   ControlProps<'input'>,
   'id' | 'name' | 'form' | 'disabled' | 'readOnly' | 'className' | 'style' | 'onBlur' | 'onFocus'
@@ -12,6 +14,7 @@ export type ColorFieldProps = Pick<
   value: string;
   onValueChange: (color: string) => void;
   pickerLabel?: string;
+  palette?: readonly { label: string; value: string }[];
   channelLabels?: readonly [string, string, string];
   doneLabel?: string;
   hint?: string;
@@ -23,7 +26,7 @@ function useHexDraft(value: string, onValueChange: ColorFieldProps['onValueChang
   if (draft && draft.base !== value) setDraft(undefined);
 
   function change(text: string) {
-    if (/^#[0-9a-f]{6}$/i.test(text)) {
+    if (hexColor.test(text)) {
       setDraft(undefined);
       onValueChange(text);
     } else {
@@ -46,22 +49,47 @@ function replaceChannel(color: string, index: number, level: number) {
 
 type ColorPickerProps = Pick<
   ColorFieldProps,
-  'value' | 'onValueChange' | 'channelLabels' | 'doneLabel'
+  'value' | 'onValueChange' | 'palette' | 'channelLabels' | 'doneLabel'
 > & {
   triggerProps: NonNullable<PopoverProps['triggerProps']>;
 };
 
-function ColorPicker({
-  value,
-  onValueChange,
-  triggerProps,
-  channelLabels = ['Red', 'Green', 'Blue'],
-  doneLabel = 'Done',
-}: ColorPickerProps) {
+function ColorPalette({ palette, value, onValueChange, triggerProps }: ColorPickerProps) {
+  const colors = palette?.filter((color) => hexColor.test(color.value));
+  if (!colors?.length) return null;
+
+  return (
+    <div className="s2g-color-palette">
+      {colors.map((color) => (
+        <Button
+          key={color.value}
+          aria-pressed={color.value.toLowerCase() === value.toLowerCase()}
+          disabled={triggerProps.disabled}
+          form={triggerProps.form}
+          onClick={() => onValueChange(color.value)}
+        >
+          <span className="s2g-color-swatch" style={{ backgroundColor: color.value }} />
+          {color.label}
+          <span aria-hidden="true">✓</span>
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+function ColorPicker(props: ColorPickerProps) {
+  const {
+    value,
+    onValueChange,
+    triggerProps,
+    channelLabels = ['Red', 'Green', 'Blue'],
+    doneLabel = 'Done',
+  } = props;
   const panelId = useId();
   const swatch = <span className="s2g-color-swatch" style={{ backgroundColor: value }} />;
   return (
     <Popover id={panelId} label={swatch} triggerProps={triggerProps}>
+      <ColorPalette {...props} />
       {channelLabels.map((label, index) => (
         <Slider
           key={index}
@@ -95,6 +123,7 @@ function useColorField({
   value,
   onValueChange,
   pickerLabel = 'Choose color',
+  palette,
   channelLabels,
   doneLabel,
   hint = 'Pick a color or type #RRGGBB.',
@@ -117,6 +146,7 @@ function useColorField({
       disabled: props.disabled || props.readOnly,
       form: props.form,
     },
+    palette,
     channelLabels,
     doneLabel,
     value,

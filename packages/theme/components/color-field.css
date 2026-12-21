@@ -30,6 +30,34 @@
     font-family: var(--s2g-font-mono);
   }
 
+  & .s2g-color-palette {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: var(--s2g-space-2);
+
+    & > button {
+      display: grid;
+      grid-template-columns: var(--s2g-icon-size) minmax(0, 1fr) var(--s2g-icon-size);
+      padding-inline: var(--s2g-space-2);
+      border-radius: var(--s2g-radius-sm);
+      text-align: start;
+
+      &[aria-pressed='true'] {
+        border-color: currentColor;
+      }
+
+      &[aria-pressed='false'] > [aria-hidden] {
+        visibility: hidden;
+      }
+    }
+
+    & .s2g-color-swatch {
+      align-self: center;
+      inline-size: 100%;
+      aspect-ratio: 1;
+    }
+  }
+
   & .s2g-color-preview {
     display: flex;
     flex-wrap: wrap;
