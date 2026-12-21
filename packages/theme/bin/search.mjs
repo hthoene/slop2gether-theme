@@ -261,8 +261,12 @@ function printMatches(matches, json, noMatches, format) {
   for (const match of matches) console.log(format(match));
 }
 
-export function readExamples(path) {
-  return extractExamples(readFileSync(path, 'utf8'));
+export function readExamples(component, components, catalog) {
+  const markdown = readFileSync(join(catalog, component.spec), 'utf8');
+  return {
+    ...extractExamples(markdown),
+    related: relatedComponents(markdown, component, components).map(({ name }) => name),
+  };
 }
 
 function exampleBlocks(source) {

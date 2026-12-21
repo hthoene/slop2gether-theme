@@ -331,6 +331,7 @@ const templateCards = [
 const cards = [...componentCards, ...templateCards].map((card) => {
   const example = exampleData(card.name);
   const imports = example.imports?.flatMap((name) => componentsByName.get(name) ?? []);
+  const related = example.related?.flatMap((name) => componentsByName.get(name) ?? []);
   const links =
     imports ?? templateCards.filter(({ name }) => exampleData(name).imports?.includes(card.name));
   const variables = example.variables.map(({ name }) => name);
@@ -342,7 +343,7 @@ const cards = [...componentCards, ...templateCards].map((card) => {
   const searchText = [card.name, ...names, card.selector, card.useWhen, ...variables]
     .join(' ')
     .toLowerCase();
-  return { ...card, searchText, code, variables, links, imports };
+  return { ...card, searchText, code, variables, links, imports, related };
 });
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];
 
@@ -646,7 +647,7 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
       <div dir={direction}>
         <card.render key={reset} />
       </div>
-      <ExampleLinks name={card.name} links={card.links} onVisit={onVisit} />
+      <ExampleLinks name={card.name} links={card.links} related={card.related} onVisit={onVisit} />
       {card.imports && card.imports.length > 0 && (
         <TemplateImports name={card.name} components={card.imports} />
       )}
