@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Calendar, Select } from '@slop2gether/react';
+import { Calendar, SegmentedControl } from '@slop2gether/react';
 import { localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
 import type { Example } from './gallery';
 
@@ -12,14 +12,16 @@ function CalendarDemo() {
 
   return (
     <div className="field-demo">
-      <label className="row">
-        Language
-        <Select value={locale} onChange={(event) => setLocale(event.currentTarget.value)}>
-          <option value="en-US">English</option>
-          <option value="de-DE">Deutsch</option>
-          <option value="ar-EG">العربية</option>
-        </Select>
-      </label>
+      <SegmentedControl
+        label="Language"
+        value={locale}
+        onValueChange={setLocale}
+        items={[
+          { value: 'en-US', label: 'English' },
+          { value: 'de-DE', label: 'Deutsch' },
+          { value: 'ar-EG', label: 'العربية' },
+        ]}
+      />
       <Calendar
         label={label}
         value={date}
