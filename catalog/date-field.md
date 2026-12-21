@@ -118,7 +118,7 @@ export function VisitDate() {
         clearLabel="Clear date"
         presets={[
           { label: 'Opening day', date: '2027-06-11' },
-          { label: 'Open house', date: '2027-06-12' },
+          { label: 'Open house', date: '2027-06-12', disabledReason: 'Closed on weekends' },
           { label: 'Closing day', date: '2027-06-30' },
         ]}
         isDateDisabled={(date) => [0, 6].includes(new Date(date).getUTCDay())}
@@ -139,6 +139,10 @@ and `isDateDisabled`. Invalid or unavailable dates are disabled, as are all butt
 `readOnly` or `disabled` field. Choosing a different date triggers the usual input change.
 The first available match is marked current after typing, picking or resetting the field.
 Omit `presets` or pass an empty list to hide the date shortcuts.
+
+Set a preset's `disabledReason` to a short localized explanation. It appears below the button
+as its accessible description only when the field's rules block that preset. Read-only or
+disabled mode alone does not show it. The text never affects availability.
 
 Set `clearLabel` to offer a button that clears a complete or partial date with or without
 presets. Clearing sends an empty string through the usual input events. The button keeps

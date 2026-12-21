@@ -88,9 +88,9 @@ import { FormField, TimeField } from '@slop2gether/react';
     clearLabel="Clear time"
     presets={[
       { label: 'Opening · 09:00', value: '09:00' },
-      { label: 'Booked · 11:15', value: '11:15' },
+      { label: 'Morning · 11:15', value: '11:15', disabledReason: 'Already booked' },
       { label: 'Morning · 11:30', value: '11:30' },
-      { label: 'Lunch · 12:30', value: '12:30' },
+      { label: 'Midday · 12:30', value: '12:30', disabledReason: 'Lunch break' },
       { label: 'Afternoon · 14:00', value: '14:00' },
     ]}
     disabledTimes={['11:15', '12:00-13:00']}
@@ -110,6 +110,10 @@ Pass optional `presets` as a list of `TimePreset` objects with unique labels and
 `value` strings. Each button sets the input just like the picker's Set button. Invalid,
 out-of-range, off-step and blocked times are disabled. A read-only or disabled field locks
 all presets. Omit the list or pass an empty array to hide the time shortcuts.
+
+Set a preset's `disabledReason` to a short localized explanation. It appears below the button
+as its accessible description only when the field's rules block that preset. Read-only or
+disabled mode alone does not show it. The text never affects availability.
 
 Set `clearLabel` to offer a button that clears a complete or partial time with or without
 presets. Clearing sends an empty string through the usual input events. The button keeps
