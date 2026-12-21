@@ -38,8 +38,10 @@ function printUsage(print, command, usage, example, allowExamples) {
       `Usage: ${command} [--json] --component <ComponentName> [--local|--theme] [search terms...]`,
     );
     print('Use --local for component variables or --theme for theme tokens used by the component.');
+    print('Add --differences to compare only directly used theme tokens. This implies --theme.');
     print('Filter by variable name or CSS default. All terms must match, ignoring case.');
     print(`Example: ${command} --component Card --local padding space`);
+    print(`Example: ${command} --component Card --differences surface "#fff"`);
   }
 }
 
@@ -105,8 +107,12 @@ function readTokenOptions(args) {
   }
   if (differencesOnly) {
     args.splice(args.indexOf('--differences'), 1);
-    if (byComponent || args.includes('--differences')) {
-      console.error('Use --differences once with optional search terms, --values and --json.');
+    if (args.includes('--differences')) {
+      console.error('Use --differences only once.');
+      process.exit(2);
+    }
+    if (origin === '--local') {
+      console.error('Remove --local to use --differences. Only theme tokens have mode values.');
       process.exit(2);
     }
   }
@@ -155,7 +161,12 @@ function readQuery(command, usage, example, allowExamples = false) {
     .join(' ')
     .trim()
     .toLowerCase();
-  if (!query && tokenOptions.differencesOnly && !tokenOptions.includeValues) {
+  if (
+    !query &&
+    tokenOptions.differencesOnly &&
+    !tokenOptions.byComponent &&
+    !tokenOptions.includeValues
+  ) {
     return { list: true, json, differencesOnly: true };
   }
   if (!query || query === '--help' || query === '-h') {
@@ -381,7 +392,10 @@ export function findToken(command, components, catalog) {
     const theme = themeTokens();
     matches = componentTokens(component, catalog, theme);
     hint = `No public CSS variables found for ${component.name}.`;
-    if (origin) {
+    if (differencesOnly) {
+      matches = matches.filter(differsByMode);
+      hint = `No theme tokens differ between Keynote and Daylight for ${component.name}.`;
+    } else if (origin) {
       const fromTheme = origin === '--theme';
       matches = matches.filter(({ name }) => theme.has(name) === fromTheme);
       hint = `No ${fromTheme ? 'theme' : 'local'} CSS variables found for ${component.name}.`;
