@@ -46,13 +46,14 @@ function matchesFormat(file: File, format: string) {
   return format.endsWith('/*') ? type.startsWith(format.slice(0, -1)) : type === format;
 }
 
-function fileError(file: File, formats: string[], rules: FileValidation) {
+function fileError(file: File, formats: string[], rules: FileInputProps) {
+  const { maxFileSize, sizeError, locale } = rules;
   const errors = [];
   if (formats.length && !formats.some((format) => matchesFormat(file, format))) {
     errors.push(rules.formatError || `Unsupported format. Choose ${formats.join(', ')}.`);
   }
-  if (rules.maxFileSize !== undefined && file.size > rules.maxFileSize) {
-    errors.push(rules.sizeError || `File exceeds the limit of ${rules.maxFileSize} bytes.`);
+  if (maxFileSize !== undefined && file.size > maxFileSize) {
+    errors.push(sizeError || `File exceeds the limit of ${formatFileSize(maxFileSize, locale)}.`);
   }
   return errors.join(' ');
 }
