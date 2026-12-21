@@ -7,6 +7,7 @@ const initial: ActiveFilter[] = [
   { id: 'team', label: 'Design team', fixed: true },
   { id: 'priority', label: 'High priority' },
   { id: 'owner', label: 'Assigned to me' },
+  { id: 'due', label: 'Due this week' },
   { id: 'project', label: 'Project: International partner onboarding' },
 ];
 
@@ -30,6 +31,7 @@ function ActiveFiltersDemo() {
       <ActiveFilters
         aria-label="Active task filters"
         filters={active}
+        maxVisible={3}
         onRemove={(id) => {
           if (id === 'query') setQuery('');
           else setFilters(filters.filter((filter) => filter.id !== id));
