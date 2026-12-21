@@ -16,6 +16,7 @@ type EditorProps = CharacterCountProps & {
   onSave: (draft: string) => void;
   hint?: string;
   error?: string | null;
+  readOnly?: boolean;
   saving?: boolean;
   saveLabel?: string;
   cancelLabel?: string;
@@ -32,6 +33,7 @@ function useEditControls({
   draft,
   multiline,
   error,
+  readOnly,
   saving,
   onSave,
   onDraftChange,
@@ -59,7 +61,7 @@ function useEditControls({
     if (!submit && event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
-    if (saving || event.repeat) return;
+    if (readOnly || saving || event.repeat) return;
     if (submit) onSave(draft);
     else onDraftChange(null);
   }
@@ -77,6 +79,7 @@ function Editor({
   draft,
   onDraftChange,
   onSave,
+  readOnly,
   saving,
   saveLabel = 'Save',
   cancelLabel = 'Cancel',
@@ -89,8 +92,10 @@ function Editor({
     value: draft,
     maxLength,
     characterCount,
-    readOnly: saving,
-    onChange: (event: ChangeEvent<Field>) => onDraftChange(event.currentTarget.value),
+    readOnly: readOnly || saving,
+    onChange: (event: ChangeEvent<Field>) => {
+      if (!event.currentTarget.readOnly) onDraftChange(event.currentTarget.value);
+    },
   };
 
   function save() {
@@ -104,10 +109,10 @@ function Editor({
         {multiline ? <Textarea {...field} autoGrow rows={4} /> : <TextField {...field} />}
       </FormField>
       <div>
-        <Button variant="primary" loading={saving} onClick={save}>
+        <Button variant="primary" disabled={readOnly} loading={saving} onClick={save}>
           {saveLabel}
         </Button>
-        <Button disabled={saving} onClick={() => onDraftChange(null)}>
+        <Button disabled={readOnly || saving} onClick={() => onDraftChange(null)}>
           {cancelLabel}
         </Button>
       </div>
@@ -130,6 +135,7 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
       onSave,
       hint,
       error,
+      readOnly,
       saving,
       editLabel = 'Edit',
       saveLabel,
@@ -147,6 +153,7 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
       onSave,
       hint,
       error,
+      readOnly,
       saving,
       saveLabel,
       cancelLabel,
@@ -166,7 +173,12 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
             <strong>{label}</strong>
             <div>
               <span id={valueId}>{value}</span>
-              <Button ref={edit} aria-describedby={valueId} onClick={() => onDraftChange(value)}>
+              <Button
+                ref={edit}
+                aria-describedby={valueId}
+                disabled={readOnly}
+                onClick={() => onDraftChange(value)}
+              >
                 {editLabel}
               </Button>
             </div>

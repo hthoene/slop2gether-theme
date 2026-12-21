@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { InlineEdit } from '@slop2gether/react';
+import { InlineEdit, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-function TeamField({ multiline = false }: { multiline?: boolean }) {
+function TeamField({ readOnly, multiline = false }: { readOnly: boolean; multiline?: boolean }) {
   const [value, setValue] = useState(
     multiline
       ? 'We grow herbs for the community kitchen.\n\nJoin us on Saturdays at 10.'
@@ -14,15 +14,18 @@ function TeamField({ multiline = false }: { multiline?: boolean }) {
   return (
     <InlineEdit
       label={multiline ? 'Description' : 'Team name'}
+      readOnly={readOnly}
       multiline={multiline}
       maxLength={multiline ? 120 : 24}
       characterCount
       value={value}
       draft={draft}
       hint={
-        multiline
-          ? 'Use at least three characters. Enter starts a new line. Save with Ctrl+Enter or Cmd+Enter.'
-          : 'Use at least three characters.'
+        readOnly
+          ? 'Turn off Read only to continue editing this draft.'
+          : multiline
+            ? 'Use at least three characters. Enter starts a new line. Save with Ctrl+Enter or Cmd+Enter.'
+            : 'Use at least three characters.'
       }
       error={error}
       onDraftChange={(next) => {
@@ -42,10 +45,16 @@ function TeamField({ multiline = false }: { multiline?: boolean }) {
 }
 
 function InlineEditDemo() {
+  const [readOnly, setReadOnly] = useState(false);
+
   return (
     <div className="field-demo">
-      <TeamField />
-      <TeamField multiline />
+      <label className="row">
+        Read only
+        <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
+      </label>
+      <TeamField readOnly={readOnly} />
+      <TeamField readOnly={readOnly} multiline />
     </div>
   );
 }

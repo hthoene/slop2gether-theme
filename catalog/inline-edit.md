@@ -59,6 +59,9 @@ and `aria-invalid` until validation fails.
   an enclosing dialog stays open. Ignore shortcuts during text composition.
 - **Focus** — Allow Tab to leave without saving or discarding. After saving or canceling,
   restore the saved view and focus Edit.
+- **Read only** — Disable Edit for saved values. For open drafts, set `readonly` on the input
+  or textarea so users can focus and copy the text. Disable Save and Cancel and consume their
+  shortcuts without changing the draft.
 
 For either editor, set `maxlength` on the input or textarea to limit typing. To show the
 remaining space, follow the [TextField counter instructions](text-field.md#optional-character-count).
@@ -141,6 +144,7 @@ remaining UTF-16 code units. A negative count indicates an overlong draft. Valid
 drafts on save because setting a limit preserves existing text.
 
 `draft={null}` shows the saved value. Every string, including an empty one, keeps the editor open.
+Toggle `readOnly` without changing `draft` to pause editing and resume with the same text.
 `onDraftChange` receives the saved value on Edit, each input change and `null` on cancellation.
 Keep this state above views that unmount. For remote saves, set `saving` while pending to lock
 the draft and actions. On failure, clear `saving`, set `error` and leave both values untouched.

@@ -1,6 +1,6 @@
 {
   "name": "InlineEdit",
-  "useWhen": "Edit a single line or multiline text with paragraphs in place. Use an optional character limit and count. Save or cancel with buttons or keyboard shortcuts.",
+  "useWhen": "Edit a single line or multiline text with paragraphs in place. Use an optional character limit and count. Save or cancel with buttons or keyboard shortcuts. Switch to read-only mode without losing an open draft.",
   "selector": ".s2g-inline-edit",
   "spec": "inline-edit.md"
 }
