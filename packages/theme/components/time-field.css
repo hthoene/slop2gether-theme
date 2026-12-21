@@ -69,7 +69,13 @@
       font-variant-numeric: tabular-nums;
       cursor: pointer;
 
-      &:hover {
+      &:disabled {
+        color: var(--s2g-text-secondary);
+        text-decoration: line-through;
+        cursor: not-allowed;
+      }
+
+      &:enabled:hover {
         background: var(--s2g-surface-sunken);
         @media (prefers-reduced-motion: no-preference) {
           transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);

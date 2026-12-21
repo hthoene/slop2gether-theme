@@ -9,6 +9,7 @@ export type TimeFieldProps = Omit<
 > & {
   pickerLabel?: string;
   validationError?: string;
+  disabledTimes?: readonly string[];
   min?: string;
   max?: string;
   step?: number | 'any';
@@ -25,7 +26,7 @@ function ClockIcon() {
   );
 }
 
-function useTimeField(props: TimeFieldProps) {
+function useTimeField(props: TimeFieldProps, disabledTimes?: string) {
   const input = useRef<HTMLInputElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -35,7 +36,7 @@ function useTimeField(props: TimeFieldProps) {
     const picker = panel.current!;
     if (picker.matches(':popover-open')) picker.hidePopover();
     return connectTimeField(input.current!, trigger.current!, picker);
-  }, [form, min, max, step, defaultValue, readOnly, disabled]);
+  }, [form, min, max, step, defaultValue, readOnly, disabled, disabledTimes]);
   useEffect(() => validateTime(input.current!), [value, props.validationError]);
 
   return { input, panel, trigger, initial };
@@ -43,9 +44,16 @@ function useTimeField(props: TimeFieldProps) {
 
 export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
   function TimeField(field, ref) {
-    const { className, pickerLabel = 'Choose time', validationError, ...props } = field;
+    const {
+      className,
+      pickerLabel = 'Choose time',
+      validationError,
+      disabledTimes,
+      ...props
+    } = field;
+    const exclusions = disabledTimes?.join(' ');
     const id = useId();
-    const { input, panel, trigger, initial } = useTimeField(field);
+    const { input, panel, trigger, initial } = useTimeField(field, exclusions);
     useImperativeHandle(ref, () => input.current!, []);
 
     return (
@@ -55,6 +63,7 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
           autoComplete="off"
           {...props}
           ref={input}
+          data-s2g-disabled-times={exclusions}
           data-s2g-time-error={validationError || undefined}
           data-s2g-step-base={initial.current}
           type="text"

@@ -22,7 +22,8 @@ Use unique IDs and a browser with the Popover API. Call `disconnect()` before re
         dir="ltr"
         placeholder="HH:MM"
         autocomplete="off"
-        value="10:30"
+        value="11:30"
+        data-s2g-disabled-times="11:15 12:00-13:00"
         min="09:00"
         max="17:00"
         step="900"
@@ -55,7 +56,10 @@ Use unique IDs and a browser with the Popover API. Call `disconnect()` before re
         aria-labelledby="clock"
       ></div>
     </div>
-    <div class="s2g-form-field-hint" id="appointment-hint">09:00 to 17:00 in 15-minute steps.</div>
+    <div class="s2g-form-field-hint" id="appointment-hint">
+      Choose 09:00 to 17:00 in 15-minute steps. The 11:15 slot is booked. Lunch is from 12:00 to
+      13:00.
+    </div>
   </div>
 </div>
 <script type="module">
@@ -74,8 +78,19 @@ Use unique IDs and a browser with the Popover API. Call `disconnect()` before re
 ```tsx
 import { FormField, TimeField } from '@slop2gether/react';
 
-<FormField label="Appointment time (required)" hint="09:00 to 17:00 in 15-minute steps.">
-  <TimeField name="appointment" defaultValue="10:30" min="09:00" max="17:00" step={900} required />
+<FormField
+  label="Appointment time (required)"
+  hint="Choose 09:00 to 17:00 in 15-minute steps. The 11:15 slot is booked. Lunch is from 12:00 to 13:00."
+>
+  <TimeField
+    name="appointment"
+    defaultValue="11:30"
+    disabledTimes={['11:15', '12:00-13:00']}
+    min="09:00"
+    max="17:00"
+    step={900}
+    required
+  />
 </FormField>;
 ```
 
@@ -93,10 +108,15 @@ to name the clock button. Try the [gallery example](../examples/gallery/TimeFiel
   Escape, clicking outside or moving focus away keeps the original text.
 - Inclusive `min` and `max` can span midnight. Set `step` in seconds (default 60) from
   `min`, otherwise the initial value or midnight. Use `step="any"` to remove the step limit.
-  The panel offers only valid choices and adds seconds or milliseconds when needed.
+  The panel adds seconds or milliseconds when needed.
+- Use `disabledTimes` in React or space-separated entries in `data-s2g-disabled-times` in HTML.
+  A single time blocks that exact instant. A range includes its start and excludes its end,
+  so `12:00-13:00` leaves 13:00 available. Ranges can overlap or cross midnight.
+  The picker strikes through options with no available times and skips them during navigation.
+  Typing a blocked time keeps the text visible and prevents valid submission.
 - The helper checks the text with `setCustomValidity`. Use `validity.valid` and
   `validationMessage` on blur or submit. Time-specific native validity flags are unavailable.
   Pass the message as the FormField error. After programmatic changes in plain HTML, call
   `validateTime(input)` from the same module. To block submission for an additional constraint,
   pass a message as the second argument or use the React `validationError` prop. Time format,
-  bounds and step errors take precedence. Validate submitted times on the server too.
+  bounds, step and availability errors take precedence. Validate submitted times on the server too.
