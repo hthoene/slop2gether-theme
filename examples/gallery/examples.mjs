@@ -5,6 +5,7 @@ import { readExamples } from '../../packages/theme/bin/search.mjs';
 import { componentTokens } from '../../packages/theme/bin/tokens.mjs';
 import { components } from '../../tools/components.mjs';
 
+const selectors = new Map(components.map(({ selector, name }) => [selector, name]));
 const suffix = '.example.tsx';
 
 export function exampleNames() {
@@ -16,8 +17,8 @@ export function exampleNames() {
 
 function templateComponents(file, source) {
   const names = new Set();
-  const { statements } = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
-  for (const statement of statements) {
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
+  for (const statement of tree.statements) {
     if (!ts.isImportDeclaration(statement)) continue;
     const { importClause, moduleSpecifier } = statement;
     if (!/^@slop2gether\/react(?:\/|$)/.test(moduleSpecifier.text)) continue;
@@ -27,6 +28,20 @@ function templateComponents(file, source) {
       if (!item.isTypeOnly) names.add((item.propertyName ?? item.name).text);
     }
   }
+  ts.forEachChild(tree, function visit(node) {
+    if (
+      ts.isJsxAttribute(node) &&
+      node.name.text === 'className' &&
+      node.initializer &&
+      ts.isStringLiteral(node.initializer)
+    ) {
+      for (const token of node.initializer.text.split(/\s+/)) {
+        const name = selectors.get('.' + token);
+        if (name) names.add(name);
+      }
+    }
+    ts.forEachChild(node, visit);
+  });
   return [...names].sort();
 }
 

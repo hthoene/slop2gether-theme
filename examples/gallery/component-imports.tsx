@@ -256,6 +256,30 @@ function useComponentImports(components: ImportComponent[], label: string) {
   return { ...formatComponentImports(components, includeBase), baseOption };
 }
 
+export function TemplateImports({
+  name,
+  components,
+}: {
+  name: string;
+  components: ImportComponent[];
+}) {
+  const { css, baseOption } = useComponentImports(components, name);
+  return (
+    <Disclosure className="component-examples" summary="CSS imports">
+      {baseOption}
+      <CodeBlock
+        label={`${name} · CSS`}
+        text={css}
+        defaultWrap
+        copyButtonProps={{
+          'aria-label': `Copy CSS imports for ${name}`,
+          errorMessage: 'Copy failed',
+        }}
+      />
+    </Disclosure>
+  );
+}
+
 export function FavoriteImports({ components, hasTemplates }: FavoriteImportsProps) {
   const { css, react, baseOption } = useComponentImports(components, 'all favorites');
   return (

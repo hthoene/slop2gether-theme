@@ -32,6 +32,7 @@ import {
   ComponentImports,
   exampleData,
   FavoriteImports,
+  TemplateImports,
 } from './component-imports';
 import { ProgressDemo } from './progress';
 import { ButtonDemo, DisclosureDemo, EmptyStateDemo, SidebarDemo } from './actions';
@@ -183,7 +184,7 @@ const componentCards = Object.entries(examples).flatMap(([name, example]) => {
   const id = 'example-' + name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
   return component ? [{ ...component, ...example, id }] : [];
 });
-const componentIds = new Map(componentCards.map(({ name, id }) => [name, id]));
+const componentsByName = new Map(componentCards.map((card) => [card.name, card]));
 const templateCards = [
   {
     name: 'Workspace settings',
@@ -324,12 +325,9 @@ const templateCards = [
 ];
 const cards = [...componentCards, ...templateCards].map((card) => {
   const example = exampleData(card.name);
-  const links = example.imports
-    ? example.imports.flatMap((name) => {
-        const id = componentIds.get(name);
-        return id ? [{ name, id }] : [];
-      })
-    : templateCards.filter(({ name }) => exampleData(name).imports?.includes(card.name));
+  const imports = example.imports?.flatMap((name) => componentsByName.get(name) ?? []);
+  const links =
+    imports ?? templateCards.filter(({ name }) => exampleData(name).imports?.includes(card.name));
   const variables = example.variables.map(({ name }) => name);
   const code = {
     HTML: example.html.join(' ').toLowerCase(),
@@ -339,7 +337,7 @@ const cards = [...componentCards, ...templateCards].map((card) => {
   const searchText = [card.name, ...names, card.selector, card.useWhen, ...variables]
     .join(' ')
     .toLowerCase();
-  return { ...card, searchText, code, variables, links };
+  return { ...card, searchText, code, variables, links, imports };
 });
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];
 
@@ -630,6 +628,9 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
         <card.render key={reset} />
       </div>
       <ExampleLinks name={card.name} links={card.links} onVisit={(id) => visitExample(card, id)} />
+      {card.imports && card.imports.length > 0 && (
+        <TemplateImports name={card.name} components={card.imports} />
+      )}
       {'spec' in card ? (
         <ComponentImports name={card.name} spec={card.spec} codeMatches={codeMatches} />
       ) : (
