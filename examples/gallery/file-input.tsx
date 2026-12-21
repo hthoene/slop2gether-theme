@@ -1,13 +1,26 @@
-import { Button, FileInput, FormField } from '@slop2gether/react';
+import { useState } from 'react';
+import { Button, FileInput, FormField, Select } from '@slop2gether/react';
 
 export function FileInputDemo() {
+  const [locale, setLocale] = useState('en-US');
+  const sizeProps = locale === 'hidden' ? {} : { showFileSize: true, locale };
+
   return (
     <form className="field-demo" onSubmit={(event) => event.preventDefault()}>
+      <FormField label="File sizes">
+        <Select value={locale} onChange={(event) => setLocale(event.target.value)}>
+          <option value="en-US">English</option>
+          <option value="de-DE">Deutsch</option>
+          <option value="ar-EG">العربية</option>
+          <option value="hidden">Hidden</option>
+        </Select>
+      </FormField>
       <FormField label="Cover image" hint="Choose an image to preview it here.">
-        <FileInput accept="image/*" previewImages />
+        <FileInput accept="image/*" previewImages {...sizeProps} />
       </FormField>
       <FormField label="Attachments" hint="PDF or PNG, up to 2 MB each. Files stay on your device.">
         <FileInput
+          {...sizeProps}
           name="attachments"
           multiple
           previewImages

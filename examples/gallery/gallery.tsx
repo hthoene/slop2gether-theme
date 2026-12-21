@@ -16,7 +16,7 @@ import { components } from '../../catalog/manifest.json';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
-import { CodeExamples, ComponentImports } from './component-imports';
+import { CodeExamples, ComponentImports, exampleVariables } from './component-imports';
 import { ProgressDemo } from './progress';
 import {
   ButtonDemo,
@@ -192,7 +192,11 @@ const cards = [
     icon: 'M3 5h18M3 12h6M3 19h6M12 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0M19 17l3 3',
     render: SearchableListDemo,
   },
-];
+].map((card) => {
+  const variables = exampleVariables(card.name).map(({ name }) => name);
+  const searchText = [card.name, card.selector, card.useWhen, ...variables].join(' ').toLowerCase();
+  return { ...card, searchText };
+});
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];
 
 function Icon({ path }: { path: string }) {
@@ -281,9 +285,8 @@ function searchTerms(query: string) {
   return query.trim().toLowerCase().split(/\s+/);
 }
 
-function matchesSearch({ name, selector, useWhen }: Card, terms: string[]) {
-  const text = `${name} ${selector} ${useWhen}`.toLowerCase();
-  return terms.every((term) => text.includes(term));
+function matchesSearch({ searchText }: Card, terms: string[]) {
+  return terms.every((term) => searchText.includes(term));
 }
 
 function linkedCard() {
@@ -476,8 +479,8 @@ function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
   return (
     <div className="row gallery-search">
       <SearchField
-        aria-label="Search examples by name, purpose or CSS class"
-        placeholder="Name, purpose or CSS class"
+        aria-label="Search examples by name, purpose, CSS class or CSS variable"
+        placeholder="Name, purpose, CSS class or variable"
         clearLabel="Clear example search"
         value={filters.query}
         onChange={(event) => filters.setQuery(event.target.value)}

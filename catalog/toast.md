@@ -78,3 +78,41 @@ the outer div.
 
 The toast keeps its space when closed, wraps long text and moves the controls below it when needed.
 Override `--s2g-notice-color` for the tint and folded corner. Reduced motion disables the fade.
+
+## Queue multiple messages
+
+Keep one status region for the queue. Append incoming messages in order without changing the
+visible message or moving focus. On dismissal, show the next message and its own action together.
+Replace the text node even for consecutive identical messages. Close the toast only when the
+queue is empty.
+
+In React, call `useToastQueue` once per queue and keep one `Toast` mounted. Pass each
+`ToastMessage` to `enqueue`, including its optional action. `count` includes the visible message.
+Spread `toastProps` onto the toast so dismissal, Escape and the action all advance the queue.
+Its `messageKey` refreshes the text inside the live region. Keep the toast itself unkeyed.
+
+```tsx
+import { Button, Toast, useToastQueue } from '@slop2gether/react';
+
+export function UploadUpdates({ preview }: { preview: (file: string) => void }) {
+  const { enqueue, count, toastProps } = useToastQueue();
+
+  function showUpdates() {
+    for (const file of ['Agenda', 'Notes']) {
+      enqueue({
+        message: `${file} uploaded.`,
+        action: { label: `View ${file}`, onClick: () => preview(file) },
+      });
+    }
+    enqueue({ message: 'All files synced.' });
+  }
+
+  return (
+    <div data-s2g-theme="keynote">
+      <Button onClick={showUpdates}>Queue 3 updates</Button>
+      <span>{count} remaining</span>
+      <Toast {...toastProps} />
+    </div>
+  );
+}
+```

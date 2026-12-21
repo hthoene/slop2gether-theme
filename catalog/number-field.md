@@ -28,7 +28,9 @@ Load the base, `components/number-field.css` (includes TextField and Button) and
           aria-label="Decrease weight"
           aria-controls="weight"
         >
-          −
+          <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor">
+            <path d="M3 8h10" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
         </button>
         <button
           type="button"
@@ -36,7 +38,9 @@ Load the base, `components/number-field.css` (includes TextField and Button) and
           aria-label="Increase weight"
           aria-controls="weight"
         >
-          +
+          <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor">
+            <path d="M3 8h10M8 3v10" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
         </button>
       </div>
     </div>

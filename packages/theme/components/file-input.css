@@ -68,6 +68,15 @@
       margin-block-start: 0;
     }
 
+    & .s2g-file-size {
+      display: inline-block;
+      max-inline-size: 100%;
+      color: var(--s2g-text-secondary);
+      font-size: var(--s2g-font-size-sm);
+      font-variant-numeric: tabular-nums;
+      white-space: normal;
+    }
+
     & .s2g-file-error {
       display: block;
       color: var(--s2g-danger);

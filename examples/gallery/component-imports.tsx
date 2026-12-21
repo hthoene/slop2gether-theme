@@ -12,8 +12,12 @@ declare const catalogExamples: Record<
   { html: string[]; react: string[]; variables: CSSVariable[] }
 >;
 
+export function exampleVariables(name: string) {
+  return catalogExamples[name].variables;
+}
+
 function ComponentVariables({ name }: { name: string }) {
-  const { variables } = catalogExamples[name];
+  const variables = exampleVariables(name);
   const [open, setOpen] = useState(false);
 
   return (
