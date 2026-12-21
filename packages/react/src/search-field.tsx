@@ -3,6 +3,8 @@ import { TextField, type TextFieldProps } from './text-field.js';
 
 export type SearchFieldProps = Omit<TextFieldProps, 'type' | 'characterCount'> & {
   clearLabel?: string;
+  loading?: boolean;
+  loadingMessage?: string;
 };
 
 function clearSearch(input: HTMLInputElement) {
@@ -13,7 +15,14 @@ function clearSearch(input: HTMLInputElement) {
 }
 
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
-  { clearLabel = 'Clear search', placeholder, onKeyDown, ...props },
+  {
+    clearLabel = 'Clear search',
+    loading,
+    loadingMessage = 'Searching…',
+    placeholder,
+    onKeyDown,
+    ...props
+  },
   ref,
 ) {
   const input = useRef<HTMLInputElement>(null);
@@ -25,6 +34,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
         {...props}
         ref={input}
         type="search"
+        aria-busy={loading ?? props['aria-busy']}
         placeholder={placeholder || ' '}
         onKeyDown={(event) => {
           onKeyDown?.(event);
@@ -45,6 +55,11 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
           <path d="M4 4l8 8M12 4l-8 8" strokeWidth="1.75" strokeLinecap="round" />
         </svg>
       </button>
+      {loading !== undefined && (
+        <span role="status">
+          <span>{loading && loadingMessage}</span>
+        </span>
+      )}
     </div>
   );
 });
