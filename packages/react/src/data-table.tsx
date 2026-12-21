@@ -142,10 +142,22 @@ export type SortableHeaderProps = Omit<TableColumnHeaderProps, 'aria-sort' | 'ch
   children: ReactNode;
   direction?: SortDirection;
   onSortChange: (direction: SortDirection) => void;
+  onSortClear?: () => void;
 };
 
 export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderProps>(
-  function SortableHeader({ children, direction, onSortChange, className, ...props }, ref) {
+  function SortableHeader(
+    { children, direction, onSortChange, onSortClear, className, ...props },
+    ref,
+  ) {
+    function sort() {
+      if (direction === 'descending' && onSortClear) {
+        onSortClear();
+      } else {
+        onSortChange(direction === 'ascending' ? 'descending' : 'ascending');
+      }
+    }
+
     return (
       <TableColumnHeader
         {...props}
@@ -153,10 +165,7 @@ export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderPro
         aria-sort={direction}
         ref={ref}
       >
-        <button
-          type="button"
-          onClick={() => onSortChange(direction === 'ascending' ? 'descending' : 'ascending')}
-        >
+        <button type="button" onClick={sort}>
           {children}
           <span aria-hidden="true" />
         </button>

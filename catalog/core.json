@@ -200,7 +200,7 @@
     },
     {
       "name": "DataTable",
-      "useWhen": "Fit more data with compact rows. Resize columns, hide optional fields and keep headings, row labels and totals in view with sticky headers and a sticky footer. Sort rows, expand details and select individual rows or a page while skipping locked rows.",
+      "useWhen": "Fit more data with compact rows. Resize columns, hide optional fields and keep headings, row labels and totals in view with sticky headers and a sticky footer. Sort rows, restore the original order, expand details and select individual rows or a page while skipping locked rows.",
       "selector": ".s2g-data-table",
       "spec": "data-table.md"
     }

@@ -147,7 +147,7 @@ type ReportHeadersProps = {
   onResize: (column: keyof typeof initialWidths, width: number) => void;
   optional: readonly Column[];
   sort?: Sort;
-  onSort: (sort: Sort) => void;
+  onSort: (sort?: Sort) => void;
 };
 
 function ReportHeaders({
@@ -170,6 +170,7 @@ function ReportHeaders({
     return {
       direction: sort?.column === column ? sort.direction : undefined,
       onSortChange: (direction: SortDirection) => onSort({ column, direction }),
+      onSortClear: () => onSort(),
     };
   }
 
