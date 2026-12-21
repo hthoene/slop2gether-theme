@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { ActiveFilters, Button, Disclosure, SelectionActions } from '@slop2gether/react';
 import { reports } from './reports';
 
@@ -21,17 +21,27 @@ export function ReportSelection({
   matches,
   selectedIds,
   onSelectionChange,
+  previousIds,
+  onDeselect,
   search,
 }: ReportSelectionProps & {
   matches: typeof reports;
+  previousIds?: Set<string>;
+  onDeselect: (remaining: Set<string>) => void;
   search: RefObject<HTMLInputElement | null>;
 }) {
+  const undo = useRef<HTMLButtonElement>(null);
+  const removed = previousIds ? previousIds.size - selectedIds.size : 0;
   const unlocked = matches.map(({ file }) => file).filter((file) => !disabledIds.has(file));
   const onPage = items.filter(({ file }) => selectedIds.has(file)).length;
   const selectedMatches = unlocked.filter((file) => selectedIds.has(file));
   const outside = selectedIds.size - selectedMatches.length;
   const selected = reports.filter(({ file }) => selectedIds.has(file));
   const selectedBytes = selected.reduce((sum, { size }) => sum + size, 0);
+
+  useLayoutEffect(() => {
+    undo.current?.focus();
+  }, [previousIds]);
 
   function updateSelection(ids: Set<string>) {
     const header = tableRef.current?.tHead?.querySelector<HTMLInputElement>('input:enabled');
@@ -49,7 +59,7 @@ export function ReportSelection({
           (outside ? ` · ${outside} outside these results` : '')
         }
         clearLabel="Clear all selections"
-        onClear={() => updateSelection(new Set())}
+        onClear={() => onDeselect(new Set())}
       >
         {matches.length > items.length && (
           <Button
@@ -61,11 +71,19 @@ export function ReportSelection({
           </Button>
         )}
         {outside > 0 && (
-          <Button onClick={() => updateSelection(new Set(selectedMatches))}>
+          <Button onClick={() => onDeselect(new Set(selectedMatches))}>
             Deselect non-matching reports
           </Button>
         )}
       </SelectionActions>
+      {previousIds && (
+        <div className="bar">
+          <span>{removed === 1 ? '1 report deselected' : `${removed} reports deselected`}</span>
+          <Button ref={undo} onClick={() => updateSelection(previousIds)}>
+            Undo deselection
+          </Button>
+        </div>
+      )}
       {selected.length > 0 && (
         <Disclosure summary="All selected reports">
           <ActiveFilters
