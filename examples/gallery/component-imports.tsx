@@ -314,19 +314,41 @@ export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
 type ImportComponent = { name: string; spec: string };
 type FavoriteCard = { name: string; spec?: string; imports?: ImportComponent[] };
 
-function useComponentImports(components: ImportComponent[], label: string) {
+function useComponentImports(
+  components: ImportComponent[],
+  label: string,
+  styles?: ImportComponent[],
+) {
   const [includeBase, setIncludeBase] = useState(true);
-  const baseOption = (
-    <label className="s2g-choice">
-      <Checkbox
-        aria-label={`Include base.css for ${label}`}
-        checked={includeBase}
-        onChange={(event) => setIncludeBase(event.currentTarget.checked)}
-      />
-      Include base.css
-    </label>
+  const [includeProps, setIncludeProps] = useState(false);
+  const { css, react } = formatComponentImports(components, includeBase, includeProps);
+  const options = (
+    <div className="row">
+      <label className="s2g-choice">
+        <Checkbox
+          aria-label={`Include base.css for ${label}`}
+          checked={includeBase}
+          onChange={(event) => setIncludeBase(event.currentTarget.checked)}
+        />
+        Include base.css
+      </label>
+      {react && (
+        <label className="s2g-choice">
+          <Checkbox
+            aria-label={`Include React props types for ${label}`}
+            checked={includeProps}
+            onChange={(event) => setIncludeProps(event.currentTarget.checked)}
+          />
+          Include React props types
+        </label>
+      )}
+    </div>
   );
-  return { ...formatComponentImports(components, includeBase), baseOption };
+  return {
+    css: styles ? formatComponentImports(styles, includeBase).css : css,
+    react,
+    options,
+  };
 }
 
 export function TemplateImports({
@@ -336,10 +358,10 @@ export function TemplateImports({
   name: string;
   components: ImportComponent[];
 }) {
-  const { css, baseOption } = useComponentImports(components, name);
+  const { css, options } = useComponentImports([], name, components);
   return (
     <Disclosure className="component-examples" summary="CSS imports">
-      {baseOption}
+      {options}
       <CodeBlock
         label={`${name} · CSS`}
         text={css}
@@ -359,8 +381,9 @@ export function FavoriteImports({ cards }: { cards: FavoriteCard[] }) {
   for (const { imports } of cards) {
     for (const component of imports ?? []) styles.set(component.spec, component);
   }
-  const { css, baseOption } = useComponentImports([...styles.values()], 'all favorites');
-  const { react } = formatComponentImports(components);
+  const { css, react, options } = useComponentImports(components, 'all favorites', [
+    ...styles.values(),
+  ]);
   const title = cards.length && !react ? 'CSS' : 'CSS & React';
   return (
     <Disclosure
@@ -374,7 +397,7 @@ export function FavoriteImports({ cards }: { cards: FavoriteCard[] }) {
         <p>Star a component or template to copy its imports here.</p>
       ) : (
         <>
-          {baseOption}
+          {options}
           <CodeBlock
             label="CSS"
             text={css}
@@ -402,12 +425,12 @@ export function ComponentImports({
   stylesheetCards,
   onVisit,
 }: CodeExamplesProps & StylesheetProps & { spec: string }) {
-  const { css, react, baseOption } = useComponentImports([{ name, spec }], name);
+  const { css, react, options } = useComponentImports([{ name, spec }], name);
 
   return (
     <>
       <Disclosure className="component-imports" summary="CSS & React imports">
-        {baseOption}
+        {options}
         <code>{css}</code>
         <CopyButton
           text={css}
