@@ -1,6 +1,6 @@
 {
   "name": "Toast",
-  "useWhen": "Confirm an action with a brief, dismissible message without moving focus.",
+  "useWhen": "Confirm an action with a brief, dismissible message and an optional action such as Undo.",
   "selector": ".s2g-toast",
   "spec": "toast.md"
 }

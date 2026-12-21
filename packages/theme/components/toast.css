@@ -11,13 +11,23 @@
   font-weight: var(--s2g-weight-medium);
 
   & > [role='status'] {
-    flex: 1 1 5rem;
+    flex: 1 1 9rem;
     min-inline-size: 0;
     margin: 0;
     color: inherit;
   }
 
-  & > .s2g-button {
+  & > .s2g-toast-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2g-space-2);
+    max-inline-size: 100%;
+    margin-inline-start: auto;
+  }
+
+  & > .s2g-button,
+  & > .s2g-toast-actions > .s2g-button:last-child {
     flex: none;
     inline-size: var(--s2g-control-height);
     padding: 0;

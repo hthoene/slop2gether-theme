@@ -3,21 +3,28 @@ import { Button, Toast } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function ToastDemo() {
-  const [saved, setSaved] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(true);
+  const [confirmation, setConfirmation] = useState({ open: false, removed: true });
 
   return (
     <div className="field-demo">
-      <Button
-        onClick={() => {
-          setSaved(!saved);
-          setOpen(true);
-        }}
+      <div className="row">
+        <span>{saved ? 'Design notes' : 'No bookmarks'}</span>
+        <Button
+          onClick={() => {
+            setSaved(!saved);
+            setConfirmation({ open: true, removed: saved });
+          }}
+        >
+          {saved ? 'Remove bookmark' : 'Add bookmark'}
+        </Button>
+      </div>
+      <Toast
+        open={confirmation.open}
+        onDismiss={() => setConfirmation({ ...confirmation, open: false })}
+        action={confirmation.removed ? { label: 'Undo', onClick: () => setSaved(true) } : undefined}
       >
-        {saved ? 'Remove bookmark' : 'Add bookmark'}
-      </Button>
-      <Toast open={open} onDismiss={() => setOpen(false)}>
-        {saved ? 'Bookmark added.' : 'Bookmark removed.'}
+        {confirmation.removed ? 'Bookmark removed.' : 'Bookmark added.'}
       </Toast>
     </div>
   );
