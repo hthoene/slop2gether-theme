@@ -1,6 +1,6 @@
 {
   "name": "BarChart",
-  "useWhen": "Compare single values or grouped series across categories with horizontal bars on a shared scale.",
+  "useWhen": "Compare single values or grouped series across categories with horizontal bars on a shared scale with an optional target.",
   "selector": ".s2g-bar-chart",
   "spec": "bar-chart.md"
 }

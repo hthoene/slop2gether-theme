@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BarChart, SegmentedControl } from '@slop2gether/react';
+import { BarChart, SegmentedControl, Slider, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const channels = [
@@ -24,8 +24,14 @@ const series = [
 
 const change = new Intl.NumberFormat('en', { signDisplay: 'exceptZero' });
 
+function formatVisits(value: number) {
+  return `${change.format(value)} visits`;
+}
+
 function BarChartDemo() {
   const [month, setMonth] = useState('Compare');
+  const [showTarget, setShowTarget] = useState(true);
+  const [target, setTarget] = useState(500);
 
   return (
     <div className="field-demo">
@@ -39,12 +45,30 @@ function BarChartDemo() {
         value={month}
         onValueChange={setMonth}
       />
+      <label className="row">
+        Show target
+        <Switch
+          checked={showTarget}
+          onChange={(event) => setShowTarget(event.currentTarget.checked)}
+        />
+      </label>
+      <Slider
+        label="Monthly goal"
+        min={-600}
+        max={1200}
+        step={50}
+        value={target}
+        disabled={!showTarget}
+        formatValue={formatVisits}
+        onChange={(event) => setTarget(event.currentTarget.valueAsNumber)}
+      />
       <BarChart
         aria-label="Monthly change in visits by source"
         {...(month === 'Compare' ? { series } : { items: series[month === 'April' ? 0 : 1].items })}
         min={-400}
         max={1000}
-        formatValue={(value) => `${change.format(value)} visits`}
+        target={showTarget ? { label: 'Target', value: target } : undefined}
+        formatValue={formatVisits}
       />
     </div>
   );
