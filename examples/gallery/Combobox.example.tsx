@@ -51,10 +51,11 @@ function ComboboxDemo() {
     <div className="field-demo">
       <FormField
         label="Departure airport"
-        hint="Try “lon” for highlights or “NYC”. ↓ skips unavailable airports. Enter selects, Escape cancels."
+        hint="Try “Maine North Portland” or “NYC Kennedy”. ↓ skips unavailable airports. Enter selects, Escape cancels."
       >
         <Combobox
           options={destinations}
+          searchMode="words"
           name="departure"
           value={departure}
           onValueChange={setDeparture}

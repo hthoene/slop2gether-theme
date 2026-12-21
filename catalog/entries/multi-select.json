@@ -1,6 +1,6 @@
 {
   "name": "MultiSelect",
-  "useWhen": "Choose several options from a grouped list or asynchronous search results. Collapse long lists of selected chips without changing submitted values. Keep required choices fixed when removing optional choices individually or clearing them all at once. Highlights matching text in suggestions. Shows option descriptions in results and on selected chips. Supports local search keywords, a minimum search length, debounced requests, unavailable options and a selection limit with an optional live count.",
+  "useWhen": "Choose several options from a grouped list or asynchronous search results. Collapse long lists of selected chips without changing submitted values. Keep required choices fixed when removing optional choices individually or clearing them all at once. Highlights matching text in suggestions. Shows option descriptions in results and on selected chips. Supports local search keywords, optional multi-word search across groups, labels and descriptions, a minimum search length, debounced requests, unavailable options and a selection limit with an optional live count.",
   "selector": ".s2g-multi-select",
   "spec": "multi-select.md"
 }

@@ -271,6 +271,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     listLabel,
     unavailableLabel,
     emptyMessage,
+    searchMode,
     minQueryLength,
     debounceMs,
     minQueryMessage = `Type at least ${minQueryLength} characters to search.`,
@@ -284,7 +285,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   } = props;
   const { disabled, form } = field;
   const locked = disabled || field.readOnly;
-  const source = { options, loadOptions, minQueryLength, debounceMs };
+  const source = { options, loadOptions, searchMode, minQueryLength, debounceMs };
   const controls = useCombobox({ ...source, value, onValueChange, disabled: locked });
   const labels = {
     listLabel,
