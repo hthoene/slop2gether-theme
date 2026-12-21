@@ -43,7 +43,7 @@ function templateComponents(file, source) {
     }
     ts.forEachChild(node, visit);
   });
-  return [...names].sort();
+  return [...names];
 }
 
 if (import.meta.main) {
@@ -79,6 +79,7 @@ if (import.meta.main) {
   }
   const templates = {
     'Workspace settings': 'settings-page.tsx',
+    'Website homepage': ['website-homepage.tsx', 'north-point.tsx'],
     'Activity history': 'activity-history.tsx',
     'File upload': 'file-upload.tsx',
     'Interrupted save': 'interrupted-save.tsx',
@@ -92,13 +93,16 @@ if (import.meta.main) {
     'Sign-in form': 'sign-in-form.tsx',
     'Team invitations': 'team-invitations.tsx',
   };
-  for (const [name, file] of Object.entries(templates)) {
-    const source = readFileSync(join(import.meta.dirname, file), 'utf8');
+  for (const [name, files] of Object.entries(templates)) {
+    const paths = [files].flat();
+    const react = paths.map((file) => readFileSync(join(import.meta.dirname, file), 'utf8'));
     examples[name] = {
       html: [],
       variables: [],
-      react: [source],
-      imports: templateComponents(file, source),
+      react,
+      imports: [
+        ...new Set(react.flatMap((source, i) => templateComponents(paths[i], source))),
+      ].sort(),
     };
   }
   const dist = join(import.meta.dirname, 'dist');
