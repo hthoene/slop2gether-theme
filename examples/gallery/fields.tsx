@@ -38,7 +38,7 @@ function StateSelect({ type, state, setState }: StateSelectProps) {
         <option>Editable</option>
         <option>Error</option>
         <option>Read only</option>
-        {type !== 'PasswordField' && <option>Locked</option>}
+        <option>Locked</option>
         <option>Disabled</option>
       </Select>
     </label>
@@ -47,6 +47,7 @@ function StateSelect({ type, state, setState }: StateSelectProps) {
 
 export function FieldDemo({ type }: { type: keyof typeof fields }) {
   const [state, setState] = useState('Editable');
+  const [hideOnBlur, setHideOnBlur] = useState(true);
   const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [submitted, setSubmitted] = useState<string>();
   const [maxHeight, setMaxHeight] = useState('8rem');
@@ -69,6 +70,15 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
   const controls = (
     <div className="field-demo">
       <StateSelect type={type} state={state} setState={setState} />
+      {type === 'PasswordField' && (
+        <label className="row">
+          Hide on blur
+          <Switch
+            checked={hideOnBlur}
+            onChange={(event) => setHideOnBlur(event.currentTarget.checked)}
+          />
+        </label>
+      )}
       {type === 'Select' && (
         <>
           <label className="row">
@@ -109,8 +119,8 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
         label={label}
         hint={
           type === 'PasswordField'
-            ? 'Use fictional data only. Show the password, then press Tab twice to hide it again. ' +
-              'Try typing with Caps Lock on.'
+            ? 'Use fictional data only. Turn off “Hide on blur”, show the password, then choose ' +
+              '“Locked” to hide it and disable the eye button. Try Caps Lock while editing.'
             : undefined
         }
         error={state === 'Error' ? error : null}
@@ -121,7 +131,7 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
           <PasswordField
             {...props}
             autoComplete="new-password"
-            hideOnBlur
+            hideOnBlur={hideOnBlur}
             capsLockHint="Caps Lock is on"
             defaultValue="Studio-42"
             requirements={[
