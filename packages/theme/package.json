@@ -4,6 +4,8 @@
   "private": true,
   "files": [
     "*.css",
+    "components/tooltip.mjs",
+    "components/tooltip.d.mts",
     "components/*.css",
     "modes/*.css"
   ],
@@ -13,6 +15,7 @@
     "./base.css": "./base.css",
     "./tokens.css": "./tokens.css",
     "./modes/*.css": "./modes/*.css",
+    "./components/tooltip.mjs": "./components/tooltip.mjs",
     "./components/*.css": "./components/*.css"
   }
 }

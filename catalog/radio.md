@@ -34,7 +34,7 @@ can apply at once.
   enabled options. Space selects the focused option. Clicking a label selects its input. Keep
   native focus and checked state without custom keyboard handlers or `aria-checked`.
 - **Submission** — Only the selected, enabled radio contributes its value. Explain unavailable
-  choices beside the disabled option. Associate any group error with the fieldset using
+  choices beside the disabled option. Use [FormGroup](form-group.md) to link hints and errors with
   `aria-describedby` and keep the selection when showing errors.
 
 ## React

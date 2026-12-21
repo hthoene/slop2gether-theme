@@ -13,7 +13,7 @@
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
     "lint:lines": "node tools/checks/lines.mjs",
     "build": "cd packages/react && node --run build",
-    "example": "node --run build && tsc -p examples/newsletters && node examples/newsletters/render.mjs"
+    "example": "node tools/checks/build-example.mjs && node examples/newsletters/render.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

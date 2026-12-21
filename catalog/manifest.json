@@ -2,9 +2,15 @@
   "components": [
     {
       "name": "Dialog",
-      "useWhen": "Ask for confirmation or edit a few fields without leaving the current view.",
+      "useWhen": "Ask for confirmation or edit a short draft that survives dismissal.",
       "selector": ".s2g-dialog",
       "spec": "dialog.md"
+    },
+    {
+      "name": "Tooltip",
+      "useWhen": "Show a short hint on hover or keyboard focus. Press Escape to dismiss it.",
+      "selector": ".s2g-tooltip",
+      "spec": "tooltip.md"
     },
     {
       "name": "Card",
@@ -23,6 +29,12 @@
       "useWhen": "Show how much work is complete or that a task is still running.",
       "selector": ".s2g-progress",
       "spec": "progress.md"
+    },
+    {
+      "name": "Skeleton",
+      "useWhen": "Reserve space for text and images while content loads.",
+      "selector": ".s2g-skeleton",
+      "spec": "skeleton.md"
     },
     {
       "name": "Notice",
@@ -79,10 +91,22 @@
       "spec": "select.md"
     },
     {
+      "name": "Combobox",
+      "useWhen": "Type to filter a long list and choose a single matching option.",
+      "selector": ".s2g-combobox",
+      "spec": "combobox.md"
+    },
+    {
       "name": "FormField",
       "useWhen": "Pair a TextField, PasswordField, SearchField, FileInput, Textarea or Select with a label, instructions and validation errors.",
       "selector": ".s2g-form-field",
       "spec": "form-field.md"
+    },
+    {
+      "name": "FormGroup",
+      "useWhen": "Give related controls a shared label, hint and validation error.",
+      "selector": ".s2g-form-group",
+      "spec": "form-group.md"
     },
     {
       "name": "ErrorSummary",
@@ -127,6 +151,12 @@
       "spec": "tabs.md"
     },
     {
+      "name": "Avatar",
+      "useWhen": "Show a person’s picture or their initials if the picture is missing or fails to load.",
+      "selector": ".s2g-avatar",
+      "spec": "avatar.md"
+    },
+    {
       "name": "Badge",
       "useWhen": "Label an item’s status or category in a list, table or detail view.",
       "selector": ".s2g-badge",
@@ -140,7 +170,7 @@
     },
     {
       "name": "DataTable",
-      "useWhen": "Compare values across rows and columns, even in narrow spaces.",
+      "useWhen": "Compare rows and optionally sort by column, even in narrow spaces.",
       "selector": ".s2g-data-table",
       "spec": "data-table.md"
     },
@@ -161,6 +191,12 @@
       "useWhen": "Choose one option from a group of mutually exclusive choices.",
       "selector": ".s2g-radio",
       "spec": "radio.md"
+    },
+    {
+      "name": "SegmentedControl",
+      "useWhen": "Choose one of a few visible options, such as a date range or theme.",
+      "selector": ".s2g-segmented-control",
+      "spec": "segmented-control.md"
     }
   ]
 }

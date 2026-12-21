@@ -49,6 +49,6 @@ export function SenderNotice({ saveFailed }: { saveFailed: boolean }) {
   For feedback about a single field, associate its message using `aria-describedby`.
 - **Keyboard** — Leave focus in place. The notice itself has no tab stop. If a link is needed,
   use a native anchor with a descriptive name. Tab reaches it and Enter follows it.
-- **Layout** — Labels and messages wrap at narrow widths. Override `--s2g-notice-padding`
-  (default `var(--s2g-space-3) var(--s2g-space-4)`) or `--s2g-notice-color` (label and leading
-  border) on the notice or its container. Keep label contrast readable in both modes.
+- **Layout** — Labels reserve space for the folded corner and wrap at narrow widths. Override `--s2g-notice-padding`
+  (default `var(--s2g-space-3) var(--s2g-space-4)`) or `--s2g-notice-color` (fold and
+  background tint) on the notice or its container. Check text contrast in both modes.
