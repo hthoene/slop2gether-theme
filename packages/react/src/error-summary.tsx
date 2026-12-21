@@ -1,5 +1,5 @@
 import { forwardRef, useId, type MouseEvent } from 'react';
-import { classes, type ControlProps } from './control.js';
+import { classes, lockedLinkProps, type ControlProps } from './control.js';
 import { normalizeFieldErrors, type FieldErrors } from './field-messages.js';
 
 export type FieldError = { fieldId: string; fieldLabel?: string; message: FieldErrors };
@@ -83,6 +83,7 @@ export const ErrorSummary = forwardRef<HTMLDivElement, ErrorSummaryProps>(functi
   const fields = groupErrors(errors);
   if (!fields.length) return null;
   const Heading = headingAs ?? 'strong';
+  const locked = lockedLinkProps({ 'aria-disabled': props['aria-disabled'] });
 
   return (
     <div
@@ -99,7 +100,9 @@ export const ErrorSummary = forwardRef<HTMLDivElement, ErrorSummaryProps>(functi
           <li key={fieldId}>
             <a
               href={`#${encodeURIComponent(fieldId)}`}
-              onClick={(event) => focusField(event, fieldId)}
+              aria-disabled={props['aria-disabled']}
+              onClick={locked ? undefined : (event) => focusField(event, fieldId)}
+              {...locked}
             >
               {linkContent(messages, label)}
             </a>

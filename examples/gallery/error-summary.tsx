@@ -6,6 +6,7 @@ import {
   FormField,
   ResizablePanels,
   Select,
+  Switch,
   Tabs,
   TextField,
   Typography,
@@ -123,6 +124,7 @@ const levels = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
 
 export function ErrorSummaryDemo() {
   const [level, setLevel] = useState('');
+  const [locked, setLocked] = useState(false);
   const summary = useRef<HTMLDivElement>(null);
   const workspace = useRef<HTMLInputElement>(null);
   const email = useRef<HTMLInputElement>(null);
@@ -156,7 +158,12 @@ export function ErrorSummaryDemo() {
           ))}
         </Select>
       </FormField>
+      <label className="row">
+        Disable links to invalid fields
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <ErrorSummary
+        aria-disabled={locked}
         headingAs={levels.find((tag) => tag === level)}
         ref={summary}
         heading={errors.length === 1 ? 'Check 1 field' : `Check ${errors.length} fields`}

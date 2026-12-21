@@ -52,6 +52,9 @@ List validation errors above the fields after a failed submission. Load
 - **Focus** — After rendering each failed submission, call `focus()` on the summary. Its heading
   names the region. Tab and Shift+Tab move between links and Enter focuses the linked field.
   Keep targets mounted and enabled. Avoid moving focus as the user types.
+- **Disabled links** — To pause field navigation, set `aria-disabled="true"` on the region and
+  each link. In HTML, remove each `href`, add `role="link"` and `tabindex="0"`, and suppress
+  activation handlers. Keep the messages readable and the focus outline visible.
 - **Recovery** — Keep the form mounted and preserve all values. Remove resolved errors from
   both locations and remove the summary when no errors remain.
 - **Layout** — Links wrap and use the theme's control height as a minimum. Set
@@ -98,7 +101,12 @@ Pass a string or a readonly array of messages as `message`. Use the same array f
 even when several entries share a `fieldId`. Multiple messages appear as a list inside the
 link. Empty strings, empty arrays and `null` are ignored. Count invalid fields in the heading
 and omit the summary when all messages are resolved. The ref and native props target the region.
-Activating a link selects the enclosing [Tabs](tabs.md) panel, restores the previous split in
+
+Set `aria-disabled={true}` or `aria-disabled="true"` on `ErrorSummary` to keep the links in the
+Tab order while preventing clicks, taps and Enter from navigating, moving focus to a field or
+opening hidden sections. Pass `false` or `"false"` to restore field navigation.
+
+Activating an enabled link selects the enclosing [Tabs](tabs.md) panel, restores the previous split in
 [ResizablePanels](resizable-panels.md) and opens any [Disclosure](disclosure.md) or native
 `<details>` sections hiding the control. Focus moves to the field without changing the URL fragment.
 For controlled tabs, update `value` in `onValueChange`.
