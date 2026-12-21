@@ -53,6 +53,11 @@
   overflow-wrap: anywhere;
   text-align: end;
 
+  &[data-warning='true'] {
+    color: var(--s2g-attention-text);
+    font-weight: var(--s2g-weight-semibold);
+  }
+
   &[data-limit='true'] {
     color: var(--s2g-text);
     font-weight: var(--s2g-weight-semibold);
