@@ -82,6 +82,7 @@ if (import.meta.main) {
     'Website homepage': ['website-homepage.tsx', 'north-point.tsx'],
     'Activity history': 'activity-history.tsx',
     'Benchmark comparison': 'benchmark-comparison.tsx',
+    'Event website': ['event-website.tsx', 'kingfisher.tsx', 'canal-portraits.tsx'],
     'File upload': 'file-upload.tsx',
     'Interrupted save': 'interrupted-save.tsx',
     'Keyboard shortcuts': 'keyboard-shortcuts.tsx',
