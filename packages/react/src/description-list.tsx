@@ -9,10 +9,11 @@ export type DescriptionListItem = {
 
 export type DescriptionListProps = Omit<ControlProps<'dl'>, 'children'> & {
   items: readonly DescriptionListItem[];
+  missingLabel?: string;
 };
 
 export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps>(
-  function DescriptionList({ items, className, ...props }, ref) {
+  function DescriptionList({ items, missingLabel, className, ...props }, ref) {
     if (!items.length) return null;
 
     return (
@@ -20,7 +21,7 @@ export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps
         {items.map(({ id, label, value }) => (
           <div key={id}>
             <dt>{label}</dt>
-            <dd>{value}</dd>
+            <dd>{value == null || value === '' ? (missingLabel ?? value) : value}</dd>
           </div>
         ))}
       </dl>

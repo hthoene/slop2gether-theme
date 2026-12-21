@@ -5,7 +5,8 @@ import type { Example } from './gallery';
 const summary = [
   { id: 'name', label: 'Newsletter', value: 'Studio notes' },
   { id: 'status', label: 'Status', value: <Badge variant="success">Active</Badge> },
-  { id: 'audience', label: 'Subscribers', value: '1,284' },
+  { id: 'audience', label: 'Subscribers', value: 0 },
+  { id: 'owner', label: 'Owner', value: null },
 ];
 
 const delivery = [
@@ -22,7 +23,10 @@ function DescriptionListDemo() {
         Show delivery details
         <Switch checked={expanded} onChange={(event) => setExpanded(event.currentTarget.checked)} />
       </label>
-      <DescriptionList items={expanded ? [...summary, ...delivery] : summary} />
+      <DescriptionList
+        items={expanded ? [...summary, ...delivery] : summary}
+        missingLabel="Not provided"
+      />
     </div>
   );
 }

@@ -31,8 +31,11 @@ Use a description list for the details of one record. For comparisons across rec
 import { DescriptionList } from '@slop2gether/react/description-list';
 
 <DescriptionList
+  missingLabel="Not provided"
   items={[
     { id: 'name', label: 'Newsletter', value: 'Studio notes' },
+    { id: 'audience', label: 'Subscribers', value: 0 },
+    { id: 'owner', label: 'Owner', value: null },
     { id: 'sent', label: 'Last sent', value: <time dateTime="2026-03-06">6 March 2026</time> },
   ]}
   style={{ '--s2g-description-list-label-width': '8rem' }}
@@ -41,6 +44,9 @@ import { DescriptionList } from '@slop2gether/react/description-list';
 
 Give each item a stable, unique `id` for its React key. Values accept React nodes. An empty
 array renders nothing. Native attributes and the ref target the `dl`.
+
+Set `missingLabel` to a localized string for all `null`, `undefined` and empty string values.
+Without it, those values stay blank. Zero and React elements render unchanged.
 
 Set `--s2g-description-list-label-width` locally to adjust the label column (default 10rem,
 capped at 35% of the list width). For standalone use, load `@slop2gether/theme/base.css`
