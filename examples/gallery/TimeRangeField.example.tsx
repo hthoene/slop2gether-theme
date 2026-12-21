@@ -75,8 +75,8 @@ function TimeRangeFieldDemo() {
       </label>
       {picker.control}
       <span>
-        Set the end to 02:00, then turn on “Check the entire shift” to find the first conflict. Type
-        22:30 or 00:15 in either field to check that time alone.
+        Turn on “Check the entire shift” and choose 02:00 in the end picker. Preview the first
+        conflict before confirming. Try a start of 22:45 and an end of 03:00 for the night break.
       </span>
       <ChoiceForm label="Time range mode">
         {(readOnly) => (
@@ -99,6 +99,7 @@ function TimeRangeFieldDemo() {
             presets={presets}
             {...limits}
             checkInteriorTimes={checkInterior}
+            rangeConflict={(time, reason) => `First conflict · ${reason ?? time}`}
             disabledTimeError={(time, reason) =>
               `${reason ?? time}. Choose a shift that avoids this time.`
             }

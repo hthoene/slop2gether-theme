@@ -23,6 +23,7 @@ type PickerTranslation = {
     | 'minMinutesError'
     | 'maxMinutesError'
     | 'disabledTimeError'
+    | 'rangeConflict'
   >;
 };
 
@@ -38,6 +39,7 @@ const translations: Partial<Record<string, PickerTranslation>> = {
       orderError: 'Das Ende darf nicht vor dem Beginn liegen.',
       minMinutesError: 'Wähle eine Schicht von mindestens 4 Stunden.',
       maxMinutesError: 'Wähle eine Schicht von höchstens 8 Stunden.',
+      rangeConflict: (time, reason) => `Erste Sperre · ${reason ?? time}`,
       disabledTimeError: (time, reason) =>
         `${reason ?? time}. Wähle eine Schicht außerhalb dieser Sperrzeit.`,
     },
@@ -72,6 +74,7 @@ const translations: Partial<Record<string, PickerTranslation>> = {
       orderError: 'اختر وقت انتهاء لا يسبق وقت البدء.',
       minMinutesError: 'اختر مناوبة لا تقل عن 4 ساعات.',
       maxMinutesError: 'اختر مناوبة لا تزيد على 8 ساعات.',
+      rangeConflict: (time, reason) => `أول تعارض · ${reason ?? time}`,
       disabledTimeError: (time, reason) => `${reason ?? time}. اختر مناوبة لا تتداخل مع هذا الوقت.`,
     },
     validationMessages: {

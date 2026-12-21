@@ -269,6 +269,12 @@ export function SupportShift() {
 - Set `checkInteriorTimes` to reject shifts that cross a blocked instant or interval, including
   across midnight and between steps. This disables the Overnight preset above. Manual entries
   stay editable, with an error on the end field that blocks submission.
+- With `checkInteriorTimes`, pass `rangeConflict` to preview the first blocked time in either
+  picker, for example `rangeConflict={(time, reason) => [time, reason ?? 'Blocked'].join(' · ')}`.
+  It receives the same time and optional reason as `disabledTimeError` below, even when
+  `duration` is off. A conflict replaces the duration. Return an empty string to stay silent.
+  Only Set changes the values and validation. In HTML, format `proposal.disabledTime` and
+  `proposal.disabledReason` in the preview callback before checking `durationMs`.
 - Pass a fixed message or a formatter to `disabledTimeError`, for example
   `disabledTimeError={(time, reason) => [time, reason ?? 'Unavailable'].join(' · ')}`.
   The first blocked time is counted from the start, so 22:30 comes before the night break
