@@ -4,6 +4,7 @@ import {
   Button,
   DataTable,
   EmptyState,
+  ExpandableTableRow,
   FormField,
   Pagination,
   SearchField,
@@ -13,18 +14,7 @@ import {
   TableSelectionCell,
   type SortDirection,
 } from '@slop2gether/react';
-
-const reports = [
-  { title: 'Audience', file: 'newsletter-subscribers-2026-03.csv', rows: 12480, size: '1.8 MB' },
-  { title: 'Campaigns', file: 'campaign-performance-2026-03.csv', rows: 326, size: '74 KB' },
-  { title: 'Clicks', file: 'outbound-link-clicks-2026-03.csv', rows: 5922, size: '680 KB' },
-  { title: 'Deliveries', file: 'newsletter-deliveries-2026-03.csv', rows: 11820, size: '1.5 MB' },
-  { title: 'Devices', file: 'device-types-2026-03.csv', rows: 57, size: '9 KB' },
-  { title: 'Opens', file: 'newsletter-opens-2026-03.csv', rows: 8246, size: '923 KB' },
-  { title: 'Referrals', file: 'referral-sources-2026-03.csv', rows: 807, size: '96 KB' },
-  { title: 'Signups', file: 'newsletter-signups-2026-03.csv', rows: 1530, size: '241 KB' },
-  { title: 'Unsubscribes', file: 'newsletter-unsubscribes-2026-03.csv', rows: 98, size: '15 KB' },
-];
+import { reports } from './reports';
 
 const pageSize = 3;
 const ranges = [
@@ -141,11 +131,21 @@ function ReportHeaders({ optional, sort, onSort }: ReportHeadersProps) {
 
 type ReportTableProps = ReportHeadersProps & {
   items: typeof reports;
+  expansion: {
+    expandedIds: Set<string>;
+    onExpansionChange: (ids: Set<string>) => void;
+  };
   selectedIds: Set<string>;
   onSelectionChange: (ids: Set<string>) => void;
 };
 
-function ReportTable({ items, selectedIds, onSelectionChange, ...headers }: ReportTableProps) {
+function ReportTable({
+  items,
+  selectedIds,
+  onSelectionChange,
+  expansion,
+  ...headers
+}: ReportTableProps) {
   const selection = { selectedIds, onSelectionChange };
   return (
     <DataTable caption="Recent exports" style={{ '--s2g-table-inset': 'var(--s2g-space-2)' }}>
@@ -160,16 +160,30 @@ function ReportTable({ items, selectedIds, onSelectionChange, ...headers }: Repo
         </tr>
       </thead>
       <tbody>
-        {items.map(({ title, ...values }) => (
-          <tr key={values.file}>
-            <TableSelectionCell {...selection} rowId={values.file} label={`Select ${title}`} />
-            <th scope="row">{title}</th>
+        {items.map(({ title, fields, ...values }) => (
+          <ExpandableTableRow
+            key={values.file}
+            rowId={values.file}
+            label={title}
+            {...expansion}
+            colSpan={2 + headers.optional.length}
+            details={
+              <>
+                <strong>Export fields</strong>
+                <br />
+                {fields}
+              </>
+            }
+            selectionCell={
+              <TableSelectionCell {...selection} rowId={values.file} label={`Select ${title}`} />
+            }
+          >
             {headers.optional.map(({ id }) => (
               <td key={id} data-numeric={id !== 'file' || undefined}>
                 {id === 'rows' ? values.rows.toLocaleString('en-US') : values[id]}
               </td>
             ))}
-          </tr>
+          </ExpandableTableRow>
         ))}
       </tbody>
     </DataTable>
@@ -181,6 +195,7 @@ function useReports() {
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(1);
   const [visible, setVisible] = useState(new Set<Column['id']>(['rows', 'size']));
+  const [expandedIds, setExpandedIds] = useState(new Set<string>());
   const [selectedIds, setSelectedIds] = useState(new Set<string>());
   const [sort, setSort] = useState<Sort>();
   const matches = findReports(filters, sort);
@@ -207,6 +222,7 @@ function useReports() {
     picker: { columns, visibleColumns: visible, onVisibilityChange: changeColumns },
     table: {
       items,
+      expansion: { expandedIds, onExpansionChange: setExpandedIds },
       selectedIds,
       onSelectionChange: setSelectedIds,
       optional: columns.filter(({ id }) => visible.has(id)),
