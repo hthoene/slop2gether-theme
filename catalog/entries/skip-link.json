@@ -1,6 +1,6 @@
 {
   "name": "SkipLink",
-  "useWhen": "Let keyboard users bypass repeated navigation and jump to the main content.",
+  "useWhen": "Skip repeated navigation to reach the main content. Keep disabled links visible on focus.",
   "selector": ".s2g-skip-link",
   "spec": "skip-link.md"
 }
