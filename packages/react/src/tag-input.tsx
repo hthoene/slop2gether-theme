@@ -68,7 +68,7 @@ export type TagInputProps = EditorProps &
   Partial<FilterDisclosureOptions> &
   TagLabels &
   TagPasteProps &
-  Pick<ControlProps<'input'>, 'name' | 'className' | 'style'> & {
+  Pick<ControlProps<'input'>, 'name' | 'className' | 'style' | 'aria-disabled'> & {
     editable?: boolean;
     limitMessage?: string;
   };
@@ -110,11 +110,13 @@ function TagEditor({
   duplicateAction,
   ignoreCase,
   remaining,
+  locked,
   readOnly,
   ...field
 }: EditorProps &
   Pick<ControlProps<'input'>, 'onPaste' | 'onInput'> & {
     remaining: number;
+    locked: boolean;
     duplicateAction: DuplicateAction;
     input: RefObject<HTMLInputElement | null>;
   }) {
@@ -132,7 +134,7 @@ function TagEditor({
   const descriptions = [field['aria-describedby'], duplicate && duplicateId];
 
   function addTag() {
-    if (!canAdd) return;
+    if (locked || !canAdd) return;
     onValueChange([...value, tag]);
     setDraft('');
     input.current?.focus();
@@ -143,12 +145,13 @@ function TagEditor({
       <TextField
         {...field}
         ref={input}
+        aria-disabled={locked || undefined}
         aria-invalid={duplicate || field['aria-invalid']}
         aria-describedby={descriptions.filter(Boolean).join(' ') || undefined}
         autoComplete="off"
         readOnly={readOnly || remaining <= 0}
         value={text}
-        onChange={readOnly ? undefined : (event) => setDraft(event.currentTarget.value)}
+        onChange={readOnly || locked ? undefined : (event) => setDraft(event.currentTarget.value)}
         onKeyDown={(event) => {
           field.onKeyDown?.(event);
           if (event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing) {
@@ -159,7 +162,7 @@ function TagEditor({
         }}
       />
       {!readOnly && (
-        <Button disabled={!canAdd} onClick={addTag}>
+        <Button disabled={!canAdd} aria-disabled={locked || undefined} onClick={addTag}>
           {addLabel}
         </Button>
       )}
@@ -180,6 +183,7 @@ type TagListProps = TagLabels &
   TagRules &
   Pick<EditorProps, 'onValueChange' | 'duplicateMessage' | 'readOnly'> & {
     input: RefObject<HTMLInputElement | null>;
+    locked: boolean;
     editable?: boolean;
   };
 
@@ -198,6 +202,7 @@ type TagItemProps = TagListProps & {
 function TagActions({
   tag,
   editable,
+  locked,
   readOnly,
   error,
   editLabel = (label) => `Edit ${label}`,
@@ -231,7 +236,8 @@ function TagActions({
           type="button"
           aria-label={editLabel(tag)}
           aria-describedby={description}
-          onClick={onEdit}
+          aria-disabled={locked || undefined}
+          onClick={locked ? undefined : onEdit}
         >
           {label}
           <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
@@ -243,7 +249,8 @@ function TagActions({
         type="button"
         aria-label={removeLabel(tag)}
         aria-describedby={description}
-        onClick={onRemove}
+        aria-disabled={locked || undefined}
+        onClick={locked ? undefined : onRemove}
       >
         {!editable && label}
         <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
@@ -255,7 +262,15 @@ function TagActions({
 }
 
 function TagItem(props: TagItemProps) {
-  const { tag, value, maxLength, editLabel, saveLabel = 'Save', cancelLabel = 'Cancel' } = props;
+  const {
+    tag,
+    value,
+    locked,
+    maxLength,
+    editLabel,
+    saveLabel = 'Save',
+    cancelLabel = 'Cancel',
+  } = props;
   const [draft, setDraft] = useState<string | null>(null);
   const errorId = useId();
 
@@ -277,6 +292,7 @@ function TagItem(props: TagItemProps) {
   }
 
   function finish(label: string) {
+    if (locked) return;
     props.focusTag.current = { tag: label, action: 'edit' };
     setDraft(null);
     if (label !== tag) props.onValueChange(value.map((item) => (item === tag ? label : item)));
@@ -318,18 +334,24 @@ function TagItem(props: TagItemProps) {
       }}
     >
       <TextField
+        aria-disabled={locked || undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId : undefined}
         aria-label={editLabel?.(tag) ?? `Edit ${tag}`}
         autoComplete="off"
         maxLength={maxLength}
         value={draft}
-        onChange={(event) => setDraft(event.currentTarget.value)}
+        onChange={locked ? undefined : (event) => setDraft(event.currentTarget.value)}
       />
-      <button type="button" disabled={!canSave} onClick={() => finish(next)}>
+      <button
+        type="button"
+        aria-disabled={locked || undefined}
+        disabled={!canSave}
+        onClick={() => finish(next)}
+      >
         {saveLabel}
       </button>
-      <button type="button" onClick={() => finish(tag)}>
+      <button type="button" aria-disabled={locked || undefined} onClick={() => finish(tag)}>
         {cancelLabel}
       </button>
       {invalid && (
@@ -473,12 +495,14 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
       ? 'No tags allowed.'
       : 'Tag limit reached. Remove a tag to add another.',
     name,
+    'aria-disabled': ariaDisabled,
     className,
     style,
     ...field
   },
   ref,
 ) {
+  const locked = ariaDisabled === true || ariaDisabled === 'true';
   const limitId = useId();
   const countId = useId();
   const remaining = (maxTags ?? Infinity) - value.length;
@@ -515,6 +539,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     maxLength: field.maxLength,
     editable,
     readOnly: field.readOnly,
+    locked,
     maxVisible,
     moreLabel,
     moreWithErrorsLabel,
@@ -540,11 +565,12 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         {...field}
         input={input}
         remaining={remaining}
+        locked={locked}
         ignoreCase={ignoreCase}
         duplicateMessage={duplicateMessage}
         duplicateAction={duplicateAction}
-        onPaste={field.readOnly ? undefined : onPaste}
-        onInput={undoTags ? undefined : clearFeedback}
+        onPaste={locked || field.readOnly ? undefined : onPaste}
+        onInput={locked || undoTags ? undefined : clearFeedback}
         placeholder={placeholder}
         aria-describedby={descriptions.filter(Boolean).join(' ') || undefined}
         value={value}
@@ -559,6 +585,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
       {!field.readOnly && feedback}
       {undoTags && (
         <Button
+          aria-disabled={locked || undefined}
           onClick={() => {
             updateTags(undoTags);
             input.current?.focus();

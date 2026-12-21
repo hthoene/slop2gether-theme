@@ -14,6 +14,7 @@ const sample = [
 
 function TagInputDemo() {
   const [tags, setTags] = useState(['Typography', 'Color', 'I', 'Spacing', 'M']);
+  const [locked, setLocked] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
   const [submitted, setSubmitted] = useState<string[]>();
   const [ignoreCase, setIgnoreCase] = useState(true);
@@ -26,12 +27,16 @@ function TagInputDemo() {
       }}
     >
       <label className="row">
+        Lock editing
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
+      <label className="row">
         Read only
         <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
       </label>
       <label className="s2g-choice">
         <Checkbox
-          disabled={readOnly}
+          disabled={locked || readOnly}
           checked={ignoreCase}
           onChange={(event) => setIgnoreCase(event.target.checked)}
         />
@@ -45,13 +50,16 @@ function TagInputDemo() {
         hint={
           readOnly
             ? 'Only saved tags are shown. Turn off read-only mode to resume your drafts.'
-            : 'Try “spacing” to find a hidden tag. Rename tags (2–40 characters) or undo a sample paste.'
+            : locked
+              ? 'Unlock editing to resume your drafts. Only saved tags are submitted.'
+              : 'Try “spacing” to find a hidden tag. Rename tags (2–40 characters) or undo a sample paste.'
         }
       >
         <TagInput
           editable
           firstErrorLabel="Go to first error"
           tagError={(tag) => (tag.length < 2 ? 'Use at least two characters.' : null)}
+          aria-disabled={locked}
           readOnly={readOnly}
           ignoreCase={ignoreCase}
           goToDuplicateLabel="Go to existing tag"
