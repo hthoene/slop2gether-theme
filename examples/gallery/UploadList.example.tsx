@@ -73,6 +73,7 @@ function UploadListDemo() {
       <UploadList
         aria-label="Exhibition files"
         progressLabel="Files uploaded"
+        byteProgressLabel="Data uploaded"
         firstErrorLabel="Go to first failed upload"
         failedOnlyLabel="Failed only"
         showSizeSummary
