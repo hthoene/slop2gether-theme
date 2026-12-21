@@ -180,7 +180,8 @@ export function ExhibitionUploads({
 
 Pass a stable, unique `id` and display `name` for every `UploadItem`. Disambiguate duplicate names
 in the display text. Set `size` to the file size in bytes and keep it through status changes.
-Omit it for unknown sizes. Pass `locale` to the list to format sizes like FileInput.
+Omit it for unknown sizes. Pass `locale` to format sizes like FileInput. Rows and both sums use
+decimal units (kB, MB) by default. Set `binary` to use binary units (KiB, MiB) throughout the list.
 
 Set `progressLabel` to show a labeled bar above the actions and files. Its default reading
 uses `locale` for the numbers in “1 of 3”. Supply `formatProgress(completed, total)` to

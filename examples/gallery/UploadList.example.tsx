@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, UploadList, type UploadItem } from '@slop2gether/react';
+import { Button, SegmentedControl, UploadList, type UploadItem } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const initial: UploadItem[] = [
@@ -36,6 +36,7 @@ function advance(item: UploadItem): UploadItem {
 
 function UploadListDemo() {
   const [items, setItems] = useState(initial);
+  const [units, setUnits] = useState('decimal');
   const simulation = useRef<HTMLButtonElement>(null);
   const canAdvance = items.some((item) => item.status === 'uploading' || item.status === 'queued');
 
@@ -60,10 +61,20 @@ function UploadListDemo() {
 
   return (
     <div className="field-demo">
+      <SegmentedControl
+        label="Units"
+        value={units}
+        onValueChange={setUnits}
+        items={[
+          { value: 'decimal', label: 'Decimal' },
+          { value: 'binary', label: 'Binary' },
+        ]}
+      />
       <UploadList
         aria-label="Exhibition files"
         progressLabel="Files uploaded"
         showSizeSummary
+        binary={units === 'binary'}
         items={items}
         onPause={(id) => update([id], 'paused')}
         onResume={(id) => update([id], 'uploading')}
