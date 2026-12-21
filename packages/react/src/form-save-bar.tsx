@@ -3,6 +3,7 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 
 export type FormSaveBarProps = Omit<ControlProps<'div'>, 'children'> & {
+  form?: string;
   dirty: boolean;
   saving?: boolean;
   error?: string | null;
@@ -16,6 +17,7 @@ export type FormSaveBarProps = Omit<ControlProps<'div'>, 'children'> & {
 
 export const FormSaveBar = forwardRef<HTMLDivElement, FormSaveBarProps>(function FormSaveBar(
   {
+    form,
     dirty,
     saving = false,
     error,
@@ -45,7 +47,7 @@ export const FormSaveBar = forwardRef<HTMLDivElement, FormSaveBarProps>(function
         <Button disabled={!dirty || saving} onClick={onDiscard}>
           {discardLabel}
         </Button>
-        <Button variant="primary" type="submit" disabled={!dirty} loading={saving}>
+        <Button variant="primary" type="submit" form={form} disabled={!dirty} loading={saving}>
           {saveLabel}
         </Button>
       </div>
