@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Button, Stack, Toast, Typography, useToastQueue } from '@slop2gether/react';
+import {
+  Button,
+  SettingRow,
+  Stack,
+  Switch,
+  Toast,
+  Typography,
+  useToastQueue,
+} from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function ToastDemo() {
@@ -7,6 +15,7 @@ function ToastDemo() {
     dismissAllLabel: 'Dismiss all',
     formatGroup: (message, count) => `${message} (${count} notifications)`,
   });
+  const [locked, setLocked] = useState(false);
   const [preview, setPreview] = useState('Select a file to preview.');
 
   function updateAgenda() {
@@ -39,7 +48,13 @@ function ToastDemo() {
         <Button onClick={updateAgenda}>Update agenda</Button>
         <Typography variant="caption">{count} in queue</Typography>
       </Stack>
-      <Toast {...toastProps} />
+      <SettingRow
+        label="Lock notification controls"
+        description="You can still queue updates while controls are locked."
+      >
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </SettingRow>
+      <Toast {...toastProps} aria-disabled={locked} />
       <Typography variant="caption">{preview}</Typography>
     </div>
   );
