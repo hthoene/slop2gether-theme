@@ -309,6 +309,7 @@ article {
 }
 
 :is(
+    #example-activity-history,
     #example-file-upload,
     #example-list-detail,
     #example-metrics-dashboard,

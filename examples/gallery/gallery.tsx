@@ -13,6 +13,7 @@ import {
 import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
 import { components } from '../../catalog/manifest.json';
 import componentAliases from '../../packages/theme/bin/component-aliases.json';
+import { ActivityHistoryDemo } from './activity-history';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { FileUpload } from './file-upload';
 import { KeyboardShortcutsDemo } from './keyboard-shortcuts';
@@ -212,6 +213,16 @@ const cards = [
       'Search by name or role. Choose Error and retry without losing your search, or try “writer” for no matches.',
     icon: 'M3 5h18M3 12h6M3 19h6M12 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0M19 17l3 3',
     render: SearchableListDemo,
+  },
+  {
+    name: 'Activity history',
+    group: 'Templates',
+    id: 'example-activity-history',
+    selector:
+      'ActivityHistory ActivityTimeline SearchField DateRangeField ActiveFilters EmptyState',
+    useWhen: 'Search for “Theo” and choose 4–5 Mar to find his edits. Try 6 Mar for no matches.',
+    icon: 'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2',
+    render: ActivityHistoryDemo,
   },
   {
     name: 'List and detail',

@@ -45,6 +45,17 @@ Pass an array of members, `'loading'` or `'error'` as `members` and your load fu
 `onRetry`. Keep the list mounted across requests to preserve the query. The sample team and
 `SearchableListDemo` are only needed for the interactive preview.
 
+## Activity history template
+
+Choose **Templates** or open `#example-activity-history`. Search for `Theo` and select **4–5 Mar**
+to see two days of edits. Switch to **6 Mar** for no matches. Remove individual filters or
+choose **Clear all filters** to restore the full timeline.
+
+Copy [ActivityHistory](activity-history.tsx) from **Code examples** into a themed React app.
+Pass `events` with stable IDs, ISO timestamps including a time zone, event titles and optional
+text details. Supply optional date shortcuts via `presets`. Both date bounds are inclusive
+and can be left open. Filtering and grouping use UTC, with the newest events first.
+
 ## List and detail template
 
 Choose **Templates** or open `#example-list-detail`. Select a workshop to see its details
