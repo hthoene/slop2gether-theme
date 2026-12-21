@@ -2,13 +2,17 @@
 @import './checkbox.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) {
-  & .s2g-choice-card {
+  & .s2g-choice.s2g-choice-card {
     box-sizing: border-box;
     gap: var(--s2g-space-2);
     padding: var(--s2g-space-3);
     border: var(--s2g-border-width) solid var(--s2g-border-strong);
     border-radius: var(--s2g-radius-md);
     background: var(--s2g-page);
+
+    & > :is(.s2g-radio, .s2g-checkbox) {
+      margin-block-start: max(0px, (1lh - var(--s2g-space-5)) / 2 + 0.075em);
+    }
 
     & > span {
       display: grid;
