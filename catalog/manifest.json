@@ -56,7 +56,7 @@
     },
     {
       "name": "TextField",
-      "useWhen": "Enter or edit a single line of text, such as a project name.",
+      "useWhen": "Edit a single line of text with an optional character count.",
       "selector": ".s2g-text-field",
       "spec": "text-field.md"
     },
@@ -80,7 +80,7 @@
     },
     {
       "name": "Textarea",
-      "useWhen": "Write or edit multiple lines of text, such as a project description.",
+      "useWhen": "Write multiple lines of text with an optional character count.",
       "selector": ".s2g-textarea",
       "spec": "textarea.md"
     },
