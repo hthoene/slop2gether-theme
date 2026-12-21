@@ -7,46 +7,107 @@ export type LineChartItem = {
   value: number | null;
 };
 
-export type LineChartProps = Omit<ControlProps<'figure'>, 'children'> & {
+export type LineChartSeries = {
   label: string;
   items: readonly LineChartItem[];
+};
+
+export type LineChartProps = Omit<ControlProps<'figure'>, 'children'> & {
+  label: string;
+  timeLabel?: string;
   missingLabel?: string;
   min?: number;
   max?: number;
   formatValue?: (value: number) => string;
-};
+} & (
+    | { items: readonly LineChartItem[]; series?: never }
+    | { series: readonly LineChartSeries[]; items?: never }
+  );
 
 function position(value: number, start: number, end: number) {
   return start === end ? '50%' : `${((value - start) / (end - start)) * 100}%`;
 }
 
-function series(items: readonly LineChartItem[], min: number, max: number) {
-  const sorted = items.filter(({ time }) => Number.isFinite(time)).sort((a, b) => a.time - b.time);
+function chartData(series: readonly LineChartSeries[], min: number, max: number) {
+  const times = new Map<number, string>();
   let lower = Number.isFinite(min) ? min : Infinity;
   let upper = Number.isFinite(max) ? max : -Infinity;
-  for (const { value } of sorted) {
-    if (value === null || !Number.isFinite(value)) continue;
-    lower = Math.min(lower, value);
-    upper = Math.max(upper, value);
-  }
-
-  const points = sorted.map(({ time, label, value }) => {
-    const reading = value !== null && Number.isFinite(value) ? value : null;
-    return {
-      time,
-      label,
-      value: reading,
-      x: position(time, sorted[0].time, sorted[sorted.length - 1].time),
-      y: reading === null ? undefined : position(reading, upper, lower),
-    };
+  const lines = series.map(({ label, items }) => {
+    const readings = new Map<number, number>();
+    for (const item of items) {
+      const { time, value } = item;
+      if (!Number.isFinite(time)) continue;
+      if (!times.has(time)) times.set(time, item.label);
+      if (value === null || !Number.isFinite(value)) continue;
+      lower = Math.min(lower, value);
+      upper = Math.max(upper, value);
+      readings.set(time, value);
+    }
+    return { label, readings };
   });
-  return { points, lower, upper };
+  const rows = [...times].sort(([a], [b]) => a - b);
+  const points = rows.map(([time, label]) => ({
+    time,
+    label,
+    x: position(time, rows[0][0], rows[rows.length - 1][0]),
+  }));
+  return { lines, points, lower, upper };
 }
 
-type PlotProps = ReturnType<typeof series> & { formatValue: (value: number) => string };
+type ChartData = ReturnType<typeof chartData>;
 
-function Plot({ points, lower, upper, formatValue }: PlotProps) {
-  if (points.every(({ value }) => value === null)) return null;
+function Marker({ index, x, y }: { index: number; x: string; y: string }) {
+  if (index === 0) return <circle cx={x} cy={y} r="4" />;
+  if (index === 1) return <rect x={x} y={y} width="8" height="8" transform="translate(-4 -4)" />;
+
+  if (index >= 4) {
+    return (
+      <text x={x} y={y} textAnchor="middle" dominantBaseline="central">
+        {index + 1}
+      </text>
+    );
+  }
+  return (
+    <svg x={x} y={y} width="1" height="1" overflow="visible">
+      {index === 2 ? <path d="M0 -5 5 4H-5Z" /> : <path d="M0 -6 6 0 0 6 -6 0Z" />}
+    </svg>
+  );
+}
+
+type SeriesLineProps = Pick<ChartData, 'points' | 'lower' | 'upper'> & {
+  readings: Map<number, number>;
+  index: number;
+};
+
+function SeriesLine({ readings, points, index, lower, upper }: SeriesLineProps) {
+  const coordinates = points.map(({ time, x }) => {
+    const value = readings.get(time);
+    return value === undefined ? null : { time, x, y: position(value, upper, lower) };
+  });
+  return (
+    <g data-series={index + 1}>
+      {coordinates.map((point, i) => {
+        const previous = coordinates[i - 1];
+        if (!previous || !point) return null;
+        return <line key={point.time} x1={previous.x} y1={previous.y} x2={point.x} y2={point.y} />;
+      })}
+      {coordinates.map(
+        (point) => point && <Marker key={point.time} index={index} x={point.x} y={point.y} />,
+      )}
+    </g>
+  );
+}
+
+function Plot({
+  lines,
+  points,
+  lower,
+  upper,
+  formatValue,
+}: ChartData & {
+  formatValue: (value: number) => string;
+}) {
+  if (lines.every(({ readings }) => !readings.size)) return null;
 
   return (
     <div aria-hidden="true">
@@ -60,12 +121,16 @@ function Plot({ points, lower, upper, formatValue }: PlotProps) {
           <line x2="100%" y1="50%" y2="50%" />
           <line x2="100%" y1="100%" y2="100%" />
         </g>
-        {points.map(({ time, x, y }, index) => {
-          const previous = points[index - 1];
-          if (!previous?.y || !y) return null;
-          return <line key={time} x1={previous.x} y1={previous.y} x2={x} y2={y} />;
-        })}
-        {points.map(({ time, x, y }) => y && <circle key={time} cx={x} cy={y} r="4" />)}
+        {lines.map(({ label, readings }, index) => (
+          <SeriesLine
+            key={label}
+            readings={readings}
+            points={points}
+            index={index}
+            lower={lower}
+            upper={upper}
+          />
+        ))}
       </svg>
       <div>
         <bdi>{points[0].label}</bdi>
@@ -75,38 +140,88 @@ function Plot({ points, lower, upper, formatValue }: PlotProps) {
   );
 }
 
+type ReadingsProps = Pick<ChartData, 'lines' | 'points'> & {
+  label: string;
+  timeLabel: string;
+  display: (value?: number) => string;
+};
+
+function Comparison({ lines, points, label, timeLabel, display }: ReadingsProps) {
+  return (
+    <section aria-label={label} tabIndex={0}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{timeLabel}</th>
+            {lines.map(({ label }, index) => (
+              <th scope="col" key={label}>
+                <svg aria-hidden="true" width="36" height="14" data-series={index + 1}>
+                  <line x2="100%" y1="50%" y2="50%" />
+                  <Marker index={index} x="50%" y="50%" />
+                </svg>
+                <bdi>{label}</bdi>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {points.map(({ time, label }) => (
+            <tr key={time}>
+              <th scope="row">
+                <bdi>{label}</bdi>
+              </th>
+              {lines.map(({ label, readings }) => (
+                <td key={label}>
+                  <bdi>{display(readings.get(time))}</bdi>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineChart(
   {
     label,
     items,
+    series,
     min = Infinity,
     max = -Infinity,
     formatValue = String,
     missingLabel = 'No data',
+    timeLabel = 'Time',
     className,
     ...props
   },
   ref,
 ) {
-  const data = series(items, min, max);
+  const data = chartData(items ? [{ label, items }] : series, min, max);
   if (!data.points.length) return null;
+  const display = (value?: number) => (value === undefined ? missingLabel : formatValue(value));
 
   return (
     <figure {...props} className={classes('s2g-line-chart', className)} ref={ref}>
       <figcaption>{label}</figcaption>
       <Plot {...data} formatValue={formatValue} />
-      <dl>
-        {data.points.map(({ time, label, value }) => (
-          <div key={time}>
-            <dt>
-              <bdi>{label}</bdi>
-            </dt>
-            <dd>
-              <bdi>{value === null ? missingLabel : formatValue(value)}</bdi>
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {series ? (
+        <Comparison {...data} label={label} timeLabel={timeLabel} display={display} />
+      ) : (
+        <dl>
+          {data.points.map(({ time, label }) => (
+            <div key={time}>
+              <dt>
+                <bdi>{label}</bdi>
+              </dt>
+              <dd>
+                <bdi>{display(data.lines[0].readings.get(time))}</bdi>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </figure>
   );
 });

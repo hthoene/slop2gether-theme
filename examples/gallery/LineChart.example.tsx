@@ -13,29 +13,39 @@ const readings = [
   { time: 20, today: -1, yesterday: -3 },
 ];
 
+function temperatures(day: 'today' | 'yesterday') {
+  return readings.map((reading) => ({
+    time: reading.time,
+    label: `${String(reading.time).padStart(2, '0')}:00`,
+    value: reading[day],
+  }));
+}
+
+const series = [
+  { label: 'Today', items: temperatures('today') },
+  { label: 'Yesterday', items: temperatures('yesterday') },
+];
+
 function LineChartDemo() {
-  const [day, setDay] = useState('Today');
+  const [day, setDay] = useState('Compare');
 
   return (
     <div className="field-demo">
       <SegmentedControl
         label="Day"
         items={[
-          { value: 'Yesterday', label: 'Yesterday' },
+          { value: 'Compare', label: 'Compare' },
           { value: 'Today', label: 'Today' },
+          { value: 'Yesterday', label: 'Yesterday' },
         ]}
         value={day}
         onValueChange={setDay}
       />
       <LineChart
-        label={`Outdoor temperature · ${day}`}
+        label="Outdoor temperature"
         min={-4}
         max={8}
-        items={readings.map(({ time, today, yesterday }) => ({
-          time,
-          label: `${String(time).padStart(2, '0')}:00`,
-          value: day === 'Today' ? today : yesterday,
-        }))}
+        {...(day === 'Compare' ? { series } : { items: series[day === 'Today' ? 0 : 1].items })}
         formatValue={(value) => `${value} °C`}
       />
     </div>
