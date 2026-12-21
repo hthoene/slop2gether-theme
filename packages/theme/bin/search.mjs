@@ -9,7 +9,11 @@ import {
   normalizeComponentName,
   suggestComponentNames,
 } from './component-names.mjs';
-import { formatStylesheetImports, stylesheetImports } from './stylesheet-imports.mjs';
+import {
+  formatStylesheetImports,
+  stylesheetImporters,
+  stylesheetImports,
+} from './stylesheet-imports.mjs';
 import { componentTokens, themeTokens } from './tokens.mjs';
 
 function printUsage(print, command, usage, example, allowExamples) {
@@ -30,6 +34,9 @@ function printUsage(print, command, usage, example, allowExamples) {
     print(`Usage: ${command} [--json] --imports <ComponentName>`);
     print('List component stylesheets imported directly and indirectly.');
     print(`Example: ${command} --imports PageHeader`);
+    print(`Usage: ${command} [--json] --imported-by <ComponentName>`);
+    print('List components that import this stylesheet directly and indirectly.');
+    print(`Example: ${command} --imported-by Button`);
     print(`Usage: ${command} [--json] --spec <ComponentName>`);
     print(`Example: ${command} --spec Button`);
     print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
@@ -56,7 +63,7 @@ function printUsage(print, command, usage, example, allowExamples) {
 }
 
 function readCatalogFormat(args) {
-  for (const option of ['--spec', '--imports']) {
+  for (const option of ['--spec', '--imports', '--imported-by']) {
     const index = args.indexOf(option);
     if (index === -1) continue;
     args.splice(index, 1);
@@ -64,7 +71,7 @@ function readCatalogFormat(args) {
       console.error(`Use ${option} once with a single catalog name and optional --json.`);
       process.exit(2);
     }
-    return option === '--spec' ? 'markdown' : 'imports';
+    return option === '--spec' ? 'markdown' : option.slice(2);
   }
   return readExampleFormat(args, '--example');
 }
@@ -319,8 +326,12 @@ export function findComponent(command, components, catalog, root = '.') {
   if (format) {
     const component = resolveComponent(components, query, json, 'Button');
     if (!component) return;
-    if (format === 'imports') {
-      const result = { ...describe(component), ...stylesheetImports(component) };
+    if (format === 'imports' || format === 'imported-by') {
+      const imports =
+        format === 'imports'
+          ? stylesheetImports(component)
+          : stylesheetImporters(component, components);
+      const result = { ...describe(component), ...imports };
       console.log(json ? JSON.stringify([result]) : formatStylesheetImports(result));
     } else {
       printCatalogEntry(describe(component), format, json, root);
