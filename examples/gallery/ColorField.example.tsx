@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, ColorField } from '@slop2gether/react';
+import { Button, ColorField, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const palette = [
@@ -11,6 +11,7 @@ const palette = [
 
 function ColorFieldDemo() {
   const [color, setColor] = useState('#168A73');
+  const [locked, setLocked] = useState(false);
   const [saved, setSaved] = useState('');
 
   return (
@@ -24,11 +25,20 @@ function ColorFieldDemo() {
       <ColorField
         label="Calendar color"
         name="color"
-        hint="Try #abc and press Enter to save #aabbcc, or enter all six digits."
+        aria-disabled={locked}
+        hint={
+          locked
+            ? 'Color locked. You can still copy the hex code or save the color.'
+            : 'Try #abc and press Enter to save #aabbcc, or enter all six digits.'
+        }
         palette={palette}
         value={color}
         onValueChange={setColor}
       />
+      <label className="row">
+        Lock color
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <div className="row">
         <Button type="submit">Save color</Button>
         <output>{saved && `Saved ${saved}`}</output>

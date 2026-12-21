@@ -28,6 +28,11 @@
   & input[type='text'] {
     flex: 1 1 calc(8ch + 2 * var(--s2g-space-3));
     font-family: var(--s2g-font-mono);
+
+    &:enabled[aria-disabled='true'] {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
   }
 
   & .s2g-color-palette {

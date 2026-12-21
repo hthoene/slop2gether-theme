@@ -19,7 +19,16 @@ const hexColor = /^#[0-9a-f]{6}$/i;
 
 export type ColorFieldProps = Pick<
   ControlProps<'input'>,
-  'id' | 'name' | 'form' | 'disabled' | 'readOnly' | 'className' | 'style' | 'onBlur' | 'onFocus'
+  | 'id'
+  | 'name'
+  | 'form'
+  | 'disabled'
+  | 'aria-disabled'
+  | 'readOnly'
+  | 'className'
+  | 'style'
+  | 'onBlur'
+  | 'onFocus'
 > & {
   label: string;
   value: string;
@@ -92,6 +101,7 @@ function ColorPalette({ palette, value, onValueChange, triggerProps }: ColorPick
           key={color.value}
           aria-pressed={color.value.toLowerCase() === value.toLowerCase()}
           disabled={triggerProps.disabled}
+          aria-disabled={triggerProps['aria-disabled']}
           form={triggerProps.form}
           onClick={() => onValueChange(color.value)}
         >
@@ -128,6 +138,7 @@ function ColorPicker(props: ColorPickerProps) {
             '--s2g-color-end': replaceChannel(value, index, 255),
           }}
           disabled={triggerProps.disabled}
+          aria-disabled={triggerProps['aria-disabled']}
           form={triggerProps.form}
           onChange={(event) =>
             onValueChange(replaceChannel(value, index, event.target.valueAsNumber))
@@ -164,11 +175,16 @@ function useColorField({
   const labelId = `${base}-label`;
   const messageId = `${base}-message`;
   const { field, text, invalid, change, validate } = useHexDraft(value, onValueChange);
-  const onChange = (event: ChangeEvent<HTMLInputElement>) => change(event.currentTarget.value);
+  const ariaDisabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+  const onChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    if (!input.disabled && !input.readOnly) change(input.value);
+  };
   const picker = {
     triggerProps: {
       className: 's2g-color-trigger',
       'aria-label': pickerLabel,
+      'aria-disabled': props['aria-disabled'],
       'aria-describedby': labelId,
       disabled: props.disabled || props.readOnly,
       form: props.form,
@@ -182,6 +198,7 @@ function useColorField({
   const input = {
     ...props,
     ref: field,
+    readOnly: props.readOnly || ariaDisabled,
     id: props.id ?? base,
     'aria-invalid': invalid || undefined,
     'aria-describedby': messageId,

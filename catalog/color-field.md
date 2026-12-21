@@ -191,6 +191,9 @@ Keep the field mounted to preserve unfinished edits across views. Localize `pick
 `channelLabels` (red, green, blue in order), `doneLabel`, `hint` and `formatError` alongside `label`.
 The ref, `id`, `name` and focus handlers target the hex input. The controls respect `form` and
 `disabled`. With `readOnly`, the text can still be copied and the picker is disabled.
+Set `aria-disabled` to `true` or `"true"` to keep the hex input and swatch focusable while
+blocking edits, including presets and RGB sliders in an open picker. The hex text remains
+selectable, copyable and included in form submissions.
 Apply `className` and `style` to customize the wrapper.
 
 ## Interaction
