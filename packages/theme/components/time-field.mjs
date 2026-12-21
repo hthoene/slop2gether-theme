@@ -13,6 +13,12 @@ function parse(text) {
   return hours * hour + minutes * minute + seconds * second + Number(fraction.padEnd(3, '0'));
 }
 
+export function isTimeRangeReversed(start, end) {
+  const from = parse(start);
+  const to = parse(end);
+  return from !== null && to !== null && to < from;
+}
+
 function digits(value, width = 2) {
   return String(value).padStart(width, '0');
 }
@@ -56,7 +62,7 @@ function constraints(input) {
   return { ranges, nearest, min, stride };
 }
 
-export function validateTime(input) {
+export function validateTime(input, validationError = input.dataset.s2gTimeError ?? '') {
   const { ranges, nearest, stride } = constraints(input);
   const time = parse(input.value);
   let error = '';
@@ -68,7 +74,7 @@ export function validateTime(input) {
   } else if (time !== null && time !== nearest(time)) {
     error = 'Choose a time in ' + stride / second + '-second steps.';
   }
-  input.setCustomValidity(error);
+  input.setCustomValidity(error || validationError);
 }
 
 function commit(input, value) {

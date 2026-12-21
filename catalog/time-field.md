@@ -1,7 +1,8 @@
 # TimeField
 
 Enter a 24-hour time or select it in a themed popover. Use [FormField](form-field.md)
-and its CSS for the visible label, hint and error.
+and its CSS for the visible label, hint and error. Use [TimeRangeField](time-range-field.md)
+for paired start and end times.
 
 ## HTML
 
@@ -96,4 +97,6 @@ to name the clock button. Try the [gallery example](../examples/gallery/TimeFiel
 - The helper checks the text with `setCustomValidity`. Use `validity.valid` and
   `validationMessage` on blur or submit. Time-specific native validity flags are unavailable.
   Pass the message as the FormField error. After programmatic changes in plain HTML, call
-  `validateTime(input)` from the same module. Validate submitted times on the server too.
+  `validateTime(input)` from the same module. To block submission for an additional constraint,
+  pass a message as the second argument or use the React `validationError` prop. Time format,
+  bounds and step errors take precedence. Validate submitted times on the server too.

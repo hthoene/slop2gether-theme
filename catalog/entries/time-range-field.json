@@ -1,0 +1,6 @@
+{
+  "name": "TimeRangeField",
+  "useWhen": "Choose a start and end time together, optionally allowing overnight shifts across midnight.",
+  "selector": ".s2g-time-range-field",
+  "spec": "time-range-field.md"
+}

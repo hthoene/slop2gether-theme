@@ -1,0 +1,166 @@
+# TimeRangeField
+
+Pair two [TimeField](time-field.md) controls for a shift or opening hours. Both accept
+24-hour text and have their own themed clock picker. Load the base and
+`components/time-range-field.css`, which includes TimeField, FormField and FormGroup.
+
+## HTML
+
+Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts across midnight.
+
+```html
+<div data-s2g-theme="daylight">
+  <fieldset class="s2g-form-group s2g-time-range-field">
+    <legend>Support shift</legend>
+    <div class="s2g-time-range-inputs">
+      <div class="s2g-form-field">
+        <label for="from">Start time</label>
+        <div class="s2g-time-control">
+          <input
+            class="s2g-text-field s2g-time-field"
+            id="from"
+            name="from"
+            type="text"
+            dir="ltr"
+            placeholder="HH:MM"
+            autocomplete="off"
+            value="09:00"
+          />
+          <button
+            type="button"
+            class="s2g-button"
+            id="start-clock"
+            aria-label="Choose start time"
+            popovertarget="start-times"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l4 2" />
+            </svg>
+          </button>
+          <div
+            class="s2g-popover s2g-time-picker"
+            id="start-times"
+            popover="auto"
+            role="group"
+            aria-labelledby="start-clock"
+          ></div>
+        </div>
+      </div>
+      <div class="s2g-form-field">
+        <label for="to">End time</label>
+        <div class="s2g-time-control">
+          <input
+            class="s2g-text-field s2g-time-field"
+            id="to"
+            name="to"
+            type="text"
+            dir="ltr"
+            placeholder="HH:MM"
+            autocomplete="off"
+            value="17:00"
+            aria-describedby="shift-message"
+          />
+          <button
+            type="button"
+            class="s2g-button"
+            id="end-clock"
+            aria-label="Choose end time"
+            popovertarget="end-times"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l4 2" />
+            </svg>
+          </button>
+          <div
+            class="s2g-popover s2g-time-picker"
+            id="end-times"
+            popover="auto"
+            role="group"
+            aria-labelledby="end-clock"
+          ></div>
+        </div>
+      </div>
+    </div>
+    <div id="shift-message" aria-live="polite"></div>
+  </fieldset>
+</div>
+<script type="module">
+  import {
+    connectTimeField,
+    isTimeRangeReversed,
+    validateTime,
+  } from '@slop2gether/theme/components/time-field.mjs';
+
+  const allowOvernight = false;
+  const start = document.querySelector('#from');
+  const end = document.querySelector('#to');
+  const message = document.querySelector('#shift-message');
+  connectTimeField(
+    start,
+    document.querySelector('#start-clock'),
+    document.querySelector('#start-times'),
+  );
+  connectTimeField(end, document.querySelector('#end-clock'), document.querySelector('#end-times'));
+
+  function checkOrder() {
+    const reversed = isTimeRangeReversed(start.value, end.value);
+    const error =
+      reversed && !allowOvernight ? 'Choose an end time at or after the start time.' : '';
+    message.className = error ? 's2g-form-field-error' : 's2g-form-field-hint';
+    message.textContent = error || (reversed ? 'Ends the next day.' : '');
+    end.setAttribute('aria-invalid', String(Boolean(error)));
+    validateTime(end, error);
+  }
+  start.addEventListener('input', checkOrder);
+  end.addEventListener('input', checkOrder);
+  end.form?.addEventListener('reset', () => queueMicrotask(checkOrder));
+  checkOrder();
+</script>
+```
+
+## React
+
+```tsx
+import { useState } from 'react';
+import { TimeRangeField } from '@slop2gether/react/time-range-field';
+
+export function SupportShift() {
+  const [range, setRange] = useState({ start: '22:00', end: '06:00' });
+
+  return (
+    <TimeRangeField
+      legend="Support shift"
+      startName="from"
+      endName="to"
+      value={range}
+      onValueChange={setRange}
+      allowOvernight
+    />
+  );
+}
+```
+
+- Store both strings in `TimeRange` on every change, including partial edits. Only complete times
+  are compared. Equal times are valid on the same day. An earlier end time blocks form submission
+  by default. With `allowOvernight`, it shows a next-day hint instead. The values stay unchanged.
+- Set `startLabel`, `endLabel`, `startPickerLabel`, `endPickerLabel`, `orderError` and `overnightHint`
+  to customize the text. The ref and `disabled` target the fieldset. The `form` ID, `required`,
+  `min`, `max` and `step` (seconds) apply to both inputs. Mark required fields in the legend.
+- Tab between inputs and clock buttons. Use Up and Down to step, Set to apply a picker choice
+  and Escape to dismiss it. See [TimeField](time-field.md) for formats and step rules.
+- Adjust `--s2g-time-range-gap` and `--s2g-time-range-min-width` on the group to tune spacing
+  and when the fields stack. Try the [gallery example](../examples/gallery/TimeRangeField.example.tsx).

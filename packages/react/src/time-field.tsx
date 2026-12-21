@@ -8,6 +8,7 @@ export type TimeFieldProps = Omit<
   'children' | 'list' | 'type' | 'min' | 'max' | 'step' | 'value' | 'defaultValue'
 > & {
   pickerLabel?: string;
+  validationError?: string;
   min?: string;
   max?: string;
   step?: number | 'any';
@@ -35,49 +36,50 @@ function useTimeField(props: TimeFieldProps) {
     if (picker.matches(':popover-open')) picker.hidePopover();
     return connectTimeField(input.current!, trigger.current!, picker);
   }, [form, min, max, step, defaultValue, readOnly, disabled]);
-  useEffect(() => validateTime(input.current!), [value]);
+  useEffect(() => validateTime(input.current!), [value, props.validationError]);
 
   return { input, panel, trigger, initial };
 }
 
-export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(function TimeField(
-  { className, pickerLabel = 'Choose time', ...props },
-  ref,
-) {
-  const id = useId();
-  const { input, panel, trigger, initial } = useTimeField(props);
-  useImperativeHandle(ref, () => input.current!, []);
+export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
+  function TimeField(field, ref) {
+    const { className, pickerLabel = 'Choose time', validationError, ...props } = field;
+    const id = useId();
+    const { input, panel, trigger, initial } = useTimeField(field);
+    useImperativeHandle(ref, () => input.current!, []);
 
-  return (
-    <div className="s2g-time-control">
-      <input
-        placeholder="HH:MM"
-        autoComplete="off"
-        {...props}
-        ref={input}
-        data-s2g-step-base={initial.current}
-        type="text"
-        dir="ltr"
-        className={classes('s2g-text-field s2g-time-field', className)}
-      />
-      <Button
-        ref={trigger}
-        id={id + '-trigger'}
-        aria-label={pickerLabel}
-        title={pickerLabel}
-        popoverTarget={id}
-        disabled={props.disabled || props.readOnly}
-      >
-        <ClockIcon />
-      </Button>
-      <div
-        ref={panel}
-        className="s2g-popover s2g-time-picker"
-        id={id}
-        role="group"
-        aria-labelledby={id + '-trigger'}
-        popover="auto"
-      />
-    </div>
-  );
-});
+    return (
+      <div className="s2g-time-control">
+        <input
+          placeholder="HH:MM"
+          autoComplete="off"
+          {...props}
+          ref={input}
+          data-s2g-time-error={validationError || undefined}
+          data-s2g-step-base={initial.current}
+          type="text"
+          dir="ltr"
+          className={classes('s2g-text-field s2g-time-field', className)}
+        />
+        <Button
+          ref={trigger}
+          id={id + '-trigger'}
+          aria-label={pickerLabel}
+          title={pickerLabel}
+          popoverTarget={id}
+          disabled={props.disabled || props.readOnly}
+        >
+          <ClockIcon />
+        </Button>
+        <div
+          ref={panel}
+          className="s2g-popover s2g-time-picker"
+          id={id}
+          role="group"
+          aria-labelledby={id + '-trigger'}
+          popover="auto"
+        />
+      </div>
+    );
+  },
+);
