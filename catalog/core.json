@@ -152,7 +152,7 @@
     },
     {
       "name": "SegmentedControl",
-      "useWhen": "Choose one of a few visible options, such as a date range or theme.",
+      "useWhen": "Choose one of a few visible options, such as a date range or theme. A separate form can submit and reset the selection.",
       "selector": ".s2g-segmented-control",
       "spec": "segmented-control.md"
     },

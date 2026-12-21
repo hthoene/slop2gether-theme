@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Checkbox, Radio, SegmentedControl, Switch } from '@slop2gether/react';
+import { useId, useState } from 'react';
+import { Button, Checkbox, Radio, SegmentedControl, Switch } from '@slop2gether/react';
 
 export function SwitchDemo() {
   return (
@@ -82,19 +82,42 @@ const ranges = [
 ];
 
 export function SegmentedControlDemo() {
-  const [range, setRange] = useState('week');
+  const formId = useId();
+  const initialRange = 'week';
+  const [range, setRange] = useState(initialRange);
+  const [submitted, setSubmitted] = useState('');
   const selected = ranges.find((item) => item.value === range);
   return (
     <>
       <SegmentedControl
         label="Download period"
         items={ranges}
-        value={range}
+        form={formId}
+        name="period"
+        defaultValue={initialRange}
         onValueChange={setRange}
       />
-      <p role="status">
-        <bdi>{selected?.downloads} downloads</bdi>
-      </p>
+      <form
+        id={formId}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const period = new FormData(event.currentTarget).get('period');
+          setSubmitted(ranges.find((item) => item.value === period)?.label ?? '');
+        }}
+        onReset={() => {
+          setRange(initialRange);
+          setSubmitted('');
+        }}
+      >
+        <div className="row" style={{ marginBlockStart: 'var(--s2g-space-3)' }}>
+          <Button type="submit" variant="primary">
+            Run report
+          </Button>
+          <Button type="reset">Reset</Button>
+          <output>{selected?.downloads} downloads</output>
+        </div>
+        <p role="status">Report: {submitted || 'Not run yet'}</p>
+      </form>
     </>
   );
 }
