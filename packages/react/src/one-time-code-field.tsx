@@ -74,6 +74,7 @@ export const OneTimeCodeField = forwardRef<HTMLInputElement, OneTimeCodeFieldPro
     const size = Number.isSafeInteger(length) && length > 0 ? length : 6;
     const alphanumeric = format === 'alphanumeric';
     const invalid = alphanumeric ? nonAlphanumeric : nonDigit;
+    const ariaDisabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
     // The native input listener runs before React filters the uncontrolled value.
     const measure = useCallback(
       (value: string) => normalizeDigits(value).replace(invalid, '').length,
@@ -99,6 +100,7 @@ export const OneTimeCodeField = forwardRef<HTMLInputElement, OneTimeCodeFieldPro
           {...props}
           {...attributes}
           type="text"
+          readOnly={props.readOnly || ariaDisabled}
           inputMode={alphanumeric ? 'text' : 'numeric'}
           pattern={`${alphanumeric ? '[A-Za-z0-9]' : '[0-9]'}{${size}}`}
           maxLength={size}

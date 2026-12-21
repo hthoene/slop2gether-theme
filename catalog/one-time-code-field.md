@@ -60,4 +60,7 @@ A–Z and a–z without changing case. Both formats convert Arabic-Indic, Persia
 digits to 0–9 before filtering typed or pasted text. Pasting a complete
 code replaces an existing draft, even with spaces or hyphens in the pasted code. Partial
 pastes edit the current selection up to the length limit.
+
+Set `aria-disabled={true}` or `aria-disabled="true"` to block typing, deletion and pasting.
+The field stays focusable, keeps its remaining count and submits the current code with the form.
 Use `readOnly` to allow copying or `disabled` to exclude the field from submission.

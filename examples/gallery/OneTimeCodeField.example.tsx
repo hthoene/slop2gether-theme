@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, FormField, OneTimeCodeField, SegmentedControl } from '@slop2gether/react';
+import { Button, FormField, OneTimeCodeField, SegmentedControl, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const samples = [
@@ -46,6 +46,7 @@ function OneTimeCodeFieldDemo() {
   const input = useRef<HTMLInputElement>(null);
   const { format, sample, alternative, seconds, selectFormat, requestCode } = useSampleCode();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [locked, setLocked] = useState(false);
   const [checked, setChecked] = useState(false);
   const value = drafts[format] ?? '';
   const mixed = format === 'mixed';
@@ -82,6 +83,7 @@ function OneTimeCodeFieldDemo() {
         <OneTimeCodeField
           ref={input}
           name="code"
+          aria-disabled={locked}
           required
           characterCount
           format={mixed ? 'alphanumeric' : undefined}
@@ -93,6 +95,10 @@ function OneTimeCodeFieldDemo() {
           }}
         />
       </FormField>
+      <label className="row">
+        Lock code entry
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <Button type="submit" variant="primary">
         Check code
       </Button>
