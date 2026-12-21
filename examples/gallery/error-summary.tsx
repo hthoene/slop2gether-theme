@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import {
   Button,
   Disclosure,
   ErrorSummary,
   FormField,
+  Tabs,
   TextField,
   type FieldError,
 } from '@slop2gether/react';
@@ -22,16 +23,52 @@ function validate(workspace: HTMLInputElement, email: HTMLInputElement) {
   return errors;
 }
 
-export function ErrorSummaryDemo() {
+type WorkspaceTabsProps = {
+  workspace: Ref<HTMLInputElement>;
+  email: Ref<HTMLInputElement>;
+  errors: FieldError[];
+};
+
+function WorkspaceTabs({ workspace, email, errors }: WorkspaceTabsProps) {
   const workspaceId = useId();
   const emailId = useId();
+  const errorFor = (id: string) => errors.find((error) => error.fieldId === id)?.message;
+
+  return (
+    <Tabs
+      label="Workspace settings"
+      items={[
+        {
+          value: 'workspace',
+          label: 'Workspace',
+          panel: (
+            <FormField label="Workspace ID (required)" error={errorFor(workspaceId)}>
+              <TextField ref={workspace} id={workspaceId} defaultValue="ux" required />
+            </FormField>
+          ),
+        },
+        {
+          value: 'contact',
+          label: 'Contact',
+          panel: (
+            <Disclosure summary="Contact email">
+              <FormField label="Email (required)" error={errorFor(emailId)}>
+                <TextField ref={email} id={emailId} type="email" defaultValue="team@" required />
+              </FormField>
+            </Disclosure>
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+export function ErrorSummaryDemo() {
   const summary = useRef<HTMLDivElement>(null);
   const workspace = useRef<HTMLInputElement>(null);
   const email = useRef<HTMLInputElement>(null);
   const [attempt, setAttempt] = useState(0);
   const [errors, setErrors] = useState<FieldError[]>([]);
-
-  const errorFor = (id: string) => errors.find((error) => error.fieldId === id)?.message;
 
   function checkFields() {
     if (workspace.current && email.current) {
@@ -57,14 +94,7 @@ export function ErrorSummaryDemo() {
         heading={errors.length === 1 ? 'Check 1 field' : `Check ${errors.length} fields`}
         errors={errors}
       />
-      <FormField label="Workspace ID (required)" error={errorFor(workspaceId)}>
-        <TextField ref={workspace} id={workspaceId} defaultValue="ux" required />
-      </FormField>
-      <Disclosure summary="Contact email">
-        <FormField label="Email (required)" error={errorFor(emailId)}>
-          <TextField ref={email} id={emailId} type="email" defaultValue="team@" required />
-        </FormField>
-      </Disclosure>
+      <WorkspaceTabs workspace={workspace} email={email} errors={errors} />
       <Button type="submit" variant="primary">
         Check details
       </Button>
