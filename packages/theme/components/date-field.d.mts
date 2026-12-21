@@ -17,7 +17,8 @@ export type DateFieldCalendarOptions = DateFieldWeekOptions & {
   showEventList?: boolean;
   getEmptyFocusDate?: () => string | undefined;
   getRange?: () => CalendarRange | undefined;
-  getRangePreview?: (date: string) => CalendarRange | undefined;
+  getRangePreview?: (date: string) => CalendarRange | { disabledDate: string } | undefined;
+  rangeConflict?: (date: string, reason: string | undefined) => string;
   dayCount?: DayCount;
   disabledReason?: (date: string) => string | undefined;
   dayMarker?: (date: string) => string | undefined;

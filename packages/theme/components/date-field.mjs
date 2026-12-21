@@ -121,26 +121,53 @@ function rangeSummary(input, { start, end }) {
   return summary;
 }
 
-function connectDayFeedback({ cells, reasons, preview }, options, error, count) {
-  const { getRangePreview, dayCount } = options;
+function showConflict(button, message) {
+  const marker = button.getAttribute('aria-description');
+  button.dataset.event = String(!!marker);
+  button.setAttribute('aria-description', marker ? `${marker} · ${message}` : message);
+  return () => {
+    if (marker) button.setAttribute('aria-description', marker);
+    else button.removeAttribute('aria-description');
+    delete button.dataset.event;
+  };
+}
+
+function previewDetails(date, { getRangePreview, dayCount, rangeConflict, disabledReason }, error) {
+  const candidate = date && getRangePreview(date);
+  if (!candidate) return {};
+  const blocked = candidate.disabledDate;
+  if (blocked) {
+    if (!rangeConflict || error(date)) return {};
+    const reason = disabledReason?.(blocked)?.trim() || undefined;
+    return { conflict: rangeConflict(blocked, reason).trim() };
+  }
+  const range = validRange(date, candidate, error);
   const format = typeof dayCount === 'function' ? dayCount : formatDayCount;
+  const days = dayCount && range ? calendarRangeDays(range) : undefined;
+  return { range, count: days === undefined ? '' : format(days, true) };
+}
+
+function connectDayFeedback({ cells, reasons, preview }, options, error, output) {
+  const { rangeConflict } = options;
   let hovered;
   let focused;
+  let clearConflict;
   function show(date) {
     for (const [day, hint] of reasons) hint.dataset.active = String(day === date);
     if (!preview) return;
-    const range = date && validRange(date, getRangePreview(date), error);
-    if (count) {
-      const days = range && calendarRangeDays(range);
-      count.textContent = days === undefined ? '' : format(days, true);
-    }
-    for (const [cell, day] of cells) {
+    clearConflict?.();
+    const { range, count, conflict } = previewDetails(date, options, error);
+    if (output) output.textContent = conflict || count || '';
+    clearConflict = conflict
+      ? showConflict(cells.get(date).firstElementChild, conflict)
+      : undefined;
+    for (const [day, cell] of cells) {
       const part = range && calendarRangePart(range, day);
       if (part) cell.dataset.preview = part;
       else delete cell.dataset.preview;
     }
   }
-  for (const [cell, date] of cells) {
+  for (const [date, cell] of cells) {
     const button = cell.firstElementChild;
     button.onfocus = () => {
       focused = date;
@@ -148,7 +175,7 @@ function connectDayFeedback({ cells, reasons, preview }, options, error, count) 
     };
     button.onblur = () => {
       focused = undefined;
-      show(reasons.has(hovered) ? hovered : undefined);
+      show(rangeConflict || reasons.has(hovered) ? hovered : undefined);
     };
     cell.onpointermove = (event) => {
       if (event.pointerType === 'touch' || hovered === date) return;
@@ -158,7 +185,7 @@ function connectDayFeedback({ cells, reasons, preview }, options, error, count) 
     cell.onpointerleave = () => {
       if (hovered !== date) return;
       hovered = undefined;
-      show(reasons.has(focused) ? focused : undefined);
+      show(rangeConflict || reasons.has(focused) ? focused : undefined);
     };
   }
 }
@@ -235,7 +262,7 @@ function dayGrid(input, panel, month, browse, options, range) {
         browse(date, true);
       };
       cell.append(button);
-      cells?.set(cell, day.date);
+      cells?.set(day.date, cell);
     }
   }
   return { table, events, cells, reasons, preview };
@@ -261,13 +288,15 @@ function renderCalendar(input, panel, calendarOptions = {}) {
         <path d="m6 3 5 5-5 5" />
       </svg>`;
   }
-  const count =
-    !input.value && calendarOptions.getRangePreview && calendarOptions.dayCount
+  const { getRangePreview, dayCount, rangeConflict } = calendarOptions;
+  const output =
+    !input.value && getRangePreview && (dayCount || rangeConflict)
       ? input.ownerDocument.createElement('output')
       : null;
-  if (count) {
-    count.setAttribute('aria-atomic', 'true');
-    calendar.append(count);
+  if (output) {
+    output.setAttribute('aria-atomic', 'true');
+    if (rangeConflict) output.dataset.rangeConflict = '';
+    calendar.append(output);
   }
   const todayButton = todayLabel ? input.ownerDocument.createElement('button') : null;
   if (todayButton) {
@@ -292,14 +321,14 @@ function renderCalendar(input, panel, calendarOptions = {}) {
     calendar.querySelector('p')?.remove();
     calendar.querySelector('dl')?.remove();
     header.after(table);
-    if (count) count.textContent = '';
+    if (output) output.textContent = '';
     if (reasons.size) {
       const hints = input.ownerDocument.createElement('p');
       hints.ariaHidden = 'true';
       hints.append(...reasons.values());
       table.after(hints);
     }
-    if (grid.preview || reasons.size) connectDayFeedback(grid, calendarOptions, error, count);
+    if (grid.preview || reasons.size) connectDayFeedback(grid, calendarOptions, error, output);
     if (events?.childElementCount) {
       events.ariaLabel = month.label;
       events.tabIndex = 0;

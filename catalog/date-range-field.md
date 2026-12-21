@@ -214,6 +214,12 @@ to explain the first unavailable day between valid endpoints. The callback recei
 blank reason. A blank callback result uses the default range error.
 The end field references the message for assistive technology.
 
+With `checkInteriorDates`, pass `rangeConflict(date, reason)` to explain a blocked range
+on hover or keyboard focus in the empty field’s calendar. Both directions use the first
+unavailable day from the start, after checking order, length and endpoints. You can reuse
+the same formatter as `disabledDateError`. A blank result hides the hint. The hint works
+with or without `dayCount` and leaves both inputs and validation unchanged.
+
 Pass optional `presets` as a list of `DateRangePreset` objects with unique labels and inclusive
 `YYYY-MM-DD` dates. Compute relative periods such as “Last 7 days” in the application's time zone.
 Invalid, reversed or out-of-bounds periods are disabled. Each shortcut calls `onValueChange` once
