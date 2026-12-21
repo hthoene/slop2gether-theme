@@ -90,13 +90,21 @@
   }
 }
 
+.theme-defaults {
+  margin-block-end: var(--s2g-space-3);
+  color: var(--s2g-text-secondary);
+  font-size: var(--s2g-font-size-sm);
+}
+
 .theme-contrast {
   container-type: inline-size;
   display: grid;
   gap: var(--s2g-space-3);
-  padding-block: var(--s2g-space-3) var(--s2g-space-4);
+  padding: var(--s2g-space-4);
   margin-block-end: var(--s2g-space-4);
-  border-block: var(--s2g-border-width) solid var(--s2g-border);
+  border: var(--s2g-border-width) solid var(--s2g-border);
+  border-radius: var(--s2g-radius-md);
+  background: var(--s2g-surface);
 
   & h2 {
     font-size: var(--s2g-font-size-lg);

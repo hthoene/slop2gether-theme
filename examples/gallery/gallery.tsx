@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ComponentType } from 'react';
+import { memo, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Button,
@@ -53,6 +53,7 @@ import { NoticeDemo } from './notice';
 import { PaginationDemo } from './pagination';
 import { SearchFieldDemo } from './search-field';
 import { TeamInvitationsDemo } from './team-invitations';
+import { GalleryAccent, type GalleryTheme } from './gallery-accent';
 import { ThemePreview } from './theme-preview';
 import { ThemeVariables, type VariableFilter } from './theme-variables';
 
@@ -857,58 +858,79 @@ function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
   );
 }
 
-function Gallery() {
-  const [mode, setMode] = useState('keynote');
-  const [systemTheme, setSystemTheme] = useState('keynote');
-  const theme = mode === 'system' ? systemTheme : mode;
+const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: GalleryTheme }) {
   const filters = useGalleryFilters();
   const [direction, setDirection] = useState('ltr');
   const [width, setWidth] = useState('auto');
   const [reset, setReset] = useState(0);
+
+  return (
+    <>
+      <div className="bar tools">
+        {!filters.usage.variable && <GallerySearch filters={filters} />}
+        <div className="row">
+          <SegmentedControl
+            label="Example text direction"
+            value={direction}
+            onValueChange={setDirection}
+            items={[
+              { value: 'ltr', label: 'LTR' },
+              { value: 'rtl', label: 'RTL' },
+            ]}
+          />
+          <Select
+            aria-label="Maximum card width"
+            value={width}
+            onChange={(e) => setWidth(e.target.value)}
+          >
+            <option value="auto">Auto width</option>
+            <option value="320">320 px</option>
+            <option value="240">240 px</option>
+          </Select>
+          <ResetAllButton onConfirm={() => setReset(reset + 1)} />
+        </div>
+      </div>
+      <div hidden={!!filters.usage.variable}>
+        <FavoriteImports cards={filters.favorites.selected} />
+        <ThemeVariables
+          favorites={filters.favorites.selected.filter(({ name }) => componentsByName.has(name))}
+          countExamples={(filter) => examplesFor(filter)?.size ?? 0}
+          onShow={filters.usage.show}
+        />
+        <ThemePreview theme={theme} reset={reset} />
+      </div>
+      <Results filters={filters} width={width} direction={direction} reset={reset} />
+    </>
+  );
+});
+
+function Gallery() {
+  const [mode, setMode] = useState('keynote');
+  const [systemTheme, setSystemTheme] = useState<GalleryTheme>('keynote');
+  const [accents, setAccents] = useState<Partial<Record<GalleryTheme, string>>>({});
+  const theme = mode === 'keynote' || mode === 'daylight' ? mode : systemTheme;
+  const style = { '--s2g-accent': accents[theme] } as React.CSSProperties;
 
   useLayoutEffect(() => {
     if (mode === 'system') return watchSystemTheme(setSystemTheme);
   }, [mode]);
 
   return (
-    <div data-s2g-theme={theme}>
+    <div data-s2g-theme={theme} style={style}>
       <SkipLink href="#gallery-results">Skip to examples</SkipLink>
       <div className="gallery-layout">
         <Header mode={mode} change={setMode} />
-        <div className="bar tools">
-          {!filters.usage.variable && <GallerySearch filters={filters} />}
-          <div className="row">
-            <SegmentedControl
-              label="Example text direction"
-              value={direction}
-              onValueChange={setDirection}
-              items={[
-                { value: 'ltr', label: 'LTR' },
-                { value: 'rtl', label: 'RTL' },
-              ]}
+        {(['keynote', 'daylight'] as const).map((name) => (
+          <div key={name} hidden={theme !== name}>
+            <GalleryAccent
+              theme={name}
+              value={accents[name]}
+              resetIcon={<Icon path={resetIcon} />}
+              onChange={(value) => setAccents({ ...accents, [name]: value })}
             />
-            <Select
-              aria-label="Maximum card width"
-              value={width}
-              onChange={(e) => setWidth(e.target.value)}
-            >
-              <option value="auto">Auto width</option>
-              <option value="320">320 px</option>
-              <option value="240">240 px</option>
-            </Select>
-            <ResetAllButton onConfirm={() => setReset(reset + 1)} />
           </div>
-        </div>
-        <div hidden={!!filters.usage.variable}>
-          <FavoriteImports cards={filters.favorites.selected} />
-          <ThemeVariables
-            favorites={filters.favorites.selected.filter(({ name }) => componentsByName.has(name))}
-            countExamples={(filter) => examplesFor(filter)?.size ?? 0}
-            onShow={filters.usage.show}
-          />
-          <ThemePreview theme={theme} reset={reset} />
-        </div>
-        <Results filters={filters} width={width} direction={direction} reset={reset} />
+        ))}
+        <GalleryExamples theme={theme} />
       </div>
     </div>
   );
