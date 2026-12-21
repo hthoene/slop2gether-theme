@@ -1,0 +1,60 @@
+# ResizablePanels
+
+Use a splitter when people need to give more space to either of two related views, such as a
+draft and its preview. Use [ResponsiveGrid](responsive-grid.md) for equal columns without resizing.
+
+## HTML
+
+```html
+<div data-s2g-theme="keynote">
+  <div class="s2g-resizable-panels" style="--s2g-panel-size: 45">
+    <div id="draft" role="group" aria-label="Draft" tabindex="0">Draft content</div>
+    <div
+      role="separator"
+      tabindex="0"
+      aria-label="Draft"
+      aria-controls="draft"
+      aria-orientation="vertical"
+      aria-valuemin="25"
+      aria-valuemax="75"
+      aria-valuenow="45"
+      aria-valuetext="45%"
+    ></div>
+    <div role="group" aria-label="Preview" tabindex="0">Preview content</div>
+  </div>
+</div>
+```
+
+With CSS alone, supply the following behavior in the application. Give the first panel a unique
+ID and name the separator after it. Keep both panels focusable so each can scroll independently.
+
+- Set `--s2g-panel-size` and `aria-valuenow` to the first panel's whole percentage of the space
+  excluding the separator. Update `aria-valuetext` with the percentage. Keep the value between
+  25 and 75 so both panels stay available.
+- Use pointer capture for mouse, touch and pen drags. Apply the movement relative to the combined
+  panel width. In right-to-left layouts the first panel is on the right and grows to the left.
+- Left and Right move a vertical separator in the indicated direction by five percentage points.
+  Home and End set the first panel to its minimum and maximum. Leave Tab free to move focus.
+- Below 480 CSS pixels of container width, switch `aria-orientation` to `horizontal` to stack the
+  same panels. Use height and vertical movement for dragging, and Up and Down for the arrow keys.
+  Preserve focus, content and the percentage across layout changes.
+
+## React
+
+```tsx
+import { ResizablePanels } from '@slop2gether/react/resizable-panels';
+
+<ResizablePanels firstLabel="Draft" secondLabel="Preview" defaultSize={45}>
+  <textarea aria-label="Draft text" />
+  <p>Preview content</p>
+</ResizablePanels>;
+```
+
+Pass two children in reading order. React handles dragging, keyboard controls and container
+resizing. The initial `defaultSize` is 50. For controlled use, pass `size` and update it from
+`onSizeChange`, which receives the first panel's percentage. Set `stackBelow` to adjust the
+breakpoint in pixels. Native attributes and the ref target the outer div.
+
+Load `@slop2gether/theme/base.css` and `@slop2gether/theme/components/resizable-panels.css`.
+Override `--s2g-panels-height` (12rem) and `--s2g-panels-stacked-height` (23rem) locally to
+fit the content. Keep padding inside each panel's content so the split stays proportional.
