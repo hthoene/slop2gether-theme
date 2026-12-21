@@ -41,7 +41,7 @@ Place a named navigation region next to a list or table with a known page count.
 </div>
 ```
 
-- **State** — Number pages from 1. Hide navigation for zero or one page. After filtering, reset
+- **State** — Number pages from 1. Hide page controls for zero or one page. After filtering, reset
   or clamp the page before reading results. Keep the field, its maximum, the total and the
   result status in sync. Place the navigation outside other forms to isolate validation.
 - **Interaction** — Wire the four directional buttons. Keep unavailable actions focusable
@@ -61,6 +61,27 @@ Place a named navigation region next to a list or table with a known page count.
 - **Layout** — Below 18rem of available width, the first and last arrows disappear. The field
   still reaches any page. Set its width for the longest page number. Override `--s2g-primary`
   and `--s2g-on-primary` together on the navigation to change the current page treatment locally.
+
+## Items per page
+
+To offer page sizes, wrap the existing page controls inside the nav in a
+`.s2g-pagination-controls` div. Insert this group before that div, using a unique ID.
+Connect the [Select](select.md) with `connectSelect` for themed keyboard and pointer selection.
+The groups wrap independently when space is limited.
+
+```html
+<div class="s2g-pagination-size">
+  <label for="issue-size">Issues per page</label>
+  <select id="issue-size" class="s2g-select">
+    <option value="3">3</option>
+    <option value="5">5</option>
+    <option value="10">10</option>
+  </select>
+</div>
+```
+
+On change, recalculate the page count, links and visible range together. Keep the size selector
+available on a single page so users can switch back. Hide the whole nav for empty results.
 
 ## Numbered pages
 
@@ -95,14 +116,20 @@ import { Pagination } from '@slop2gether/react/pagination';
 
 export function Archive({ issues }: { issues: string[] }) {
   const [page, setPage] = useState(1);
-  const pageCount = Math.ceil(issues.length / 10);
+  const [size, setSize] = useState(10);
+  const pageCount = Math.ceil(issues.length / size);
   const current = Math.min(page, pageCount || 1);
-  const start = (current - 1) * 10;
+  const start = (current - 1) * size;
+
+  function changeSize(next: number) {
+    setSize(next);
+    setPage(Math.floor(start / next) + 1);
+  }
 
   return (
     <>
       <ul>
-        {issues.slice(start, start + 10).map((issue) => (
+        {issues.slice(start, start + size).map((issue) => (
           <li key={issue}>{issue}</li>
         ))}
       </ul>
@@ -111,12 +138,18 @@ export function Archive({ issues }: { issues: string[] }) {
         page={current}
         pageCount={pageCount}
         onPageChange={setPage}
+        pageSize={{ value: size, options: [10, 25, 50], onChange: changeSize }}
+        labels={{ pageSize: 'Issues per page' }}
       />
       <p role="status">{pageCount ? `Page ${current} of ${pageCount}` : 'No issues'}</p>
     </>
   );
 }
 ```
+
+The optional `pageSize` is controlled. Supply distinct positive integer options including the
+current value. Its `onChange` receives the new size. The example keeps the first visible issue
+on the new page. Translate “Items per page” with `labels.pageSize`.
 
 Set `showPageNumbers` to offer page numbers when they fit. Set `pageLabel` to translate
 their accessible names, for example `pageLabel={(number) => "Go to page " + number}`.

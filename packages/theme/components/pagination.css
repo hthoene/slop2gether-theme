@@ -1,6 +1,8 @@
 @import './notice.css';
+@import './select.css';
 
-:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-pagination {
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight'])
+  :is(.s2g-pagination, .s2g-pagination-controls) {
   container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
@@ -11,6 +13,30 @@
   min-inline-size: 0;
   color: var(--s2g-text-secondary);
   font-variant-numeric: tabular-nums;
+
+  &:has(> .s2g-pagination-size) {
+    gap: var(--s2g-space-3);
+  }
+
+  & > .s2g-pagination-size {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2g-space-2);
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+
+    & > .s2g-select:not([data-s2g-proxy]) {
+      inline-size: auto;
+      min-inline-size: min(5rem, 100cqi);
+      max-inline-size: 100%;
+    }
+  }
+
+  & > .s2g-pagination-controls {
+    flex: 1 1 18rem;
+  }
 
   & > span:has(input) {
     display: flex;
@@ -75,7 +101,7 @@
     display: none;
   }
 
-  & :is(a, button, input) {
+  & :is(a, button, input):where(:not(.s2g-select)) {
     box-sizing: border-box;
     min-inline-size: var(--s2g-control-height);
     min-block-size: var(--s2g-control-height);
@@ -119,7 +145,7 @@
     }
   }
 
-  & :is(a, button) {
+  & :is(a, button):where(:not(.s2g-select)) {
     display: grid;
     place-items: center;
     cursor: pointer;

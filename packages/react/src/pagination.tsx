@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { connectPageNumbers } from '@slop2gether/theme/components/pagination.mjs';
 import { classes, type ControlProps } from './control.js';
+import { Select } from './select.js';
 
 type Direction = 'first' | 'previous' | 'next' | 'last';
 
@@ -17,10 +18,15 @@ export type PaginationProps = Omit<ControlProps<'nav'>, 'children'> & {
   page: number;
   pageCount: number;
   onPageChange: (page: number) => void;
+  pageSize?: {
+    value: number;
+    options: readonly number[];
+    onChange: (size: number) => void;
+  };
   showPageNumbers?: boolean;
   pageHref?: (page: number) => string;
   pageLabel?: (page: number) => string;
-  labels?: Partial<Record<Direction | 'page', string>> & {
+  labels?: Partial<Record<Direction | 'page' | 'pageSize', string>> & {
     rangeError?: (pageCount: number) => string;
   };
 };
@@ -32,6 +38,32 @@ const defaults = {
   last: 'Last page',
   page: 'Page number, press Enter to go',
 };
+
+function PageSize({
+  size,
+  label = 'Items per page',
+}: {
+  size: NonNullable<PaginationProps['pageSize']>;
+  label?: string;
+}) {
+  const id = useId();
+  return (
+    <div className="s2g-pagination-size">
+      <label htmlFor={id}>{label}</label>
+      <Select
+        id={id}
+        value={size.value}
+        onChange={(event) => size.onChange(Number(event.currentTarget.value))}
+      >
+        {size.options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </Select>
+    </div>
+  );
+}
 
 function PageNumber({
   page,
@@ -192,6 +224,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     pageCount,
     onPageChange,
     labels,
+    pageSize,
     showPageNumbers,
     pageLabel,
     pageHref,
@@ -200,7 +233,8 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
   },
   ref,
 ) {
-  if (!Number.isSafeInteger(pageCount) || pageCount < 2) return null;
+  if (!Number.isSafeInteger(pageCount) || pageCount < 1) return null;
+  if (pageCount === 1 && !pageSize) return null;
   const current = Number.isSafeInteger(page) ? Math.min(pageCount, Math.max(1, page)) : 1;
 
   function arrow(direction: Direction, target: number) {
@@ -230,8 +264,8 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     );
   }
 
-  return (
-    <nav {...props} className={classes('s2g-pagination', className)} ref={ref}>
+  const controls = (
+    <>
       {arrow('first', 1)}
       {arrow('previous', current - 1)}
       {showPageNumbers && (
@@ -251,6 +285,14 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
       />
       {arrow('next', current + 1)}
       {arrow('last', pageCount)}
+    </>
+  );
+
+  return (
+    <nav {...props} className={classes('s2g-pagination', className)} ref={ref}>
+      {pageSize && <PageSize size={pageSize} label={labels?.pageSize} />}
+      {pageCount > 1 &&
+        (pageSize ? <div className="s2g-pagination-controls">{controls}</div> : controls)}
     </nav>
   );
 });
