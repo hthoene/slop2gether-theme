@@ -1,31 +1,34 @@
 import { useState } from 'react';
-import { Button, Toast } from '@slop2gether/react';
+import { Button, Toast, useToastQueue } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function ToastDemo() {
-  const [saved, setSaved] = useState(true);
-  const [confirmation, setConfirmation] = useState({ open: false, removed: true });
+  const { enqueue, count, toastProps } = useToastQueue();
+  const [preview, setPreview] = useState('Select a file to preview.');
+
+  function queueUpdates() {
+    enqueue({
+      message: 'Agenda uploaded.',
+      action: {
+        label: 'View agenda',
+        onClick: () => setPreview('Agenda — Design review at 10 AM'),
+      },
+    });
+    enqueue({
+      message: 'Notes uploaded.',
+      action: { label: 'View notes', onClick: () => setPreview('Notes — Try a larger title') },
+    });
+    enqueue({ message: 'All files synced.' });
+  }
 
   return (
     <div className="field-demo">
       <div className="row">
-        <span>{saved ? 'Design notes' : 'No bookmarks'}</span>
-        <Button
-          onClick={() => {
-            setSaved(!saved);
-            setConfirmation({ open: true, removed: saved });
-          }}
-        >
-          {saved ? 'Remove bookmark' : 'Add bookmark'}
-        </Button>
+        <Button onClick={queueUpdates}>Queue 3 updates</Button>
+        <span>{count} remaining</span>
       </div>
-      <Toast
-        open={confirmation.open}
-        onDismiss={() => setConfirmation({ ...confirmation, open: false })}
-        action={confirmation.removed ? { label: 'Undo', onClick: () => setSaved(true) } : undefined}
-      >
-        {confirmation.removed ? 'Bookmark removed.' : 'Bookmark added.'}
-      </Toast>
+      <Toast {...toastProps} />
+      <span>{preview}</span>
     </div>
   );
 }
