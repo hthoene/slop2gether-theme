@@ -1,25 +1,22 @@
 import { useState } from 'react';
-import { ActivityTimeline, Switch } from '@slop2gether/react';
+import { ActivityTimeline, Select, SettingRow, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const history = [
   {
     id: 'reply',
-    dateTime: '2026-03-05T16:30:00Z',
-    time: '5 Mar, 16:30 UTC',
+    dateTime: '2026-03-05T23:45:00Z',
     event: 'Reply address changed',
     details: 'Replies now go to studio-updates@newsletters.example.com.',
   },
   {
     id: 'review',
-    dateTime: '2026-03-06T08:15:00Z',
-    time: '6 Mar, 08:15 UTC',
+    dateTime: '2026-03-06T00:00:00Z',
     event: 'Final draft approved for publication',
   },
   {
     id: 'sent',
-    dateTime: '2026-03-06T09:00:00Z',
-    time: '6 Mar, 09:00 UTC',
+    dateTime: '2026-03-06T06:30:00Z',
     event: 'Studio notes sent',
     details: 'Delivered to 1,284 subscribers.',
   },
@@ -27,19 +24,44 @@ const history = [
 
 function ActivityTimelineDemo() {
   const [newestFirst, setNewestFirst] = useState(true);
+  const [groupByDay, setGroupByDay] = useState(true);
+  const [timeZone, setTimeZone] = useState('UTC');
+  const format = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const items = history.map((item) => ({ ...item, time: format.format(new Date(item.dateTime)) }));
 
   return (
     <div className="field-demo">
-      <label className="row">
-        Newest first
+      <SettingRow label="Time zone">
+        <Select value={timeZone} onChange={(event) => setTimeZone(event.currentTarget.value)}>
+          <option value="UTC">UTC</option>
+          <option value="America/New_York">New York</option>
+          <option value="Europe/Berlin">Berlin</option>
+        </Select>
+      </SettingRow>
+      <SettingRow label="Group by day">
+        <Switch
+          checked={groupByDay}
+          onChange={(event) => setGroupByDay(event.currentTarget.checked)}
+        />
+      </SettingRow>
+      <SettingRow label="Newest first">
         <Switch
           checked={newestFirst}
           onChange={(event) => setNewestFirst(event.currentTarget.checked)}
         />
-      </label>
+      </SettingRow>
       <ActivityTimeline
         aria-label="Studio notes activity"
-        items={newestFirst ? [...history].reverse() : history}
+        groupByDay={groupByDay}
+        locale="en-GB"
+        timeZone={timeZone}
+        items={newestFirst ? items.reverse() : items}
       />
     </div>
   );

@@ -28,6 +28,10 @@ reverse chronological order in the DOM so assistive technology follows the same 
 - Below a list width of 26em the time moves above the event. Long labels and details wrap in both
   layouts. The dots and connecting lines are decorative.
 
+To group events by day, add `data-group-by-day` to the outer list. Each direct `li` contains
+an `h3` date heading followed by a nested `ol.s2g-activity-timeline` with `role="list"` for
+that day's events. Derive dates and clock times in the same time zone.
+
 ## React
 
 ```tsx
@@ -35,6 +39,9 @@ import { ActivityTimeline } from '@slop2gether/react/activity-timeline';
 
 <ActivityTimeline
   aria-label="Studio notes activity"
+  groupByDay
+  locale="en-GB"
+  timeZone="Europe/Berlin"
   items={[
     {
       id: 'sent',
@@ -50,7 +57,14 @@ import { ActivityTimeline } from '@slop2gether/react/activity-timeline';
 
 Supply a unique, stable `id` per event. The component preserves the supplied order, accepts React
 nodes for `details` and renders nothing for an empty array. Native attributes and the ref target
-the `ol`.
+the outer `ol`.
+
+By default each event displays its `time` label verbatim. With `groupByDay`, the component
+groups consecutive events under a date heading and replaces those labels with clock times.
+Both come from `dateTime` (an ISO timestamp with `Z` or an explicit offset) using the same
+`locale` and `timeZone`. These default to the runtime settings. Pass both explicitly for
+consistent server and client rendering. For example, 23:45 UTC on 5 March 2026 and 00:00 UTC
+on 6 March fall under 6 March in Berlin.
 
 Set `--s2g-activity-timeline-time-width` for the wide time column (default 9rem, capped at 35%)
 and `--s2g-activity-timeline-marker` for the dots (default `var(--s2g-accent-text)`). For standalone
