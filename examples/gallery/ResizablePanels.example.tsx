@@ -97,6 +97,7 @@ function ResizablePanelsDemo() {
 }
 
 export default {
+  fullWidth: true,
   group: 'Layout',
   render: ResizablePanelsDemo,
   icon: 'M3 4h6v16H3z M15 4h6v16h-6z M12 9v6',

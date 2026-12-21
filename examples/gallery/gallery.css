@@ -246,28 +246,7 @@ h1 {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
   gap: var(--s2g-space-4);
 
-  &[data-width='auto']
-    > :is(
-      #example-side-navigation,
-      #example-site-footer,
-      #example-contact-section,
-      #example-feature-section,
-      #example-breadcrumbs,
-      #example-pagination,
-      #example-tabs,
-      #example-responsive-grid,
-      #example-resizable-panels,
-      #example-page-header,
-      #example-site-header,
-      #example-hero,
-      #example-pricing-section,
-      #example-list-detail,
-      #example-notification-inbox,
-      #example-metrics-dashboard,
-      #example-multi-step-form,
-      #example-website-homepage,
-      #example-workspace-settings
-    ) {
+  &[data-width='auto'] > [data-full-width='true'] {
     grid-column: 1 / -1;
   }
 

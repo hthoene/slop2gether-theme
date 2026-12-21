@@ -47,6 +47,7 @@ function ContactSectionDemo() {
 }
 
 export default {
+  fullWidth: true,
   group: 'Layout',
   render: ContactSectionDemo,
   icon: 'M3 5h18v14H3z M3 6l9 7 9-7',

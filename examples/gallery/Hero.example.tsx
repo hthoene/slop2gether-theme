@@ -31,6 +31,7 @@ function HeroDemo() {
 }
 
 export default {
+  fullWidth: true,
   group: 'Layout',
   render: HeroDemo,
   icon: 'M3 5h18v14H3z M6 9h5 M6 12h3 M6 15h4 M13 16l2-4 3 4z',

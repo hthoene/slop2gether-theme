@@ -79,6 +79,7 @@ function PageHeaderDemo() {
 }
 
 export default {
+  fullWidth: true,
   group: 'Layout',
   render: PageHeaderDemo,
   icon: 'M3 5h9 M3 10h6 M16 5h5v5h-5z M3 16h18 M3 20h12',

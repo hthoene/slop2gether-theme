@@ -122,6 +122,7 @@ function FeatureSectionDemo() {
 }
 
 export default {
+  fullWidth: true,
   group: 'Layout',
   render: FeatureSectionDemo,
   icon: 'M3 5h9 M3 9h6 M16 5h5v4h-5z M3 15h9 M3 19h6 M16 15h5v4h-5z',
