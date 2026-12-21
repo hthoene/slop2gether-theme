@@ -5,6 +5,7 @@ export type SegmentItem = {
   value: string;
   label: ReactNode;
   disabled?: boolean;
+  disabledReason?: string;
 };
 
 export type SegmentedControlProps = Omit<
@@ -39,23 +40,32 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
         aria-label={label}
         aria-readonly={readOnly || props['aria-readonly']}
       >
-        {items.map((item) => (
-          <label key={item.value}>
-            <input
-              type="radio"
-              name={name ?? id}
-              form={form}
-              value={item.value}
-              disabled={item.disabled}
-              checked={value === undefined ? undefined : value === item.value}
-              defaultChecked={value === undefined ? initial === item.value : undefined}
-              readOnly={readOnly}
-              onChange={() => onValueChange?.(item.value)}
-              {...locked}
-            />
-            {item.label}
-          </label>
-        ))}
+        {items.map((item) => {
+          const reason = item.disabled ? item.disabledReason?.trim() : undefined;
+          return (
+            <label key={item.value}>
+              <input
+                type="radio"
+                name={name ?? id}
+                form={form}
+                value={item.value}
+                disabled={item.disabled}
+                aria-description={reason || undefined}
+                checked={value === undefined ? undefined : value === item.value}
+                defaultChecked={value === undefined ? initial === item.value : undefined}
+                readOnly={readOnly}
+                onChange={() => onValueChange?.(item.value)}
+                {...locked}
+              />
+              {item.label}
+              {reason && (
+                <small className="s2g-segment-reason" aria-hidden="true">
+                  {reason}
+                </small>
+              )}
+            </label>
+          );
+        })}
       </div>
     );
   },

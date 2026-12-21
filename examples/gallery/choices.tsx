@@ -132,6 +132,7 @@ const ranges = [
   { value: 'day', label: 'Today', downloads: 12 },
   { value: 'week', label: 'Last 7 days', downloads: 86 },
   { value: 'month', label: 'Last 30 days', downloads: 347 },
+  { value: 'year', label: 'Last year', disabled: true, disabledReason: 'Requires Pro' },
 ];
 
 export function SegmentedControlDemo() {
