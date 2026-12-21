@@ -38,7 +38,7 @@ function readQuery(command, usage, example, allowExamples = false) {
       console.error('Use --token once with a single CSS variable such as --s2g-surface.');
       process.exit(2);
     }
-    const token = '--s2g-' + names[0].toLowerCase().replace(/^--s2g-/, '');
+    const token = tokenName(names[0]);
     return { token, json };
   }
   const index = allowExamples ? args.indexOf('--example') : -1;
@@ -149,6 +149,16 @@ function searchComponents(components, query) {
     .sort((a, b) => rank(a) - rank(b));
 }
 
+function tokenName(query) {
+  return (
+    '--s2g-' +
+    query
+      .toLowerCase()
+      .replace(/^--s2g-/, '')
+      .replace(/\s+/g, '-')
+  );
+}
+
 export function findComponent(command, components, catalog, root = '.') {
   const { query, json, format, list, token } = readQuery(
     command,
@@ -171,11 +181,22 @@ export function findComponent(command, components, catalog, root = '.') {
   let hint = 'No matching components. Try fewer words or a component name.';
   if (token) {
     const theme = themeTokens();
+    const names = new Set(theme.keys());
     const directory = join(root, catalog);
-    matches = components.filter((component) =>
-      componentTokens(component, directory, theme).some(({ name }) => name === token),
-    );
+    matches = components.filter((component) => {
+      const tokens = componentTokens(component, directory, theme);
+      for (const { name } of tokens) names.add(name);
+      return tokens.some(({ name }) => name === token);
+    });
     hint = `No components directly use the public CSS variable ${token}.`;
+    if (!names.has(token)) {
+      const suggestion = suggestComponentNames(
+        token,
+        Array.from(names, (name) => ({ name })),
+      );
+      hint = `Unknown public CSS variable ${token}.`;
+      if (suggestion) hint += ` ${suggestion}`;
+    }
   } else if (!list) {
     matches = searchComponents(components, query);
   }
@@ -184,12 +205,9 @@ export function findComponent(command, components, catalog, root = '.') {
   );
 }
 
-function searchTokens(query, list) {
-  const tokens = Array.from(themeTokens(), ([name, values]) => ({ name, values }));
-  if (list) return tokens;
-
+function searchTokens(tokens, query) {
   const terms = query.split(/\s+/);
-  const target = '--s2g-' + query.replace(/^--s2g-/, '').replace(/\s+/g, '-');
+  const target = tokenName(query);
   return tokens
     .filter(({ name }) => terms.every((term) => name.toLowerCase().includes(term)))
     .sort((a, b) => Number(b.name === target) - Number(a.name === target));
@@ -209,7 +227,12 @@ export function findToken(command, components, catalog) {
     matches = componentTokens(component, catalog);
     hint = `No public CSS variables found for ${component.name}.`;
   } else {
-    matches = searchTokens(query, list);
+    const tokens = Array.from(themeTokens(), ([name, values]) => ({ name, values }));
+    matches = list ? tokens : searchTokens(tokens, query);
+    if (!list && !matches.length) {
+      const suggestion = suggestComponentNames(tokenName(query), tokens);
+      if (suggestion) hint = `No matching tokens. ${suggestion}`;
+    }
   }
 
   printMatches(matches, json, hint, ({ name, values }) => {
