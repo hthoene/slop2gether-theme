@@ -27,8 +27,8 @@ export function ReportSelection({
 }) {
   const unlocked = matches.map(({ file }) => file).filter((file) => !disabledIds.has(file));
   const onPage = items.filter(({ file }) => selectedIds.has(file)).length;
-  const selectedMatches = unlocked.filter((file) => selectedIds.has(file)).length;
-  const outside = selectedIds.size - selectedMatches;
+  const selectedMatches = unlocked.filter((file) => selectedIds.has(file));
+  const outside = selectedIds.size - selectedMatches.length;
   const selectedBytes = reports.reduce(
     (sum, { file, size }) => (selectedIds.has(file) ? sum + size : sum),
     0,
@@ -54,10 +54,15 @@ export function ReportSelection({
       {matches.length > items.length && (
         <Button
           variant="primary"
-          disabled={!selectedMatches || selectedMatches === unlocked.length}
+          disabled={!selectedMatches.length || selectedMatches.length === unlocked.length}
           onClick={() => updateSelection(new Set([...selectedIds, ...unlocked]))}
         >
           Select all {unlocked.length} unlocked matches
+        </Button>
+      )}
+      {outside > 0 && (
+        <Button onClick={() => updateSelection(new Set(selectedMatches))}>
+          Deselect non-matching reports
         </Button>
       )}
     </SelectionActions>
