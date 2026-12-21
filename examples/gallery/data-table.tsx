@@ -26,7 +26,14 @@ const ranges = [
   { id: 'small', label: 'Under 1,000 rows', matches: (rows: number) => rows < 1000 },
   { id: 'large', label: '1,000+ rows', matches: (rows: number) => rows >= 1000 },
 ];
-const initialFilters = { query: '', range: '' };
+const mediumBytes = 64_000;
+const largeBytes = 512_000;
+const sizeRanges = [
+  { id: 'small', min: 0, max: mediumBytes },
+  { id: 'medium', min: mediumBytes, max: largeBytes },
+  { id: 'large', min: largeBytes, max: Infinity },
+];
+const initialFilters = { query: '', range: '', sizeRange: '' };
 
 const optionalColumns = [
   { id: 'file', label: 'File name' },
@@ -43,12 +50,14 @@ type Column = (typeof optionalColumns)[number];
 type ColumnId = (typeof columns)[number]['id'];
 type Sort = { column: ColumnId; direction: SortDirection };
 
-function findReports(terms: string[], range: string, sort?: Sort) {
+function findReports(terms: string[], filters: typeof initialFilters, sort?: Sort) {
   const patterns = terms.map(highlightPattern);
-  const limit = ranges.find(({ id }) => id === range);
+  const limit = ranges.find(({ id }) => id === filters.range);
+  const sizeLimit = sizeRanges.find(({ id }) => id === filters.sizeRange);
   const matches = reports.filter(
-    ({ title, file, rows }) =>
+    ({ title, file, rows, size }) =>
       (!limit || limit.matches(rows)) &&
+      (!sizeLimit || (size >= sizeLimit.min && size < sizeLimit.max)) &&
       patterns.every((pattern) => pattern.test(title) || pattern.test(file)),
   );
   if (!sort) return matches;
@@ -65,15 +74,31 @@ function findReports(terms: string[], range: string, sort?: Sort) {
 type ReportFiltersProps = {
   search: RefObject<HTMLInputElement | null>;
   filters: typeof initialFilters;
+  formatSize: ReportSelectionProps['formatSize'];
   onChange: (filters: typeof initialFilters) => void;
 };
 
-function ReportFilters({ search, filters, onChange }: ReportFiltersProps) {
-  const { query, range } = filters;
+function reportFilterFields(formatSize: ReportFiltersProps['formatSize']) {
+  const sizes = sizeRanges.map(({ id, min, max }) => {
+    if (min === 0) return { id, label: `Under ${formatSize(max)}` };
+    if (max === Infinity) return { id, label: `${formatSize(min)} or more` };
+    return { id, label: `${formatSize(min)} to <${formatSize(max)}` };
+  });
+  return [
+    { key: 'range', label: 'Row count', all: 'All counts', options: ranges, width: '11rem' },
+    { key: 'sizeRange', label: 'File size', all: 'All sizes', options: sizes, width: '14rem' },
+  ] as const;
+}
+
+function ReportFilters({ search, filters, formatSize, onChange }: ReportFiltersProps) {
+  const { query } = filters;
+  const fields = reportFilterFields(formatSize);
   const active = [];
   if (query.trim()) active.push({ id: 'query', label: `Search: ${query.trim()}` });
-  const limit = ranges.find(({ id }) => id === range);
-  if (limit) active.push({ id: 'range', label: limit.label });
+  for (const { key, options } of fields) {
+    const selected = options.find(({ id }) => id === filters[key]);
+    if (selected) active.push({ id: key, label: selected.label });
+  }
 
   return (
     <>
@@ -87,19 +112,21 @@ function ReportFilters({ search, filters, onChange }: ReportFiltersProps) {
             onChange={(event) => onChange({ ...filters, query: event.target.value })}
           />
         </FormField>
-        <FormField label="Row count" style={{ flex: '1 1 11rem' }}>
-          <Select
-            value={range}
-            onChange={(event) => onChange({ ...filters, range: event.target.value })}
-          >
-            <option value="">All counts</option>
-            {ranges.map(({ id, label }) => (
-              <option key={id} value={id}>
-                &lrm;{label}
-              </option>
-            ))}
-          </Select>
-        </FormField>
+        {fields.map(({ key, label, all, options, width }) => (
+          <FormField key={key} label={label} style={{ flex: `1 1 ${width}` }}>
+            <Select
+              value={filters[key]}
+              onChange={(event) => onChange({ ...filters, [key]: event.target.value })}
+            >
+              <option value="">{all}</option>
+              {options.map((option) => (
+                <option key={option.id} value={option.id}>
+                  &lrm;{option.label}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+        ))}
       </div>
       <ActiveFilters
         aria-label="Active export filters"
@@ -298,7 +325,7 @@ function useReports() {
   const [selectedIds, setSelectedIds] = useState(new Set<string>());
   const [sort, setSort] = useState<Sort>();
   const terms = filters.query.match(/\S+/g) ?? [];
-  const matches = findReports(terms, filters.range, sort);
+  const matches = findReports(terms, filters, sort);
   const start = (page - 1) * pageSize;
   const items = matches.slice(start, start + pageSize);
 
@@ -367,7 +394,7 @@ export function DataTableDemo() {
 
   return (
     <div className="field-demo">
-      <ReportFilters {...controls} />
+      <ReportFilters {...controls} formatSize={formatSize} />
       <div className="bar">
         <TableColumnPicker label="Visible columns" {...picker} />
         <Button
@@ -445,7 +472,7 @@ export function DataTableDemo() {
         <EmptyState
           heading="No matching exports"
           headingAs="h3"
-          description="Try a different report, file name or row count."
+          description="Try a different report, file name, row count or file size."
           action={<Button onClick={reset}>Reset search and filters</Button>}
         />
       )}
