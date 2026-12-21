@@ -678,7 +678,7 @@ function Results({ filters, width, direction, reset }: ResultsProps) {
           (favorites.only && !favorites.names.size ? (
             <EmptyState
               heading="No favorites yet"
-              description="Turn off Favorites and use the star on a component to save it here."
+              description="Turn off Favorites and star a component or template to save it here."
             />
           ) : (
             <EmptyState
@@ -816,10 +816,7 @@ function Gallery() {
           </div>
         </div>
         <div hidden={!!filters.usage.variable}>
-          <FavoriteImports
-            components={filters.favorites.components}
-            hasTemplates={filters.favorites.names.size > filters.favorites.components.length}
-          />
+          <FavoriteImports cards={filters.favorites.selected} />
           <ThemeVariables
             countExamples={(name) => variableExamples.get(name)?.size ?? 0}
             onShow={filters.usage.show}

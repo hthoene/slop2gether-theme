@@ -239,7 +239,7 @@ export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
 }
 
 type ImportComponent = { name: string; spec: string };
-type FavoriteImportsProps = { components: ImportComponent[]; hasTemplates: boolean };
+type FavoriteCard = { name: string; spec?: string; imports?: ImportComponent[] };
 
 function useComponentImports(components: ImportComponent[], label: string) {
   const [includeBase, setIncludeBase] = useState(true);
@@ -280,16 +280,25 @@ export function TemplateImports({
   );
 }
 
-export function FavoriteImports({ components, hasTemplates }: FavoriteImportsProps) {
-  const { css, react, baseOption } = useComponentImports(components, 'all favorites');
+export function FavoriteImports({ cards }: { cards: FavoriteCard[] }) {
+  const components = cards.flatMap(({ name, spec }) => (spec ? [{ name, spec }] : []));
+  const styles = new Map(components.map((component) => [component.spec, component]));
+  for (const { imports } of cards) {
+    for (const component of imports ?? []) styles.set(component.spec, component);
+  }
+  const { css, baseOption } = useComponentImports([...styles.values()], 'all favorites');
+  const { react } = formatComponentImports(components);
+  const title = cards.length && !react ? 'CSS' : 'CSS & React';
   return (
     <Disclosure
       className="theme-settings favorite-imports"
-      summary={`CSS & React imports for favorites (${components.length})`}
+      summary={`${title} imports for favorites (${cards.length})`}
     >
-      {hasTemplates && <p>Templates have no package imports and are excluded.</p>}
-      {components.length === 0 ? (
-        <p>Star a component to copy its imports here.</p>
+      {cards.length > components.length && (
+        <p>Templates contribute CSS only. Star individual components for React imports.</p>
+      )}
+      {cards.length === 0 ? (
+        <p>Star a component or template to copy its imports here.</p>
       ) : (
         <>
           {baseOption}
@@ -299,12 +308,14 @@ export function FavoriteImports({ components, hasTemplates }: FavoriteImportsPro
             defaultWrap
             copyButtonProps={{ 'aria-label': 'Copy CSS imports for all favorites' }}
           />
-          <CodeBlock
-            label="React"
-            text={react}
-            defaultWrap
-            copyButtonProps={{ 'aria-label': 'Copy React imports for all favorites' }}
-          />
+          {react && (
+            <CodeBlock
+              label="React"
+              text={react}
+              defaultWrap
+              copyButtonProps={{ 'aria-label': 'Copy React imports for all favorites' }}
+            />
+          )}
         </>
       )}
     </Disclosure>
