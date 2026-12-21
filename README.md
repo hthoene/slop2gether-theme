@@ -3,7 +3,7 @@
 A modular design system for web applications and the agents that build them.
 The framework-independent CSS lives in `packages/theme/` and React bindings in `packages/react/`.
 See the [local installation and imports](AGENTS.md#install-local-packages) and
-[component catalog](catalog/manifest.json).
+[core catalog](catalog/core.json) with [individual component entries](catalog/entries/).
 
 Use the theme entry point or load the shared tokens and just the components you need.
 Set `data-s2g-theme="keynote"` or `data-s2g-theme="daylight"` on a container.
@@ -21,8 +21,12 @@ npm ci --ignore-scripts
 npm run check:quick
 ```
 
+Builds and checks generate `catalog/manifest.json` and the CSS and React entry points.
+Run `node tools/components.mjs` to generate just these files without installing dependencies.
+See [how to add a component](AGENTS.md#add-a-component).
+
 The quick check runs Prettier, ESLint, Stylelint, source line checks and a strict TypeScript
-build in parallel. Run `npm run build` for just the React modules and declarations.
+build in parallel. Run `npm run build` for the packages without linting.
 The full check (`npm run check`) also runs the browser check on pull requests and pushes to
 `main`. To fix formatting, run `npx prettier --write <path>` on your own files.
 

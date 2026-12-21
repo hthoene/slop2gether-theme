@@ -10,7 +10,7 @@ example, including hidden ones. Reloading also clears the gallery settings.
 ## Add a demo
 
 Create `<Name>.example.tsx` here using the exact component name from
-[the manifest](../../catalog/manifest.json). For example, a new `Rating` entry could use
+[its catalog entry](../../AGENTS.md#add-a-component). For example, a new `Rating` entry could use
 `Rating.example.tsx` with this default export alongside its demo function.
 
 ```tsx

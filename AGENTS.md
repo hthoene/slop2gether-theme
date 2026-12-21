@@ -2,9 +2,10 @@
 
 ## Use the theme
 
-1. Read [the component index](catalog/manifest.json) from the same revision as the CSS. Match the
-   user's task to `components[].useWhen`. Resolve each chosen `spec` relative to the index and read
-   only those files. Each includes HTML, supported states and keyboard behavior.
+1. Match the user's task to `useWhen` in the [core catalog](catalog/core.json) and
+   [individual entries](catalog/entries/). Resolve each chosen `spec` relative to `catalog/` and
+   read only those files. Each includes HTML, supported states and keyboard behavior. For the
+   combined `components` array, run `node tools/components.mjs` and read `catalog/manifest.json`.
 2. Compose the native elements inside a `data-s2g-theme` container. Choose `keynote` for dark
    surfaces or `daylight` for light ones. Share one container across related controls. Replace
    sample labels, IDs and destinations. Keep data, permissions and event handlers in the application.
@@ -23,7 +24,9 @@ only after it succeeds.
 ### Install local packages
 
 Both packages are local to this repository. From its root, use Node 24.15+ (24.x) and npm.
-The build emits ES modules and type declarations for React. The CSS needs no build.
+The build generates the catalog, CSS entry point, React modules and type declarations.
+For static CSS alone, run `node tools/components.mjs` without installing dependencies.
+Individual stylesheets and `base.css` are ready to use directly.
 
 ```sh
 npm ci --ignore-scripts
@@ -93,8 +96,20 @@ additional classes or `style={{ '--s2g-space-3': '1.25rem' }}` for a local token
 ## Contribute to this repository
 
 - Write in English. Keep the CSS framework independent and use the same token names in both modes.
-- Update the matching spec and index entry with any public markup or behavior change. Keep each
-  example usable on its own. Preserve native keyboard interactions and accessible names.
+- Update the matching spec and catalog entry with any public markup or behavior change. Keep
+  examples self-contained and preserve native keyboard interactions and accessible names.
 - Use Node 24 and npm. Format with Prettier defaults plus single quotes and a print width of 100
   (two-space indentation). With the root lockfile and scripts present, run `npm ci --ignore-scripts`
   and `npm run check:quick` from the repository root.
+
+### Add a component
+
+1. Add `catalog/entries/<name>.json` like [Disclosure](catalog/entries/disclosure.json).
+   Use a unique PascalCase component name and the same kebab-case filename stem for the entry,
+   `catalog/<name>.md`, `packages/theme/components/<name>.css` and `packages/react/src/<name>.tsx`.
+   Keep the existing order in `catalog/core.json`. New styles follow it in entry filename order.
+2. Export the component and props by name. Every named module export is also public at the
+   React package root. Component subpaths are available automatically in both packages.
+3. Add a [gallery demo](examples/gallery/README.md#add-a-demo) and run `npm run check:quick`.
+   Builds and checks regenerate `catalog/manifest.json`, `packages/react/src/index.ts` and
+   `packages/theme/index.css`. Leave these generated files out of commits.

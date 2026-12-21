@@ -2,3 +2,6 @@ node_modules/
 dist/
 coverage/
 *.tgz
+/catalog/manifest.json
+/packages/react/src/index.ts
+/packages/theme/index.css
