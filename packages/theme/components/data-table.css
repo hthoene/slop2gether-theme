@@ -72,6 +72,14 @@
     font-weight: var(--s2g-weight-medium);
   }
 
+  & > tbody > tr > .s2g-table-details {
+    background: var(--s2g-surface-sunken);
+
+    & > div {
+      contain: inline-size;
+    }
+  }
+
   & > tbody > tr > td[data-numeric] {
     white-space: nowrap;
   }
@@ -79,9 +87,9 @@
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight'])
   .s2g-data-table
-  > thead
+  > :is(thead, tbody)
   > tr
-  > .s2g-sortable-header {
+  > :is(.s2g-sortable-header, .s2g-table-toggle) {
   --_s2g-label-min: var(--s2g-table-column-min, 8ch);
 
   padding: 0;
@@ -113,6 +121,29 @@
     &:focus-visible {
       outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
       outline-offset: calc(-1 * var(--s2g-focus-width));
+    }
+  }
+
+  &.s2g-table-toggle > button {
+    gap: var(--s2g-space-2);
+
+    &::before {
+      content: '';
+      flex: none;
+      inline-size: 0.5em;
+      block-size: 0.5em;
+      border-right: var(--s2g-focus-width) solid currentColor;
+      border-bottom: var(--s2g-focus-width) solid currentColor;
+      transform: translateY(-25%) rotate(45deg);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: transform var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+    }
+
+    &[aria-expanded='true']::before {
+      color: var(--s2g-accent-text);
+      transform: translateY(25%) rotate(225deg);
     }
   }
 

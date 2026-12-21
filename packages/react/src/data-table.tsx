@@ -95,6 +95,62 @@ export function TableSelectionCell<Id extends string | number>({
   );
 }
 
+export type ExpandableTableRowProps<Id extends string | number> = Omit<
+  ControlProps<'tr'>,
+  'children'
+> & {
+  rowId: Id;
+  label: string;
+  expandedIds: ReadonlySet<Id>;
+  onExpansionChange: (expanded: Set<Id>) => void;
+  colSpan: number;
+  details: ReactNode;
+  selectionCell?: ReactNode;
+  children?: ReactNode;
+};
+
+export function ExpandableTableRow<Id extends string | number>({
+  rowId,
+  label,
+  expandedIds,
+  onExpansionChange,
+  colSpan,
+  details,
+  selectionCell,
+  children,
+  ...props
+}: ExpandableTableRowProps<Id>) {
+  const headingId = useId();
+  const detailsId = useId();
+  const expanded = expandedIds.has(rowId);
+
+  function toggle() {
+    const next = new Set(expandedIds);
+    if (expanded) next.delete(rowId);
+    else next.add(rowId);
+    onExpansionChange(next);
+  }
+
+  return (
+    <>
+      <tr {...props}>
+        {selectionCell}
+        <th className="s2g-table-toggle" scope="row" id={headingId}>
+          <button type="button" aria-expanded={expanded} aria-controls={detailsId} onClick={toggle}>
+            {label}
+          </button>
+        </th>
+        {children}
+      </tr>
+      <tr id={detailsId} hidden={!expanded}>
+        <td className="s2g-table-details" headers={headingId} colSpan={colSpan}>
+          <div>{details}</div>
+        </td>
+      </tr>
+    </>
+  );
+}
+
 export type TableColumnPickerProps<Id extends string> = Omit<
   ControlProps<'fieldset'>,
   'children'

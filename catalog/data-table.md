@@ -269,3 +269,75 @@ function Exports() {
   );
 }
 ```
+
+## Expandable row details
+
+Use the row label as a button to reveal additional information directly below the record.
+Keep selection and other actions outside the button.
+
+```html
+<tbody>
+  <tr>
+    <th class="s2g-table-toggle" scope="row" id="audience">
+      <button type="button" aria-expanded="false" aria-controls="audience-fields">Audience</button>
+    </th>
+    <td data-numeric>12,480</td>
+  </tr>
+  <tr id="audience-fields" hidden>
+    <td class="s2g-table-details" headers="audience" colspan="2">
+      <div>Email, subscription date, status and language</div>
+    </td>
+  </tr>
+</tbody>
+```
+
+- Tab to the row label and press Enter or Space, or tap the label. On click, toggle
+  `aria-expanded` and the detail row's `hidden` attribute together. Keep focus on the button.
+- Use unique IDs for each heading and detail row. Move both rows together when sorting.
+  Count all visible columns in `colspan`, including selection. Keep the inner `div` so long
+  details wrap without resizing the columns.
+- Keep expanded IDs separate from selected IDs. Use stable record IDs for both sets so that
+  sorting, filtering or changing pages preserves each record's state.
+
+In React, render one `ExpandableTableRow` per record. Pass an optional `TableSelectionCell` as
+`selectionCell` and the cells after the row label as children. The component links both rows
+and calls `onExpansionChange` with a new set. Native row attributes apply to the main row.
+
+```tsx
+import { useState } from 'react';
+import { DataTable, ExpandableTableRow } from '@slop2gether/react/data-table';
+
+type Report = { id: string; title: string; rows: number; fields: string };
+
+function Exports({ reports }: { reports: Report[] }) {
+  const [expandedIds, setExpandedIds] = useState(new Set<string>());
+
+  return (
+    <DataTable caption="Recent exports">
+      <thead>
+        <tr>
+          <th scope="col">Report</th>
+          <th scope="col" data-numeric>
+            Rows
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {reports.map(({ id, title, rows, fields }) => (
+          <ExpandableTableRow
+            key={id}
+            rowId={id}
+            label={title}
+            expandedIds={expandedIds}
+            onExpansionChange={setExpandedIds}
+            colSpan={2}
+            details={fields}
+          >
+            <td data-numeric>{rows}</td>
+          </ExpandableTableRow>
+        ))}
+      </tbody>
+    </DataTable>
+  );
+}
+```

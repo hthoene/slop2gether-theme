@@ -200,7 +200,7 @@
     },
     {
       "name": "DataTable",
-      "useWhen": "Show or hide optional columns, sort rows and select individual rows or the current page.",
+      "useWhen": "Show or hide columns, sort rows, expand row details and select individual rows or the current page.",
       "selector": ".s2g-data-table",
       "spec": "data-table.md"
     }
