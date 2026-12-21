@@ -14,6 +14,7 @@ const initialDraft = 'Meet at the north pier at 7 am. Bring a camera and a tripo
 const initialTitle = 'Photo walk';
 
 function ResizablePanelsDemo() {
+  const [locked, setLocked] = useState(false);
   const [limited, setLimited] = useState(false);
   const [size, setSize] = useState(35);
   const [draft, setDraft] = useState(initialDraft);
@@ -22,8 +23,15 @@ function ResizablePanelsDemo() {
 
   return (
     <div className="field-demo">
+      <SettingRow
+        label="Lock panel layout"
+        description="Keep the current split while editing the visible fields."
+      >
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </SettingRow>
       <SettingRow label="Limit draft to 40–60%">
         <Switch
+          aria-disabled={locked}
           checked={limited}
           onChange={(event) => {
             setLimited(event.currentTarget.checked);
@@ -32,6 +40,7 @@ function ResizablePanelsDemo() {
         />
       </SettingRow>
       <ResizablePanels
+        aria-disabled={locked}
         firstLabel="Draft"
         secondLabel="Preview"
         collapsible={{
@@ -73,13 +82,15 @@ function ResizablePanelsDemo() {
         </div>
       </ResizablePanels>
       <Typography variant="caption">
-        Split when open · Draft {size}% · Preview {100 - size}%. Drag the divider or use the arrow
-        keys, Home and End. Reset restores the draft to {limited ? 40 : 35}%.
+        Split when open · Draft {size}% · Preview {100 - size}%.{' '}
+        {locked
+          ? 'Unlock to resize the panels, reset the split or toggle the preview.'
+          : 'Drag the divider or use the arrow keys, Home and End.'}{' '}
+        Reset restores the draft to {limited ? 40 : 35}%.
       </Typography>
       <Typography variant="caption">
-        Edit the preview title and hide the preview. A dot marks unsaved changes. An empty title
-        also shows an error. Press Enter to reopen the preview. Type “{initialTitle}” to clear both
-        markers.
+        When the preview is hidden, a dot marks unsaved title changes and an exclamation mark
+        indicates an empty title. Type “{initialTitle}” in the preview title to clear both markers.
       </Typography>
     </div>
   );

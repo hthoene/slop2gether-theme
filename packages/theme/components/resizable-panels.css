@@ -115,7 +115,12 @@
       background: currentcolor;
     }
 
-    &:is(:hover, :focus-visible, :active) {
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+      touch-action: auto;
+    }
+
+    &:not([aria-disabled='true']):is(:hover, :focus-visible, :active) {
       color: var(--s2g-accent-text);
     }
 
@@ -154,7 +159,9 @@
 
     & > [role='separator'],
     & > .s2g-panel-divider > [role='separator'] {
-      cursor: row-resize;
+      &:not([aria-disabled='true']) {
+        cursor: row-resize;
+      }
 
       &::before {
         inline-size: 100%;

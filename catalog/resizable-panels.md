@@ -92,6 +92,8 @@ ID and name the separator after it. Keep both panels focusable so each can scrol
   restore the initial percentage within the current limits without replacing either panel. Keep the
   button focusable, set `aria-disabled="true"` at the target and ignore activation there. Omit
   the wrapper when neither button is needed.
+- To lock the layout, mark the separator and its buttons with `aria-disabled="true"`. End any
+  drag, release pointer capture and ignore layout actions. Keep the controls focusable.
 - Below 480 CSS pixels of container width, switch `aria-orientation` to `horizontal` to stack the
   same panels. Use height and vertical movement for dragging, and Up and Down for the arrow keys.
   Preserve focus, content and the percentage across layout changes.
@@ -118,7 +120,11 @@ import { ResizablePanels } from '@slop2gether/react/resizable-panels';
 Pass two children in reading order. React handles dragging, keyboard controls and container
 resizing. The initial `defaultSize` is 50. For controlled use, pass `size` and update it from
 `onSizeChange`, which receives the first panel's percentage. Set `stackBelow` to adjust the
-breakpoint in pixels. Native attributes and the ref target the outer div.
+breakpoint in pixels. The ref and native attributes target the outer div except for `aria-disabled`.
+
+Set `aria-disabled` to `true` or `"true"` to lock the separator, reset and collapse or expand
+buttons. Locking ends an active drag at the current percentage. The controls remain focusable,
+the panels still stack and their contents remain interactive.
 
 Set `collapsible.panel` to `'first'` or `'second'` and supply localized action labels to offer a
 toggle. Tab from the separator and press Enter or Space to hide the panel. Activate the same button
