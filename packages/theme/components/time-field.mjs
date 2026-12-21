@@ -17,13 +17,16 @@ export function isTimeRangeReversed(start, end) {
   return getTimeRangeState({ start, end }) === 'orderError';
 }
 
-export function getTimeRangeState({ start, end, allowOvernight = false, maxMinutes }) {
+export function getTimeRangeState({ start, end, allowOvernight = false, minMinutes, maxMinutes }) {
   const from = parse(start);
   const to = parse(end);
   if (from === null || to === null) return null;
   const overnight = to < from;
   if (overnight && !allowOvernight) return 'orderError';
   const duration = to - from + (overnight ? day : 0);
+  if (Number.isInteger(minMinutes) && minMinutes > 0 && duration < minMinutes * minute) {
+    return 'tooShort';
+  }
   if (Number.isInteger(maxMinutes) && maxMinutes > 0 && duration > maxMinutes * minute) {
     return 'tooLong';
   }

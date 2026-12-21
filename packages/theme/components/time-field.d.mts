@@ -3,8 +3,9 @@ export function getTimeRangeState(range: {
   start: string;
   end: string;
   allowOvernight?: boolean;
+  minMinutes?: number;
   maxMinutes?: number;
-}): 'orderError' | 'tooLong' | 'overnight' | null;
+}): 'orderError' | 'tooShort' | 'tooLong' | 'overnight' | null;
 export function validateTime(input: HTMLInputElement, validationError?: string): void;
 export function connectTimeField(
   input: HTMLInputElement,
