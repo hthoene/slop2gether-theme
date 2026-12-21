@@ -206,7 +206,7 @@ function VariableRow({
 }
 
 type ComparisonProps = ExampleLinks & {
-  favorites: { name: string; variables: string[] }[];
+  favorites: { name: string; variables: Set<string>; variablesWithImports: Set<string> }[];
 };
 
 function VariableList({
@@ -217,12 +217,13 @@ function VariableList({
   const [query, setQuery] = useState('');
   const [differencesOnly, setDifferencesOnly] = useState(false);
   const [sharedOnly, setSharedOnly] = useState(false);
+  const [includeImports, setIncludeImports] = useState(false);
   const [page, setPage] = useState(1);
   const terms = query.trim().toLowerCase().split(/\s+/);
+  const usage = includeImports ? 'variablesWithImports' : 'variables';
   const scope = sharedOnly
     ? variables.filter(
-        ({ name }) =>
-          favorites.length > 0 && favorites.every((card) => card.variables.includes(name)),
+        ({ name }) => favorites.length > 0 && favorites.every((card) => card[usage].has(name)),
       )
     : variables;
   const matches = scope.filter(({ reference, dark, light }) => {
@@ -279,6 +280,18 @@ function VariableList({
           />
           Used by all favorites
         </label>
+        {sharedOnly && (
+          <label className="s2g-choice">
+            <Checkbox
+              checked={includeImports}
+              onChange={(event) => {
+                setIncludeImports(event.currentTarget.checked);
+                setPage(1);
+              }}
+            />
+            Include CSS imports
+          </label>
+        )}
       </div>
       <div className="bar">
         <p role="status">
@@ -286,8 +299,10 @@ function VariableList({
           {sharedOnly && favorites.length > 0 && (
             <>
               <br />
-              Checking direct use in {favorites.map(({ name }) => name).join(', ')}. Templates are
-              excluded.
+              {includeImports
+                ? 'Checking direct use and all CSS imports in '
+                : 'Checking direct use in '}
+              {favorites.map(({ name }) => name).join(', ')}. Templates are excluded.
             </>
           )}
         </p>

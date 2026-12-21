@@ -341,7 +341,16 @@ const cards = [...componentCards, ...templateCards].map((card) => {
   const linkedBy = resolveComponents(example.linkedBy);
   const links =
     imports ?? templateCards.filter(({ name }) => exampleData(name).imports?.includes(card.name));
-  const variables = example.variables.map(({ name }) => name);
+  const variables = new Set(example.variables.map(({ name }) => name));
+  const variablesWithImports = new Set(variables);
+  if (example.stylesheets) {
+    const { direct, indirect } = example.stylesheets;
+    for (const path of [...direct, ...indirect]) {
+      const source = stylesheetCards.get(path);
+      if (!source) continue;
+      for (const { name } of exampleData(source.name).variables) variablesWithImports.add(name);
+    }
+  }
   const code = {
     HTML: example.html.join(' ').toLowerCase(),
     React: example.react.join(' ').toLowerCase(),
@@ -351,7 +360,18 @@ const cards = [...componentCards, ...templateCards].map((card) => {
   const searchText = [card.name, ...names, card.selector, card.useWhen, ...variables]
     .join(' ')
     .toLowerCase();
-  return { ...card, searchText, importPaths, code, variables, links, imports, related, linkedBy };
+  return {
+    ...card,
+    searchText,
+    importPaths,
+    code,
+    variables,
+    variablesWithImports,
+    links,
+    imports,
+    related,
+    linkedBy,
+  };
 });
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];
 
