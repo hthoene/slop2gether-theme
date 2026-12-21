@@ -3,7 +3,7 @@ import { classes, type ControlProps } from './control.js';
 
 export type DialogProps = Omit<ControlProps<'dialog'>, 'open'> & {
   stickyActions?: boolean;
-  placement?: 'center' | 'start' | 'end';
+  placement?: 'center' | 'start' | 'end' | 'bottom';
 } & ({ 'aria-labelledby': string } | { 'aria-label': string });
 
 export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog(

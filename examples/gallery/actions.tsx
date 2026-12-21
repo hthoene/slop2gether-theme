@@ -126,6 +126,7 @@ const placements = [
   { value: 'start', label: 'Start' },
   { value: 'center', label: 'Center' },
   { value: 'end', label: 'End' },
+  { value: 'bottom', label: 'Bottom' },
 ] as const;
 
 const newsletterFields = [
@@ -173,7 +174,7 @@ function NewsletterBody({
 
 export function DialogDemo() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [placement, setPlacement] = useState('end');
+  const [placement, setPlacement] = useState('bottom');
   const [sticky, setSticky] = useState(true);
   const [saved, setSaved] = useState(newsletterFields);
   const [draft, setDraft] = useState(saved);
