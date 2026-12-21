@@ -37,7 +37,8 @@ function RatingDemo() {
       />
       <Rating
         legend="Workshop materials (optional)"
-        hint="After choosing a star, press Tab then Enter to remove this rating."
+        hint="Choose either half of a star or use the arrow keys to rate in half steps."
+        step={0.5}
         name="materials-rating"
         clearLabel="Remove rating"
         value={materials}

@@ -8,6 +8,7 @@ export type RatingProps = Omit<FormGroupProps, 'children' | 'defaultValue'> & {
   required?: boolean;
   clearLabel?: string;
   max?: number;
+  step?: 1 | 0.5;
   value?: number;
   defaultValue?: number;
   onValueChange?: (value: number) => void;
@@ -41,6 +42,7 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rati
     value,
     defaultValue,
     max = 5,
+    step = 1,
     readOnly,
     required,
     clearLabel,
@@ -57,6 +59,22 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rati
   const scores = Array.from({ length: count }, (_, index) => index + 1);
   const score = Math.max(0, Math.min(count, value ?? defaultValue ?? 0));
 
+  function radio(option: number) {
+    return (
+      <input
+        type="radio"
+        name={name || id}
+        form={group.form}
+        value={option}
+        aria-label={formatValue(option, count)}
+        required={required}
+        checked={value === undefined ? undefined : value === option}
+        defaultChecked={value === undefined ? defaultValue === option : undefined}
+        onChange={() => onValueChange?.(option)}
+      />
+    );
+  }
+
   function clearRating() {
     const selected = stars.current?.querySelector<HTMLInputElement>('input:checked');
     if (!selected) return;
@@ -68,26 +86,24 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rati
   return (
     <FormGroup {...group} className={classes('s2g-rating', className)} ref={ref}>
       <div className="s2g-rating-stars" ref={stars}>
-        {scores.map((step) =>
-          readOnly ? (
-            <Star key={step} fill={score - step + 1} />
-          ) : (
-            <label key={step}>
-              <input
-                type="radio"
-                name={name || id}
-                form={group.form}
-                value={step}
-                aria-label={formatValue(step, count)}
-                required={required}
-                checked={value === undefined ? undefined : value === step}
-                defaultChecked={value === undefined ? defaultValue === step : undefined}
-                onChange={() => onValueChange?.(step)}
-              />
+        {scores.map((position) => {
+          if (readOnly) return <Star key={position} fill={score - position + 1} />;
+          if (step === 0.5) {
+            return (
+              <span className="s2g-rating-pair" key={position}>
+                {radio(position - 0.5)}
+                {radio(position)}
+                <Star fill={0.5} />
+              </span>
+            );
+          }
+          return (
+            <label key={position}>
+              {radio(position)}
               <Star />
             </label>
-          ),
-        )}
+          );
+        })}
         {readOnly && <bdi>{formatValue(score, count)}</bdi>}
         {clearLabel && !readOnly && !required && (
           <Button onClick={clearRating}>{clearLabel}</Button>

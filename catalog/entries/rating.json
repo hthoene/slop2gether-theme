@@ -1,6 +1,6 @@
 {
   "name": "Rating",
-  "useWhen": "Show a star rating or let people choose a score with a mouse, touch or keyboard.",
+  "useWhen": "Show a star rating or let people choose whole or half stars with a mouse, touch or keyboard.",
   "selector": ".s2g-rating",
   "spec": "rating.md"
 }
