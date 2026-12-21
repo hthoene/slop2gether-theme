@@ -105,6 +105,15 @@ Copy [SignInForm](sign-in-form.tsx) from **Code examples** into a themed React a
 `sample` and pass an async `onSignIn(email, password)`. Resolve with `true` for success or
 `false` for invalid credentials. Reject when the service is unavailable.
 
+## Page not found template
+
+Open `#example-page-not-found` under **Templates**. Follow **Back to overview** to return to
+the gallery header without losing filters or edits.
+
+Copy [PageNotFound](page-not-found.tsx) from **Code examples** into a themed React app.
+Pass your overview URL as `overviewHref`. The heading defaults to `h1` for a standalone 404 page.
+Set `headingAs` to match the surrounding outline when embedding it.
+
 ## Keyboard shortcuts template
 
 Choose **Templates** or open `#example-keyboard-shortcuts`. Select **Show keyboard shortcuts**

@@ -429,6 +429,7 @@ article {
   }
 }
 
+#gallery-overview,
 #gallery-results,
 #gallery-notes {
   scroll-margin-block: var(--s2g-space-4);
