@@ -75,6 +75,9 @@ Wire the controls in your application.
 - For optional paste feedback, update a separate `role="status"` after the list. Report the
   number added and group skipped tags by reason. Continue checking entries after the limit is
   reached. Ignore empty entries and preserve the draft even when nothing fits.
+- To offer undo, place a `type="button"` after the paste status when tags were added.
+  Remove only the appended tags and focus the new tag input. Retire the action on the
+  next list paste or any change to the committed tags.
 - Stop adding at the tag limit, even during paste. Make only the new tag input read-only and
   disable Add. Announce the limit in a `role="status"` element after the list and append
   its ID to the input’s `aria-describedby` until space is available again.
@@ -129,6 +132,7 @@ export function ArticleTags() {
         ignoreCase
         pasteLines
         pasteFeedback
+        undoPasteLabel="Undo paste"
         maxLength={40}
         maxTags={5}
         tagCount
@@ -189,8 +193,13 @@ pass a function such as `pasteFeedback={({ added }) => added.length + ' added'}`
 a `TagPasteResult` with four arrays of trimmed strings in input order. Each nonblank entry
 counts once. Check for matches with existing or newly added tags (`duplicates`), then
 `maxLength` (`tooLong`), then available slots (`overLimit`). All other entries go into `added`.
-The next list paste replaces the summary. Typing in the draft or adding, removing or
-renaming a tag clears it.
+The next list paste replaces the summary. Changing the committed tags clears it.
+
+With feedback enabled, pass a translated `undoPasteLabel` to offer a button after a paste
+adds tags. Undo calls `onValueChange` once with the previous tags and returns focus to the
+new tag input. Typing in the draft clears the summary unless undo is available. The draft
+and unfinished edits to existing tags survive undo. Replacing or reordering tags externally
+also clears the action, even if the same list is later restored.
 
 Pass a nonnegative integer as `maxTags` to cap additions. Omit it for unlimited tags.
 Pasting keeps the first valid new tags that fit, in order. At or above the limit, the

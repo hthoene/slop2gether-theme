@@ -398,6 +398,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     pasteLines,
     pasteSeparators,
     pasteFeedback,
+    undoPasteLabel,
     maxTags,
     tagCount,
     maxVisible,
@@ -418,7 +419,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
   const limitId = useId();
   const countId = useId();
   const remaining = (maxTags ?? Infinity) - value.length;
-  const { onPaste, clearFeedback, feedback } = useTagPaste(
+  const { onPaste, clearFeedback, feedback, beforePaste } = useTagPaste(
     { pasteLines, pasteSeparators, pasteFeedback, ignoreCase },
     value,
     onValueChange,
@@ -429,6 +430,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     onValueChange(tags);
   }
 
+  const undoTags = !field.readOnly && undoPasteLabel && beforePaste;
   const showLimit = !field.readOnly && remaining <= 0;
   const placeholder = field.readOnly
     ? readOnlyLabel
@@ -452,7 +454,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         ignoreCase={ignoreCase}
         duplicateMessage={duplicateMessage}
         onPaste={field.readOnly ? undefined : onPaste}
-        onInput={clearFeedback}
+        onInput={undoTags ? undefined : clearFeedback}
         placeholder={placeholder}
         aria-describedby={descriptions.filter(Boolean).join(' ') || undefined}
         value={value}
@@ -491,6 +493,16 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         />
       </div>
       {!field.readOnly && feedback}
+      {undoTags && (
+        <Button
+          onClick={() => {
+            updateTags(undoTags);
+            input.current?.focus();
+          }}
+        >
+          {undoPasteLabel}
+        </Button>
+      )}
       {maxTags !== undefined && (
         <div id={limitId} role="status" dir="auto">
           {showLimit && limitMessage}

@@ -10,6 +10,7 @@ export type TagPasteResult = {
 export type TagPasteProps = {
   ignoreCase?: boolean;
   pasteLines?: boolean;
+  undoPasteLabel?: string;
   pasteSeparators?: string;
   pasteFeedback?: boolean | ((result: TagPasteResult) => ReactNode);
 };
@@ -76,14 +77,30 @@ function pasteSummary({ added, duplicates, tooLong, overLimit }: TagPasteResult)
   );
 }
 
+type PasteSnapshot = {
+  result: TagPasteResult;
+  expected: string[];
+  previousCount: number;
+};
+
 export function useTagPaste(
   { pasteLines, pasteSeparators = '', pasteFeedback, ignoreCase }: TagPasteProps,
   value: readonly string[],
   onValueChange: (value: string[]) => void,
   remaining: number,
 ) {
-  const [result, setResult] = useState<TagPasteResult | null>(null);
+  const [paste, setPaste] = useState<PasteSnapshot | null>(null);
   const report = pasteLines && pasteFeedback;
+
+  if (
+    paste &&
+    (!report ||
+      paste.expected.length !== value.length ||
+      paste.expected.some((tag, index) => tag !== value[index]))
+  ) {
+    setPaste(null);
+  }
+
   function onPaste(event: ClipboardEvent<HTMLInputElement>) {
     if (!pasteLines || event.defaultPrevented || event.currentTarget.disabled) return;
     if (remaining <= 0 && !report) return;
@@ -99,17 +116,20 @@ export function useTagPaste(
       !!report,
       ignoreCase,
     );
-    if (report) setResult(next);
-    if (next.added.length) onValueChange([...value, ...next.added]);
+    const expected = [...value, ...next.added];
+    if (report) setPaste({ result: next, expected, previousCount: value.length });
+    if (next.added.length) onValueChange(report ? [...expected] : expected);
   }
 
   const format = typeof report === 'function' ? report : pasteSummary;
   return {
     onPaste,
-    clearFeedback: () => setResult(null),
+    clearFeedback: () => setPaste(null),
+    beforePaste:
+      paste && paste.previousCount < value.length ? value.slice(0, paste.previousCount) : undefined,
     feedback: report && (
       <div role="status" dir={report === true ? 'auto' : undefined}>
-        {result && format(result)}
+        {paste && format(paste.result)}
       </div>
     ),
   };

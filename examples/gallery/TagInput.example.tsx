@@ -45,7 +45,7 @@ function TagInputDemo() {
         hint={
           readOnly
             ? 'Only saved tags are shown. Turn off read-only mode to resume your drafts.'
-            : 'Select a tag to rename it. Folding the list keeps edits. Use 2 to 40 characters per tag.'
+            : 'Paste the sample list and try Undo paste. Select a tag to rename it (2–40 characters).'
         }
       >
         <TagInput
@@ -57,6 +57,7 @@ function TagInputDemo() {
           duplicateMessage="This article already has that tag."
           pasteLines
           pasteFeedback
+          undoPasteLabel="Undo paste"
           maxVisible={2}
           maxTags={7}
           tagCount
