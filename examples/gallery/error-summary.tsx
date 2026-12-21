@@ -37,6 +37,14 @@ function validate(workspace: HTMLInputElement, email: HTMLInputElement) {
   return errors;
 }
 
+function describeError(error?: FieldError) {
+  if (!error) return null;
+  const { fieldLabel, message } = error;
+  const text = typeof message === 'string' ? message : message?.join(' ');
+  if (!text) return null;
+  return fieldLabel ? `${fieldLabel} — ${text}` : text;
+}
+
 type WorkspaceTabsProps = {
   workspace: Ref<HTMLInputElement>;
   email: Ref<HTMLInputElement>;
@@ -46,7 +54,9 @@ type WorkspaceTabsProps = {
 function WorkspaceTabs({ workspace, email, errors }: WorkspaceTabsProps) {
   const workspaceId = useId();
   const emailId = useId();
-  const errorFor = (id: string) => errors.find((error) => error.fieldId === id)?.message;
+  const workspaceError = errors.find((error) => error.fieldId === workspaceId);
+  const emailError = errors.find((error) => error.fieldId === emailId);
+  const contactHint = describeError(emailError);
 
   return (
     <Tabs
@@ -56,8 +66,9 @@ function WorkspaceTabs({ workspace, email, errors }: WorkspaceTabsProps) {
         {
           value: 'workspace',
           label: 'Workspace',
+          error: describeError(workspaceError),
           panel: (
-            <FormField label="Workspace ID (required)" error={errorFor(workspaceId)}>
+            <FormField label="Workspace ID (required)" error={workspaceError?.message}>
               <TextField ref={workspace} id={workspaceId} defaultValue="2a" required />
             </FormField>
           ),
@@ -65,9 +76,10 @@ function WorkspaceTabs({ workspace, email, errors }: WorkspaceTabsProps) {
         {
           value: 'contact',
           label: 'Contact',
+          error: contactHint,
           panel: (
-            <Disclosure summary="Contact email">
-              <FormField label="Email (required)" error={errorFor(emailId)}>
+            <Disclosure summary="Contact email" error={contactHint}>
+              <FormField label="Email (required)" error={emailError?.message}>
                 <TextField ref={email} id={emailId} type="email" required />
               </FormField>
             </Disclosure>
@@ -87,6 +99,7 @@ function WorkspacePanels(props: WorkspaceTabsProps) {
         panel: 'second',
         collapseLabel: 'Hide settings',
         expandLabel: 'Show settings',
+        error: props.errors.map(describeError).join(' ') || null,
       }}
       defaultSize={40}
       minSize={35}
