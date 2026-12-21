@@ -10,12 +10,13 @@ import {
 import type { Example } from './gallery';
 
 const initialDraft = 'Meet at the north pier at 7 am. Bring a camera and a tripod.';
+const initialTitle = 'Photo walk';
 
 function ResizablePanelsDemo() {
   const [limited, setLimited] = useState(false);
   const [size, setSize] = useState(35);
   const [draft, setDraft] = useState(initialDraft);
-  const [title, setTitle] = useState('Photo walk');
+  const [title, setTitle] = useState(initialTitle);
   const error = title.trim() ? null : 'Enter a preview title.';
 
   return (
@@ -37,6 +38,7 @@ function ResizablePanelsDemo() {
           panel: 'second',
           collapseLabel: 'Hide preview',
           expandLabel: 'Show preview',
+          dirty: title !== initialTitle,
           error,
         }}
         resetLabel="Reset panel sizes"
@@ -73,8 +75,9 @@ function ResizablePanelsDemo() {
         keys, Home and End. Reset restores the draft to {limited ? 40 : 35}%.
       </Typography>
       <Typography variant="caption">
-        Clear the preview title, then hide the preview to see the error on the chevron. Press Enter
-        on the chevron to reopen the preview and correct the title.
+        Edit the preview title and hide the preview. A dot marks unsaved changes. An empty title
+        also shows an error. Press Enter to reopen the preview. Type “{initialTitle}” to clear both
+        markers.
       </Typography>
     </div>
   );

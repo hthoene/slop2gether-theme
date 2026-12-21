@@ -83,10 +83,11 @@ ID and name the separator after it. Keep both panels focusable so each can scrol
   Keep the button focused, set `aria-expanded="false"`, change its name and title to "Show preview",
   and set `hidden` on the panel and separator. Remove the reset button while collapsed. Reverse
   these changes to reopen. Keep both panels mounted and leave `--s2g-panel-size` unchanged.
-- When a collapsed panel contains errors, give its toggle an `aria-description` such as
-  "Enter a preview title." Append `<span class="s2g-panel-error" aria-hidden="true">!</span>`
-  after the chevron and include the message in the button title. Keep the action name unchanged.
-  Remove the hint and marker when the panel opens or the error clears.
+- For unsaved edits in a collapsed panel, set `data-dirty="true"` on the toggle to show a dot.
+  For errors, append `<span class="s2g-panel-error" aria-hidden="true">!</span>` after the chevron.
+  Include each active message in the button title and `aria-description`, for example
+  "Unsaved changes. Enter a preview title." Keep the action name unchanged. Remove each hint
+  and marker when its condition clears and both when the panel opens.
 - To offer reset, place a button beside the separator in `.s2g-panel-divider`. On activation,
   restore the initial percentage within the current limits without replacing either panel. Keep the
   button focusable, set `aria-disabled="true"` at the target and ignore activation there. Omit
@@ -124,6 +125,10 @@ toggle. Tab from the separator and press Enter or Space to hide the panel. Activ
 again to restore the current split and edits, even after stacking. Toggling leaves `size` and
 `onSizeChange` alone. At 0% or 100% use the separator to resize instead. The toggle appears only
 when both panels have space in the split.
+
+Set `collapsible.dirty` when the panel's values differ from their saved versions. The button to
+reopen the panel shows a dot and announces `collapsible.unsavedLabel` (default "Unsaved changes")
+before any error. Clear the flag after saving or reverting the edits.
 
 Set `collapsible.error` to a localized message from the same validation state as the field.
 Only the button to reopen the panel shows the marker and exposes the message to screen readers.

@@ -36,6 +36,16 @@
         scale: -1;
       }
 
+      &[data-dirty='true']::before {
+        content: '';
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-start: 0;
+        border: var(--s2g-space-1) solid var(--s2g-attention-text);
+        border-radius: var(--s2g-radius-pill);
+        box-shadow: 0 0 0 var(--s2g-border-width) var(--s2g-surface-raised);
+      }
+
       & > .s2g-panel-error {
         position: absolute;
         inset-block-start: calc(-1 * var(--s2g-space-2));
