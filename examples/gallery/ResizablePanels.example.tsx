@@ -15,6 +15,8 @@ function ResizablePanelsDemo() {
   const [limited, setLimited] = useState(false);
   const [size, setSize] = useState(35);
   const [draft, setDraft] = useState(initialDraft);
+  const [title, setTitle] = useState('Photo walk');
+  const error = title.trim() ? null : 'Enter a preview title.';
 
   return (
     <div className="field-demo">
@@ -35,6 +37,7 @@ function ResizablePanelsDemo() {
           panel: 'second',
           collapseLabel: 'Hide preview',
           expandLabel: 'Show preview',
+          error,
         }}
         resetLabel="Reset panel sizes"
         minSize={limited ? 40 : undefined}
@@ -59,16 +62,19 @@ function ResizablePanelsDemo() {
           />
         </FormField>
         <div style={{ padding: 'var(--s2g-space-1)' }}>
-          <FormField label="Preview title">
-            <TextField defaultValue="Photo walk" />
+          <FormField label="Preview title (required)" error={error}>
+            <TextField required value={title} onChange={(event) => setTitle(event.target.value)} />
           </FormField>
           <p style={{ whiteSpace: 'pre-wrap' }}>{draft || 'Your preview will appear here.'}</p>
         </div>
       </ResizablePanels>
       <Typography variant="caption">
         Split when open · Draft {size}% · Preview {100 - size}%. Drag the divider or use the arrow
-        keys, Home and End. Tab to the chevron and press Enter to hide or show the preview. Reset
-        restores the draft to {limited ? 40 : 35}%.
+        keys, Home and End. Reset restores the draft to {limited ? 40 : 35}%.
+      </Typography>
+      <Typography variant="caption">
+        Clear the preview title, then hide the preview to see the error on the chevron. Press Enter
+        on the chevron to reopen the preview and correct the title.
       </Typography>
     </div>
   );
