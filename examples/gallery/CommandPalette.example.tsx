@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, CommandPalette } from '@slop2gether/react';
+import { Button, Checkbox, CommandPalette, FormGroup } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const issues = [
@@ -49,6 +49,7 @@ const actions = [
 function CommandPaletteDemo() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [filter, setFilter] = useState('All');
+  const [pinned, setPinned] = useState(['Draft']);
   const [recent, setRecent] = useState(['All', 'Draft']);
   const [reverse, setReverse] = useState(false);
   const visible = issues.filter(({ status }) => filter === 'All' || status === filter);
@@ -68,11 +69,31 @@ function CommandPaletteDemo() {
 
   return (
     <>
+      <FormGroup
+        legend="Pinned commands"
+        hint="Check commands in the order you want them to appear."
+      >
+        <div className="row">
+          {actions.map(({ value, label }) => (
+            <label key={value} className="s2g-choice">
+              <Checkbox
+                checked={pinned.includes(value)}
+                onChange={(event) =>
+                  setPinned(
+                    event.target.checked ? [...pinned, value] : pinned.filter((id) => id !== value),
+                  )
+                }
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </FormGroup>
       <p>
-        Choose “Clear history” to return recent commands to their usual groups. Search for “show
-        delivery” to match names and descriptions, or “Alt+2” for drafts. Try “Ctrl+K R” or
-        “Control” to find the shortcut for reversing the order. Search for “already active” to find
-        the current filter. Choose “Show drafts” with Alt+2, reopen the palette and search for
+        Open the palette and choose “Clear history” to keep only pinned commands at the top. Search
+        for “show delivery” to match names and descriptions, or “Alt+2” for drafts. Try “Ctrl+K R”
+        or “Control” to find the shortcut for reversing the order. Search for “already active” to
+        find the current filter. Choose “Show drafts” with Alt+2, reopen the palette and search for
         “reverse two” to see why you can’t reverse the order.
       </p>
       <Button
@@ -87,12 +108,13 @@ function CommandPaletteDemo() {
       <CommandPalette
         ref={dialog}
         label="Newsletter commands"
-        style={{ '--s2g-command-results-height': '22rem' }}
+        style={{ '--s2g-command-results-height': '26rem' }}
         items={commands}
         formatResults={(total, available) =>
           `${total} ${total === 1 ? 'command' : 'commands'} found · ${available} available`
         }
         shortcutLabels={{ keyNames: { Alt: 'Alt key', Ctrl: 'Control' } }}
+        pinnedValues={pinned}
         recentValues={recent}
         onClearRecent={() => setRecent([])}
         onAction={run}

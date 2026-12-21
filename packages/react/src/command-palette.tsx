@@ -34,6 +34,8 @@ export type CommandPaletteProps = Omit<
   items: readonly CommandPaletteItem[];
   onAction: (value: string) => void;
   shortcutLabels?: KeyboardShortcutProps['labels'];
+  pinnedValues?: readonly string[];
+  pinnedLabel?: string;
   recentValues?: readonly string[];
   recentLabel?: string;
   onClearRecent?: () => void;
@@ -48,45 +50,60 @@ export type CommandPaletteProps = Omit<
   hint?: string;
 };
 
-type CommandSource = Pick<CommandPaletteProps, 'items' | 'recentValues' | 'shortcutLabels'>;
+type CommandSource = Pick<
+  CommandPaletteProps,
+  'items' | 'pinnedValues' | 'recentValues' | 'shortcutLabels'
+> & { pinnedLabel: string; recentLabel: string };
 
 function visibleReason(item: CommandPaletteItem) {
   return item.disabled ? (item.disabledReason?.trim() ?? '') : '';
 }
 
-function matchCommands({ items, recentValues, shortcutLabels }: CommandSource, query: string) {
+function matchCommands(source: CommandSource, query: string) {
+  const { items, pinnedValues, recentValues, shortcutLabels } = source;
   const { terms, matches: matchesCommand } = createShortcutSearch(query, shortcutLabels);
-  const byGroup = new Map<string | null, CommandPaletteItem[]>();
-  const recent = new Set(terms.length ? [] : recentValues);
-  if (recent.size) {
-    const byValue = new Map(items.map((item) => [item.value, item]));
-    const actions = [];
-    for (const value of recent) {
-      const item = byValue.get(value);
-      if (item) actions.push(item);
-    }
-    byGroup.set(null, actions);
+  const matches: CommandPaletteItem[] = [];
+  const groups: { key: string; name: string; actions: CommandPaletteItem[]; start: number }[] = [];
+
+  function addGroup(key: string, name: string, actions: CommandPaletteItem[]) {
+    if (!actions.length) return;
+    groups.push({ key, name, actions, start: matches.length });
+    matches.push(...actions);
   }
 
+  const remaining =
+    !terms.length && (pinnedValues?.length || recentValues?.length)
+      ? new Map(items.map((item) => [item.value, item]))
+      : undefined;
+  if (remaining) {
+    const take = (values: readonly string[] = []) => {
+      const actions = [];
+      for (const value of values) {
+        const item = remaining.get(value);
+        if (!item) continue;
+        remaining.delete(value);
+        actions.push(item);
+      }
+      return actions;
+    };
+    addGroup('pinned', source.pinnedLabel, take(pinnedValues));
+    addGroup('recent', source.recentLabel, take(recentValues));
+  }
+
+  const byGroup = new Map<string, CommandPaletteItem[]>();
   byGroup.set('', []);
   for (const item of items) {
     const name = item.group?.trim() ?? '';
     const actions = byGroup.get(name) ?? [];
     byGroup.set(name, actions);
-    if (recent.has(item.value)) continue;
+    if (remaining && !remaining.has(item.value)) continue;
     const { shortcut, label, description = '', keywords = '' } = item;
     if (matchesCommand(shortcut, name, label, description, keywords, visibleReason(item))) {
       actions.push(item);
     }
   }
 
-  const matches: CommandPaletteItem[] = [];
-  const groups = [];
-  for (const [name, actions] of byGroup) {
-    if (!actions.length) continue;
-    groups.push({ name, actions, start: matches.length });
-    matches.push(...actions);
-  }
+  for (const [name, actions] of byGroup) addGroup('group-' + name, name, actions);
   return { groups, matches, terms };
 }
 
@@ -185,12 +202,10 @@ function CommandSearch({
 function CommandResults({
   id,
   commands,
-  recentLabel,
   emptyMessage,
   unavailableLabel,
   shortcutLabels,
 }: CommandControls & {
-  recentLabel: string;
   emptyMessage: string;
   unavailableLabel: string;
   shortcutLabels?: KeyboardShortcutProps['labels'];
@@ -243,17 +258,13 @@ function CommandResults({
   return (
     <div className="s2g-command-results" tabIndex={-1}>
       <div role="listbox" aria-labelledby={id} id={id + '-list'}>
-        {groups.map(({ name, actions, start }) => {
+        {groups.map(({ key, name, actions, start }) => {
           const options = actions.map((item, index) => option(item, start + index));
           if (name === '') return options;
           const heading = id + '-group-' + start;
           return (
-            <div
-              key={name === null ? 'recent' : 'group-' + name}
-              role="group"
-              aria-labelledby={heading}
-            >
-              <h3 id={heading}>{highlight(name ?? recentLabel)}</h3>
+            <div key={key} role="group" aria-labelledby={heading}>
+              <h3 id={heading}>{highlight(name)}</h3>
               {options}
             </div>
           );
@@ -271,6 +282,8 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       items,
       onAction,
       shortcutLabels,
+      pinnedValues,
+      pinnedLabel = 'Pinned',
       recentValues,
       recentLabel = 'Recently used',
       onClearRecent,
@@ -289,7 +302,10 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
     ref,
   ) {
     const id = useId();
-    const commands = useCommands({ items, recentValues, shortcutLabels }, onAction);
+    const commands = useCommands(
+      { items, pinnedValues, pinnedLabel, recentValues, recentLabel, shortcutLabels },
+      onAction,
+    );
     const { dialog, matches, available } = commands;
     const unavailable = matches.length > 0 && available === 0;
     const summary = matches.length ? formatResults?.(matches.length, available) : undefined;
@@ -314,7 +330,6 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
         <CommandResults
           id={id}
           commands={commands}
-          recentLabel={recentLabel}
           emptyMessage={emptyMessage}
           unavailableLabel={unavailableLabel}
           shortcutLabels={shortcutLabels}
@@ -327,7 +342,7 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
             </span>
             {!unavailable && <span id={id + '-hint'}>{hint}</span>}
           </span>
-          {onClearRecent && commands.groups[0]?.name === null && (
+          {onClearRecent && commands.groups.some((group) => group.key === 'recent') && (
             <Button
               onClick={() => {
                 onClearRecent();
