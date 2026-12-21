@@ -1,3 +1,5 @@
+@import './button.css';
+
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-resizable-panels {
   --s2g-panel-size: 50;
 
@@ -20,16 +22,32 @@
     }
   }
 
-  & > :focus-visible {
-    outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
-    outline-offset: calc(-1 * var(--s2g-focus-width));
-    border-radius: var(--s2g-radius-xs);
+  & > .s2g-panel-divider {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 var(--s2g-control-height);
+
+    & > .s2g-button {
+      inline-size: var(--s2g-control-height);
+      padding: 0;
+
+      &:enabled[aria-disabled='true'] {
+        background: var(--s2g-surface-raised);
+        border-color: var(--s2g-border-control);
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
   }
 
   & > [role='separator'] {
+    flex: 0 0 var(--s2g-control-height);
+  }
+
+  & > [role='separator'],
+  & > .s2g-panel-divider > [role='separator'] {
     display: grid;
     place-items: center;
-    flex: 0 0 var(--s2g-control-height);
     color: var(--s2g-border-control);
     cursor: col-resize;
     touch-action: none;
@@ -60,11 +78,27 @@
     }
   }
 
-  &:has(> [aria-orientation='horizontal']) {
+  & > .s2g-panel-divider > [role='separator'] {
+    flex: 1;
+  }
+
+  & > :focus-visible,
+  & > .s2g-panel-divider > :where([role='separator']):focus-visible {
+    outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+    outline-offset: calc(-1 * var(--s2g-focus-width));
+    border-radius: var(--s2g-radius-xs);
+  }
+
+  &:has(> [aria-orientation='horizontal'], > .s2g-panel-divider > [aria-orientation='horizontal']) {
     flex-direction: column;
     block-size: var(--s2g-panels-stacked-height, 23rem);
 
-    & > [role='separator'] {
+    & > .s2g-panel-divider {
+      flex-direction: row;
+    }
+
+    & > [role='separator'],
+    & > .s2g-panel-divider > [role='separator'] {
       cursor: row-resize;
 
       &::before {
