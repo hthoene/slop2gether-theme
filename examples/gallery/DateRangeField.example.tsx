@@ -15,6 +15,7 @@ const englishRange = {
   hint: 'The count includes both dates and any weekends in between.',
   clearLabel: 'Clear dates',
   dayCount: true,
+  disabledReason: () => 'Start and end on weekdays only',
   disabledDateError: 'This period includes a weekend. Choose dates within one workweek.',
   dayMarker: (date: string) => (hasMeeting(date) ? 'Team meeting' : undefined),
 };
@@ -32,6 +33,7 @@ const germanRange = {
   orderError: 'Das Enddatum darf nicht vor dem Anfangsdatum liegen.',
   minDaysError: 'Wähle mindestens 3 Kalendertage.',
   maxDaysError: 'Wähle höchstens 7 Kalendertage.',
+  disabledReason: () => 'Beginn und Ende nur an Wochentagen',
   disabledDateError: 'Wähle einen Zeitraum ohne Wochenende.',
   dayMarker: (date: string) => (hasMeeting(date) ? 'Teambesprechung' : undefined),
 };

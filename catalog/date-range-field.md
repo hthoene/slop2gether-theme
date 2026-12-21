@@ -147,6 +147,7 @@ export function ReportingPeriod() {
       minDays={3}
       maxDays={7}
       isDateDisabled={isWeekend}
+      disabledReason={() => 'Start and end on weekdays only'}
       clearLabel="Clear dates"
       presets={[
         { label: 'Fri–Thu', start: '2027-06-11', end: '2027-06-17' },
@@ -195,6 +196,10 @@ Pass the same `isDateDisabled(date)` rule as for DateField. Return `true` for a 
 date to block it in both calendars. A typed unavailable date stays editable and blocks form
 submission. By default, only the start and end are checked. For example, Friday through Monday
 is valid when weekends are unavailable, but a preset ending on Sunday is disabled.
+
+Use `disabledReason(date)` to explain dates blocked by `isDateDisabled` in both calendars.
+Hover, focus or tap a blocked day to read the reason without changing either date. In HTML,
+pass the same callback in the calendar options for each [DateField](date-field.md).
 
 Set `checkInteriorDates` to apply `isDateDisabled` to the days in between as well. This
 disables the Friday–Monday preset in the weekend example. A range typed or picked across

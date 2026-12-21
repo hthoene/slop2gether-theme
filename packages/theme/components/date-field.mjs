@@ -16,11 +16,7 @@ export function isCalendarDate(value) {
   return Number.isFinite(time) && new Date(time).toISOString().startsWith(value);
 }
 
-export function getDateLimits(
-  input,
-  isDateDisabled = fieldRules.get(input)?.isDateDisabled,
-  messages = fieldRules.get(input)?.validationMessages,
-) {
+function dateConstraints(input, messages) {
   const min = isCalendarDate(input.min) ? input.min : undefined;
   const max = isCalendarDate(input.max) ? input.max : undefined;
   const base = min ?? (isCalendarDate(input.defaultValue) ? input.defaultValue : '1970-01-01');
@@ -43,6 +39,20 @@ export function getDateLimits(
         `Choose a date in steps of ${step} days from ${base}.`
       );
     }
+    return '';
+  }
+  return { min, max, error };
+}
+
+export function getDateLimits(
+  input,
+  isDateDisabled = fieldRules.get(input)?.isDateDisabled,
+  messages = fieldRules.get(input)?.validationMessages,
+) {
+  const { min, max, error: limitError } = dateConstraints(input, messages);
+  function error(date) {
+    const issue = limitError(date);
+    if (issue || !date) return issue;
     if (isDateDisabled?.(date)) {
       return messages?.unavailable?.trim() || 'This date is unavailable. Choose another date.';
     }
@@ -106,10 +116,14 @@ function rangeSummary(input, { start, end }) {
   return summary;
 }
 
-function connectRangePreview(cells, { getRangePreview, dayCount }, error, count) {
+function connectDayFeedback({ cells, reasons, preview }, options, error, count) {
+  const { getRangePreview, dayCount } = options;
   const format = typeof dayCount === 'function' ? dayCount : formatDayCount;
   let hovered;
+  let focused;
   function show(date) {
+    for (const [day, hint] of reasons) hint.dataset.active = String(day === date);
+    if (!preview) return;
     const range = date && validRange(date, getRangePreview(date), error);
     if (count) {
       const days = range && calendarRangeDays(range);
@@ -123,8 +137,14 @@ function connectRangePreview(cells, { getRangePreview, dayCount }, error, count)
   }
   for (const [cell, date] of cells) {
     const button = cell.firstElementChild;
-    button.onfocus = () => show(date);
-    button.onblur = () => show();
+    button.onfocus = () => {
+      focused = date;
+      show(date);
+    };
+    button.onblur = () => {
+      focused = undefined;
+      show(reasons.has(hovered) ? hovered : undefined);
+    };
     cell.onpointermove = (event) => {
       if (event.pointerType === 'touch' || hovered === date) return;
       hovered = date;
@@ -133,14 +153,34 @@ function connectRangePreview(cells, { getRangePreview, dayCount }, error, count)
     cell.onpointerleave = () => {
       if (hovered !== date) return;
       hovered = undefined;
-      show();
+      show(reasons.has(focused) ? focused : undefined);
     };
   }
 }
 
-function dayGrid(input, panel, month, browse, error, options, range) {
-  const { dayMarker, showEventList, getRangePreview } = options;
-  const cells = !input.value && getRangePreview ? new Map() : null;
+function describeDay(button, day, blocked, { dayMarker, disabledReason }, events, reasons) {
+  const marker = dayMarker?.(day.date)?.trim();
+  const reason = blocked && disabledReason?.(day.date)?.trim();
+  if (marker && events) addEvent(events, day, marker);
+  if (reason) {
+    const hint = button.ownerDocument.createElement('span');
+    hint.textContent = `${day.text} · ${reason}`;
+    hint.dataset.active = 'false';
+    reasons.set(day.date, hint);
+    button.dataset.event = String(!!marker);
+  }
+  const description = [marker, reason].filter(Boolean).join(' · ');
+  if (description) button.setAttribute('aria-description', description);
+  return reason;
+}
+
+function dayGrid(input, panel, month, browse, options, range) {
+  const { dayMarker, showEventList, getRangePreview, disabledReason } = options;
+  const { isDateDisabled, validationMessages } = fieldRules.get(input);
+  const { error: limitError } = dateConstraints(input, validationMessages);
+  const preview = !input.value && !!getRangePreview;
+  const reasons = new Map();
+  const cells = preview || disabledReason ? new Map() : null;
   const events = showEventList && dayMarker ? input.ownerDocument.createElement('dl') : null;
   const table = input.ownerDocument.createElement('table');
   table.role = 'grid';
@@ -167,20 +207,21 @@ function dayGrid(input, panel, month, browse, error, options, range) {
       button.type = 'button';
       button.textContent = day.text;
       button.ariaLabel = day.label;
-      const marker = dayMarker?.(day.date)?.trim();
-      if (marker) {
-        button.setAttribute('aria-description', marker);
-        if (events) addEvent(events, day, marker);
-      }
+      const limited = Boolean(limitError(day.date));
+      const blocked = !limited && isDateDisabled?.(day.date);
+      const reason = describeDay(button, day, blocked, options, events, reasons);
       button.disabled = day.outside;
-      const unavailable = Boolean(error(day.date));
+      const unavailable = limited || !!blocked;
       button.ariaDisabled = String(unavailable);
       button.tabIndex = day.date === month.active ? 0 : -1;
       if (day.date === month.today.date) button.ariaCurrent = 'date';
       const part = range && calendarRangePart(range, day.date);
       if (part) cell.dataset.range = part;
       cell.ariaSelected = String(range ? !!part : !unavailable && day.date === input.value);
-      button.onclick = () => selectDate(input, day.date, panel);
+      button.onclick = () => {
+        if (reason) browse(day.date, true);
+        else if (!unavailable) selectDate(input, day.date, panel);
+      };
       button.onkeydown = (event) => {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
         const date = month.move(event.key, button.matches(':dir(rtl)'), event.shiftKey);
@@ -192,7 +233,7 @@ function dayGrid(input, panel, month, browse, error, options, range) {
       cells?.set(cell, day.date);
     }
   }
-  return { table, events, cells };
+  return { table, events, cells, reasons, preview };
 }
 
 function renderCalendar(input, panel, calendarOptions = {}) {
@@ -240,20 +281,20 @@ function renderCalendar(input, panel, calendarOptions = {}) {
     const month = calendarMonth(cursor, options);
     disconnect?.();
     disconnect = connectCalendarNavigation(header, month, browse, todayButton);
-    const { table, events, cells } = dayGrid(
-      input,
-      panel,
-      month,
-      browse,
-      error,
-      calendarOptions,
-      range,
-    );
+    const grid = dayGrid(input, panel, month, browse, calendarOptions, range);
+    const { table, events, reasons } = grid;
     calendar.querySelector('table')?.remove();
+    calendar.querySelector('p')?.remove();
     calendar.querySelector('dl')?.remove();
     header.after(table);
     if (count) count.textContent = '';
-    if (cells) connectRangePreview(cells, calendarOptions, error, count);
+    if (reasons.size) {
+      const hints = input.ownerDocument.createElement('p');
+      hints.ariaHidden = 'true';
+      hints.append(...reasons.values());
+      table.after(hints);
+    }
+    if (grid.preview || reasons.size) connectDayFeedback(grid, calendarOptions, error, count);
     if (events?.childElementCount) {
       events.ariaLabel = month.label;
       events.tabIndex = 0;
