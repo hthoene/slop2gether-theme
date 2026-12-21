@@ -22,6 +22,7 @@ import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MultiStepForm } from './multi-step-form';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
+import { SignInFormDemo } from './sign-in-form';
 import {
   CodeExamples,
   ComponentImports,
@@ -255,6 +256,17 @@ const cards = [
       'Register for a workshop with sample details. Review and edit your answers before submitting locally.',
     icon: 'M6 3h12v18H6z M9 7h6 M9 11h6 M9 15l2 2 4-4',
     render: MultiStepForm,
+  },
+  {
+    name: 'Sign-in form',
+    group: 'Templates',
+    id: 'example-sign-in-form',
+    selector:
+      'SignInForm FormField TextField PasswordField Button Notice Stack login log in email loading error',
+    useWhen:
+      'Local demo only. Sign in with the sample details or change one to see an error. Never enter real credentials.',
+    icon: 'M14 4h6v16h-6 M3 12h12 M10 7l5 5-5 5',
+    render: SignInFormDemo,
   },
   {
     name: 'Keyboard shortcuts',
