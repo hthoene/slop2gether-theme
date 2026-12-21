@@ -41,6 +41,16 @@ Copy [WebsiteHomepage](website-homepage.tsx) and [NorthPoint](north-point.tsx) i
 directory in your themed React app. Replace the artwork, contact details and event, including
 the calendar times in UTC. On a standalone page use `h1` for the print and `h2` for the workshop.
 
+## Portfolio page template
+
+Open `#example-portfolio-page` under **Templates**. Compare three quilts, follow **Making
+Night Bus** to the stitch detail or jump to **Commissions** for the artist’s email address.
+
+Copy [PortfolioPage](portfolio-page.tsx) and [the quilt illustrations](quilt-studies.tsx) into
+the same directory in your themed React app. Use `h1` for the collection and `h2` for the story
+on a standalone page. Replace the sample work, story and email address. Match each project’s
+`weight` to its image width divided by its height to align the captions.
+
 ## File upload template
 
 Choose **Templates** or open `#example-file-upload`. Pick or drop files to start a local simulation.

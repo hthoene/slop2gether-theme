@@ -25,6 +25,7 @@ import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
 import { PageNotFoundDemo } from './page-not-found';
+import { PortfolioPage } from './portfolio-page';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
@@ -230,6 +231,17 @@ const templateCards = [
     useWhen: 'Separate the inks in a linocut, find the workshop and download a calendar reminder.',
     icon: 'M3 4h18v16H3z M3 9h18 M6 13h4 M6 16h3 M13 16l2-3 3 3z',
     render: WebsiteHomepage,
+  },
+  {
+    name: 'Portfolio page',
+    group: 'Templates',
+    id: 'example-portfolio-page',
+    fullWidth: true,
+    selector:
+      'PortfolioPage PortfolioSection StorySection SiteHeader SiteFooter website artist textile work',
+    useWhen: 'Compare three wall quilts, see how Night Bus was made and email the artist.',
+    icon: 'M3 4h18v16H3z M3 8h18 M7 8v7 M11 8v7 M3 15h18 M6 18h6',
+    render: PortfolioPage,
   },
   {
     name: 'Benchmark comparison',
