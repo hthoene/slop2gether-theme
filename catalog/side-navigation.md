@@ -2,13 +2,13 @@
 
 Use this layout for destinations that share a workspace. Give it the available width.
 Load the theme or combine the base with `side-navigation.css`, which imports the
-[Button](button.md), [Dialog](dialog.md) and [SidebarItem](sidebar-item.md) styles.
+[Button](button.md), [Dialog](dialog.md), [Disclosure](disclosure.md) and [SidebarItem](sidebar-item.md) styles.
 The draft field also uses [Textarea](textarea.md) styles.
 
 ## React
 
 ```tsx
-import { SidebarItem, SideNavigation, Textarea } from '@slop2gether/react';
+import { Disclosure, SidebarItem, SideNavigation, Textarea } from '@slop2gether/react';
 
 <SideNavigation
   label="Projects"
@@ -16,12 +16,18 @@ import { SidebarItem, SideNavigation, Textarea } from '@slop2gether/react';
   collapseBelow={480}
   items={
     <>
-      <SidebarItem href="/studio" aria-current="page">
-        Studio notes
-      </SidebarItem>
-      <SidebarItem href="/events" count={3}>
-        Events
-      </SidebarItem>
+      <SidebarItem href="/overview">Overview</SidebarItem>
+      <Disclosure summary="In progress" open>
+        <SidebarItem href="/studio" aria-current="page">
+          Studio notes
+        </SidebarItem>
+        <SidebarItem href="/events" count={3}>
+          Events
+        </SidebarItem>
+      </Disclosure>
+      <Disclosure summary="Archive">
+        <SidebarItem href="/research">Research</SidebarItem>
+      </Disclosure>
     </>
   }
 >
@@ -36,15 +42,18 @@ import { SidebarItem, SideNavigation, Textarea } from '@slop2gether/react';
   opens the links in a modal panel at the inline start. Adjust `--s2g-side-navigation-width`
   (default `14rem`, capped at 40%) and `--s2g-dialog-width` (default `20rem`) locally.
   Raise the breakpoint for longer labels or a wider minimum view.
+- **Groups** — Use plain links, or wrap related links in a Disclosure. Set `open` on the
+  group containing the initial page and omit `name` so groups toggle independently. Tap
+  a summary or focus it and press Enter or Space. Tab skips links in closed groups.
 - **Navigation** — Localize `label` and `closeLabel` (default `Close`). Use links with real
   destinations and update `aria-current="page"` with the route. Tab moves between controls.
   Enter follows a link and closes the panel, including for client-side routing. Modified
   clicks, downloads and links targeting a new tab leave the panel open.
 - **Focus** — Opening focuses Close. Escape, Close or a backdrop tap returns focus to the
   trigger. Widening closes the panel. Focus inside the navigation follows the trigger or
-  current link when the layout changes. The dialog respects reduced motion.
-- **Drafts** — The view stays mounted while the links change layout. Keep state outside
-  `items`. For route changes, store drafts by record ID above the view as in the
+  current link when the layout changes. If its group is closed, focus goes to the summary.
+- **Drafts** — Both the view and navigation stay mounted across width changes, preserving
+  group state and input values. For route changes, store drafts by record ID above the view as in the
   [gallery demo](../examples/gallery/SideNavigation.example.tsx). Persist drafts before a
   full page navigation.
 
@@ -74,8 +83,22 @@ Move one navigation between the sidebar and dialog. Leave the view in place.
         </div>
       </dialog>
       <nav aria-label="Projects">
-        <a class="s2g-sidebar-item" href="/studio" aria-current="page"><span>Studio notes</span></a>
-        <a class="s2g-sidebar-item" href="/events"><span>Events</span></a>
+        <a class="s2g-sidebar-item" href="/overview"><span>Overview</span></a>
+        <details class="s2g-disclosure" open>
+          <summary>In progress</summary>
+          <div>
+            <a class="s2g-sidebar-item" href="/studio" aria-current="page">
+              <span>Studio notes</span>
+            </a>
+            <a class="s2g-sidebar-item" href="/events"><span>Events</span></a>
+          </div>
+        </details>
+        <details class="s2g-disclosure">
+          <summary>Archive</summary>
+          <div>
+            <a class="s2g-sidebar-item" href="/research"><span>Research</span></a>
+          </div>
+        </details>
       </nav>
     </div>
     <div>
@@ -108,8 +131,9 @@ Move one navigation between the sidebar and dialog. Leave the view in place.
     const destination = compact ? dialog : panel;
     destination.append(nav);
     if (focusInside) {
-      const current = nav.querySelector('[aria-current="page"]') ?? nav.querySelector('a');
-      (compact ? trigger : current).focus();
+      const current = nav.querySelector('[aria-current="page"]');
+      const summary = current?.closest('details:not([open])')?.querySelector('summary');
+      (compact ? trigger : (summary ?? current ?? nav.querySelector('a, summary')))?.focus();
     }
   }).observe(layout);
 </script>
