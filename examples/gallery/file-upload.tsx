@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  Button,
   FileInput,
   FormField,
   Stack,
@@ -9,6 +10,14 @@ import {
 } from '@slop2gether/react';
 
 type SimulatedUpload = UploadItem & { progress: number; failFirstAttempt: boolean };
+
+const sampleFiles = [
+  { name: 'Program.pdf', size: 600_000 },
+  { name: 'Cover.jpg', size: 2_400_000 },
+  { name: 'Audio guide.mp3', size: 8_000_000 },
+  { name: 'Trailer.mp4', size: 17_000_000 },
+  { name: 'Photos.zip', size: 32_000_000 },
+];
 
 function schedule(items: SimulatedUpload[], paused = false) {
   if (paused && items.some((item) => item.status === 'paused')) return { items, paused };
@@ -50,9 +59,8 @@ function useSimulatedUploads(failFirstAttempt: boolean) {
     return () => window.clearInterval(timer);
   }, [active]);
 
-  function addFiles(event: ChangeEvent<HTMLInputElement>) {
-    const field = event.currentTarget;
-    const additions = Array.from(field.files ?? [], ({ name, size }): SimulatedUpload => ({
+  function addFiles(files: ArrayLike<Pick<File, 'name' | 'size'>>) {
+    const additions = Array.from(files, ({ name, size }): SimulatedUpload => ({
       id: String(nextId.current++),
       name,
       size,
@@ -60,7 +68,6 @@ function useSimulatedUploads(failFirstAttempt: boolean) {
       progress: 0,
       failFirstAttempt,
     }));
-    field.value = '';
     setQueue((current) => schedule([...current.items, ...additions], current.paused));
   }
 
@@ -105,22 +112,33 @@ export function FileUpload() {
 
   return (
     <Stack>
-      <label className="row">
-        <Switch
-          checked={failFirstAttempt}
-          onChange={(event) => setFailFirstAttempt(event.currentTarget.checked)}
-        />
-        Fail the first attempt for new files
-      </label>
+      <Stack direction="row" justify="space-between">
+        <label className="row">
+          <Switch
+            checked={failFirstAttempt}
+            onChange={(event) => setFailFirstAttempt(event.currentTarget.checked)}
+          />
+          Fail the first attempt for new files
+        </label>
+        <Button onClick={() => addFiles(sampleFiles)}>Add {sampleFiles.length} sample files</Button>
+      </Stack>
       <FormField
         label="Attachments"
-        hint="Try three or more files. Two uploads are simulated at a time, entirely on your device."
+        hint="Two uploads run at a time. The simulation uses only file names and sizes on your device."
       >
-        <FileInput multiple dropLabel="Drop files here or choose files" onChange={addFiles} />
+        <FileInput
+          multiple
+          dropLabel="Drop files here or choose files"
+          onChange={({ currentTarget }) => {
+            addFiles(currentTarget.files ?? []);
+            currentTarget.value = '';
+          }}
+        />
       </FormField>
       <UploadList
         aria-label="Simulated uploads"
         progressLabel="Files completed"
+        byteProgressLabel="Data uploaded"
         items={items}
         labels={{
           uploading: 'Simulating upload',
