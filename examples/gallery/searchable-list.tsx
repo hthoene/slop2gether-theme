@@ -9,6 +9,7 @@ import {
   Notice,
   SearchField,
   SegmentedControl,
+  Select,
   SettingRow,
   Skeleton,
   Stack,
@@ -103,16 +104,20 @@ function useTeamQuery(sessionKey?: string) {
 export function SearchableList({
   members,
   onRetry,
+  roles,
   sessionKey,
-}: ListProps & { sessionKey?: string }) {
+}: ListProps & { roles: string[]; sessionKey?: string }) {
   const [query, updateQuery] = useTeamQuery(sessionKey);
+  const [selectedRole, setSelectedRole] = useState('');
   const [ignoreAccents, setIgnoreAccents] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const terms = query.match(/\S+/g) ?? [];
   const matchers = terms.map((term) => createHighlightMatcher(term, { ignoreAccents }));
   const matches = Array.isArray(members)
-    ? members.filter(({ name, role }) =>
-        matchers.every((matcher) => matcher.test(name) || matcher.test(role)),
+    ? members.filter(
+        ({ name, role }) =>
+          (!selectedRole || role === selectedRole) &&
+          matchers.every((matcher) => matcher.test(name) || matcher.test(role)),
       )
     : members;
 
@@ -123,14 +128,26 @@ export function SearchableList({
 
   return (
     <Stack>
-      <FormField label="Search team members">
-        <SearchField
-          ref={search}
-          placeholder="Name or role"
-          value={query}
-          onChange={(event) => updateQuery(event.target.value)}
-        />
-      </FormField>
+      <Stack direction="row" align="end">
+        <FormField label="Search team members" style={{ flex: '2 1 14rem' }}>
+          <SearchField
+            ref={search}
+            placeholder="Name or role"
+            value={query}
+            onChange={(event) => updateQuery(event.target.value)}
+          />
+        </FormField>
+        <FormField label="Role" style={{ flex: '1 1 12rem' }}>
+          <Select value={selectedRole} onChange={(event) => setSelectedRole(event.target.value)}>
+            <option value="">All roles</option>
+            {roles.map((role) => (
+              <option key={role} value={role}>
+                {role}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+      </Stack>
       <SettingRow label="Ignore accents">
         <Switch
           checked={ignoreAccents}
@@ -148,9 +165,11 @@ export function SearchableList({
               headingAs="h3"
               heading={members.length ? 'No matching members' : 'No team members yet'}
               description={
-                members.length
-                  ? 'Try another name or role, or clear the search.'
-                  : 'Members will appear here when they join.'
+                !members.length
+                  ? 'Members will appear here when they join.'
+                  : selectedRole
+                    ? 'Try another search or select All roles.'
+                    : 'Try another name or role, or clear the search.'
               }
             />
           )}
@@ -166,6 +185,7 @@ const team = [
   { id: 'm2', name: 'Théo Davis', role: 'Café manager' },
   { id: 'm3', name: 'Avery Patel', role: 'Brand designer' },
 ];
+const roles = [...new Set(team.map((member) => member.role))];
 
 const previews: Record<string, ListProps['members']> = {
   team,
@@ -199,6 +219,7 @@ export function SearchableListDemo() {
       />
       <SearchableList
         sessionKey="s2g-gallery-team-query"
+        roles={roles}
         members={previews[preview]}
         onRetry={() => setState('retrying')}
       />
