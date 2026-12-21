@@ -121,6 +121,15 @@
       }
     }
 
+    &[aria-description]::before {
+      content: '';
+      position: absolute;
+      inset-block-start: var(--s2g-focus-width);
+      inline-size: var(--s2g-space-3);
+      border-block-start: 0.2em solid currentColor;
+      border-radius: var(--s2g-radius-pill);
+    }
+
     &[aria-current='date'] {
       color: var(--s2g-accent-text);
       font-weight: var(--s2g-weight-bold);

@@ -22,10 +22,12 @@ export function Visit() {
         todayLabel="Today"
         min="2020-02-01"
         max="2032-03-31"
+        dayMarker={(day) => (day === '2028-02-14' ? 'Team meeting' : undefined)}
         isDateDisabled={(day) => day === '2028-02-18'}
         value={date}
         onValueChange={setDate}
       />
+      <span>A bar above the date marks a team meeting.</span>
       <input type="hidden" name="visit" value={date} />
     </>
   );
@@ -56,6 +58,14 @@ export function Visit() {
   move a month (Shift for a year), clamping to the last day of shorter months.
   Arrow navigation stays within the bounds. Unavailable days inside them can receive
   focus. Click, tap, Enter or Space selects an available day.
+
+### Mark days with events
+
+Use `dayMarker(date)` in either selection mode. Return a short localized description for each
+marked date and `undefined` for other dates. Blank descriptions are ignored. A bar above the
+day number marks the event, even on a selected day or today. Explain the bar in a visible legend.
+Screen readers can announce the description alongside the full date. Marking a day does not
+change its availability or selection.
 
 ### Show ISO week numbers
 
@@ -124,7 +134,14 @@ columns and six weeks. Leave cells outside the month empty to keep the grid heig
     <tbody>
       <tr>
         <td aria-selected="true">
-          <button type="button" tabindex="0" aria-label="Monday, 14 February 2028">14</button>
+          <button
+            type="button"
+            tabindex="0"
+            aria-label="Monday, 14 February 2028"
+            aria-description="Team meeting"
+          >
+            14
+          </button>
         </td>
       </tr>
     </tbody>
@@ -146,6 +163,9 @@ Render `month.label`, `month.weekdays` and `month.weeks` using each item's `text
 `aria-current="date"`, the selection for `aria-selected` and `month.active` for `tabindex="0"`
 (-1 elsewhere). Mark unavailable buttons `aria-disabled="true"` and guard activation.
 Also set `disabled` on days with `outside: true` to enforce the bounds.
+For marked days, set `aria-description` on the day button to the event description.
+Remove the attribute for unmarked days. Keep the date in `aria-label`.
+
 Call `connectCalendarNavigation(header, month, browse)` on the div containing the three buttons.
 It handles both arrows and the month and year chooser. To enable the optional Today action,
 pass the button after the table as the fourth argument. The helper uses `month.today.disabled`

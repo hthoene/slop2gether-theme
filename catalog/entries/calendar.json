@@ -1,6 +1,6 @@
 {
   "name": "Calendar",
-  "useWhen": "Choose a date or range, jump to today or another month and year, and show unavailable days or ISO week numbers.",
+  "useWhen": "Choose a date or range, jump to today or another month and year, and show events, unavailable days or ISO week numbers.",
   "selector": ".s2g-calendar",
   "spec": "calendar.md"
 }
