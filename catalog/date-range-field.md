@@ -111,6 +111,7 @@ export function ReportingPeriod() {
       minDays={3}
       maxDays={7}
       isDateDisabled={isWeekend}
+      clearLabel="Clear dates"
       presets={[
         { label: 'Fri–Thu', start: '2027-06-11', end: '2027-06-17' },
         { label: 'Mon–Tue', start: '2027-06-14', end: '2027-06-15' },
@@ -162,4 +163,8 @@ Pass optional `presets` as a list of `DateRangePreset` objects with unique label
 `YYYY-MM-DD` dates. Compute relative periods such as “Last 7 days” in the application's time zone.
 Invalid, reversed or out-of-bounds periods are disabled. Each shortcut calls `onValueChange` once
 with both dates and leaves both fields editable. The first matching shortcut is marked current,
-including after manual edits. Omit `presets` or pass an empty list to show only the fields.
+including after manual edits. Omit `presets` or pass an empty list to hide the shortcuts.
+
+Set `clearLabel` to show a button that clears both dates, even without presets or with
+partial input. It calls `onValueChange({ start: '', end: '' })` once. The action is unavailable
+when both fields are empty, read-only or disabled. Required fields still block submission.

@@ -9,6 +9,12 @@
 
     & > .s2g-button {
       font-weight: var(--s2g-weight-medium);
+
+      &[aria-disabled='true'] {
+        opacity: 0.6;
+        cursor: not-allowed;
+        background: var(--s2g-surface-raised);
+      }
     }
   }
 

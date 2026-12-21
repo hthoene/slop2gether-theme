@@ -165,6 +165,7 @@ export function SupportShift() {
       endName="to"
       value={range}
       onValueChange={setRange}
+      clearLabel="Clear times"
       presets={[
         { label: 'Day', start: '09:00', end: '17:00' },
         { label: 'Overnight', start: '22:00', end: '06:00' },
@@ -189,6 +190,9 @@ export function SupportShift() {
   calls `onValueChange` once with both times and keeps both fields editable. The first matching
   available preset is marked current, even after typing or using a clock picker. Equivalent
   times such as `09:00` and `09:00:00` match. Omit the list or pass an empty array to hide it.
+- Set `clearLabel` to show a button that clears both times, even without presets or with
+  partial input. It calls `onValueChange({ start: '', end: '' })` once. The action is unavailable
+  when both fields are empty, read-only or disabled. Required fields still block submission.
 - Presets follow the same endpoint, step, overnight and duration rules as manual entries.
   In this example the two-hour shift is disabled because the minimum is four hours.
 - Enable `duration` to show elapsed time alongside the overnight hint. Omit it to hide the

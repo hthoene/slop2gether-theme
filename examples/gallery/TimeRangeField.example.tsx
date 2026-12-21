@@ -49,6 +49,7 @@ function TimeRangeFieldDemo() {
                 ? 'Use 15-minute steps. Shifts must avoid 22:30 and the 23:00–01:00 break.'
                 : 'Use 15-minute steps. Shifts cannot start or end at 22:30 or during the 23:00–01:00 break.'
             }
+            clearLabel="Clear times"
             presets={[
               { label: 'Day', start: '09:00', end: '17:00' },
               { label: 'Evening', start: '17:00', end: '22:00' },
