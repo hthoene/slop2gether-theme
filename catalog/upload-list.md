@@ -8,6 +8,8 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
 <div data-s2g-theme="daylight">
   <ul class="s2g-upload-list" role="list" aria-label="Exhibition files">
     <li role="presentation">
+      <button class="s2g-button" type="button" aria-disabled="true">Pause all (0)</button>
+      <button class="s2g-button" type="button" aria-disabled="false">Resume all (1)</button>
       <button class="s2g-button" type="button" aria-disabled="false">
         Retry failed uploads (1)
       </button>
@@ -63,7 +65,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
   attribute and the percentage span. Wait for confirmation before marking a transfer completed.
 - Place the optional size after the filename in a separate `bdi` so it can wrap independently.
   Use `formatFileSize(file.size, locale)` from `@slop2gether/theme/components/file-input.mjs`.
-- Put either or both optional batch buttons in a presentational list item before the files.
+- Put optional batch buttons in a presentational list item before the files.
   Count only matching rows. At zero, set `aria-disabled="true"` and ignore activation to keep
   focus in place. Clearing removes only `data-status="completed"` rows from the view. Keep the
   files and all other rows intact. If the list disappears, move focus to a nearby control.
@@ -92,11 +94,21 @@ export function ExhibitionUploads({
   onResume,
   onCancel,
   onRetry,
+  onPauseAll,
+  onResumeAll,
   onRetryFailed,
   onClearCompleted,
 }: Pick<
   UploadListProps,
-  'items' | 'onPause' | 'onResume' | 'onCancel' | 'onRetry' | 'onRetryFailed' | 'onClearCompleted'
+  | 'items'
+  | 'onPause'
+  | 'onResume'
+  | 'onCancel'
+  | 'onRetry'
+  | 'onPauseAll'
+  | 'onResumeAll'
+  | 'onRetryFailed'
+  | 'onClearCompleted'
 >) {
   return (
     <UploadList
@@ -106,6 +118,8 @@ export function ExhibitionUploads({
       onResume={onResume}
       onCancel={onCancel}
       onRetry={onRetry}
+      onPauseAll={onPauseAll}
+      onResumeAll={onResumeAll}
       onRetryFailed={onRetryFailed}
       onClearCompleted={onClearCompleted}
       labels={{ completed: 'Uploaded', retry: 'Try again' }}
@@ -124,8 +138,8 @@ When `onCancel` receives a queued ID, remove it from the application's queue and
 
 Use `status: 'uploading'` or `'paused'` with optional numeric `progress` from 0 to 100,
 `'failed'` with an `error` message, `'canceled'` or `'completed'`. Override any status label,
-`pause`, `resume`, `cancel`, `retry`, `retryFailed` or `clearCompleted` through `labels`. The ref and native
-attributes target the list. An empty array renders nothing.
+`pause`, `resume`, `cancel`, `retry`, `pauseAll`, `resumeAll`, `retryFailed` or `clearCompleted`
+through `labels`. The ref and native attributes target the list. An empty array renders nothing.
 
 Supply `onPause` for uploading files and `onResume` for paused files. Each receives one file ID.
 Omit both for transfers that cannot pause. Keep cancellation available in either state. Change
@@ -133,6 +147,9 @@ the status once the service confirms the action and resume from the saved offset
 
 Each optional batch action calls its handler once with matching IDs in list order.
 
+- `onPauseAll` receives only `uploading` IDs. Keep queued files waiting and save each active
+  file's progress.
+- `onResumeAll` receives only `paused` IDs. Resume each transfer from its own saved offset.
 - `onRetryFailed` retries failed uploads. Individual retry stays available for failed and
   canceled files.
 - `onClearCompleted` receives only confirmed successes, even when an active upload shows 100%.

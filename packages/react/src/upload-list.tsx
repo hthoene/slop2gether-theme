@@ -23,6 +23,8 @@ const defaults = {
   resume: 'Resume',
   cancel: 'Cancel',
   retry: 'Retry',
+  pauseAll: 'Pause all',
+  resumeAll: 'Resume all',
   retryFailed: 'Retry failed uploads',
   clearCompleted: 'Clear completed uploads',
 };
@@ -35,6 +37,8 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   onResume?: (id: string) => void;
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
+  onPauseAll?: (ids: string[]) => void;
+  onResumeAll?: (ids: string[]) => void;
   onRetryFailed?: (ids: string[]) => void;
   onClearCompleted?: (ids: string[]) => void;
   labels?: Partial<typeof defaults>;
@@ -133,6 +137,8 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     onResume,
     onCancel,
     onRetry,
+    onPauseAll,
+    onResumeAll,
     onRetryFailed,
     onClearCompleted,
     labels,
@@ -145,7 +151,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   const text = { ...defaults, ...labels };
 
   function batchAction(
-    status: 'failed' | 'completed',
+    status: 'uploading' | 'paused' | 'failed' | 'completed',
     label: string,
     onAction: (ids: string[]) => void,
   ) {
@@ -164,8 +170,10 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
 
   return (
     <ul role="list" {...props} className={classes('s2g-upload-list', className)} ref={ref}>
-      {(onRetryFailed || onClearCompleted) && (
+      {(onPauseAll || onResumeAll || onRetryFailed || onClearCompleted) && (
         <li role="presentation">
+          {onPauseAll && batchAction('uploading', text.pauseAll, onPauseAll)}
+          {onResumeAll && batchAction('paused', text.resumeAll, onResumeAll)}
           {onRetryFailed && batchAction('failed', text.retryFailed, onRetryFailed)}
           {onClearCompleted && batchAction('completed', text.clearCompleted, onClearCompleted)}
         </li>
