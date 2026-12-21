@@ -68,6 +68,14 @@
       display: none;
     }
 
+    & > li::marker {
+      color: var(--s2g-accent-text);
+    }
+
+    & > li + li {
+      margin-block-start: var(--s2g-space-2);
+    }
+
     &:has(> li > button) {
       padding-inline-start: 0;
 
@@ -77,14 +85,6 @@
         gap: var(--s2g-space-2);
         align-items: center;
       }
-    }
-
-    & > li::marker {
-      color: var(--s2g-accent-text);
-    }
-
-    & > li + li {
-      margin-block-start: var(--s2g-space-2);
     }
   }
 }
