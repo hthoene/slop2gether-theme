@@ -64,7 +64,7 @@ import {
 import { ThemePreview } from './theme-preview';
 import { ThemeVariables, type VariableFilter } from './theme-variables';
 
-export type Example = { group: string; render: ComponentType; icon: string };
+export type Example = { group: string; render: ComponentType; icon: string; fullWidth?: boolean };
 
 declare const extraExamples: Record<string, Example>;
 
@@ -131,17 +131,24 @@ const examples: Record<string, Example> = {
     icon: 'M6 6h12a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4 M9 6v12 M15 6v12',
   },
   Breadcrumbs: {
+    fullWidth: true,
     group: 'Navigation',
     render: BreadcrumbsDemo,
     icon: 'M3 12h3 M10 8l4 4-4 4 M18 12h3',
   },
   SidebarItem: { group: 'Navigation', render: SidebarDemo, icon: 'M3 5h18v14H3z M9 5v14' },
   Pagination: {
+    fullWidth: true,
     group: 'Navigation',
     render: PaginationDemo,
     icon: 'M6 8l-4 4 4 4 M18 8l4 4-4 4 M10 9l2-1v8 M10 16h4',
   },
-  Tabs: { group: 'Navigation', render: TabsDemo, icon: 'M3 19V5h8v4h10v10z M15 5h5' },
+  Tabs: {
+    fullWidth: true,
+    group: 'Navigation',
+    render: TabsDemo,
+    icon: 'M3 19V5h8v4h10v10z M15 5h5',
+  },
   FormField: { group: 'Fields', render: FormFieldDemo, icon: 'M3 4h9 M3 9h18v7H3z M3 20h9' },
   ErrorSummary: {
     group: 'Fields',
@@ -204,6 +211,7 @@ const templateCards = [
     name: 'Workspace settings',
     group: 'Templates',
     id: 'example-workspace-settings',
+    fullWidth: true,
     selector: 'SettingsPage Tabs SettingRow Disclosure DescriptionList FormSaveBar Profile Alerts',
     useWhen:
       'Review and revert individual changes across both tabs. ' +
@@ -215,6 +223,7 @@ const templateCards = [
     name: 'Website homepage',
     group: 'Templates',
     id: 'example-website-homepage',
+    fullWidth: true,
     selector:
       'WebsiteHomepage SiteHeader Hero Section SiteFooter landing page print studio workshop',
     useWhen: 'Separate the inks in a linocut, find the workshop and download a calendar reminder.',
@@ -259,6 +268,7 @@ const templateCards = [
     name: 'Notification inbox',
     group: 'Templates',
     id: 'example-notification-inbox',
+    fullWidth: true,
     selector:
       'NotificationInbox notifications unread SearchField Highlight SegmentedControl Avatar Badge ' +
       'Button EmptyState FormField Stack SettingRow Switch ignoreAccents',
@@ -271,6 +281,7 @@ const templateCards = [
     name: 'List and detail',
     group: 'Templates',
     id: 'example-list-detail',
+    fullWidth: true,
     selector:
       'ListDetail SearchField Highlight Switch Button Card Badge DescriptionList workshops ignoreAccents',
     useWhen:
@@ -282,6 +293,7 @@ const templateCards = [
     name: 'Metrics dashboard',
     group: 'Templates',
     id: 'example-metrics-dashboard',
+    fullWidth: true,
     selector:
       'MetricsDashboard SegmentedControl ResponsiveGrid Metric BarChart DataTable ' +
       'SettingRow Switch Button Stack Typography KPI date range',
@@ -293,6 +305,7 @@ const templateCards = [
     name: 'Multi-step form',
     group: 'Templates',
     id: 'example-multi-step-form',
+    fullWidth: true,
     selector:
       'MultiStepForm FormSteps ErrorSummary ResponsiveGrid FormField TextField Select Textarea ' +
       'Card DescriptionList wizard',
@@ -682,7 +695,12 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
   const label = `Reset ${card.name} example`;
 
   return (
-    <article id={card.id} tabIndex={-1} hidden={!matches.has(card)}>
+    <article
+      id={card.id}
+      tabIndex={-1}
+      hidden={!matches.has(card)}
+      data-full-width={card.fullWidth}
+    >
       {current && visit?.destinationId === card.id && (
         <a className="template-back" href={'#' + visit.source.id}>
           ← Back to {visit.source.name}

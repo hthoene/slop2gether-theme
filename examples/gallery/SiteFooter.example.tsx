@@ -72,6 +72,7 @@ function SiteFooterDemo() {
 }
 
 export default {
+  fullWidth: true,
   group: 'Navigation',
   render: SiteFooterDemo,
   icon: 'M3 4h18v16H3z M3 12h18 M6 16h4 M14 16h4',

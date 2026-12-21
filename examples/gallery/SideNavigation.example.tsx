@@ -98,6 +98,7 @@ function SideNavigationDemo() {
 }
 
 export default {
+  fullWidth: true,
   group: 'Navigation',
   render: SideNavigationDemo,
   icon: 'M3 4h18v16H3z M11 4v16 M6 8h2 M6 12h2 M6 16h2',

@@ -67,6 +67,7 @@ function SiteHeaderDemo() {
 }
 
 export default {
+  fullWidth: true,
   group: 'Navigation',
   render: SiteHeaderDemo,
   icon: 'M3 5h18v14H3z M3 11h18 M6 8h3 M14 8h1 M17 8h1',

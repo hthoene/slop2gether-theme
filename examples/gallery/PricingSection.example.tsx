@@ -48,6 +48,7 @@ function PricingSectionDemo() {
 }
 
 export default {
+  fullWidth: true,
   group: 'Layout',
   render: PricingSectionDemo,
   icon: 'M3 5h10 M17 5h4 M3 12h7 M17 12h4 M3 19h12 M17 19h4',
