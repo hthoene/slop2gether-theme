@@ -3,6 +3,7 @@ import {
   useId,
   useLayoutEffect,
   useRef,
+  type AriaAttributes,
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react';
@@ -91,7 +92,7 @@ function columnSize({ minWidth = 96, maxWidth = 640, width, ...props }: ColumnRe
   };
 }
 
-function isHeaderDisabled(props: TableColumnHeaderProps) {
+function isAriaDisabled(props: AriaAttributes) {
   return props['aria-disabled'] === true || props['aria-disabled'] === 'true';
 }
 
@@ -144,7 +145,7 @@ export const TableColumnHeader = forwardRef<HTMLTableCellElement, TableColumnHea
         ref={ref}
       >
         {children}
-        {size && <ColumnResizer {...size} disabled={isHeaderDisabled(props)} />}
+        {size && <ColumnResizer {...size} disabled={isAriaDisabled(props)} />}
       </th>
     );
   },
@@ -171,7 +172,7 @@ export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderPro
     { children, direction, sortHints, onSortChange, onSortClear, className, ...props },
     ref,
   ) {
-    const disabled = isHeaderDisabled(props);
+    const disabled = isAriaDisabled(props);
     const nextDirection = direction === 'ascending' ? 'descending' : 'ascending';
     const clear = direction === 'descending' ? onSortClear : undefined;
     const action = clear ? 'clear' : nextDirection;
@@ -278,6 +279,7 @@ export function ExpandableTableRow<Id extends string | number>({
   const headingId = useId();
   const detailsId = useId();
   const expanded = expandedIds.has(rowId);
+  const disabled = isAriaDisabled(props);
 
   function toggle() {
     const next = new Set(expandedIds);
@@ -291,7 +293,13 @@ export function ExpandableTableRow<Id extends string | number>({
       <tr {...props}>
         {selectionCell}
         <th className="s2g-table-toggle" scope="row" id={headingId}>
-          <button type="button" aria-expanded={expanded} aria-controls={detailsId} onClick={toggle}>
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            aria-disabled={disabled || undefined}
+            onClick={disabled ? undefined : toggle}
+          >
             {label}
           </button>
         </th>

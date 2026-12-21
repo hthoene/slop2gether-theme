@@ -231,11 +231,12 @@ type ReportTableProps = ReportHeadersProps &
 
 function PageDetailsButton({ items, expansion }: Pick<ReportTableProps, 'items' | 'expansion'>) {
   const { expandedIds, onExpansionChange } = expansion;
-  const allExpanded = items.every(({ file }) => expandedIds.has(file));
+  const unlocked = items.filter(({ locked }) => !locked);
+  const allExpanded = unlocked.length > 0 && unlocked.every(({ file }) => expandedIds.has(file));
 
   function toggle() {
     const next = new Set(expandedIds);
-    for (const { file } of items) {
+    for (const { file } of unlocked) {
       if (allExpanded) next.delete(file);
       else next.add(file);
     }
@@ -243,8 +244,8 @@ function PageDetailsButton({ items, expansion }: Pick<ReportTableProps, 'items' 
   }
 
   return (
-    <Button onClick={toggle} style={{ flex: '0 1 16rem' }}>
-      {allExpanded ? 'Hide' : 'Show'} all details on this page
+    <Button disabled={!unlocked.length} onClick={toggle} style={{ flex: '0 1 16rem' }}>
+      {allExpanded ? 'Hide' : 'Show'} unlocked details on this page
     </Button>
   );
 }
@@ -297,6 +298,7 @@ function ReportTable({
         {items.map(({ title, fields, locked, ...values }) => (
           <ExpandableTableRow
             key={values.file}
+            aria-disabled={locked}
             rowId={values.file}
             label={
               <span>

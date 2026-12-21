@@ -341,8 +341,8 @@ name that identifies its scope or matches the visible row label.
 ```
 
 - Tab to a checkbox and press Space, or click its label. Checked rows are highlighted.
-- Disable the checkbox for a locked row and mark the row label as locked. Preserve the
-  checkbox's current state and keep other actions such as expanding details available.
+- To lock selection alone, disable the checkbox and mark the row label as locked. Preserve
+  the checkbox's current state and keep other actions such as expanding details available.
 - Track selected IDs across sorting, filtering and pagination. Derive the header state from
   visible, enabled rows only. Disable and uncheck the header if there are no such rows.
   Otherwise set `checked` when all of them are selected and the DOM property `indeterminate`
@@ -507,6 +507,7 @@ Keep selection and other actions outside the button.
 
 - Tab to the row label and press Enter or Space, or tap the label. On click, toggle
   `aria-expanded` and the detail row's `hidden` attribute together. Keep focus on the button.
+  To lock the toggle, set `aria-disabled="true"` on the button and ignore clicks.
 - Use unique IDs for each heading and detail row. Move both rows together when sorting.
   Count all visible columns in `colspan`, including selection. Keep the inner `div` so long
   details wrap without resizing the columns.
@@ -517,6 +518,11 @@ In React, render one `ExpandableTableRow` per record. Use text or non-interactiv
 such as [Highlight](highlight.md) for the button's `label`. Pass an optional `TableSelectionCell` as
 `selectionCell` and the cells after the row label as children. The component links both rows
 and calls `onExpansionChange` with a new set. Native row attributes apply to the main row.
+
+Set `aria-disabled` to `true` or `"true"` on `ExpandableTableRow` to lock its details button.
+The button stays focusable. Clicks, taps, Enter and Space leave the details open or closed
+without calling `onExpansionChange`. The row still follows changes to `expandedIds`. Skip
+locked rows in page actions when those actions should also preserve their state.
 
 ```tsx
 import { useState } from 'react';
