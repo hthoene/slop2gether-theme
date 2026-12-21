@@ -12,33 +12,6 @@
     gap: var(--s2g-magazine-index-gap, var(--s2g-space-8));
   }
 
-  & > .s2g-magazine-index-lead {
-    flex: 3 1 24rem;
-    container-type: inline-size;
-    font-size: var(--s2g-font-size-lg);
-
-    & > :is(img, picture, svg),
-    & > picture > img {
-      display: block;
-      inline-size: 100%;
-      block-size: auto;
-    }
-
-    & > :is(h1, h2, h3, h4, h5, h6) {
-      font-size: var(--s2g-magazine-index-lead-size, clamp(var(--s2g-font-size-xl), 8cqi, 3rem));
-      letter-spacing: -0.035em;
-      line-height: 1.14;
-
-      &:not(:first-child) {
-        margin-block-start: var(--s2g-space-4);
-      }
-
-      & + p {
-        margin-block-start: var(--s2g-space-4);
-      }
-    }
-  }
-
   & > ul {
     flex: 2 1 17rem;
     min-inline-size: 0;
@@ -78,6 +51,33 @@
       &.s2g-magazine-index-meta {
         font-size: var(--s2g-font-size-body);
         color: var(--s2g-text-muted);
+      }
+    }
+  }
+
+  & > .s2g-magazine-index-lead {
+    flex: 3 1 24rem;
+    container-type: inline-size;
+    font-size: var(--s2g-font-size-lg);
+
+    & > :is(img, picture, svg),
+    & > picture > img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+    }
+
+    & > :is(h1, h2, h3, h4, h5, h6) {
+      font-size: var(--s2g-magazine-index-lead-size, clamp(var(--s2g-font-size-xl), 8cqi, 3rem));
+      letter-spacing: -0.035em;
+      line-height: 1.14;
+
+      &:not(:first-child) {
+        margin-block-start: var(--s2g-space-4);
+      }
+
+      & + p {
+        margin-block-start: var(--s2g-space-4);
       }
     }
   }
