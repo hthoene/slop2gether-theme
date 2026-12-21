@@ -1,5 +1,5 @@
 import { forwardRef, useId, type ReactNode } from 'react';
-import { isTimeRangeReversed } from '@slop2gether/theme/components/time-field.mjs';
+import { getTimeRangeState } from '@slop2gether/theme/components/time-field.mjs';
 import { classes } from './control.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
@@ -18,6 +18,8 @@ export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     startName?: string;
     endName?: string;
     allowOvernight?: boolean;
+    maxMinutes?: number;
+    maxMinutesError?: string;
     orderError?: string;
     overnightHint?: string;
   };
@@ -34,6 +36,8 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       startName,
       endName,
       allowOvernight = false,
+      maxMinutes,
+      maxMinutesError = `Choose a range of ${maxMinutes} ${maxMinutes === 1 ? 'minute' : 'minutes'} or less.`,
       orderError = 'Choose an end time at or after the start time.',
       overnightHint = 'Ends the next day.',
       required,
@@ -48,8 +52,11 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
   ) {
     const messageId = useId();
     const fieldProps = { form: group.form, min, max, step, disabledTimes, required };
-    const reversed = isTimeRangeReversed(value.start, value.end);
-    const invalid = reversed && !allowOvernight;
+    const state = getTimeRangeState({ ...value, allowOvernight, maxMinutes });
+    let error = '';
+    if (state === 'orderError') error = orderError;
+    if (state === 'tooLong') error = maxMinutesError;
+    const message = state === 'overnight' ? overnightHint : error;
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-time-range-field', className)}>
@@ -70,18 +77,18 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
               pickerLabel={endPickerLabel}
               value={value.end}
               onChange={(event) => onValueChange({ ...value, end: event.currentTarget.value })}
-              aria-invalid={invalid || undefined}
-              aria-describedby={reversed ? messageId : undefined}
-              validationError={invalid ? orderError : undefined}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={message ? messageId : undefined}
+              validationError={error}
             />
           </FormField>
         </div>
         <div
-          className={invalid ? 's2g-form-field-error' : 's2g-form-field-hint'}
+          className={error ? 's2g-form-field-error' : 's2g-form-field-hint'}
           id={messageId}
           aria-live="polite"
         >
-          {reversed && (invalid ? orderError : overnightHint)}
+          {message}
         </div>
       </FormGroup>
     );
