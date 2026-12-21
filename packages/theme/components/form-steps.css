@@ -95,4 +95,10 @@
       color: inherit;
     }
   }
+
+  & > li[data-error='true'] small,
+  & > li[data-error='true']:not([aria-current='step']) [aria-hidden='true'] {
+    color: var(--s2g-danger);
+    font-weight: var(--s2g-weight-semibold);
+  }
 }
