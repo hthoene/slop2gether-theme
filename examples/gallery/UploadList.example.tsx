@@ -4,6 +4,7 @@ import type { Example } from './gallery';
 
 const initial: UploadItem[] = [
   { id: 'cover', name: 'Spring cover.jpg', size: 2_400_000, status: 'uploading', progress: 68 },
+  { id: 'trailer', name: 'Trailer.mp4', size: 15_800_000, status: 'uploading', progress: 22 },
   { id: 'program', name: 'Program.pdf', size: 540_000, status: 'queued' },
   { id: 'guide', name: 'Audio guide.mp3', size: 8_100_000, status: 'paused', progress: 35 },
   { id: 'notes', name: 'Studio notes.pdf', size: 840_000, status: 'completed' },
@@ -60,6 +61,8 @@ function UploadListDemo() {
         onResume={(id) => update([id], 'uploading')}
         onCancel={(id) => update([id], 'canceled')}
         onRetry={(id) => update([id], 'uploading')}
+        onPauseAll={(ids) => update(ids, 'paused')}
+        onResumeAll={(ids) => update(ids, 'uploading')}
         onRetryFailed={(ids) => update(ids, 'uploading')}
         onClearCompleted={clearCompleted}
       />
