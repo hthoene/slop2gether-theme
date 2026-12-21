@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Button, Checkbox, Radio, SegmentedControl, Switch } from '@slop2gether/react';
 
-function ChoiceForm({
+export function ChoiceForm({
   label,
   children,
 }: {
@@ -106,21 +106,25 @@ export function CheckboxDemo() {
 
 export function RadioDemo() {
   return (
-    <fieldset className="s2g-choice-group">
-      <legend>Export format</legend>
-      <label className="s2g-choice">
-        <Radio name="format" value="pdf" defaultChecked />
-        PDF document
-      </label>
-      <label className="s2g-choice">
-        <Radio name="format" value="md" />
-        Markdown
-      </label>
-      <label className="s2g-choice">
-        <Radio name="format" value="html" disabled />
-        HTML (coming soon)
-      </label>
-    </fieldset>
+    <ChoiceForm label="Radio mode">
+      {(readOnly) => (
+        <fieldset className="s2g-choice-group">
+          <legend>Export format{readOnly && ' (read only)'}</legend>
+          <label className="s2g-choice">
+            <Radio readOnly={readOnly} name="format" value="pdf" defaultChecked />
+            PDF document
+          </label>
+          <label className="s2g-choice">
+            <Radio readOnly={readOnly} name="format" value="md" />
+            Markdown
+          </label>
+          <label className="s2g-choice">
+            <Radio readOnly={readOnly} name="format" value="html" disabled />
+            HTML (coming soon)
+          </label>
+        </fieldset>
+      )}
+    </ChoiceForm>
   );
 }
 
