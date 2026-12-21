@@ -59,10 +59,22 @@ if (import.meta.main) {
       {
         ...readExamples(join(catalog, component.spec)),
         stylesheets: stylesheetImports(component),
+        importedBy: { direct: [], indirect: [] },
         variables: componentTokens(component, catalog),
       },
     ]),
   );
+  const byStylesheet = new Map(
+    Object.values(examples).map((example) => [example.stylesheets.stylesheet, example]),
+  );
+  for (const name of Object.keys(examples).sort()) {
+    const { stylesheets } = examples[name];
+    for (const kind of ['direct', 'indirect']) {
+      for (const path of stylesheets[kind]) {
+        byStylesheet.get(path)?.importedBy[kind].push(stylesheets.stylesheet);
+      }
+    }
+  }
   const templates = {
     'Workspace settings': 'settings-page.tsx',
     'Activity history': 'activity-history.tsx',
