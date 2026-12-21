@@ -139,7 +139,8 @@ h1 {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
   gap: var(--s2g-space-4);
 
-  &[data-width='auto'] > :is(#example-side-navigation, #example-responsive-grid) {
+  &[data-width='auto']
+    > :is(#example-side-navigation, #example-responsive-grid, #example-resizable-panels) {
     grid-column: 1 / -1;
   }
 
