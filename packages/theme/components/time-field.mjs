@@ -13,6 +13,11 @@ function parse(text) {
   return hours * hour + minutes * minute + seconds * second + Number(fraction.padEnd(3, '0'));
 }
 
+export function isSameTime(left, right) {
+  const time = parse(left);
+  return time !== null && time === parse(right);
+}
+
 export function isTimeRangeReversed(start, end) {
   return getTimeRangeState({ start, end }) === 'orderError';
 }

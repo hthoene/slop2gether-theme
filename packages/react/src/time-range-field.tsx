@@ -1,17 +1,22 @@
 import { forwardRef, useId, useState, type ReactNode } from 'react';
 import { formatDuration } from '@slop2gether/theme/components/duration.mjs';
-import { getTimeRangeDetails } from '@slop2gether/theme/components/time-field.mjs';
+import { getTimeRangeDetails, isSameTime } from '@slop2gether/theme/components/time-field.mjs';
+import { Button } from './button.js';
 import { classes } from './control.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
+import { Stack } from './stack.js';
 import { TimeField, type TimeFieldProps } from './time-field.js';
 
 export type TimeRange = { start: string; end: string };
+
+export type TimeRangePreset = TimeRange & { label: string };
 
 export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
   Pick<TimeFieldProps, 'min' | 'max' | 'step' | 'disabledTimes' | 'required'> & {
     value: TimeRange;
     onValueChange: (range: TimeRange) => void;
+    presets?: readonly TimeRangePreset[];
     startLabel?: ReactNode;
     endLabel?: ReactNode;
     startPickerLabel?: string;
@@ -36,11 +41,47 @@ function durationLabel(milliseconds: number) {
   return ['Duration:', label, remainder && `${remainder} ms`].filter(Boolean).join(' ');
 }
 
+function RangePresets({
+  presets,
+  value,
+  onValueChange,
+  isAvailable,
+}: Pick<TimeRangeFieldProps, 'presets' | 'value' | 'onValueChange'> & {
+  isAvailable: (range: TimeRange) => boolean;
+}) {
+  if (!presets?.length) return null;
+  const current = presets.findIndex(
+    ({ start, end }) => isSameTime(start, value.start) && isSameTime(end, value.end),
+  );
+
+  return (
+    <Stack className="s2g-time-range-presets" direction="row" gap="small">
+      {presets.map(({ label, start, end }, index) => {
+        const disabled = !isAvailable({ start, end });
+        const active = !disabled && current === index;
+
+        return (
+          <Button
+            key={label}
+            disabled={disabled}
+            variant={active ? 'primary' : 'secondary'}
+            aria-current={active || undefined}
+            onClick={() => onValueChange({ start, end })}
+          >
+            {label}
+          </Button>
+        );
+      })}
+    </Stack>
+  );
+}
+
 export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProps>(
   function TimeRangeField(
     {
       value,
       onValueChange,
+      presets,
       startLabel = 'Start time',
       endLabel = 'End time',
       startPickerLabel = 'Choose start time',
@@ -68,14 +109,8 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
     const messageId = useId();
     const fieldProps = { form: group.form, min, max, step, disabledTimes, required };
     const [stepBase] = useState(value);
-    const { state, durationMs } = getTimeRangeDetails({
-      ...value,
-      allowOvernight,
-      minMinutes,
-      maxMinutes,
-      ...fieldProps,
-      stepBase,
-    });
+    const rules = { ...fieldProps, stepBase, allowOvernight, minMinutes, maxMinutes };
+    const { state, durationMs } = getTimeRangeDetails({ ...value, ...rules });
     let error = '';
     if (state === 'orderError') error = orderError;
     if (state === 'tooShort') error = minMinutesError;
@@ -87,6 +122,12 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-time-range-field', className)}>
+        <RangePresets
+          presets={presets}
+          value={value}
+          onValueChange={onValueChange}
+          isAvailable={(range) => getTimeRangeDetails({ ...range, ...rules }).durationMs !== null}
+        />
         <div className="s2g-time-range-inputs">
           <FormField label={startLabel}>
             <TimeField
