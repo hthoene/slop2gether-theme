@@ -1,5 +1,13 @@
 import { useRef, useState } from 'react';
-import { Button, FormField, Notice, SegmentedControl, Stack, TextField } from '@slop2gether/react';
+import {
+  Button,
+  FormField,
+  Notice,
+  SegmentedControl,
+  Stack,
+  Switch,
+  TextField,
+} from '@slop2gether/react';
 
 const notices = [
   {
@@ -24,6 +32,7 @@ const notices = [
 
 export function NoticeDemo() {
   const [selected, setSelected] = useState('all');
+  const [locked, setLocked] = useState(false);
   const filename = useRef<HTMLInputElement>(null);
   const [dismissed, setDismissed] = useState<string[]>([]);
   const visible = notices.filter(
@@ -49,12 +58,17 @@ export function NoticeDemo() {
       <FormField label="Export file name">
         <TextField ref={filename} defaultValue="notes.csv" />
       </FormField>
+      <label className="row">
+        Lock close buttons
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <Stack role="status">
         {visible.map(({ variant, label, message }) => (
           <Notice
             key={variant}
             variant={variant}
             label={label}
+            aria-disabled={locked}
             onDismiss={() => updateDismissed([...dismissed, variant])}
           >
             <bdi>{message}</bdi>

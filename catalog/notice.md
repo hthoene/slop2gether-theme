@@ -27,9 +27,10 @@ the user can safely continue without the message. Keep the form mounted and hide
 </div>
 ```
 
-Handle the button's `click` in your app. Move focus to a related control when removing the
-notice. For a permanent notice, place the strong label directly inside `.s2g-notice` and omit
-the header and button.
+Handle the button's `click` in your app. To pause dismissal in HTML, set `aria-disabled="true"`
+on the button and ignore clicks while it is disabled. Move focus to a related control when
+removing the notice. For a permanent notice, place the strong label directly inside
+`.s2g-notice` and omit the header and button.
 
 In React, providing `onDismiss` adds the button. The parent controls visibility. Set
 `dismissLabel` to a localized action and target (defaults to "Dismiss" followed by the label).
@@ -96,8 +97,11 @@ export function SenderNotice({ saveFailed }: { saveFailed: boolean }) {
   `role="status"` for routine updates. Reserve `role="alert"` for urgent new failures.
   For feedback about a single field, associate its message using `aria-describedby`.
 - **Keyboard** — The notice itself has no tab stop. Tab reaches the optional close button.
-  Enter and Space dismiss without submitting or resetting the form. If a link is needed,
+  When enabled, Enter and Space dismiss without submitting or resetting the form. If a link is needed,
   use a native anchor with a descriptive name. Tab reaches it and Enter follows it.
+- **Disabled dismissal** — Set `aria-disabled` to `true` or `"true"` on React `Notice`. The built-in
+  close button stays focusable. Clicks, taps, Enter and Space leave the notice in place without
+  calling `onDismiss`. Set the prop to `false` or remove it to allow dismissal again.
 - **Layout** — Labels wrap beside the button and clear the folded corner in both directions.
   The fold and tint use neutral ink for information and independent status colors for
   warnings and errors. Override `--s2g-notice-padding`
