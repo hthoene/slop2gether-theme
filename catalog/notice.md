@@ -22,7 +22,7 @@ the user can safely continue without the message. Keep the form mounted and hide
         </span>
       </button>
     </div>
-    Scheduled emails keep their current sender.
+    <div class="s2g-notice-body">Scheduled emails keep their current sender.</div>
   </div>
 </div>
 ```
@@ -30,7 +30,7 @@ the user can safely continue without the message. Keep the form mounted and hide
 Handle the button's `click` in your app. To pause dismissal in HTML, set `aria-disabled="true"`
 on the button and ignore clicks while it is disabled. Move focus to a related control when
 removing the notice. For a permanent notice, place the strong label directly inside
-`.s2g-notice` and omit the header and button.
+`.s2g-notice` and omit the header and button. Keep the message in `.s2g-notice-body`.
 
 In React, providing `onDismiss` adds the button. The parent controls visibility. Set
 `dismissLabel` to a localized action and target (defaults to "Dismiss" followed by the label).
@@ -102,8 +102,9 @@ export function SenderNotice({ saveFailed }: { saveFailed: boolean }) {
 - **Disabled dismissal** — Set `aria-disabled` to `true` or `"true"` on React `Notice`. The built-in
   close button stays focusable. Clicks, taps, Enter and Space leave the notice in place without
   calling `onDismiss`. Set the prop to `false` or remove it to allow dismissal again.
-- **Layout** — Labels wrap beside the button and clear the folded corner in both directions.
-  The fold and tint use neutral ink for information and independent status colors for
-  warnings and errors. Override `--s2g-notice-padding`
-  (default `var(--s2g-space-3) var(--s2g-space-4)`) or `--s2g-notice-color` (fold and
-  background tint) on the notice or its container. Check text contrast in both modes.
+- **Layout** — The label and message share a column beside a decorative status icon. The
+  theme supplies a circled i, a warning triangle or an octagon with a cross. Keep the
+  meaning in the label for people who cannot see the icon.
+- **Customization** — Set `--s2g-notice-padding` (default `var(--s2g-space-3) var(--s2g-space-4)`)
+  or `--s2g-notice-color` on the notice or its container. The color changes only the icon.
+  Check its contrast against `--s2g-surface` in both modes.
