@@ -30,10 +30,14 @@ export function ButtonDemo() {
           Add copy
         </Button>
         <Button onClick={() => setCopies(copies - 1)} disabled={adding || copies === 0}>
-          Remove
+          Remove one
         </Button>
-        <Button onClick={() => setCopies(0)} disabled={adding || copies === 0}>
-          Clear
+        <Button
+          variant="destructive"
+          onClick={() => setCopies(0)}
+          disabled={adding || copies === 0}
+        >
+          Permanently delete all copies
         </Button>
       </div>
       <p role="status">{adding ? 'Adding copy…' : `Copies: ${copies}`}</p>

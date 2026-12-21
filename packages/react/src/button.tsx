@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
 
 export type ButtonProps = ControlProps<'button'> & {
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'destructive';
   loading?: boolean;
 };
 
