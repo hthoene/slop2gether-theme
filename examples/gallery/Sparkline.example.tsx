@@ -15,7 +15,7 @@ const trends = [
     delayed: true,
     goal: 0,
     range: { label: 'Range', lower: -4, upper: 4 },
-    readings: [6, 3, -3, -6, -1, 4, 8, 3, -2, -7, -4, -3, 1, 5],
+    readings: [6, 3, -3, -6, -1, 4, 8, 3, -2, -7, -4, -3, 1, 0],
   },
 ];
 
@@ -24,6 +24,7 @@ type TrendProps = (typeof trends)[number] & {
   missing: boolean;
   shared: boolean;
   showTargets: boolean;
+  showTargetDifference: boolean;
   showRanges: boolean;
   showZero: boolean;
   highlightLatest: boolean;
@@ -40,6 +41,7 @@ function Trend({
   missing,
   shared,
   showTargets,
+  showTargetDifference,
   showRanges,
   showZero,
   highlightLatest,
@@ -66,6 +68,8 @@ function Trend({
           <Sparkline
             values={values}
             target={showTargets ? { label: 'Target', value: goal } : undefined}
+            showTargetDifference={showTargetDifference}
+            targetDifferenceLabel="vs target"
             targetRange={showRanges ? range : undefined}
             zeroLine={showZero}
             highlightLatest={highlightLatest}
@@ -85,6 +89,7 @@ function SparklineDemo() {
   const [scale, setScale] = useState('auto');
   const [missing, setMissing] = useState(true);
   const [showTargets, setShowTargets] = useState(true);
+  const [showTargetDifference, setShowTargetDifference] = useState(true);
   const [showRanges, setShowRanges] = useState(true);
   const [showZero, setShowZero] = useState(true);
   const [highlightLatest, setHighlightLatest] = useState(true);
@@ -122,6 +127,14 @@ function SparklineDemo() {
         />
       </label>
       <label className="row">
+        Show difference from target
+        <Switch
+          checked={showTargetDifference}
+          disabled={!showTargets}
+          onChange={(event) => setShowTargetDifference(event.currentTarget.checked)}
+        />
+      </label>
+      <label className="row">
         Show target ranges
         <Switch
           checked={showRanges}
@@ -154,6 +167,7 @@ function SparklineDemo() {
           missing={missing}
           shared={scale === 'shared'}
           showTargets={showTargets}
+          showTargetDifference={showTargetDifference}
           showRanges={showRanges}
           showZero={showZero}
           highlightLatest={highlightLatest}

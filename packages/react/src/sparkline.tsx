@@ -4,6 +4,9 @@ import { classes, type ControlProps } from './control.js';
 export type SparklineProps = Omit<ControlProps<'span'>, 'children'> & {
   label: string;
   target?: { label: string; value: number };
+  showTargetDifference?: boolean;
+  targetDifferenceLabel?: string;
+  formatTargetDifference?: (difference: number) => string;
   targetRange?: { label: string; lower: number; upper: number };
   zeroLine?: boolean;
   highlightLatest?: boolean;
@@ -15,6 +18,10 @@ export type SparklineProps = Omit<ControlProps<'span'>, 'children'> & {
   max?: number;
   values: readonly (number | null)[];
 };
+
+function signedDifference(value: number) {
+  return value > 0 ? `+${value}` : String(value);
+}
 
 function chartData(
   values: SparklineProps['values'],
@@ -71,6 +78,9 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
     label,
     values,
     target,
+    showTargetDifference,
+    targetDifferenceLabel,
+    formatTargetDifference = signedDifference,
     targetRange,
     zeroLine,
     highlightLatest,
@@ -88,9 +98,20 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
   const data = chartData(values, min, max, target, targetRange);
   if (!data) return null;
   const { points, lowest, highest, validTarget, targetY, zeroY, band } = data;
-  const latest = highlightLatest && points[data.latestIndex];
+  const lastReading = points[data.latestIndex];
+  const latest = highlightLatest && lastReading;
+  const delta =
+    showTargetDifference && validTarget && lastReading
+      ? lastReading.value - validTarget.value
+      : NaN;
+  const difference = validTarget &&
+    Number.isFinite(delta) && {
+      label: targetDifferenceLabel ?? `vs ${validTarget.label}`,
+      text: formatTargetDifference(delta),
+    };
   const details = [];
   if (validTarget) details.push(`${validTarget.label} ${formatValue(validTarget.value)}`);
+  if (difference) details.push(`${difference.label} ${difference.text}`);
   if (band) {
     details.push(`${band.label} ${formatValue(band.lower)} – ${formatValue(band.upper)}`);
   }
@@ -136,6 +157,11 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
           })}
         {latest && <circle data-latest="" cx={latest.x} cy={latest.y} r="3" />}
       </svg>
+      {difference && (
+        <span data-target-difference="">
+          <bdi>{difference.label}</bdi> <bdi>{difference.text}</bdi>
+        </span>
+      )}
     </span>
   );
 });
