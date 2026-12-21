@@ -43,7 +43,7 @@ function renderHeader(header, view, step) {
   }
 }
 
-export function connectCalendarNavigation(header, month, browse) {
+export function connectCalendarNavigation(header, month, browse, todayButton) {
   const toggle = header.children[1];
   const panel = header.ownerDocument.createElement('div');
   panel.className = 's2g-calendar-choices';
@@ -70,6 +70,15 @@ export function connectCalendarNavigation(header, month, browse) {
       group.querySelector('[tabindex="0"]').focus();
     }
   }
+  if (todayButton) {
+    todayButton.disabled = month.today.disabled;
+    todayButton.ariaDisabled = String(month.today.disabled);
+    todayButton.onclick = () => {
+      if (month.today.disabled) return;
+      close();
+      browse(month.today.date, true);
+    };
+  }
   toggle.onclick = () => (panel.parentNode ? close() : show(undefined, 'year'));
   header.onkeydown = (event) => {
     if (!panel.parentNode || event.key !== 'Escape') return;
@@ -82,6 +91,7 @@ export function connectCalendarNavigation(header, month, browse) {
   return () => {
     panel.remove();
     header.onkeydown = null;
+    if (todayButton) todayButton.onclick = null;
     for (const button of header.children) button.onclick = null;
   };
 }

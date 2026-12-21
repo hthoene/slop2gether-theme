@@ -129,6 +129,7 @@ export function calendarMonth(cursor, options = {}) {
   const month = format({ month: 'long', year: 'numeric' });
   const start = weekStartsOn ?? firstWeekday(month.resolvedOptions().locale);
   const clamp = (date) => (date < min ? min : date > max ? max : date);
+  const today = options.today ?? localCalendarDate();
   const active = clamp(cursor);
   const current = new Date(active);
   const first = new Date(current);
@@ -165,6 +166,7 @@ export function calendarMonth(cursor, options = {}) {
   return {
     active,
     label: month.format(current),
+    today: { date: today, disabled: today !== clamp(today) },
     previous: adjacent(-1),
     next: adjacent(1),
     move,

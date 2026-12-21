@@ -148,6 +148,15 @@
     }
   }
 
+  & > button {
+    margin-block-start: var(--s2g-space-2);
+    padding-inline: var(--s2g-space-2);
+    border-color: var(--s2g-border);
+    color: var(--s2g-accent-text);
+    font-weight: var(--s2g-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
   & > div:has(.s2g-calendar-choices) {
     row-gap: var(--s2g-space-2);
     margin-block-end: 0;

@@ -37,6 +37,7 @@ function CalendarDemo() {
       </label>
       <VisitCalendar
         mode={mode}
+        todayLabel={locale === 'ar-EG' ? 'اليوم' : locale === 'de-DE' ? 'Heute' : 'Today'}
         locale={locale}
         dir={locale === 'ar-EG' ? 'rtl' : 'ltr'}
         showWeekNumbers={showWeekNumbers}
@@ -46,7 +47,10 @@ function CalendarDemo() {
   );
 }
 
-type VisitProps = Pick<CalendarProps, 'locale' | 'dir' | 'weekStartsOn' | 'showWeekNumbers'> & {
+type VisitProps = Pick<
+  CalendarProps,
+  'locale' | 'dir' | 'weekStartsOn' | 'showWeekNumbers' | 'todayLabel'
+> & {
   mode: string;
 };
 

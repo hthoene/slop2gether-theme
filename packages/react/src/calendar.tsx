@@ -27,41 +27,58 @@ type Selection<T> = {
 export type CalendarProps = Omit<ControlProps<'div'>, 'children' | 'defaultValue'> &
   CalendarOptions & {
     label: string;
-    today?: string;
+    todayLabel?: string;
     isDateDisabled?: (date: string) => boolean;
   } & (({ mode?: 'single' } & Selection<string>) | ({ mode: 'range' } & Selection<CalendarRange>));
 
-function CalendarHeader({ month, browse }: Pick<GridProps, 'month' | 'browse'>) {
-  const header = useRef<HTMLDivElement>(null);
-  useEffect(() => connectCalendarNavigation(header.current!, month, browse), [month, browse]);
+function MonthArrow({ target }: { target: GridProps['month']['previous'] }) {
+  return (
+    <button type="button" aria-label={target.label} aria-disabled={target.disabled}>
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
+        <path d="m6 3 5 5-5 5" />
+      </svg>
+    </button>
+  );
+}
 
-  function button(step: 'previous' | 'next') {
-    const target = month[step];
-    return (
-      <button type="button" aria-label={target.label} aria-disabled={target.disabled}>
-        <svg
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          aria-hidden="true"
-        >
-          <path d="m6 3 5 5-5 5" />
-        </svg>
-      </button>
-    );
-  }
+function CalendarView({ todayLabel, ...grid }: GridProps & { todayLabel?: string }) {
+  const { month, browse } = grid;
+  const header = useRef<HTMLDivElement>(null);
+  const todayButton = useRef<HTMLButtonElement>(null);
+  useEffect(
+    () => connectCalendarNavigation(header.current!, month, browse, todayButton.current),
+    [month, browse, todayLabel],
+  );
 
   return (
-    <div ref={header}>
-      {button('previous')}
-      <button type="button" aria-expanded="false">
-        <strong aria-live="polite" aria-atomic="true">
-          {month.label}
-        </strong>
-      </button>
-      {button('next')}
-    </div>
+    <>
+      <div ref={header}>
+        <MonthArrow target={month.previous} />
+        <button type="button" aria-expanded="false">
+          <strong aria-live="polite" aria-atomic="true">
+            {month.label}
+          </strong>
+        </button>
+        <MonthArrow target={month.next} />
+      </div>
+      <CalendarGrid {...grid} />
+      {todayLabel && (
+        <button
+          ref={todayButton}
+          type="button"
+          disabled={month.today.disabled}
+          aria-disabled={month.today.disabled}
+        >
+          {todayLabel}
+        </button>
+      )}
+    </>
   );
 }
 
@@ -73,8 +90,8 @@ function useCalendar(
   const [view, setView] = useState({ selected, cursor: selected || today });
   if (selected !== view.selected) setView({ selected, cursor: selected || today });
   const month = useMemo(
-    () => calendarMonth(view.cursor, { locale, weekStartsOn, showWeekNumbers, min, max }),
-    [view.cursor, locale, weekStartsOn, showWeekNumbers, min, max],
+    () => calendarMonth(view.cursor, { today, locale, weekStartsOn, showWeekNumbers, min, max }),
+    [view.cursor, today, locale, weekStartsOn, showWeekNumbers, min, max],
   );
   const focusPending = useRef(false);
 
@@ -103,7 +120,7 @@ function useCalendar(
     }
   }
 
-  return { month, browse, navigate, focusDay, today, selected };
+  return { month, browse, navigate, focusDay, selected };
 }
 
 type GridProps = ReturnType<typeof useCalendar> & {
@@ -144,7 +161,7 @@ function WeekNumber({ month, row }: { month: GridProps['month']; row: number }) 
 }
 
 function CalendarGrid(props: GridProps) {
-  const { month, navigate, focusDay, today, selected, select, range, browse } = props;
+  const { month, navigate, focusDay, selected, select, range, browse } = props;
   return (
     <table role="grid" aria-label={month.label} aria-multiselectable={range ? true : undefined}>
       <Weekdays month={month} />
@@ -164,7 +181,7 @@ function CalendarGrid(props: GridProps) {
                     type="button"
                     ref={active ? focusDay : undefined}
                     tabIndex={active ? 0 : -1}
-                    aria-current={day.date === today ? 'date' : undefined}
+                    aria-current={day.date === month.today.date ? 'date' : undefined}
                     aria-label={day.label}
                     disabled={day.outside}
                     aria-disabled={disabled}
@@ -218,6 +235,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
   const {
     label,
     today = localCalendarDate(),
+    todayLabel,
     locale,
     weekStartsOn,
     showWeekNumbers,
@@ -242,8 +260,13 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
       ref={ref}
       className={classes('s2g-calendar', className)}
     >
-      <CalendarHeader month={grid.month} browse={grid.browse} />
-      <CalendarGrid {...grid} range={range} select={choose} isDateDisabled={isDateDisabled} />
+      <CalendarView
+        {...grid}
+        todayLabel={todayLabel}
+        range={range}
+        select={choose}
+        isDateDisabled={isDateDisabled}
+      />
     </div>
   );
 });
