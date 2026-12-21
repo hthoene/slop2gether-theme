@@ -3,12 +3,11 @@ import {
   isCalendarDate,
   type DateFieldCalendarOptions,
 } from '@slop2gether/theme/components/date-field.mjs';
-import { Button } from './button.js';
 import { classes } from './control.js';
 import { DateField, type DateFieldProps } from './date-field.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
-import { Stack } from './stack.js';
+import { RangeActions } from './range-actions.js';
 
 export type DateRange = { start: string; end: string };
 
@@ -19,6 +18,7 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     value: DateRange;
     onValueChange: (range: DateRange) => void;
     presets?: readonly DateRangePreset[];
+    clearLabel?: string;
     startLabel?: ReactNode;
     endLabel?: ReactNode;
     startName?: string;
@@ -76,46 +76,13 @@ function getRangeDetails(
   return { days };
 }
 
-function RangePresets({
-  presets,
-  readOnly,
-  rules,
-  value,
-  onValueChange,
-}: Pick<DateRangeFieldProps, 'presets' | 'readOnly' | 'value' | 'onValueChange'> & {
-  rules: RangeRules;
-}) {
-  if (!presets?.length) return null;
-  const current = presets.findIndex(({ start, end }) => start === value.start && end === value.end);
-
-  return (
-    <Stack className="s2g-date-range-presets" direction="row" gap="small">
-      {presets.map(({ label, start, end }, index) => {
-        const disabled = getRangeDetails({ start, end }, rules).issue !== undefined;
-        const active = !disabled && current === index;
-
-        return (
-          <Button
-            key={label}
-            disabled={readOnly || disabled}
-            variant={active ? 'primary' : 'secondary'}
-            aria-current={active || undefined}
-            onClick={() => onValueChange({ start, end })}
-          >
-            {label}
-          </Button>
-        );
-      })}
-    </Stack>
-  );
-}
-
 export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProps>(
   function DateRangeField(
     {
       value,
       onValueChange,
       presets,
+      clearLabel,
       startLabel = 'Start date',
       endLabel = 'End date',
       startName,
@@ -172,12 +139,15 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-date-range-field', className)}>
-        <RangePresets
+        <RangeActions
+          className="s2g-date-range-presets"
+          clearLabel={clearLabel}
           presets={presets}
           readOnly={readOnly}
-          rules={rules}
           value={value}
           onValueChange={onValueChange}
+          isEqual={(left, right) => left === right}
+          isAvailable={(range) => getRangeDetails(range, rules).issue === undefined}
         />
         <div className="s2g-date-range-inputs">
           <FormField label={startLabel}>

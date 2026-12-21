@@ -69,6 +69,7 @@ function DateRangeFieldDemo() {
               isDateDisabled={weekdaysOnly ? isWeekend : undefined}
               checkInteriorDates={checkInterior}
               disabledDateError="This period includes a weekend. Choose dates within one workweek."
+              clearLabel="Clear dates"
               presets={[
                 { label: 'Fri–Mon', start: '2027-06-11', end: '2027-06-14' },
                 { label: 'Sat–Mon', start: '2027-06-12', end: '2027-06-14' },
