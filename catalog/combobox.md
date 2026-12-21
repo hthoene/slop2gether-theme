@@ -25,6 +25,11 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
       aria-controls="airports"
       aria-expanded="false"
     />
+    <button type="button" data-clear aria-label="Clear destination airport">
+      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+        <path d="M4 4l8 8M12 4l-8 8" stroke-width="1.75" stroke-linecap="round" />
+      </svg>
+    </button>
     <button
       type="button"
       tabindex="-1"
@@ -81,6 +86,8 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
   Preserve normal text editing and IME composition.
 - Enter or tapping an option commits its value and displays its label. Escape, closing with the
   arrow or leaving the field restores the last confirmed choice. Tab continues in page order.
+- Optionally place a labelled `data-clear` button between the input and toggle for an editable
+  field with a confirmed choice. Close the list, clear the choice and return focus to the input.
 - Put the confirmed description in a `<small>` after the toggle. Include its ID in the input’s
   `aria-describedby` only while closed. Keep any hint and error IDs in both states.
 - With no matches, remove `aria-activedescendant` and show a helpful status outside the listbox.
@@ -102,6 +109,7 @@ export function Destination() {
         name="destination"
         value={airport}
         onValueChange={setAirport}
+        clearLabel="Clear destination airport"
         listLabel="Destination airports"
         options={[
           { value: 'LCY', label: 'London City', description: 'LCY · East London', group: 'London' },
@@ -131,6 +139,11 @@ input. Localize `listLabel`, `toggleLabel` and `emptyMessage`. The wrapper accep
 Set `disabled: true` on an individual option in `options` or `loadOptions` results to prevent
 selection. Localize the visible “Unavailable” text with `unavailableLabel`. Disabling an
 option does not clear a previously confirmed value.
+
+Pass a localized `clearLabel` to offer a clear button for a confirmed local or loaded choice.
+Tab to the button and press Enter or Space to call `onValueChange('')` and return focus to
+the input. The button is absent for empty, read-only and disabled fields. Escape cancels
+only the search and keeps the confirmed choice.
 
 ### Describe suggestions
 
@@ -194,4 +207,4 @@ loaded choice even if it is missing from the initial list.
 - While loading, clear the options and active descendant and set `aria-busy="true"` on the
   listbox. Use the adjacent `role="status"` for loading, empty and error messages. Set
   `data-state="loading"` or `data-state="error"` on the status for the corresponding style.
-  Clear the busy state on completion. Only a choice can change the confirmed value.
+  Clear the busy state on completion. Search responses never change the confirmed value.

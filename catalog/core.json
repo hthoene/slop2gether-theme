@@ -98,7 +98,7 @@
     },
     {
       "name": "Combobox",
-      "useWhen": "Choose a single option from a long list or grouped search suggestions. Highlights matching text in suggestions. Shows option descriptions in results and below the closed field. Supports local search keywords, a minimum search length, debounced requests, unavailable options and a read-only state.",
+      "useWhen": "Choose a single option from a long list or grouped search suggestions. Highlights matching text in suggestions. Shows option descriptions in results and below the closed field. Supports local search keywords, a minimum search length, debounced requests, unavailable options, an optional clear button and a read-only state.",
       "selector": ".s2g-combobox",
       "spec": "combobox.md"
     },
