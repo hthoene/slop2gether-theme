@@ -1,0 +1,49 @@
+@import './section.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-story-section {
+  container-type: inline-size;
+  font-size: max(1rem, var(--s2g-font-size-body));
+
+  & > div {
+    display: grid;
+    grid-template-columns: minmax(0, 65ch);
+    align-items: start;
+    gap: var(--s2g-story-section-gap, var(--s2g-space-6));
+
+    @container (inline-size >= 42rem) {
+      grid-template-columns: var(--s2g-story-section-image-width, 42%) minmax(0, 65ch);
+    }
+
+    & > figure {
+      margin: 0;
+      min-inline-size: 0;
+
+      & > :where(picture, img, svg),
+      & > picture > img {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+      }
+
+      & > figcaption {
+        margin-block-start: var(--s2g-space-2);
+        font-size: var(--s2g-font-size-sm);
+        color: var(--s2g-text-secondary);
+        text-wrap: pretty;
+      }
+    }
+
+    & > div {
+      min-inline-size: 0;
+      text-wrap: pretty;
+
+      & > p {
+        margin: 0;
+      }
+
+      & > p + p {
+        margin-block-start: var(--s2g-space-4);
+      }
+    }
+  }
+}
