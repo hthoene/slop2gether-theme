@@ -1,0 +1,96 @@
+import { useState, type ClipboardEvent, type ReactNode } from 'react';
+
+export type TagPasteResult = {
+  added: string[];
+  duplicates: string[];
+  tooLong: string[];
+  overLimit: string[];
+};
+
+export type TagPasteProps = {
+  pasteLines?: boolean;
+  pasteFeedback?: boolean | ((result: TagPasteResult) => ReactNode);
+};
+
+function tagsFromLines(
+  text: string,
+  value: readonly string[],
+  maxLength: number,
+  remaining: number,
+  report: boolean,
+) {
+  const seen = new Set(value);
+  const result: TagPasteResult = { added: [], duplicates: [], tooLong: [], overLimit: [] };
+  for (const line of text.split(/\r\n?|\n/)) {
+    const tag = line.trim();
+    if (!tag) continue;
+    if (seen.has(tag)) {
+      if (report) result.duplicates.push(tag);
+    } else if (maxLength >= 0 && tag.length > maxLength) {
+      if (report) result.tooLong.push(tag);
+    } else if (result.added.length >= remaining) {
+      result.overLimit.push(tag);
+    } else {
+      seen.add(tag);
+      result.added.push(tag);
+      if (!report && result.added.length >= remaining) break;
+    }
+  }
+  return result;
+}
+
+function skippedTags(reason: string, tags: string[]) {
+  if (!tags.length) return null;
+  return (
+    <div>
+      {reason} ·{' '}
+      {tags.map((tag, index) => (
+        <span key={index}>
+          {index > 0 && ', '}“<bdi>{tag}</bdi>”
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function pasteSummary({ added, duplicates, tooLong, overLimit }: TagPasteResult) {
+  const skipped = duplicates.length + tooLong.length + overLimit.length;
+  return (
+    <>
+      <strong>
+        {added.length} {added.length === 1 ? 'tag' : 'tags'} added
+        {skipped > 0 && `, ${skipped} skipped`}
+      </strong>
+      {skippedTags('Duplicates', duplicates)}
+      {skippedTags('Too long', tooLong)}
+      {skippedTags('Over the limit', overLimit)}
+    </>
+  );
+}
+
+export function useTagPaste(
+  { pasteLines, pasteFeedback }: TagPasteProps,
+  value: readonly string[],
+  onValueChange: (value: string[]) => void,
+  remaining: number,
+) {
+  const [result, setResult] = useState<TagPasteResult | null>(null);
+  const report = pasteLines && pasteFeedback;
+  function onPaste(event: ClipboardEvent<HTMLInputElement>) {
+    if (!pasteLines || event.defaultPrevented || event.currentTarget.disabled) return;
+    if (remaining <= 0 && !report) return;
+    const text = event.clipboardData.getData('text/plain');
+    if (!/[\r\n]/.test(text)) return;
+    event.preventDefault();
+    const next = tagsFromLines(text, value, event.currentTarget.maxLength, remaining, !!report);
+    if (report) setResult(next);
+    if (next.added.length) onValueChange([...value, ...next.added]);
+  }
+
+  const format = typeof report === 'function' ? report : pasteSummary;
+  return {
+    onPaste,
+    clearFeedback: () => setResult(null),
+    feedback: report && <div role="status">{result && format(result)}</div>,
+  };
+}

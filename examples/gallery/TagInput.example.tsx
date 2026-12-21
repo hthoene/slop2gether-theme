@@ -2,10 +2,18 @@ import { useState } from 'react';
 import { CopyButton, FormField, TagInput } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-const sample = 'Layout\nColor\n\nForms, fields and labels\nLayout\nNavigation';
+const sample = [
+  'Layout',
+  'Color',
+  '',
+  'Writing accessible labels for interactive forms',
+  'Forms',
+  'Layout',
+  'Navigation',
+].join('\n');
 
 function TagInputDemo() {
-  const [tags, setTags] = useState(['Typography', 'Color', 'Inclusive interaction design']);
+  const [tags, setTags] = useState(['Typography', 'Color', 'Icons']);
   return (
     <div className="field-demo">
       <CopyButton text={sample} successMessage="List copied" errorMessage="Copy failed.">
@@ -13,11 +21,12 @@ function TagInputDemo() {
       </CopyButton>
       <FormField
         label="Article tags"
-        hint="Up to five tags. Press Enter, tap Add or paste one per line. Select a tag to edit or × to remove."
+        hint="Paste the sample list to see which tags fit. Add up to five tags, 40 characters each."
       >
         <TagInput
           editable
           pasteLines
+          pasteFeedback
           maxTags={5}
           maxLength={40}
           name="tags"
