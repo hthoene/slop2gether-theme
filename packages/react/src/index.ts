@@ -32,8 +32,10 @@ export { Badge, type BadgeProps } from './badge.js';
 export {
   DataTable,
   SortableHeader,
+  TableSelectionCell,
   type DataTableProps,
   type SortableHeaderProps,
   type SortDirection,
+  type TableSelectionCellProps,
 } from './data-table.js';
 export { Disclosure, type DisclosureProps } from './disclosure.js';

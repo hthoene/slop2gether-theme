@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { Checkbox, DataTable, SortableHeader, type SortDirection } from '@slop2gether/react';
+import {
+  Checkbox,
+  DataTable,
+  SortableHeader,
+  TableSelectionCell,
+  type SortDirection,
+} from '@slop2gether/react';
 
 const reports = [
   { title: 'Audience', file: 'newsletter-subscribers-2026-03.csv', rows: 12480, size: '1.8 MB' },
@@ -11,6 +17,8 @@ type Sort = { column: 'report' | 'rows'; direction: SortDirection };
 
 export function DataTableDemo() {
   const [files, setFiles] = useState(false);
+  const [selectedIds, setSelectedIds] = useState(new Set<string>());
+  const selection = { selectedIds, onSelectionChange: setSelectedIds };
   const [sort, setSort] = useState<Sort>();
   const label = files ? 'file' : 'title';
   const sorted = [...reports].sort((a, b) => {
@@ -28,6 +36,11 @@ export function DataTableDemo() {
       <DataTable caption="Recent exports" style={{ '--s2g-table-inset': 'var(--s2g-space-2)' }}>
         <thead>
           <tr>
+            <TableSelectionCell
+              {...selection}
+              visibleIds={sorted.map((report) => report.file)}
+              label="Select all visible exports"
+            />
             <SortableHeader
               direction={sort?.column === 'report' ? sort.direction : undefined}
               onSortChange={(direction) => setSort({ column: 'report', direction })}
@@ -49,6 +62,11 @@ export function DataTableDemo() {
         <tbody>
           {sorted.map((report) => (
             <tr key={report.file}>
+              <TableSelectionCell
+                {...selection}
+                rowId={report.file}
+                label={`Select ${report[label]}`}
+              />
               <th scope="row">{report[label]}</th>
               <td data-numeric>{report.rows.toLocaleString('en-US')}</td>
               <td data-numeric>{report.size}</td>

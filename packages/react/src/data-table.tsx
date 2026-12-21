@@ -1,4 +1,5 @@
 import { forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { Checkbox } from './checkbox.js';
 import { classes, type ControlProps } from './control.js';
 
 export type DataTableProps = Omit<ComponentPropsWithoutRef<'table'>, 'style'> &
@@ -51,3 +52,47 @@ export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderPro
     );
   },
 );
+
+export type TableSelectionCellProps<Id extends string | number> = {
+  label: string;
+  selectedIds: ReadonlySet<Id>;
+  onSelectionChange: (selection: Set<Id>) => void;
+} & ({ visibleIds: readonly Id[]; rowId?: never } | { rowId: Id; visibleIds?: never });
+
+export function TableSelectionCell<Id extends string | number>({
+  label,
+  selectedIds,
+  onSelectionChange,
+  visibleIds,
+  rowId,
+}: TableSelectionCellProps<Id>) {
+  const ids = visibleIds !== undefined ? visibleIds : [rowId];
+  const checked = ids.length > 0 && ids.every((id) => selectedIds.has(id));
+  const mixed = !checked && ids.some((id) => selectedIds.has(id));
+  const Cell = visibleIds ? 'th' : 'td';
+
+  function toggle(select: boolean) {
+    const next = new Set(selectedIds);
+    for (const id of ids) {
+      if (select) next.add(id);
+      else next.delete(id);
+    }
+    onSelectionChange(next);
+  }
+
+  return (
+    <Cell className="s2g-table-selection" scope={visibleIds ? 'col' : undefined}>
+      <label>
+        <Checkbox
+          aria-label={label}
+          checked={checked}
+          disabled={!ids.length}
+          ref={(input) => {
+            if (input) input.indeterminate = mixed;
+          }}
+          onChange={(event) => toggle(event.currentTarget.checked)}
+        />
+      </label>
+    </Cell>
+  );
+}

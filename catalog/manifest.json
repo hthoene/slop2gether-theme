@@ -146,7 +146,7 @@
     },
     {
       "name": "DataTable",
-      "useWhen": "Compare rows and optionally sort by column, even in narrow spaces.",
+      "useWhen": "Compare and sort rows, or select individual rows or all rows on the current page.",
       "selector": ".s2g-data-table",
       "spec": "data-table.md"
     },
