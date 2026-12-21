@@ -1,13 +1,23 @@
-import { forwardRef, useEffect, useId, useImperativeHandle, useRef } from 'react';
-import { connectTimeField, validateTime } from '@slop2gether/theme/components/time-field.mjs';
+import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
+import {
+  commitTime,
+  connectTimeField,
+  isSameTime,
+  isTimeAvailable,
+  validateTime,
+} from '@slop2gether/theme/components/time-field.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { Stack } from './stack.js';
+
+export type TimePreset = { label: string; value: string };
 
 export type TimeFieldProps = Omit<
   ControlProps<'input'>,
   'children' | 'list' | 'type' | 'min' | 'max' | 'step' | 'value' | 'defaultValue'
 > & {
   pickerLabel?: string;
+  presets?: readonly TimePreset[];
   validationError?: string;
   disabledTimes?: readonly string[];
   min?: string;
@@ -26,34 +36,78 @@ function ClockIcon() {
   );
 }
 
-function useTimeField(props: TimeFieldProps, disabledTimes?: string) {
+function useTimeField(field: TimeFieldProps) {
+  const { presets, pickerLabel = 'Choose time', validationError, disabledTimes, ...props } = field;
+  const exclusions = disabledTimes?.join(' ');
   const input = useRef<HTMLInputElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const initial = useRef(props.value);
+  const [initial] = useState(props.value);
+  const [draft, setDraft] = useState(props.defaultValue ?? '');
+  const track = props.value == null && Boolean(presets?.length);
   const { form, min, max, step, value, defaultValue, readOnly, disabled } = props;
   useEffect(() => {
     const picker = panel.current!;
     if (picker.matches(':popover-open')) picker.hidePopover();
-    return connectTimeField(input.current!, trigger.current!, picker);
-  }, [form, min, max, step, defaultValue, readOnly, disabled, disabledTimes]);
-  useEffect(() => validateTime(input.current!), [value, props.validationError]);
+    return connectTimeField(input.current!, trigger.current!, picker, track ? setDraft : undefined);
+  }, [form, min, max, step, defaultValue, readOnly, disabled, exclusions, track]);
+  useEffect(() => validateTime(input.current!), [value, validationError]);
 
-  return { input, panel, trigger, initial };
+  function choose(value: string) {
+    if (panel.current!.matches(':popover-open')) panel.current!.hidePopover();
+    commitTime(input.current!, value);
+  }
+  const inputProps = {
+    ...props,
+    'data-s2g-disabled-times': exclusions,
+    'data-s2g-time-error': validationError || undefined,
+    'data-s2g-step-base': initial,
+  };
+  const presetProps = { field, current: value ?? draft, stepBase: initial ?? defaultValue, choose };
+  return { input, panel, trigger, inputProps, pickerLabel, presetProps };
+}
+
+function TimePresets({
+  field,
+  current,
+  stepBase,
+  choose,
+}: {
+  field: TimeFieldProps;
+  current: string;
+  stepBase?: string;
+  choose: (value: string) => void;
+}) {
+  const { presets, min, max, step, disabledTimes, disabled, readOnly } = field;
+  if (!presets?.length) return null;
+  const selected = presets.findIndex(({ value }) => isSameTime(value, current));
+  const rules = { min, max, step, stepBase, disabledTimes };
+
+  return (
+    <Stack className="s2g-time-presets" direction="row" gap="small">
+      {presets.map(({ label, value }, index) => {
+        const available = isTimeAvailable(value, rules);
+        const active = available && selected === index;
+        return (
+          <Button
+            key={label}
+            disabled={disabled || readOnly || !available}
+            aria-current={active || undefined}
+            variant={active ? 'primary' : 'secondary'}
+            onClick={() => choose(value)}
+          >
+            {label}
+          </Button>
+        );
+      })}
+    </Stack>
+  );
 }
 
 export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
   function TimeField(field, ref) {
-    const {
-      className,
-      pickerLabel = 'Choose time',
-      validationError,
-      disabledTimes,
-      ...props
-    } = field;
-    const exclusions = disabledTimes?.join(' ');
     const id = useId();
-    const { input, panel, trigger, initial } = useTimeField(field, exclusions);
+    const { input, panel, trigger, inputProps, pickerLabel, presetProps } = useTimeField(field);
     useImperativeHandle(ref, () => input.current!, []);
 
     return (
@@ -61,14 +115,11 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
         <input
           placeholder="HH:MM"
           autoComplete="off"
-          {...props}
+          {...inputProps}
           ref={input}
-          data-s2g-disabled-times={exclusions}
-          data-s2g-time-error={validationError || undefined}
-          data-s2g-step-base={initial.current}
           type="text"
           dir="ltr"
-          className={classes('s2g-text-field s2g-time-field', className)}
+          className={classes('s2g-text-field s2g-time-field', field.className)}
         />
         <Button
           ref={trigger}
@@ -76,7 +127,7 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
           aria-label={pickerLabel}
           title={pickerLabel}
           popoverTarget={id}
-          disabled={props.disabled || props.readOnly}
+          disabled={field.disabled || field.readOnly}
         >
           <ClockIcon />
         </Button>
@@ -88,6 +139,7 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
           aria-labelledby={id + '-trigger'}
           popover="auto"
         />
+        <TimePresets {...presetProps} />
       </div>
     );
   },
