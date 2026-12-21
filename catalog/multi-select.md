@@ -113,6 +113,9 @@ Here, Accessibility is required and Typography is optional. Implement the popup 
   read-only and disable the toggle. Keep removal buttons available. Link a visible
   `role="status"` message directly inside the fieldset to the input with `aria-describedby`.
   Restore search when the selection count drops below the limit.
+- For read-only review, set `readonly` on the search input, close the popup and disable its
+  toggle. Replace optional removal buttons with [read-only labels](active-filters.md) and omit
+  the clear button. Keep the disclosure button and hidden inputs enabled.
 - Submit one hidden input per selection using the same name. Leave the search input unnamed.
   Disable the fieldset to prevent changes and exclude the values from submission.
 
@@ -203,6 +206,14 @@ including fixed choices. Omit it to show every chip. When more choices are selec
 `moreLabel(count)` to translate “Show 3 more options” and `collapseLabel` for “Show fewer options”.
 Hidden choices still count toward `maxSelections` and submit with the form. Clearing removes
 all optional choices, including hidden ones, and keeps every fixed choice.
+
+### Review a selection
+
+Set `readOnly` to keep the input focusable and submit every selected ID, including collapsed
+choices. Users can expand the list but cannot search, add, remove or clear choices. Only
+`fixedValues` show the required label. Localize the “Read only” placeholder with `readOnlyLabel`.
+The optional count stays visible and the limit message is hidden. Switching back restores
+editing for the same selection. Use `disabled` to exclude the field from submission.
 
 ### Limit selections
 

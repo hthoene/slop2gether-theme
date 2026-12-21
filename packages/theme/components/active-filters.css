@@ -14,6 +14,7 @@
   }
 
   & button,
+  & [data-readonly],
   & [data-fixed] {
     display: flex;
     align-items: center;
@@ -22,7 +23,7 @@
     max-inline-size: 100%;
     min-block-size: var(--s2g-control-height);
     padding-block: var(--s2g-space-1);
-    padding-inline: var(--s2g-space-3) var(--s2g-space-2);
+    padding-inline: var(--s2g-space-3);
     border: var(--s2g-border-width) solid transparent;
     border-radius: var(--s2g-active-filters-radius, var(--s2g-radius-md));
     background: var(--s2g-accent-soft);
@@ -36,12 +37,12 @@
   }
 
   & [data-fixed] {
-    padding-inline: var(--s2g-space-3);
     background: var(--s2g-surface-raised);
     color: var(--s2g-text-secondary);
   }
 
   & button {
+    padding-inline-end: var(--s2g-space-2);
     cursor: pointer;
 
     @media (prefers-reduced-motion: no-preference) {
