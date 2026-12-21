@@ -1,6 +1,6 @@
 {
   "name": "ResizablePanels",
-  "useWhen": "Resize two panels by dragging or using the arrow keys, with an optional reset button.",
+  "useWhen": "Resize two panels by dragging or using arrow keys, reset the split or collapse one panel without losing edits.",
   "selector": ".s2g-resizable-panels",
   "spec": "resizable-panels.md"
 }

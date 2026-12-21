@@ -17,6 +17,11 @@ export type ResizablePanelsProps = Omit<ControlProps<'div'>, 'children'> & {
   secondLabel: string;
   size?: number;
   defaultSize?: number;
+  collapsible?: {
+    panel: 'first' | 'second';
+    collapseLabel: string;
+    expandLabel: string;
+  };
   resetLabel?: string;
   minSize?: number;
   maxSize?: number;
@@ -65,6 +70,8 @@ type SeparatorProps = {
   change: (size: number) => void;
   resetLabel?: string;
   resetSize: number;
+  collapsed: boolean;
+  toggle?: ReactNode;
 };
 
 type Drag = {
@@ -132,6 +139,7 @@ function Separator(props: SeparatorProps) {
     <div
       {...controls}
       ref={separator}
+      hidden={props.collapsed}
       role="separator"
       tabIndex={0}
       aria-label={label}
@@ -144,17 +152,59 @@ function Separator(props: SeparatorProps) {
     />
   );
   const { resetLabel, resetSize, change } = props;
-  if (!resetLabel) return handle;
+  if (!resetLabel && props.toggle === undefined) return handle;
 
   return (
     <div className="s2g-panel-divider">
       {handle}
+      {props.toggle}
+      {resetLabel && !props.collapsed && (
+        <Button
+          aria-label={resetLabel}
+          title={resetLabel}
+          aria-controls={firstId}
+          aria-disabled={size === resetSize || undefined}
+          onClick={() => change(resetSize)}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M3 4v6h6 M3 10a9 9 0 1 1 2 8" />
+          </svg>
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function usePanelToggle(
+  option: ResizablePanelsProps['collapsible'],
+  size: number,
+  firstId: string,
+  secondId: string,
+) {
+  const [collapsedPanel, setCollapsedPanel] = useState<'first' | 'second'>();
+  if (!option) return {};
+  if (size === 0 || size === 100) return { toggle: null };
+
+  const { panel, collapseLabel, expandLabel } = option;
+  const collapsed = collapsedPanel === panel;
+  const label = collapsed ? expandLabel : collapseLabel;
+  return {
+    hiddenPanel: collapsed ? panel : undefined,
+    toggle: (
       <Button
-        aria-label={resetLabel}
-        title={resetLabel}
-        aria-controls={firstId}
-        aria-disabled={size === resetSize || undefined}
-        onClick={() => change(resetSize)}
+        aria-label={label}
+        title={label}
+        aria-controls={panel === 'first' ? firstId : secondId}
+        aria-expanded={!collapsed}
+        onClick={() => setCollapsedPanel(collapsed ? undefined : panel)}
       >
         <svg
           aria-hidden="true"
@@ -165,24 +215,26 @@ function Separator(props: SeparatorProps) {
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <path d="M3 4v6h6 M3 10a9 9 0 1 1 2 8" />
+          <path d={panel === 'first' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
         </svg>
       </Button>
-    </div>
-  );
+    ),
+  };
 }
 
 export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
   function ResizablePanels({ children, firstLabel, secondLabel, stackBelow = 480, ...rest }, ref) {
-    const { minSize, maxSize, resetLabel, ...attributes } = rest;
+    const { minSize, maxSize, resetLabel, collapsible, ...attributes } = rest;
     const { size, defaultSize = 50, onSizeChange, className, style, ...props } = attributes;
     const minimum = percentage(minSize, 25);
     const maximum = Math.max(minimum, percentage(maxSize, 75));
     const clamp = (value: number) => Math.max(minimum, Math.min(maximum, percentage(value, 50)));
     const firstId = useId();
+    const secondId = useId();
     const [localSize, setLocalSize] = useState(defaultSize);
     const current = clamp(size ?? localSize);
     const [initialSize] = useState(current);
+    const { hiddenPanel, toggle } = usePanelToggle(collapsible, current, firstId, secondId);
     function change(value: number) {
       const next = clamp(value);
       if (next === current) return;
@@ -199,7 +251,13 @@ export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
         className={classes('s2g-resizable-panels', className)}
         style={layout}
       >
-        <div id={firstId} role="group" aria-label={firstLabel} tabIndex={0} hidden={current === 0}>
+        <div
+          id={firstId}
+          role="group"
+          aria-label={firstLabel}
+          tabIndex={0}
+          hidden={current === 0 || hiddenPanel === 'first'}
+        >
           {children[0]}
         </div>
         <Separator
@@ -209,11 +267,19 @@ export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
           minimum={minimum}
           maximum={maximum}
           change={change}
+          collapsed={!!hiddenPanel}
+          toggle={toggle}
           resetLabel={resetLabel}
           resetSize={clamp(initialSize)}
           stackBelow={stackBelow}
         />
-        <div role="group" aria-label={secondLabel} tabIndex={0} hidden={current === 100}>
+        <div
+          id={secondId}
+          role="group"
+          aria-label={secondLabel}
+          tabIndex={0}
+          hidden={current === 100 || hiddenPanel === 'second'}
+        >
           {children[1]}
         </div>
       </div>

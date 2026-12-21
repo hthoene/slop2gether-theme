@@ -31,6 +31,11 @@ function ResizablePanelsDemo() {
       <ResizablePanels
         firstLabel="Draft"
         secondLabel="Preview"
+        collapsible={{
+          panel: 'second',
+          collapseLabel: 'Hide preview',
+          expandLabel: 'Show preview',
+        }}
         resetLabel="Reset panel sizes"
         minSize={limited ? 40 : undefined}
         maxSize={limited ? 60 : undefined}
@@ -38,11 +43,21 @@ function ResizablePanelsDemo() {
         onSizeChange={setSize}
         style={{ '--s2g-panels-height': '11rem', '--s2g-panels-stacked-height': '26rem' }}
       >
-        <div style={{ padding: 'var(--s2g-space-1)' }}>
-          <FormField label="Draft">
-            <Textarea rows={4} value={draft} onChange={(event) => setDraft(event.target.value)} />
-          </FormField>
-        </div>
+        <FormField
+          label="Draft"
+          style={{
+            padding: 'var(--s2g-space-1)',
+            blockSize: '100%',
+            boxSizing: 'border-box',
+            gridTemplateRows: 'auto 1fr',
+          }}
+        >
+          <Textarea
+            style={{ resize: 'none', alignSelf: 'stretch' }}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+          />
+        </FormField>
         <div style={{ padding: 'var(--s2g-space-1)' }}>
           <FormField label="Preview title">
             <TextField defaultValue="Photo walk" />
@@ -51,8 +66,9 @@ function ResizablePanelsDemo() {
         </div>
       </ResizablePanels>
       <Typography variant="caption">
-        Draft {size}% · Preview {100 - size}% · Drag the divider or use the arrow keys, Home and
-        End. Use the reset button to restore the draft to {limited ? 40 : 35}%.
+        Split when open · Draft {size}% · Preview {100 - size}%. Drag the divider or use the arrow
+        keys, Home and End. Tab to the chevron and press Enter to hide or show the preview. Reset
+        restores the draft to {limited ? 40 : 35}%.
       </Typography>
     </div>
   );
