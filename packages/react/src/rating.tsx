@@ -1,0 +1,83 @@
+import { forwardRef, useId } from 'react';
+import { classes } from './control.js';
+import { FormGroup, type FormGroupProps } from './form-group.js';
+
+export type RatingProps = Omit<FormGroupProps, 'children' | 'defaultValue'> & {
+  readOnly?: boolean;
+  required?: boolean;
+  max?: number;
+  value?: number;
+  defaultValue?: number;
+  onValueChange?: (value: number) => void;
+  formatValue?: (value: number, max: number) => string;
+};
+
+const star = 'M12 2 15 8.5 22 9.5 17 14.5 18.2 21.5 12 18.2 5.8 21.5 7 14.5 2 9.5 9 8.5Z';
+
+function Star({ fill = 0 }: { fill?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill={fill >= 1 ? 'currentColor' : 'none'}>
+      <path d={star} />
+      {fill > 0 && fill < 1 && (
+        <path
+          d={star}
+          fill="currentColor"
+          style={{ clipPath: `inset(0 ${100 - fill * 100}% 0 0)` }}
+        />
+      )}
+    </svg>
+  );
+}
+
+function starCount(value: number, max: number) {
+  return `${value} out of ${max} ${max === 1 ? 'star' : 'stars'}`;
+}
+
+export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rating(
+  {
+    name,
+    value,
+    defaultValue,
+    max = 5,
+    readOnly,
+    required,
+    onValueChange,
+    formatValue = starCount,
+    className,
+    ...group
+  },
+  ref,
+) {
+  const id = useId();
+  const count = Number.isSafeInteger(max) && max > 0 ? max : 5;
+  const scores = Array.from({ length: count }, (_, index) => index + 1);
+  const score = Math.max(0, Math.min(count, value ?? defaultValue ?? 0));
+
+  return (
+    <FormGroup {...group} className={classes('s2g-rating', className)} ref={ref}>
+      <div className="s2g-rating-stars">
+        {scores.map((step) =>
+          readOnly ? (
+            <Star key={step} fill={score - step + 1} />
+          ) : (
+            <label key={step}>
+              <input
+                type="radio"
+                name={name || id}
+                form={group.form}
+                value={step}
+                aria-label={formatValue(step, count)}
+                required={required}
+                checked={value === undefined ? undefined : value === step}
+                defaultChecked={value === undefined ? defaultValue === step : undefined}
+                onChange={() => onValueChange?.(step)}
+              />
+              <Star />
+            </label>
+          ),
+        )}
+        {readOnly && <bdi>{formatValue(score, count)}</bdi>}
+      </div>
+    </FormGroup>
+  );
+});

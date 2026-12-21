@@ -1,0 +1,87 @@
+@import './form-group.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-rating-stars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--s2g-rating-color, var(--s2g-accent-text));
+
+  & svg {
+    inline-size: var(--s2g-rating-size, var(--s2g-space-6));
+    max-inline-size: 100%;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+
+  &:where(:dir(rtl)) > svg {
+    transform: scaleX(-1);
+  }
+
+  & > bdi {
+    margin-inline-start: var(--s2g-space-2);
+    color: var(--s2g-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & > label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 1 1 var(--s2g-space-8);
+    max-inline-size: var(--s2g-control-height);
+    min-inline-size: min(100%, var(--s2g-space-8));
+    min-block-size: var(--s2g-control-height);
+    border-radius: var(--s2g-radius-sm);
+    cursor: pointer;
+
+    & > input {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: inherit;
+    }
+
+    & svg {
+      fill: transparent;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+
+      & svg {
+        transition: fill var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+    }
+
+    &:has(> input:checked, ~ label > input:checked) svg {
+      fill: currentColor;
+    }
+
+    &:has(> input:focus-visible) {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: calc(-1 * var(--s2g-focus-width));
+    }
+
+    @media (hover: hover) {
+      &:hover:has(> input:enabled) {
+        background: var(--s2g-accent-soft);
+      }
+    }
+
+    &:has(> input:disabled) {
+      cursor: not-allowed;
+      color: var(--s2g-text-muted);
+    }
+  }
+
+  @media (forced-colors: active) {
+    & svg {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+  }
+}
