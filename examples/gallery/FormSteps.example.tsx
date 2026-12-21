@@ -4,6 +4,7 @@ import {
   DescriptionList,
   FormField,
   FormSteps,
+  Switch,
   TextField,
   Typography,
 } from '@slop2gether/react';
@@ -70,6 +71,7 @@ function useStepNavigation() {
 
 function FormStepsDemo() {
   const { step, editing, reviewed, editStep, next, back } = useStepNavigation();
+  const [locked, setLocked] = useState(false);
   const [eventName, setEventName] = useState('');
   const [venue, setVenue] = useState('');
   const { field, review } = useStepFocus(step);
@@ -87,8 +89,13 @@ function FormStepsDemo() {
         next();
       }}
     >
+      <label className="row">
+        Lock step buttons
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <FormSteps
         aria-label="Event details"
+        aria-disabled={locked}
         steps={steps}
         current={step}
         optionalSteps={[2]}

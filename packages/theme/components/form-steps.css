@@ -41,7 +41,12 @@
     overflow-wrap: anywhere;
     cursor: pointer;
 
-    & > span > span {
+    &[aria-disabled='true'] {
+      color: var(--s2g-text-muted);
+      cursor: not-allowed;
+    }
+
+    &:not([aria-disabled='true']) > span > span {
       text-decoration: underline;
       text-underline-offset: 0.15em;
     }
@@ -50,7 +55,7 @@
       transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
     }
 
-    &:hover {
+    &:not([aria-disabled='true']):hover {
       background: var(--s2g-accent-soft);
     }
 

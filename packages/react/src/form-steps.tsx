@@ -43,6 +43,7 @@ export const FormSteps = forwardRef<HTMLOListElement, FormStepsProps>(function F
   ref,
 ) {
   if (!steps.length) return null;
+  const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
   const active = Number.isSafeInteger(current) ? Math.min(steps.length, Math.max(1, current)) : 1;
 
   return (
@@ -75,7 +76,11 @@ export const FormSteps = forwardRef<HTMLOListElement, FormStepsProps>(function F
             data-error={hasError || undefined}
           >
             {onReturn ? (
-              <button type="button" onClick={() => onReturn(number)}>
+              <button
+                type="button"
+                aria-disabled={locked || undefined}
+                onClick={locked ? undefined : () => onReturn(number)}
+              >
                 {content}
               </button>
             ) : (
