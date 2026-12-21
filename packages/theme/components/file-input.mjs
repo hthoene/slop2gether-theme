@@ -17,3 +17,11 @@ export function formatFileSize(bytes, locale) {
     maximumFractionDigits: 2,
   });
 }
+
+export function getFileCountError(count, maxFiles, message) {
+  if (!Number.isInteger(maxFiles) || maxFiles < 1 || count <= maxFiles) return '';
+  return (
+    message ||
+    `You selected ${count} files. Remove ${count - maxFiles} to meet the limit of ${maxFiles}.`
+  );
+}

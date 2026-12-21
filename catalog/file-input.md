@@ -9,20 +9,28 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
     <div class="s2g-form-field">
       <label for="attachments">Attachments</label>
       <div class="s2g-file-input">
-        <input id="attachments" name="attachments" type="file" multiple aria-describedby="types" />
+        <input
+          id="attachments"
+          name="attachments"
+          type="file"
+          multiple
+          aria-describedby="types attachments-count"
+        />
+        <span class="s2g-file-error" id="attachments-count" role="status"></span>
       </div>
-      <div class="s2g-form-field-hint" id="types">Choose one or more files.</div>
+      <div class="s2g-form-field-hint" id="types">Choose up to 3 files.</div>
     </div>
   </form>
 </div>
 <script type="module">
-  import { formatFileSize } from '@slop2gether/theme/components/file-input.mjs';
+  import { formatFileSize, getFileCountError } from '@slop2gether/theme/components/file-input.mjs';
 
   const picker = document.getElementById('attachments');
+  const countError = document.getElementById('attachments-count');
   const names = document.createElement('ul');
   names.setAttribute('role', 'list');
   names.setAttribute('aria-live', 'polite');
-  picker.after(names);
+  countError.after(names);
 
   function removeFile(index) {
     if (picker.matches(':disabled')) return;
@@ -42,6 +50,12 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
   }
 
   function showNames() {
+    const message = getFileCountError(picker.files.length, 3);
+    countError.textContent = message;
+    picker.setCustomValidity(message);
+    if (message) picker.setAttribute('aria-invalid', 'true');
+    else picker.removeAttribute('aria-invalid');
+
     clearPreviews();
     names.replaceChildren(
       ...Array.from(picker.files, (file, index) => {
@@ -92,11 +106,19 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
 - **Keyboard** — Tab to the input and press Space or Enter to open the system picker. Keep the
   visible label linked to the input. Tab to a remove button and press Space or Enter. Focus
   moves to the next file, the previous file at the end, or the picker when the list is empty.
-- **Layout** — Adding the adjacent list gives the native button the full width. Render each
+- **Layout** — Adding the list gives the native button the full width. Render each
   `File.name` as isolated text so long names wrap and mixed text directions stay separate.
   Without the script, the browser shows its standard selection summary.
 - **States** — Use `disabled` to prevent changes. For required files, set `required` and mark
   the label accordingly. Provide a specific FormField error and retain the selection on failure.
+
+## File count
+
+With `multiple`, pass the file count and a positive integer limit to `getFileCountError`.
+It returns an empty string within the limit and an instruction to remove the excess otherwise.
+Pass a localized message as the third argument to override the instruction. Keep the status
+above the list so it stays visible even for long selections. Recheck all rules after picking,
+dropping, removing or resetting files. Set custom validity once with the first active error.
 
 ## File sizes
 
@@ -139,7 +161,7 @@ dropLabel.className = 's2g-file-drop';
 dropLabel.id = 'attachments-drop';
 dropLabel.textContent = 'Drop files here or choose files';
 picker.after(dropLabel);
-picker.setAttribute('aria-describedby', 'attachments-drop types');
+picker.setAttribute('aria-describedby', 'attachments-drop types attachments-count');
 picker.addEventListener('dragenter', (event) => {
   if (event.dataTransfer.types.includes('Files')) picker.dataset.dragging = '';
 });
@@ -185,7 +207,7 @@ import { FileInput, FormField } from '@slop2gether/react';
 
 export function Attachments() {
   return (
-    <FormField label="Attachments" hint="PDF or PNG, up to 2 MB each and 3 MB total.">
+    <FormField label="Attachments" hint="Up to 3 PDF or PNG files, 2 MB each and 3 MB total.">
       <FileInput
         name="attachments"
         multiple
@@ -195,6 +217,7 @@ export function Attachments() {
         locale="en-US"
         accept=".pdf,.png,application/pdf,image/png"
         validateAccept
+        maxFiles={3}
         maxFileSize={2_000_000}
         maxTotalSize={3_000_000}
         formatError="Choose a PDF or PNG file."
@@ -218,10 +241,14 @@ Set `showFileSize` for individual sizes and `showTotalSize` for the combined siz
 selection, including invalid files. Both displays are optional and hidden by default. Change
 `locale` to reformat sizes in place and `totalSizeLabel` to translate “Total size”.
 
+Set `maxFiles` to a positive integer with `multiple` to limit the number of files. Omit it for
+unlimited selections. Use `fileCountError` to customize the instruction. All selected files
+count, including invalid files and duplicate names. Users can remove any files to meet the limit.
+
 Set `maxTotalSize` in bytes to enforce an inclusive limit even when sizes are hidden. Use
 `totalSizeError` to customize the selection error. It updates on removal alongside the total.
-If both limits fail, the list and the summary show their own errors. Native validation reports
-the first invalid file before the total.
+All errors remain visible together. Native validation reports the first invalid file, then the
+count error, then the total size error as each issue is resolved.
 
 All checks are optional. Set `validateAccept` to enforce the comma-separated `accept` hints.
 A filename extension, MIME type or wildcard such as `image/*` can match, ignoring case. Include
