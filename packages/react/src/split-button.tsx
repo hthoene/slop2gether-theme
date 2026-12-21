@@ -4,13 +4,13 @@ import { Button, type ButtonProps } from './button.js';
 import { classes } from './control.js';
 
 export type SplitButtonProps = ButtonProps &
-  Pick<ActionMenuProps, 'items' | 'onAction'> & {
+  Pick<ActionMenuProps, 'items' | 'onAction' | 'shortcutLabels'> & {
     children: string;
     menuLabel: string;
   };
 
 export const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>(function SplitButton(
-  { menuLabel, items, onAction, variant = 'primary', className, style, ...props },
+  { menuLabel, items, onAction, shortcutLabels, variant = 'primary', className, style, ...props },
   ref,
 ) {
   return (
@@ -21,6 +21,7 @@ export const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>(funct
         label={menuLabel}
         items={items}
         onAction={onAction}
+        shortcutLabels={shortcutLabels}
         disabled={props.disabled || props.loading}
       />
     </div>
