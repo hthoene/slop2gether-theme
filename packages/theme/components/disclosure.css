@@ -89,7 +89,12 @@
       }
     }
 
-    &:hover {
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+      color: var(--s2g-text-muted);
+    }
+
+    &:not([aria-disabled='true']):hover {
       background: var(--s2g-surface-sunken);
     }
 

@@ -4,8 +4,10 @@ import {
   Disclosure,
   EmptyState,
   FormField,
+  SettingRow,
   SidebarItem,
   Stack,
+  Switch,
   TextField,
   Typography,
 } from '@slop2gether/react';
@@ -83,24 +85,33 @@ export function SidebarDemo() {
 }
 
 export function DisclosureDemo() {
+  const [locked, setLocked] = useState(false);
   const [name, setName] = useState('');
   const error = name.trim() ? null : 'Enter a display name.';
 
   return (
-    <Disclosure summary="Sender details" error={error}>
-      <FormField
-        label="Display name"
-        error={error}
-        hint={error ? undefined : 'Shown in the inbox.'}
+    <Stack>
+      <SettingRow
+        label="Lock heading"
+        description="Keep the section open or closed. Visible fields stay editable."
       >
-        <TextField
-          required
-          placeholder="Studio notes"
-          value={name}
-          onChange={(event) => setName(event.currentTarget.value)}
-        />
-      </FormField>
-    </Disclosure>
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </SettingRow>
+      <Disclosure summary="Sender details" error={error} aria-disabled={locked}>
+        <FormField
+          label="Display name"
+          error={error}
+          hint={error ? undefined : 'Shown in the inbox.'}
+        >
+          <TextField
+            required
+            placeholder="Studio notes"
+            value={name}
+            onChange={(event) => setName(event.currentTarget.value)}
+          />
+        </FormField>
+      </Disclosure>
+    </Stack>
   );
 }
 

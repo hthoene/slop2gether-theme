@@ -1,4 +1,12 @@
-import { forwardRef, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  forwardRef,
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Disclosure, type DisclosureProps } from './disclosure.js';
@@ -19,8 +27,9 @@ export type AccordionProps = ExpansionOptions &
   };
 
 const availableSections = ':scope > details:not([hidden], [inert])';
-const openSections = `${availableSections}[open]`;
-const closedSections = `${availableSections}:not([open])`;
+const editableSections = `${availableSections}:not([aria-disabled="true"])`;
+const openSections = `${editableSections}[open]`;
+const closedSections = `${editableSections}:not([open])`;
 
 function navigateHeadings(event: KeyboardEvent<HTMLDivElement>) {
   if (event.defaultPrevented || event.nativeEvent.isComposing) return;
@@ -58,7 +67,7 @@ function ExpansionControls({
     sync();
     const observer = new MutationObserver(sync);
     for (const section of group.querySelectorAll(':scope > details')) {
-      observer.observe(section, { attributeFilter: ['open', 'hidden', 'inert'] });
+      observer.observe(section, { attributeFilter: ['open', 'hidden', 'inert', 'aria-disabled'] });
     }
     return () => observer.disconnect();
   });
@@ -83,6 +92,41 @@ function ExpansionControls({
   );
 }
 
+function isLocked(section: Pick<DisclosureProps, 'aria-disabled'>) {
+  return section['aria-disabled'] === true || section['aria-disabled'] === 'true';
+}
+
+function useLockedSection(
+  ref: React.ForwardedRef<HTMLDivElement>,
+  multiple: boolean,
+  empty: boolean,
+) {
+  const root = useRef<HTMLDivElement>(null);
+  const [blocked, setBlocked] = useState(false);
+  useImperativeHandle(ref, () => root.current!, [empty]);
+
+  useLayoutEffect(() => {
+    const group = root.current;
+    if (!group || multiple) {
+      setBlocked(false);
+      return;
+    }
+
+    // Locked sections stay outside native name grouping so a mode change cannot close them.
+    const lockedOpen = !!group.querySelector(':scope > details:not([name])[open]');
+    if (lockedOpen) {
+      for (const section of group.querySelectorAll<HTMLDetailsElement>(
+        ':scope > details[name][open]',
+      )) {
+        section.open = false;
+      }
+    }
+    setBlocked(lockedOpen);
+  });
+
+  return { root, blocked };
+}
+
 export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(function Accordion(
   {
     label,
@@ -97,12 +141,13 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(function Acc
   ref,
 ) {
   const group = useId();
+  const { root, blocked } = useLockedSection(ref, multiple, !items.length);
   if (!items.length) return null;
 
   return (
     <div
       {...props}
-      ref={ref}
+      ref={root}
       className={classes('s2g-accordion', className)}
       role="group"
       aria-label={label}
@@ -114,9 +159,17 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(function Acc
       {multiple && expansionControls && items.length > 1 && (
         <ExpansionControls expandAllLabel={expandAllLabel} collapseAllLabel={collapseAllLabel} />
       )}
-      {items.map(({ id, ...section }) => (
-        <Disclosure {...section} key={id} name={multiple ? undefined : group} />
-      ))}
+      {items.map(({ id, ...section }) => {
+        const locked = isLocked(props) || isLocked(section);
+        return (
+          <Disclosure
+            {...section}
+            key={id}
+            name={multiple || locked ? undefined : group}
+            aria-disabled={blocked || locked || section['aria-disabled']}
+          />
+        );
+      })}
     </div>
   );
 });
