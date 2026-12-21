@@ -15,6 +15,7 @@ import { components } from '../../catalog/manifest.json';
 import componentAliases from '../../packages/theme/bin/component-aliases.json';
 import { componentImportPaths } from '../../packages/theme/bin/format-imports.mjs';
 import { ActivityHistoryDemo } from './activity-history';
+import { BenchmarkComparison } from './benchmark-comparison';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { FileUpload } from './file-upload';
 import { InterruptedSaveDemo } from './interrupted-save';
@@ -229,6 +230,17 @@ const templateCards = [
     useWhen: 'Separate the inks in a linocut, find the workshop and download a calendar reminder.',
     icon: 'M3 4h18v16H3z M3 9h18 M6 13h4 M6 16h3 M13 16l2-3 3 3z',
     render: WebsiteHomepage,
+  },
+  {
+    name: 'Benchmark comparison',
+    group: 'Templates',
+    id: 'example-benchmark-comparison',
+    fullWidth: true,
+    selector:
+      'BenchmarkComparison Section SegmentedControl DataTable website desk fans measurements',
+    useWhen: 'Compare air speed, noise and power side by side at either fan setting.',
+    icon: 'M3 4v16h18 M7 16v-6 M13 16V4 M19 16V8',
+    render: BenchmarkComparison,
   },
   {
     name: 'File upload',
