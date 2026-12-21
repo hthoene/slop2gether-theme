@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Button, RangeSlider } from '@slop2gether/react';
+import { Button, RangeSlider, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const initialRange = { lower: 50, upper: 180 };
 
 function RangeSliderDemo() {
+  const [showBounds, setShowBounds] = useState(true);
   const [range, setRange] = useState(initialRange);
   const [clip, setClip] = useState({ lower: 20, upper: 50 });
 
@@ -17,6 +18,7 @@ function RangeSliderDemo() {
         upperLabel="End"
         max={60}
         step={5}
+        showBounds={showBounds}
         minSpan={15}
         maxSpan={30}
         value={clip}
@@ -27,12 +29,21 @@ function RangeSliderDemo() {
         legend="Nightly price"
         lowerName="minPrice"
         upperName="maxPrice"
+        min={25}
         max={250}
         step={5}
+        showBounds={showBounds}
         value={range}
         formatValue={(price) => `$${price}`}
         onValueChange={setRange}
       />
+      <label className="row">
+        Show limits
+        <Switch
+          checked={showBounds}
+          onChange={(event) => setShowBounds(event.currentTarget.checked)}
+        />
+      </label>
       <div className="row">
         <Button onClick={() => setRange({ lower: 125, upper: 125 })}>Set both to $125</Button>
       </div>
