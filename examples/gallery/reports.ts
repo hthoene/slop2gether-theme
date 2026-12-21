@@ -7,8 +7,8 @@ export const reports = [
     fields: 'Email, subscription date, status and language',
   },
   {
-    title: 'Campaigns',
-    file: 'campaign-performance-2026-03.csv',
+    title: 'Café campaigns',
+    file: 'Montréal-campaigns-2026-03.csv',
     rows: 326,
     size: 74_000,
     fields: 'Subject, send date, recipients and open rate',
@@ -43,8 +43,8 @@ export const reports = [
     fields: 'Campaign, recipient and first open time',
   },
   {
-    title: 'Referrals',
-    file: 'referral-sources-2026-03.csv',
+    title: 'Café referrals',
+    file: 'Montréal-referrals-2026-03.csv',
     rows: 807,
     size: 96_000,
     fields: 'Source, referring page and signups',
