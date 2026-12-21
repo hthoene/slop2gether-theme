@@ -4,6 +4,21 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { componentTokens, themeTokens } from './tokens.mjs';
 
+function printUsage(print, command, usage, example, allowExamples) {
+  print(`Usage: ${command} [--json] <${usage}>`);
+  print(`Example: ${command} ${example}`);
+  if (allowExamples) {
+    print(`Usage: ${command} [--json] --list`);
+    print(`Usage: ${command} [--json] --token <variable>`);
+    print(`Example: ${command} --token --s2g-surface`);
+    print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
+    print(`Example: ${command} --example react Button`);
+  } else {
+    print(`Usage: ${command} [--json] --component <ComponentName>`);
+    print(`Example: ${command} --component Card`);
+  }
+}
+
 function readQuery(command, usage, example, allowExamples = false) {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
@@ -13,6 +28,16 @@ function readQuery(command, usage, example, allowExamples = false) {
       process.exit(2);
     }
     return { list: true, json };
+  }
+  if (allowExamples && args.includes('--token')) {
+    args.splice(args.indexOf('--token'), 1);
+    const names = args.filter((arg) => arg !== '--json');
+    if (names.length !== 1 || !/^(?:--s2g-)?\w[\w-]*$/i.test(names[0])) {
+      console.error('Use --token once with a single CSS variable such as --s2g-surface.');
+      process.exit(2);
+    }
+    const token = '--s2g-' + names[0].toLowerCase().replace(/^--s2g-/, '');
+    return { token, json };
   }
   const index = allowExamples ? args.indexOf('--example') : -1;
   let format;
@@ -38,16 +63,7 @@ function readQuery(command, usage, example, allowExamples = false) {
     .toLowerCase();
   if (!query || query === '--help' || query === '-h') {
     const print = (json || format || byComponent) && !query ? console.error : console.log;
-    print(`Usage: ${command} [--json] <${usage}>`);
-    print(`Example: ${command} ${example}`);
-    if (allowExamples) {
-      print(`Usage: ${command} [--json] --list`);
-      print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
-      print(`Example: ${command} --example react Button`);
-    } else {
-      print(`Usage: ${command} [--json] --component <ComponentName>`);
-      print(`Example: ${command} --component Card`);
-    }
+    printUsage(print, command, usage, example, allowExamples);
     process.exit(query ? 0 : 2);
   }
   return { query, json, format, byComponent };
@@ -122,7 +138,7 @@ function searchComponents(components, query) {
 }
 
 export function findComponent(command, components, catalog, root = '.') {
-  const { query, json, format, list } = readQuery(
+  const { query, json, format, list, token } = readQuery(
     command,
     'name or purpose',
     'choose several',
@@ -140,12 +156,20 @@ export function findComponent(command, components, catalog, root = '.') {
     return;
   }
 
-  const matches = list ? components : searchComponents(components, query);
-  printMatches(
-    matches.map(describe),
-    json,
-    'No matching components. Try fewer words or a component name.',
-    ({ name, selector, spec, useWhen }) => [name, selector, spec, useWhen].join('\t'),
+  let matches = components;
+  let hint = 'No matching components. Try fewer words or a component name.';
+  if (token) {
+    const theme = themeTokens();
+    const directory = join(root, catalog);
+    matches = components.filter((component) =>
+      componentTokens(component, directory, theme).some(({ name }) => name === token),
+    );
+    hint = `No components directly use the public CSS variable ${token}.`;
+  } else if (!list) {
+    matches = searchComponents(components, query);
+  }
+  printMatches(matches.map(describe), json, hint, ({ name, selector, spec, useWhen }) =>
+    [name, selector, spec, useWhen].join('\t'),
   );
 }
 

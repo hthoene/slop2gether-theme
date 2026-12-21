@@ -24,6 +24,19 @@ Use `--help` for usage. The exit code is 0 for matches or help, 1 for no matches
 for invalid arguments or a missing required query. With no matches, JSON mode prints `[]`
 and sends the hint to stderr.
 
+## Find components that use a CSS variable
+
+Pass one public variable name to `--token`, with or without the `--s2g-` prefix.
+
+```sh
+npm exec --offline -- s2g-find-component --token --s2g-surface
+npm exec --offline -- s2g-find-component --json --token card-background
+```
+
+Results follow catalog order and match the full name of a theme token or documented component
+variable. Only declarations and `var()` references in each component's own stylesheet count,
+including nested fallbacks. The search does not follow imports or indirect token dependencies.
+
 ## Find the defaults for a component
 
 Pass one catalog name to list the public variables used in that component's own stylesheet.
