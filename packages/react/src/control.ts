@@ -10,16 +10,35 @@ export function classes(base: string, className?: string) {
   return className ? `${base} ${className}` : base;
 }
 
-export function readOnlyCheckboxProps(
-  { readOnly, onClickCapture }: ControlProps<'input'>,
+export function readOnlyChoiceProps(
+  { readOnly, onClickCapture, onKeyDown }: ControlProps<'input'>,
+  type: 'radio' | 'checkbox',
   indeterminate = false,
 ): ControlProps<'input'> | undefined {
   if (!readOnly) return;
 
+  const locked = { onChange: undefined, onChangeCapture: undefined };
+  if (type === 'radio') {
+    return {
+      ...locked,
+      // aria-readonly applies to a radiogroup, not its individual radios.
+      'aria-disabled': true,
+      onKeyDown(event) {
+        if (event.key === ' ' || event.key.startsWith('Arrow')) event.preventDefault();
+        onKeyDown?.(event);
+      },
+      onClickCapture(event) {
+        // Cancel native selection and keep React from tracking the temporary change on bubble.
+        event.preventDefault();
+        event.stopPropagation();
+        onClickCapture?.(event);
+      },
+    };
+  }
+
   return {
+    ...locked,
     'aria-readonly': true,
-    onChange: undefined,
-    onChangeCapture: undefined,
     onClickCapture(event) {
       event.preventDefault();
       // Browsers toggle before click. Restore both states before React detects a change on bubble.

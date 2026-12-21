@@ -64,3 +64,6 @@ Use `type="radio"` for a single choice. The component links `label` and `descrip
 and preserves extra `aria-describedby` IDs. The ref, class, style and native props target the input.
 For controlled choices, pass `checked` and `onChange`. Adjust `--s2g-space-3` on the fieldset to
 change card padding and the gap beside the input.
+
+Pass `readOnly` to preserve a card's selection, focusability and form value. For a single choice,
+apply it to every [Radio](radio.md) card in the group and mark the legend as read only.

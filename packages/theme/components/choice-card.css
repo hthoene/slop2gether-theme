@@ -30,7 +30,7 @@
         background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
     }
 
-    &:hover:has(> input:enabled:not(:checked)) {
+    &:hover:has(> input:enabled:not(:checked, [readonly])) {
       border-color: var(--s2g-border-control);
       background: var(--s2g-surface-raised);
     }

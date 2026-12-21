@@ -57,3 +57,7 @@ import { Radio } from '@slop2gether/react/radio';
 
 For a controlled group, store one selected value. Set each radio's `checked` by comparing its
 value to the selection and update the selection from `event.currentTarget.value` in `onChange`.
+
+Pass `readOnly` to **every** radio sharing a name and indicate “read only” in the legend. The
+group stays focusable and submits its selected value. Neither pointer nor keyboard interaction
+changes the selection or fires `onChange`. The HTML `readonly` attribute alone cannot lock radios.
