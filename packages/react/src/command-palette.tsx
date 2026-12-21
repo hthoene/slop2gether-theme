@@ -10,6 +10,7 @@ import {
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
+import { KeyboardShortcut } from './keyboard-shortcut.js';
 import { SearchField } from './search-field.js';
 
 export type CommandPaletteItem = {
@@ -17,6 +18,7 @@ export type CommandPaletteItem = {
   label: string;
   keywords?: string;
   group?: string;
+  shortcut?: readonly string[];
 };
 
 export type CommandPaletteProps = Omit<
@@ -155,6 +157,7 @@ function CommandResults({
         onClick={() => run(item)}
       >
         {item.label}
+        {item.shortcut && <KeyboardShortcut keys={item.shortcut} />}
       </div>
     );
   }
