@@ -25,7 +25,7 @@ function CodeBlockDemo() {
   const [previewLines, setPreviewLines] = useState(3);
   const [lineNumbers, setLineNumbers] = useState(true);
   const [highlight, setHighlight] = useState(true);
-  const [search, setSearch] = useState('grid s2g');
+  const [search, setSearch] = useState('grid gap s2g start');
   const terms = search.split(/\s+/).filter(Boolean);
 
   return (
@@ -73,6 +73,9 @@ function CodeBlockDemo() {
         startLine={startLine}
         highlightLines={highlight ? [[startLine + 1, startLine + 2], startLine + 4] : []}
         previewLines={previewLines}
+        hiddenMatchesLabel={(count) =>
+          count === 1 ? '1 hidden line matches' : `${count} hidden lines match`
+        }
         highlightQuery={terms}
         defaultWrap
         copyButtonProps={{ children: 'Copy CSS' }}

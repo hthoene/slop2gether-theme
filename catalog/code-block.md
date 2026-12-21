@@ -54,6 +54,8 @@ Load the base and `components/code-block.css`, which includes [Checkbox](checkbo
   `aria-expanded="false"` and two spans, “Show all lines” and “Show fewer lines”. Set
   `aria-hidden="true"` on the inactive span. On activation, toggle the attributes and show or
   hide the remaining source lines. Keep the full text available to the copy handler.
+  To flag hidden search results, include the number of matching source lines in the expand
+  span only when at least one line beyond the preview matches.
 - **Wrapping** — Place the checkbox label immediately before `pre`. Click the label or focus
   the checkbox and press Space to toggle visual wrapping, even for long unbroken strings.
   Add `checked` to start wrapped. CSS keeps the original text intact.
@@ -75,6 +77,9 @@ export function Command({ command }: { command: string }) {
       label="Terminal"
       text={command}
       previewLines={3}
+      hiddenMatchesLabel={(count) =>
+        count === 1 ? '1 hidden line matches' : `${count} hidden lines match`
+      }
       lineNumbers
       startLine={98}
       highlightLines={[99, [101, 103]]}
@@ -99,7 +104,11 @@ highlights line 99 and lines 101 through 103. Blank lines count, wrapped continu
 
 Use `highlightQuery` to mark a literal phrase or an array of terms within each line.
 Matching ignores case and follows [Highlight](highlight.md), even on highlighted lines.
-Line numbers are excluded. Clear the query to remove only the search marks.
+Line numbers are excluded. Clearing the query preserves full-line highlights.
+
+Pass `hiddenMatchesLabel` to append a localized hint in parentheses to the expand button.
+Each source line beyond the preview counts once, even if it wraps or matches several terms.
+The hint disappears when the block expands, the search clears or no hidden lines match.
 
 Each block starts with horizontal scrolling unless you set `defaultWrap`. Use `wrapLabel` to
 translate “Wrap lines”.
