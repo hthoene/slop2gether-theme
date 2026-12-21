@@ -132,6 +132,81 @@ function Exports() {
 }
 ```
 
+## Resizable columns
+
+Add a focusable separator at the end of each adjustable heading, outside its sort button.
+Give it a name that includes the column label and set the initial width and limits in CSS pixels.
+Connect each handle after rendering and call the returned cleanup function when removing it.
+
+```html
+<th scope="col" style="inline-size: 208px">
+  File name
+  <span
+    class="s2g-table-resizer"
+    role="separator"
+    tabindex="0"
+    aria-label="File name column width"
+    aria-orientation="vertical"
+    aria-valuemin="96"
+    aria-valuemax="640"
+    aria-valuenow="208"
+    aria-valuetext="208 px"
+  ></span>
+</th>
+```
+
+```js
+import { connectColumnResize } from '@slop2gether/theme/components/data-table.mjs';
+
+const disconnect = connectColumnResize(document.querySelector('.s2g-table-resizer'));
+```
+
+- Drag the grip with a mouse or touch. Tab to it and press Left or Right to move the edge by
+  8 pixels, including in right-to-left layouts. Home and End select the minimum and maximum.
+- With a handle present, a single header row determines the table width. Other data columns
+  default to 10rem. Set an explicit inline size on their headings to change it. Values including
+  numbers can wrap, and wide tables scroll inside the region. Leave selection cells and sticky
+  row headers at their automatic widths so that data stays reachable on narrow screens.
+
+In React, pass a controlled `resize` object to `TableColumnHeader` or `SortableHeader`. The
+default bounds are 96 and 640 pixels. Keep widths by column ID, separate from sorting and
+selection, so hiding a column or changing pages preserves the user's adjustments.
+
+```tsx
+import { useState } from 'react';
+import { DataTable, TableColumnHeader } from '@slop2gether/react/data-table';
+
+function Exports() {
+  const [width, setWidth] = useState(208);
+
+  return (
+    <DataTable caption="Recent exports" stickyRowHeaders>
+      <thead>
+        <tr>
+          <th scope="col">Report</th>
+          <TableColumnHeader
+            resize={{
+              label: 'File name column width',
+              width,
+              minWidth: 120,
+              onWidthChange: setWidth,
+            }}
+          >
+            File name
+          </TableColumnHeader>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Audience</th>
+          <td>newsletter-subscribers-2026-03.csv</td>
+        </tr>
+      </tbody>
+    </DataTable>
+  );
+}
+```
+
 ## Optional row selection
 
 Add a selection cell before the first data column in the header and in every body row.

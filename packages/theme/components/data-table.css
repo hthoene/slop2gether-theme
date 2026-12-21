@@ -201,12 +201,83 @@
 }
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight'])
+  .s2g-data-table:has(> thead > tr > th > .s2g-table-resizer) {
+  /* Let the first row determine the total width without distributing spare space. */
+  table-layout: fixed;
+  inline-size: 0;
+
+  & > thead > tr > th:where(:not(.s2g-table-selection)) {
+    box-sizing: border-box;
+    inline-size: 10rem;
+  }
+
+  & > :is(thead, tbody) > tr > :is(th, td) {
+    min-inline-size: 0;
+    white-space: normal;
+
+    &:is(.s2g-sortable-header, .s2g-table-toggle) > button {
+      min-inline-size: 0;
+    }
+  }
+
+  & > thead > tr > th:has(> .s2g-table-resizer) {
+    position: relative;
+    min-block-size: var(--s2g-control-height);
+    padding-inline-end: var(--s2g-space-8);
+
+    &:where(.s2g-sortable-header) {
+      padding-inline-end: var(--s2g-space-6);
+
+      & > button {
+        padding-inline-end: var(--s2g-space-1);
+      }
+    }
+  }
+
+  & > thead > tr > th > .s2g-table-resizer {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    inline-size: var(--s2g-space-6);
+    color: var(--s2g-border-control);
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+
+    &::before {
+      content: '';
+      inline-size: var(--s2g-space-1);
+      block-size: var(--s2g-space-4);
+      border-inline: var(--s2g-border-width) solid currentcolor;
+    }
+
+    &:is(:hover, :focus-visible, :active) {
+      color: var(--s2g-accent-text);
+      background: var(--s2g-accent-soft);
+    }
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid currentcolor;
+      outline-offset: calc(-1 * var(--s2g-focus-width));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        color var(--s2g-motion-duration-fast) var(--s2g-motion-easing),
+        background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+  }
+}
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight'])
   .s2g-data-table[data-sticky-row-headers] {
   & > caption {
     position: sticky;
     inset-inline-start: 0;
     box-sizing: border-box;
-    inline-size: 100cqi;
+    max-inline-size: 100cqi;
   }
 
   & > thead > tr > th:nth-child(1 of :not(.s2g-table-selection)),
@@ -225,7 +296,7 @@
       min-inline-size: 0;
     }
 
-    & ~ :has(:focus-visible) {
+    & ~ :has(:focus-visible:not(.s2g-table-resizer)) {
       position: relative;
       z-index: 2;
     }
