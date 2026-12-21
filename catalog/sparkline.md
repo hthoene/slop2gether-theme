@@ -21,15 +21,17 @@ top of the scale. Connect neighbors only. Draw isolated readings with
         <span
           class="s2g-sparkline"
           role="img"
-          aria-label="Orders rose from 4 to 9 over six days. Day three is missing."
+          aria-label="Orders rose from 4 to 9 over six days. Day three is missing. Target 7"
         >
           <svg aria-hidden="true">
+            <line data-target="" x2="100%" y1="40%" y2="40%"></line>
             <line x1="0%" y1="100%" x2="20%" y2="60%"></line>
             <line x1="60%" y1="20%" x2="80%" y2="40%"></line>
             <line x1="80%" y1="40%" x2="100%" y2="0%"></line>
           </svg>
         </span>
       </span>
+      <span class="s2g-metric-comparison">Target 7</span>
     </dd>
   </dl>
 </div>
@@ -45,11 +47,13 @@ export function OrdersToday() {
   return (
     <Metric
       label="Orders today"
+      comparison={{ text: 'Target 7' }}
       value={
         <>
           9{' '}
           <Sparkline
             values={[4, 6, null, 8, 7, 9]}
+            target={{ label: 'Target', value: 7 }}
             label="Orders rose from 4 to 9 over six days. Day three is missing."
           />
         </>
@@ -67,8 +71,13 @@ export function OrdersToday() {
 - By default each line spans its own minimum and maximum. A flat series sits at mid-height
   when the bounds coincide. A single slot is centered horizontally.
 - Set the same `min` and `max` on related trends to compare changes in the same units.
-  Choose bounds that cover all series. Each line expands its range to include readings
+  Choose bounds that cover all series and targets. Each line expands to include readings
   outside the bounds. Omitted or nonfinite bounds are automatic.
+- Pass `target={{ label, value }}` to draw a dotted line behind the trend. A finite target
+  extends the scale when needed. React appends the target label and value to the image name.
+  Use `formatValue` to include units or localize the number. Show the target beside the metric
+  for sighted readers. In HTML, place the `data-target` line first and include the target in
+  `aria-label`. Override `--s2g-sparkline-target` (default `--s2g-text`) to change its color.
 - Supply a localized `label` summarizing the trend, period and gaps. It names the image
   for assistive technology. The graphic has no tab stop. Native attributes and the ref
   target the outer `span`.
