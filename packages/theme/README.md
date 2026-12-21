@@ -38,7 +38,7 @@ and sends the hint to stderr.
 
 ## Identify a component
 
-For `--spec`, `--example`, `--imports`, `--imported-by`, `--component` and `s2g-component-imports`,
+For `--spec`, `--example`, `--imports`, `--imported-by`, `--component`, `--shared` and `s2g-component-imports`,
 use a catalog name, a unique CSS class (with or without the dot) or an exact CSS or React import
 path. For example, these commands all select `TextField`.
 
@@ -108,6 +108,21 @@ As with any component search, words match both names and values automatically.
 For local variables, `scope` is the component name and `conditions` can include nested selectors.
 Values preserve CSS declarations and `var()` fallbacks. An input without a CSS default has an
 empty `values` array. Unknown components and components with no variables return exit code 1.
+
+## Find theme tokens shared by several components
+
+Pass at least two distinct components to `--shared`, one argument per component. Quote names
+with spaces. Results include only theme tokens used by every component, in theme declaration
+order with all defaults. Add `--differences` to keep only tokens that differ between modes.
+
+```sh
+npm exec --offline -- s2g-find-token --shared Button TextField
+npm exec --offline -- s2g-find-token --shared PageHeader Button Divider --include-imports --json
+```
+
+With `--include-imports`, each component also counts its direct and indirect CSS imports.
+Each entry in `sources` adds `forComponent` to identify the requested component. For example,
+Divider can be an indirect source for PageHeader and a direct match in its own stylesheet.
 
 ## Inspect imported stylesheets
 

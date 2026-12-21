@@ -18,6 +18,7 @@ import {
   componentTokens,
   componentTokensWithImports,
   includeTokenImporters,
+  sharedThemeTokens,
   themeTokens,
 } from './tokens.mjs';
 
@@ -48,27 +49,34 @@ function printUsage(print, command, usage, example, allowExamples) {
     print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
     print(`Example: ${command} --example react Button`);
   } else {
-    print(`Usage: ${command} [--json] --values <search terms...>`);
-    print('Search names and CSS values, including shared and conditional defaults and both modes.');
-    print('All terms must match the same variable, ignoring case.');
-    print(`Example: ${command} --values space 0.75rem`);
-    print(`Usage: ${command} [--json] --differences [search terms...]`);
-    print('List only variables whose declared CSS values differ between Keynote and Daylight.');
-    print('Narrow the list by name or add --values to search names and values.');
-    print(`Example: ${command} --differences --values surface "#fff"`);
-    print(
-      `Usage: ${command} [--json] --component <ComponentName> [--include-imports] ` +
-        '[--local|--theme] [search terms...]',
-    );
-    print('Use --local for component variables or --theme for theme tokens used by the component.');
-    print('Add --include-imports to search direct and indirect imports and show sources.');
-    print('Add --differences to keep tokens that differ between modes. This implies --theme.');
-    print('Filter by variable name or CSS default. All terms must match, ignoring case.');
-    print(`Example: ${command} --component Card --local padding space`);
-    print(`Example: ${command} --component PageHeader --include-imports --local`);
-    print(`Example: ${command} --component Card --differences surface "#fff"`);
+    printTokenUsage(print, command);
   }
   print(componentNameHelp);
+}
+
+function printTokenUsage(print, command) {
+  print(`Usage: ${command} [--json] --values <search terms...>`);
+  print('Search names and CSS values, including shared and conditional defaults and both modes.');
+  print('All terms must match the same variable, ignoring case.');
+  print(`Example: ${command} --values space 0.75rem`);
+  print(`Usage: ${command} [--json] --differences [search terms...]`);
+  print('List only variables whose declared CSS values differ between Keynote and Daylight.');
+  print('Narrow the list by name or add --values to search names and values.');
+  print(`Example: ${command} --differences --values surface "#fff"`);
+  print(
+    `Usage: ${command} [--json] --component <ComponentName> [--include-imports] ` +
+      '[--local|--theme] [search terms...]',
+  );
+  print('Use --local for component variables or --theme for theme tokens used by the component.');
+  print('Filter by variable name or CSS default. All terms must match, ignoring case.');
+  print(`Example: ${command} --component Card --local padding space`);
+  print(`Example: ${command} --component PageHeader --include-imports --local`);
+  print(`Example: ${command} --component Card --differences surface "#fff"`);
+  print(`Usage: ${command} [--json] --shared <Component> <Component> ... [--include-imports]`);
+  print('List theme tokens used by all selected components. Pass at least two distinct names.');
+  print(`Example: ${command} --shared Button TextField`);
+  print('Use --include-imports to follow direct and indirect imports and show sources.');
+  print('Add --differences to keep tokens that differ between modes. This implies --theme.');
 }
 
 function readCatalogFormat(args) {
@@ -130,9 +138,15 @@ function readIncludeImports(args, required) {
   return true;
 }
 
+function invalidSharedQuery() {
+  console.error('Use --shared with at least two distinct components, such as Button TextField.');
+  process.exit(2);
+}
+
 function readTokenOptions(args) {
   const byComponent = args.includes('--component');
-  const includeImports = readIncludeImports(args, '--component');
+  const shared = args.includes('--shared');
+  const includeImports = readIncludeImports(args, shared ? '--shared' : '--component');
   const includeValues = args.includes('--values');
   const differencesOnly = args.includes('--differences');
   const origins = args.filter((arg) => arg === '--local' || arg === '--theme');
@@ -154,6 +168,14 @@ function readTokenOptions(args) {
       console.error('Remove --local to use --differences. Only theme tokens have mode values.');
       process.exit(2);
     }
+  }
+  if (shared) {
+    args.splice(args.indexOf('--shared'), 1);
+    const names = args.filter((arg) => arg !== '--json');
+    if (names.length < 2 || names.some((name) => !name.trim() || name.startsWith('-'))) {
+      invalidSharedQuery();
+    }
+    return { shared: names, includeImports, differencesOnly };
   }
   if (includeValues) {
     args.splice(args.indexOf('--values'), 1);
@@ -196,6 +218,7 @@ function readQuery(command, usage, example, allowExamples = false) {
   const format = allowExamples ? readCatalogFormat(args) : undefined;
   const { scope, lines } = allowExamples ? readCatalogSearch(args, format) : {};
   const tokenOptions = allowExamples ? {} : readTokenOptions(args);
+  if (tokenOptions.shared) return { json, ...tokenOptions };
   const input = args
     .filter((arg) => arg !== '--json')
     .join(' ')
@@ -394,7 +417,12 @@ export function findComponent(command, components, catalog, root = '.') {
 }
 
 function formatSources(sources) {
-  return sources.map(({ component, relation }) => `${component} (${relation})`).join(', ');
+  return sources
+    .map(({ component, relation, forComponent }) => {
+      const prefix = forComponent ? `${forComponent} -> ` : '';
+      return `${prefix}${component} (${relation})`;
+    })
+    .join(', ');
 }
 
 function formatComponent({ name, selector, spec, useWhen, lines = [], sources }) {
@@ -451,9 +479,25 @@ function formatToken({ name, values, sources }) {
   return [name, ...labels].join('\t');
 }
 
+function findSharedTokens(components, catalog, { shared, json, includeImports, differencesOnly }) {
+  const selected = new Set();
+  for (const name of shared) {
+    const component = resolveComponent(components, name, json, 'Button');
+    if (!component) return;
+    selected.add(component);
+  }
+  if (selected.size < 2) invalidSharedQuery();
+  let matches = sharedThemeTokens(selected, components, catalog, includeImports);
+  if (differencesOnly) matches = matches.filter(differsByMode);
+  const names = Array.from(selected, ({ name }) => name).join(', ');
+  printMatches(matches, json, `No matching theme tokens shared by ${names}.`, formatToken);
+}
+
 export function findToken(command, components, catalog) {
+  const options = readQuery(command, 'token name or words', 'border control');
+  if (options.shared) return findSharedTokens(components, catalog, options);
   const { query, json, byComponent, includeImports, includeValues, differencesOnly, list, origin } =
-    readQuery(command, 'token name or words', 'border control');
+    options;
   let matches;
   let hint = 'No matching tokens. Try fewer words or a token name.';
   if (byComponent) {
