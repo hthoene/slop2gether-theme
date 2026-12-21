@@ -11,6 +11,15 @@
   list-style: none;
   overflow-wrap: anywhere;
 
+  & .s2g-upload-sizes {
+    justify-content: space-between;
+
+    & strong {
+      color: var(--s2g-text);
+      font-weight: var(--s2g-weight-semibold);
+    }
+  }
+
   & .s2g-upload-progress {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

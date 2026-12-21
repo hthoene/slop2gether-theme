@@ -19,6 +19,9 @@ const defaults = {
   failed: 'Upload failed',
   canceled: 'Canceled',
   completed: 'Uploaded',
+  completedSize: 'Size of completed files',
+  totalSize: 'Total size',
+  unknownSize: 'Unknown',
   pause: 'Pause',
   resume: 'Resume',
   cancel: 'Cancel',
@@ -37,6 +40,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   items: readonly UploadItem[];
   locale?: string;
   progressLabel?: string;
+  showSizeSummary?: boolean;
   formatProgress?: (completed: number, total: number) => string;
   onPause?: (id: string) => void;
   onResume?: (id: string) => void;
@@ -80,6 +84,15 @@ function UploadAction({ filenameId, label, onClick }: ActionProps) {
       {label}
     </Button>
   );
+}
+
+function sumSizes(items: readonly UploadItem[]) {
+  let total = 0;
+  for (const { size } of items) {
+    if (size === undefined || size < 0 || !Number.isSafeInteger(size)) return undefined;
+    total += size;
+  }
+  return Number.isSafeInteger(total) ? total : undefined;
 }
 
 function canCancel({ status }: UploadItem) {
@@ -170,6 +183,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     items,
     locale,
     progressLabel,
+    showSizeSummary,
     formatProgress = (completed, total) =>
       `${completed.toLocaleString(locale)} of ${total.toLocaleString(locale)}`,
     onPause,
@@ -193,7 +207,20 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   const text = { ...defaults, ...labels };
   const withStatus = (status: UploadItem['status']) =>
     items.filter((item) => item.status === status);
-  const completed = progressLabel || onClearCompleted ? withStatus('completed') : [];
+  const completed =
+    progressLabel || showSizeSummary || onClearCompleted ? withStatus('completed') : [];
+
+  function sizeReading(label: string, rows: readonly UploadItem[]) {
+    const bytes = sumSizes(rows);
+    return (
+      <div>
+        {label}{' '}
+        <strong>
+          {bytes === undefined ? text.unknownSize : <FileSize bytes={bytes} locale={locale} />}
+        </strong>
+      </div>
+    );
+  }
 
   function batchAction(matches: UploadItem[], label: string, onAction: (ids: string[]) => void) {
     return (
@@ -210,14 +237,22 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
 
   return (
     <ul role="list" {...props} className={classes('s2g-upload-list', className)} ref={ref}>
-      {progressLabel && (
+      {(progressLabel || showSizeSummary) && (
         <li role="presentation">
-          <Progress
-            label={progressLabel}
-            value={completed.length}
-            max={items.length}
-            formatValue={formatProgress}
-          />
+          {progressLabel && (
+            <Progress
+              label={progressLabel}
+              value={completed.length}
+              max={items.length}
+              formatValue={formatProgress}
+            />
+          )}
+          {showSizeSummary && (
+            <div className="s2g-upload-sizes" role="status" aria-atomic="true">
+              {sizeReading(text.completedSize, completed)}
+              {sizeReading(text.totalSize, items)}
+            </div>
+          )}
         </li>
       )}
       {(onPauseAll ||

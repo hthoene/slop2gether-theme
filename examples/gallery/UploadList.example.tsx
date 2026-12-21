@@ -16,7 +16,13 @@ const initial: UploadItem[] = [
     error: 'Connection lost. Try again.',
   },
   { id: 'photos', name: 'Exhibition-photographs.zip', size: 32_000_000, status: 'canceled' },
-  { id: 'poster', name: 'Poster.pdf', status: 'failed', error: 'Server timed out. Try again.' },
+  {
+    id: 'poster',
+    name: 'Poster.pdf',
+    size: 301_500,
+    status: 'failed',
+    error: 'Server timed out. Try again.',
+  },
 ];
 
 function advance(item: UploadItem): UploadItem {
@@ -57,6 +63,7 @@ function UploadListDemo() {
       <UploadList
         aria-label="Exhibition files"
         progressLabel="Files uploaded"
+        showSizeSummary
         items={items}
         onPause={(id) => update([id], 'paused')}
         onResume={(id) => update([id], 'uploading')}
