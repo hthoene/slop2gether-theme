@@ -61,7 +61,9 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   `connectDateField`. On opening, return the current `{ start, end }` date strings or
   `undefined` if custom range rules fail. Both dates must be valid, ordered and available,
   with the input value at either end. Selection still edits just this field.
-  [DateRangeField](date-range-field.md) handles this for paired React inputs.
+  For an empty input, use `getRangePreview(date)` to return a valid range with the hovered
+  or focused date at either end. Return `undefined` to omit the preview.
+  [DateRangeField](date-range-field.md) handles both callbacks for paired React inputs.
 - By default the calendar follows the locale’s first weekday and hides week numbers.
   Pass `weekStartsOn` (0 for Sunday through 6 for Saturday) and `showWeekNumbers` as React
   props or in the fourth argument to `connectDateField`. Home and End follow the chosen
