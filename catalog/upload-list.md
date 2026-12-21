@@ -13,6 +13,11 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
         <strong id="upload-count" aria-hidden="true"><bdi>1 of 3</bdi></strong>
         <progress class="s2g-progress" value="1" max="3" aria-describedby="upload-count"></progress>
       </label>
+      <label class="s2g-progress-label">
+        <span>Data uploaded</span>
+        <strong id="upload-bytes" aria-hidden="true"><bdi>Unknown</bdi></strong>
+        <progress class="s2g-progress" aria-describedby="upload-bytes"></progress>
+      </label>
       <div class="s2g-upload-sizes" role="status" aria-atomic="true">
         <div>
           Size of completed files <strong><bdi class="s2g-file-size" lang="en">840 kB</bdi></strong>
@@ -92,9 +97,14 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
 </div>
 ```
 
-- For optional overall progress, count only completed files and set the maximum to all listed
+- For optional progress by file count, count only completed files and set the maximum to all listed
   files, including failed and canceled ones. Update both numbers when rows change or leave.
   When empty, show only the undo action if available. Otherwise hide the list.
+- For progress by data size, use the total size of all files as the maximum. Count completed
+  files in full and multiply each uploading or paused file's size by its progress, rounding
+  down to whole bytes. Queued, failed and canceled files contribute only to the maximum.
+  Omit the bar's value and show “Unknown” if the total is zero, a size is missing or invalid,
+  or an uploading or paused file lacks a valid percentage.
 - For the optional size summary, sum the bytes of completed files and of all listed files
   separately. Include queued, active, paused, failed and canceled files only in the total.
   Show “Unknown” for each sum that depends on a missing or invalid size. Zero bytes is valid.
@@ -173,6 +183,7 @@ export function ExhibitionUploads({
     <UploadList
       aria-label="Exhibition files"
       progressLabel="Files uploaded"
+      byteProgressLabel="Data uploaded"
       firstErrorLabel="Go to first failed upload"
       failedOnlyLabel="Failed only"
       showSizeSummary
@@ -204,7 +215,12 @@ Set `progressLabel` to show a labeled bar above the actions and files. Its defau
 uses `locale` for the numbers in “1 of 3”. Supply `formatProgress(completed, total)` to
 translate the count. An upload at 100% counts only once its status is `completed`.
 
-Enable `showSizeSummary` with or without the count bar. Sizes use `locale` and the same units as
+Set `byteProgressLabel` to show a separate bar with a reading like “8.78 MB of 60 MB”.
+Translate the reading with `formatByteProgress(uploaded, total)`. Both arguments are strings
+formatted with `locale` and `binary`. The indeterminate bar uses `labels.unknownSize`.
+Both bars always include the entire list, even when filtered.
+
+Enable `showSizeSummary` with or without either bar. Sizes use `locale` and the same units as
 individual rows. Translate `labels.completedSize`, `labels.totalSize` and `labels.unknownSize`.
 With no completed files the completed size is zero, even if the total is unknown.
 

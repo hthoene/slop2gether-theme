@@ -7,6 +7,7 @@ import {
   useState,
   type RefObject,
 } from 'react';
+import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { FileSize } from './file-size.js';
@@ -50,6 +51,8 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   locale?: string;
   binary?: boolean;
   progressLabel?: string;
+  byteProgressLabel?: string;
+  formatByteProgress?: (uploaded: string, total: string) => string;
   firstErrorLabel?: string;
   failedOnlyLabel?: string;
   showSizeSummary?: boolean;
@@ -100,11 +103,19 @@ function UploadAction({ filenameId, label, onClick }: ActionProps) {
   );
 }
 
-function sumSizes(items: readonly UploadItem[]) {
+function sumSizes(items: readonly UploadItem[], uploadedOnly = false) {
   let total = 0;
-  for (const { size } of items) {
+  for (const item of items) {
+    const { size, status } = item;
     if (size === undefined || size < 0 || !Number.isSafeInteger(size)) return undefined;
-    total += size;
+    if (!uploadedOnly || status === 'completed') {
+      total += size;
+    } else if (status === 'uploading' || status === 'paused') {
+      const percent = item.progress;
+      if (percent === undefined || !Number.isFinite(percent) || percent < 0 || percent > 100)
+        return undefined;
+      total += percent === 100 ? size : Math.floor((size * percent) / 100);
+    }
   }
   return Number.isSafeInteger(total) ? total : undefined;
 }
@@ -241,6 +252,8 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     locale,
     binary,
     progressLabel,
+    byteProgressLabel,
+    formatByteProgress = (uploaded, total) => `${uploaded} of ${total}`,
     firstErrorLabel,
     failedOnlyLabel,
     showSizeSummary,
@@ -313,8 +326,11 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     };
   }
 
-  function sizeReading(label: string, rows: readonly UploadItem[]) {
-    const bytes = sumSizes(rows);
+  const byteLabel = byteProgressLabel?.trim();
+  const totalSize = byteLabel || showSizeSummary ? sumSizes(items) : undefined;
+  const formatSize = (bytes: number) => formatFileSize(bytes, locale, { binary });
+
+  function sizeReading(label: string, bytes: number | undefined) {
     return (
       <div>
         {label}{' '}
@@ -344,7 +360,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
 
   return (
     <ul role="list" {...listProps} ref={ref}>
-      {(progressLabel || showSizeSummary) && (
+      {(progressLabel || byteLabel || showSizeSummary) && (
         <li role="presentation">
           {progressLabel && (
             <Progress
@@ -354,10 +370,19 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
               formatValue={formatProgress}
             />
           )}
+          {byteLabel && (
+            <Progress
+              label={byteLabel}
+              value={totalSize ? sumSizes(items, true) : undefined}
+              max={totalSize || undefined}
+              formatValue={(value, max) => formatByteProgress(formatSize(value), formatSize(max))}
+              indeterminateLabel={text.unknownSize}
+            />
+          )}
           {showSizeSummary && (
             <div className="s2g-upload-sizes" role="status" aria-atomic="true">
-              {sizeReading(text.completedSize, completed)}
-              {sizeReading(text.totalSize, items)}
+              {sizeReading(text.completedSize, sumSizes(completed))}
+              {sizeReading(text.totalSize, totalSize)}
             </div>
           )}
         </li>
