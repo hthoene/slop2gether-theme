@@ -4,6 +4,7 @@ import {
   getDateLimits,
   selectDate,
   validateDateField,
+  type DateFieldWeekOptions,
 } from '@slop2gether/theme/components/date-field.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
@@ -14,16 +15,17 @@ export type DatePreset = { label: string; date: string };
 export type DateFieldProps = Omit<
   ControlProps<'input'>,
   'children' | 'type' | 'value' | 'defaultValue' | 'min' | 'max' | 'list'
-> & {
-  value?: string;
-  defaultValue?: string;
-  presets?: readonly DatePreset[];
-  min?: string;
-  max?: string;
-  isDateDisabled?: (date: string) => boolean;
-  pickerLabel?: string;
-  validationError?: string;
-};
+> &
+  DateFieldWeekOptions & {
+    value?: string;
+    defaultValue?: string;
+    presets?: readonly DatePreset[];
+    min?: string;
+    max?: string;
+    isDateDisabled?: (date: string) => boolean;
+    pickerLabel?: string;
+    validationError?: string;
+  };
 
 type DateInputRef = { readonly current: HTMLInputElement | null };
 
@@ -86,12 +88,25 @@ function DatePresets({
 
 export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
   function DateField(field, ref) {
-    const { className, isDateDisabled, pickerLabel, validationError, presets, ...props } = field;
+    const {
+      className,
+      isDateDisabled,
+      pickerLabel,
+      validationError,
+      presets,
+      weekStartsOn,
+      showWeekNumbers,
+      ...props
+    } = field;
     const input = useRef<HTMLInputElement>(null);
     useImperativeHandle(ref, () => input.current!, []);
     useEffect(
-      () => connectDateField(input.current!, pickerLabel, isDateDisabled),
-      [pickerLabel, props.form, isDateDisabled],
+      () =>
+        connectDateField(input.current!, pickerLabel, isDateDisabled, {
+          weekStartsOn,
+          showWeekNumbers,
+        }),
+      [pickerLabel, props.form, isDateDisabled, weekStartsOn, showWeekNumbers],
     );
     useEffect(() => validateDateField(input.current!));
 

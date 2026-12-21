@@ -34,6 +34,7 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
     document.querySelector('#visit'),
     'Open visit calendar',
     isClosed,
+    { weekStartsOn: 1, showWeekNumbers: true },
   );
 </script>
 ```
@@ -45,6 +46,12 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   Page Up/Down for months, Shift with Page Up/Down for years and Home/End for week edges.
   Click, tap, Enter or Space selects.
   Use Close calendar, Escape, Tab out or tap outside to keep even a partial draft.
+- By default the calendar follows the locale’s first weekday and hides week numbers.
+  Pass `weekStartsOn` (0 for Sunday through 6 for Saturday) and `showWeekNumbers` as React
+  props or in the fourth argument to `connectDateField`. Home and End follow the chosen
+  week boundaries. ISO week numbers appear only for a Monday start. The W column shows
+  the ISO week year when it differs from the displayed year, such as week 53 of 2026
+  on January 1, 2027.
 - Use real Gregorian dates from `0001-01-01` to `9999-12-31`. Optional `min` and `max`
   include both endpoints. Keep `min` at or before `max`. Use `step` for intervals in days.
   Invalid or incomplete dates block submission. Leave optional dates empty or set `required`.
@@ -69,6 +76,8 @@ export function VisitDate() {
     <FormField label="Visit date" hint="Weekdays in June 2027">
       <DateField
         name="visit"
+        weekStartsOn={1}
+        showWeekNumbers
         min="2027-06-01"
         max="2027-06-30"
         defaultValue="2027-06-11"

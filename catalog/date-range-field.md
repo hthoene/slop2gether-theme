@@ -49,8 +49,9 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
   const end = document.querySelector('#to');
   const error = document.querySelector('#period-error');
   const isWeekend = (date) => [0, 6].includes(new Date(date).getUTCDay());
-  connectDateField(start, undefined, isWeekend);
-  connectDateField(end, undefined, isWeekend);
+  const weeks = { weekStartsOn: 1, showWeekNumbers: true };
+  connectDateField(start, undefined, isWeekend, weeks);
+  connectDateField(end, undefined, isWeekend, weeks);
   function checkOrder() {
     const reversed =
       isCalendarDate(start.value) && isCalendarDate(end.value) && start.value > end.value;
@@ -68,6 +69,9 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
 - Tab through the inputs and their calendar buttons in order. See [DateField](date-field.md)
   for typing, picking, keyboard shortcuts and dismissal. Open either calendar heading
   to jump to a year and month while keeping both drafts. Use unique IDs for each range.
+- Both calendars use the same `weekStartsOn` and `showWeekNumbers` props in React.
+  In HTML pass the same options to both connections. The default follows the locale and
+  hides week numbers. Enable `showWeekNumbers` with `weekStartsOn={1}` for ISO weeks.
 - The fields stack when they cannot fit side by side. Adjust `--s2g-date-range-min-width` per
   field and `--s2g-date-range-gap` on the group to tune wrapping and spacing.
 
@@ -89,6 +93,8 @@ export function ReportingPeriod() {
       legend="Reporting period"
       hint="Choose 3 to 7 days, starting and ending on weekdays."
       dayCount
+      weekStartsOn={1}
+      showWeekNumbers
       minDays={3}
       maxDays={7}
       isDateDisabled={isWeekend}

@@ -40,22 +40,39 @@ export function selectDate(input, date, panel) {
   input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+function addHeading(row, scope, { text, label, year }) {
+  const th = row.ownerDocument.createElement('th');
+  th.scope = scope;
+  th.ariaLabel = label;
+  th.textContent = text;
+  if (year) {
+    const span = row.ownerDocument.createElement('span');
+    span.textContent = year;
+    th.append(span);
+  }
+  row.append(th);
+  return th;
+}
+
 function dayGrid(input, panel, month, browse, error) {
   const table = input.ownerDocument.createElement('table');
   table.role = 'grid';
   table.ariaLabel = month.label;
   const header = table.createTHead().insertRow();
-  for (const { text, label } of month.weekdays) {
-    const th = input.ownerDocument.createElement('th');
-    th.scope = 'col';
-    th.ariaLabel = label;
-    th.textContent = text;
-    header.append(th);
+  if (month.weekNumbers) {
+    const heading = addHeading(header, 'col', { text: 'W', label: month.weekNumbers.label });
+    heading.dataset.weekNumber = '';
   }
+  for (const day of month.weekdays) addHeading(header, 'col', day);
   const body = table.createTBody();
   const today = localCalendarDate();
-  for (const week of month.weeks) {
+  for (const [index, week] of month.weeks.entries()) {
     const row = body.insertRow();
+    if (month.weekNumbers) {
+      const number = month.weekNumbers.rows[index];
+      if (number) addHeading(row, 'row', number);
+      else row.insertCell();
+    }
     for (const day of week) {
       const cell = row.insertCell();
       if (!day) continue;
@@ -83,7 +100,7 @@ function dayGrid(input, panel, month, browse, error) {
   return table;
 }
 
-function renderCalendar(input, panel) {
+function renderCalendar(input, panel, { weekStartsOn, showWeekNumbers } = {}) {
   const calendar = input.ownerDocument.createElement('div');
   calendar.className = 's2g-calendar';
   calendar.innerHTML = `
@@ -104,7 +121,7 @@ function renderCalendar(input, panel) {
   }
   let disconnect;
   const { min, max, error } = getDateLimits(input);
-  const options = { min, max, locale: input.lang || undefined };
+  const options = { min, max, locale: input.lang || undefined, weekStartsOn, showWeekNumbers };
   calendar.lang = input.lang || new Intl.DateTimeFormat().resolvedOptions().locale;
 
   function browse(cursor, focus) {
@@ -159,7 +176,7 @@ export function validateDateField(input, error = input.dataset.s2gDateError ?? '
   input.setCustomValidity(getDateLimits(input).error(input.value) || error);
 }
 
-export function connectDateField(input, pickerLabel, isDateDisabled) {
+export function connectDateField(input, pickerLabel, isDateDisabled, weekOptions) {
   if (isDateDisabled) disabledDates.set(input, isDateDisabled);
   const { trigger, panel } = createPicker(input, pickerLabel);
   const form = input.form;
@@ -173,7 +190,7 @@ export function connectDateField(input, pickerLabel, isDateDisabled) {
     if (event.newState !== 'open') return;
     panel.querySelector('.s2g-calendar')?.remove();
     if (input.matches(':disabled, :read-only')) return event.preventDefault();
-    renderCalendar(input, panel);
+    renderCalendar(input, panel, weekOptions);
   }
   function revealDay() {
     if (panel.matches(':popover-open')) {
