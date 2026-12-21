@@ -1,4 +1,5 @@
-import { forwardRef, useId } from 'react';
+import { forwardRef, useId, useState } from 'react';
+import { Button } from './button.js';
 import { Checkbox } from './checkbox.js';
 import { classes, type ControlProps } from './control.js';
 import { CopyButton, type CopyButtonProps } from './copy-button.js';
@@ -7,6 +8,9 @@ import { Highlight, type HighlightProps } from './highlight.js';
 export type CodeBlockProps = Omit<ControlProps<'figure'>, 'children'> & {
   label: string;
   text: string;
+  previewLines?: number;
+  expandLabel?: string;
+  collapseLabel?: string;
   lineNumbers?: boolean;
   startLine?: number;
   highlightLines?: readonly (number | readonly [start: number, end: number])[];
@@ -17,21 +21,16 @@ export type CodeBlockProps = Omit<ControlProps<'figure'>, 'children'> & {
 };
 
 function CodeLines({
-  text,
+  lines,
+  lastIndex,
   lineNumbers,
   startLine = 1,
   highlightLines,
   highlightQuery,
-}: Pick<
-  CodeBlockProps,
-  'text' | 'lineNumbers' | 'startLine' | 'highlightLines' | 'highlightQuery'
->) {
-  if (!text || (!lineNumbers && !highlightLines?.length && !highlightQuery?.length)) {
-    return <code>{text}</code>;
-  }
-
-  const lines = text.split(/(?<=\n|\r(?!\n))/);
-  const lastIndex = lines.length - 1;
+}: Pick<CodeBlockProps, 'lineNumbers' | 'startLine' | 'highlightLines' | 'highlightQuery'> & {
+  lines: string[];
+  lastIndex: number;
+}) {
   const first =
     Number.isSafeInteger(startLine) &&
     startLine > 0 &&
@@ -66,6 +65,9 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
   {
     label,
     text,
+    previewLines = 0,
+    expandLabel = 'Show all lines',
+    collapseLabel = 'Show fewer lines',
     lineNumbers,
     startLine,
     highlightLines,
@@ -79,22 +81,45 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
   ref,
 ) {
   const labelId = useId();
+  const codeId = useId();
+  const [expanded, setExpanded] = useState(false);
+  const limit = Number.isSafeInteger(previewLines) && previewLines > 0 ? previewLines : 0;
+  const styled = text && (lineNumbers || highlightLines?.length || highlightQuery?.length);
+  const lines = limit || styled ? text.split(/(?<=\n|\r(?!\n))/) : [text];
+  const collapsible = limit > 0 && lines.length > limit;
+  const visible = collapsible && !expanded ? lines.slice(0, limit) : lines;
 
   return (
     <figure {...props} ref={ref} className={classes('s2g-code-block', className)}>
       <figcaption id={labelId}>{label}</figcaption>
+      {collapsible && (
+        <Button
+          aria-controls={codeId}
+          aria-describedby={labelId}
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <span aria-hidden={expanded}>{expandLabel}</span>
+          <span aria-hidden={!expanded}>{collapseLabel}</span>
+        </Button>
+      )}
       <label className="s2g-choice">
         <Checkbox defaultChecked={defaultWrap} aria-describedby={labelId} />
         {wrapLabel}
       </label>
-      <pre tabIndex={0} role="group" aria-labelledby={labelId} dir="ltr">
-        <CodeLines
-          text={text}
-          lineNumbers={lineNumbers}
-          startLine={startLine}
-          highlightLines={highlightLines}
-          highlightQuery={highlightQuery}
-        />
+      <pre id={codeId} tabIndex={0} role="group" aria-labelledby={labelId} dir="ltr">
+        {styled ? (
+          <CodeLines
+            lines={visible}
+            lastIndex={lines.length - 1}
+            lineNumbers={lineNumbers}
+            startLine={startLine}
+            highlightLines={highlightLines}
+            highlightQuery={highlightQuery}
+          />
+        ) : (
+          <code>{visible.join('')}</code>
+        )}
       </pre>
       <CopyButton {...copyButtonProps} text={text} />
     </figure>

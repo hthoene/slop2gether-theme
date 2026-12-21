@@ -49,15 +49,20 @@ Load the base and `components/code-block.css`, which includes [Checkbox](checkbo
   wrappers so the highlight covers the full width and follows wrapped text.
 - **Search matches** — Inside each line, wrap the text in a `span` with class `s2g-highlight`
   and use `mark` around each match. Keep the outer line wrapper for full-line highlights.
+- **Preview** — For a long snippet, add a `button.s2g-button` of type `button` after the caption.
+  Point `aria-controls` at the `pre` ID and `aria-describedby` at the caption ID. Start with
+  `aria-expanded="false"` and two spans, “Show all lines” and “Show fewer lines”. Set
+  `aria-hidden="true"` on the inactive span. On activation, toggle the attributes and show or
+  hide the remaining source lines. Keep the full text available to the copy handler.
 - **Wrapping** — Place the checkbox label immediately before `pre`. Click the label or focus
   the checkbox and press Space to toggle visual wrapping, even for long unbroken strings.
   Add `checked` to start wrapped. CSS keeps the original text intact.
 - **Keyboard** — With wrapping off, Tab to the named code area and use the left and right arrow
-  keys to scroll. Tab to the button and press Enter or Space to copy.
+  keys to scroll. Use Enter or Space to activate the preview or copy button.
 - **Copy** — Wire the [CopyButton handler](copy-button.md) to the code and result IDs above.
-  Copy the full `code.textContent` without trimming. Neither it nor a text selection includes
-  the generated numbers. Keep IDs unique and the code selectable
-  if clipboard access fails.
+  Copy the full `code.textContent` without trimming, or use the original string if only the
+  preview is in the DOM. Generated numbers stay out of the clipboard. Keep IDs unique and
+  the code selectable if clipboard access fails.
 
 ## React
 
@@ -69,6 +74,7 @@ export function Command({ command }: { command: string }) {
     <CodeBlock
       label="Terminal"
       text={command}
+      previewLines={3}
       lineNumbers
       startLine={98}
       highlightLines={[99, [101, 103]]}
@@ -79,6 +85,11 @@ export function Command({ command }: { command: string }) {
   );
 }
 ```
+
+Set `previewLines` to a positive integer to show the first few source lines. Only longer
+snippets get a toggle. Blank lines count, wrapped continuations and a final line break do
+not add lines. Omit the limit to show all lines. Use `expandLabel` and `collapseLabel` to
+translate the toggle. Copy always writes the entire original `text`, even in the preview.
 
 Set `lineNumbers` to show an automatically sized number column. Set `startLine` to the
 first source line (default 1). If any line number would fall outside the positive safe
@@ -91,6 +102,6 @@ Matching ignores case and follows [Highlight](highlight.md), even on highlighted
 Line numbers are excluded. Clear the query to remove only the search marks.
 
 Each block starts with horizontal scrolling unless you set `defaultWrap`. Use `wrapLabel` to
-translate “Wrap lines”. The same `text` string supplies the visible code and the clipboard.
+translate “Wrap lines”.
 Use `copyButtonProps` to customize the button label, feedback messages and handlers.
 The ref and native attributes target the figure.
