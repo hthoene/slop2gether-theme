@@ -1,0 +1,6 @@
+{
+  "name": "PersonProfile",
+  "useWhen": "Introduce an author, contributor or team member with a portrait, name, role and short biography.",
+  "selector": ".s2g-person-profile",
+  "spec": "person-profile.md"
+}

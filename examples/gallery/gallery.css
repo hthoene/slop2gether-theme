@@ -259,7 +259,7 @@ h1 {
   }
 }
 
-article {
+:where(.cards) > article {
   min-inline-size: 0;
   padding: var(--s2g-space-4);
   border: var(--s2g-border-width) solid var(--s2g-border);
