@@ -37,11 +37,11 @@ const adjustmentKeys = new Set([
   'PageDown',
 ]);
 
-function useReadOnlyRange(readOnly: boolean | undefined, value: number) {
+function useLockedRange(locked: boolean, value: number) {
   const input = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
     const range = input.current;
-    if (!range || !readOnly) return;
+    if (!range || !locked) return;
 
     const focusOnly = (event: Event) => {
       event.preventDefault();
@@ -60,7 +60,7 @@ function useReadOnlyRange(readOnly: boolean | undefined, value: number) {
     range.addEventListener('input', restore, { signal });
     range.addEventListener('change', restore, { signal });
     return () => controller.abort();
-  }, [readOnly, value]);
+  }, [locked, value]);
   return input;
 }
 
@@ -68,7 +68,9 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
   { label, value, marks, showBounds, formatValue, ...props },
   ref,
 ) {
-  const input = useReadOnlyRange(props.readOnly, value);
+  const locked =
+    props.readOnly || props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+  const input = useLockedRange(locked, value);
   useImperativeHandle(ref, () => input.current!, []);
   const formatted = formatValue?.(value);
   const { min = 0, max = 100 } = props;
@@ -84,9 +86,9 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         type="range"
         value={value}
         aria-readonly={props.readOnly ?? props['aria-readonly']}
-        onInputCapture={props.readOnly ? undefined : props.onInputCapture}
+        onInputCapture={locked ? undefined : props.onInputCapture}
         onKeyDown={(event) => {
-          if (props.readOnly && adjustmentKeys.has(event.key)) event.preventDefault();
+          if (locked && adjustmentKeys.has(event.key)) event.preventDefault();
           props.onKeyDown?.(event);
         }}
         aria-valuetext={props['aria-valuetext'] ?? formatted}

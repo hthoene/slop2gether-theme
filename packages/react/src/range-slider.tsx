@@ -67,7 +67,13 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
     '--s2g-range-lower': (lower - min) / (max - min),
     '--s2g-range-upper': (upper - min) / (max - min),
   };
-  const shared = { form: group.form, step, readOnly, formatValue };
+  const shared = {
+    form: group.form,
+    step,
+    readOnly,
+    'aria-disabled': group['aria-disabled'],
+    formatValue,
+  };
 
   return (
     <FormGroup {...group} className={classes('s2g-range-slider', className)} ref={ref}>

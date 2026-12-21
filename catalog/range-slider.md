@@ -136,7 +136,9 @@ If the pair exceeds `maxSpan`, the slider lowers the upper value to fit.
 Update the controlled pair synchronously in `onValueChange`. Customize “Minimum” and “Maximum”
 with `lowerLabel` and `upperLabel`.
 Set `readOnly` to prevent edits to both limits without firing `onValueChange`. Both sliders remain
-focusable and submit under `lowerName` and `upperName`. Use `disabled` to exclude both instead.
+focusable and submit under `lowerName` and `upperName`. Use `aria-disabled="true"` to announce both
+limits as unavailable while keeping the same focus and submission behavior. React applies the
+attribute to both inputs and prevents edits. Use `disabled` to exclude both from submission.
 `formatValue` supplies the visible text and the accessible value for both sliders.
 Pass `marks` in the same units as the limits. The marks stay fixed as either thumb moves.
 Duplicates and values outside the full scale are ignored. Marks can fall between steps
