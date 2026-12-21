@@ -37,6 +37,8 @@ export type CommandPaletteProps = Omit<
   shortcutLabels?: KeyboardShortcutProps['labels'];
   pinnedValues?: readonly string[];
   pinnedLabel?: string;
+  pinToolbarLabel?: string;
+  pinHint?: string;
   onPinnedValuesChange?: (values: string[]) => void;
   formatPinLabel?: (label: string, pinned: boolean) => string;
   recentValues?: readonly string[];
@@ -210,16 +212,32 @@ function CommandSearch({
 
 type PinControls = Pick<
   CommandPaletteProps,
-  'pinnedValues' | 'onPinnedValuesChange' | 'formatPinLabel'
+  'pinnedValues' | 'onPinnedValuesChange' | 'formatPinLabel' | 'pinToolbarLabel' | 'pinHint'
 >;
 
-function commandPins(
-  { groups, restoreSelection }: CommandControls['commands'],
+function navigatePins(event: KeyboardEvent<HTMLButtonElement>) {
+  if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+  event.preventDefault();
+  const button = event.currentTarget;
+  const toolbar = button.parentElement!;
+  const next =
+    event.key === 'ArrowDown'
+      ? (button.nextElementSibling ?? toolbar.firstElementChild)
+      : (button.previousElementSibling ?? toolbar.lastElementChild);
+  if (next instanceof HTMLButtonElement) next.focus();
+}
+
+function useCommandPins(
+  { groups, matches, active, restoreSelection }: CommandControls['commands'],
   { pinnedValues = [], onPinnedValuesChange, formatPinLabel }: PinControls,
 ) {
+  const [focusedPin, setFocusedPin] = useState<string>();
   // Share grid rows with the listbox while keeping buttons outside its accessibility tree.
   let rows = 0;
-  if (!onPinnedValuesChange) return { rows, buttons: null };
+  if (!onPinnedValuesChange || !matches.length) return { rows, buttons: null };
+  const entry = matches.find((item) => item.value === focusedPin) ?? matches[active] ?? matches[0];
   const pinned = new Set(pinnedValues);
   const buttons = groups.flatMap(({ name, actions }) => {
     if (name) rows++;
@@ -235,6 +253,10 @@ function commandPins(
           label={action}
           title={action}
           data-pinned={isPinned}
+          tabIndex={value === entry.value ? 0 : -1}
+          onFocus={() => setFocusedPin(value)}
+          onBlur={() => setFocusedPin(undefined)}
+          onKeyDown={navigatePins}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
             restoreSelection();
@@ -275,7 +297,7 @@ function CommandResults({
   }) {
   const { active, selected, groups, matches, terms, run } = commands;
 
-  const { rows, buttons } = commandPins(commands, pinControls);
+  const { rows, buttons } = useCommandPins(commands, pinControls);
 
   function highlight(text: string) {
     return terms.length ? <Highlight query={terms}>{text}</Highlight> : text;
@@ -345,7 +367,17 @@ function CommandResults({
           );
         })}
       </div>
-      {buttons}
+      {buttons && (
+        <div
+          role="toolbar"
+          aria-orientation="vertical"
+          aria-label={pinControls.pinToolbarLabel}
+          aria-description={pinControls.pinHint}
+          style={{ gridRow: `1 / span ${rows}` }}
+        >
+          {buttons}
+        </div>
+      )}
       <div role="status">{!matches.length && emptyMessage}</div>
     </div>
   );
@@ -360,6 +392,8 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       shortcutLabels,
       pinnedValues,
       pinnedLabel = 'Pinned',
+      pinToolbarLabel = 'Command pins',
+      pinHint = 'Up and Down to move · Enter to toggle pin',
       onPinnedValuesChange,
       formatPinLabel,
       recentValues,
@@ -412,6 +446,8 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
           unavailableLabel={unavailableLabel}
           shortcutLabels={shortcutLabels}
           pinnedValues={pinnedValues}
+          pinToolbarLabel={pinToolbarLabel}
+          pinHint={pinHint}
           onPinnedValuesChange={onPinnedValuesChange}
           formatPinLabel={formatPinLabel}
         />
@@ -421,7 +457,12 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
               {formatResults && <span className="s2g-command-count">{summary}</span>}
               {unavailable && <span id={id + '-hint'}>{unavailableMessage}</span>}
             </span>
-            {!unavailable && <span id={id + '-hint'}>{hint}</span>}
+            {!unavailable && (
+              <span className="s2g-command-hints">
+                <span id={id + '-hint'}>{hint}</span>
+                {onPinnedValuesChange && matches.length > 0 && <span>{pinHint}</span>}
+              </span>
+            )}
           </span>
           {onClearRecent && commands.groups.some((group) => group.key === 'recent') && (
             <Button
