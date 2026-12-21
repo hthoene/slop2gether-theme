@@ -13,20 +13,20 @@ const notices = [
   {
     variant: 'info',
     name: 'Information',
-    label: 'About exports',
-    message: 'Your download includes all notes that match the current filters.',
+    label: 'Filtered export',
+    message: 'Only visible notes will be exported.',
   },
   {
     variant: 'warning',
     name: 'Warning',
     label: 'Private notes included',
-    message: 'Review the exported notes before sharing the file.',
+    message: 'Review the file before sharing it.',
   },
   {
     variant: 'error',
     name: 'Error',
     label: 'Export failed',
-    message: 'Your notes are safe. Check your connection and try again.',
+    message: 'Check your connection and try again.',
   },
 ] as const;
 
@@ -62,7 +62,7 @@ export function NoticeDemo() {
         Lock close buttons
         <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
       </label>
-      <Stack role="status">
+      <Stack role="status" gap="small">
         {visible.map(({ variant, label, message }) => (
           <Notice
             key={variant}

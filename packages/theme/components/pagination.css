@@ -63,9 +63,9 @@
 
     & > .s2g-notice {
       --s2g-notice-padding: var(--s2g-space-1) var(--s2g-space-3);
-      --s2g-notice-fold: var(--s2g-space-3);
 
-      display: inline-block;
+      display: inline-grid;
+      text-align: start;
       margin-block-start: var(--s2g-space-1);
       color: var(--s2g-text);
       font-weight: var(--s2g-weight-medium);

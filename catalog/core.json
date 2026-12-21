@@ -20,7 +20,7 @@
     },
     {
       "name": "EmptyState",
-      "useWhen": "Explain why a list is empty or a search has no matches and offer an optional action.",
+      "useWhen": "Explain an empty list or show compact suggestions below a search with no matches.",
       "selector": ".s2g-empty-state",
       "spec": "empty-state.md"
     },

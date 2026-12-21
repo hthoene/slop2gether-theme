@@ -1,0 +1,6 @@
+{
+  "name": "ContactSection",
+  "useWhen": "Show website contact links, a postal address and optional opening hours for one location.",
+  "selector": ".s2g-contact-section",
+  "spec": "contact-section.md"
+}

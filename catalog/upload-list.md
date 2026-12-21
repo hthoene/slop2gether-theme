@@ -70,7 +70,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
           <bdi class="s2g-file-size" lang="en">Unknown</bdi>
           <div id="map-error" class="s2g-notice" data-variant="error" role="note">
             <strong class="s2g-notice-label">Upload failed</strong>
-            Connection lost. Try again.
+            <div class="s2g-notice-body">Connection lost. Try again.</div>
           </div>
         </div>
       </div>

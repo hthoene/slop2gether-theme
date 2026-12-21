@@ -1,0 +1,6 @@
+{
+  "name": "Section",
+  "useWhen": "Group website content under a heading with an optional introduction and adjustable spacing.",
+  "selector": ".s2g-section",
+  "spec": "section.md"
+}

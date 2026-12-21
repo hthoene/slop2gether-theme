@@ -1,60 +1,30 @@
 @import './icon-button.css';
+@import './notice-surface.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-notice {
-  --s2g-notice-variant-color: var(--s2g-text-muted);
-  --s2g-notice-tint: var(--s2g-notice-color, var(--s2g-notice-variant-color));
-  --s2g-notice-fold: var(--s2g-space-4);
+  --_s2g-status-color: var(--s2g-notice-color, var(--s2g-text-muted));
 
-  position: relative;
-  box-sizing: border-box;
-  min-inline-size: 0;
   padding: var(--s2g-notice-padding, var(--s2g-space-3) var(--s2g-space-4));
-  border: var(--s2g-border-width) solid var(--s2g-notice-tint);
-  border-radius: var(--s2g-radius-sm) 0 var(--s2g-radius-sm) var(--s2g-radius-sm);
-  background: color-mix(in srgb, var(--s2g-notice-tint) 18%, var(--s2g-surface));
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--s2g-notice-fold)) 0,
-    100% var(--s2g-notice-fold),
-    100% 100%,
-    0 100%
-  );
   color: var(--s2g-text-secondary);
-  overflow-wrap: anywhere;
 
   &[data-variant='warning'] {
-    --s2g-notice-variant-color: var(--s2g-attention);
+    --_s2g-status-color: var(--s2g-notice-color, var(--s2g-attention-text));
   }
 
   &[data-variant='error'] {
-    --s2g-notice-variant-color: var(--s2g-danger);
-  }
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: calc(-1 * var(--s2g-border-width));
-    right: calc(-1 * var(--s2g-border-width));
-    width: var(--s2g-notice-fold);
-    height: var(--s2g-notice-fold);
-    border-bottom-left-radius: var(--s2g-radius-xs);
-    background: var(--s2g-notice-tint);
-  }
-
-  & > .s2g-notice-label,
-  & > .s2g-notice-header {
-    display: block;
-    margin-block-end: var(--s2g-space-1);
-    padding-right: var(--s2g-notice-fold);
+    --_s2g-status-color: var(--s2g-notice-color, var(--s2g-danger));
   }
 
   & > .s2g-notice-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
+    align-items: start;
     gap: var(--s2g-space-2);
 
     & > :where(.s2g-icon-button) {
+      margin-block: calc((1em * var(--s2g-line-height) - var(--s2g-control-height)) / 2);
+      margin-inline-end: calc(-1 * var(--s2g-space-2));
+      color: var(--s2g-text-muted);
       border-color: transparent;
       background: transparent;
 
@@ -65,9 +35,12 @@
     }
   }
 
+  & > .s2g-notice-header + .s2g-notice-body {
+    margin-inline-end: var(--s2g-control-height);
+  }
+
   & .s2g-notice-label {
     color: var(--s2g-text);
-    line-height: var(--s2g-line-height-tight);
     font-weight: var(--s2g-weight-semibold);
   }
 }

@@ -249,12 +249,16 @@ h1 {
   &[data-width='auto']
     > :is(
       #example-side-navigation,
+      #example-site-footer,
+      #example-contact-section,
       #example-breadcrumbs,
+      #example-pagination,
       #example-tabs,
       #example-responsive-grid,
       #example-resizable-panels,
       #example-page-header,
       #example-site-header,
+      #example-hero,
       #example-list-detail,
       #example-notification-inbox,
       #example-metrics-dashboard,

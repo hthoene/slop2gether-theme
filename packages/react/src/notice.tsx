@@ -50,7 +50,7 @@ export const Notice = forwardRef<HTMLDivElement, NoticeProps>(function Notice(
       ) : (
         title
       )}
-      {children}
+      <div className="s2g-notice-body">{children}</div>
     </div>
   );
 });

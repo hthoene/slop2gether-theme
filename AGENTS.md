@@ -37,8 +37,9 @@
   and wrapping. Keep the compact button corners and the larger touch targets from the theme.
 - Use one primary action per group. Match the accent to the mode on the theme container.
   Primary actions, selected segments, softer selections and focus indicators derive from it.
-  Keep status colors independent. Use [Notice](catalog/notice.md) with its folded corner
-  for messages. Include a text label so the meaning is clear without color.
+  Keep status colors independent. Use [Notice](catalog/notice.md) for messages. Keep the
+  surface neutral with a fine border and four equally rounded corners. Pair the status icon
+  with a clear text label. Avoid colored side stripes and folded corners.
 - Use themed menus and pickers. Dismiss dialogs on Escape or backdrop activation while
   preserving drafts. Keep actions in place during loading. For custom transitions use
   `--s2g-motion-duration-fast` and `--s2g-motion-easing` under

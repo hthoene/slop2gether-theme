@@ -31,6 +31,7 @@ export function PaginationDemo() {
   const pageCount = Math.ceil(issues.length / size);
   const [page, setPage] = useState(() => initialPage(pageCount));
   const [numbered, setNumbered] = useState(true);
+  const [narrow, setNarrow] = useState(false);
   const [locked, setLocked] = useState(false);
   const [links, setLinks] = useState(true);
   const start = (page - 1) * size;
@@ -55,10 +56,20 @@ export function PaginationDemo() {
         Disable but keep focusable
         <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
       </label>
+      {numbered && !locked && (
+        <label className="row">
+          Start narrow and expand as you type
+          <Switch checked={narrow} onChange={(event) => setNarrow(event.currentTarget.checked)} />
+        </label>
+      )}
       <Pagination
         aria-disabled={locked}
         aria-label="Issue archive"
         showPageNumbers={numbered}
+        style={{ maxInlineSize: numbered && !locked && narrow ? 240 : undefined }}
+        onInput={(event) => {
+          if (event.target instanceof HTMLInputElement) setNarrow(false);
+        }}
         page={page}
         pageCount={pageCount}
         labels={{ pageSize: 'Issues per page' }}
@@ -78,7 +89,12 @@ export function PaginationDemo() {
       {!locked && links && (
         <p>Right-click a page or arrow to copy its link or open it in a new tab.</p>
       )}
-      {!locked && !numbered && <p>Type a page and press Enter. Try 0 to see the valid range.</p>}
+      {!locked && (
+        <p>
+          {numbered && 'Start narrow to try the page field. '}
+          Type 0 and press Enter to see the valid range. Correct the page or press Escape to cancel.
+        </p>
+      )}
     </div>
   );
 }
