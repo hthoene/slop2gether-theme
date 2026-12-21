@@ -1,5 +1,6 @@
 import {
   type DragEvent,
+  type SyntheticEvent,
   forwardRef,
   useEffect,
   useId,
@@ -163,9 +164,15 @@ function replaceFiles(field: HTMLInputElement, files: File[]) {
   return field.files;
 }
 
-function useDropZone({ dropLabel, ...props }: FileInputProps) {
+function preventSelection(event: SyntheticEvent<HTMLInputElement>) {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function useDropZone({ dropLabel, ...props }: FileInputProps, locked: boolean) {
   const dropId = useId();
   const [dragging, setDragging] = useState(false);
+  if (locked && dragging) setDragging(false);
   if (!dropLabel) return { inputProps: props };
 
   const inputProps = {
@@ -173,7 +180,7 @@ function useDropZone({ dropLabel, ...props }: FileInputProps) {
     'aria-describedby': [dropId, props['aria-describedby']].filter(Boolean).join(' '),
     'data-dragging': dragging ? '' : undefined,
     onDragEnter(event: DragEvent<HTMLInputElement>) {
-      if (event.dataTransfer.types.includes('Files')) setDragging(true);
+      if (!locked && event.dataTransfer.types.includes('Files')) setDragging(true);
       props.onDragEnter?.(event);
     },
     onDragLeave(event: DragEvent<HTMLInputElement>) {
@@ -231,6 +238,15 @@ function useFileList(formId: string | undefined, appendFiles?: boolean, allowUnd
     return () => form.removeEventListener('reset', reset);
   }, [formId]);
 
+  function restore(event: SyntheticEvent<HTMLInputElement>) {
+    // A native picker opened before the field was locked can still return a new selection.
+    event.stopPropagation();
+    const field = event.currentTarget;
+    if (!files.length) field.value = '';
+    else if (lastSelection.current?.length === files.length) field.files = lastSelection.current;
+    else lastSelection.current = replaceFiles(field, files);
+  }
+
   function append(field: HTMLInputElement) {
     const previous = lastSelection.current;
     // The same FileList reaches both input and change, including after a removal.
@@ -271,7 +287,7 @@ function useFileList(formId: string | undefined, appendFiles?: boolean, allowUnd
     allowUndo && beforeRemoval
       ? () => updateFiles(beforeRemoval.files) && beforeRemoval.removed
       : undefined;
-  return { input, files, append, sync, applyRemoval, undoRemoval };
+  return { input, files, append, sync, restore, applyRemoval, undoRemoval };
 }
 
 type FileFilter = 'invalid' | 'duplicates';
@@ -392,7 +408,9 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   },
   ref,
 ) {
-  const { inputProps, prompt } = useDropZone(props);
+  const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+  const disableChanges = props.disabled || locked;
+  const { inputProps, prompt } = useDropZone(props, locked);
   const selection = useFileList(
     props.form,
     props.multiple && appendFiles,
@@ -508,6 +526,19 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
           onChange?.(event);
           sync(field);
         }}
+        {...(locked && {
+          onClickCapture: preventSelection,
+          onDragOverCapture(event: DragEvent<HTMLInputElement>) {
+            preventSelection(event);
+            event.dataTransfer.dropEffect = 'none';
+          },
+          onDropCapture: preventSelection,
+          onPasteCapture: preventSelection,
+          onInputCapture: selection.restore,
+          onChangeCapture: selection.restore,
+          onInput: undefined,
+          onChange: undefined,
+        })}
       />
       {prompt}
       {countStatus}
@@ -585,7 +616,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
           )}
           {showRemoveInvalid && (
             <Button
-              disabled={props.disabled}
+              disabled={disableChanges}
               onClick={() =>
                 selection.applyRemoval(
                   validation.errors,
@@ -598,7 +629,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
           )}
           {showClear && (
             <Button
-              disabled={props.disabled}
+              disabled={disableChanges}
               onClick={() => {
                 if (props.multiple) selection.applyRemoval(rows);
                 else clearFileSelection(input.current!, { allowSingle: true });
@@ -608,7 +639,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
             </Button>
           )}
           {selection.undoRemoval && (
-            <Button disabled={props.disabled} onClick={undoRemoval}>
+            <Button disabled={disableChanges} onClick={undoRemoval}>
               {undoRemovalLabel}
             </Button>
           )}
@@ -649,7 +680,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
             </span>
             {props.multiple && (
               <IconButton
-                disabled={props.disabled}
+                disabled={disableChanges}
                 label={removeLabel(file.name, index)}
                 aria-describedby={error || hint ? `${id}-messages` : undefined}
                 onClick={() => removeFile(position)}

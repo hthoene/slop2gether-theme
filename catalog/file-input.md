@@ -312,6 +312,11 @@ Set `dropLabel` to a localized instruction to enable the drop zone. Omit it for 
 picker. With `multiple`, FileInput includes remove buttons. Use `removeLabel(name, index)` to
 localize their accessible names. The index starts at zero.
 
+Use `aria-disabled="true"` to lock the selection while keeping the picker focusable and its files
+in the form. Choosing, dropping, pasting, removing, clearing and undoing removals are unavailable.
+Search, filters, sorting and copying remain available. Update the hint or `dropLabel` to explain
+the lock. Use native `disabled` to disable the entire field and exclude it from submission.
+
 Enable `pasteFiles` for the focused picker with or without a drop zone. Mention pasting in
 the hint or prompt. Your `onPaste` runs first and can call `event.preventDefault()` to cancel.
 

@@ -24,7 +24,7 @@ function addSamples(field: HTMLInputElement | null) {
     if (!context) return;
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     canvas.toBlob((blob) => {
-      if (!blob || !field.isConnected) return;
+      if (!blob || !field.isConnected || field.matches('[aria-disabled="true"]')) return;
       const photo = new File([blob], 'Élodie.png', { type: blob.type });
       const samples = new DataTransfer();
       samples.items.add(new File([], 'Draft.pdf', { type: 'application/pdf' }));
@@ -42,6 +42,7 @@ function addSamples(field: HTMLInputElement | null) {
 
 export function FileInputDemo() {
   const attachments = useRef<HTMLInputElement>(null);
+  const [locked, setLocked] = useState(false);
   const [limitFiles, setLimitFiles] = useState(false);
   const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [locale, setLocale] = useState('en-US');
@@ -71,12 +72,20 @@ export function FileInputDemo() {
           <option value="hidden">Hidden</option>
         </Select>
       </FormField>
+      <SettingRow label="Lock both file fields">
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </SettingRow>
       <FormField
         label="Cover image"
-        hint="Choose an image or tab to the field and paste a screenshot."
+        hint={
+          locked
+            ? 'Cover image locked.'
+            : 'Choose an image or tab to the field and paste a screenshot.'
+        }
       >
         <FileInput
           name="cover"
+          aria-disabled={locked}
           pasteFiles
           accept="image/*"
           validateAccept
@@ -101,9 +110,11 @@ export function FileInputDemo() {
       <FormField
         label="Attachments"
         hint={
-          `Nonempty PDF or PNG files, up to ${perFile} each and ${total} total. ` +
-          'Add the samples, sort by size and copy the invalid file names. ' +
-          'Try “resume” with “Ignore accents” on. Files stay on your device.'
+          locked
+            ? 'Search, filter or sort the selection. Files stay in the form.'
+            : `Nonempty PDF or PNG files, up to ${perFile} each and ${total} total. ` +
+              'Add the samples, sort by size and copy the invalid file names. ' +
+              'Try “resume” with “Ignore accents” on. Files stay on your device.'
         }
       >
         <FileInput
@@ -112,6 +123,7 @@ export function FileInputDemo() {
           showTotalSize={showFileSize}
           showRemainingSize={showFileSize}
           name="attachments"
+          aria-disabled={locked ? 'true' : 'false'}
           pasteFiles
           multiple
           appendFiles
@@ -128,7 +140,11 @@ export function FileInputDemo() {
           clearAllLabel="Clear all attachments"
           undoRemovalLabel="Undo removal"
           previewImages
-          dropLabel="Choose or drop files, or tab here to paste (Ctrl+V or ⌘V)"
+          dropLabel={
+            locked
+              ? 'Attachments locked'
+              : 'Choose or drop files, or tab here to paste (Ctrl+V or ⌘V)'
+          }
           accept=".pdf,.png,application/pdf,image/png"
           validateAccept
           fileCount
@@ -143,8 +159,12 @@ export function FileInputDemo() {
         />
       </FormField>
       <div className="row">
-        <Button onClick={() => addSamples(attachments.current)}>Add 4 sample files</Button>
-        <Button type="reset">Clear both file fields</Button>
+        <Button disabled={locked} onClick={() => addSamples(attachments.current)}>
+          Add 4 sample files
+        </Button>
+        <Button disabled={locked} type="reset">
+          Clear both file fields
+        </Button>
       </div>
     </form>
   );
