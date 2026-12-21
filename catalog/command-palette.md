@@ -89,9 +89,10 @@ use the React component. Keep IDs unique across instances.
 - Focus the trigger before calling `showModal()` so [Dialog](dialog.md) restores focus on
   dismissal. Keep search first in the tab order. Select the existing query on focus.
 - Split the query on whitespace. Match every term against the command's group heading, label,
-  description, keywords or shortcut in any order. Ignore case and treat punctuation literally.
+  description, visible disabled reason, keywords or shortcut in any order. Ignore case and treat
+  punctuation literally.
 - Pass the terms as an array to [Highlight](highlight.md) to mark matches in headings,
-  labels and descriptions.
+  labels, descriptions and disabled reasons.
   Underline matches in the active row to preserve its contrast. Start with the first enabled match.
   Clear search restores the full list and focuses the field.
 - Wrap the label and optional `<small>` description in one `<span>`. Use the label as the
@@ -202,9 +203,10 @@ the sequence above. Spaces around “+” are optional when matching a combinati
 shortcut terms with text, such as “draft Alt+2”.
 
 Set `disabled: true` to keep an unavailable command searchable. Supply a short, localized
-`disabledReason` to replace its shortcut and describe the option to screen readers. A missing
-or blank reason falls back to `unavailableLabel` (default “Unavailable”). Enabled commands
-ignore the reason. Apply the same disabled guard to application shortcuts.
+`disabledReason` to replace its shortcut and describe the option to screen readers. With “Sent”
+selected, “sent active” highlights “sent” in the label and “active” in the reason. Enabled commands
+ignore the reason. A missing or blank reason falls back to `unavailableLabel` (default “Unavailable”),
+which the search ignores. Apply the same disabled guard to application shortcuts.
 Use unique, stable string values. The application owns permissions and confirmation for destructive
 commands. The ref targets the native dialog. Keeping it mounted retains the query between uses.
 Localize `label`, `searchLabel`, `clearLabel`, `closeLabel`, `emptyMessage`, `unavailableLabel`,

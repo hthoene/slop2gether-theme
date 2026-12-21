@@ -70,8 +70,9 @@ function CommandPaletteDemo() {
     <>
       <p>
         Search for “show delivery” to match names and descriptions, or “Alt+2” for drafts. Try
-        “Ctrl+K R” or “Control” to find the sample sequence for reversing the order. Choose “Show
-        drafts”, reopen the palette and clear the search to see why two commands are unavailable.
+        “Ctrl+K R” or “Control” to find the shortcut for reversing the order. Search for “already
+        active” to find the current filter. Choose “Show drafts” with Alt+2, reopen the palette and
+        search for “reverse two” to see why you can’t reverse the order.
       </p>
       <Button
         aria-haspopup="dialog"
