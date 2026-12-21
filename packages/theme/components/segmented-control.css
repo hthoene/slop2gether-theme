@@ -55,6 +55,19 @@
       color: var(--s2g-text-muted);
     }
 
+    &:has(> .s2g-segment-reason) {
+      flex-wrap: wrap;
+      align-content: center;
+      row-gap: var(--s2g-space-1);
+    }
+
+    & > .s2g-segment-reason {
+      flex-basis: 100%;
+      color: var(--s2g-text-secondary);
+      font-size: var(--s2g-font-size-sm);
+      font-weight: var(--s2g-weight-normal);
+    }
+
     &:has(> input:enabled:not(:checked))::before {
       content: '';
       position: absolute;

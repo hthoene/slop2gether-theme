@@ -9,7 +9,11 @@ between panels.
   <div class="s2g-segmented-control" role="radiogroup" aria-label="Download period">
     <label><input type="radio" name="period" value="day" />Today</label>
     <label><input type="radio" name="period" value="week" checked />Last 7 days</label>
-    <label><input type="radio" name="period" value="month" />Last 30 days</label>
+    <label>
+      <input type="radio" name="period" value="year" disabled aria-description="Requires Pro" />
+      Last year
+      <small class="s2g-segment-reason" aria-hidden="true">Requires Pro</small>
+    </label>
   </div>
 </div>
 ```
@@ -22,6 +26,9 @@ between panels.
   segment responds to clicks and shows the keyboard focus ring.
 - Keep labels short. Segments wrap onto additional rows, and long words wrap inside a segment.
   Use decorative icons with `aria-hidden="true"` alongside text. Keep links outside the labels.
+- To explain a disabled option, show a short, localized reason below its label in a
+  `<small class="s2g-segment-reason" aria-hidden="true">`. Set the same text as the radio's
+  `aria-description` to keep its name unchanged. Remove both when the option becomes available.
 - The selected segment keeps the same colors on hover. Override `--s2g-primary-hover` and
   `--s2g-on-primary` together on the group to customize its contrast.
 
@@ -42,7 +49,7 @@ export function PeriodFilter() {
       items={[
         { value: 'day', label: 'Today' },
         { value: 'week', label: 'Last 7 days' },
-        { value: 'month', label: 'Last 30 days' },
+        { value: 'year', label: 'Last year', disabled: true, disabledReason: 'Requires Pro' },
       ]}
     />
   );
@@ -50,8 +57,12 @@ export function PeriodFilter() {
 ```
 
 For an uncontrolled group, omit `value` and set `defaultValue` or let the first enabled item
-start selected. Each item accepts `disabled`. Keep the selected value available if the options
-change. The component generates a unique radio name when you omit `name`.
+start selected. Keep the selected value available if the options change. The component generates
+a unique radio name when you omit `name`.
+
+Set `disabled` on an unavailable item and optionally pass a localized `disabledReason`.
+The reason appears below the label and becomes the radio's accessible description.
+Blank reasons and reasons on enabled options are ignored.
 
 Set `readOnly` on the group to keep the selection focusable and available for submission.
 The group exposes `aria-readonly="true"`. Clicking, tapping or pressing keys cannot change the
