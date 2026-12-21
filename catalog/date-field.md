@@ -38,6 +38,7 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
       weekStartsOn: 1,
       showWeekNumbers: true,
       todayLabel: 'Today',
+      showEventList: true,
       dayMarker: (date) => (date === '2027-06-11' ? 'Opening day' : undefined),
     },
   );
@@ -66,6 +67,9 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   [Calendar](calendar.md#mark-days-with-events), nonblank descriptions add a bar above
   the day and an `aria-description` alongside its full date. Explain the bar in a visible
   legend. Markers leave selection and availability unchanged.
+- Set `showEventList` to list the displayed month's marked days below the grid, including
+  unavailable dates. The list updates as you browse and disappears for months without events.
+  Tab to the list and scroll with the arrow keys, or swipe to read it without selecting a day.
 - Use real Gregorian dates from `0001-01-01` to `9999-12-31`. Optional `min` and `max`
   include both endpoints. Keep `min` at or before `max`. Use `step` for intervals in days.
   Invalid or incomplete dates block submission. Leave optional dates empty or set `required`.
@@ -93,6 +97,7 @@ export function VisitDate() {
         weekStartsOn={1}
         showWeekNumbers
         todayLabel="Today"
+        showEventList
         dayMarker={(date) => (date === '2027-06-11' ? 'Opening day' : undefined)}
         min="2027-06-01"
         max="2027-06-30"

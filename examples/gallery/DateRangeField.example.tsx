@@ -61,6 +61,7 @@ function DateRangeFieldDemo() {
               todayLabel="Today"
               legend="Reporting period through June 30, 2027"
               hint="The count includes both dates and any weekends in between."
+              showEventList
               dayMarker={teamMeeting}
               dayCount
               max="2027-06-30"

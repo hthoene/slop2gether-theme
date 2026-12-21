@@ -5,14 +5,14 @@ import { useDatePickerWeeks } from './date-picker-weeks';
 import type { Example } from './gallery';
 
 const visitDates = [
-  { label: 'Tour · Jun 11', date: '2027-06-11' },
-  { label: 'Talk · Jun 16', date: '2027-06-16' },
-  { label: 'Lab · Jun 24', date: '2027-06-24' },
-  { label: 'Fair · Jul 1', date: '2027-07-01' },
+  { label: 'Tour · Jun 11', date: '2027-06-11', event: 'Campus tour' },
+  { label: 'Talk · Jun 16', date: '2027-06-16', event: 'Guest lecture' },
+  { label: 'Lab · Jun 24', date: '2027-06-24', event: 'Open lab' },
+  { label: 'Fair · Jul 1', date: '2027-07-01', event: 'Summer fair' },
 ];
 
 function visitEvent(date: string) {
-  return visitDates.find((visit) => visit.date === date)?.label;
+  return visitDates.find((visit) => visit.date === date)?.event;
 }
 
 function isClosed(date: string) {
@@ -54,6 +54,7 @@ function DateFieldDemo() {
           name="visit"
           clearLabel="Clear date"
           presets={visitDates}
+          showEventList
           dayMarker={visitEvent}
           isDateDisabled={excludeClosed ? isClosed : undefined}
           min={limited ? '2027-06-01' : undefined}

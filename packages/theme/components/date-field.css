@@ -91,5 +91,10 @@
 
     gap: var(--s2g-space-1);
     padding: min(var(--s2g-space-3), 3vi);
+
+    & .s2g-calendar > dl:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: var(--s2g-focus-offset);
+    }
   }
 }

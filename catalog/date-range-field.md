@@ -54,6 +54,7 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
     weekStartsOn: 1,
     showWeekNumbers: true,
     todayLabel: 'Today',
+    showEventList: true,
     dayMarker: (date) => (date === '2027-06-11' ? 'Team meeting' : undefined),
   };
   connectDateField(start, undefined, isWeekend, calendar);
@@ -83,6 +84,8 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
 - Pass `dayMarker(date)` to describe events in both calendars. A nonblank description
   marks the day with a bar and supplies its accessible description. Explain the bar near
   the fields. Markers leave endpoint and interior date checks unchanged.
+- Set `showEventList` to show the marked dates and descriptions for the month in view in
+  either picker. Browse months or scroll through events without changing either date.
 - The fields stack when they cannot fit side by side. Adjust `--s2g-date-range-min-width` per
   field and `--s2g-date-range-gap` on the group to tune wrapping and spacing.
 
@@ -107,6 +110,7 @@ export function ReportingPeriod() {
       weekStartsOn={1}
       showWeekNumbers
       todayLabel="Today"
+      showEventList
       dayMarker={(date) => (date === '2027-06-11' ? 'Team meeting' : undefined)}
       minDays={3}
       maxDays={7}

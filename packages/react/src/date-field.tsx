@@ -80,6 +80,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       clearLabel,
       todayLabel,
       dayMarker,
+      showEventList,
       weekStartsOn,
       showWeekNumbers,
       ...props
@@ -91,6 +92,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
         connectDateField(input.current!, pickerLabel, isDateDisabled, {
           todayLabel,
           dayMarker,
+          showEventList,
           weekStartsOn,
           showWeekNumbers,
         }),
@@ -100,6 +102,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
         isDateDisabled,
         todayLabel,
         dayMarker,
+        showEventList,
         weekStartsOn,
         showWeekNumbers,
       ],
