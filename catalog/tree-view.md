@@ -95,21 +95,30 @@ just before the tree. The search field is optional. Omit the controls for flat l
 ## React
 
 ```tsx
+import { useState } from 'react';
 import { TreeView } from '@slop2gether/react/tree-view';
 
-<TreeView
-  aria-label="Newsletter files"
-  searchLabel="Search files and folders"
-  expansionControls
-  items={[
-    {
-      id: 'art',
-      label: 'Artwork',
-      children: [{ id: 'cover', label: 'Cover.jpg' }],
-    },
-  ]}
-  defaultSelectedId="art"
-/>;
+function FileTree() {
+  const [expanded, setExpanded] = useState(() => new Set(['art']));
+
+  return (
+    <TreeView
+      expandedIds={expanded}
+      onExpansionChange={setExpanded}
+      aria-label="Newsletter files"
+      searchLabel="Search files and folders"
+      expansionControls
+      items={[
+        {
+          id: 'art',
+          label: 'Artwork',
+          children: [{ id: 'cover', label: 'Cover.jpg' }],
+        },
+      ]}
+      defaultSelectedId="art"
+    />
+  );
+}
 ```
 
 React provides the interactions above. Give each `TreeViewItem` a stable string `id`
@@ -117,6 +126,15 @@ unique across the tree, a plain text `label` and optional `icon` and `children`.
 An empty child array creates a leaf. An empty tree renders nothing. Branches start
 closed unless listed in `defaultExpandedIds`. Include all ancestors of a selection
 to show it initially.
+
+To control expansion, pass `expandedIds` as a read-only set of branch IDs. It takes
+precedence over `defaultExpandedIds`. A toggle or bulk action calls `onExpansionChange`
+with a new set. Pass that set back to apply the change. To restore a saved view,
+replace the set without changing the selection. Omit `expandedIds` to let the tree
+manage expansion and optionally observe changes with the same callback.
+
+Search uses temporary expansion and never calls `onExpansionChange`. Clearing the
+query returns to the latest controlled or internally stored set.
 
 Set `expansionControls` to show both actions. Use `expandAllLabel` and `collapseAllLabel`
 to translate their labels. The actions work with or without a search field.

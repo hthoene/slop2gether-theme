@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Stack, TreeView, Typography, type TreeViewItem } from '@slop2gether/react';
+import { Button, Stack, TreeView, Typography, type TreeViewItem } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function icon(path: string) {
@@ -54,6 +54,8 @@ const issues = [
 ];
 
 function TreeViewDemo() {
+  const [expanded, setExpanded] = useState(() => new Set(['spring', 'art']));
+  const [saved, setSaved] = useState(expanded);
   const [selected, setSelected] = useState<TreeViewItem>(cover);
   return (
     <Stack gap="small">
@@ -63,12 +65,20 @@ function TreeViewDemo() {
         clearLabel="Clear file search"
         expansionControls
         items={issues}
-        defaultExpandedIds={['spring', 'art']}
+        expandedIds={expanded}
+        onExpansionChange={setExpanded}
         selectedId={selected.id}
         onSelectionChange={setSelected}
       />
       <Typography variant="caption">
         <bdi>Selected · {selected.label}</bdi>
+      </Typography>
+      <div className="row">
+        <Button onClick={() => setSaved(expanded)}>Save view</Button>
+        <Button onClick={() => setExpanded(saved)}>Restore view</Button>
+      </div>
+      <Typography variant="caption" role="status">
+        Saved view · {saved.size} open {saved.size === 1 ? 'folder' : 'folders'}
       </Typography>
     </Stack>
   );

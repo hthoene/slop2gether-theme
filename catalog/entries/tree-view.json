@@ -1,6 +1,6 @@
 {
   "name": "TreeView",
-  "useWhen": "Search nested files and folders by name. Expand or collapse all branches and select one item.",
+  "useWhen": "Search nested items, select one and save or restore open branches.",
   "selector": ".s2g-tree-view",
   "spec": "tree-view.md"
 }

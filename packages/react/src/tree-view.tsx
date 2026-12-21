@@ -133,12 +133,21 @@ function useTreeState({
   clearLabel,
   formatResults = resultMessage,
   defaultExpandedIds,
+  expandedIds,
+  onExpansionChange,
   defaultSelectedId,
   selectedId,
   onSelectionChange,
   ...listProps
 }: TreeViewProps) {
-  const view = useTreeExpansion({ items, defaultExpandedIds, searchLabel, expansionControls });
+  const view = useTreeExpansion({
+    items,
+    defaultExpandedIds,
+    expandedIds,
+    onExpansionChange,
+    searchLabel,
+    expansionControls,
+  });
   const { expanded, filter } = view;
   const [selection, setSelection] = useState(defaultSelectedId);
   const [focus, setFocus] = useState<string>();
