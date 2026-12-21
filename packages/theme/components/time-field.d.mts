@@ -30,7 +30,27 @@ export function isTimeAvailable(
   options: TimeConstraints & { stepBase?: string },
 ): boolean;
 export function commitTime(input: HTMLInputElement, value: string): void;
-export function validateTime(input: HTMLInputElement, validationError?: string): void;
+
+export type TimeValidationMessages = {
+  invalidFormat?: string;
+  min?: (min: string) => string;
+  max?: (max: string) => string;
+  range?: (min: string, max: string) => string;
+  step?: (seconds: number) => string;
+  unavailable?: string;
+};
+
+export function getTimeError(
+  value: string,
+  options: TimeConstraints & { stepBase?: string },
+  messages?: TimeValidationMessages,
+): string;
+export function validateTime(
+  input: HTMLInputElement,
+  validationError?: string,
+  messages?: TimeValidationMessages,
+): void;
+
 export type TimePickerLabels = {
   hours?: string;
   minutes?: string;
@@ -46,4 +66,5 @@ export function connectTimeField(
   panel: HTMLElement,
   onEdit?: (value: string) => void,
   pickerLabels?: TimePickerLabels,
+  validationMessages?: TimeValidationMessages,
 ): () => void;

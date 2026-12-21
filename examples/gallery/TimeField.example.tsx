@@ -1,16 +1,22 @@
 import { useState } from 'react';
 import { FormField, TimeField } from '@slop2gether/react';
+import { getTimeError } from '@slop2gether/theme/components/time-field.mjs';
 import type { Example } from './gallery';
 import { useTimePickerLanguage } from './time-picker-language';
 
-function timeError(input: HTMLInputElement) {
-  if (input.validity.valueMissing) return 'Enter a complete time.';
-  return input.validationMessage || null;
-}
+const limits = {
+  disabledTimes: ['11:15', '12:00-13:00'],
+  min: '09:00',
+  max: '17:00',
+  step: 900,
+};
 
 function TimeFieldDemo() {
   const picker = useTimePickerLanguage();
-  const [error, setError] = useState<string | null>(null);
+  const [time, setTime] = useState('11:30');
+  const error = time
+    ? getTimeError(time, limits, picker.validationMessages)
+    : (picker.requiredError ?? 'Enter a complete time.');
   return (
     <div className="field-demo">
       {picker.control}
@@ -23,7 +29,9 @@ function TimeFieldDemo() {
           name="appointment"
           pickerLabels={picker.pickerLabels}
           pickerLabel={picker.pickerLabel}
-          defaultValue="11:30"
+          validationMessages={picker.validationMessages}
+          value={time}
+          onChange={(event) => setTime(event.currentTarget.value)}
           clearLabel="Clear time"
           presets={[
             { label: 'Opening · 09:00', value: '09:00' },
@@ -32,15 +40,8 @@ function TimeFieldDemo() {
             { label: 'Lunch · 12:30', value: '12:30' },
             { label: 'Afternoon · 14:00', value: '14:00' },
           ]}
-          disabledTimes={['11:15', '12:00-13:00']}
-          min="09:00"
-          max="17:00"
-          step={900}
+          {...limits}
           required
-          onBlur={(event) => setError(timeError(event.currentTarget))}
-          onInput={(event) => {
-            if (error) setError(timeError(event.currentTarget));
-          }}
         />
       </FormField>
     </div>

@@ -1,6 +1,6 @@
 {
   "name": "TimeField",
-  "useWhen": "Enter or clear a time of day, choose a named preset or use a themed time picker with customizable labels.",
+  "useWhen": "Enter or clear a time of day, choose a named preset or use a themed time picker with customizable labels. Translate time validation messages.",
   "selector": ".s2g-time-field",
   "spec": "time-field.md"
 }

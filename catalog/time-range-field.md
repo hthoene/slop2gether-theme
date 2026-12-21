@@ -211,6 +211,10 @@ export function SupportShift() {
 - Pass [TimeField's `pickerLabels`](time-field.md#picker-language) once to translate the
   columns, confirmation and empty state in both pickers. In HTML, pass the same object
   as the fifth argument to both `connectTimeField` calls.
+- Pass [TimeField](time-field.md#interaction-and-validation) `validationMessages` to translate
+  format, bounds, step and availability errors on both inputs. In HTML pass the same messages
+  as the sixth argument to both connections. Changing language keeps both drafts. For form
+  validation, an end time error takes precedence over a custom range error.
 - Set `startLabel`, `endLabel`, `startPickerLabel`, `endPickerLabel`, `orderError` and `overnightHint`
   to customize the text. The ref and `disabled` target the fieldset. The `form` ID, `required`,
   `min`, `max` and `step` (seconds) apply to both inputs. Mark required fields in the legend.

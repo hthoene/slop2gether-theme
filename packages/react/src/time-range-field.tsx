@@ -14,7 +14,14 @@ export type TimeRangePreset = TimeRange & { label: string };
 export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
   Pick<
     TimeFieldProps,
-    'min' | 'max' | 'step' | 'disabledTimes' | 'pickerLabels' | 'required' | 'readOnly'
+    | 'min'
+    | 'max'
+    | 'step'
+    | 'disabledTimes'
+    | 'pickerLabels'
+    | 'validationMessages'
+    | 'required'
+    | 'readOnly'
   > & {
     value: TimeRange;
     onValueChange: (range: TimeRange) => void;
@@ -76,13 +83,24 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       step,
       disabledTimes,
       pickerLabels,
+      validationMessages,
       className,
       ...group
     },
     ref,
   ) {
     const messageId = useId();
-    const fieldProps = { form: group.form, min, max, step, disabledTimes, required, readOnly };
+    const fieldProps = {
+      form: group.form,
+      min,
+      max,
+      step,
+      disabledTimes,
+      required,
+      readOnly,
+      pickerLabels,
+      validationMessages,
+    };
     const [stepBase] = useState(value);
     const rules = {
       ...fieldProps,
@@ -119,7 +137,6 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
           <FormField label={startLabel}>
             <TimeField
               {...fieldProps}
-              pickerLabels={pickerLabels}
               name={startName}
               pickerLabel={startPickerLabel}
               value={value.start}
@@ -129,7 +146,6 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
           <FormField label={endLabel}>
             <TimeField
               {...fieldProps}
-              pickerLabels={pickerLabels}
               name={endName}
               pickerLabel={endPickerLabel}
               value={value.end}

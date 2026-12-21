@@ -6,10 +6,13 @@ import {
   isTimeAvailable,
   validateTime,
   type TimePickerLabels as PickerText,
+  type TimeValidationMessages,
 } from '@slop2gether/theme/components/time-field.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { FieldActions } from './field-actions.js';
+
+export type { TimeValidationMessages } from '@slop2gether/theme/components/time-field.mjs';
 
 export type TimePickerLabels = PickerText & Pick<ControlProps<'div'>, 'lang' | 'dir'>;
 
@@ -24,6 +27,7 @@ export type TimeFieldProps = Omit<
   clearLabel?: string;
   presets?: readonly TimePreset[];
   validationError?: string;
+  validationMessages?: TimeValidationMessages;
   disabledTimes?: readonly string[];
   min?: string;
   max?: string;
@@ -48,6 +52,7 @@ function useTimeField(field: TimeFieldProps) {
     pickerLabel = 'Choose time',
     pickerLabels,
     validationError,
+    validationMessages,
     disabledTimes,
     ...props
   } = field;
@@ -68,8 +73,21 @@ function useTimeField(field: TimeFieldProps) {
       picker,
       track ? setDraft : undefined,
       pickerLabels,
+      validationMessages,
     );
-  }, [form, min, max, step, defaultValue, readOnly, disabled, exclusions, track, pickerLabels]);
+  }, [
+    form,
+    min,
+    max,
+    step,
+    defaultValue,
+    readOnly,
+    disabled,
+    exclusions,
+    track,
+    pickerLabels,
+    validationMessages,
+  ]);
   useEffect(() => validateTime(input.current!), [value, validationError]);
 
   function choose(value: string) {
