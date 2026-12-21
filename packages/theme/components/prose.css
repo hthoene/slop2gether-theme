@@ -1,0 +1,70 @@
+@import './text-link.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-prose {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: var(--s2g-prose-max-width, 56ch);
+  margin-inline: auto;
+  color: var(--s2g-text);
+  font-size: var(--s2g-prose-font-size, var(--s2g-font-size-lg));
+  line-height: var(--s2g-prose-line-height, 1.6);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+
+  & > :where(h1, h2, h3, h4, h5, h6, p, ul, ol, aside) {
+    margin: 0;
+
+    &:not(:first-child) {
+      margin-block-start: var(--s2g-prose-gap, var(--s2g-space-4));
+    }
+  }
+
+  & > :where(h1, h2, h3, h4, h5, h6) {
+    font-size: 1.125em;
+    font-weight: var(--s2g-weight-semibold);
+    line-height: var(--s2g-line-height-tight);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+
+    &:not(:first-child) {
+      margin-block-start: var(--s2g-prose-heading-gap, var(--s2g-space-8));
+    }
+
+    & + :is(p, ul, ol) {
+      margin-block-start: var(--s2g-space-2);
+    }
+  }
+
+  & > :where(h1, h2) {
+    font-size: 1.25em;
+  }
+
+  & > :is(h1, h2, h3, h4, h5, h6):first-child {
+    font-size: var(--s2g-font-size-xl);
+  }
+
+  & :where(ol, ul) {
+    padding-inline-start: 1.5em;
+
+    & > li + li,
+    & > li > :is(ul, ol) {
+      margin-block-start: var(--s2g-space-2);
+    }
+  }
+
+  & > :is(aside, p[role='note']) {
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+    padding-block-start: var(--s2g-space-3);
+    color: var(--s2g-text-secondary);
+    font-size: 0.875em;
+
+    & > p {
+      margin: 0;
+
+      & + p {
+        margin-block-start: var(--s2g-space-2);
+      }
+    }
+  }
+}

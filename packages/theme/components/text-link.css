@@ -1,4 +1,5 @@
-:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-text-link {
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight'])
+  :is(.s2g-text-link, .s2g-prose :where(a[href]:not([class]))) {
   color: var(--s2g-text-link-color, var(--s2g-accent-text));
   text-decoration: underline;
   text-decoration-thickness: var(--s2g-border-width);
