@@ -10,27 +10,64 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
     <div class="s2g-date-range-inputs">
       <div class="s2g-form-field">
         <label for="from">Start date</label>
-        <input class="s2g-text-field s2g-date-field" type="date" id="from" name="from" />
+        <div class="s2g-date-control">
+          <input
+            class="s2g-text-field s2g-date-field"
+            id="from"
+            name="from"
+            autocomplete="off"
+            placeholder="YYYY-MM-DD"
+            value="2027-06-12"
+          />
+        </div>
       </div>
       <div class="s2g-form-field">
         <label for="to">End date</label>
-        <input class="s2g-text-field s2g-date-field" type="date" id="to" name="to" />
+        <div class="s2g-date-control">
+          <input
+            class="s2g-text-field s2g-date-field"
+            id="to"
+            name="to"
+            autocomplete="off"
+            placeholder="YYYY-MM-DD"
+            value="2027-06-18"
+          />
+        </div>
       </div>
     </div>
     <div class="s2g-form-field-error" id="period-error" aria-live="polite"></div>
   </fieldset>
 </div>
+<script type="module">
+  import {
+    connectDateField,
+    isCalendarDate,
+    validateDateField,
+  } from '@slop2gether/theme/components/date-field.mjs';
+
+  const start = document.querySelector('#from');
+  const end = document.querySelector('#to');
+  const error = document.querySelector('#period-error');
+  connectDateField(start);
+  connectDateField(end);
+  function checkOrder() {
+    const reversed =
+      isCalendarDate(start.value) && isCalendarDate(end.value) && start.value > end.value;
+    error.textContent = reversed ? 'Choose an end date on or after the start date.' : '';
+    validateDateField(end, error.textContent);
+    end.setAttribute('aria-invalid', String(reversed));
+    end.setAttribute('aria-describedby', error.id);
+  }
+  start.addEventListener('input', checkOrder);
+  end.addEventListener('input', checkOrder);
+  checkOrder();
+</script>
 ```
 
-- Tab through the dates in order. Each field uses the browser's keyboard controls and date format.
-  The fields stack when they cannot fit side by side. Adjust `--s2g-date-range-min-width` per
+- Tab through the inputs and their calendar buttons in order. See [DateField](date-field.md)
+  for typing, picking, keyboard shortcuts and dismissal. Use unique IDs for each range.
+- The fields stack when they cannot fit side by side. Adjust `--s2g-date-range-min-width` per
   field and `--s2g-date-range-gap` on the group to tune wrapping and spacing.
-- For plain HTML, compare the inputs' `valueAsNumber` on either change. If the end comes first,
-  keep both dates and focus in place. Put “Choose an end date on or after the start date.” in the
-  live region and pass it to the end input's `setCustomValidity`. Set `aria-invalid="true"` and
-  `aria-describedby="period-error"` on that input. Use unique IDs for each range.
-- If either field is empty or the dates are in order, including the same day, clear the message,
-  call `setCustomValidity('')` and remove both ARIA attributes. Use `required` for mandatory dates.
 
 ## React
 
@@ -39,7 +76,7 @@ import { useState } from 'react';
 import { DateRangeField } from '@slop2gether/react';
 
 export function ReportingPeriod() {
-  const [range, setRange] = useState({ start: '', end: '' });
+  const [range, setRange] = useState({ start: '2027-06-12', end: '2027-06-18' });
 
   return (
     <DateRangeField
@@ -53,7 +90,8 @@ export function ReportingPeriod() {
 }
 ```
 
-Store both `YYYY-MM-DD` strings, including empty strings, on every change. DateRangeField handles
+Store both strings on every change, including partial dates and empty strings. DateRangeField handles
 the order check and blocks native form submission while reversed. Set `startLabel`, `endLabel`
 and `orderError` to localize the text. Use `required` for both dates and indicate it in the legend.
+Pass `min` and `max` to limit both calendars. Equal dates are valid.
 The ref, `disabled` and group attributes target the fieldset. The `form` ID also reaches both inputs.

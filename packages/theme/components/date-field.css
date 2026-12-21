@@ -1,11 +1,76 @@
 @import './text-field.css';
+@import './calendar.css';
+@import './popover.css';
 
-:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-date-field {
-  display: block;
-  padding-inline-end: var(--s2g-space-2);
-  font-variant-numeric: tabular-nums;
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-date-control {
+  position: relative;
+  min-inline-size: 0;
 
-  &:enabled:read-write::-webkit-calendar-picker-indicator {
+  & > button {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+  }
+
+  & > button,
+  & .s2g-date-heading button {
+    flex: none;
+    min-block-size: var(--s2g-control-height);
+    display: grid;
+    place-items: center;
+    inline-size: var(--s2g-control-height);
+    padding: 0;
+    border: 0;
+    border-radius: var(--s2g-radius-sm);
+    background: transparent;
+    color: var(--s2g-text-secondary);
     cursor: pointer;
+
+    &:hover,
+    &:has(+ :popover-open) {
+      color: var(--s2g-accent-text);
+    }
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: calc(-1 * var(--s2g-space-1));
+    }
+
+    & svg {
+      inline-size: var(--s2g-icon-size);
+      block-size: var(--s2g-icon-size);
+    }
+  }
+
+  & > .s2g-date-field {
+    display: block;
+    font-variant-numeric: tabular-nums;
+
+    &:enabled:read-write:has(+ button) {
+      padding-inline-end: var(--s2g-control-height);
+    }
+
+    &:is(:disabled, :read-only) + button {
+      display: none;
+    }
+  }
+
+  & .s2g-date-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline-start: var(--s2g-space-2);
+    border-block-end: var(--s2g-border-width) solid var(--s2g-border);
+
+    & strong {
+      font-weight: var(--s2g-weight-semibold);
+    }
+  }
+
+  & > .s2g-popover {
+    --s2g-popover-width: 22rem;
+
+    gap: var(--s2g-space-1);
+    padding: min(var(--s2g-space-3), 3vi);
   }
 }

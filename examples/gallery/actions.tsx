@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Button,
+  DateField,
   Dialog,
   Disclosure,
   FormField,
@@ -91,9 +92,14 @@ export function TabsDemo() {
         value: language,
         label: language,
         panel: (
-          <FormField label={language + ' subject'}>
-            <TextField placeholder="Write a draft" />
-          </FormField>
+          <div className="field-demo">
+            <FormField label={language + ' subject'}>
+              <TextField placeholder="Write a draft" />
+            </FormField>
+            <FormField label="Send on">
+              <DateField name={language + '-date'} defaultValue="2027-06-12" />
+            </FormField>
+          </div>
         ),
       }))}
     />

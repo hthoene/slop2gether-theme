@@ -1,7 +1,7 @@
 # Calendar
 
 Choose one day while keeping the month visible. Use [DateField](date-field.md) for a compact
-native input. Load the base and `components/calendar.css`. Use Gregorian `YYYY-MM-DD` strings
+input with a calendar popup. Load the base and `components/calendar.css`. Use Gregorian `YYYY-MM-DD` strings
 for dates and inclusive bounds (`0001-01-01` through `9999-12-31`, `min` ≤ `max`).
 
 ## React

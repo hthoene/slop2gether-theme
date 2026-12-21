@@ -1,4 +1,5 @@
 import { forwardRef, useId, type ReactNode } from 'react';
+import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
 import { classes } from './control.js';
 import { DateField } from './date-field.js';
 import { FormField } from './form-field.js';
@@ -15,11 +16,12 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> & {
   endName?: string;
   orderError?: string;
   required?: boolean;
+  min?: string;
+  max?: string;
 };
 
 function isReversed({ start, end }: DateRange) {
-  if (!start || !end) return false;
-  return start.length === end.length ? start > end : start.length > end.length;
+  return isCalendarDate(start) && isCalendarDate(end) && start > end;
 }
 
 export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProps>(
@@ -33,12 +35,15 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       endName,
       orderError = 'Choose an end date on or after the start date.',
       required,
+      min,
+      max,
       className,
       ...group
     },
     ref,
   ) {
     const errorId = useId();
+    const fieldProps = { form: group.form, min, max, required };
     const error = isReversed(value) ? orderError : '';
 
     return (
@@ -47,8 +52,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
           <FormField label={startLabel}>
             <DateField
               name={startName}
-              form={group.form}
-              required={required}
+              {...fieldProps}
               value={value.start}
               onChange={(event) => onValueChange({ ...value, start: event.currentTarget.value })}
             />
@@ -56,13 +60,12 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
           <FormField label={endLabel}>
             <DateField
               name={endName}
-              form={group.form}
-              required={required}
+              {...fieldProps}
               value={value.end}
               onChange={(event) => onValueChange({ ...value, end: event.currentTarget.value })}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? errorId : undefined}
-              ref={(input) => input?.setCustomValidity(error)}
+              validationError={error}
             />
           </FormField>
         </div>

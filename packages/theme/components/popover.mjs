@@ -26,14 +26,14 @@ function position(trigger, panel, blockAnchor) {
   panel.style.top = Math.max(y + gap, Math.min(top, y + height - panel.offsetHeight - gap)) + 'px';
 }
 
-export function connectPopover(trigger, panel) {
+export function connectPopover(trigger, panel, anchor = trigger) {
   const doc = panel.ownerDocument;
   const win = doc.defaultView;
   const blockAnchor = trigger.closest('[data-s2g-popover-anchor]');
   const update = () => {
     if (!panel.matches(':popover-open')) return;
     if (!trigger.getClientRects().length) panel.hidePopover();
-    else position(trigger, panel, blockAnchor);
+    else position(anchor, panel, blockAnchor);
   };
   const observer = new win.ResizeObserver(update);
   function leave(event) {
@@ -51,6 +51,7 @@ export function connectPopover(trigger, panel) {
     if (event.newState === 'closed') return stop();
     trigger.focus({ preventScroll: true });
     observer.observe(trigger);
+    if (anchor !== trigger) observer.observe(anchor);
     observer.observe(panel);
     if (blockAnchor) observer.observe(blockAnchor);
     doc.addEventListener('focusin', leave);

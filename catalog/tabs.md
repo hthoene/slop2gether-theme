@@ -25,13 +25,28 @@ short and distinct. The list wraps in reading order, including long words at lar
       <label>Subject <input name="subject" /></label>
     </div>
     <div role="tabpanel" id="delivery-panel" aria-labelledby="delivery" tabindex="0" hidden>
-      <label>Send on <input name="date" type="date" /></label>
+      <label for="send-on">Send on</label>
+      <div class="s2g-date-control">
+        <input
+          class="s2g-text-field s2g-date-field"
+          id="send-on"
+          name="date"
+          autocomplete="off"
+          placeholder="YYYY-MM-DD"
+        />
+      </div>
     </div>
   </div>
 </div>
+<script type="module">
+  import { connectDateField } from '@slop2gether/theme/components/date-field.mjs';
+
+  connectDateField(document.querySelector('#send-on'));
+</script>
 ```
 
-CSS handles presentation. In plain HTML, add the following behavior in your app before exposing
+Include the [DateField](date-field.md) and [FormField](form-field.md) styles for Delivery.
+In plain HTML, add the following behavior in your app before exposing
 the tab interface. Use unique IDs for every instance and a distinct accessible name for each list.
 
 - Select on click, including native Enter and Space activation. Only the selected tab belongs in
@@ -46,7 +61,7 @@ the tab interface. Use unique IDs for every instance and a distinct accessible n
 ## React
 
 ```tsx
-import { Tabs } from '@slop2gether/react/tabs';
+import { DateField, FormField, Tabs } from '@slop2gether/react';
 
 <Tabs
   label="Message settings"
@@ -66,9 +81,9 @@ import { Tabs } from '@slop2gether/react/tabs';
       value: 'delivery',
       label: 'Delivery',
       panel: (
-        <label>
-          Send on <input name="date" type="date" />
-        </label>
+        <FormField label="Send on">
+          <DateField name="date" />
+        </FormField>
       ),
     },
   ]}
