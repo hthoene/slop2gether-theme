@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import {
   Badge,
   Button,
+  Checkbox,
   CopyButton,
   Disclosure,
   Highlight,
@@ -205,12 +206,17 @@ function VariableRow({
 
 function VariableList({ variables, ...links }: { variables: Variable[] } & ExampleLinks) {
   const [query, setQuery] = useState('');
+  const [differencesOnly, setDifferencesOnly] = useState(false);
   const [page, setPage] = useState(1);
   const terms = query.trim().toLowerCase().split(/\s+/);
   const matches = variables.filter(({ reference, dark, light }) => {
+    if (differencesOnly && dark === light) return false;
     const text = `${reference} ${dark} ${light}`.toLowerCase();
     return terms.every((term) => text.includes(term));
   });
+  const emptyMessage = differencesOnly
+    ? 'No matching differences. Try another search or turn off “Differences only”.'
+    : 'No matches. Try another name or value.';
   const pageCount = Math.ceil(matches.length / pageSize);
   const current = Math.min(page, pageCount || 1);
   const start = (current - 1) * pageSize;
@@ -228,10 +234,18 @@ function VariableList({ variables, ...links }: { variables: Variable[] } & Examp
             setPage(1);
           }}
         />
+        <label className="s2g-choice">
+          <Checkbox
+            checked={differencesOnly}
+            onChange={(event) => {
+              setDifferencesOnly(event.currentTarget.checked);
+              setPage(1);
+            }}
+          />
+          Differences only
+        </label>
         <p role="status">
-          {matches.length
-            ? `${matches.length} of ${variables.length} variables`
-            : 'No matches. Try another name or value.'}
+          {matches.length ? `${matches.length} of ${variables.length} variables` : emptyMessage}
         </p>
         <Pagination
           aria-label="Theme variables"
