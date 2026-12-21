@@ -51,6 +51,7 @@
 
   &[aria-current='page'] {
     background: var(--s2g-accent-soft);
+    box-shadow: inset 0 0 0 var(--s2g-border-width) currentColor;
     color: var(--s2g-accent-text);
     font-weight: var(--s2g-weight-semibold);
 

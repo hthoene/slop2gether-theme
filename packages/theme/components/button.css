@@ -7,7 +7,7 @@
   max-inline-size: 100%;
   padding-block: var(--s2g-space-1);
   padding-inline: var(--s2g-space-3);
-  border: var(--s2g-border-width) solid var(--s2g-border-strong);
+  border: var(--s2g-border-width) solid var(--s2g-border-control);
   border-radius: var(--s2g-radius-sm);
   background: var(--s2g-page);
   color: var(--s2g-text);
@@ -33,7 +33,7 @@
   }
 
   &:where(:enabled:not([aria-disabled='true']):hover) {
-    border-color: var(--s2g-border-control);
+    border-color: var(--s2g-text-secondary);
     background: var(--s2g-surface-sunken);
   }
 

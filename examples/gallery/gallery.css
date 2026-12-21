@@ -190,6 +190,7 @@ h1 {
   & button[aria-pressed='true'] {
     background: var(--s2g-accent-soft);
     color: var(--s2g-accent-text);
+    box-shadow: inset 0 0 0 var(--s2g-border-width) currentColor;
 
     @media (forced-colors: active) {
       text-decoration: underline;

@@ -41,7 +41,7 @@
 
   --s2g-on-accent: light-dark(#fff, #000);
   --s2g-accent-hover: color-mix(in srgb, var(--s2g-accent) 80%, light-dark(#000, #aaa));
-  --s2g-accent-soft: color-mix(in srgb, var(--s2g-accent) 9%, var(--s2g-page));
+  --s2g-accent-soft: color-mix(in srgb, var(--s2g-accent-text) 15%, var(--s2g-page));
   --s2g-primary: var(--s2g-accent);
   --s2g-primary-hover: var(--s2g-accent-hover);
   --s2g-on-primary: var(--s2g-on-accent);
