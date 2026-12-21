@@ -7,19 +7,21 @@ export function ProgressDemo() {
 
   return (
     <div className="field-demo">
-      <div className="row">
-        <label htmlFor="upload">File upload</label>
-        <bdi>{files} of 10</bdi>
-      </div>
-      <Progress id="upload" value={files} max={10} />
+      <Progress
+        label="File upload"
+        value={files}
+        max={10}
+        formatValue={(value, max) => `${value} of ${max}`}
+      />
       <Button onClick={() => setFiles(files === 10 ? 0 : files + 1)}>
         {files === 10 ? 'Reset upload' : 'Upload next file'}
       </Button>
-      <div className="row">
-        <label htmlFor="scan">File scan</label>
-        <span>{scanned ? 'Complete' : 'Running'}</span>
-      </div>
-      <Progress id="scan" value={scanned ? 1 : undefined} />
+      <Progress
+        label="File scan"
+        value={scanned ? 1 : undefined}
+        indeterminateLabel="Scanning…"
+        formatValue={() => 'Complete'}
+      />
       <Button onClick={() => setScanned(!scanned)}>
         {scanned ? 'Restart scan' : 'Finish scan'}
       </Button>
