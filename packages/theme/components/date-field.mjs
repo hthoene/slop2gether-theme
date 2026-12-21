@@ -10,8 +10,7 @@ export function isCalendarDate(value) {
   return Number.isFinite(time) && new Date(time).toISOString().startsWith(value);
 }
 
-function limits(input) {
-  const isDateDisabled = disabledDates.get(input);
+export function getDateLimits(input, isDateDisabled = disabledDates.get(input)) {
   const min = isCalendarDate(input.min) ? input.min : undefined;
   const max = isCalendarDate(input.max) ? input.max : undefined;
   const base = min ?? (isCalendarDate(input.defaultValue) ? input.defaultValue : '1970-01-01');
@@ -31,9 +30,9 @@ function limits(input) {
   return { min, max, error };
 }
 
-function selectDate(input, panel, date) {
-  if (input.matches(':disabled, :read-only') || limits(input).error(date)) return;
-  panel.hidePopover();
+export function selectDate(input, date, panel) {
+  if (input.matches(':disabled, :read-only') || !date || getDateLimits(input).error(date)) return;
+  panel?.hidePopover();
   if (input.value === date) return;
   input.setRangeText(date, 0, input.value.length, 'end');
   const { Event } = input.ownerDocument.defaultView;
@@ -70,7 +69,7 @@ function dayGrid(input, panel, month, browse, error) {
       button.tabIndex = day.date === month.active ? 0 : -1;
       if (day.date === today) button.ariaCurrent = 'date';
       cell.ariaSelected = String(!unavailable && day.date === input.value);
-      button.onclick = () => selectDate(input, panel, day.date);
+      button.onclick = () => selectDate(input, day.date, panel);
       button.onkeydown = (event) => {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
         const date = month.move(event.key, button.matches(':dir(rtl)'), event.shiftKey);
@@ -104,7 +103,7 @@ function renderCalendar(input, panel) {
       </svg>`;
   }
   let disconnect;
-  const { min, max, error } = limits(input);
+  const { min, max, error } = getDateLimits(input);
   const options = { min, max, locale: input.lang || undefined };
   calendar.lang = input.lang || new Intl.DateTimeFormat().resolvedOptions().locale;
 
@@ -157,7 +156,7 @@ function createPicker(input, pickerLabel) {
 }
 
 export function validateDateField(input, error = input.dataset.s2gDateError ?? '') {
-  input.setCustomValidity(limits(input).error(input.value) || error);
+  input.setCustomValidity(getDateLimits(input).error(input.value) || error);
 }
 
 export function connectDateField(input, pickerLabel, isDateDisabled) {

@@ -1,7 +1,7 @@
 # DateField
 
 Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
-`components/date-field.css` (includes TextField, Calendar and Popover) and
+`components/date-field.css` (includes TextField, Calendar, Popover, Button and Stack) and
 [FormField](form-field.md) styles.
 
 ```html
@@ -72,6 +72,11 @@ export function VisitDate() {
         min="2027-06-01"
         max="2027-06-30"
         defaultValue="2027-06-11"
+        presets={[
+          { label: 'Opening day', date: '2027-06-11' },
+          { label: 'Open house', date: '2027-06-12' },
+          { label: 'Closing day', date: '2027-06-30' },
+        ]}
         isDateDisabled={(date) => [0, 6].includes(new Date(date).getUTCDay())}
       />
     </FormField>
@@ -83,3 +88,10 @@ For controlled editing, pass `value` and store `event.currentTarget.value` in `o
 including partial drafts and the empty string. Only submit valid dates. The ref and native
 attributes target the text input. Read its string `value`. Set `lang` for the calendar locale,
 `pickerLabel` for the calendar button and `validationError` for an additional submission error.
+
+Pass optional `presets` as a list of `DatePreset` objects with unique labels and `YYYY-MM-DD`
+dates. Each button uses the same date rules as the calendar, including `min`, `max`, `step`
+and `isDateDisabled`. Invalid or unavailable dates are disabled, as are all buttons for a
+`readOnly` or `disabled` field. Choosing a different date triggers the usual input change.
+The first available match is marked current after typing, picking or resetting the field.
+Omit `presets` or pass an empty list to show only the date control.
