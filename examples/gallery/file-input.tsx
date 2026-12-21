@@ -93,6 +93,7 @@ export function FileInputDemo() {
           appendFiles
           duplicateHint="Possible duplicate"
           duplicatesOnlyLabel="Possible duplicates only"
+          searchLabel="Search by file name"
           invalidOnlyLabel="Invalid only"
           firstErrorLabel="Go to first invalid file"
           removeInvalidLabel="Remove invalid files"
