@@ -1,6 +1,6 @@
 import { connectPopover } from './popover.mjs';
 
-const fieldMessages = new WeakMap();
+const fieldValidation = new WeakMap();
 const hour = 3600000;
 const minute = 60000;
 const second = 1000;
@@ -171,7 +171,23 @@ function timeConstraints(input, stepBase, blocks) {
   return { ranges, nearest, min, stride, blocks };
 }
 
-function timeError(value, { min, max }, { ranges, nearest, stride }, messages) {
+function sharedReason({ blocks, nearest, ranges }, start, end, reasonFor) {
+  if (!reasonFor) return;
+  let shared;
+  for (const [from, to, token] of blocks) {
+    if (from > end) break;
+    if (to <= start) continue;
+    // Only consider blocked instants on the original step grid.
+    if (nearest(start, Math.max(start, from), Math.min(end, to - 1), ranges) === null) continue;
+    const reason = reasonFor(token)?.trim();
+    if (!reason || (shared && shared !== reason)) return;
+    shared = reason;
+  }
+  return shared;
+}
+
+function timeError(value, { min, max }, limits, messages, disabledReason) {
+  const { ranges, nearest, stride } = limits;
   if (!value) return '';
   const time = parse(value);
   if (time === null) {
@@ -187,7 +203,11 @@ function timeError(value, { min, max }, { ranges, nearest, stride }, messages) {
     return messages?.step?.(seconds)?.trim() || `Choose a time in ${seconds}-second steps.`;
   }
   if (time !== nearest(time)) {
-    return messages?.unavailable?.trim() || 'This time is unavailable. Choose another time.';
+    return (
+      sharedReason(limits, time, time, disabledReason) ||
+      messages?.unavailable?.trim() ||
+      'This time is unavailable. Choose another time.'
+    );
   }
   return '';
 }
@@ -195,9 +215,10 @@ function timeError(value, { min, max }, { ranges, nearest, stride }, messages) {
 export function validateTime(
   input,
   validationError = input.dataset.s2gTimeError ?? '',
-  messages = fieldMessages.get(input),
+  messages = fieldValidation.get(input)?.validationMessages,
+  disabledReason = fieldValidation.get(input)?.disabledReason,
 ) {
-  const error = timeError(input.value, input, constraints(input), messages);
+  const error = timeError(input.value, input, constraints(input), messages, disabledReason);
   input.setCustomValidity(error || validationError);
 }
 
@@ -210,7 +231,7 @@ function optionConstraints(options) {
 }
 
 export function getTimeError(value, options, messages) {
-  return timeError(value, options, optionConstraints(options), messages);
+  return timeError(value, options, optionConstraints(options), messages, options.disabledReason);
 }
 
 export function isTimeAvailable(value, options) {
@@ -255,7 +276,8 @@ function createColumn(doc, label) {
   return column;
 }
 
-function pickerReasons(panel, { blocks, nearest, ranges }, disabledReason) {
+function pickerReasons(panel, limits, disabledReason) {
+  const { blocks } = limits;
   if (!disabledReason || !blocks.length) return;
   const reasons = new Map();
   for (const [, , token] of blocks) {
@@ -263,17 +285,8 @@ function pickerReasons(panel, { blocks, nearest, ranges }, disabledReason) {
   }
   const explain = createReasonHints(panel, new Set(reasons.values()));
 
-  // Consider only blocked instants on the original step grid, even for subsecond steps.
   return (button, start, end) => {
-    let shared;
-    for (const [from, to, token] of blocks) {
-      if (from > end) break;
-      if (to <= start) continue;
-      if (nearest(start, Math.max(start, from), Math.min(end, to - 1), ranges) === null) continue;
-      const reason = reasons.get(token);
-      if (!reason || (shared && shared !== reason)) return;
-      shared = reason;
-    }
+    const shared = sharedReason(limits, start, end, (token) => reasons.get(token));
     if (shared) explain(button, shared);
   };
 }
@@ -475,7 +488,7 @@ export function connectTimeField(
   disabledReason,
 ) {
   const disconnect = connectPopover(trigger, panel);
-  fieldMessages.set(input, validationMessages);
+  fieldValidation.set(input, { validationMessages, disabledReason });
   function open(event) {
     if (event.newState !== 'open') return;
     if (input.readOnly || input.matches(':disabled')) return event.preventDefault();
@@ -510,7 +523,7 @@ export function connectTimeField(
   form?.addEventListener('reset', reset);
   return () => {
     disconnect();
-    fieldMessages.delete(input);
+    fieldValidation.delete(input);
     input.setCustomValidity('');
     panel.removeEventListener('beforetoggle', open);
     input.removeEventListener('input', edit);

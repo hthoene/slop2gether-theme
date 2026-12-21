@@ -21,15 +21,17 @@ function TimeFieldDemo() {
   const picker = useTimePickerLanguage();
   const { booked, lunch } = reasons[picker.pickerLabels?.lang ?? 'en'];
   const [time, setTime] = useState('11:30');
+  const disabledReason = (block: string) =>
+    block === '11:15' ? `11:15 · ${booked}` : `12:00–13:00 · ${lunch}`;
   const error = time
-    ? getTimeError(time, limits, picker.validationMessages)
+    ? getTimeError(time, { ...limits, disabledReason }, picker.validationMessages)
     : (picker.requiredError ?? 'Enter a complete time.');
   return (
     <div className="field-demo">
       {picker.control}
       <FormField
         label="Appointment time (required)"
-        hint="Choose 09:00 to 17:00 in 15-minute steps. Tap or focus a crossed-out time to see why it is unavailable."
+        hint="Use 09:00–17:00 in 15-minute steps. Type 11:15 to see why it is unavailable."
         error={error}
       >
         <TimeField
@@ -37,9 +39,7 @@ function TimeFieldDemo() {
           pickerLabels={picker.pickerLabels}
           pickerLabel={picker.pickerLabel}
           validationMessages={picker.validationMessages}
-          disabledReason={(block) =>
-            block === '11:15' ? `11:15 · ${booked}` : `12:00–13:00 · ${lunch}`
-          }
+          disabledReason={disabledReason}
           value={time}
           onChange={(event) => setTime(event.currentTarget.value)}
           clearLabel="Clear time"

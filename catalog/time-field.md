@@ -175,13 +175,15 @@ to `connectTimeField(input, trigger, panel, onEdit, pickerLabels)`. Use `undefin
   their original order, including across midnight. The effective step can include fractions
   of a second. Missing or blank messages keep the English defaults.
 - Changing `validationMessages` preserves partial edits. For matching inline feedback, use
-  `getTimeError(value, { min, max, step, stepBase, disabledTimes }, validationMessages)`
+  `getTimeError(value, { min, max, step, stepBase, disabledTimes, disabledReason }, validationMessages)`
   from the time field module. Use the initial value for `stepBase`. The result is empty
-  for valid or empty times. Handle required fields separately.
+  for valid or empty times. Handle required fields separately. A typed time shows the reason
+  when every matching block returns the same nonblank text. Otherwise it uses `unavailable`.
 - The helper checks the text with `setCustomValidity`. Use `validity.valid` and
   `validationMessage` on blur or submit. Time-specific native validity flags are unavailable.
   Pass the message as the FormField error. After programmatic changes in plain HTML, call
-  `validateTime(input)` from the same module. This reuses the connected messages unless you
-  supply a third argument. To block submission for an additional constraint,
-  pass a message as the second argument or use the React `validationError` prop. Time format,
+  `validateTime(input)` from the same module. It reuses the connected messages and reason
+  callback. Override them with the third and fourth arguments respectively. To block submission
+  for an additional constraint, pass a message as the second argument or use the React
+  `validationError` prop. Time format,
   bounds, step and availability errors take precedence. Validate submitted times on the server too.

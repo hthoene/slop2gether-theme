@@ -263,7 +263,8 @@ export function SupportShift() {
   By default a shift can span a blocked period. Here 22:00 to 06:00 is valid, 22:30 and 23:00
   are blocked, and 01:00 is available again.
 - Pass [TimeField’s `disabledReason(block)`](time-field.md) once to explain blocked options in
-  both pickers. A block across midnight keeps its original key (`23:00-01:00`) on both days.
+  both pickers and typed times in both fields. Each input describes its own error.
+  A block across midnight keeps its original key (`23:00-01:00`) on both days.
   Hover, tap or focus an explained option without changing the suggested range or duration.
 - Set `checkInteriorTimes` to reject shifts that cross a blocked instant or interval, including
   across midnight and between steps. This disables the Overnight preset above. Manual entries

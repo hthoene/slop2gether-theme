@@ -1,6 +1,7 @@
 import { forwardRef, useId, useState, type ReactNode } from 'react';
 import { formatDuration } from '@slop2gether/theme/components/duration.mjs';
 import {
+  getTimeError,
   getTimeRangeDetails,
   getTimeRangeSuggestion,
   isSameTime,
@@ -139,7 +140,15 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
         return proposal.durationMs === null ? '' : describe(proposal);
       };
     }
-    const message = error || describe(details);
+    function fieldError(key: keyof TimeRange) {
+      return getTimeError(
+        value[key],
+        { ...fieldProps, stepBase: stepBase[key] },
+        validationMessages,
+      );
+    }
+    const endError = fieldError('end');
+    const message = endError ? '' : error || describe(details);
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-time-range-field', className)}>
@@ -154,7 +163,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
           isAvailable={(range) => getTimeRangeDetails({ ...range, ...rules }).durationMs !== null}
         />
         <div className="s2g-time-range-inputs">
-          <FormField label={startLabel}>
+          <FormField label={startLabel} error={fieldError('start')}>
             <TimeField
               {...fieldProps}
               getEmptyPickerTime={getEmptyPickerTime}
@@ -165,7 +174,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
               onChange={(event) => onValueChange({ ...value, start: event.currentTarget.value })}
             />
           </FormField>
-          <FormField label={endLabel}>
+          <FormField label={endLabel} error={endError}>
             <TimeField
               {...fieldProps}
               getEmptyPickerTime={getEmptyPickerTime}
