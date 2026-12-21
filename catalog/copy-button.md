@@ -26,7 +26,7 @@ browser blocks clipboard access. Load the base and `components/copy-button.css`,
   const button = status.previousElementSibling;
   let timer;
   button.addEventListener('click', async () => {
-    if (status.dataset.state === 'pending') return;
+    if (button.getAttribute('aria-disabled') === 'true') return;
     clearTimeout(timer);
     button.setAttribute('aria-disabled', 'true');
     button.setAttribute('aria-busy', 'true');
@@ -73,7 +73,7 @@ export function InviteCode({ code }: { code: string }) {
       <code>{code}</code>
       <CopyButton
         text={code}
-        disabled={!code}
+        aria-disabled={!code}
         successMessage="Code copied"
         successDurationMs={3000}
       >
@@ -90,6 +90,9 @@ Pass the exact `text` to copy. Localize the children (default “Copy”), `succ
 Set `successDurationMs` to a positive number of milliseconds to clear only the confirmation.
 Each successful copy starts a fresh delay. Errors stay visible until the next attempt or text
 change. Leave the live region in place so the button stays put when the message clears.
+
+Use `aria-disabled={true}` or `aria-disabled="true"` to keep the button focusable while blocking
+both `onClick` and clipboard writes. Use native `disabled` to remove it from the tab order.
 
 The ref, variant, native attributes and handlers target Button. Call `event.preventDefault()`
 in `onClick` to cancel the write. CopyButton manages loading and always uses `type="button"`.

@@ -23,7 +23,7 @@ function CopyButtonDemo() {
       />
       <CopyButton
         text={code}
-        disabled={!code}
+        aria-disabled={!code}
         successDurationMs={seconds ? seconds * 1000 : undefined}
         successMessage="Code copied"
         errorMessage="Copy failed. Select and copy the code manually."
