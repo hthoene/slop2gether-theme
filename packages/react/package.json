@@ -17,6 +17,7 @@
     "./combobox-options": null,
     "./control": null,
     "./tree-expansion": null,
+    "./typeahead": null,
     "./field-messages": null,
     "./character-count": null,
     "./*": {

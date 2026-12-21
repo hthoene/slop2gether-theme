@@ -10,6 +10,7 @@ import { FormField } from './form-field.js';
 import { Highlight } from './highlight.js';
 import { SearchField } from './search-field.js';
 import { classes, type ControlProps } from './control.js';
+import { matchLabel } from './typeahead.js';
 
 export type { TreeViewItem };
 
@@ -27,20 +28,6 @@ export type TreeViewProps = Omit<ControlProps<'ul'>, 'children'> &
   TreeOptions & {
     'aria-label': string;
   };
-
-type Search = { prefix: string; time: number };
-
-function matchLabel(rows: HTMLElement[], index: number, event: KeyboardEvent, search: Search) {
-  const letter = event.key.toLocaleLowerCase();
-  const previous = event.timeStamp - search.time < 600 ? search.prefix : '';
-  search.prefix = previous === letter ? letter : previous + letter;
-  search.time = event.timeStamp;
-  const start = index + (search.prefix === letter ? 1 : 0);
-  for (let offset = 0; offset < rows.length; offset++) {
-    const row = rows[(start + offset) % rows.length];
-    if (row.ariaLabel?.toLocaleLowerCase().startsWith(search.prefix)) return row;
-  }
-}
 
 function navigate(event: KeyboardEvent<HTMLLIElement>, item: TreeViewItem, state: TreeState) {
   const current = event.currentTarget;
@@ -74,7 +61,7 @@ function navigate(event: KeyboardEvent<HTMLLIElement>, item: TreeViewItem, state
     else next = current.parentElement?.closest('[role="treeitem"]');
   } else if (key === 'Enter' || key === ' ') {
     if (!event.repeat) state.select(item);
-  } else if (typing) next = matchLabel(rows, index, event, search);
+  } else if (typing) next = matchLabel(rows, index, event, search, (row) => row.ariaLabel);
   else return;
 
   event.preventDefault();

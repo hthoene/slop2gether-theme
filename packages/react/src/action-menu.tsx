@@ -12,6 +12,7 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Divider } from './divider.js';
 import { KeyboardShortcut } from './keyboard-shortcut.js';
+import { matchLabel } from './typeahead.js';
 
 export type ActionMenuItem = {
   value: string;
@@ -108,11 +109,13 @@ const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffe
 function useMenu(disabled: boolean, items: readonly ActionMenuItem[]) {
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const search = useRef({ prefix: '', time: 0 });
   const [open, setOpen] = useState(false);
   const navigation = useLevel(items);
   const { level, parent } = navigation;
 
   useFocusEffect(() => {
+    search.current.prefix = '';
     if (open && button.current && menu.current) focusLevel(button.current, menu.current, level);
   }, [open, level, parent?.value]);
 
@@ -152,14 +155,17 @@ function useMenu(disabled: boolean, items: readonly ActionMenuItem[]) {
     navigation.reset(last);
   }
 
-  return { button, menu, open, close, show, ...navigation };
+  return { button, menu, open, close, show, search, ...navigation };
 }
 
 function navigate(
   event: KeyboardEvent<HTMLDivElement>,
-  { close, back, enter }: ReturnType<typeof useMenu>,
+  { close, back, enter, search }: ReturnType<typeof useMenu>,
 ) {
+  if (event.defaultPrevented || event.nativeEvent.isComposing) return;
   if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const typing = event.key.length === 1 && event.key !== ' ';
+  if (!typing) search.current.prefix = '';
   if (event.key === 'Tab') return close();
   const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
   if (event.key === 'Escape' || (back && event.key === (rtl ? 'ArrowRight' : 'ArrowLeft'))) {
@@ -192,9 +198,13 @@ function navigate(
       next = items.at(current - 1);
       break;
     default:
-      if (event.key.length !== 1 || event.key === ' ') return;
-      next = [...items.slice(current + 1), ...items.slice(0, current + 1)].find((item) =>
-        item.textContent?.toLocaleLowerCase().startsWith(event.key.toLocaleLowerCase()),
+      if (!typing) return;
+      next = matchLabel(
+        items,
+        current,
+        event,
+        search.current,
+        (item) => item.firstChild?.nodeValue,
       );
   }
   event.preventDefault();
