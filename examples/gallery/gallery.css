@@ -1,5 +1,6 @@
 @import '@slop2gether/theme';
 @import './theme-preview.css';
+@import './theme-variables.css';
 
 body,
 h1,
