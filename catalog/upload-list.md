@@ -8,6 +8,13 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
 <div data-s2g-theme="daylight">
   <ul class="s2g-upload-list" role="list" aria-label="Exhibition files">
     <li role="presentation">
+      <label class="s2g-progress-label">
+        <span>Files uploaded</span>
+        <strong id="upload-count" aria-hidden="true"><bdi>1 of 3</bdi></strong>
+        <progress class="s2g-progress" value="1" max="3" aria-describedby="upload-count"></progress>
+      </label>
+    </li>
+    <li role="presentation">
       <button class="s2g-button" type="button" aria-disabled="true">Pause all (0)</button>
       <button class="s2g-button" type="button" aria-disabled="false">Resume all (1)</button>
       <button class="s2g-button" type="button" aria-disabled="false">
@@ -60,6 +67,9 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
 </div>
 ```
 
+- For optional overall progress, count only completed files and set the maximum to all listed
+  files, including failed and canceled ones. Update both numbers when rows change or leave.
+  Hide the entire list when empty.
 - Keep the filename and state together in a persistent status region. Update the progress value
   and percentage outside it so each tick stays quiet. For unknown progress omit both the value
   attribute and the percentage span. Wait for confirmation before marking a transfer completed.
@@ -113,6 +123,7 @@ export function ExhibitionUploads({
   return (
     <UploadList
       aria-label="Exhibition files"
+      progressLabel="Files uploaded"
       items={items}
       onPause={onPause}
       onResume={onResume}
@@ -131,6 +142,10 @@ export function ExhibitionUploads({
 Pass a stable, unique `id` and display `name` for every `UploadItem`. Disambiguate duplicate names
 in the display text. Set `size` to the file size in bytes and keep it through status changes.
 Omit it for unknown sizes. Pass `locale` to the list to format sizes like FileInput.
+
+Set `progressLabel` to show a labeled bar above the actions and files. Its default reading
+uses `locale` for the numbers in “1 of 3”. Supply `formatProgress(completed, total)` to
+translate the count. An upload at 100% counts only once its status is `completed`.
 
 Set `status: 'queued'` before a transfer starts. Customize the waiting message with `labels.queued`.
 When `onCancel` receives a queued ID, remove it from the application's queue and mark the row

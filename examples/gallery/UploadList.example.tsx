@@ -56,6 +56,7 @@ function UploadListDemo() {
     <div className="field-demo">
       <UploadList
         aria-label="Exhibition files"
+        progressLabel="Files uploaded"
         items={items}
         onPause={(id) => update([id], 'paused')}
         onResume={(id) => update([id], 'uploading')}
