@@ -25,11 +25,15 @@ export type ActionMenuItem = {
   children?: readonly MenuEntry[];
   backLabel?: string;
   disabled?: boolean;
+  disabledReason?: string;
 };
 
 export type ActionMenuRadioGroup = Pick<ActionMenuItem, 'value' | 'label' | 'separatorBefore'> & {
   selectedValue: string;
-  options: readonly Pick<ActionMenuItem, 'value' | 'label' | 'disabled' | 'shortcut'>[];
+  options: readonly Pick<
+    ActionMenuItem,
+    'value' | 'label' | 'disabled' | 'disabledReason' | 'shortcut'
+  >[];
 };
 
 type MenuEntry = ActionMenuItem | ActionMenuRadioGroup;
@@ -256,7 +260,7 @@ function MenuTrigger({ id, label, iconOnly, disabled, controls }: MenuTriggerPro
   );
 }
 
-type MenuActions = Pick<ActionMenuProps, 'onAction' | 'shortcutLabels'>;
+type MenuActions = Pick<ActionMenuProps, 'onAction' | 'shortcutLabels'> & { reasonId: string };
 
 function renderEntry(entry: MenuEntry, controls: ReturnType<typeof useMenu>, actions: MenuActions) {
   if (!('options' in entry)) return renderCommand(entry, controls, actions);
@@ -266,12 +270,12 @@ function renderEntry(entry: MenuEntry, controls: ReturnType<typeof useMenu>, act
   return (
     <div role="group" aria-label={label}>
       <div aria-hidden="true">{label}</div>
-      {options.map((option) => {
-        const { value, label, disabled, shortcut } = option;
+      {options.map((option, index) => {
+        const { value, label, disabled, disabledReason, shortcut } = option;
         return renderCommand(
-          { value, label, disabled, shortcut },
+          { value, label, disabled, disabledReason, shortcut },
           controls,
-          actions,
+          { ...actions, reasonId: actions.reasonId + '-' + index },
           option === selected,
         );
       })}
@@ -280,14 +284,15 @@ function renderEntry(entry: MenuEntry, controls: ReturnType<typeof useMenu>, act
 }
 
 function renderCommand(
-  { value, label, variant, shortcut, disabled, children, checked }: ActionMenuItem,
+  { value, label, variant, shortcut, disabled, disabledReason, children, checked }: ActionMenuItem,
   { close, enter }: ReturnType<typeof useMenu>,
-  { onAction, shortcutLabels }: MenuActions,
+  { onAction, shortcutLabels, reasonId }: MenuActions,
   selected?: boolean,
 ) {
   const radio = selected !== undefined;
   const toggle = !children && checked !== undefined;
   const unavailable = children?.length === 0 || disabled;
+  const reason = unavailable ? disabledReason?.trim() : undefined;
   return (
     <button
       key={value}
@@ -297,6 +302,7 @@ function renderCommand(
       data-variant={children || toggle || radio ? undefined : variant}
       aria-checked={toggle ? checked : selected}
       aria-disabled={unavailable}
+      aria-describedby={reason ? reasonId : undefined}
       aria-haspopup={children ? 'menu' : undefined}
       aria-expanded={children ? false : undefined}
       tabIndex={-1}
@@ -310,6 +316,11 @@ function renderCommand(
       {label}
       {!children && shortcut && (
         <KeyboardShortcut sequence={shortcutSteps(shortcut)} labels={shortcutLabels} />
+      )}
+      {reason && (
+        <small id={reasonId} aria-hidden="true">
+          {reason}
+        </small>
       )}
     </button>
   );
@@ -350,7 +361,11 @@ export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function A
         {commands.map((item, index) => (
           <Fragment key={item.value}>
             {index > 0 && item.separatorBefore && <Divider />}
-            {renderEntry(item, controls, { onAction, shortcutLabels })}
+            {renderEntry(item, controls, {
+              onAction,
+              shortcutLabels,
+              reasonId: id + '-reason-' + index,
+            })}
           </Fragment>
         ))}
       </div>

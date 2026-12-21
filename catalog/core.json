@@ -56,7 +56,7 @@
     },
     {
       "name": "ActionMenu",
-      "useWhen": "Group commands, toggles and radio options such as sort order in menus and submenus with typeahead navigation and multi-step shortcuts.",
+      "useWhen": "Group commands, toggles and radio options such as sort order in menus and submenus with typeahead navigation, multi-step shortcuts and reasons for disabled items.",
       "selector": ".s2g-action-menu",
       "spec": "action-menu.md"
     },
