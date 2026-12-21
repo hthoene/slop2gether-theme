@@ -1,4 +1,4 @@
-import type { CalendarOptions } from './calendar.mjs';
+import type { CalendarOptions, CalendarRange } from './calendar.mjs';
 
 export type DateFieldWeekOptions = Pick<CalendarOptions, 'weekStartsOn' | 'showWeekNumbers'>;
 
@@ -15,6 +15,7 @@ export type DateFieldCalendarOptions = DateFieldWeekOptions & {
   closeLabel?: string;
   todayLabel?: string;
   showEventList?: boolean;
+  getRange?: () => CalendarRange | undefined;
   dayMarker?: (date: string) => string | undefined;
 };
 

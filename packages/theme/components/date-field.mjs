@@ -1,4 +1,4 @@
-import { calendarMonth, localCalendarDate } from './calendar.mjs';
+import { calendarMonth, calendarRangePart, localCalendarDate } from './calendar.mjs';
 import { connectCalendarNavigation } from './calendar-navigation.mjs';
 import { connectPopover } from './popover.mjs';
 
@@ -82,11 +82,30 @@ function addEvent(list, day, description) {
   list.append(entry);
 }
 
-function dayGrid(input, panel, month, browse, error, { dayMarker, showEventList }) {
+function selectedRange(input, range, error) {
+  if (!range) return;
+  const { start, end } = range;
+  if (!start || !end || start > end || error(start) || error(end)) return;
+  if (input.value === start || input.value === end) return range;
+}
+
+function rangeSummary(input, { start, end }) {
+  const summary = input.ownerDocument.createElement('output');
+  summary.dir = 'ltr';
+  const current = input.ownerDocument.createElement('strong');
+  current.textContent = input.value;
+  if (start === end) summary.append(current);
+  else if (input.value === start) summary.append(current, ' – ', end);
+  else summary.append(start, ' – ', current);
+  return summary;
+}
+
+function dayGrid(input, panel, month, browse, error, { dayMarker, showEventList }, range) {
   const events = showEventList && dayMarker ? input.ownerDocument.createElement('dl') : null;
   const table = input.ownerDocument.createElement('table');
   table.role = 'grid';
   table.ariaLabel = month.label;
+  if (range) table.ariaMultiSelectable = 'true';
   const header = table.createTHead().insertRow();
   if (month.weekNumbers) {
     const heading = addHeading(header, 'col', { text: 'W', label: month.weekNumbers.label });
@@ -118,7 +137,9 @@ function dayGrid(input, panel, month, browse, error, { dayMarker, showEventList 
       button.ariaDisabled = String(unavailable);
       button.tabIndex = day.date === month.active ? 0 : -1;
       if (day.date === month.today.date) button.ariaCurrent = 'date';
-      cell.ariaSelected = String(!unavailable && day.date === input.value);
+      const part = range && calendarRangePart(range, day.date);
+      if (part) cell.dataset.range = part;
+      cell.ariaSelected = String(range ? !!part : !unavailable && day.date === input.value);
       button.onclick = () => selectDate(input, day.date, panel);
       button.onkeydown = (event) => {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -161,6 +182,8 @@ function renderCalendar(input, panel, calendarOptions = {}) {
   }
   let disconnect;
   const { min, max, error } = getDateLimits(input);
+  const range = selectedRange(input, calendarOptions.getRange?.(), error);
+  if (range) calendar.prepend(rangeSummary(input, range));
   const options = { min, max, locale: input.lang || undefined, weekStartsOn, showWeekNumbers };
   calendar.lang = input.lang || new Intl.DateTimeFormat().resolvedOptions().locale;
 
@@ -168,7 +191,7 @@ function renderCalendar(input, panel, calendarOptions = {}) {
     const month = calendarMonth(cursor, options);
     disconnect?.();
     disconnect = connectCalendarNavigation(header, month, browse, todayButton);
-    const { table, events } = dayGrid(input, panel, month, browse, error, calendarOptions);
+    const { table, events } = dayGrid(input, panel, month, browse, error, calendarOptions, range);
     calendar.querySelector('table')?.remove();
     calendar.querySelector('dl')?.remove();
     header.after(table);

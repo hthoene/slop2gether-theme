@@ -58,6 +58,11 @@ function DateRangeFieldDemo() {
 
   const presets = [
     {
+      label: german ? '31. Mai–4. Juni' : 'May 31–Jun 4',
+      start: '2027-05-31',
+      end: '2027-06-04',
+    },
+    {
       label: german ? 'Fr–Mo' : 'Fri–Mon',
       start: '2027-06-11',
       end: '2027-06-14',

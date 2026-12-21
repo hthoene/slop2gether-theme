@@ -53,6 +53,11 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   Page Up/Down for months, Shift with Page Up/Down for years and Home/End for week edges.
   Click, tap, Enter or Space selects.
   Use Close calendar, Escape, Tab out or tap outside to keep even a partial draft.
+- To highlight a range, pass `getRange` as a React prop or in the fourth argument to
+  `connectDateField`. On opening, return the current `{ start, end }` date strings or
+  `undefined` if custom range rules fail. Both dates must be valid, ordered and available,
+  with the input value at either end. Selection still edits just this field.
+  [DateRangeField](date-range-field.md) handles this for paired React inputs.
 - By default the calendar follows the locale’s first weekday and hides week numbers.
   Pass `weekStartsOn` (0 for Sunday through 6 for Saturday) and `showWeekNumbers` as React
   props or in the fourth argument to `connectDateField`. Home and End follow the chosen

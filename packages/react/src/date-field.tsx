@@ -79,6 +79,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       isDateDisabled,
       pickerLabel,
       validationError,
+      getRange,
       validationMessages,
       presets,
       clearLabel,
@@ -91,10 +92,12 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       ...props
     } = field;
     const input = useRef<HTMLInputElement>(null);
+    const getRangeRef = useRef(getRange);
     useImperativeHandle(ref, () => input.current!, []);
     useEffect(
       () =>
         connectDateField(input.current!, pickerLabel, isDateDisabled, {
+          getRange: () => getRangeRef.current?.(),
           validationMessages,
           closeLabel,
           todayLabel,
@@ -117,7 +120,10 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
         showWeekNumbers,
       ],
     );
-    useEffect(() => validateDateField(input.current!));
+    useEffect(() => {
+      getRangeRef.current = getRange;
+      validateDateField(input.current!);
+    });
 
     return (
       <div className="s2g-date-control">
