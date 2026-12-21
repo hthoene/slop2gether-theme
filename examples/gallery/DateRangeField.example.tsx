@@ -49,10 +49,52 @@ function DateRangeFieldDemo() {
   const [limited, setLimited] = useState(true);
   const errorId = useId();
   const max = '2027-06-30';
+  const weekend = german ? 'Mit Wochenende' : 'Includes a weekend';
+  const maxDaysReason = german ? 'Höchstens 7 Tage' : 'Maximum 7 days';
   const isDateDisabled = weekdaysOnly ? isWeekend : undefined;
   const { error } = getDateLimits({ max }, isDateDisabled, options.validationMessages);
   const startError = error(range.start);
   const endError = error(range.end);
+
+  const presets = [
+    {
+      label: german ? 'Fr–Mo' : 'Fri–Mon',
+      start: '2027-06-11',
+      end: '2027-06-14',
+      disabledReason: weekend,
+    },
+    {
+      label: german ? 'Sa–Mo' : 'Sat–Mon',
+      start: '2027-06-12',
+      end: '2027-06-14',
+      disabledReason: german ? 'Start am Samstag' : 'Starts on Saturday',
+    },
+    {
+      label: german ? 'Fr–Do' : 'Fri–Thu',
+      start: '2027-06-11',
+      end: '2027-06-17',
+      disabledReason: weekend,
+    },
+    {
+      label: german ? 'Mo–Di' : 'Mon–Tue',
+      start: '2027-06-14',
+      end: '2027-06-15',
+      disabledReason: german ? 'Mindestens 3 Tage' : 'Minimum 3 days',
+    },
+    { label: german ? 'Mo–Fr' : 'Mon–Fri', start: '2027-06-14', end: '2027-06-18' },
+    {
+      label: german ? 'Mo–So' : 'Mon–Sun',
+      start: '2027-06-14',
+      end: '2027-06-20',
+      disabledReason: german ? 'Ende am Sonntag' : 'Ends on Sunday',
+    },
+    {
+      label: german ? 'Ganzer Monat' : 'Full month',
+      start: '2027-06-01',
+      end: '2027-06-30',
+      disabledReason: limited ? maxDaysReason : weekend,
+    },
+  ];
 
   return (
     <div className="field-demo">
@@ -102,19 +144,7 @@ function DateRangeFieldDemo() {
               maxDays={limited ? 7 : undefined}
               isDateDisabled={isDateDisabled}
               checkInteriorDates={checkInterior}
-              presets={[
-                { label: german ? 'Fr–Mo' : 'Fri–Mon', start: '2027-06-11', end: '2027-06-14' },
-                { label: german ? 'Sa–Mo' : 'Sat–Mon', start: '2027-06-12', end: '2027-06-14' },
-                { label: german ? 'Fr–Do' : 'Fri–Thu', start: '2027-06-11', end: '2027-06-17' },
-                { label: german ? 'Mo–Di' : 'Mon–Tue', start: '2027-06-14', end: '2027-06-15' },
-                { label: german ? 'Mo–Fr' : 'Mon–Fri', start: '2027-06-14', end: '2027-06-18' },
-                { label: german ? 'Mo–So' : 'Mon–Sun', start: '2027-06-14', end: '2027-06-20' },
-                {
-                  label: german ? 'Ganzer Monat' : 'Full month',
-                  start: '2027-06-01',
-                  end: '2027-06-30',
-                },
-              ]}
+              presets={presets}
               startName="from"
               endName="to"
               value={range}

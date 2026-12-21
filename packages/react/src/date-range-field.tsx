@@ -11,7 +11,7 @@ import { RangeActions } from './range-actions.js';
 
 export type DateRange = { start: string; end: string };
 
-export type DateRangePreset = DateRange & { label: string };
+export type DateRangePreset = DateRange & { label: string; disabledReason?: string };
 
 export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
   DateFieldCalendarOptions & {
