@@ -8,6 +8,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 
 export type ResizablePanelsProps = Omit<ControlProps<'div'>, 'children'> & {
@@ -16,6 +17,7 @@ export type ResizablePanelsProps = Omit<ControlProps<'div'>, 'children'> & {
   secondLabel: string;
   size?: number;
   defaultSize?: number;
+  resetLabel?: string;
   minSize?: number;
   maxSize?: number;
   onSizeChange?: (size: number) => void;
@@ -27,12 +29,16 @@ function percentage(value: number | undefined, fallback: number) {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 
+function panelDivider(handle: HTMLElement) {
+  return handle.closest('.s2g-panel-divider') ?? handle;
+}
+
 function usePanelLayout(stackBelow: number) {
   const separator = useRef<HTMLDivElement>(null);
   const [stacked, setStacked] = useState(false);
 
   useLayoutEffect(() => {
-    const root = separator.current!.parentElement!;
+    const root = panelDivider(separator.current!).parentElement!;
     const resize = () => {
       if (root.clientWidth) setStacked(root.clientWidth < stackBelow);
     };
@@ -57,6 +63,8 @@ type SeparatorProps = {
   minimum: number;
   maximum: number;
   change: (size: number) => void;
+  resetLabel?: string;
+  resetSize: number;
 };
 
 type Drag = {
@@ -85,9 +93,10 @@ function usePanelControls(stacked: boolean, { size, minimum, maximum, change }: 
     if (event.button !== 0 || !event.isPrimary || drag.current) return;
     const handle = event.currentTarget;
     const axis = stacked ? 'height' : 'width';
+    const divider = panelDivider(handle);
     const available =
-      handle.previousElementSibling!.getBoundingClientRect()[axis] +
-      handle.nextElementSibling!.getBoundingClientRect()[axis];
+      divider.previousElementSibling!.getBoundingClientRect()[axis] +
+      divider.nextElementSibling!.getBoundingClientRect()[axis];
     if (!available) return;
     handle.setPointerCapture(event.pointerId);
     handle.focus({ preventScroll: true });
@@ -119,7 +128,7 @@ function Separator(props: SeparatorProps) {
   const { separator, stacked } = usePanelLayout(stackBelow);
   const controls = usePanelControls(stacked, props);
 
-  return (
+  const handle = (
     <div
       {...controls}
       ref={separator}
@@ -134,11 +143,38 @@ function Separator(props: SeparatorProps) {
       aria-valuetext={size + '%'}
     />
   );
+  const { resetLabel, resetSize, change } = props;
+  if (!resetLabel) return handle;
+
+  return (
+    <div className="s2g-panel-divider">
+      {handle}
+      <Button
+        aria-label={resetLabel}
+        title={resetLabel}
+        aria-controls={firstId}
+        aria-disabled={size === resetSize || undefined}
+        onClick={() => change(resetSize)}
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3 4v6h6 M3 10a9 9 0 1 1 2 8" />
+        </svg>
+      </Button>
+    </div>
+  );
 }
 
 export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
   function ResizablePanels({ children, firstLabel, secondLabel, stackBelow = 480, ...rest }, ref) {
-    const { minSize, maxSize, ...attributes } = rest;
+    const { minSize, maxSize, resetLabel, ...attributes } = rest;
     const { size, defaultSize = 50, onSizeChange, className, style, ...props } = attributes;
     const minimum = percentage(minSize, 25);
     const maximum = Math.max(minimum, percentage(maxSize, 75));
@@ -146,6 +182,7 @@ export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
     const firstId = useId();
     const [localSize, setLocalSize] = useState(defaultSize);
     const current = clamp(size ?? localSize);
+    const [initialSize] = useState(current);
     function change(value: number) {
       const next = clamp(value);
       if (next === current) return;
@@ -172,6 +209,8 @@ export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
           minimum={minimum}
           maximum={maximum}
           change={change}
+          resetLabel={resetLabel}
+          resetSize={clamp(initialSize)}
           stackBelow={stackBelow}
         />
         <div role="group" aria-label={secondLabel} tabIndex={0} hidden={current === 100}>

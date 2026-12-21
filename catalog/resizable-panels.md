@@ -9,17 +9,39 @@ draft and its preview. Use [ResponsiveGrid](responsive-grid.md) for equal column
 <div data-s2g-theme="keynote">
   <div class="s2g-resizable-panels" style="--s2g-panel-size: 45">
     <div id="draft" role="group" aria-label="Draft" tabindex="0">Draft content</div>
-    <div
-      role="separator"
-      tabindex="0"
-      aria-label="Draft"
-      aria-controls="draft"
-      aria-orientation="vertical"
-      aria-valuemin="25"
-      aria-valuemax="75"
-      aria-valuenow="45"
-      aria-valuetext="45%"
-    ></div>
+    <div class="s2g-panel-divider">
+      <div
+        role="separator"
+        tabindex="0"
+        aria-label="Draft"
+        aria-controls="draft"
+        aria-orientation="vertical"
+        aria-valuemin="25"
+        aria-valuemax="75"
+        aria-valuenow="45"
+        aria-valuetext="45%"
+      ></div>
+      <button
+        type="button"
+        class="s2g-button"
+        aria-label="Reset panel sizes"
+        title="Reset panel sizes"
+        aria-controls="draft"
+        aria-disabled="true"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 4v6h6 M3 10a9 9 0 1 1 2 8" />
+        </svg>
+      </button>
+    </div>
     <div role="group" aria-label="Preview" tabindex="0">Preview content</div>
   </div>
 </div>
@@ -36,6 +58,10 @@ ID and name the separator after it. Keep both panels focusable so each can scrol
   panel width. In right-to-left layouts the first panel is on the right and grows to the left.
 - Left and Right move a vertical separator in the indicated direction by five percentage points.
   Home and End set the first panel to its minimum and maximum. Leave Tab free to move focus.
+- To offer reset, place a button beside the separator in `.s2g-panel-divider`. On activation,
+  restore the initial percentage within the current limits without replacing either panel. Keep the
+  button focusable, set `aria-disabled="true"` at the target and ignore activation there. Omit
+  both the button and its wrapper to use a standalone separator.
 - Below 480 CSS pixels of container width, switch `aria-orientation` to `horizontal` to stack the
   same panels. Use height and vertical movement for dragging, and Up and Down for the arrow keys.
   Preserve focus, content and the percentage across layout changes.
@@ -48,6 +74,7 @@ import { ResizablePanels } from '@slop2gether/react/resizable-panels';
 <ResizablePanels
   firstLabel="Draft"
   secondLabel="Preview"
+  resetLabel="Reset panel sizes"
   defaultSize={45}
   minSize={40}
   maxSize={60}
@@ -61,6 +88,12 @@ Pass two children in reading order. React handles dragging, keyboard controls an
 resizing. The initial `defaultSize` is 50. For controlled use, pass `size` and update it from
 `onSizeChange`, which receives the first panel's percentage. Set `stackBelow` to adjust the
 breakpoint in pixels. Native attributes and the ref target the outer div.
+
+Pass `resetLabel` to show the reset button and give it a localized name. Tab from the separator
+to the button and press Enter or Space, or tap it. Reset restores the first rendered percentage
+(from `size` or `defaultSize`) within the current limits. Changes to `size` do not move this target.
+Like dragging, reset calls `onSizeChange` only for a different percentage and leaves both panels
+mounted.
 
 Set `minSize` (default 25) and `maxSize` (default 75) on each splitter to limit the first panel.
 For example, `maxSize={60}` reserves at least 40% for the second panel, even when stacked. React
