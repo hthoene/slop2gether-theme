@@ -7,6 +7,7 @@
 @import './components/skeleton.css';
 @import './components/notice.css';
 @import './components/button.css';
+@import './components/copy-button.css';
 @import './components/action-menu.css';
 @import './components/text-field.css';
 @import './components/password-field.css';

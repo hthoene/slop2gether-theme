@@ -49,6 +49,12 @@
       "spec": "button.md"
     },
     {
+      "name": "CopyButton",
+      "useWhen": "Copy a link or code to the clipboard and show whether it worked.",
+      "selector": ".s2g-copy-button",
+      "spec": "copy-button.md"
+    },
+    {
       "name": "ActionMenu",
       "useWhen": "Group less frequent actions behind a single button.",
       "selector": ".s2g-action-menu",
