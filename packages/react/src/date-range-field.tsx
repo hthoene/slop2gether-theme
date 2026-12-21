@@ -20,26 +20,34 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> & {
   startName?: string;
   endName?: string;
   orderError?: string;
+  maxDays?: number;
+  maxDaysError?: string;
   required?: boolean;
   min?: string;
   max?: string;
   isDateDisabled?: DateFieldProps['isDateDisabled'];
 };
 
-function isReversed({ start, end }: DateRange) {
-  return isCalendarDate(start) && isCalendarDate(end) && start > end;
+function rangeIssue(start: string, end: string, maxDays?: number) {
+  if (!isCalendarDate(start) || !isCalendarDate(end)) return 'invalid';
+  if (start > end) return 'order';
+  if (maxDays !== undefined && Number.isInteger(maxDays) && maxDays > 0) {
+    const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
+    if (days > maxDays) return 'length';
+  }
 }
 
 function RangePresets({
   presets,
   min = '',
   max = '',
+  maxDays,
   isDateDisabled,
   value,
   onValueChange,
 }: Pick<
   DateRangeFieldProps,
-  'presets' | 'min' | 'max' | 'isDateDisabled' | 'value' | 'onValueChange'
+  'presets' | 'min' | 'max' | 'maxDays' | 'isDateDisabled' | 'value' | 'onValueChange'
 >) {
   if (!presets?.length) return null;
   const hasMin = isCalendarDate(min);
@@ -50,9 +58,7 @@ function RangePresets({
     <Stack className="s2g-date-range-presets" direction="row" gap="small">
       {presets.map(({ label, start, end }, index) => {
         const disabled =
-          !isCalendarDate(start) ||
-          !isCalendarDate(end) ||
-          start > end ||
+          rangeIssue(start, end, maxDays) !== undefined ||
           (hasMin && start < min) ||
           (hasMax && end > max) ||
           isDateDisabled?.(start) ||
@@ -86,6 +92,10 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       startName,
       endName,
       orderError = 'Choose an end date on or after the start date.',
+      maxDays,
+      maxDaysError = maxDays === 1
+        ? 'Choose the same start and end date.'
+        : `Choose up to ${maxDays} calendar days, including both dates.`,
       required,
       min,
       max,
@@ -97,7 +107,10 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
   ) {
     const errorId = useId();
     const fieldProps = { form: group.form, min, max, required, isDateDisabled };
-    const error = isReversed(value) ? orderError : '';
+    const issue = rangeIssue(value.start, value.end, maxDays);
+    let error = '';
+    if (issue === 'order') error = orderError;
+    if (issue === 'length') error = maxDaysError;
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-date-range-field', className)}>
@@ -105,6 +118,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
           presets={presets}
           min={min}
           max={max}
+          maxDays={maxDays}
           isDateDisabled={isDateDisabled}
           value={value}
           onValueChange={onValueChange}
