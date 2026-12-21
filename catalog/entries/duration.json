@@ -1,0 +1,6 @@
+{
+  "name": "Duration",
+  "useWhen": "Display elapsed time in hours, minutes and seconds with short or full localized unit names.",
+  "selector": ".s2g-duration",
+  "spec": "duration.md"
+}
