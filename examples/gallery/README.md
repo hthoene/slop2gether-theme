@@ -56,6 +56,16 @@ Pass `events` with stable IDs, ISO timestamps including a time zone, event title
 text details. Supply optional date shortcuts via `presets`. Both date bounds are inclusive
 and can be left open. Filtering and grouping use UTC, with the newest events first.
 
+## Notification inbox template
+
+Choose **Templates** or open `#example-notification-inbox`. Select **Unread**, mark one
+notification as read, then choose **Mark all as read**. Switch to **All** to see read
+notifications again. Reset the example to restore the original unread count.
+
+Copy [NotificationInbox](notification-inbox.tsx) from **Code examples** into a themed React app.
+Pass `notifications` with unique IDs, sender names, messages and read flags in display order.
+Use `onMarkRead` to update the supplied records by ID. The demo keeps changes in memory.
+
 ## List and detail template
 
 Choose **Templates** or open `#example-list-detail`. Select a workshop to see its details
@@ -104,6 +114,15 @@ and select **Simulate invitations**. The demo sends no email.
 Copy [TeamInvitations](team-invitations.tsx) from **Code examples** into a themed React app.
 Omit `initialEmails` to start empty. Adapt the roles and address checks to your team.
 The example requires a dotted domain and treats addresses as case-insensitive.
+
+## Page not found template
+
+Open `#example-page-not-found` under **Templates**. Follow **Back to overview** to return to
+the gallery header without losing filters or edits.
+
+Copy [PageNotFound](page-not-found.tsx) from **Code examples** into a themed React app.
+Pass your overview URL as `overviewHref`. The heading defaults to `h1` for a standalone 404 page.
+Set `headingAs` to match the surrounding outline when embedding it.
 
 ## Keyboard shortcuts template
 

@@ -1,9 +1,15 @@
 import { useState } from 'react';
 import { Button, FileInput, FormField, Select } from '@slop2gether/react';
+import { formatFileSize } from '@slop2gether/theme/components/file-input.mjs';
+
+const maxFileSize = 2_500_000;
+const maxTotalSize = 3_000_000;
 
 export function FileInputDemo() {
   const [locale, setLocale] = useState('en-US');
   const sizeProps = locale === 'hidden' ? {} : { showFileSize: true, locale };
+  const perFile = formatFileSize(maxFileSize, sizeProps.locale);
+  const total = formatFileSize(maxTotalSize, sizeProps.locale);
 
   return (
     <form className="field-demo" onSubmit={(event) => event.preventDefault()}>
@@ -20,7 +26,7 @@ export function FileInputDemo() {
       </FormField>
       <FormField
         label="Attachments"
-        hint="Up to 3 PDF or PNG files, 2 MB each and 3 MB total. Files stay on your device."
+        hint={`Up to 3 PDF or PNG files, ${perFile} each and ${total} total. Files stay on your device.`}
       >
         <FileInput
           {...sizeProps}
@@ -33,11 +39,9 @@ export function FileInputDemo() {
           accept=".pdf,.png,application/pdf,image/png"
           validateAccept
           maxFiles={3}
-          maxFileSize={2_000_000}
-          maxTotalSize={3_000_000}
+          maxFileSize={maxFileSize}
+          maxTotalSize={maxTotalSize}
           formatError="Choose a PDF or PNG file."
-          sizeError="File exceeds the 2 MB limit."
-          totalSizeError="Remove files to stay within the 3 MB total limit."
         />
       </FormField>
       <div>

@@ -80,7 +80,7 @@
     },
     {
       "name": "FileInput",
-      "useWhen": "Choose or drop files, preview images, show file sizes and total size, check formats, file count and size limits, and remove individual files or clear all selected files.",
+      "useWhen": "Choose or drop files, preview images, show localized file sizes and total size, check formats, file count and size limits, and remove individual files or clear all selected files.",
       "selector": ".s2g-file-input",
       "spec": "file-input.md"
     },
@@ -98,7 +98,7 @@
     },
     {
       "name": "Combobox",
-      "useWhen": "Choose a single option from a long list or grouped search suggestions. Supports local search keywords, a minimum search length, debounced requests, unavailable options and a read-only state.",
+      "useWhen": "Choose a single option from a long list or grouped search suggestions. Supports option descriptions, local search keywords, a minimum search length, debounced requests, unavailable options and a read-only state.",
       "selector": ".s2g-combobox",
       "spec": "combobox.md"
     },
@@ -116,7 +116,7 @@
     },
     {
       "name": "FormSteps",
-      "useWhen": "Show current and upcoming steps in a multi-step form and optionally return to completed steps.",
+      "useWhen": "Show progress and errors in a multi-step form and optionally return to earlier steps.",
       "selector": ".s2g-form-steps",
       "spec": "form-steps.md"
     },
@@ -176,7 +176,7 @@
     },
     {
       "name": "Tabs",
-      "useWhen": "Switch between related views without losing edits. Show optional item counts. Use manual activation for slow panels.",
+      "useWhen": "Switch related views with horizontal or vertical tabs. Keep edits, show counts or activate slow panels manually.",
       "selector": ".s2g-tabs",
       "spec": "tabs.md"
     },

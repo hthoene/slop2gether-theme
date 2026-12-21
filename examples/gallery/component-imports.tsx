@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { CodeBlock, CopyButton, Disclosure, SegmentedControl } from '@slop2gether/react';
+import {
+  CodeBlock,
+  CopyButton,
+  Disclosure,
+  Highlight,
+  SearchField,
+  SegmentedControl,
+} from '@slop2gether/react';
 import { formatComponentImports } from '../../packages/theme/bin/format-imports.mjs';
 
 type CSSVariable = {
@@ -16,9 +23,51 @@ export function exampleVariables(name: string) {
   return catalogExamples[name].variables;
 }
 
+function VariableRow({
+  component,
+  variable: { name, values },
+  terms,
+}: {
+  component: string;
+  variable: CSSVariable;
+  terms: string[];
+}) {
+  return (
+    <li>
+      <div>
+        <code>
+          <Highlight query={terms}>{name}</Highlight>
+        </code>
+        {!values.length && <p>No CSS default</p>}
+        {values.map(({ scope, conditions, value }, index) => (
+          <p key={index}>
+            {[scope, ...conditions].join(' ')}:{' '}
+            <code>
+              <Highlight query={terms}>{value}</Highlight>
+            </code>
+          </p>
+        ))}
+      </div>
+      <CopyButton
+        text={name}
+        aria-label={`Copy ${name} for ${component}`}
+        errorMessage="Copy failed"
+      />
+    </li>
+  );
+}
+
 function ComponentVariables({ name }: { name: string }) {
   const variables = exampleVariables(name);
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const terms = query.toLowerCase().match(/\S+/g) ?? [];
+  const matches = terms.length
+    ? variables.filter(({ name, values }) => {
+        const text = [name, ...values.map(({ value }) => value)].join(' ').toLowerCase();
+        return terms.every((term) => text.includes(term));
+      })
+    : variables;
 
   return (
     <Disclosure
@@ -28,26 +77,27 @@ function ComponentVariables({ name }: { name: string }) {
     >
       {!variables.length && <p>No public CSS variables found for {name}.</p>}
       {open && variables.length > 0 && (
-        <ul aria-label={`CSS variables for ${name}`}>
-          {variables.map(({ name: variable, values }) => (
-            <li key={variable}>
-              <div>
-                <code>{variable}</code>
-                {!values.length && <p>No CSS default</p>}
-                {values.map(({ scope, conditions, value }, index) => (
-                  <p key={index}>
-                    {[scope, ...conditions].join(' ')}: <code>{value}</code>
-                  </p>
-                ))}
-              </div>
-              <CopyButton
-                text={variable}
-                aria-label={`Copy ${variable} for ${name}`}
-                errorMessage="Copy failed"
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="row">
+            <SearchField
+              aria-label={`Search ${name} CSS variables by name or value`}
+              placeholder="Name or value"
+              clearLabel={`Clear ${name} variable search`}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <p role="status">
+              {matches.length
+                ? `${matches.length} of ${variables.length} ${variables.length === 1 ? 'variable' : 'variables'}`
+                : 'No matches. Try another name or value.'}
+            </p>
+          </div>
+          <ul aria-label={`CSS variables for ${name}`}>
+            {matches.map((variable) => (
+              <VariableRow key={variable.name} component={name} variable={variable} terms={terms} />
+            ))}
+          </ul>
+        </>
       )}
     </Disclosure>
   );

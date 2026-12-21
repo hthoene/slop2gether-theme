@@ -6,8 +6,8 @@
    `choose several` with a component name or words describing its purpose. The search matches
    all words regardless of case across names, [aliases](packages/theme/bin/component-aliases.json),
    selectors and `useWhen`. Try `modal` for Dialog or `color picker` for ColorField in the CLI
-   or gallery. Read only the returned `catalog/*.md` files you need for HTML, supported states
-   and keyboard behavior.
+   or gallery. Run `node tools/find-component.mjs --spec Button` with a matching name to read
+   the full Markdown entry, including usage rules, keyboard behavior and examples.
    For code alone, run `node tools/find-component.mjs --example html Button` or
    `node tools/find-component.mjs --example react Button` with a single catalog name.
    Run `node tools/find-component.mjs --list` to see every component and its purpose
@@ -49,13 +49,14 @@ npm install /path/to/checkout/slop2gether-theme-0.1.0.tgz /path/to/checkout/slop
 ```
 
 In the consuming project, [search the installed theme offline](packages/theme/README.md).
-Use `--list` for the full catalog. Open the spec path printed for each matching component.
+Use `--list` for the full catalog and `--spec` to read one entry.
 Only gallery examples link back to GitHub.
 
 ```sh
 npm exec --offline -- s2g-find-component --list --json
 npm exec --offline -- s2g-find-component choose several
 npm exec --offline -- s2g-find-component --token --s2g-surface
+npm exec --offline -- s2g-find-component --spec Button
 npm exec --offline -- s2g-find-component --example react Button
 npm exec --offline -- s2g-find-token --list --json
 npm exec --offline -- s2g-find-token border control

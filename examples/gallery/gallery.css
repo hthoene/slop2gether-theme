@@ -151,10 +151,12 @@ h1 {
   &[data-width='auto']
     > :is(
       #example-side-navigation,
+      #example-tabs,
       #example-responsive-grid,
       #example-resizable-panels,
       #example-page-header,
       #example-list-detail,
+      #example-notification-inbox,
       #example-metrics-dashboard,
       #example-multi-step-form,
       #example-workspace-settings
@@ -312,6 +314,7 @@ article {
     #example-activity-history,
     #example-file-upload,
     #example-list-detail,
+    #example-notification-inbox,
     #example-metrics-dashboard,
     #example-multi-step-form
   )
@@ -336,6 +339,10 @@ article {
 
 .component-variables {
   container-type: inline-size;
+
+  & .s2g-search-field {
+    flex: 1 1 12rem;
+  }
 
   & ul {
     max-block-size: min(24lh, 60svh);
@@ -422,6 +429,7 @@ article {
   }
 }
 
+#gallery-overview,
 #gallery-results,
 #gallery-notes {
   scroll-margin-block: var(--s2g-space-4);

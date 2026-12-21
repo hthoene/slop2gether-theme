@@ -7,9 +7,11 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
+import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
+import { Highlight } from './highlight.js';
 import { KeyboardShortcut } from './keyboard-shortcut.js';
 import { SearchField } from './search-field.js';
 
@@ -45,9 +47,10 @@ function matchCommands(
   query: string,
   recentValues?: readonly string[],
 ) {
-  const term = query.trim().toLocaleLowerCase();
+  const terms = query.match(/\S+/g) ?? [];
+  const patterns = terms.map(highlightPattern);
   const byGroup = new Map<string | null, CommandPaletteItem[]>();
-  const recent = new Set(term ? [] : recentValues);
+  const recent = new Set(terms.length ? [] : recentValues);
   if (recent.size) {
     const byValue = new Map(items.map((item) => [item.value, item]));
     const actions = [];
@@ -65,8 +68,7 @@ function matchCommands(
     byGroup.set(name, actions);
     if (recent.has(item.value)) continue;
     if (
-      !term ||
-      [item.label, item.keywords ?? ''].some((text) => text.toLocaleLowerCase().includes(term))
+      patterns.every((pattern) => pattern.test(item.label) || pattern.test(item.keywords ?? ''))
     ) {
       actions.push(item);
     }
@@ -79,7 +81,7 @@ function matchCommands(
     groups.push({ name, actions, start: matches.length });
     matches.push(...actions);
   }
-  return { groups, matches };
+  return { groups, matches, terms };
 }
 
 function useCommands({
@@ -91,7 +93,7 @@ function useCommands({
   const selected = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [value, setValue] = useState<string>();
-  const { groups, matches } = matchCommands(items, query, recentValues);
+  const { groups, matches, terms } = matchCommands(items, query, recentValues);
   const enabled = matches.filter((item) => !item.disabled);
   const current = enabled.find((item) => item.value === value) ?? enabled[0];
   const active = matches.indexOf(current);
@@ -130,7 +132,7 @@ function useCommands({
     setQuery(text);
     setValue(undefined);
   }
-  return { dialog, selected, groups, matches, active, query, filter, navigate, run };
+  return { dialog, selected, groups, matches, terms, active, query, filter, navigate, run };
 }
 
 type CommandControls = { id: string; commands: ReturnType<typeof useCommands> };
@@ -170,7 +172,7 @@ function CommandResults({
   emptyMessage,
   unavailableLabel,
 }: CommandControls & { recentLabel: string; emptyMessage: string; unavailableLabel: string }) {
-  const { active, selected, groups, matches, run } = commands;
+  const { active, selected, groups, matches, terms, run } = commands;
 
   function option(item: CommandPaletteItem, index: number) {
     return (
@@ -184,7 +186,7 @@ function CommandResults({
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => run(item)}
       >
-        {item.label}
+        {terms.length ? <Highlight query={terms}>{item.label}</Highlight> : item.label}
         {item.disabled ? (
           <small aria-hidden="true">{unavailableLabel}</small>
         ) : (

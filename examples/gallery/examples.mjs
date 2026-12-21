@@ -37,6 +37,8 @@ if (import.meta.main) {
     'List and detail': 'list-detail.tsx',
     'Metrics dashboard': 'metrics-dashboard.tsx',
     'Multi-step form': 'multi-step-form.tsx',
+    'Notification inbox': 'notification-inbox.tsx',
+    'Page not found': 'page-not-found.tsx',
     'Searchable list': 'searchable-list.tsx',
     'Sign-in form': 'sign-in-form.tsx',
     'Team invitations': 'team-invitations.tsx',

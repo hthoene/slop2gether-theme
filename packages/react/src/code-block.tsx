@@ -2,6 +2,7 @@ import { forwardRef, useId } from 'react';
 import { Checkbox } from './checkbox.js';
 import { classes, type ControlProps } from './control.js';
 import { CopyButton, type CopyButtonProps } from './copy-button.js';
+import { Highlight, type HighlightProps } from './highlight.js';
 
 export type CodeBlockProps = Omit<ControlProps<'figure'>, 'children'> & {
   label: string;
@@ -9,6 +10,7 @@ export type CodeBlockProps = Omit<ControlProps<'figure'>, 'children'> & {
   lineNumbers?: boolean;
   startLine?: number;
   highlightLines?: readonly (number | readonly [start: number, end: number])[];
+  highlightQuery?: HighlightProps['query'];
   defaultWrap?: boolean;
   wrapLabel?: string;
   copyButtonProps?: Omit<CopyButtonProps, 'text'>;
@@ -19,8 +21,14 @@ function CodeLines({
   lineNumbers,
   startLine = 1,
   highlightLines,
-}: Pick<CodeBlockProps, 'text' | 'lineNumbers' | 'startLine' | 'highlightLines'>) {
-  if (!text || (!lineNumbers && !highlightLines?.length)) return <code>{text}</code>;
+  highlightQuery,
+}: Pick<
+  CodeBlockProps,
+  'text' | 'lineNumbers' | 'startLine' | 'highlightLines' | 'highlightQuery'
+>) {
+  if (!text || (!lineNumbers && !highlightLines?.length && !highlightQuery?.length)) {
+    return <code>{text}</code>;
+  }
 
   const lines = text.split(/(?<=\n|\r(?!\n))/);
   const lastIndex = lines.length - 1;
@@ -46,7 +54,7 @@ function CodeLines({
         const Line = highlighted ? 'mark' : 'span';
         return (
           <Line key={index} data-line={lineNumbers ? number : undefined}>
-            {line}
+            {highlightQuery?.length ? <Highlight query={highlightQuery}>{line}</Highlight> : line}
           </Line>
         );
       })}
@@ -61,6 +69,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
     lineNumbers,
     startLine,
     highlightLines,
+    highlightQuery,
     defaultWrap,
     wrapLabel = 'Wrap lines',
     copyButtonProps,
@@ -84,6 +93,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
           lineNumbers={lineNumbers}
           startLine={startLine}
           highlightLines={highlightLines}
+          highlightQuery={highlightQuery}
         />
       </pre>
       <CopyButton {...copyButtonProps} text={text} />

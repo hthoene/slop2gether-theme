@@ -22,6 +22,8 @@ const destinations = [
   { value: 'LGA', label: 'New York LaGuardia', keywords: 'NYC', group: 'North America' },
   { value: 'CDG', label: 'Paris Charles de Gaulle', group: 'Western Europe' },
   { value: 'ORY', label: 'Paris Orly', group: 'Western Europe' },
+  { value: 'PDX', label: 'Portland', description: 'Oregon · PDX', group: 'North America' },
+  { value: 'PWM', label: 'Portland', description: 'Maine · PWM', group: 'North America' },
   { value: 'SFO', label: 'San Francisco International', group: 'North America' },
   { value: 'VIE', label: 'Vienna International', group: 'Central Europe' },
 ];
@@ -49,7 +51,7 @@ function ComboboxDemo() {
     <div className="field-demo">
       <FormField
         label="Departure airport"
-        hint="Try “NYC” or “London”. ↓ skips unavailable airports. Enter selects and Escape cancels."
+        hint="Try “Portland”, “NYC” or “London”. ↓ skips unavailable airports. Enter selects and Escape cancels."
       >
         <Combobox
           options={destinations}
@@ -59,6 +61,7 @@ function ComboboxDemo() {
           listLabel="Departure airports"
         />
       </FormField>
+      <p role="status">Departure code: {departure}</p>
       <p>
         Type “London” or “JFK”. Search starts after a 300 ms pause. Try “zzz” for no matches or
         “error” for a failed search.

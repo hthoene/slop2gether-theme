@@ -45,7 +45,9 @@ This example shows the closed state after adding Typography. Implement the popup
         <div role="listbox" id="topics" aria-label="Workshop topics">
           <div role="group" aria-labelledby="visual">
             <h3 id="visual">Visual design</h3>
-            <div role="option" id="color" aria-selected="false">Color theory</div>
+            <div role="option" id="color" aria-selected="false">
+              <span>Color theory<small>Beginner workshop</small></span>
+            </div>
           </div>
           <div role="group" aria-labelledby="interaction">
             <h3 id="interaction">Interaction</h3>
@@ -106,7 +108,12 @@ export function Topics() {
       <MultiSelect
         options={[
           { value: 'type', label: 'Typography', group: 'Visual design' },
-          { value: 'color', label: 'Color theory', group: 'Visual design' },
+          {
+            value: 'color',
+            label: 'Color theory',
+            description: 'Beginner workshop',
+            group: 'Visual design',
+          },
           { value: 'animation', label: 'Animation', group: 'Interaction', disabled: true },
           { value: 'motion', label: 'Motion design', group: 'Interaction' },
           { value: 'viz', label: 'Data visualization', keywords: 'charts graphs' },
@@ -134,6 +141,9 @@ Pass a localized `clearAllLabel` to show a button whenever the selection is none
 Activating it calls `onValueChange([])` once and returns focus to the search field. You can
 immediately search for the same choices again, including loaded options, even after reaching
 the selection limit. Omit the label to offer individual removal only.
+
+Use [option descriptions](combobox.md#describe-suggestions) to distinguish suggestions with
+the same label by city or team. Each chip keeps the label and submits its own unique value.
 
 Add [local search keywords](combobox.md#search-local-options) to an option to match alternative
 names. Typing “charts” or “graphs” finds “Data visualization” above. Selecting it adds a chip

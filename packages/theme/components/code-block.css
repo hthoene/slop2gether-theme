@@ -1,5 +1,6 @@
 @import './checkbox.css';
 @import './copy-button.css';
+@import './highlight.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-code-block {
   box-sizing: border-box;

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, CodeBlock, FormField, NumberField } from '@slop2gether/react';
+import { Checkbox, CodeBlock, FormField, NumberField, SearchField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const styles = `.workshop-list {
@@ -17,6 +17,8 @@ function CodeBlockDemo() {
   const startLine = valid ? firstLine : 1;
   const [lineNumbers, setLineNumbers] = useState(true);
   const [highlight, setHighlight] = useState(true);
+  const [search, setSearch] = useState('grid s2g');
+  const terms = search.split(/\s+/).filter(Boolean);
 
   return (
     <div className="field-demo">
@@ -44,18 +46,23 @@ function CodeBlockDemo() {
           Highlight lines {startLine + 1}–{startLine + 2} and {startLine + 4}
         </label>
       </div>
+      <FormField label="Find words in both snippets">
+        <SearchField value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
+      </FormField>
       <CodeBlock
         label="styles.css"
         text={styles}
         lineNumbers={lineNumbers}
         startLine={startLine}
         highlightLines={highlight ? [[startLine + 1, startLine + 2], startLine + 4] : []}
+        highlightQuery={terms}
         defaultWrap
         copyButtonProps={{ children: 'Copy CSS' }}
       />
       <CodeBlock
         label="Terminal"
         text="npm exec --offline -- s2g-find-component --example react CodeBlock --json"
+        highlightQuery={terms}
         defaultWrap
         copyButtonProps={{ children: 'Copy command' }}
       />

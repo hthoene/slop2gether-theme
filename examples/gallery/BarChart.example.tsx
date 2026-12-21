@@ -5,7 +5,7 @@ import type { Example } from './gallery';
 const channels = [
   { id: 'search', label: 'Organic search', april: 840, may: 620 },
   { id: 'newsletter', label: 'Email newsletter', april: -320, may: 950 },
-  { id: 'links', label: 'Partner referrals', april: 460, may: -180 },
+  { id: 'links', label: 'Partner referrals', april: -180, may: null },
   { id: 'social', label: 'Social media', april: 180, may: 0 },
 ];
 
@@ -68,6 +68,7 @@ function BarChartDemo() {
         min={-400}
         max={1000}
         target={showTarget ? { label: 'Target', value: target } : undefined}
+        missingLabel="Not tracked"
         formatValue={formatVisits}
       />
     </div>

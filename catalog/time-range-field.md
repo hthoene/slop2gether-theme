@@ -103,11 +103,12 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
 <script type="module">
   import {
     connectTimeField,
-    isTimeRangeReversed,
+    getTimeRangeState,
     validateTime,
   } from '@slop2gether/theme/components/time-field.mjs';
 
   const allowOvernight = true;
+  const maxMinutes = 480;
   const start = document.querySelector('#from');
   const end = document.querySelector('#to');
   const message = document.querySelector('#shift-message');
@@ -118,19 +119,25 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
   );
   connectTimeField(end, document.querySelector('#end-clock'), document.querySelector('#end-times'));
 
-  function checkOrder() {
-    const reversed = isTimeRangeReversed(start.value, end.value);
-    const error =
-      reversed && !allowOvernight ? 'Choose an end time at or after the start time.' : '';
+  function checkRange() {
+    const state = getTimeRangeState({
+      start: start.value,
+      end: end.value,
+      allowOvernight,
+      maxMinutes,
+    });
+    let error = '';
+    if (state === 'orderError') error = 'Choose an end time at or after the start time.';
+    if (state === 'tooLong') error = 'Choose a shift of 8 hours or less.';
     message.className = error ? 's2g-form-field-error' : 's2g-form-field-hint';
-    message.textContent = error || (reversed ? 'Ends the next day.' : '');
+    message.textContent = error || (state === 'overnight' ? 'Ends the next day.' : '');
     end.setAttribute('aria-invalid', String(Boolean(error)));
     validateTime(end, error);
   }
-  start.addEventListener('input', checkOrder);
-  end.addEventListener('input', checkOrder);
-  end.form?.addEventListener('reset', () => queueMicrotask(checkOrder));
-  checkOrder();
+  start.addEventListener('input', checkRange);
+  end.addEventListener('input', checkRange);
+  end.form?.addEventListener('reset', () => queueMicrotask(checkRange));
+  checkRange();
 </script>
 ```
 
@@ -152,6 +159,8 @@ export function SupportShift() {
       onValueChange={setRange}
       disabledTimes={['22:30', '23:00-01:00']}
       allowOvernight
+      maxMinutes={480}
+      maxMinutesError="Choose a shift of 8 hours or less."
     />
   );
 }
@@ -160,6 +169,10 @@ export function SupportShift() {
 - Store both strings in `TimeRange` on every change, including partial edits. Only complete times
   are compared. Equal times are valid on the same day. An earlier end time blocks form submission
   by default. With `allowOvernight`, it shows a next-day hint instead. The values stay unchanged.
+- Set `maxMinutes` to a positive integer to limit the duration. Omit it for no limit. With
+  overnight shifts enabled and a limit of 480 minutes, 22:00 to 06:00 fits exactly. Ending at
+  06:15 shows an error on the end field and blocks submission until corrected. Both times
+  remain editable. Use `maxMinutesError` to translate the message.
 - Set `startLabel`, `endLabel`, `startPickerLabel`, `endPickerLabel`, `orderError` and `overnightHint`
   to customize the text. The ref and `disabled` target the fieldset. The `form` ID, `required`,
   `min`, `max` and `step` (seconds) apply to both inputs. Mark required fields in the legend.

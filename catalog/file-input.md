@@ -265,6 +265,8 @@ FileInput releases the object URLs on removal, replacement, reset, disabling pre
 Set `showFileSize` for individual sizes and `showTotalSize` for the combined size of a nonempty
 selection, including invalid files. Both displays are optional and hidden by default. Change
 `locale` to reformat sizes in place and `totalSizeLabel` to translate “Total size”.
+The default errors for `maxFileSize` and `maxTotalSize` use `formatFileSize` with the same
+`locale` even when sizes are hidden. Custom error messages are displayed as supplied.
 
 Set `maxFiles` to a positive integer with `multiple` to limit the number of files. Omit it for
 unlimited selections. Use `fileCountError` to customize the instruction. All selected files

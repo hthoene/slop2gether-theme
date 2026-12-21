@@ -20,6 +20,8 @@ import { KeyboardShortcutsDemo } from './keyboard-shortcuts';
 import { ListDetailDemo } from './list-detail';
 import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MultiStepForm } from './multi-step-form';
+import { NotificationInboxDemo } from './notification-inbox';
+import { PageNotFoundDemo } from './page-not-found';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
@@ -227,6 +229,16 @@ const cards = [
     render: ActivityHistoryDemo,
   },
   {
+    name: 'Notification inbox',
+    group: 'Templates',
+    id: 'example-notification-inbox',
+    selector:
+      'NotificationInbox notifications unread SegmentedControl Avatar Badge Button EmptyState Stack',
+    useWhen: 'Choose Unread to see new messages. Mark one or all as read, then return to All.',
+    icon: 'M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3z M9 20a4 4 0 0 0 6 0',
+    render: NotificationInboxDemo,
+  },
+  {
     name: 'List and detail',
     group: 'Templates',
     id: 'example-list-detail',
@@ -279,6 +291,15 @@ const cards = [
     render: TeamInvitationsDemo,
   },
   {
+    name: 'Page not found',
+    group: 'Templates',
+    id: 'example-page-not-found',
+    selector: 'PageNotFound EmptyState Button 404 error missing page broken link',
+    useWhen: 'Help visitors find their way back when a link leads to a missing page.',
+    icon: 'M5 3h9l5 5v13H5z M14 3v5h5 M10 12l4 4 M14 12l-4 4',
+    render: PageNotFoundDemo,
+  },
+  {
     name: 'Keyboard shortcuts',
     group: 'Templates',
     id: 'example-keyboard-shortcuts',
@@ -317,7 +338,7 @@ function Icon({ path }: { path: string }) {
 
 function Header({ mode, change }: { mode: string; change: (mode: string) => void }) {
   return (
-    <header className="bar">
+    <header id="gallery-overview" tabIndex={-1} className="bar">
       <div>
         <strong>Slop2gether</strong>
         <h1>Component gallery</h1>

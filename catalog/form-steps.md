@@ -8,10 +8,10 @@ technology.
 ```html
 <div data-s2g-theme="daylight">
   <ol class="s2g-form-steps" role="list" aria-label="Event details">
-    <li>
+    <li data-error="true">
       <button type="button">
-        <span aria-hidden="true">✓</span>
-        <span><span>Event</span><small>Completed</small></span>
+        <span aria-hidden="true">!</span>
+        <span><span>Event</span><small>Error</small></span>
       </button>
     </li>
     <li aria-current="step">
@@ -26,8 +26,11 @@ technology.
 </div>
 ```
 
+- Mark a step with `data-error="true"` and visible error text. On earlier steps replace
+  the check mark and “Completed” with “!” and “Error”. On current and upcoming steps keep
+  the number and append “ · Error” to the status. Explain how to fix each field next to it.
 - For display only, omit the button and keep its contents in the list item. To allow direct
-  return, wrap only completed steps in buttons and handle their clicks in the application.
+  return, wrap only earlier steps in buttons, including those with errors.
   Keep current and upcoming steps static.
 - Provide separate Back and Next buttons. Use Tab and Shift+Tab to reach buttons and Enter
   or Space to activate them. Only Next should submit the form.
@@ -49,16 +52,26 @@ function EventProgress() {
       aria-label="Event details"
       steps={['Event', 'Venue', 'Review']}
       current={step}
+      errorSteps={[1]}
       onStepChange={setStep}
-      labels={{ completed: 'Done', current: 'In progress', upcoming: 'Next up' }}
+      labels={{
+        completed: 'Done',
+        current: 'In progress',
+        upcoming: 'Next up',
+        error: 'Fix needed',
+      }}
     />
   );
 }
 ```
 
 `current` is one-based. Earlier steps count as completed and later steps as upcoming.
-Pass `onStepChange` to receive the one-based number of a completed step and update `current`
+Pass `onStepChange` to receive the one-based number of an earlier step and update `current`
 in the form. Omit the callback for a display-only list.
+
+Pass the one-based numbers of steps with validation errors in `errorSteps`. Remove each
+number when its fields are valid. Use `labels.error` to translate “Error”. Errors never
+change the current step or which steps are interactive.
 
 Out-of-range integers are clamped to the list, invalid numbers select the first step and an
 empty list renders nothing. The ref and native attributes target the ordered list.
