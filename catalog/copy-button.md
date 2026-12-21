@@ -24,7 +24,9 @@ browser blocks clipboard access. Load the base and `components/copy-button.css`,
   const code = document.getElementById('invite-code');
   const status = document.getElementById('copy-result');
   const button = status.previousElementSibling;
+  let timer;
   button.addEventListener('click', async () => {
+    clearTimeout(timer);
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     status.dataset.state = 'pending';
@@ -33,6 +35,10 @@ browser blocks clipboard access. Load the base and `components/copy-button.css`,
       await navigator.clipboard.writeText(code.textContent);
       status.dataset.state = 'success';
       status.firstElementChild.textContent = status.dataset.success;
+      timer = setTimeout(() => {
+        delete status.dataset.state;
+        status.firstElementChild.textContent = '';
+      }, 3000);
     } catch {
       status.dataset.state = 'error';
       status.firstElementChild.textContent = status.dataset.error;
@@ -62,7 +68,12 @@ export function InviteCode({ code }: { code: string }) {
   return (
     <div>
       <code>{code}</code>
-      <CopyButton text={code} disabled={!code} successMessage="Code copied">
+      <CopyButton
+        text={code}
+        disabled={!code}
+        successMessage="Code copied"
+        successDurationMs={3000}
+      >
         Copy code
       </CopyButton>
     </div>
@@ -71,6 +82,11 @@ export function InviteCode({ code }: { code: string }) {
 ```
 
 Pass the exact `text` to copy. Localize the children (default “Copy”), `successMessage` and
-`errorMessage`. The result stays visible until another attempt or a change to `text`.
+`errorMessage`. By default, the result stays visible until another attempt or a change to `text`.
+
+Set `successDurationMs` to a positive number of milliseconds to clear only the confirmation.
+Each successful copy starts a fresh delay. Errors stay visible until the next attempt or text
+change. Leave the live region in place so the button stays put when the message clears.
+
 The ref, variant, native attributes and handlers target Button. Call `event.preventDefault()`
 in `onClick` to cancel the write. CopyButton manages loading and always uses `type="button"`.

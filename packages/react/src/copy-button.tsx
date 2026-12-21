@@ -1,18 +1,29 @@
-import { forwardRef, useId, useState } from 'react';
+import { forwardRef, useEffect, useId, useState } from 'react';
 import { Button, type ButtonProps } from './button.js';
 
 export type CopyButtonProps = Omit<ButtonProps, 'type' | 'loading'> & {
   text: string;
   successMessage?: string;
+  successDurationMs?: number;
   errorMessage?: string;
 };
 
 type Attempt = { text: string; state: 'pending' | 'success' | 'error' };
 
-function useCopy(text: string) {
+function useCopy(text: string, successDurationMs = 0) {
   const [attempt, setAttempt] = useState<Attempt>();
   const pending = attempt?.state === 'pending';
   if (attempt && !pending && attempt.text !== text) setAttempt(undefined);
+
+  useEffect(() => {
+    if (attempt?.state !== 'success') return;
+    if (!Number.isFinite(successDurationMs) || successDurationMs <= 0) return;
+
+    const timer = setTimeout(() => {
+      setAttempt((current) => (current === attempt ? undefined : current));
+    }, successDurationMs);
+    return () => clearTimeout(timer);
+  }, [attempt, successDurationMs]);
 
   async function copy() {
     setAttempt({ text, state: 'pending' });
@@ -31,6 +42,7 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(functio
   {
     text,
     successMessage = 'Copied',
+    successDurationMs,
     errorMessage = 'Copy failed. Copy manually.',
     children = 'Copy',
     onClick,
@@ -39,7 +51,7 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(functio
   ref,
 ) {
   const statusId = useId();
-  const { state, copy } = useCopy(text);
+  const { state, copy } = useCopy(text, successDurationMs);
   const description = [props['aria-describedby'], statusId].filter(Boolean).join(' ');
 
   return (
