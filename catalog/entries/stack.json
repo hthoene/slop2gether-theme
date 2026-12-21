@@ -1,0 +1,6 @@
+{
+  "name": "Stack",
+  "useWhen": "Arrange form fields or actions in a vertical group or a wrapping row with consistent spacing and alignment.",
+  "selector": ".s2g-stack",
+  "spec": "stack.md"
+}

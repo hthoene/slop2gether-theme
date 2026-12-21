@@ -1,0 +1,58 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-stack {
+  --s2g-stack-gap: var(--s2g-space-4);
+
+  flex-direction: column;
+  gap: var(--s2g-stack-gap);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  &:not([hidden]) {
+    display: flex;
+  }
+
+  & > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  &[data-direction='row'] {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+
+  &[data-gap='small'] {
+    --s2g-stack-gap: var(--s2g-space-2);
+  }
+
+  &[data-gap='large'] {
+    --s2g-stack-gap: var(--s2g-space-6);
+  }
+
+  &[data-align='start'] {
+    align-items: flex-start;
+  }
+
+  &[data-align='center'] {
+    align-items: center;
+  }
+
+  &[data-align='end'] {
+    align-items: flex-end;
+  }
+
+  &[data-align='stretch'] {
+    align-items: stretch;
+  }
+
+  &[data-justify='center'] {
+    justify-content: center;
+  }
+
+  &[data-justify='end'] {
+    justify-content: flex-end;
+  }
+
+  &[data-justify='space-between'] {
+    justify-content: space-between;
+  }
+}
