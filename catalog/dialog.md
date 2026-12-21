@@ -52,7 +52,7 @@ with the [Button](button.md) and [TextField](text-field.md) styles used below.
   or dragging out from the content keeps it open. Include a visible button using `requestClose()`.
   Run the action only from its own button or form submission. The `close` event also fires after
   cancellation.
-- **Layout** — The dialog scrolls as a unit and actions wrap in reading order. Where supported,
+- **Layout** — By default the dialog scrolls as a unit and actions wrap in reading order. Where supported,
   the dialog and backdrop fade without moving or delaying focus. Reduced motion skips the fade.
   Set `--s2g-dialog-width` (default `28rem`), `--s2g-radius-xl` or `--s2g-dialog-backdrop`
   locally. Keep enough contrast between the dialog and its surroundings.
@@ -64,10 +64,20 @@ layouts or the left edge in right-to-left layouts. Use `start` for the opposite 
 attribute or use `center` for the default layout. In React, use the `placement` prop.
 
 Side panels fill the viewport height and use the same width setting as centered dialogs.
-On narrow screens the panel shrinks to leave a strip of backdrop for dismissal. Keep actions
-in the scrolling content so they remain reachable when the viewport is short. For long
+On narrow screens the panel shrinks to leave a strip of backdrop for dismissal. For long
 read-only details, focus the heading with `tabindex="-1"` and `autofocus` on opening so the
 first button does not scroll the beginning out of view.
+
+## Keep actions visible while scrolling
+
+Set `data-sticky-actions="true"` on the dialog or pass `stickyActions` in React. Group the
+heading, description and fields in `.s2g-dialog-body`, followed by `.s2g-dialog-actions`.
+Put these siblings directly inside the dialog or together inside a single `.s2g-dialog-form`.
+For a read-only body without interactive controls, add `tabindex="0"` to allow keyboard scrolling.
+
+In every placement the body scrolls in its own space above the actions. Buttons can wrap without
+covering focused fields. Below `20rem` of viewport height the entire dialog scrolls together
+so fields and actions stay reachable. Omit the option for the default single scroll area.
 
 ## Edit a draft in a React side panel
 
@@ -87,13 +97,13 @@ export function EditSender() {
     <div data-s2g-theme="keynote">
       <p>Sender name: {sender}</p>
       <Button onClick={() => dialog.current?.showModal()}>Edit sender</Button>
-      <Dialog placement="end" ref={dialog} aria-labelledby={title} aria-describedby={hint}>
-        <h2 className="s2g-dialog-title" id={title}>
-          Edit sender
-        </h2>
-        <p className="s2g-dialog-description" id={hint}>
-          Unsaved edits stay here until you leave this page.
-        </p>
+      <Dialog
+        placement="end"
+        stickyActions
+        ref={dialog}
+        aria-labelledby={title}
+        aria-describedby={hint}
+      >
         <form
           className="s2g-dialog-form"
           onSubmit={(event) => {
@@ -102,15 +112,23 @@ export function EditSender() {
             dialog.current?.close();
           }}
         >
-          <label className="s2g-dialog-field">
-            Sender name
-            <TextField
-              required
-              name="sender"
-              value={draft}
-              onChange={(event) => setDraft(event.currentTarget.value)}
-            />
-          </label>
+          <div className="s2g-dialog-body">
+            <h2 className="s2g-dialog-title" id={title}>
+              Edit sender
+            </h2>
+            <p className="s2g-dialog-description" id={hint}>
+              Unsaved edits stay here until you leave this page.
+            </p>
+            <label className="s2g-dialog-field">
+              Sender name
+              <TextField
+                required
+                name="sender"
+                value={draft}
+                onChange={(event) => setDraft(event.currentTarget.value)}
+              />
+            </label>
+          </div>
           <div className="s2g-dialog-actions">
             <Button onClick={() => dialog.current?.requestClose()}>Close</Button>
             <Button type="submit" variant="primary">
