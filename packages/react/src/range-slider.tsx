@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { getRangeSliderBounds } from '@slop2gether/theme/components/range-slider.mjs';
 import { classes, type ControlProps } from './control.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
 import { Slider, type SliderProps } from './slider.js';
@@ -8,6 +9,7 @@ export type SliderRange = { lower: number; upper: number };
 export type RangeSliderProps = Omit<FormGroupProps, 'children'> &
   Pick<SliderProps, 'min' | 'max' | 'step' | 'formatValue'> & {
     value: SliderRange;
+    minSpan?: number;
     onValueChange: (range: SliderRange) => void;
     lowerLabel?: string;
     upperLabel?: string;
@@ -17,7 +19,8 @@ export type RangeSliderProps = Omit<FormGroupProps, 'children'> &
 
 export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(function RangeSlider(
   {
-    value: { lower, upper },
+    value,
+    minSpan,
     onValueChange,
     min = 0,
     max = 100,
@@ -32,7 +35,21 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
   },
   ref,
 ) {
+  const {
+    lower,
+    upper,
+    lowerMax,
+    upperMin,
+    minSpan: gap,
+  } = getRangeSliderBounds({
+    ...value,
+    min,
+    max,
+    step,
+    minSpan,
+  });
   const scale: ControlProps<'div'>['style'] = {
+    '--s2g-range-min-span': gap / (max - min),
     '--s2g-range-lower': (lower - min) / (max - min),
     '--s2g-range-upper': (upper - min) / (max - min),
   };
@@ -46,7 +63,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
           label={lowerLabel}
           name={lowerName}
           min={min}
-          max={upper}
+          max={lowerMax}
           value={lower}
           onChange={(event) => onValueChange({ lower: event.currentTarget.valueAsNumber, upper })}
         />
@@ -54,7 +71,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
           {...shared}
           label={upperLabel}
           name={upperName}
-          min={lower}
+          min={upperMin}
           max={max}
           value={upper}
           onChange={(event) => onValueChange({ lower, upper: event.currentTarget.valueAsNumber })}

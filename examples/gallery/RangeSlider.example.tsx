@@ -6,9 +6,22 @@ const initialRange = { lower: 50, upper: 180 };
 
 function RangeSliderDemo() {
   const [range, setRange] = useState(initialRange);
+  const [clip, setClip] = useState({ lower: 20, upper: 50 });
 
   return (
     <div className="field-demo">
+      <RangeSlider
+        legend="Clip selection"
+        hint="Keep at least 15 seconds. Adjust in 5-second steps."
+        lowerLabel="Start"
+        upperLabel="End"
+        max={60}
+        step={5}
+        minSpan={15}
+        value={clip}
+        formatValue={(seconds) => `${seconds} s`}
+        onValueChange={setClip}
+      />
       <RangeSlider
         legend="Nightly price"
         lowerName="minPrice"

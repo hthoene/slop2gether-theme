@@ -1,6 +1,6 @@
 {
   "name": "RangeSlider",
-  "useWhen": "Choose a numeric range by moving the minimum and maximum on one scale.",
+  "useWhen": "Choose a numeric range on one scale, optionally keeping a minimum span between the values.",
   "selector": ".s2g-range-slider",
   "spec": "range-slider.md"
 }
