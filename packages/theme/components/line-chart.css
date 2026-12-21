@@ -68,16 +68,6 @@
         }
       }
     }
-
-    &:dir(rtl) > svg {
-      transform: scaleX(-1);
-
-      & text {
-        transform-box: fill-box;
-        transform-origin: center;
-        transform: scaleX(-1);
-      }
-    }
   }
 
   & [data-series] {
@@ -166,6 +156,16 @@
 
     & tbody :is(th, td) {
       border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+    }
+  }
+
+  & > div:dir(rtl) > svg {
+    transform: scaleX(-1);
+
+    & text {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scaleX(-1);
     }
   }
 
