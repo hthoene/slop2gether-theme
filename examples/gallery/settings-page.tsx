@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import {
+  Button,
   Divider,
   FormSaveBar,
   Select,
@@ -77,6 +78,7 @@ function Alerts({ draft, edit }: SectionProps) {
 export function SettingsPage() {
   const [saved, setSaved] = useState(initialSettings);
   const [draft, setDraft] = useState(saved);
+  const [discarded, setDiscarded] = useState<Settings | null>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const profileChanges = countChanges('displayName', 'role', 'showActivity');
   const alertChanges = countChanges('digest', 'mentions', 'replies');
@@ -87,6 +89,7 @@ export function SettingsPage() {
   }
 
   function edit(changes: Partial<Settings>) {
+    setDiscarded(null);
     setDraft((current) => ({ ...current, ...changes }));
   }
 
@@ -101,6 +104,7 @@ export function SettingsPage() {
         event.preventDefault();
         if (!changes) return;
         if (document.activeElement instanceof HTMLButtonElement) focusSection();
+        setDiscarded(null);
         setSaved(draft);
       }}
     >
@@ -125,14 +129,27 @@ export function SettingsPage() {
         />
         <FormSaveBar
           dirty={changes > 0}
+          savedLabel={discarded ? 'Changes discarded' : undefined}
           unsavedLabel={changes === 1 ? '1 unsaved change' : `${changes} unsaved changes`}
           saveLabel="Save all"
           discardLabel="Discard all"
           onDiscard={() => {
-            focusSection();
+            setDiscarded(draft);
             setDraft(saved);
           }}
         />
+        {discarded && (
+          <Button
+            autoFocus
+            onClick={() => {
+              focusSection();
+              setDraft(discarded);
+              setDiscarded(null);
+            }}
+          >
+            Undo discard
+          </Button>
+        )}
       </Stack>
     </form>
   );
