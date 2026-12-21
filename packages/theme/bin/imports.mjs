@@ -13,15 +13,18 @@ export function printComponentImports(command, components) {
   const json = remaining.delete('--json');
   const cssOnly = remaining.delete('--css');
   const reactOnly = remaining.delete('--react');
+  const includeProps = remaining.delete('--with-props');
   const includeBase = !remaining.delete('--no-base');
   const help = remaining.has('--help') || remaining.has('-h');
   if (help || !remaining.size || (cssOnly && reactOnly)) {
     const print = help ? console.log : console.error;
     print(
-      `Usage: ${command} [--css | --react] [--no-base] [--json] <ComponentName> [ComponentName ...]`,
+      `Usage: ${command} [--css | --react] [--no-base] [--with-props] [--json] ` +
+        '<ComponentName> [ComponentName ...]',
     );
     print('Choose --css or --react for a single block. Omit both to print both blocks.');
     print('Use --no-base if your project already loads base.css.');
+    print('Use --with-props to include TypeScript props types in React imports.');
     print(componentNameHelp);
     print(`Example: ${command} Button TextField`);
     process.exitCode = help ? 0 : 2;
@@ -47,7 +50,7 @@ export function printComponentImports(command, components) {
   }
 
   const selected = components.filter((component) => requested.has(component));
-  const { css, react } = formatComponentImports(selected, includeBase);
+  const { css, react } = formatComponentImports(selected, includeBase, includeProps);
   const blocks = cssOnly ? { css } : reactOnly ? { react } : { css, react };
   console.log(json ? JSON.stringify(blocks) : Object.values(blocks).join('\n\n'));
 }
