@@ -35,6 +35,7 @@ export type CalendarProps = Omit<ControlProps<'div'>, 'children' | 'defaultValue
     todayLabel?: string;
     clearLabel?: string;
     readOnly?: boolean;
+    showEventList?: boolean;
     dayMarker?: (date: string) => string | undefined;
     isDateDisabled?: (date: string) => boolean;
   } & (
@@ -63,11 +64,17 @@ function formatDayCount(days: number, preview: boolean) {
 }
 
 type CalendarViewProps = GridProps &
-  Pick<CalendarProps, 'todayLabel' | 'clearLabel'> & {
+  Pick<CalendarProps, 'todayLabel' | 'clearLabel' | 'showEventList'> & {
     onClear?: () => void;
   };
 
-function CalendarView({ todayLabel, clearLabel, onClear, ...grid }: CalendarViewProps) {
+function CalendarView({
+  todayLabel,
+  clearLabel,
+  onClear,
+  showEventList,
+  ...grid
+}: CalendarViewProps) {
   const { month, browse, range, dayCount } = grid;
   const cells = useCalendarCells(grid);
   const days = dayCount && range ? calendarRangeDays(cells.preview ?? range) : undefined;
@@ -108,6 +115,16 @@ function CalendarView({ todayLabel, clearLabel, onClear, ...grid }: CalendarView
         <button type="button" disabled={grid.readOnly} aria-disabled={!onClear} onClick={onClear}>
           {clearLabel}
         </button>
+      )}
+      {showEventList && cells.markers.size > 0 && (
+        <dl aria-label={month.label}>
+          {Array.from(cells.markers, ([date, { text, label, description }]) => (
+            <div key={date}>
+              <dt aria-label={label}>{text}</dt>
+              <dd>{description}</dd>
+            </div>
+          ))}
+        </dl>
       )}
     </>
   );
@@ -195,6 +212,18 @@ function WeekNumber({ month, row }: { month: GridProps['month']; row: number }) 
   );
 }
 
+function calendarMarkers({ month, dayMarker }: GridProps) {
+  const markers = new Map<string, { text: string; label: string; description: string }>();
+  if (dayMarker) {
+    for (const day of month.weeks.flat()) {
+      if (!day) continue;
+      const description = dayMarker(day.date)?.trim();
+      if (description) markers.set(day.date, { text: day.text, label: day.label, description });
+    }
+  }
+  return markers;
+}
+
 function useCalendarCells(props: GridProps) {
   const { range, month, readOnly, nextRange, navigate, browse } = props;
   const [target, setTarget] = useState('');
@@ -205,6 +234,7 @@ function useCalendarCells(props: GridProps) {
   const preview = next?.end ? next : undefined;
 
   return {
+    markers: calendarMarkers(props),
     preview,
     onBlur: () => setTarget(''),
     onFocus(day: string) {
@@ -260,7 +290,7 @@ function CalendarGrid(props: GridProps & { cells: ReturnType<typeof useCalendarC
                     tabIndex={active ? 0 : -1}
                     aria-current={day.date === month.today.date ? 'date' : undefined}
                     aria-label={day.label}
-                    aria-description={props.dayMarker?.(day.date)?.trim() || undefined}
+                    aria-description={props.cells.markers.get(day.date)?.description}
                     disabled={day.outside}
                     aria-disabled={disabled}
                     onFocus={() => onFocus(day.date)}
@@ -332,6 +362,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     clearLabel,
     readOnly,
     dayMarker,
+    showEventList,
     locale,
     weekStartsOn,
     showWeekNumbers,
@@ -363,6 +394,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
         onClear={!readOnly && selected ? () => select('') : undefined}
         readOnly={readOnly}
         dayMarker={dayMarker}
+        showEventList={showEventList}
         {...selection}
         select={choose}
       />

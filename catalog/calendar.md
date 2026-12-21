@@ -23,12 +23,12 @@ export function Visit() {
         clearLabel="Clear selection"
         min="2020-02-01"
         max="2032-03-31"
+        showEventList
         dayMarker={(day) => (day === '2028-02-14' ? 'Team meeting' : undefined)}
         isDateDisabled={(day) => day === '2028-02-18'}
         value={date}
         onValueChange={setDate}
       />
-      <span>A bar above the date marks a team meeting.</span>
       <input type="hidden" name="visit" value={date} />
     </>
   );
@@ -71,9 +71,14 @@ export function Visit() {
 
 Use `dayMarker(date)` in either selection mode. Return a short localized description for each
 marked date and `undefined` for other dates. Blank descriptions are ignored. A bar above the
-day number marks the event, even on a selected day or today. Explain the bar in a visible legend.
+day number marks the event, even on a selected day or today.
 Screen readers can announce the description alongside the full date. Marking a day does not
 change its availability or selection.
+
+Set `showEventList` to list the visible month's marked dates and descriptions below the
+calendar controls. The list doubles as a legend. It adds no tab stops and remains readable
+without selecting a date, including in read-only mode. Months without events omit the list.
+If you omit the list, explain the bar in a visible legend.
 
 ### Show ISO week numbers
 
@@ -192,6 +197,9 @@ Render `month.label`, `month.weekdays` and `month.weeks` using each item's `text
 Also set `disabled` on days with `outside: true` to enforce the bounds.
 For marked days, set `aria-description` on the day button to the event description.
 Remove the attribute for unmarked days. Keep the date in `aria-label`.
+For a visible event list, append a `dl` labeled with `month.label` after the controls. For each
+marked day, wrap a `dt` (day text with the full date as `aria-label`) and a `dd` (description)
+in a `div`. Update the list when the displayed month changes.
 
 For a read-only selection, set `aria-readonly="true"` on the grid and skip selection updates
 on day activation. Keep day focus, availability, markers and navigation intact.
