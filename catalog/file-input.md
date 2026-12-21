@@ -279,6 +279,7 @@ export function Attachments() {
         firstErrorLabel="Go to first invalid file"
         removeInvalidLabel="Remove invalid files"
         clearAllLabel="Clear all attachments"
+        undoRemovalLabel="Undo removal"
         previewImages
         showFileSize
         showTotalSize
@@ -340,6 +341,12 @@ A required field still needs a file. With `multiple`, FileInput ignores `clearLa
 Pass a localized `clearAllLabel` to offer a single action for clearing all files in this field.
 The button appears only with `multiple` and a nonempty selection. Other form fields keep their
 values. The same `onChange` handler receives the empty file list.
+
+With `multiple`, pass a localized `undoRemovalLabel` to restore the most recent removal of one
+file, all invalid files or the entire selection. Undo restores the original files in order,
+including hidden files and duplicates, even with `appendFiles`. It focuses the picker and fires
+`input` and `change` once each. Choosing, dropping or pasting new files or resetting the form
+discards the saved selection.
 
 Set `previewImages` to show local thumbnails beside filenames for single or multiple selections.
 FileInput releases the object URLs on removal, replacement, reset, disabling previews or unmount.
