@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useId, useRef, type ChangeEvent, type KeyboardEvent } from 'react';
 import { Button } from './button.js';
+import type { CharacterCountProps } from './character-count.js';
 import { classes, type ControlProps } from './control.js';
 import { FormField } from './form-field.js';
 import { Textarea } from './textarea.js';
@@ -7,7 +8,8 @@ import { TextField } from './text-field.js';
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
-type EditorProps = {
+type EditorProps = CharacterCountProps & {
+  maxLength?: number;
   multiline?: boolean;
   label: string;
   onDraftChange: (draft: string | null) => void;
@@ -66,6 +68,8 @@ function useEditControls({
 function Editor({
   label,
   multiline,
+  maxLength,
+  characterCount,
   hint,
   error,
   draft,
@@ -81,6 +85,8 @@ function Editor({
       input.current = node;
     },
     value: draft,
+    maxLength,
+    characterCount,
     readOnly: saving,
     onChange: (event: ChangeEvent<Field>) => onDraftChange(event.currentTarget.value),
   };
@@ -114,6 +120,8 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
     const {
       label,
       multiline,
+      maxLength,
+      characterCount,
       value,
       draft,
       onDraftChange,
@@ -128,7 +136,19 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
       ...group
     } = props;
 
-    const editor = { label, onDraftChange, onSave, hint, error, saving, saveLabel, cancelLabel };
+    const editor = {
+      label,
+      multiline,
+      maxLength,
+      characterCount,
+      onDraftChange,
+      onSave,
+      hint,
+      error,
+      saving,
+      saveLabel,
+      cancelLabel,
+    };
     return (
       <div
         role="group"
@@ -150,7 +170,7 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
             </div>
           </>
         ) : (
-          <Editor {...editor} multiline={multiline} draft={draft} input={input} />
+          <Editor {...editor} draft={draft} input={input} />
         )}
       </div>
     );

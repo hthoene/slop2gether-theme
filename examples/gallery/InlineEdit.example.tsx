@@ -15,6 +15,8 @@ function TeamField({ multiline = false }: { multiline?: boolean }) {
     <InlineEdit
       label={multiline ? 'Description' : 'Team name'}
       multiline={multiline}
+      maxLength={multiline ? 120 : 24}
+      characterCount
       value={value}
       draft={draft}
       hint={

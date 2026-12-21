@@ -34,9 +34,14 @@ and `aria-invalid` until validation fails.
         class="s2g-text-field"
         id="team-draft"
         value="Ga"
+        maxlength="24"
         aria-invalid="true"
-        aria-describedby="team-hint team-error"
+        aria-describedby="team-hint team-error team-count"
       />
+      <span class="s2g-character-count" id="team-count">
+        <span dir="auto" aria-live="off">22 characters left</span>
+        <span role="status" dir="auto"></span>
+      </span>
       <div class="s2g-form-field-hint" id="team-hint">Use at least three characters.</div>
       <div class="s2g-form-field-error" id="team-error">Enter a longer team name.</div>
     </div>
@@ -54,6 +59,11 @@ and `aria-invalid` until validation fails.
   an enclosing dialog stays open. Ignore shortcuts during text composition.
 - **Focus** — Allow Tab to leave without saving or discarding. After saving or canceling,
   restore the saved view and focus Edit.
+
+For either editor, set `maxlength` on the input or textarea to limit typing. To show the
+remaining space, follow the [TextField counter instructions](text-field.md#optional-character-count).
+Keep `aria-live="off"` on the positive count so the field’s live region only announces errors
+and limit messages as you type.
 
 ## Multiline text
 
@@ -101,6 +111,8 @@ export function Description() {
   return (
     <InlineEdit
       multiline
+      maxLength={120}
+      characterCount
       label="Description"
       value={value}
       draft={draft}
@@ -118,6 +130,11 @@ export function Description() {
   );
 }
 ```
+
+Use `maxLength` alone for a native limit. Add `characterCount` to show the remaining space
+only while editing. For localized messages, pass a function that receives the number of
+remaining UTF-16 code units. A negative count indicates an overlong draft. Validate such
+drafts on save because setting a limit preserves existing text.
 
 `draft={null}` shows the saved value. Every string, including an empty one, keeps the editor open.
 `onDraftChange` receives the saved value on Edit, each input change and `null` on cancellation.
