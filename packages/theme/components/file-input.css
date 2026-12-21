@@ -71,6 +71,13 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--s2g-space-2);
+
+    & > .s2g-button[aria-disabled='true'] {
+      background: var(--s2g-surface-raised);
+      border-color: var(--s2g-border-control);
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   }
 
   & > .s2g-file-total:not(:empty) {
