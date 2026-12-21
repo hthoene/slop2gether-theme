@@ -14,16 +14,39 @@ export type ToastProps = Omit<ControlProps<'div'>, 'children'> & {
 
 export type ToastMessage = {
   message: string;
+  groupKey?: string;
   action?: ToastProps['action'];
 };
 
+type QueuedMessage = ToastMessage & { occurrences: number };
+
 type QueueState = {
-  messages: ToastMessage[];
+  messages: QueuedMessage[];
   messageKey: number;
-  last?: { item: ToastMessage; multiple: boolean };
+  last?: { item: QueuedMessage; multiple: boolean };
 };
 
-export function useToastQueue({ dismissAllLabel }: { dismissAllLabel?: string } = {}) {
+type ToastQueueOptions = {
+  dismissAllLabel?: string;
+  formatGroup?: (message: string, count: number) => string;
+};
+
+function queueMessage(messages: QueuedMessage[], item: ToastMessage) {
+  if (item.groupKey !== undefined) {
+    const group = messages.find((entry) => entry.groupKey === item.groupKey);
+    if (group) {
+      return messages.map((entry) =>
+        entry === group ? { ...group, occurrences: group.occurrences + 1 } : entry,
+      );
+    }
+  }
+  return [...messages, { ...item, occurrences: 1 }];
+}
+
+export function useToastQueue({
+  dismissAllLabel,
+  formatGroup = (message, count) => `${message} (×${count})`,
+}: ToastQueueOptions = {}) {
   const [{ messages, messageKey, last }, setQueue] = useState<QueueState>({
     messages: [],
     messageKey: 0,
@@ -31,7 +54,7 @@ export function useToastQueue({ dismissAllLabel }: { dismissAllLabel?: string } 
 
   const enqueue = useCallback((item: ToastMessage) => {
     setQueue((state) => ({
-      messages: [...state.messages, item],
+      messages: queueMessage(state.messages, item),
       messageKey: state.messageKey,
     }));
   }, []);
@@ -59,7 +82,10 @@ export function useToastQueue({ dismissAllLabel }: { dismissAllLabel?: string } 
     onDismiss: () => dismiss(false),
     dismissAll:
       multiple && dismissAllLabel ? { label: dismissAllLabel, onClick: dismissAll } : undefined,
-    children: current?.message ?? '',
+    children:
+      current && current.occurrences > 1
+        ? formatGroup(current.message, current.occurrences)
+        : (current?.message ?? ''),
     action: current?.action,
   };
   return { enqueue, dismissAll, count: messages.length, toastProps };

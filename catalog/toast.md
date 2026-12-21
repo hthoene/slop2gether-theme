@@ -96,18 +96,32 @@ two messages remain. It clears the visible and waiting messages without running 
 Escape still dismisses only the visible message. The next `enqueue` starts a fresh queue.
 For a control outside the toast, omit the label and call the hook's `dismissAll()` instead.
 
+### Group repeated notifications
+
+Pass the same `groupKey` string for updates that share a message and action. The first entry
+keeps its position, text and action, even when other messages arrive between repeats. Each
+repeat increments its total in the visible or waiting entry. Entries without a key stay
+separate, even with identical text. Use distinct keys for actions on different records.
+
+The status shows the original message once and adds a count such as “(×3)” from the second
+occurrence onward. Supply `formatGroup(message, count)` to localize the entire status text.
+Each group contributes one to `count`. Acting runs the first action once and dismisses the
+group. Closing it clears all its occurrences, so the next update starts at one.
+
 ```tsx
 import { Button, Toast, useToastQueue } from '@slop2gether/react';
 
 export function UploadUpdates({ preview }: { preview: (file: string) => void }) {
   const { enqueue, count, toastProps } = useToastQueue({
     dismissAllLabel: 'Dismiss all',
+    formatGroup: (message, count) => `${message} (${count} notifications)`,
   });
 
   function showUpdates() {
-    for (const file of ['Agenda', 'Notes']) {
+    for (const file of ['Agenda', 'Notes', 'Agenda']) {
       enqueue({
-        message: `${file} uploaded.`,
+        groupKey: file,
+        message: `${file} updated.`,
         action: { label: `View ${file}`, onClick: () => preview(file) },
       });
     }
@@ -116,8 +130,8 @@ export function UploadUpdates({ preview }: { preview: (file: string) => void }) 
 
   return (
     <div data-s2g-theme="keynote">
-      <Button onClick={showUpdates}>Queue 3 updates</Button>
-      <span>{count} remaining</span>
+      <Button onClick={showUpdates}>Queue 4 updates</Button>
+      <span>{count} in queue</span>
       <Toast {...toastProps} />
     </div>
   );

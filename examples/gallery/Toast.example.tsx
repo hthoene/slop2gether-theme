@@ -5,29 +5,37 @@ import type { Example } from './gallery';
 function ToastDemo() {
   const { enqueue, count, toastProps } = useToastQueue({
     dismissAllLabel: 'Dismiss all',
+    formatGroup: (message, count) => `${message} (${count} notifications)`,
   });
   const [preview, setPreview] = useState('Select a file to preview.');
 
-  function queueUpdates() {
+  function updateAgenda() {
     enqueue({
-      message: 'Agenda uploaded.',
+      groupKey: 'agenda',
+      message: 'Agenda updated.',
       action: {
         label: 'View agenda',
         onClick: () => setPreview('Agenda — Design review at 10 AM'),
       },
     });
+  }
+
+  function queueUpdates() {
+    updateAgenda();
     enqueue({
       message: 'Notes uploaded.',
       action: { label: 'View notes', onClick: () => setPreview('Notes — Try a larger title') },
     });
+    updateAgenda();
     enqueue({ message: 'All files synced.' });
   }
 
   return (
     <div className="field-demo">
       <div className="row">
-        <Button onClick={queueUpdates}>Queue 3 updates</Button>
-        <span>{count} remaining</span>
+        <Button onClick={queueUpdates}>Queue 4 updates</Button>
+        <Button onClick={updateAgenda}>Update agenda</Button>
+        <span>{count} in queue</span>
       </div>
       <Toast {...toastProps} />
       <span>{preview}</span>

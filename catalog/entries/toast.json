@@ -1,6 +1,6 @@
 {
   "name": "Toast",
-  "useWhen": "Show a brief status message or queue notifications with optional actions such as Undo. Let readers dismiss all messages at once.",
+  "useWhen": "Show a brief status message or queue notifications with optional actions such as Undo. Group repeated notifications with a count or dismiss all messages at once.",
   "selector": ".s2g-toast",
   "spec": "toast.md"
 }
