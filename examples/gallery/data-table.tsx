@@ -438,6 +438,7 @@ export function DataTableDemo() {
   const [compact, setCompact] = useState(false);
   const [units, setUnits] = useState('decimal');
   const [headersLocked, setHeadersLocked] = useState(false);
+  const [pickerLocked, setPickerLocked] = useState(false);
   const [stickyHeadings, setStickyHeadings] = useState(true);
   const [stickyTotal, setStickyTotal] = useState(true);
   const [stickyNames, setStickyNames] = useState(true);
@@ -459,6 +460,7 @@ export function DataTableDemo() {
       <ReportFilters {...controls} formatSize={formatSize} />
       <div className="bar">
         <TableColumnPicker
+          aria-disabled={pickerLocked}
           label="Visible columns"
           allOptionalLabel="All optional columns"
           {...picker}
@@ -491,6 +493,13 @@ export function DataTableDemo() {
           <Switch
             checked={stickyNames}
             onChange={(event) => setStickyNames(event.currentTarget.checked)}
+          />
+        </label>
+        <label>
+          Lock column visibility
+          <Switch
+            checked={pickerLocked}
+            onChange={(event) => setPickerLocked(event.currentTarget.checked)}
           />
         </label>
         <label>
