@@ -9,13 +9,13 @@ and add no focus stops. Only show bindings available on the user's platform.
   <p>
     To comment the selection, press
     <kbd class="s2g-keyboard-shortcut">
-      <span class="s2g-keyboard-shortcut-spoken">Ctrl plus K, then Ctrl plus C</span>
+      <span class="s2g-keyboard-shortcut-spoken">Command plus K, then Command plus C</span>
       <span class="s2g-keyboard-shortcut-step" aria-hidden="true">
-        <span><kbd>Ctrl</kbd></span>
+        <span><kbd>⌘</kbd></span>
         <span> + <kbd>K</kbd></span>
       </span>
       <span class="s2g-keyboard-shortcut-step" aria-hidden="true">
-        <span> then <kbd>Ctrl</kbd></span>
+        <span> then <kbd>⌘</kbd></span>
         <span> + <kbd>C</kbd></span>
       </span>
     </kbd>
@@ -23,7 +23,10 @@ and add no focus stops. Only show bindings available on the user's platform.
   <p>
     Press
     <kbd class="s2g-keyboard-shortcut">
-      <span><kbd>Esc</kbd></span>
+      <span class="s2g-keyboard-shortcut-spoken">Escape</span>
+      <span class="s2g-keyboard-shortcut-step" aria-hidden="true">
+        <span><kbd>Esc</kbd></span>
+      </span>
     </kbd>
     to close the menu.
   </p>
@@ -41,23 +44,26 @@ For alternative bindings, separate two shortcuts with “or”.
 ```tsx
 import { KeyboardShortcut } from '@slop2gether/react/keyboard-shortcut';
 
+const labels = { keyNames: { '⌘': 'Command', Esc: 'Escape' } };
+
 export function EditorHints() {
   return (
     <div>
       <p>
         Comment selection{' '}
         <KeyboardShortcut
+          labels={labels}
           sequence={[
-            ['Ctrl', 'K'],
-            ['Ctrl', 'C'],
+            ['⌘', 'K'],
+            ['⌘', 'C'],
           ]}
         />
       </p>
       <p>
-        Find text <KeyboardShortcut keys={['Ctrl', 'F']} />
+        Find text <KeyboardShortcut labels={labels} keys={['⌘', 'F']} />
       </p>
       <p>
-        Close search <KeyboardShortcut keys={['Esc']} />
+        Close search <KeyboardShortcut labels={labels} keys={['Esc']} />
       </p>
     </div>
   );
@@ -66,6 +72,8 @@ export function EditorHints() {
 
 Pass either `keys` for one step or `sequence` for successive steps in display order. Each inner
 array lists the keys pressed together. Empty steps are skipped. With no keys, nothing renders.
+Use `labels.keyNames` to map visible symbols or abbreviations to localized spoken names in every
+step. Keys without a matching name keep their displayed text. The keycaps stay unchanged.
 Localize the spoken “plus” with `labels.plus` and the visible and spoken “then” with `labels.then`.
 The ref, class and style target the outer `kbd`. For [ActionMenu](action-menu.md) and
 [CommandPalette](command-palette.md), pass a single combination as `shortcut` on each relevant item.

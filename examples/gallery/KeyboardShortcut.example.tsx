@@ -2,11 +2,19 @@ import { useState } from 'react';
 import { ActionMenu, DescriptionList, KeyboardShortcut, Typography } from '@slop2gether/react';
 import type { Example } from './gallery';
 
+const keyNames: Record<string, string> = { '⌘': 'Command', '⇧': 'Shift', Esc: 'Escape' };
+const labels = { keyNames };
 const commands = [
-  { value: 'find', label: 'Find on page', shortcut: ['Ctrl', 'F'] },
-  { value: 'reopen', label: 'Reopen tab', shortcut: ['Ctrl', 'Shift', 'T'] },
-  { value: 'print', label: 'Print', shortcut: ['Ctrl', 'P'] },
+  { value: 'find', label: 'Find on page', shortcut: ['⌘', 'F'] },
+  { value: 'reopen', label: 'Reopen tab', shortcut: ['⌘', '⇧', 'T'] },
+  { value: 'print', label: 'Print', shortcut: ['⌘', 'P'] },
 ];
+
+const menuItems = commands.map(({ value, label, shortcut }) => ({
+  value,
+  label,
+  shortcut: shortcut.map((key) => keyNames[key] ?? key),
+}));
 
 function KeyboardShortcutDemo() {
   const [selected, setSelected] = useState('reopen');
@@ -15,7 +23,8 @@ function KeyboardShortcutDemo() {
   return (
     <div className="field-demo">
       <Typography variant="caption">
-        Press keys joined by a plus sign together. Release them before the next step.
+        Press keys joined by a plus sign together. Release them before the next step. Screen readers
+        announce “Command plus K, then Command plus C” for the first shortcut.
       </Typography>
       <DescriptionList
         items={[
@@ -24,9 +33,10 @@ function KeyboardShortcutDemo() {
             label: 'Comment selection',
             value: (
               <KeyboardShortcut
+                labels={labels}
                 sequence={[
-                  ['Ctrl', 'K'],
-                  ['Ctrl', 'C'],
+                  ['⌘', 'K'],
+                  ['⌘', 'C'],
                 ]}
               />
             ),
@@ -34,17 +44,21 @@ function KeyboardShortcutDemo() {
           {
             id: 'browser',
             label: command.label,
-            value: <KeyboardShortcut keys={command.shortcut} />,
+            value: <KeyboardShortcut labels={labels} keys={command.shortcut} />,
           },
-          { id: 'menu', label: 'Close menu', value: <KeyboardShortcut keys={['Esc']} /> },
+          {
+            id: 'menu',
+            label: 'Close menu',
+            value: <KeyboardShortcut labels={labels} keys={['Esc']} />,
+          },
         ]}
         aria-live="polite"
       />
       <ActionMenu
         label="Browser shortcuts"
-        items={commands}
+        items={menuItems}
         onAction={setSelected}
-        style={{ '--s2g-action-menu-width': '16rem' }}
+        style={{ '--s2g-action-menu-width': '20rem' }}
       />
     </div>
   );
