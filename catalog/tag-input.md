@@ -157,7 +157,10 @@ Use `disabled` to block focus and exclude all tags from submission.
 
 Set `maxVisible` to a positive integer to show the first few tags. Omit it to show all tags.
 When more tags exist, translate the toggle with `moreLabel(count)` and `collapseLabel`
-(defaults “Show 3 more tags” and “Show fewer tags”). Collapsing keeps new and edited drafts.
+(defaults “Show 3 more tags” and “Show fewer tags”). If hidden tags have errors, the button
+includes their count, for example “Show 3 more tags (2 errors)”. Translate the entire label
+with `moreWithErrorsLabel(count, errorCount)`. Both counts refer to hidden, committed tags.
+Collapsing keeps new and edited drafts.
 Hidden tags still count toward `maxTags`, participate in duplicate checks and submit in order.
 Only committed values are submitted.
 
