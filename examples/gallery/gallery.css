@@ -249,6 +249,7 @@ h1 {
   &[data-width='auto']
     > :is(
       #example-side-navigation,
+      #example-site-footer,
       #example-breadcrumbs,
       #example-tabs,
       #example-responsive-grid,
