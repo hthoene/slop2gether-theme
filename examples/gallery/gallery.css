@@ -321,7 +321,20 @@ article {
   margin-block-start: var(--s2g-space-4);
   padding-block: var(--s2g-space-3) var(--s2g-space-4);
   border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+}
 
+.stylesheet-imports {
+  margin-block-start: var(--s2g-space-4);
+
+  & .row > span {
+    color: var(--s2g-text-secondary);
+    font-family: var(--s2g-font-mono);
+    font-size: var(--s2g-font-size-sm);
+  }
+}
+
+.template-components,
+.stylesheet-imports {
   & strong {
     display: block;
     margin-block-end: var(--s2g-space-2);
@@ -337,6 +350,7 @@ article {
 }
 
 .template-components a,
+.stylesheet-imports a,
 .template-back {
   display: inline-flex;
   align-items: center;
