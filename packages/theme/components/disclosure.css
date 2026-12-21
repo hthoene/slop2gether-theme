@@ -19,6 +19,30 @@
     cursor: pointer;
     list-style: none;
 
+    & > .s2g-disclosure-error {
+      flex: none;
+      margin-inline-start: auto;
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      inline-size: var(--s2g-space-4);
+      block-size: var(--s2g-space-4);
+      border: var(--s2g-border-width) solid;
+      border-radius: var(--s2g-radius-pill);
+      color: var(--s2g-danger);
+      font-size: var(--s2g-font-size-sm);
+      font-weight: var(--s2g-weight-bold);
+      line-height: 1;
+
+      &:empty {
+        opacity: 0;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+    }
+
     &::-webkit-details-marker {
       display: none;
     }

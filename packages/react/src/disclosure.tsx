@@ -4,16 +4,25 @@ import { classes, type ControlProps } from './control.js';
 export type DisclosureProps = Omit<ComponentPropsWithoutRef<'details'>, 'style'> &
   Pick<ControlProps<'button'>, 'style'> & {
     summary: string;
+    error?: string | null;
     children: ReactNode;
   };
 
 export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(function Disclosure(
-  { summary, children, className, ...props },
+  { summary, error, children, className, ...props },
   ref,
 ) {
+  const message = error?.trim();
   return (
     <details {...props} className={classes('s2g-disclosure', className)} ref={ref}>
-      <summary>{summary}</summary>
+      <summary aria-description={message || undefined}>
+        {summary}
+        {error !== undefined && (
+          <span className="s2g-disclosure-error" aria-hidden="true">
+            {message ? '!' : null}
+          </span>
+        )}
+      </summary>
       <div>{children}</div>
     </details>
   );
