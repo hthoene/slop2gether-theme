@@ -3,6 +3,7 @@ import {
   Button,
   CopyButton,
   Disclosure,
+  Highlight,
   Pagination,
   SearchField,
   Select,
@@ -110,7 +111,7 @@ function TextContrast({ variables }: { variables: Variable[] }) {
   );
 }
 
-function Value({ mode, value }: { mode: string; value: string }) {
+function Value({ mode, value, terms }: { mode: string; value: string; terms: readonly string[] }) {
   return (
     <div>
       <dt>{mode}</dt>
@@ -118,7 +119,7 @@ function Value({ mode, value }: { mode: string; value: string }) {
         {CSS.supports('color', value) && (
           <span aria-hidden="true" style={{ backgroundColor: value }} />
         )}
-        <code>{value || 'Unset'}</code>
+        <code>{value ? <Highlight query={terms}>{value}</Highlight> : 'Unset'}</code>
       </dd>
     </div>
   );
@@ -134,17 +135,20 @@ function VariableRow({
   reference,
   dark,
   light,
+  terms,
   countExamples,
   onShow,
-}: Variable & ExampleLinks) {
+}: Variable & ExampleLinks & { terms: readonly string[] }) {
   const count = countExamples(name);
   const label = count === 1 ? '1 example' : `${count} examples`;
   return (
     <li>
-      <code>{reference}</code>
+      <code>
+        <Highlight query={terms}>{reference}</Highlight>
+      </code>
       <dl>
-        <Value mode="Keynote" value={dark} />
-        <Value mode="Daylight" value={light} />
+        <Value mode="Keynote" value={dark} terms={terms} />
+        <Value mode="Daylight" value={light} terms={terms} />
       </dl>
       <div className="row">
         {count ? (
@@ -202,7 +206,7 @@ function VariableList({ variables, ...links }: { variables: Variable[] } & Examp
       </div>
       <ul>
         {matches.slice(start, start + pageSize).map((variable) => (
-          <VariableRow key={variable.reference} {...variable} {...links} />
+          <VariableRow key={variable.reference} {...variable} terms={terms} {...links} />
         ))}
       </ul>
     </div>

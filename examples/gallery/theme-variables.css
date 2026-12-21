@@ -81,7 +81,7 @@
     margin: 0;
   }
 
-  & dd span {
+  & dd > span {
     flex: none;
     inline-size: var(--s2g-space-4);
     block-size: var(--s2g-space-4);
