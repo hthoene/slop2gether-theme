@@ -38,6 +38,7 @@ export function FileInputDemo() {
           multiple
           appendFiles
           duplicateHint="Possible duplicate"
+          removeInvalidLabel="Remove invalid files"
           clearAllLabel="Clear all attachments"
           previewImages
           dropLabel="Choose or drop files to add them to the list"

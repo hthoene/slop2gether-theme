@@ -39,6 +39,7 @@ export type FileInputProps = FileValidation &
     totalSizeLabel?: string;
     locale?: string;
     clearAllLabel?: string;
+    removeInvalidLabel?: string;
     removeLabel?: (name: string, index: number) => string;
   };
 
@@ -162,21 +163,29 @@ function useFileList(formId: string | undefined, appendFiles?: boolean) {
     lastSelection.current = replaceFiles(field, [...previous, ...field.files]);
   }
 
-  function removeFile(index: number, button: HTMLButtonElement) {
+  function applyRemoval(remaining: File[], target?: HTMLButtonElement | null) {
     const field = input.current!;
-    if (!field.files?.[index] || field.matches(':disabled')) return;
-    const remaining = Array.from(field.files).filter((_, position) => position !== index);
+    if (
+      !field.files?.length ||
+      field.files !== lastSelection.current ||
+      field.matches(':disabled')
+    ) {
+      return;
+    }
     lastSelection.current = replaceFiles(field, remaining);
-
-    // Rows are keyed by position, so the next file inherits this button.
-    const previous = button.parentElement?.previousElementSibling?.querySelector('button');
-    const target = index < remaining.length ? button : (previous ?? field);
-    target.focus();
+    (target ?? field).focus();
     field.dispatchEvent(new Event('input', { bubbles: true }));
     field.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  return { input, files, append, sync, removeFile };
+  function removeFile(index: number, button: HTMLButtonElement) {
+    const remaining = files.filter((_, position) => position !== index);
+    // Rows are keyed by position, so the next file inherits this button.
+    const previous = button.parentElement?.previousElementSibling?.querySelector('button');
+    applyRemoval(remaining, index < remaining.length ? button : previous);
+  }
+
+  return { input, files, append, sync, removeFile, applyRemoval };
 }
 
 function useFileValidation(
@@ -222,6 +231,7 @@ function useFileValidation(
     countError,
     countId,
     invalid: !!message,
+    hasFileErrors: !!first,
     total,
     describedBy: descriptions.filter(Boolean).join(' ') || undefined,
   };
@@ -239,6 +249,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     totalSizeLabel = 'Total size',
     locale,
     clearAllLabel,
+    removeInvalidLabel,
     removeLabel = (name) => `Remove ${name}`,
     validateAccept,
     maxFiles,
@@ -255,10 +266,8 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   const { inputProps, prompt } = useDropZone(props);
   const selection = useFileList(props.form, props.multiple && appendFiles);
   const { input, append, sync, removeFile } = selection;
-  const { rows, invalid, describedBy, countError, countId, total } = useFileValidation(
-    selection,
-    inputProps['aria-describedby'],
-    {
+  const { rows, invalid, hasFileErrors, describedBy, countError, countId, total } =
+    useFileValidation(selection, inputProps['aria-describedby'], {
       accept: props.accept,
       duplicateHint: props.multiple ? duplicateHint : undefined,
       validateAccept,
@@ -271,8 +280,9 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       totalSizeError,
       showTotalSize,
       locale,
-    },
-  );
+    });
+  const showRemoveInvalid = props.multiple && removeInvalidLabel && hasFileErrors;
+  const showClearAll = props.multiple && clearAllLabel && rows.length > 0;
   useImperativeHandle(ref, () => input.current!, []);
 
   return (
@@ -300,10 +310,24 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
           {countError}
         </span>
       )}
-      {props.multiple && clearAllLabel && rows.length > 0 && (
-        <Button disabled={props.disabled} onClick={() => clearFileSelection(input.current!)}>
-          {clearAllLabel}
-        </Button>
+      {(showRemoveInvalid || showClearAll) && (
+        <div className="s2g-file-actions">
+          {showRemoveInvalid && (
+            <Button
+              disabled={props.disabled}
+              onClick={() =>
+                selection.applyRemoval(rows.filter((row) => !row.error).map((row) => row.file))
+              }
+            >
+              {removeInvalidLabel}
+            </Button>
+          )}
+          {showClearAll && (
+            <Button disabled={props.disabled} onClick={() => clearFileSelection(input.current!)}>
+              {clearAllLabel}
+            </Button>
+          )}
+        </div>
       )}
       <ul role="list" aria-live="polite">
         {rows.map(({ file, id, error, hint }, index) => (

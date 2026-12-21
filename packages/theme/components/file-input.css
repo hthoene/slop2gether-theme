@@ -58,11 +58,18 @@
     }
   }
 
-  & > .s2g-button {
+  & > .s2g-button,
+  & > .s2g-file-actions {
     display: flex;
     inline-size: fit-content;
     margin-block-start: var(--s2g-space-2);
     margin-inline-start: auto;
+  }
+
+  & > .s2g-file-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--s2g-space-2);
   }
 
   & > .s2g-file-total:not(:empty) {
