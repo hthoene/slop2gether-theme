@@ -41,6 +41,16 @@ Copy [WebsiteHomepage](website-homepage.tsx) and [NorthPoint](north-point.tsx) i
 directory in your themed React app. Replace the artwork, contact details and event, including
 the calendar times in UTC. On a standalone page use `h1` for the print and `h2` for the workshop.
 
+## Event website template
+
+Choose **Templates** or open `#example-event-website`. Follow **Programme** to find each
+session’s time and meeting point. On narrow screens open **Menu** to jump to **Visit & travel**.
+
+Copy [EventWebsite](event-website.tsx), [Kingfisher](kingfisher.tsx) and the
+[portraits](canal-portraits.tsx) together into your themed React app. Render `<EventWebsite />`
+for a standalone page. Replace the sample day, hours, hosts, artwork, directions and email.
+Keep admission and access details visible even when the navigation collapses.
+
 ## Portfolio page template
 
 Open `#example-portfolio-page` under **Templates**. Compare three quilts, follow **Making

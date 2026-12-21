@@ -16,6 +16,7 @@ import componentAliases from '../../packages/theme/bin/component-aliases.json';
 import { componentImportPaths } from '../../packages/theme/bin/format-imports.mjs';
 import { ActivityHistoryDemo } from './activity-history';
 import { BenchmarkComparison } from './benchmark-comparison';
+import { EventWebsite } from './event-website';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { FileUpload } from './file-upload';
 import { InterruptedSaveDemo } from './interrupted-save';
@@ -231,6 +232,18 @@ const templateCards = [
     useWhen: 'Separate the inks in a linocut, find the workshop and download a calendar reminder.',
     icon: 'M3 4h18v16H3z M3 9h18 M6 13h4 M6 16h3 M13 16l2-3 3 3z',
     render: WebsiteHomepage,
+  },
+  {
+    name: 'Event website',
+    group: 'Templates',
+    id: 'example-event-website',
+    fullWidth: true,
+    selector:
+      'EventWebsite SiteHeader EventSchedule PersonProfile SiteFooter contributors schedule directions',
+    useWhen:
+      'Plan a visit to a fictional canal print day. Find the programme, hosts and walking route.',
+    icon: 'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 14h3 M7 17h3 M13 14h4 M13 17h4',
+    render: () => <EventWebsite embedded />,
   },
   {
     name: 'Portfolio page',
