@@ -5,7 +5,7 @@ export type SkeletonProps = Omit<
   ControlProps<'span'>,
   'children' | 'dangerouslySetInnerHTML' | 'aria-hidden' | 'role' | 'tabIndex'
 > & {
-  variant?: 'text' | 'image';
+  variant?: 'text' | 'image' | 'avatar';
 };
 
 export const Skeleton = forwardRef<HTMLSpanElement, SkeletonProps>(function Skeleton(

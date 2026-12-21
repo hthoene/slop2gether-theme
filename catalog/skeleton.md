@@ -49,7 +49,12 @@ export function Caption({ text }: { text?: string }) {
 ```
 
 `Skeleton` renders an empty `aria-hidden` span. Its ref, styles and class name target that span.
-Use `variant="text"` (default) or `variant="image"`. Set the following tokens locally as needed.
+Use `variant="text"` (default), `variant="image"` or `variant="avatar"`.
+
+For a round profile picture, swap `<Skeleton variant="avatar" />` (HTML: `data-variant="avatar"`)
+for [Avatar](avatar.md) beside the same text. Both use `--s2g-avatar-size` (default
+`--s2g-space-10`) and `--s2g-avatar-radius` (default `--s2g-radius-pill`). Set these on their
+shared parent to keep the size and shape consistent. Only the fill token below applies to avatars.
 
 | Token                   | Default                                                  |
 | ----------------------- | -------------------------------------------------------- |

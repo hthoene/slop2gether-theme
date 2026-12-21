@@ -17,18 +17,7 @@ type ListProps = { members: Member[] | 'loading' | 'error'; onRetry: () => void 
 function MemberRow({ member }: { member?: Member }) {
   return (
     <Stack direction="row" role={member && 'listitem'}>
-      {member ? (
-        <Avatar name={member.name} aria-hidden="true" />
-      ) : (
-        <Skeleton
-          variant="image"
-          style={{
-            '--s2g-skeleton-width': 'var(--s2g-space-10)',
-            '--s2g-skeleton-radius': 'var(--s2g-radius-pill)',
-            '--s2g-skeleton-ratio': '1',
-          }}
-        />
-      )}
+      {member ? <Avatar name={member.name} aria-hidden="true" /> : <Skeleton variant="avatar" />}
       <div style={{ flex: 1 }}>
         <strong>
           {member ? member.name : <Skeleton style={{ '--s2g-skeleton-width': '8em' }} />}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Skeleton, Switch } from '@slop2gether/react';
+import { Avatar, Skeleton, Stack, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
+import { portrait } from './portrait';
 
 function LakeView() {
   return (
@@ -27,6 +28,17 @@ function SkeletonDemo() {
   return (
     <div className="field-demo">
       <div className="field-demo" aria-busy={!loaded}>
+        <Stack direction="row" gap="small">
+          {loaded ? (
+            <Avatar name="Maya Chen" src={portrait} aria-hidden="true" />
+          ) : (
+            <Skeleton variant="avatar" />
+          )}
+          <div style={{ flex: 1 }}>
+            <strong>Maya Chen</strong>
+            <div style={{ color: 'var(--s2g-text-secondary)' }}>Photographer</div>
+          </div>
+        </Stack>
         {loaded ? <LakeView /> : <Skeleton variant="image" />}
         <div>
           <strong style={{ display: 'block', fontSize: 'var(--s2g-font-size-lg)' }}>

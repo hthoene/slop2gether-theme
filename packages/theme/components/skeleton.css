@@ -15,7 +15,7 @@
     background: var(--s2g-skeleton-fill, var(--s2g-border-strong));
   }
 
-  &:not([data-variant='image'])::before {
+  &:not([data-variant='image'], [data-variant='avatar'])::before {
     align-self: center;
     block-size: min(0.75em, 1lh);
   }
@@ -24,6 +24,18 @@
     block-size: auto;
     aspect-ratio: var(--s2g-skeleton-ratio, 16 / 9);
     border-radius: var(--s2g-skeleton-radius, var(--s2g-radius-md));
+  }
+
+  &[data-variant='avatar'] {
+    flex: none;
+    inline-size: var(--s2g-avatar-size, var(--s2g-space-10));
+    block-size: var(--s2g-avatar-size, var(--s2g-space-10));
+    border-radius: var(--s2g-avatar-radius, var(--s2g-radius-pill));
+    vertical-align: middle;
+
+    &:not([hidden]) {
+      display: inline-grid;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
