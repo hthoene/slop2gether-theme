@@ -26,6 +26,10 @@ function printUsage(print, command, usage, example, allowExamples) {
     print('Search names and CSS values, including shared and conditional defaults and both modes.');
     print('All terms must match the same variable, ignoring case.');
     print(`Example: ${command} --values space 0.75rem`);
+    print(`Usage: ${command} [--json] --differences [search terms...]`);
+    print('List only variables whose declared CSS values differ between Keynote and Daylight.');
+    print('Narrow the list by name or add --values to search names and values.');
+    print(`Example: ${command} --differences --values surface "#fff"`);
     print(`Usage: ${command} [--json] --component <ComponentName> [search terms...]`);
     print('Filter by variable name or CSS default. All terms must match, ignoring case.');
     print(`Example: ${command} --component Card padding space`);
@@ -72,6 +76,14 @@ function readFullText(args, format) {
 function readTokenOptions(args) {
   const byComponent = args.includes('--component');
   const includeValues = args.includes('--values');
+  const differencesOnly = args.includes('--differences');
+  if (differencesOnly) {
+    args.splice(args.indexOf('--differences'), 1);
+    if (byComponent || args.includes('--differences')) {
+      console.error('Use --differences once with optional search terms, --values and --json.');
+      process.exit(2);
+    }
+  }
   if (includeValues) {
     args.splice(args.indexOf('--values'), 1);
     if (byComponent || args.includes('--values')) {
@@ -86,7 +98,7 @@ function readTokenOptions(args) {
       process.exit(2);
     }
   }
-  return { byComponent, includeValues };
+  return { byComponent, includeValues, differencesOnly };
 }
 
 function readQuery(command, usage, example, allowExamples = false) {
@@ -111,19 +123,23 @@ function readQuery(command, usage, example, allowExamples = false) {
   }
   const format = allowExamples ? readCatalogFormat(args) : undefined;
   const { fullText, lines } = allowExamples ? readFullText(args, format) : {};
-  const { byComponent, includeValues } = allowExamples ? {} : readTokenOptions(args);
+  const tokenOptions = allowExamples ? {} : readTokenOptions(args);
   const query = args
     .filter((arg) => arg !== '--json')
     .join(' ')
     .trim()
     .toLowerCase();
+  if (!query && tokenOptions.differencesOnly && !tokenOptions.includeValues) {
+    return { list: true, json, differencesOnly: true };
+  }
   if (!query || query === '--help' || query === '-h') {
-    const needsQuery = json || format || fullText || byComponent || includeValues;
+    const needsQuery =
+      json || format || fullText || tokenOptions.byComponent || tokenOptions.includeValues;
     const print = needsQuery && !query ? console.error : console.log;
     printUsage(print, command, usage, example, allowExamples);
     process.exit(query ? 0 : 2);
   }
-  return { query, json, format, fullText, lines, byComponent, includeValues };
+  return { query, json, format, fullText, lines, ...tokenOptions };
 }
 
 function printMatches(matches, json, noMatches, format) {
@@ -278,6 +294,12 @@ function formatComponent({ name, selector, spec, useWhen, lines = [] }) {
   return [summary, ...lines.map(({ line, text }) => `  ${line}: ${text}`)].join('\n');
 }
 
+function differsByMode({ values }) {
+  const keynote = values.find(({ scope }) => scope === 'Keynote');
+  const daylight = values.find(({ scope }) => scope === 'Daylight');
+  return keynote && daylight && keynote.value !== daylight.value;
+}
+
 function filterTokens(tokens, terms, includeValues) {
   return tokens.filter(({ name, values }) => {
     const fields = includeValues ? [name, ...values.map(({ value }) => value)] : [name];
@@ -308,7 +330,7 @@ function splitComponentQuery(components, query) {
 }
 
 export function findToken(command, components, catalog) {
-  const { query, json, byComponent, includeValues, list } = readQuery(
+  const { query, json, byComponent, includeValues, differencesOnly, list } = readQuery(
     command,
     'token name or words',
     'border control',
@@ -326,9 +348,12 @@ export function findToken(command, components, catalog) {
       hint = `No matching CSS variables for ${component.name}. Try another name or value.`;
     }
   } else {
-    const tokens = Array.from(themeTokens(), ([name, values]) => ({ name, values }));
+    let tokens = Array.from(themeTokens(), ([name, values]) => ({ name, values }));
+    if (differencesOnly) tokens = tokens.filter(differsByMode);
     matches = list ? tokens : searchTokens(tokens, query, includeValues);
-    if (includeValues) {
+    if (differencesOnly) {
+      hint = 'No matching differences. Try another search or omit --differences.';
+    } else if (includeValues) {
       hint = 'No matching tokens. Try another name or value.';
     } else if (!list && !matches.length) {
       const suggestion = suggestComponentNames(tokenName(query), tokens);
