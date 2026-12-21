@@ -11,6 +11,9 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
       <button class="s2g-button" type="button" aria-disabled="false">
         Retry failed uploads (1)
       </button>
+      <button class="s2g-button" type="button" aria-disabled="false">
+        Clear completed uploads (1)
+      </button>
     </li>
     <li data-status="uploading" tabindex="-1">
       <div>
@@ -54,8 +57,10 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
 - Keep the filename and state together in a persistent status region. Update the progress value
   and percentage outside it so each tick stays quiet. For unknown progress omit both the value
   attribute and the percentage span. Wait for confirmation before marking a transfer completed.
-- Optionally put a batch retry button first in a presentational list item. Show the number of
-  failed files. At zero, set `aria-disabled="true"` and ignore activation to keep focus in place.
+- Put either or both optional batch buttons in a presentational list item before the files.
+  Count only matching rows. At zero, set `aria-disabled="true"` and ignore activation to keep
+  focus in place. Clearing removes only `data-status="completed"` rows from the view. Keep the
+  files and all other rows intact. If the list disappears, move focus to a nearby control.
 - Tab reaches each action. Enter and Space activate the native button. Include the filename in
   each row action's accessible name. On cancel, set `data-status="canceled"`, replace the status
   text with “Canceled”, remove progress and change the same button to “Retry”. On completion,
@@ -73,7 +78,8 @@ export function ExhibitionUploads({
   onCancel,
   onRetry,
   onRetryFailed,
-}: Pick<UploadListProps, 'items' | 'onCancel' | 'onRetry' | 'onRetryFailed'>) {
+  onClearCompleted,
+}: Pick<UploadListProps, 'items' | 'onCancel' | 'onRetry' | 'onRetryFailed' | 'onClearCompleted'>) {
   return (
     <UploadList
       aria-label="Exhibition files"
@@ -81,6 +87,7 @@ export function ExhibitionUploads({
       onCancel={onCancel}
       onRetry={onRetry}
       onRetryFailed={onRetryFailed}
+      onClearCompleted={onClearCompleted}
       labels={{ completed: 'Uploaded', retry: 'Try again' }}
     />
   );
@@ -90,12 +97,15 @@ export function ExhibitionUploads({
 Pass a stable, unique `id` and display `name` for every `UploadItem`. Disambiguate duplicate names
 in the display text. Use `status: 'uploading'` with optional numeric `progress` from 0 to 100,
 `'failed'` with an `error` message, `'canceled'` or `'completed'`. Override any status label,
-`cancel`, `retry` or `retryFailed` through `labels`. The ref and native attributes target the list.
-An empty array renders nothing.
+`cancel`, `retry`, `retryFailed` or `clearCompleted` through `labels`. The ref and native attributes
+target the list. An empty array renders nothing.
 
-Pass `onRetryFailed` to show the batch action. It receives the IDs of all failed files once in
-list order. Leave uploading, canceled and completed files unchanged. Individual retry stays
-available for failed and canceled files.
+Each optional batch action calls its handler once with matching IDs in list order.
+
+- `onRetryFailed` retries failed uploads. Individual retry stays available for failed and
+  canceled files.
+- `onClearCompleted` receives only confirmed successes, even when an active upload shows 100%.
+  Filter those IDs out of the displayed items without deleting files or changing transfers.
 
 The application owns the files, transfer and state. `onCancel` and `onRetry` receive one ID.
 Abort only that request on cancel. Retry with a fresh request and reset its progress. Ignore

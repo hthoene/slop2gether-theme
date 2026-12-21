@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button, UploadList, type UploadItem } from '@slop2gether/react';
 import type { Example } from './gallery';
 
@@ -19,6 +19,7 @@ function advance(item: UploadItem): UploadItem {
 
 function UploadListDemo() {
   const [items, setItems] = useState(initial);
+  const simulation = useRef<HTMLButtonElement>(null);
   const active = items.some((item) => item.status === 'uploading');
 
   function update(ids: string[], status: 'canceled' | 'uploading') {
@@ -32,6 +33,12 @@ function UploadListDemo() {
     );
   }
 
+  function clearCompleted(ids: string[]) {
+    const cleared = new Set(ids);
+    if (cleared.size === items.length) simulation.current?.focus();
+    setItems((current) => current.filter((item) => !cleared.has(item.id)));
+  }
+
   return (
     <div className="field-demo">
       <UploadList
@@ -40,11 +47,12 @@ function UploadListDemo() {
         onCancel={(id) => update([id], 'canceled')}
         onRetry={(id) => update([id], 'uploading')}
         onRetryFailed={(ids) => update(ids, 'uploading')}
+        onClearCompleted={clearCompleted}
       />
-      <Button onClick={() => setItems(active ? items.map(advance) : initial)}>
+      <Button ref={simulation} onClick={() => setItems(active ? items.map(advance) : initial)}>
         {active ? 'Advance simulated uploads' : 'Restart simulation'}
       </Button>
-      <span>Local simulation only. No files are sent.</span>
+      <span>Local simulation only. No files are sent or deleted.</span>
     </div>
   );
 }
