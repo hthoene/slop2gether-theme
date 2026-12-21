@@ -81,9 +81,12 @@ The demo keeps changes in memory.
 
 Choose **Templates** or open `#example-list-detail`. Search for `Maya north print` to see
 matches highlighted across instructor, location and title. All words must match the same
-workshop, regardless of order or case. Select a workshop to see its details alongside the list.
+workshop, regardless of order or case. Turn on **Ignore accents** and try `macrame cafe ines`
+to highlight **Macramé**, **Café** terrace and **Inés** Ruiz in their original spelling.
+Select a workshop to see its details alongside the list.
 Set the card width to **320 px**, search for `studio`, scroll down and
-open **Bookbinding**. **Back to workshops** restores focus to that workshop in the filtered list.
+open **Bookbinding**. **Back to workshops** returns focus to that workshop and preserves
+the search text, accent setting and scroll position.
 
 Copy [ListDetail](list-detail.tsx) from **Code examples** into a themed React app. Pass
 `workshops` with stable, unique IDs. Keep the list mounted while viewing details to preserve

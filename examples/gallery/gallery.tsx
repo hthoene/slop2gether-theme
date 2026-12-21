@@ -249,9 +249,10 @@ const templateCards = [
     name: 'List and detail',
     group: 'Templates',
     id: 'example-list-detail',
-    selector: 'ListDetail SearchField Highlight Button Card Badge DescriptionList workshops',
+    selector:
+      'ListDetail SearchField Highlight Switch Button Card Badge DescriptionList workshops ignoreAccents',
     useWhen:
-      'Try “Maya north” and add “print” to narrow the results. At 320 px, open a workshop and go back.',
+      'Try “macrame cafe ines” and turn on Ignore accents. At 320 px, open a workshop and go back.',
     icon: 'M3 4h18v16H3z M11 4v16 M6 8h2 M6 12h2 M6 16h2 M14 8h4 M14 12h3',
     render: ListDetailDemo,
   },
