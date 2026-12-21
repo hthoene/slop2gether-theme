@@ -68,7 +68,8 @@ with the bars in RTL. Omit the span for missing readings or when the target alre
 
 For grouped bars, add `data-grouped` to the list. Use one `dt` per category and one `dd` per
 series. Move the numeric value to each `dd`. Repeat the series name before each reading in a
-consistent order so the comparison still works without color.
+consistent order so the comparison still works without color. For two series, optionally append
+a text-only `dd[data-difference]` with the comparison direction and signed difference.
 
 ```html
 <div data-s2g-theme="daylight">
@@ -96,6 +97,10 @@ consistent order so the comparison still works without color.
       <dd data-series="2" style="--s2g-bar-chart-value: 950">
         <bdi>May</bdi>
         <bdi>+950 visits<span data-zero></span></bdi>
+      </dd>
+      <dd data-difference>
+        <bdi>May minus April</bdi>
+        <bdi>+1,270 visits</bdi>
       </dd>
     </div>
   </dl>
@@ -138,6 +143,10 @@ export function TrafficChange() {
     <BarChart
       aria-label="Monthly change in visits by source"
       zeroLine
+      showDifference
+      formatDifference={(value) =>
+        `${value.toLocaleString('en', { signDisplay: 'exceptZero' })} visits`
+      }
       highlightExtremes
       targetRange={{ label: 'Target range', lower: 300, upper: 700 }}
       series={[
@@ -164,6 +173,11 @@ export function TrafficChange() {
 
 - Supply stable, unique IDs within each series. The scale includes zero and all finite readings.
   Optional finite `min` and `max` extend the range. Values beyond them expand the scale to avoid clipping.
+- Enable `showDifference` for exactly two series to subtract the first reading from the second
+  for each ID. The result leaves the scale unchanged. Translate the default “May minus April”
+  pattern with `differenceLabel`, preserving the direction. Use `formatDifference` for localized
+  signs and units independently of `formatValue`. The default adds a plus sign to positive
+  results. Equal readings show zero. Missing readings show `missingLabel` without formatting.
 - Enable `highlightExtremes` to label every tied low and high within each series. Only finite
   readings count. Scale limits, targets and missing readings are excluded. A single reading
   or a constant series gets both labels. Translate them with `lowestLabel` (default `Lowest`)
