@@ -27,7 +27,7 @@ export function FileInputDemo() {
       <FormField
         label="Attachments"
         hint={
-          `Up to 3 PDF or PNG files, ${perFile} each and ${total} total. ` +
+          `PDF or PNG files, ${perFile} each and ${total} total. ` +
           'Add a file twice to see the duplicate hint. Files stay on your device.'
         }
       >
@@ -44,6 +44,7 @@ export function FileInputDemo() {
           dropLabel="Choose or drop files to add them to the list"
           accept=".pdf,.png,application/pdf,image/png"
           validateAccept
+          fileCount
           maxFiles={3}
           maxFileSize={maxFileSize}
           maxTotalSize={maxTotalSize}

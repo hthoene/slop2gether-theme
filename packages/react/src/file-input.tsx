@@ -32,6 +32,7 @@ export type FileInputProps = FileValidation &
   Omit<ControlProps<'input'>, 'children' | 'type' | 'value' | 'defaultValue' | 'readOnly'> & {
     appendFiles?: boolean;
     duplicateHint?: string;
+    fileCount?: boolean | ((count: number, limit: number) => string);
     dropLabel?: string;
     previewImages?: boolean;
     showFileSize?: boolean;
@@ -60,6 +61,26 @@ function fileError(file: File, formats: string[], rules: FileInputProps) {
     errors.push(sizeError || `File exceeds the limit of ${formatFileSize(maxFileSize, locale)}.`);
   }
   return errors.join(' ');
+}
+
+function selectionCount(count: number, rules: FileInputProps, id: string) {
+  const { maxFiles, fileCount, fileCountError } = rules;
+  if (maxFiles === undefined || !Number.isInteger(maxFiles) || maxFiles < 1) return;
+  const error = getFileCountError(count, maxFiles, fileCountError);
+  const label =
+    typeof fileCount === 'function'
+      ? fileCount(count, maxFiles)
+      : fileCount && `${count} of ${maxFiles} ${maxFiles === 1 ? 'file' : 'files'}`;
+  return {
+    error,
+    description: label || error ? id : undefined,
+    status: (
+      <div className="s2g-file-count" id={id} role="status">
+        {label && <bdi aria-hidden={!!error && !fileCountError}>{label}</bdi>}
+        {error && <span className="s2g-file-error">{error}</span>}
+      </div>
+    ),
+  };
 }
 
 function selectionTotal(files: File[], rules: FileInputProps, id: string) {
@@ -210,9 +231,8 @@ function useFileValidation(
   }));
   const first = rows.find((row) => row.error);
   const total = selectionTotal(files, rules, `${baseId}-total`);
-  const countError = getFileCountError(files.length, rules.maxFiles, rules.fileCountError);
-  const countId = `${baseId}-count`;
-  const message = first ? `${first.file.name}: ${first.error}` : countError || total.error;
+  const count = selectionCount(files.length, rules, `${baseId}-count`);
+  const message = first ? `${first.file.name}: ${first.error}` : count?.error || total.error;
   useEffect(() => {
     if (!message) return;
     const field = input.current!;
@@ -224,12 +244,11 @@ function useFileValidation(
   for (const row of rows) {
     if (row.error || row.hint) descriptions.push(row.id);
   }
-  if (countError) descriptions.push(countId);
+  descriptions.push(count?.description);
   if (total.size || total.error) descriptions.push(total.id);
   return {
     rows,
-    countError,
-    countId,
+    countStatus: count?.status,
     invalid: !!message,
     hasFileErrors: !!first,
     total,
@@ -252,6 +271,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     removeInvalidLabel,
     removeLabel = (name) => `Remove ${name}`,
     validateAccept,
+    fileCount,
     maxFiles,
     fileCountError,
     maxFileSize,
@@ -266,11 +286,14 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   const { inputProps, prompt } = useDropZone(props);
   const selection = useFileList(props.form, props.multiple && appendFiles);
   const { input, append, sync, removeFile } = selection;
-  const { rows, invalid, hasFileErrors, describedBy, countError, countId, total } =
-    useFileValidation(selection, inputProps['aria-describedby'], {
+  const { rows, invalid, hasFileErrors, describedBy, countStatus, total } = useFileValidation(
+    selection,
+    inputProps['aria-describedby'],
+    {
       accept: props.accept,
       duplicateHint: props.multiple ? duplicateHint : undefined,
       validateAccept,
+      fileCount,
       maxFiles: props.multiple ? maxFiles : undefined,
       fileCountError,
       maxFileSize,
@@ -280,7 +303,8 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       totalSizeError,
       showTotalSize,
       locale,
-    });
+    },
+  );
   const showRemoveInvalid = props.multiple && removeInvalidLabel && hasFileErrors;
   const showClearAll = props.multiple && clearAllLabel && rows.length > 0;
   useImperativeHandle(ref, () => input.current!, []);
@@ -305,11 +329,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
         }}
       />
       {prompt}
-      {props.multiple && maxFiles !== undefined && (
-        <span className="s2g-file-error" id={countId} role="status">
-          {countError}
-        </span>
-      )}
+      {countStatus}
       {(showRemoveInvalid || showClearAll) && (
         <div className="s2g-file-actions">
           {showRemoveInvalid && (

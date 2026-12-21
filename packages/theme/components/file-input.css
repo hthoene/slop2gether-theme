@@ -101,6 +101,13 @@
     color: var(--s2g-attention-text);
   }
 
+  & > .s2g-file-count {
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & > .s2g-file-count:not(:empty),
   & > .s2g-file-error:not(:empty) {
     margin-block-start: var(--s2g-space-2);
     overflow-wrap: anywhere;
