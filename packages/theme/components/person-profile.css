@@ -25,6 +25,13 @@
       object-fit: cover;
     }
 
+    & > p {
+      max-inline-size: 65ch;
+      margin: 0;
+      font-size: max(1rem, var(--s2g-font-size-body));
+      text-wrap: pretty;
+    }
+
     & > header > * {
       margin: 0;
       font-size: var(--s2g-font-size-lg);
@@ -36,13 +43,6 @@
       margin-block-start: var(--s2g-space-1);
       font: inherit;
       color: var(--s2g-text-secondary);
-    }
-
-    & > p {
-      max-inline-size: 65ch;
-      margin: 0;
-      font-size: max(1rem, var(--s2g-font-size-body));
-      text-wrap: pretty;
     }
 
     @container (inline-size >= 14rem) {
