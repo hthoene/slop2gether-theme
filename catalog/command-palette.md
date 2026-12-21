@@ -106,7 +106,9 @@ use the React component. Keep IDs unique across instances.
 - Optionally wrap related options in a `role="group"` labelled by its visible heading.
   Hide groups without matches. Keep ungrouped options directly in the listbox.
 - When the trimmed query is empty, optionally move recent commands into a labelled group
-  above all other options. Restore their usual positions when filtering.
+  above all other options. Restore their usual positions when filtering. While this group is
+  visible, you can offer a “Clear history” button in the footer outside the listbox. Restore
+  the usual groups and focus search without closing the dialog or running a command.
 - With focus in search, Up and Down wrap through enabled actions across groups.
   Keep `aria-activedescendant` and `aria-selected` in sync and scroll the active option into view.
   Preserve IME composition.
@@ -167,6 +169,7 @@ export function Issues() {
           },
         ]}
         recentValues={recent}
+        onClearRecent={() => setRecent([])}
         formatResults={(total, available) => `${available} of ${total} available`}
         onAction={(value) => {
           setView(value);
@@ -195,6 +198,9 @@ Pass `recentValues` in display order to move those commands above even the ungro
 while the trimmed query is empty. The first occurrence wins. Unknown values are ignored and
 disabled commands stay visible. Localize the heading with `recentLabel` (default “Recently used”).
 The application controls history, including its length, persistence and updates from shortcuts.
+Pass `onClearRecent` to offer a button only when the recent group is visible. Clear
+`recentValues` in the callback and keep `items` intact so the result counts stay the same.
+Localize the button with `clearRecentLabel` (default “Clear history”).
 
 Pass `formatResults(total, available)` to show a localized count in the footer. Each matching
 command counts once, including recent commands. Group headings do not count. Only enabled
@@ -205,7 +211,7 @@ Omit the formatter to hide the count.
 Use `shortcut: ['Alt', '2']` for one combination or `shortcut: [['Ctrl', 'K'], ['R']]` for
 Ctrl + K followed by R. Show only existing application bindings. In HTML, place
 the [KeyboardShortcut](keyboard-shortcut.md) after the label inside the option. The hint wraps
-below the label when space is tight. The palette registers no shortcuts or extra focus stops.
+below the label when space is tight. Shortcut hints add no key bindings or focus stops.
 Pass `shortcutLabels={{ keyNames: { Alt: 'Alt key' }, then: 'then' }}` to `CommandPalette` to
 localize spoken key names and the visible and spoken step separator in recent and filtered results.
 

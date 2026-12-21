@@ -36,6 +36,8 @@ export type CommandPaletteProps = Omit<
   shortcutLabels?: KeyboardShortcutProps['labels'];
   recentValues?: readonly string[];
   recentLabel?: string;
+  onClearRecent?: () => void;
+  clearRecentLabel?: string;
   searchLabel?: string;
   clearLabel?: string;
   closeLabel?: string;
@@ -90,6 +92,7 @@ function matchCommands({ items, recentValues, shortcutLabels }: CommandSource, q
 
 function useCommands(source: CommandSource, onAction: CommandPaletteProps['onAction']) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const selected = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [value, setValue] = useState<string>();
@@ -134,6 +137,7 @@ function useCommands(source: CommandSource, onAction: CommandPaletteProps['onAct
   }
   return {
     dialog,
+    search,
     selected,
     groups,
     matches,
@@ -158,6 +162,7 @@ function CommandSearch({
   const { selected, active, query, filter, navigate } = commands;
   return (
     <SearchField
+      ref={commands.search}
       aria-label={searchLabel}
       placeholder={searchLabel}
       clearLabel={clearLabel}
@@ -268,6 +273,8 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       shortcutLabels,
       recentValues,
       recentLabel = 'Recently used',
+      onClearRecent,
+      clearRecentLabel = 'Clear history',
       searchLabel = 'Search actions',
       clearLabel,
       closeLabel = 'Close',
@@ -320,6 +327,16 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
             </span>
             {!unavailable && <span id={id + '-hint'}>{hint}</span>}
           </span>
+          {onClearRecent && commands.groups[0]?.name === null && (
+            <Button
+              onClick={() => {
+                onClearRecent();
+                commands.search.current?.focus();
+              }}
+            >
+              {clearRecentLabel}
+            </Button>
+          )}
           <Button onClick={() => dialog.current?.requestClose()}>{closeLabel}</Button>
         </div>
       </Dialog>

@@ -69,10 +69,11 @@ function CommandPaletteDemo() {
   return (
     <>
       <p>
-        Search for “show delivery” to match names and descriptions, or “Alt+2” for drafts. Try
-        “Ctrl+K R” or “Control” to find the shortcut for reversing the order. Search for “already
-        active” to find the current filter. Choose “Show drafts” with Alt+2, reopen the palette and
-        search for “reverse two” to see why you can’t reverse the order.
+        Choose “Clear history” to return recent commands to their usual groups. Search for “show
+        delivery” to match names and descriptions, or “Alt+2” for drafts. Try “Ctrl+K R” or
+        “Control” to find the shortcut for reversing the order. Search for “already active” to find
+        the current filter. Choose “Show drafts” with Alt+2, reopen the palette and search for
+        “reverse two” to see why you can’t reverse the order.
       </p>
       <Button
         aria-haspopup="dialog"
@@ -93,6 +94,7 @@ function CommandPaletteDemo() {
         }
         shortcutLabels={{ keyNames: { Alt: 'Alt key', Ctrl: 'Control' } }}
         recentValues={recent}
+        onClearRecent={() => setRecent([])}
         onAction={run}
         onKeyDown={(event) => {
           if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
