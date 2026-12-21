@@ -6,9 +6,8 @@ import {
   validateDateField,
   type DateFieldCalendarOptions,
 } from '@slop2gether/theme/components/date-field.mjs';
-import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
-import { Stack } from './stack.js';
+import { FieldActions } from './field-actions.js';
 
 export type DatePreset = { label: string; date: string };
 
@@ -19,6 +18,7 @@ export type DateFieldProps = Omit<
   DateFieldCalendarOptions & {
     value?: string;
     defaultValue?: string;
+    clearLabel?: string;
     presets?: readonly DatePreset[];
     min?: string;
     max?: string;
@@ -49,40 +49,23 @@ function useDateValue(input: DateInputRef, { value, defaultValue, form }: DateFi
   return value ?? draft;
 }
 
-function DatePresets({
-  input,
-  presets,
-  field,
-}: {
-  input: DateInputRef;
-  presets: readonly DatePreset[];
-  field: DateFieldProps;
-}) {
+function DateActions({ input, field }: { input: DateInputRef; field: DateFieldProps }) {
   const { value, defaultValue, min, max, step, isDateDisabled, disabled, readOnly } = field;
   const selected = useDateValue(input, field);
   const { error } = getDateLimits(
     { min, max, step, defaultValue: value ?? defaultValue },
     isDateDisabled,
   );
-  const current = presets.findIndex(({ date }) => date === selected);
   return (
-    <Stack className="s2g-date-presets" direction="row" gap="small">
-      {presets.map(({ label, date }, index) => {
-        const unavailable = !date || Boolean(error(date));
-        const active = !unavailable && current === index;
-        return (
-          <Button
-            key={label}
-            disabled={disabled || readOnly || unavailable}
-            variant={active ? 'primary' : 'secondary'}
-            aria-current={active || undefined}
-            onClick={() => selectDate(input.current!, date)}
-          >
-            {label}
-          </Button>
-        );
-      })}
-    </Stack>
+    <FieldActions
+      className="s2g-date-presets"
+      presets={field.presets?.map(({ label, date }) => ({ label, value: date }))}
+      clearLabel={field.clearLabel}
+      disabled={disabled || readOnly}
+      value={selected ?? ''}
+      onValueChange={(date) => selectDate(input.current!, date)}
+      isAvailable={(date) => Boolean(date) && !error(date)}
+    />
   );
 }
 
@@ -94,6 +77,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       pickerLabel,
       validationError,
       presets,
+      clearLabel,
       todayLabel,
       dayMarker,
       weekStartsOn,
@@ -133,7 +117,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
           data-s2g-date-error={validationError || undefined}
           className={classes('s2g-text-field s2g-date-field', className)}
         />
-        {presets?.length ? <DatePresets input={input} presets={presets} field={field} /> : null}
+        {presets?.length || clearLabel?.trim() ? <DateActions input={input} field={field} /> : null}
       </div>
     );
   },

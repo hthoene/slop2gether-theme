@@ -52,6 +52,7 @@ function DateFieldDemo() {
           {...weeks.options}
           todayLabel="Today"
           name="visit"
+          clearLabel="Clear date"
           presets={visitDates}
           dayMarker={visitEvent}
           isDateDisabled={excludeClosed ? isClosed : undefined}

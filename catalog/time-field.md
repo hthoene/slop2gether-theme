@@ -85,6 +85,7 @@ import { FormField, TimeField } from '@slop2gether/react';
   <TimeField
     name="appointment"
     defaultValue="11:30"
+    clearLabel="Clear time"
     presets={[
       { label: 'Opening · 09:00', value: '09:00' },
       { label: 'Booked · 11:15', value: '11:15' },
@@ -108,7 +109,11 @@ to name the clock button. Try the [gallery example](../examples/gallery/TimeFiel
 Pass optional `presets` as a list of `TimePreset` objects with unique labels and 24-hour
 `value` strings. Each button sets the input just like the picker's Set button. Invalid,
 out-of-range, off-step and blocked times are disabled. A read-only or disabled field locks
-all presets. Omit the list or pass an empty array to hide the buttons.
+all presets. Omit the list or pass an empty array to hide the time shortcuts.
+
+Set `clearLabel` to offer a button that clears a complete or partial time with or without
+presets. Clearing sends an empty string through the usual input events. The button keeps
+focus when the field becomes empty and is unavailable while empty, read-only or disabled.
 
 The first available match is marked current after typing, picking a time or resetting
 the form. Equivalent times such as `09:00` and `09:00:00` match. Partial edits stay visible.

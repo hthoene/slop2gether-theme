@@ -31,7 +31,8 @@ export function getDateLimits(input, isDateDisabled = disabledDates.get(input)) 
 }
 
 export function selectDate(input, date, panel) {
-  if (input.matches(':disabled, :read-only') || !date || getDateLimits(input).error(date)) return;
+  if (typeof date !== 'string' || input.matches(':disabled, :read-only')) return;
+  if (getDateLimits(input).error(date)) return;
   panel?.hidePopover();
   if (input.value === date) return;
   input.setRangeText(date, 0, input.value.length, 'end');

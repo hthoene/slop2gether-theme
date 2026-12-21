@@ -18,6 +18,7 @@ function TimeFieldDemo() {
       <TimeField
         name="appointment"
         defaultValue="11:30"
+        clearLabel="Clear time"
         presets={[
           { label: 'Opening · 09:00', value: '09:00' },
           { label: 'Booked · 11:15', value: '11:15' },
