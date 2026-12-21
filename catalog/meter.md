@@ -29,13 +29,23 @@ are hidden from assistive technology to avoid repeating the value in the accessi
 import { Meter } from '@slop2gether/react/meter';
 
 export function Storage({ used }: { used: number }) {
-  return <Meter label="Storage used" value={used} max={128} formatValue={(n) => `${n} GB`} />;
+  return (
+    <Meter
+      label="Storage used"
+      value={used}
+      max={128}
+      threshold={{ label: 'Warn at', value: 96 }}
+      formatValue={(n) => `${n} GB`}
+    />
+  );
 }
 ```
 
 - Supply finite numbers with `max` greater than `min` (default 0). React clamps the reading to
   the range. Show a separate message if exceeding a limit needs attention.
-- Use `formatValue` to localize all three numbers and include units. Override `aria-valuetext`
+- Pass `threshold` to mark a point on the scale. Its label and formatted value also describe
+  the meter to assistive technology. Values outside the scale are ignored.
+- Use `formatValue` to localize all numbers and include units. Override `aria-valuetext`
   for a spoken description. Native attributes and the ref target the read-only `meter`, which
   has no tab stop.
 - Customize `--s2g-meter-height` (default `--s2g-space-2`), `--s2g-meter-track` (default
