@@ -33,6 +33,7 @@ export type CalendarProps = Omit<ControlProps<'div'>, 'children' | 'defaultValue
   CalendarOptions & {
     label: string;
     todayLabel?: string;
+    clearLabel?: string;
     readOnly?: boolean;
     dayMarker?: (date: string) => string | undefined;
     isDateDisabled?: (date: string) => boolean;
@@ -61,7 +62,12 @@ function formatDayCount(days: number, preview: boolean) {
   return `${preview ? 'Preview · ' : ''}${days} calendar ${days === 1 ? 'day' : 'days'}`;
 }
 
-function CalendarView({ todayLabel, ...grid }: GridProps & { todayLabel?: string }) {
+type CalendarViewProps = GridProps &
+  Pick<CalendarProps, 'todayLabel' | 'clearLabel'> & {
+    onClear?: () => void;
+  };
+
+function CalendarView({ todayLabel, clearLabel, onClear, ...grid }: CalendarViewProps) {
   const { month, browse, range, dayCount } = grid;
   const cells = useCalendarCells(grid);
   const days = dayCount && range ? calendarRangeDays(cells.preview ?? range) : undefined;
@@ -98,6 +104,11 @@ function CalendarView({ todayLabel, ...grid }: GridProps & { todayLabel?: string
           {todayLabel}
         </button>
       )}
+      {clearLabel?.trim() && (
+        <button type="button" disabled={grid.readOnly} aria-disabled={!onClear} onClick={onClear}>
+          {clearLabel}
+        </button>
+      )}
     </>
   );
 }
@@ -108,7 +119,7 @@ function useCalendar(
   { locale, weekStartsOn, showWeekNumbers, min, max }: CalendarOptions,
 ) {
   const [view, setView] = useState({ selected, cursor: selected || today });
-  if (selected !== view.selected) setView({ selected, cursor: selected || today });
+  if (selected !== view.selected) setView({ selected, cursor: selected || view.cursor });
   const month = useMemo(
     () => calendarMonth(view.cursor, { today, locale, weekStartsOn, showWeekNumbers, min, max }),
     [view.cursor, today, locale, weekStartsOn, showWeekNumbers, min, max],
@@ -292,7 +303,7 @@ function useCalendarSelection({
 
   function select(date: string) {
     if (mode === 'range') {
-      const next = nextRange(date);
+      const next = date ? nextRange(date) : { start: '', end: '' };
       if (value === undefined) setDates(next);
       onValueChange?.(next);
     } else if (date !== selected) {
@@ -318,6 +329,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     label,
     today = localCalendarDate(),
     todayLabel,
+    clearLabel,
     readOnly,
     dayMarker,
     locale,
@@ -347,6 +359,8 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
       <CalendarView
         {...grid}
         todayLabel={todayLabel}
+        clearLabel={clearLabel}
+        onClear={!readOnly && selected ? () => select('') : undefined}
         readOnly={readOnly}
         dayMarker={dayMarker}
         {...selection}

@@ -20,6 +20,7 @@ export function Visit() {
         weekStartsOn={1}
         showWeekNumbers
         todayLabel="Today"
+        clearLabel="Clear selection"
         min="2020-02-01"
         max="2032-03-31"
         dayMarker={(day) => (day === '2028-02-14' ? 'Team meeting' : undefined)}
@@ -51,11 +52,15 @@ export function Visit() {
   It closes the month and year chooser and focuses today without selecting a day, changing
   a pending or complete range, or calling `onValueChange`. The button is disabled outside
   `min` and `max`. Within those bounds, an unavailable day can receive focus as usual.
+- Set `clearLabel` to a localized label to clear a date or a partial or complete range.
+  The action keeps the visible month and calls `onValueChange` with `''` or
+  `{ start: '', end: '' }`. Clearing also removes the preview and day count. The action
+  is unavailable for an empty or read-only selection.
 - Activate the month and year heading to jump. The side arrows page through nine years
   at a time. Choose a year, then a month. Tab moves between groups and arrow keys move
   within each group. Enter or Space activates the focused choice. Escape or the heading
   returns to the original view. Choosing a month focuses the same day, clamped to the
-  month and date limits. Only activating a day changes the selection.
+  month and date limits. Browsing leaves the selection unchanged.
 - Tab through the month buttons and one day. Left and Right follow visual direction.
   Up and Down move a week. Home and End reach week boundaries. Page Up and Page Down
   move a month (Shift for a year), clamping to the last day of shorter months.
@@ -91,9 +96,16 @@ export function Stay() {
   const [dates, setDates] = useState({ start: '2028-02-25', end: '2028-03-04' });
   return (
     <>
-      <Calendar mode="range" label="Stay" dayCount value={dates} onValueChange={setDates} />
+      <Calendar
+        mode="range"
+        label="Stay"
+        dayCount
+        clearLabel="Clear dates"
+        value={dates}
+        onValueChange={setDates}
+      />
       <output>
-        {dates.start} – {dates.end || 'Choose end date'}
+        {dates.start ? `${dates.start} – ${dates.end || 'Choose end date'}` : 'No dates selected'}
       </output>
     </>
   );
@@ -191,6 +203,9 @@ to enforce the bounds and calls `browse(month.today.date, true)` on activation.
 In `browse(date, focusDay)`, rebuild the view with that cursor and focus the active day if
 requested. Run the returned cleanup function before reconnecting for a new month or removing
 the header.
+For a clear action, append a labeled `type="button"` directly to the group after the grid,
+count and any Today button. Set `aria-disabled="true"` and guard activation when empty or
+read-only. Clear the date or both endpoints and redraw with the current cursor.
 For day keydowns, call `month.move(event.key, rtl, event.shiftKey)`. When it returns a date,
 prevent the default action, rebuild the month with that cursor and focus the active day.
 

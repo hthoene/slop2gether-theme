@@ -166,6 +166,16 @@
     overflow-wrap: anywhere;
   }
 
+  &:has(> button + button) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s2g-space-2);
+
+    & > :not(button) {
+      grid-column: 1 / -1;
+    }
+  }
+
   & > button {
     margin-block-start: var(--s2g-space-2);
     padding-inline: var(--s2g-space-2);
@@ -173,6 +183,10 @@
     color: var(--s2g-accent-text);
     font-weight: var(--s2g-weight-semibold);
     overflow-wrap: anywhere;
+
+    &[aria-disabled='true'] {
+      text-decoration: none;
+    }
   }
 
   & > div:has(.s2g-calendar-choices) {
