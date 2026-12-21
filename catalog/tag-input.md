@@ -49,6 +49,9 @@ Wire the controls in your application.
 - To support lists, intercept paste only when the plain text contains a line break.
   Trim each line and append new tags in order, skipping blank lines, exact duplicates and
   tags longer than `maxLength`. Preserve the draft and let the browser handle single-line paste.
+- Stop at the tag limit, even during paste. Make only the new tag input read-only and
+  disable Add. Announce the limit in a `role="status"` element after the list and append
+  its ID to the input’s `aria-describedby` until space is available again.
 - Activate a tag label to replace its list item with the editor below. Focus and select its text.
   Use the same length limit and trimming as for Add. Disable Save for blank, unchanged or duplicate
   values. Save or Enter replaces just that tag in place. Cancel or Escape keeps the original.
@@ -82,11 +85,12 @@ export function ArticleTags() {
   return (
     <FormField
       label="Article tags"
-      hint="Press Enter, tap Add or paste one tag per line. Select a tag to edit or × to remove."
+      hint="Up to five tags. Press Enter, tap Add or paste one per line. Select a tag to edit or × to remove."
     >
       <TagInput
         editable
         pasteLines
+        maxTags={5}
         name="tags"
         value={tags}
         onValueChange={setTags}
@@ -105,6 +109,11 @@ during editing. Moving focus leaves edits open. Localize `editLabel={(tag) => ..
 Enable `pasteLines` to append a multiline list in one `onValueChange` call. Commas stay
 inside each tag. If no new tags remain, the callback does not run. By default, pasting
 edits the draft only.
+
+Pass a nonnegative integer as `maxTags` to cap additions. Omit it for unlimited tags.
+Pasting keeps the first valid new tags that fit, in order. At or above the limit, the
+draft stays intact and read-only. You can still edit and remove tags. Lowering the limit
+never discards existing values. Use `limitMessage` to localize the announcement.
 
 Pass unique, trimmed, nonempty strings in display order. Read committed tags with
 `formData.getAll('tags')`. Reset the array and change the component key to discard a draft
