@@ -47,6 +47,7 @@ export type FileInputProps = FileValidation &
     remainingSizeLabel?: string;
     excessSizeLabel?: string;
     locale?: string;
+    binary?: boolean;
     clearLabel?: string;
     clearAllLabel?: string;
     removeInvalidLabel?: string;
@@ -61,16 +62,20 @@ function matchesFormat(file: File, format: string) {
 }
 
 function fileError(file: File, formats: string[], rules: FileInputProps) {
-  const { minFileSize, maxFileSize, minSizeError, sizeError, locale } = rules;
+  const { minFileSize, maxFileSize, minSizeError, sizeError, locale, binary } = rules;
   const errors = [];
   if (formats.length && !formats.some((format) => matchesFormat(file, format))) {
     errors.push(rules.formatError || `Unsupported format. Choose ${formats.join(', ')}.`);
   }
   if (minFileSize !== undefined && file.size < minFileSize) {
-    errors.push(minSizeError || `File must be at least ${formatFileSize(minFileSize, locale)}.`);
+    errors.push(
+      minSizeError || `File must be at least ${formatFileSize(minFileSize, locale, { binary })}.`,
+    );
   }
   if (maxFileSize !== undefined && file.size > maxFileSize) {
-    errors.push(sizeError || `File exceeds the limit of ${formatFileSize(maxFileSize, locale)}.`);
+    errors.push(
+      sizeError || `File exceeds the limit of ${formatFileSize(maxFileSize, locale, { binary })}.`,
+    );
   }
   return errors.join(' ');
 }
@@ -96,16 +101,18 @@ function selectionCount(count: number, rules: FileInputProps, id: string) {
 }
 
 function selectionTotal(files: File[], rules: FileInputProps, id: string) {
-  const { maxTotalSize, showTotalSize, totalSizeError, locale } = rules;
+  const { maxTotalSize, showTotalSize, totalSizeError, locale, binary } = rules;
   const bytes = files.reduce((sum, file) => sum + file.size, 0);
-  const size = showTotalSize && files.length ? formatFileSize(bytes, locale) : undefined;
+  const size =
+    showTotalSize && files.length ? formatFileSize(bytes, locale, { binary }) : undefined;
   const remaining =
     rules.showRemainingSize && maxTotalSize !== undefined && Number.isFinite(maxTotalSize)
       ? maxTotalSize - bytes
       : undefined;
   const error =
     maxTotalSize !== undefined && bytes > maxTotalSize
-      ? totalSizeError || `Total size exceeds the limit of ${formatFileSize(maxTotalSize, locale)}.`
+      ? totalSizeError ||
+        `Total size exceeds the limit of ${formatFileSize(maxTotalSize, locale, { binary })}.`
       : '';
   return { id, size, remaining, error };
 }
@@ -287,6 +294,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     remainingSizeLabel = 'Remaining',
     excessSizeLabel = 'Over limit',
     locale,
+    binary,
     clearLabel,
     clearAllLabel,
     removeInvalidLabel,
@@ -329,6 +337,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       showTotalSize,
       showRemainingSize,
       locale,
+      binary,
     },
   );
   const showRemoveInvalid = props.multiple && removeInvalidLabel && hasFileErrors;
@@ -392,7 +401,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
               {showFileSize && (
                 <>
                   {' '}
-                  <FileSize bytes={file.size} locale={locale} />
+                  <FileSize bytes={file.size} locale={locale} binary={binary} />
                 </>
               )}
               {(error || hint) && (
@@ -428,7 +437,9 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
           {total.remaining !== undefined && (
             <div>
               <span>{total.remaining < 0 ? excessSizeLabel : remainingSizeLabel}</span>
-              <bdi lang={locale}>{formatFileSize(Math.abs(total.remaining), locale)}</bdi>
+              <bdi lang={locale}>
+                {formatFileSize(Math.abs(total.remaining), locale, { binary })}
+              </bdi>
             </div>
           )}
           {total.error && <span className="s2g-file-error">{total.error}</span>}
