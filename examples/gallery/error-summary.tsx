@@ -12,16 +12,24 @@ import {
   type FieldError,
 } from '@slop2gether/react';
 
+const requiredMessage = 'This field is required.';
+
 function validate(workspace: HTMLInputElement, email: HTMLInputElement) {
   const errors: FieldError[] = [];
-  if (workspace.value.trim().length < 3) {
+  const workspaceId = workspace.value.trim();
+  if (workspaceId.length < 3) {
     errors.push({
       fieldId: workspace.id,
-      message: 'Use at least 3 characters for the workspace ID.',
+      fieldLabel: 'Workspace ID',
+      message: workspaceId ? 'Use at least 3 characters.' : requiredMessage,
     });
   }
   if (!email.validity.valid) {
-    errors.push({ fieldId: email.id, message: 'Enter a valid email address.' });
+    errors.push({
+      fieldId: email.id,
+      fieldLabel: 'Email',
+      message: email.validity.valueMissing ? requiredMessage : 'Enter a valid email address.',
+    });
   }
   return errors;
 }
@@ -47,7 +55,7 @@ function WorkspaceTabs({ workspace, email, errors }: WorkspaceTabsProps) {
           label: 'Workspace',
           panel: (
             <FormField label="Workspace ID (required)" error={errorFor(workspaceId)}>
-              <TextField ref={workspace} id={workspaceId} defaultValue="ux" required />
+              <TextField ref={workspace} id={workspaceId} required />
             </FormField>
           ),
         },
@@ -57,7 +65,7 @@ function WorkspaceTabs({ workspace, email, errors }: WorkspaceTabsProps) {
           panel: (
             <Disclosure summary="Contact email">
               <FormField label="Email (required)" error={errorFor(emailId)}>
-                <TextField ref={email} id={emailId} type="email" defaultValue="team@" required />
+                <TextField ref={email} id={emailId} type="email" required />
               </FormField>
             </Disclosure>
           ),

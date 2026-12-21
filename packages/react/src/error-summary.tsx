@@ -1,7 +1,7 @@
 import { forwardRef, useId, type MouseEvent } from 'react';
 import { classes, type ControlProps } from './control.js';
 
-export type FieldError = { fieldId: string; message: string };
+export type FieldError = { fieldId: string; fieldLabel?: string; message: string };
 
 export type ErrorSummaryProps = Omit<ControlProps<'div'>, 'children' | 'aria-labelledby'> & {
   heading: string;
@@ -52,13 +52,19 @@ export const ErrorSummary = forwardRef<HTMLDivElement, ErrorSummaryProps>(functi
     >
       <Heading id={headingId}>{heading}</Heading>
       <ul>
-        {errors.map(({ fieldId, message }) => (
+        {errors.map(({ fieldId, fieldLabel, message }) => (
           <li key={fieldId}>
             <a
               href={`#${encodeURIComponent(fieldId)}`}
               onClick={(event) => focusField(event, fieldId)}
             >
-              {message}
+              {fieldLabel?.trim() ? (
+                <span>
+                  <bdi>{fieldLabel}</bdi> — <bdi>{message}</bdi>
+                </span>
+              ) : (
+                message
+              )}
             </a>
           </li>
         ))}
