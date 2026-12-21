@@ -1,0 +1,15 @@
+@import './text-field.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-one-time-code-field {
+  font-family: var(--s2g-font-mono);
+  font-size: var(--s2g-font-size-lg);
+  font-weight: var(--s2g-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--s2g-one-time-code-spacing, var(--s2g-space-2));
+  text-align: center;
+
+  &::placeholder {
+    font: normal var(--s2g-font-size-body) var(--s2g-font-sans);
+    letter-spacing: normal;
+  }
+}
