@@ -1,14 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Button,
-  DateField,
-  Disclosure,
-  FormField,
-  SidebarItem,
-  Switch,
-  Tabs,
-  TextField,
-} from '@slop2gether/react';
+import { Button, Disclosure, FormField, SidebarItem, TextField } from '@slop2gether/react';
 
 export function ButtonDemo() {
   const [copies, setCopies] = useState(1);
@@ -79,59 +70,6 @@ export function SidebarDemo() {
         Viewing {folder}
       </p>
     </nav>
-  );
-}
-
-export function TabsDemo() {
-  const [vertical, setVertical] = useState(false);
-  const [manual, setManual] = useState(false);
-  const [french, setFrench] = useState(false);
-  const [counts, setCounts] = useState(true);
-  return (
-    <div className="field-demo">
-      <div className="settings">
-        <label>
-          Vertical tabs
-          <Switch
-            checked={vertical}
-            onChange={(event) => setVertical(event.currentTarget.checked)}
-          />
-        </label>
-        <label>
-          Wait for Enter or Space
-          <Switch checked={manual} onChange={(event) => setManual(event.currentTarget.checked)} />
-        </label>
-        <label>
-          Enable French
-          <Switch checked={french} onChange={(event) => setFrench(event.currentTarget.checked)} />
-        </label>
-        <label>
-          Show recipient counts
-          <Switch checked={counts} onChange={(event) => setCounts(event.currentTarget.checked)} />
-        </label>
-      </div>
-      <Tabs
-        label="Draft language"
-        orientation={vertical ? 'vertical' : 'horizontal'}
-        activationMode={manual ? 'manual' : 'automatic'}
-        items={['English', 'French', 'Spanish'].map((language, index) => ({
-          value: language,
-          label: language,
-          count: counts ? [128, 36, 0][index] : null,
-          disabled: language === 'French' && !french,
-          panel: (
-            <div className="field-demo">
-              <FormField label={language + ' subject'}>
-                <TextField placeholder="Write a draft" />
-              </FormField>
-              <FormField label="Send on">
-                <DateField name={language + '-date'} defaultValue="2027-06-12" />
-              </FormField>
-            </div>
-          ),
-        }))}
-      />
-    </div>
   );
 }
 

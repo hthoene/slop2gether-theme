@@ -11,7 +11,14 @@ the accent line marks the open tab.
 <div data-s2g-theme="daylight">
   <div class="s2g-tabs">
     <div role="tablist" aria-label="Message settings" aria-orientation="vertical">
-      <button type="button" role="tab" id="draft" aria-controls="draft-panel" aria-selected="true">
+      <button
+        type="button"
+        role="tab"
+        id="draft"
+        aria-controls="draft-panel"
+        aria-selected="true"
+        data-dirty="false"
+      >
         Draft
       </button>
       <button
@@ -61,7 +68,16 @@ the accent line marks the open tab.
   import { tabNavigationTarget } from '@slop2gether/theme/components/tabs.mjs';
 
   connectDateField(document.querySelector('#send-on'));
-  const list = document.querySelector('#draft').parentElement;
+  const draft = document.querySelector('#draft');
+  const subject = document.querySelector('#draft-panel input');
+  subject.oninput = () => {
+    const dirty = subject.value !== subject.defaultValue;
+    draft.dataset.dirty = String(dirty);
+    if (dirty) draft.setAttribute('aria-description', 'Unsaved changes');
+    else draft.removeAttribute('aria-description');
+  };
+
+  const list = draft.parentElement;
   const tabs = list.querySelectorAll('[role="tab"]');
 
   function setTabStop(target) {
@@ -94,6 +110,9 @@ the accent line marks the open tab.
 Include the [DateField](date-field.md) and [FormField](form-field.md) styles for Delivery.
 Use unique IDs for every instance and a distinct accessible name for each list.
 
+- For editable tabs, set `data-dirty="false"` to reserve space for a dot. While the panel has
+  unsaved changes, set it to `"true"` and add a localized `aria-description`. Clear both the
+  dot and description when edits are reverted or a save succeeds. Keep the tab name stable.
 - For an item count, put a `.s2g-tab-count` span after the label inside the button. Keep the
   number in the accessible name and choose a label that explains what it counts.
 - Click, Enter and Space open the focused tab. Keep one tab in the Tab order. While browsing,
@@ -115,36 +134,49 @@ Use unique IDs for every instance and a distinct accessible name for each list.
 ## React
 
 ```tsx
+import { useState } from 'react';
 import { DateField, FormField, Tabs } from '@slop2gether/react';
 
-<Tabs
-  label="Message settings"
-  orientation="vertical"
-  activationMode="manual"
-  defaultValue="draft"
-  style={{ '--s2g-space-3': '1rem' }}
-  items={[
-    {
-      value: 'draft',
-      label: 'Draft',
-      panel: (
-        <label>
-          Subject <input name="subject" />
-        </label>
-      ),
-    },
-    {
-      value: 'delivery',
-      label: 'Delivery',
-      panel: (
-        <FormField label="Send on">
-          <DateField name="date" />
-        </FormField>
-      ),
-    },
-    { value: 'results', label: 'Opens', count: 0, disabled: true, panel: 'No opens yet.' },
-  ]}
-/>;
+export function MessageSettings({ savedSubject = '' }) {
+  const [subject, setSubject] = useState(savedSubject);
+
+  return (
+    <Tabs
+      label="Message settings"
+      orientation="vertical"
+      activationMode="manual"
+      defaultValue="draft"
+      style={{ '--s2g-space-3': '1rem' }}
+      items={[
+        {
+          value: 'draft',
+          label: 'Draft',
+          dirty: subject !== savedSubject,
+          panel: (
+            <label>
+              Subject
+              <input
+                name="subject"
+                value={subject}
+                onChange={(event) => setSubject(event.target.value)}
+              />
+            </label>
+          ),
+        },
+        {
+          value: 'delivery',
+          label: 'Delivery',
+          panel: (
+            <FormField label="Send on">
+              <DateField name="date" />
+            </FormField>
+          ),
+        },
+        { value: 'results', label: 'Opens', count: 0, disabled: true, panel: 'No opens yet.' },
+      ]}
+    />
+  );
+}
 ```
 
 React defaults to `orientation="horizontal"` and `activationMode="automatic"`. The matching
@@ -152,6 +184,11 @@ arrow keys, Home and End open the target tab immediately. With `activationMode="
 keys only move focus. Press Enter or Space to open the tab. Clicking or tapping always opens it
 immediately. Start expensive work on selection changes via `onValueChange`. All panels mount
 initially, including hidden ones.
+
+Pass a boolean `dirty` per editable item. Compare the panel's current values with its last
+saved values, even when another tab is open. Set `unsavedLabel` on Tabs to translate the
+default description “Unsaved changes”. The dot appears before the label independently of
+the count and the selection line.
 
 Pass a number or formatted string as an item's `count`. Zero stays visible. Omit `count` or
 pass `null` to hide it. Counts are independent of selection and availability.

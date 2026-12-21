@@ -33,7 +33,8 @@ import {
   FavoriteImports,
 } from './component-imports';
 import { ProgressDemo } from './progress';
-import { ButtonDemo, DisclosureDemo, EmptyStateDemo, SidebarDemo, TabsDemo } from './actions';
+import { ButtonDemo, DisclosureDemo, EmptyStateDemo, SidebarDemo } from './actions';
+import { TabsDemo } from './tabs';
 import { ActionMenuDemo } from './action-menu';
 import { BadgeDemo } from './badge';
 import { BreadcrumbsDemo } from './breadcrumbs';

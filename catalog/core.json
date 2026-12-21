@@ -176,7 +176,7 @@
     },
     {
       "name": "Tabs",
-      "useWhen": "Switch related views with horizontal or vertical tabs. Keep edits, show counts or activate slow panels manually.",
+      "useWhen": "Switch related views with horizontal or vertical tabs. Mark unsaved changes, show counts or activate slow panels manually.",
       "selector": ".s2g-tabs",
       "spec": "tabs.md"
     },
