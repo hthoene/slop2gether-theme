@@ -63,4 +63,6 @@ a dedicated close button. Keep draft state above any view that unmounts.
   clicking or tapping elsewhere dismisses it without blocking the next interaction.
 - Closing does not submit or reset a form. Give any non-submit button `type="button"`.
 - The panel follows the trigger on scroll and resize. It can open above, shift inward near an
-  edge and scroll internally on short screens.
+  edge and scroll internally on short screens. Add `data-s2g-popover-anchor` to an ancestor
+  to open above or below the whole group while staying aligned with the button. This keeps
+  wrapped [breadcrumbs](breadcrumbs.md) visible when space permits.

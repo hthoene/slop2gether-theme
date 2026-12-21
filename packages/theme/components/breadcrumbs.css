@@ -1,3 +1,5 @@
+@import './popover.css';
+
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-breadcrumbs {
   min-inline-size: 0;
   line-height: var(--s2g-line-height-tight);
@@ -58,6 +60,26 @@
     &:focus-visible {
       outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
       outline-offset: var(--s2g-focus-offset);
+    }
+  }
+
+  & .s2g-button {
+    min-inline-size: var(--s2g-control-height);
+    padding-inline: 0;
+  }
+
+  & .s2g-popover:popover-open {
+    width: var(--s2g-popover-width, max-content);
+    gap: var(--s2g-space-1);
+    padding: var(--s2g-space-2);
+    border-radius: var(--s2g-radius-md);
+
+    & a {
+      padding-inline: var(--s2g-space-2);
+
+      &:is(:hover, :focus-visible) {
+        background: var(--s2g-accent-soft);
+      }
     }
   }
 
