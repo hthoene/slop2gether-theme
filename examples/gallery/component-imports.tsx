@@ -7,6 +7,7 @@ import {
   Highlight,
   SearchField,
   SegmentedControl,
+  Stack,
 } from '@slop2gether/react';
 import { formatComponentImports } from '../../packages/theme/bin/format-imports.mjs';
 
@@ -58,17 +59,37 @@ function VariableRow({
   );
 }
 
+const variableScopes = [
+  { value: 'all', label: 'All' },
+  { value: 'component', label: 'Component' },
+  { value: 'theme', label: 'Theme' },
+];
+
+function filterVariables(
+  variables: CSSVariable[],
+  component: string,
+  scope: string,
+  terms: string[],
+) {
+  if (scope === 'all' && !terms.length) return variables;
+  return variables.filter(({ name, values }) => {
+    if (scope !== 'all') {
+      const own = !values.length || values.some((entry) => entry.scope === component);
+      if (scope !== (own ? 'component' : 'theme')) return false;
+    }
+    if (!terms.length) return true;
+    const text = [name, ...values.map(({ value }) => value)].join(' ').toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+}
+
 function ComponentVariables({ name }: { name: string }) {
   const { variables } = exampleData(name);
   const [open, setOpen] = useState(false);
+  const [scope, setScope] = useState('all');
   const [query, setQuery] = useState('');
   const terms = query.toLowerCase().match(/\S+/g) ?? [];
-  const matches = terms.length
-    ? variables.filter(({ name, values }) => {
-        const text = [name, ...values.map(({ value }) => value)].join(' ').toLowerCase();
-        return terms.every((term) => text.includes(term));
-      })
-    : variables;
+  const matches = filterVariables(variables, name, scope, terms);
 
   return (
     <Disclosure
@@ -78,7 +99,13 @@ function ComponentVariables({ name }: { name: string }) {
     >
       {!variables.length && <p>No public CSS variables found for {name}.</p>}
       {open && variables.length > 0 && (
-        <>
+        <Stack gap="small">
+          <SegmentedControl
+            label={`CSS variable scope for ${name}`}
+            items={variableScopes}
+            value={scope}
+            onValueChange={setScope}
+          />
           <div className="row">
             <SearchField
               aria-label={`Search ${name} CSS variables by name or value`}
@@ -88,17 +115,17 @@ function ComponentVariables({ name }: { name: string }) {
               onChange={(event) => setQuery(event.target.value)}
             />
             <p role="status">
-              {matches.length
-                ? `${matches.length} of ${variables.length} ${variables.length === 1 ? 'variable' : 'variables'}`
-                : 'No matches. Try another name or value.'}
+              {matches.length} of {variables.length}{' '}
+              {variables.length === 1 ? 'variable' : 'variables'}
             </p>
           </div>
+          {!matches.length && <p>No matches. Try another scope, name or value.</p>}
           <ul aria-label={`CSS variables for ${name}`}>
             {matches.map((variable) => (
               <VariableRow key={variable.name} component={name} variable={variable} terms={terms} />
             ))}
           </ul>
-        </>
+        </Stack>
       )}
     </Disclosure>
   );
