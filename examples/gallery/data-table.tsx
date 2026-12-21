@@ -328,7 +328,10 @@ function useReports() {
   const [pageSize, setPageSize] = useState(5);
   const [visible, setVisible] = useState(new Set(columns.map(({ id }) => id)));
   const [expandedIds, setExpandedIds] = useState(new Set<string>());
-  const [selectedIds, setSelectedIds] = useState(new Set<string>());
+  const [{ selectedIds, previousIds }, setSelection] = useState<{
+    selectedIds: Set<string>;
+    previousIds?: Set<string>;
+  }>({ selectedIds: new Set() });
   const [sort, setSort] = useState<Sort>();
   const terms = filters.query.match(/\S+/g) ?? [];
   const matches = findReports(terms, filters, sort);
@@ -355,10 +358,22 @@ function useReports() {
     setVisible(next);
   }
 
-  const selection = { tableRef, items, selectedIds, onSelectionChange: setSelectedIds };
+  const selection = {
+    tableRef,
+    items,
+    selectedIds,
+    onSelectionChange: (ids: Set<string>) => setSelection({ selectedIds: ids }),
+  };
   return {
     controls: { search, filters, onChange: changeFilters },
-    actions: { ...selection, matches, search },
+    actions: {
+      ...selection,
+      matches,
+      search,
+      previousIds,
+      onDeselect: (ids: Set<string>) =>
+        setSelection({ selectedIds: ids, previousIds: selectedIds }),
+    },
     picker: { columns, visibleColumns: visible, onVisibilityChange: changeColumns },
     table: {
       ...selection,
