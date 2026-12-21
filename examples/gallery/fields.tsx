@@ -38,7 +38,7 @@ function StateSelect({ type, state, setState }: StateSelectProps) {
         <option>Editable</option>
         <option>Error</option>
         <option>Read only</option>
-        {(type === 'TextField' || type === 'Textarea') && <option>Locked</option>}
+        {type !== 'PasswordField' && <option>Locked</option>}
         <option>Disabled</option>
       </Select>
     </label>
@@ -78,7 +78,11 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
               onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
             />
           </label>
-          <p>Turn on “Ignore accents” and type “mal” in the dropdown to reach Málaga.</p>
+          <p>
+            {state === 'Locked'
+              ? 'You can focus the locked field and submit its value, but cannot change it.'
+              : 'Turn on “Ignore accents” and type “mal” in the dropdown to reach Málaga.'}
+          </p>
         </>
       )}
       {type === 'Textarea' && (
