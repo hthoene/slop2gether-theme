@@ -1,4 +1,5 @@
 import { forwardRef, useId, type ReactNode } from 'react';
+import { formatDayCount } from '@slop2gether/theme/components/calendar.mjs';
 import {
   isCalendarDate,
   type DateFieldCalendarOptions,
@@ -26,7 +27,6 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     startName?: string;
     endName?: string;
     orderError?: string;
-    dayCount?: boolean | ((days: number) => string);
     minDays?: number;
     minDaysError?: string;
     maxDays?: number;
@@ -49,10 +49,6 @@ const dayMs = 86_400_000;
 
 function isDayLimit(days?: number): days is number {
   return days !== undefined && Number.isInteger(days) && days > 0;
-}
-
-function formatDayCount(days: number) {
-  return `${days} calendar ${days === 1 ? 'day' : 'days'}`;
 }
 
 function getRangeDetails(
@@ -128,6 +124,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
         const range = { start: value.start || date, end: value.end || date };
         if (!getRangeDetails(range, rules).issue) return range;
       },
+      dayCount: value.start || value.end ? dayCount : undefined,
       form: group.form,
       lang: group.lang,
       min,
@@ -149,7 +146,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
     if (issue === 'tooLong') error = maxDaysError;
     if (issue === 'disabled') error = disabledDateError;
     const format = typeof dayCount === 'function' ? dayCount : formatDayCount;
-    const message = dayCount && days !== undefined ? format(days) : error;
+    const message = dayCount && days !== undefined ? format(days, false) : error;
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-date-range-field', className)}>

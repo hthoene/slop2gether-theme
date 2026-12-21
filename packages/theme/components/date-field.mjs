@@ -1,4 +1,10 @@
-import { calendarMonth, calendarRangePart, localCalendarDate } from './calendar.mjs';
+import {
+  calendarMonth,
+  calendarRangeDays,
+  calendarRangePart,
+  formatDayCount,
+  localCalendarDate,
+} from './calendar.mjs';
 import { connectCalendarNavigation } from './calendar-navigation.mjs';
 import { connectPopover } from './popover.mjs';
 
@@ -100,10 +106,15 @@ function rangeSummary(input, { start, end }) {
   return summary;
 }
 
-function connectRangePreview(cells, getRangePreview, error) {
+function connectRangePreview(cells, { getRangePreview, dayCount }, error, count) {
+  const format = typeof dayCount === 'function' ? dayCount : formatDayCount;
   let hovered;
   function show(date) {
     const range = date && validRange(date, getRangePreview(date), error);
+    if (count) {
+      const days = range && calendarRangeDays(range);
+      count.textContent = days === undefined ? '' : format(days, true);
+    }
     for (const [cell, day] of cells) {
       const part = range && calendarRangePart(range, day);
       if (part) cell.dataset.preview = part;
@@ -181,8 +192,7 @@ function dayGrid(input, panel, month, browse, error, options, range) {
       cells?.set(cell, day.date);
     }
   }
-  if (cells) connectRangePreview(cells, getRangePreview, error);
-  return { table, events };
+  return { table, events, cells };
 }
 
 function renderCalendar(input, panel, calendarOptions = {}) {
@@ -205,6 +215,14 @@ function renderCalendar(input, panel, calendarOptions = {}) {
         <path d="m6 3 5 5-5 5" />
       </svg>`;
   }
+  const count =
+    !input.value && calendarOptions.getRangePreview && calendarOptions.dayCount
+      ? input.ownerDocument.createElement('output')
+      : null;
+  if (count) {
+    count.setAttribute('aria-atomic', 'true');
+    calendar.append(count);
+  }
   const todayButton = todayLabel ? input.ownerDocument.createElement('button') : null;
   if (todayButton) {
     todayButton.type = 'button';
@@ -222,10 +240,20 @@ function renderCalendar(input, panel, calendarOptions = {}) {
     const month = calendarMonth(cursor, options);
     disconnect?.();
     disconnect = connectCalendarNavigation(header, month, browse, todayButton);
-    const { table, events } = dayGrid(input, panel, month, browse, error, calendarOptions, range);
+    const { table, events, cells } = dayGrid(
+      input,
+      panel,
+      month,
+      browse,
+      error,
+      calendarOptions,
+      range,
+    );
     calendar.querySelector('table')?.remove();
     calendar.querySelector('dl')?.remove();
     header.after(table);
+    if (count) count.textContent = '';
+    if (cells) connectRangePreview(cells, calendarOptions, error, count);
     if (events?.childElementCount) {
       events.ariaLabel = month.label;
       events.tabIndex = 0;

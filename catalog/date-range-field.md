@@ -53,6 +53,7 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
   const calendar = {
     getEmptyFocusDate: () => start.value || end.value,
     getRange: () => ({ start: start.value, end: end.value }),
+    dayCount: true,
     getRangePreview: (date) => {
       if (!start.value && !end.value) return;
       return { start: start.value || date, end: end.value || date };
@@ -177,9 +178,11 @@ Set `readOnly` to prevent typing, calendar selection and preset changes. Both da
 focusable and submit under `startName` and `endName`. Switching modes preserves drafts and
 the day count.
 
-Set `dayCount` to show the inclusive calendar day count below the dates for complete, valid
-ranges. Pass a function such as `dayCount={(days) => formatDays(days)}` to return a localized
-label. The formatter receives the same count used for the length limits.
+Set `dayCount` to show the inclusive count below the calendar grid for valid previews and
+below the inputs for complete, valid ranges. The preview line keeps its space when the count
+clears. Pass `dayCount={(days, preview) => ...}` to localize the label and distinguish a preview
+from a confirmed range. Both use the same count as the length limits. In HTML, set `dayCount`
+alongside `getRangePreview` for the calendar count.
 
 Set `minDays`, `maxDays` or both to positive integers to limit the number of calendar days.
 Both dates count, so Monday through Wednesday meets `minDays={3}` and `maxDays={1}` allows

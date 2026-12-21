@@ -179,6 +179,10 @@ function isDayCount(days) {
   return Number.isInteger(days) && days > 0;
 }
 
+export function formatDayCount(days, preview) {
+  return `${preview ? 'Preview · ' : ''}${days} calendar ${days === 1 ? 'day' : 'days'}`;
+}
+
 export function calendarRangeDays({ start, end }) {
   if (!start || !end) return;
   const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;

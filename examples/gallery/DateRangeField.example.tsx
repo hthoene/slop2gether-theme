@@ -27,7 +27,8 @@ const germanRange = {
   startPickerLabel: 'Kalender für Anfangsdatum öffnen',
   endPickerLabel: 'Kalender für Enddatum öffnen',
   clearLabel: 'Zeitraum löschen',
-  dayCount: (days: number) => `${days} ${days === 1 ? 'Kalendertag' : 'Kalendertage'}`,
+  dayCount: (days: number, preview: boolean) =>
+    `${preview ? 'Vorschau · ' : ''}${days} ${days === 1 ? 'Kalendertag' : 'Kalendertage'}`,
   orderError: 'Das Enddatum darf nicht vor dem Anfangsdatum liegen.',
   minDaysError: 'Wähle mindestens 3 Kalendertage.',
   maxDaysError: 'Wähle höchstens 7 Kalendertage.',
@@ -58,8 +59,8 @@ function DateRangeFieldDemo() {
 
   const labels = german ? germanRange : englishRange;
   const emptyHint = german
-    ? 'Zeige im Kalender des leeren Felds mit Maus oder Pfeiltasten eine Vorschau gültiger Zeiträume.'
-    : 'Preview valid ranges with the mouse or arrow keys in the empty field’s calendar. Try Swap dates.';
+    ? 'Zeige im Kalender des leeren Felds mit Maus oder Pfeiltasten die Anzahl der Kalendertage an.'
+    : 'Hover or use arrow keys in the empty field’s calendar to count days. Try Swap dates.';
   const hasOneDate = !startError && !endError && Boolean(range.start) !== Boolean(range.end);
 
   const presets = [

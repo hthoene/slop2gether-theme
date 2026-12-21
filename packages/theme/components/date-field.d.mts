@@ -1,4 +1,4 @@
-import type { CalendarOptions, CalendarRange } from './calendar.mjs';
+import type { CalendarOptions, CalendarRange, DayCount } from './calendar.mjs';
 
 export type DateFieldWeekOptions = Pick<CalendarOptions, 'weekStartsOn' | 'showWeekNumbers'>;
 
@@ -18,6 +18,7 @@ export type DateFieldCalendarOptions = DateFieldWeekOptions & {
   getEmptyFocusDate?: () => string | undefined;
   getRange?: () => CalendarRange | undefined;
   getRangePreview?: (date: string) => CalendarRange | undefined;
+  dayCount?: DayCount;
   dayMarker?: (date: string) => string | undefined;
 };
 
