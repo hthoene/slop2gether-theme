@@ -44,6 +44,7 @@ export type FileInputProps = FileValidation &
     duplicateHint?: string;
     duplicatesOnlyLabel?: string;
     fileCount?: boolean | ((count: number, limit: number) => string);
+    unlimitedCountLabel?: (count: number) => string;
     dropLabel?: string;
     previewImages?: boolean;
     showFileSize?: boolean;
@@ -98,13 +99,21 @@ function fileError(file: File, formats: string[], rules: FileInputProps) {
 }
 
 function selectionCount(count: number, rules: FileInputProps, id: string) {
-  const { maxFiles, fileCount, fileCountError } = rules;
-  if (maxFiles === undefined || !Number.isInteger(maxFiles) || maxFiles < 1) return;
+  const { maxFiles, fileCount, unlimitedCountLabel, fileCountError } = rules;
+  let label: string | false | undefined;
+  if (maxFiles === undefined) {
+    if (!fileCount) return;
+    if (unlimitedCountLabel) label = unlimitedCountLabel(count);
+    else if (fileCount === true) label = `${count} ${count === 1 ? 'file' : 'files'} selected`;
+    else return;
+  } else {
+    if (!Number.isInteger(maxFiles) || maxFiles < 1) return;
+    label =
+      typeof fileCount === 'function'
+        ? fileCount(count, maxFiles)
+        : fileCount && `${count} of ${maxFiles} ${maxFiles === 1 ? 'file' : 'files'}`;
+  }
   const error = getFileCountError(count, maxFiles, fileCountError);
-  const label =
-    typeof fileCount === 'function'
-      ? fileCount(count, maxFiles)
-      : fileCount && `${count} of ${maxFiles} ${maxFiles === 1 ? 'file' : 'files'}`;
   return {
     error,
     description: label || error ? id : undefined,
@@ -369,6 +378,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     removeLabel = (name) => `Remove ${name}`,
     validateAccept,
     fileCount,
+    unlimitedCountLabel,
     maxFiles,
     fileCountError,
     minFileSize,
@@ -410,7 +420,8 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     duplicateHint: props.multiple ? duplicateHint : undefined,
     duplicatesOnlyLabel: props.multiple ? duplicatesOnlyLabel?.trim() : undefined,
     validateAccept,
-    fileCount,
+    fileCount: props.multiple && fileCount,
+    unlimitedCountLabel,
     maxFiles: props.multiple ? maxFiles : undefined,
     fileCountError,
     minFileSize,

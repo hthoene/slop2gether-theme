@@ -401,9 +401,12 @@ Set `maxFiles` to a positive integer with `multiple` to limit the number of file
 unlimited selections. Use `fileCountError` to customize the instruction. All selected files
 count, including invalid files and duplicate names. Users can remove any files to meet the limit.
 
-Enable `fileCount` with `multiple` and `maxFiles` to show the current count above the list,
-including empty and over-limit selections. For a localized label, pass a function to
-`fileCount` that accepts the current count and limit and returns the complete text.
+Enable `fileCount` with `multiple` to show “2 files selected” without a limit or “2 of 3 files”
+with `maxFiles={3}`. The count includes files hidden by search or filters and returns to zero
+on reset. Use `unlimitedCountLabel={(count) => ...}` to translate the unlimited count.
+A `fileCount={(count, limit) => ...}` formatter runs only with a valid limit.
+
+The count stays visible above the list even when the selection exceeds the limit.
 The counter and limit error share one status region. When the default error announces both
 numbers, the counter stays visible without repeating them to screen readers. Keep custom
 errors focused on the action to take.

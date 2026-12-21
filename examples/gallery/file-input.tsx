@@ -42,6 +42,7 @@ function addSamples(field: HTMLInputElement | null) {
 
 export function FileInputDemo() {
   const attachments = useRef<HTMLInputElement>(null);
+  const [limitFiles, setLimitFiles] = useState(false);
   const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [locale, setLocale] = useState('en-US');
   const [units, setUnits] = useState('decimal');
@@ -91,6 +92,12 @@ export function FileInputDemo() {
           onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
         />
       </SettingRow>
+      <SettingRow label="Limit to 4 attachments">
+        <Switch
+          checked={limitFiles}
+          onChange={(event) => setLimitFiles(event.currentTarget.checked)}
+        />
+      </SettingRow>
       <FormField
         label="Attachments"
         hint={
@@ -125,7 +132,10 @@ export function FileInputDemo() {
           accept=".pdf,.png,application/pdf,image/png"
           validateAccept
           fileCount
-          maxFiles={4}
+          unlimitedCountLabel={(count) =>
+            `${count} ${count === 1 ? 'attachment' : 'attachments'} selected`
+          }
+          maxFiles={limitFiles ? 4 : undefined}
           minFileSize={1}
           maxFileSize={maxFileSize}
           maxTotalSize={maxTotalSize}
