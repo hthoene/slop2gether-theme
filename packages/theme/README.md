@@ -4,11 +4,13 @@ Run these commands from the project that installed `@slop2gether/theme`. Both se
 only the local package and match all query words regardless of case.
 
 ```sh
+npm exec --offline -- s2g-find-component --list
 npm exec --offline -- s2g-find-component choose several
 npm exec --offline -- s2g-find-token border control
 ```
 
-- Search components by name, CSS selector or purpose. Open the path in the third column
+- Use `--list` without a query to see every component and its purpose in catalog order.
+  Or search by name, CSS selector or purpose. Open the path in the third column
   for markup, supported states and keyboard behavior.
 - Search public CSS variables by name, with or without the `--s2g-` prefix. Results show
   shared or mode-specific values and any conditions that apply.
@@ -19,7 +21,8 @@ Each token has a `name` and a `values` array. Each value includes its `scope` (`
 or `Daylight`), a `conditions` array of enclosing CSS at-rules and the CSS `value`.
 
 Use `--help` for usage. The exit code is 0 for matches or help, 1 for no matches and 2
-for an empty query. With no matches, JSON mode prints `[]` and sends the hint to stderr.
+for invalid arguments or a missing required query. With no matches, JSON mode prints `[]`
+and sends the hint to stderr.
 
 ## Find the defaults for a component
 
