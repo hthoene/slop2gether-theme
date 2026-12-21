@@ -63,6 +63,9 @@ Wire the controls in your application.
   the reason inside its label. Give each message a unique ID and reference it from both
   buttons with `aria-describedby`. While editing, link the input to the current reason
   as for a duplicate.
+- For long lists, optionally place a `type="button"` action before the list when saved tags
+  have errors. Reveal the first invalid tag if hidden and focus its open editor or Edit button.
+  If neither is available, focus the list item with `tabindex="-1"`. Never activate Remove.
 - On Add or Enter, append the tag, clear the draft and focus the input. Prevent Enter from
   submitting the form. Leave Enter alone during input method composition.
 - To support lists, intercept paste only when the plain text contains a line break or
@@ -121,6 +124,7 @@ export function ArticleTags() {
     >
       <TagInput
         editable
+        firstErrorLabel="Go to first error"
         tagError={(tag) => (tag.length < 2 ? 'Use at least two characters.' : null)}
         ignoreCase
         pasteLines
@@ -149,6 +153,10 @@ for valid ones. The message appears with the tag, including in read-only mode. W
 the callback receives the trimmed, nonempty draft. Duplicate warnings take priority.
 These messages leave adding, pasting, saving and form values intact. Check the committed
 values in your submit handler before accepting the list.
+
+Pass `firstErrorLabel` with a localized action label to jump to the first saved tag with a
+`tagError` message. The action appears only while such a tag exists. It expands the list if
+needed and focuses the tag’s editor, Edit button or list item without changing any drafts.
 
 Set `readOnly` to show only committed tags and keep the input focusable, the list expandable
 and the tags included in form submissions. Translate the “Read only” placeholder with

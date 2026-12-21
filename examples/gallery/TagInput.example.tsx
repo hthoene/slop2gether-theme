@@ -50,6 +50,7 @@ function TagInputDemo() {
       >
         <TagInput
           editable
+          firstErrorLabel="Go to first error"
           tagError={(tag) => (tag.length < 2 ? 'Use at least two characters.' : null)}
           readOnly={readOnly}
           ignoreCase={ignoreCase}

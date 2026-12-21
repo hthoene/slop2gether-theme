@@ -41,6 +41,7 @@ export function useFilterDisclosure(
     visibleCount: expanded || extra <= 0 ? count : limit,
     withToggle,
     toggle,
+    expand: () => setExpanded(true),
     collapse: () => setExpanded(false),
   };
 }

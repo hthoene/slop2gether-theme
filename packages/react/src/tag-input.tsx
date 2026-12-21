@@ -38,6 +38,7 @@ type EditorProps = DraftFieldProps &
 
 type TagLabels = {
   tagsLabel?: string;
+  firstErrorLabel?: string;
   moreWithErrorsLabel?: (count: number, errorCount: number) => string;
   tagError?: (tag: string) => string | null | undefined;
   readOnlyLabel?: string;
@@ -153,6 +154,7 @@ type TagItemProps = TagListProps & {
   error?: string | null;
   onRemove: () => void;
   focusTag: { current: FocusTarget | null };
+  firstErrorRef?: (item: HTMLLIElement | null) => void;
 };
 
 function TagActions({
@@ -222,6 +224,7 @@ function TagItem(props: TagItemProps) {
   if (props.hidden) return null;
 
   function focusItem(item: HTMLLIElement | null) {
+    props.firstErrorRef?.(item);
     const target = props.focusTag.current;
     if (!item || target?.tag !== tag) return;
     props.focusTag.current = null;
@@ -247,7 +250,10 @@ function TagItem(props: TagItemProps) {
       setDraft(tag);
     }
     return (
-      <li ref={focusItem}>
+      <li
+        ref={focusItem}
+        tabIndex={props.firstErrorRef && (!props.editable || props.readOnly) ? -1 : undefined}
+      >
         <TagActions {...props} onEdit={edit} />
       </li>
     );
@@ -298,6 +304,7 @@ function TagItem(props: TagItemProps) {
 
 function TagList({
   tagsLabel = 'Tags',
+  firstErrorLabel,
   maxVisible,
   moreLabel = (count) => (count === 1 ? 'Show 1 more tag' : `Show ${count} more tags`),
   moreWithErrorsLabel = (count, errorCount) =>
@@ -308,7 +315,10 @@ function TagList({
   const focusTag = useRef<FocusTarget | null>(null);
   const { value, input, onValueChange, tagError } = props;
   const errors = tagError && value.map((tag) => tagError(tag));
-  const { visibleCount, withToggle } = useFilterDisclosure(value.length, {
+  const firstError = firstErrorLabel && errors ? errors.findIndex(Boolean) : -1;
+  const errorTarget = useRef<HTMLElement | null>(null);
+  const pendingJump = useRef(false);
+  const { visibleCount, withToggle, expand } = useFilterDisclosure(value.length, {
     maxVisible,
     moreLabel(count) {
       const errorCount = errors?.slice(-count).filter(Boolean).length;
@@ -316,6 +326,25 @@ function TagList({
     },
     collapseLabel,
   });
+
+  function registerError(item: HTMLLIElement | null) {
+    errorTarget.current =
+      item && props.editable && !props.readOnly
+        ? item.querySelector<HTMLElement>('input, button')
+        : item;
+    if (pendingJump.current && errorTarget.current) {
+      pendingJump.current = false;
+      errorTarget.current.focus();
+    }
+  }
+
+  function jumpToError() {
+    if (errorTarget.current) errorTarget.current.focus();
+    else {
+      pendingJump.current = true;
+      expand();
+    }
+  }
 
   function remove(index: number) {
     const neighbor = value[index + 1] ?? value[index - 1];
@@ -333,18 +362,22 @@ function TagList({
       error={errors?.[index]}
       hidden={index >= visibleCount}
       focusTag={focusTag}
+      firstErrorRef={index === firstError ? registerError : undefined}
       onRemove={() => remove(index)}
     />
   ));
   return (
-    <ul
-      className="s2g-active-filters"
-      role="list"
-      aria-label={tagsLabel}
-      data-editable={props.editable || undefined}
-    >
-      {withToggle(items)}
-    </ul>
+    <>
+      {firstError >= 0 && <Button onClick={jumpToError}>{firstErrorLabel}</Button>}
+      <ul
+        className="s2g-active-filters"
+        role="list"
+        aria-label={tagsLabel}
+        data-editable={props.editable || undefined}
+      >
+        {withToggle(items)}
+      </ul>
+    </>
   );
 }
 
@@ -353,6 +386,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     value,
     onValueChange,
     tagsLabel,
+    firstErrorLabel,
     tagError,
     readOnlyLabel = 'Read only',
     removeLabel,
@@ -448,6 +482,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
           ignoreCase={ignoreCase}
           duplicateMessage={duplicateMessage}
           tagsLabel={tagsLabel}
+          firstErrorLabel={firstErrorLabel}
           tagError={tagError}
           removeLabel={removeLabel}
           editLabel={editLabel}
