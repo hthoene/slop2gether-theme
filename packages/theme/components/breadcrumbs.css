@@ -63,11 +63,17 @@
     align-items: center;
     min-block-size: var(--s2g-control-height);
     border-radius: var(--s2g-radius-xs);
-    color: var(--s2g-accent-text);
-    font-weight: var(--s2g-weight-medium);
+    color: var(--s2g-text-secondary);
     text-decoration: none;
 
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        color var(--s2g-motion-duration-fast) var(--s2g-motion-easing),
+        background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+
     &:hover {
+      color: var(--s2g-accent-text);
       text-decoration: underline;
       text-underline-offset: 0.2em;
     }
@@ -85,15 +91,18 @@
 
   & .s2g-popover:popover-open {
     width: var(--s2g-popover-width, max-content);
-    gap: var(--s2g-space-1);
-    padding: var(--s2g-space-2);
+    gap: 0;
+    padding: var(--s2g-space-1);
     border-radius: var(--s2g-radius-md);
 
     & a {
-      padding-inline: var(--s2g-space-2);
+      padding-inline: var(--s2g-space-3);
+      border-radius: var(--s2g-radius-sm);
+      color: var(--s2g-text);
 
       &:is(:hover, :focus-visible) {
         background: var(--s2g-accent-soft);
+        color: var(--s2g-accent-text);
       }
     }
   }
@@ -101,6 +110,6 @@
   & [aria-current='page'],
   & .s2g-breadcrumbs-measure li > bdi {
     color: var(--s2g-text);
-    font-weight: var(--s2g-weight-semibold);
+    font-weight: var(--s2g-weight-medium);
   }
 }

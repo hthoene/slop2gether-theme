@@ -1,12 +1,12 @@
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-sidebar-item {
   display: flex;
   align-items: center;
-  gap: var(--s2g-space-2);
+  gap: var(--s2g-space-3);
   min-block-size: var(--s2g-control-height);
   min-inline-size: 0;
   max-inline-size: 100%;
   padding-block: var(--s2g-space-1);
-  padding-inline: var(--s2g-space-2);
+  padding-inline: var(--s2g-space-3);
   border: 0;
   border-radius: var(--s2g-radius-sm);
   background: transparent;
@@ -15,6 +15,12 @@
   white-space: normal;
   text-decoration: none;
   cursor: pointer;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing),
+      color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+  }
 
   & > svg {
     flex: none;
@@ -34,6 +40,7 @@
     margin-inline-start: auto;
     text-align: end;
     color: var(--s2g-text-muted);
+    font-size: var(--s2g-font-size-sm);
     font-variant-numeric: tabular-nums;
   }
 
@@ -43,8 +50,8 @@
   }
 
   &[aria-current='page'] {
-    background: var(--s2g-primary);
-    color: var(--s2g-on-primary);
+    background: var(--s2g-accent-soft);
+    color: var(--s2g-accent-text);
     font-weight: var(--s2g-weight-semibold);
 
     & > .s2g-sidebar-count {

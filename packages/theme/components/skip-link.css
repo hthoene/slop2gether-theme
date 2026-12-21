@@ -9,7 +9,7 @@
   min-block-size: var(--s2g-control-height);
   align-content: center;
   padding: var(--s2g-space-2) var(--s2g-space-4);
-  border-radius: var(--s2g-radius-md);
+  border-radius: var(--s2g-radius-sm);
   background: var(--s2g-primary);
   color: var(--s2g-on-primary);
   font-weight: var(--s2g-weight-semibold);
@@ -25,6 +25,10 @@
   &:focus {
     outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
     outline-offset: var(--s2g-focus-offset);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
   }
 
   &:hover {

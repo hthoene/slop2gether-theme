@@ -22,13 +22,14 @@
     font-size: var(--s2g-font-size-xl);
     font-weight: var(--s2g-weight-semibold);
     line-height: var(--s2g-line-height-tight);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
   & .s2g-page-header-description {
+    text-wrap: pretty;
     max-inline-size: 65ch;
-    margin: var(--s2g-space-1) 0 0;
+    margin: var(--s2g-space-2) 0 0;
     color: var(--s2g-text-secondary);
   }
 
