@@ -45,6 +45,7 @@ export function FileInputDemo() {
         <FileInput
           {...sizeProps}
           showTotalSize={locale !== 'hidden'}
+          showRemainingSize={locale !== 'hidden'}
           name="attachments"
           multiple
           appendFiles

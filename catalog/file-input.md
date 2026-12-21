@@ -169,11 +169,13 @@ Compare limits against `file.size` in bytes because the display rounds to two de
 
 To show the total, sum the original byte counts on each change and reset. Format the sum once.
 Place a status region after the list and include its ID in the input's `aria-describedby` when
-it has content. Clear the region when the selection is empty.
+it has content. To show remaining space, subtract the sum from the limit in bytes before
+formatting the absolute difference. On reset, remove the total and show the full allowance.
 
 ```html
 <div class="s2g-file-total" id="attachments-total" role="status">
   <div><span>Total size</span><bdi lang="en-US">3.5 MB</bdi></div>
+  <div><span>Over limit</span><bdi lang="en-US">500 kB</bdi></div>
   <span class="s2g-file-error">Remove files to stay within the 3 MB total limit.</span>
 </div>
 ```
@@ -258,6 +260,7 @@ export function Attachments() {
         previewImages
         showFileSize
         showTotalSize
+        showRemainingSize
         locale="en-US"
         accept=".pdf,.png,application/pdf,image/png"
         validateAccept
@@ -308,6 +311,11 @@ selection, including invalid files. Both displays are optional and hidden by def
 `locale` to reformat sizes in place and `totalSizeLabel` to translate “Total size”.
 The default errors for `maxFileSize` and `maxTotalSize` use `formatFileSize` with the same
 `locale` even when sizes are hidden. Custom error messages are displayed as supplied.
+
+With `maxTotalSize`, enable `showRemainingSize` independently of `showTotalSize`. It shows the
+full allowance before selection and after reset, zero bytes remaining at the exact limit, and
+the excess above it. Set `remainingSizeLabel` and `excessSizeLabel` to translate “Remaining” and
+“Over limit”. The amount uses `locale`. Omit `showRemainingSize` to hide this row.
 
 Set `maxFiles` to a positive integer with `multiple` to limit the number of files. Omit it for
 unlimited selections. Use `fileCountError` to customize the instruction. All selected files
