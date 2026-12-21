@@ -22,6 +22,7 @@ Here, Accessibility is required and Typography is optional. Implement the popup 
         autocomplete="off"
         aria-autocomplete="list"
         aria-controls="topics"
+        aria-describedby="topic-count"
         aria-expanded="false"
         placeholder="Search topics"
       />
@@ -90,6 +91,7 @@ Here, Accessibility is required and Typography is optional. Implement the popup 
         </li>
       </ul>
     </div>
+    <div id="topic-count" role="status" dir="auto">2 of 3 selected</div>
     <input type="hidden" name="topics" value="a11y" />
     <input type="hidden" name="topics" value="type" />
   </fieldset>
@@ -140,6 +142,7 @@ export function Topics() {
         ]}
         fixedValues={['a11y']}
         maxSelections={3}
+        selectionCount
         maxVisible={2}
         name="topics"
         value={selected}
@@ -204,6 +207,11 @@ for unlimited selections. At the limit the input shows the count, keeps focus an
 accepting searches. Tab to an optional choice and press Space to remove it. Customize `limitMessage`
 to explain how to make room in the user's language. Keep any existing choices when lowering
 the limit. They stay selected and submit until removed.
+
+Enable `selectionCount` with `maxSelections` to show “2 of 3 selected” from the start.
+The count includes required, collapsed and remotely loaded choices. It shares the status
+with the limit message and preserves existing field descriptions. Translate the text with
+`selectionCount={(count, limit) => ...}`. Without a limit the counter stays hidden.
 
 ### Load suggestions as you type
 
