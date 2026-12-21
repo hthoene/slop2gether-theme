@@ -1,0 +1,6 @@
+{
+  "name": "FaqSection",
+  "useWhen": "Group frequently asked questions on a website or landing page so readers can expand and compare answers.",
+  "selector": ".s2g-faq-section",
+  "spec": "faq-section.md"
+}
