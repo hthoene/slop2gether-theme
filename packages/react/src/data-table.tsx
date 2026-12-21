@@ -138,24 +138,32 @@ export const TableColumnHeader = forwardRef<HTMLTableCellElement, TableColumnHea
 
 export type SortDirection = 'ascending' | 'descending';
 
+const defaultSortHints = {
+  ascending: 'Sort ascending',
+  descending: 'Sort descending',
+  clear: 'Restore original order',
+};
+
 export type SortableHeaderProps = Omit<TableColumnHeaderProps, 'aria-sort' | 'children'> & {
   children: ReactNode;
   direction?: SortDirection;
+  sortHints?: Partial<typeof defaultSortHints>;
   onSortChange: (direction: SortDirection) => void;
   onSortClear?: () => void;
 };
 
 export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderProps>(
   function SortableHeader(
-    { children, direction, onSortChange, onSortClear, className, ...props },
+    { children, direction, sortHints, onSortChange, onSortClear, className, ...props },
     ref,
   ) {
+    const nextDirection = direction === 'ascending' ? 'descending' : 'ascending';
+    const clear = direction === 'descending' ? onSortClear : undefined;
+    const action = clear ? 'clear' : nextDirection;
+
     function sort() {
-      if (direction === 'descending' && onSortClear) {
-        onSortClear();
-      } else {
-        onSortChange(direction === 'ascending' ? 'descending' : 'ascending');
-      }
+      if (clear) clear();
+      else onSortChange(nextDirection);
     }
 
     return (
@@ -165,7 +173,11 @@ export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderPro
         aria-sort={direction}
         ref={ref}
       >
-        <button type="button" onClick={sort}>
+        <button
+          type="button"
+          aria-description={sortHints?.[action] ?? defaultSortHints[action]}
+          onClick={sort}
+        >
           {children}
           <span aria-hidden="true" />
         </button>
