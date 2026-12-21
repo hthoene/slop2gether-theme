@@ -32,7 +32,7 @@
     },
     {
       "name": "Skeleton",
-      "useWhen": "Reserve space for text and images while content loads.",
+      "useWhen": "Reserve space for text, images and avatars while content loads.",
       "selector": ".s2g-skeleton",
       "spec": "skeleton.md"
     },
