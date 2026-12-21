@@ -28,6 +28,8 @@ alongside the base and each control's CSS.
   only existing IDs in the fieldset's `aria-describedby`. Remove the error, its ID reference and
   `aria-invalid` together after correction. Keep selections intact. After a failed submission,
   focus the first enabled control in the invalid group once the message is visible.
+- **Multiple errors** — Use one `ul.s2g-form-field-error` with the error ID and one `li` per
+  message. Remove each message as the user corrects the selection.
 - **Selection** — Use [Radio](radio.md) for one answer and [Checkbox](checkbox.md) for multiple.
   Indicate required groups in the legend. Use native `required` for radios. For a minimum number
   of checked options, validate `formData.getAll('topics').length` in the app. Setting `required`
@@ -42,7 +44,7 @@ alongside the base and each control's CSS.
 ```tsx
 import { FormGroup, Radio } from '@slop2gether/react';
 
-export function Digest({ error }: { error?: string }) {
+export function Digest({ error }: { error?: string | readonly string[] }) {
   return (
     <FormGroup legend="Email digest (required)" hint="Choose a delivery schedule." error={error}>
       <label className="s2g-choice">
@@ -59,5 +61,7 @@ export function Digest({ error }: { error?: string }) {
 ```
 
 FormGroup forwards its ref, handlers and native attributes to the fieldset. It appends generated
-hint and error IDs to any existing descriptions and sets `aria-invalid` while `error` has text.
+hint and error IDs to any existing descriptions and sets `aria-invalid` while errors remain.
+Pass a string or an array of strings to `error`. One message appears as plain text, multiple
+messages appear as a list and an empty array clears the error.
 Children retain their own IDs, labels, descriptions and validation state.

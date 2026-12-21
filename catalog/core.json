@@ -104,13 +104,13 @@
     },
     {
       "name": "FormField",
-      "useWhen": "Pair a TextField, PasswordField, SearchField, FileInput, Textarea or Select with a label, instructions and validation errors.",
+      "useWhen": "Pair a TextField, PasswordField, SearchField, FileInput, Textarea or Select with a label, instructions and one or more validation errors.",
       "selector": ".s2g-form-field",
       "spec": "form-field.md"
     },
     {
       "name": "FormGroup",
-      "useWhen": "Give related controls a shared label, hint and validation error.",
+      "useWhen": "Give related controls a shared label, hint and one or more validation errors.",
       "selector": ".s2g-form-group",
       "spec": "form-group.md"
     },

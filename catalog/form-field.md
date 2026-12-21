@@ -33,6 +33,8 @@ a conflict after saving a project.
 - **Validation** — Start without an error. On failure, keep every entry and selection, set
   `aria-invalid="true"` and explain what went wrong and how to fix it. Add the error ID after
   any hint ID. When valid, remove the error, its reference and the invalid state together.
+- **Multiple errors** — Use a single `ul.s2g-form-field-error` with the error ID and one `li`
+  per message. Remove each message as the user fixes the corresponding issue.
 - **Focus** — Keep native Tab order and label activation. After a failed submission, focus the
   first invalid control or the [ErrorSummary](error-summary.md) once the messages are rendered.
   Avoid moving focus during editing.
@@ -44,7 +46,7 @@ a conflict after saving a project.
 ```tsx
 import { FormField, TextField } from '@slop2gether/react';
 
-export function ProjectAddress({ error }: { error?: string }) {
+export function ProjectAddress({ error }: { error?: string | readonly string[] }) {
   return (
     <FormField
       label="Project address (required)"
@@ -58,7 +60,9 @@ export function ProjectAddress({ error }: { error?: string }) {
 ```
 
 Pass one control directly as the child. FormField uses the child's ID or generates one, appends
-message IDs to any existing descriptions and marks the control invalid while `error` has text.
+message IDs to any existing descriptions and marks the control invalid while errors remain.
+Pass a string or an array of strings to `error`. One message appears as plain text, multiple
+messages appear as a list and an empty array clears the error.
 Put the control ref, native attributes and handlers on the child. The FormField ref and extra
 attributes target the wrapper.
 

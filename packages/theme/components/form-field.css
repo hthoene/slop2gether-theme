@@ -18,4 +18,13 @@
     color: var(--s2g-danger);
     font-weight: var(--s2g-weight-medium);
   }
+
+  & > ul.s2g-form-field-error {
+    margin: 0;
+    padding-inline-start: var(--s2g-space-4);
+
+    & > li + li {
+      margin-block-start: var(--s2g-space-1);
+    }
+  }
 }

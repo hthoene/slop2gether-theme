@@ -1,13 +1,13 @@
 import { cloneElement, forwardRef, type ReactElement, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
-import { useFieldMessages } from './field-messages.js';
+import { useFieldMessages, type FieldErrors } from './field-messages.js';
 
 type FieldAttributes = Pick<ControlProps<'input'>, 'id' | 'aria-describedby' | 'aria-invalid'>;
 
 export type FormFieldProps = Omit<ControlProps<'div'>, 'children'> & {
   label: ReactNode;
   hint?: string;
-  error?: string | null;
+  error?: FieldErrors;
   children: ReactElement<FieldAttributes>;
 };
 
