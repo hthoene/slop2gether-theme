@@ -45,11 +45,13 @@ type TabListProps = Pick<
   'label' | 'items' | 'unsavedLabel' | 'orientation' | 'activationMode' | 'aria-disabled'
 > & {
   prefix: string;
+  removedPanelFocus: { current: boolean };
   selected: string | undefined;
   select: (value: string) => void;
 };
 
-function useTabFocus(items: readonly TabItem[], selected: string | undefined, manual: boolean) {
+function useTabFocus({ items, selected, activationMode, removedPanelFocus }: TabListProps) {
+  const manual = activationMode === 'manual';
   const [cursor, setCursor] = useState<string>();
   const unavailable =
     cursor !== undefined && !items.some((item) => item.value === cursor && !item.disabled);
@@ -62,13 +64,13 @@ function useTabFocus(items: readonly TabItem[], selected: string | undefined, ma
     const active = list?.ownerDocument.activeElement;
     if (!list || !active) return;
     const hiddenPanel = active.closest('[role="tabpanel"][hidden]');
-    // Disabling a focused button can move focus to the body before layout effects run.
-    const lostFocus = focused.current && active === list.ownerDocument.body;
+    const lostFocus =
+      (focused.current || removedPanelFocus.current) && active === list.ownerDocument.body;
     if (lostFocus || list.contains(active) || hiddenPanel?.parentElement === list.parentElement) {
       const tab = list.querySelector<HTMLButtonElement>('[aria-selected="true"]');
       (tab ?? list).focus();
     }
-  }, [selected, unavailable]);
+  }, [selected, unavailable, removedPanelFocus]);
 
   const listProps = {
     ref,
@@ -115,10 +117,9 @@ function tabHandlers(
 }
 
 function TabList(props: TabListProps) {
-  const { items, prefix, selected, activationMode } = props;
+  const { items, prefix, selected } = props;
   const { label, orientation = 'horizontal', unsavedLabel = 'Unsaved changes' } = props;
-  const manual = activationMode === 'manual';
-  const { listProps, tabStop, setCursor } = useTabFocus(items, selected, manual);
+  const { listProps, tabStop, setCursor } = useTabFocus(props);
   const handlers = tabHandlers(props, setCursor);
 
   return (
@@ -164,14 +165,21 @@ function TabList(props: TabListProps) {
   );
 }
 
-type TabPanelProps = Pick<TabListProps, 'prefix' | 'selected' | 'select'> & {
+type TabPanelProps = Pick<TabListProps, 'prefix' | 'selected' | 'select' | 'removedPanelFocus'> & {
   item: TabItem;
   index: number;
 };
 
-function TabPanel({ item, index, prefix, selected, select }: TabPanelProps) {
+function TabPanel({ item, index, prefix, selected, select, removedPanelFocus }: TabPanelProps) {
   const hidden = item.value !== selected;
   const ref = useFieldReveal(hidden, item.disabled ? undefined : () => select(item.value));
+
+  useFocusEffect(() => {
+    const panel = ref.current!;
+    return () => {
+      if (panel.contains(panel.ownerDocument.activeElement)) removedPanelFocus.current = true;
+    };
+  }, [ref, removedPanelFocus]);
 
   return (
     <div
@@ -206,6 +214,11 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   const prefix = useId();
   const first = items.find((item) => !item.disabled)?.value;
   const [current, setCurrent] = useState(defaultValue ?? first);
+  const removedPanelFocus = useRef(false);
+  // Panel cleanup runs before removal. Clear the flag after the list handles this commit.
+  useFocusEffect(() => {
+    removedPanelFocus.current = false;
+  });
   if (!items.length) return null;
   const selected =
     items.find((item) => !item.disabled && item.value === (value ?? current))?.value ?? first;
@@ -227,6 +240,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
         label={label}
         items={items}
         prefix={prefix}
+        removedPanelFocus={removedPanelFocus}
         selected={selected}
         select={select}
       />
@@ -236,6 +250,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
           item={item}
           index={index}
           prefix={prefix}
+          removedPanelFocus={removedPanelFocus}
           selected={selected}
           select={select}
         />
