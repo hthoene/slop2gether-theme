@@ -87,12 +87,15 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
   const [limited, setLimited] = useState(false);
   const [range, setRange] = useState({ start: '2027-06-09', end: '' });
   const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
-  const meeting =
-    locale === 'ar-EG' ? 'اجتماع الفريق' : locale === 'de-DE' ? 'Teambesprechung' : 'Team meeting';
+  const events =
+    locale === 'ar-EG'
+      ? ['جولة في الموقع', 'اجتماع الفريق', 'ورشة التصميم', 'مراجعة المشروع', 'عرض توضيحي']
+      : locale === 'de-DE'
+        ? ['Rundgang', 'Teambesprechung', 'Designworkshop', 'Projektbesprechung', 'Produktdemo']
+        : ['Site tour', 'Team meeting', 'Design workshop', 'Project review', 'Product demo'];
   function dayMarker(day: string) {
-    return day === today || ['03', '09', '14', '16', '24'].includes(day.slice(-2))
-      ? meeting
-      : undefined;
+    const index = ['03', '09', '14', '16', '24'].indexOf(day.slice(-2));
+    return events[index] ?? (day === today ? events[1] : undefined);
   }
 
   const period =
@@ -133,6 +136,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
             dayCount={localizedDayCount(locale)}
             minDays={limited ? 3 : undefined}
             maxDays={limited ? 7 : undefined}
+            showEventList
             dayMarker={dayMarker}
             isDateDisabled={(day) => day === '2027-06-22'}
             value={range}
@@ -143,6 +147,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
         <Calendar
           label={label}
           {...calendar}
+          showEventList
           dayMarker={dayMarker}
           value={date}
           onValueChange={setDate}
@@ -151,10 +156,6 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
           }
         />
       )}
-      <span lang={locale} dir={dir}>
-        <span aria-hidden="true">━ </span>
-        {meeting}
-      </span>
       <div className="row" lang={locale} dir={dir}>
         <span>{mode === 'range' ? period : label}</span>
         <output>{selectionText()}</output>

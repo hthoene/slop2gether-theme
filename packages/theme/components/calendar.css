@@ -121,15 +121,6 @@
       }
     }
 
-    &[aria-description]::before {
-      content: '';
-      position: absolute;
-      inset-block-start: var(--s2g-focus-width);
-      inline-size: var(--s2g-space-3);
-      border-block-start: 0.2em solid currentColor;
-      border-radius: var(--s2g-radius-pill);
-    }
-
     &[aria-current='date'] {
       color: var(--s2g-accent-text);
       font-weight: var(--s2g-weight-bold);
@@ -154,6 +145,44 @@
     &:focus-visible {
       outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
       outline-offset: calc(-1 * var(--s2g-focus-width));
+    }
+  }
+
+  & button[aria-description]::before,
+  & dt::before {
+    content: '';
+    position: absolute;
+    inset-block-start: var(--s2g-focus-width);
+    inline-size: var(--s2g-space-3);
+    border-block-start: 0.2em solid currentColor;
+    border-radius: var(--s2g-radius-pill);
+  }
+
+  & > dl {
+    display: grid;
+    gap: var(--s2g-space-1);
+    margin: var(--s2g-space-3) 0 0;
+    padding-block-start: var(--s2g-space-2);
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+    font-size: var(--s2g-font-size-sm);
+    overflow-wrap: anywhere;
+
+    & > div {
+      display: grid;
+      grid-template-columns: var(--s2g-control-height) minmax(0, 1fr);
+      align-items: baseline;
+    }
+
+    & dt {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      padding-block-start: var(--s2g-space-2);
+      font-weight: var(--s2g-weight-semibold);
+    }
+
+    & dd {
+      margin: 0;
     }
   }
 
@@ -193,7 +222,8 @@
     row-gap: var(--s2g-space-2);
     margin-block-end: 0;
 
-    & + table {
+    & + table,
+    & ~ dl {
       display: none;
     }
   }
