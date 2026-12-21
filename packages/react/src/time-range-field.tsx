@@ -8,7 +8,7 @@ import { TimeField, type TimeFieldProps } from './time-field.js';
 export type TimeRange = { start: string; end: string };
 
 export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
-  Pick<TimeFieldProps, 'min' | 'max' | 'step' | 'required'> & {
+  Pick<TimeFieldProps, 'min' | 'max' | 'step' | 'disabledTimes' | 'required'> & {
     value: TimeRange;
     onValueChange: (range: TimeRange) => void;
     startLabel?: ReactNode;
@@ -40,13 +40,14 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       min,
       max,
       step,
+      disabledTimes,
       className,
       ...group
     },
     ref,
   ) {
     const messageId = useId();
-    const fieldProps = { form: group.form, min, max, step, required };
+    const fieldProps = { form: group.form, min, max, step, disabledTimes, required };
     const reversed = isTimeRangeReversed(value.start, value.end);
     const invalid = reversed && !allowOvernight;
 

@@ -17,7 +17,9 @@ function TimeRangeFieldDemo() {
       </label>
       <TimeRangeField
         legend="Support shift"
-        hint="Type HH:MM or use the clocks."
+        hint="Choose start and end times in 15-minute steps. Avoid 22:30 and the 23:00–01:00 break."
+        step={900}
+        disabledTimes={['22:30', '23:00-01:00']}
         startName="from"
         endName="to"
         allowOvernight={overnight}
