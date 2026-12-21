@@ -20,7 +20,7 @@ export function ButtonDemo() {
         <Button variant="primary" loading={adding} onClick={() => setAdding(true)}>
           Add copy
         </Button>
-        <Button onClick={() => setCopies(copies - 1)} disabled={adding || copies === 0}>
+        <Button onClick={() => setCopies(copies - 1)} aria-disabled={adding || copies === 0}>
           Remove one
         </Button>
         <Button

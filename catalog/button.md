@@ -61,7 +61,8 @@ after focus leaves. Guard the action itself if other controls can trigger it. On
 clear the busy state, restore the previous disabled state and report the outcome.
 
 To keep focus during loading, [LoadMore](load-more.md) uses `aria-disabled="true"` with
-`aria-busy="true"` for the same indicator. This requires an explicit guard in the click handler.
+`aria-busy="true"` for the same indicator. In plain HTML, cancel clicks explicitly because
+ARIA alone does not block activation.
 
 ## React
 
@@ -80,3 +81,8 @@ export function SaveButton({ saving }: { saving: boolean }) {
 Defaults to `variant="secondary"` and `type="button"`. Pass text and icons as children.
 Set `loading` from the form's pending state. While true it sets both `disabled` and `aria-busy`.
 When false or omitted, the supplied native attributes apply.
+
+Use `aria-disabled={true}` to keep an unavailable command in the tab order, for example after
+removing the last item. The React button blocks clicks from the pointer, Enter and Space before
+they reach click handlers or submit a form. Both `false` and `"false"` restore normal activation
+unless the button is natively disabled.

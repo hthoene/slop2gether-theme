@@ -44,7 +44,7 @@
     },
     {
       "name": "Button",
-      "useWhen": "Run an action or submit a form. Show loading or flag destructive actions like permanent deletion.",
+      "useWhen": "Run an action or submit a form. Show loading, flag destructive actions or retain focus when disabled.",
       "selector": ".s2g-button",
       "spec": "button.md"
     },
