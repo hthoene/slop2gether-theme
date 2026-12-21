@@ -236,6 +236,7 @@ article {
   border-radius: 0;
 
   & > summary {
+    padding-inline-end: var(--s2g-space-1);
     color: var(--s2g-text-secondary);
   }
 

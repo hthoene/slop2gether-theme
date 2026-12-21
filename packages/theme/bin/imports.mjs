@@ -1,5 +1,6 @@
 import console from 'node:console';
 import process from 'node:process';
+import { formatComponentImports } from './format-imports.mjs';
 
 export function printComponentImports(command, components) {
   const args = process.argv.slice(2);
@@ -12,14 +13,7 @@ export function printComponentImports(command, components) {
   }
 
   const remaining = new Set(args);
-  const css = ["@import '@slop2gether/theme/base.css';"];
-  const react = [];
-  for (const { name, spec } of components) {
-    if (!remaining.delete(name)) continue;
-    const slug = spec.replace(/\.md$/, '');
-    css.push(`@import '@slop2gether/theme/components/${slug}.css';`);
-    react.push(`import { ${name} } from '@slop2gether/react/${slug}';`);
-  }
+  const selected = components.filter(({ name }) => remaining.delete(name));
 
   if (remaining.size) {
     console.error(
@@ -29,5 +23,6 @@ export function printComponentImports(command, components) {
     return;
   }
 
-  console.log([...css, '', ...react].join('\n'));
+  const { css, react } = formatComponentImports(selected);
+  console.log(`${css}\n\n${react}`);
 }
