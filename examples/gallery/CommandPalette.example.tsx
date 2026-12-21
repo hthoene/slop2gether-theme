@@ -14,14 +14,21 @@ const commands = [
     group: 'Filter by status',
     label: 'Show all issues',
     keywords: 'reset filter',
+    shortcut: ['Alt', '1'],
   },
-  { value: 'Draft', group: 'Filter by status', label: 'Show drafts' },
-  { value: 'Scheduled', group: 'Filter by status', label: 'Show scheduled issues' },
+  { value: 'Draft', group: 'Filter by status', label: 'Show drafts', shortcut: ['Alt', '2'] },
+  {
+    value: 'Scheduled',
+    group: 'Filter by status',
+    label: 'Show scheduled issues',
+    shortcut: ['Alt', '3'],
+  },
   {
     value: 'Sent',
     group: 'Filter by status',
     label: 'Show sent issues',
     keywords: 'published',
+    shortcut: ['Alt', '4'],
   },
   { value: 'reverse', group: 'Sort', label: 'Reverse issue order', keywords: 'sort' },
 ];
@@ -49,6 +56,15 @@ function CommandPaletteDemo() {
         label="Newsletter commands"
         style={{ '--s2g-command-results-height': '17.5rem' }}
         items={commands}
+        onKeyDown={(event) => {
+          if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          if (event.defaultPrevented || event.nativeEvent.isComposing || event.repeat) return;
+          const command = commands.find(({ shortcut }) => shortcut?.[1] === event.key);
+          if (!command) return;
+          event.preventDefault();
+          event.currentTarget.close();
+          setFilter(command.value);
+        }}
         onAction={(action) => {
           if (action === 'reverse') setReverse(!reverse);
           else setFilter(action);

@@ -46,4 +46,5 @@ export function SearchHint() {
 ```
 
 Pass key names in display order. An empty array renders nothing. The ref, class and style
-target the outer `kbd`. For [ActionMenu](action-menu.md), pass `shortcut` on each relevant item.
+target the outer `kbd`. For [ActionMenu](action-menu.md)
+and [CommandPalette](command-palette.md), pass `shortcut` on each relevant item.

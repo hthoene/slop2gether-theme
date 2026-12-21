@@ -3,7 +3,7 @@
 Use this modal for searchable application actions. For a short contextual list use
 [ActionMenu](action-menu.md). For choosing a field value use [Combobox](combobox.md).
 Load the full theme or combine `base.css` with `components/command-palette.css`, which
-includes Dialog, SearchField and Button styles.
+includes Dialog, SearchField, Button and KeyboardShortcut styles.
 
 ## HTML
 
@@ -38,7 +38,13 @@ use the React component. Keep IDs unique across instances.
       <div role="listbox" id="actions" aria-labelledby="commands">
         <div role="group" aria-labelledby="status-filter">
           <h3 id="status-filter">Filter by status</h3>
-          <div role="option" aria-selected="true" id="drafts">Show drafts</div>
+          <div role="option" aria-selected="true" id="drafts">
+            Show drafts
+            <kbd class="s2g-keyboard-shortcut">
+              <span><kbd>Alt</kbd></span>
+              <span> + <kbd>2</kbd></span>
+            </kbd>
+          </div>
           <div role="option" aria-selected="false" id="sent">Show sent issues</div>
         </div>
       </div>
@@ -95,7 +101,12 @@ export function Issues() {
         label="Newsletter commands"
         items={[
           { value: 'Calendar', label: 'Open calendar', group: 'Navigate' },
-          { value: 'Drafts', label: 'Show drafts', group: 'Filter by status' },
+          {
+            value: 'Drafts',
+            label: 'Show drafts',
+            group: 'Filter by status',
+            shortcut: ['Alt', '2'],
+          },
           {
             value: 'Sent',
             label: 'Show sent issues',
@@ -114,6 +125,10 @@ export function Issues() {
 Set `group` to a localized heading on each related item. Ungrouped actions appear first,
 followed by groups in order of first appearance. Actions keep their order within each group.
 Search matches labels and keywords only. Omit `group` on all items for a flat list.
+
+Set `shortcut` to the keys of an existing application binding in display order. In HTML, place
+the [KeyboardShortcut](keyboard-shortcut.md) after the label inside the option. The hint wraps
+below the label when space is tight. The palette registers no shortcuts or extra focus stops.
 
 Pass only available actions with unique, stable string values. The application owns permissions
 and confirmation for destructive commands. The ref targets the native dialog. Keeping it mounted
