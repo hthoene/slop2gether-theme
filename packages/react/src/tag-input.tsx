@@ -1,4 +1,12 @@
-import { forwardRef, type RefObject, useId, useImperativeHandle, useRef, useState } from 'react';
+import {
+  forwardRef,
+  type ReactNode,
+  type RefObject,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { useFilterDisclosure, type FilterDisclosureOptions } from './filter-disclosure.js';
@@ -39,6 +47,7 @@ type EditorProps = DraftFieldProps &
 type TagLabels = {
   tagsLabel?: string;
   firstErrorLabel?: string;
+  goToDuplicateLabel?: string;
   moreWithErrorsLabel?: (count: number, errorCount: number) => string;
   tagError?: (tag: string) => string | null | undefined;
   readOnlyLabel?: string;
@@ -66,11 +75,14 @@ function validateTag(
 ) {
   const changed = tag !== original;
   const key = tagKey(tag, ignoreCase);
-  const duplicate =
-    changed && value.some((item) => item !== original && tagKey(item, ignoreCase) === key);
+  const match = changed
+    ? value.find((item) => item !== original && tagKey(item, ignoreCase) === key)
+    : undefined;
   const withinLimit = maxLength < 0 || tag.length <= maxLength;
-  return { duplicate, canCommit: changed && tag !== '' && !duplicate && withinLimit };
+  return { match, canCommit: changed && tag !== '' && match === undefined && withinLimit };
 }
+
+type DuplicateAction = (tag: string) => ReactNode;
 
 function TagEditor({
   input,
@@ -78,6 +90,7 @@ function TagEditor({
   onValueChange,
   addLabel = 'Add',
   duplicateMessage,
+  duplicateAction,
   ignoreCase,
   remaining,
   readOnly,
@@ -85,17 +98,19 @@ function TagEditor({
 }: EditorProps &
   Pick<ControlProps<'input'>, 'onPaste' | 'onInput'> & {
     remaining: number;
+    duplicateAction: DuplicateAction;
     input: RefObject<HTMLInputElement | null>;
   }) {
   const [draft, setDraft] = useState('');
   const duplicateId = useId();
   const text = readOnly ? '' : draft;
   const tag = text.trim();
-  const { duplicate, canCommit } = validateTag(tag, {
+  const { match, canCommit } = validateTag(tag, {
     value,
     ignoreCase,
     maxLength: field.maxLength,
   });
+  const duplicate = match !== undefined;
   const canAdd = remaining > 0 && canCommit;
   const descriptions = [field['aria-describedby'], duplicate && duplicateId];
 
@@ -131,8 +146,13 @@ function TagEditor({
           {addLabel}
         </Button>
       )}
-      <div id={duplicateId} role="status" dir="auto">
-        {duplicate && duplicateMessage}
+      <div role="status">
+        {duplicate && (
+          <span id={duplicateId} dir="auto">
+            {duplicateMessage}
+          </span>
+        )}
+        {duplicate && duplicateAction(match)}
       </div>
     </div>
   );
@@ -154,7 +174,8 @@ type TagItemProps = TagListProps & {
   error?: string | null;
   onRemove: () => void;
   focusTag: { current: FocusTarget | null };
-  firstErrorRef?: (item: HTMLLIElement | null) => void;
+  registerTarget?: (item: HTMLLIElement | null) => void;
+  duplicateAction: DuplicateAction;
 };
 
 function TagActions({
@@ -224,7 +245,7 @@ function TagItem(props: TagItemProps) {
   if (props.hidden) return null;
 
   function focusItem(item: HTMLLIElement | null) {
-    props.firstErrorRef?.(item);
+    props.registerTarget?.(item);
     const target = props.focusTag.current;
     if (!item || target?.tag !== tag) return;
     props.focusTag.current = null;
@@ -252,7 +273,7 @@ function TagItem(props: TagItemProps) {
     return (
       <li
         ref={focusItem}
-        tabIndex={props.firstErrorRef && (!props.editable || props.readOnly) ? -1 : undefined}
+        tabIndex={props.registerTarget && (!props.editable || props.readOnly) ? -1 : undefined}
       >
         <TagActions {...props} onEdit={edit} />
       </li>
@@ -260,7 +281,8 @@ function TagItem(props: TagItemProps) {
   }
 
   const next = draft.trim();
-  const { duplicate, canCommit: canSave } = validateTag(next, props, tag);
+  const { match, canCommit: canSave } = validateTag(next, props, tag);
+  const duplicate = match !== undefined;
   const error = duplicate ? props.duplicateMessage : next && props.tagError?.(next);
   const invalid = duplicate || Boolean(error);
   return (
@@ -294,17 +316,21 @@ function TagItem(props: TagItemProps) {
         {cancelLabel}
       </button>
       {invalid && (
-        <div id={errorId} dir="auto">
-          {error}
+        <div>
+          <span id={errorId} dir="auto">
+            {error}
+          </span>
+          {duplicate && props.duplicateAction(match)}
         </div>
       )}
     </li>
   );
 }
 
-function TagList({
+function useTagList({
   tagsLabel = 'Tags',
   firstErrorLabel,
+  goToDuplicateLabel,
   maxVisible,
   moreLabel = (count) => (count === 1 ? 'Show 1 more tag' : `Show ${count} more tags`),
   moreWithErrorsLabel = (count, errorCount) =>
@@ -316,8 +342,8 @@ function TagList({
   const { value, input, onValueChange, tagError } = props;
   const errors = tagError && value.map((tag) => tagError(tag));
   const firstError = firstErrorLabel && errors ? errors.findIndex(Boolean) : -1;
-  const errorTarget = useRef<HTMLElement | null>(null);
-  const pendingJump = useRef(false);
+  const targets = useRef(new Map<string, HTMLElement>());
+  const pendingJump = useRef<string | null>(null);
   const { visibleCount, withToggle, expand } = useFilterDisclosure(value.length, {
     maxVisible,
     moreLabel(count) {
@@ -327,23 +353,35 @@ function TagList({
     collapseLabel,
   });
 
-  function registerError(item: HTMLLIElement | null) {
-    errorTarget.current =
-      item && props.editable && !props.readOnly
-        ? item.querySelector<HTMLElement>('input, button')
+  function registerTarget(tag: string, item: HTMLLIElement | null) {
+    if (!item) {
+      targets.current.delete(tag);
+      return;
+    }
+    const target =
+      props.editable && !props.readOnly
+        ? (item.querySelector<HTMLElement>('input, button') ?? item)
         : item;
-    if (pendingJump.current && errorTarget.current) {
-      pendingJump.current = false;
-      errorTarget.current.focus();
+    targets.current.set(tag, target);
+    if (pendingJump.current === tag) {
+      pendingJump.current = null;
+      target.focus();
     }
   }
 
-  function jumpToError() {
-    if (errorTarget.current) errorTarget.current.focus();
+  function jumpToTag(tag: string) {
+    const target = targets.current.get(tag);
+    if (target) target.focus();
     else {
-      pendingJump.current = true;
+      pendingJump.current = tag;
       expand();
     }
+  }
+
+  function duplicateAction(tag: string) {
+    return (
+      goToDuplicateLabel && <Button onClick={() => jumpToTag(tag)}>{goToDuplicateLabel}</Button>
+    );
   }
 
   function remove(index: number) {
@@ -353,7 +391,7 @@ function TagList({
     onValueChange(value.filter((_, position) => position !== index));
   }
 
-  if (!value.length) return null;
+  if (!value.length) return { list: null, duplicateAction };
   const items = value.map((tag, index) => (
     <TagItem
       key={`tag-${tag}`}
@@ -362,13 +400,18 @@ function TagList({
       error={errors?.[index]}
       hidden={index >= visibleCount}
       focusTag={focusTag}
-      firstErrorRef={index === firstError ? registerError : undefined}
+      duplicateAction={duplicateAction}
+      registerTarget={
+        goToDuplicateLabel || index === firstError ? (item) => registerTarget(tag, item) : undefined
+      }
       onRemove={() => remove(index)}
     />
   ));
-  return (
+  const list = (
     <>
-      {firstError >= 0 && <Button onClick={jumpToError}>{firstErrorLabel}</Button>}
+      {firstError >= 0 && (
+        <Button onClick={() => jumpToTag(value[firstError])}>{firstErrorLabel}</Button>
+      )}
       <ul
         className="s2g-active-filters"
         role="list"
@@ -379,6 +422,7 @@ function TagList({
       </ul>
     </>
   );
+  return { list, duplicateAction };
 }
 
 export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function TagInput(
@@ -387,6 +431,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     onValueChange,
     tagsLabel,
     firstErrorLabel,
+    goToDuplicateLabel,
     tagError,
     readOnlyLabel = 'Read only',
     removeLabel,
@@ -441,6 +486,28 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
   const descriptions = [field['aria-describedby'], showCount && countId, showLimit && limitId];
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
+  const { list, duplicateAction } = useTagList({
+    input,
+    value,
+    onValueChange: updateTags,
+    maxLength: field.maxLength,
+    editable,
+    readOnly: field.readOnly,
+    maxVisible,
+    moreLabel,
+    moreWithErrorsLabel,
+    collapseLabel,
+    ignoreCase,
+    duplicateMessage,
+    goToDuplicateLabel,
+    tagsLabel,
+    firstErrorLabel,
+    tagError,
+    removeLabel,
+    editLabel,
+    saveLabel,
+    cancelLabel,
+  });
   return (
     <fieldset
       className={classes('s2g-tag-input', className)}
@@ -453,6 +520,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         remaining={remaining}
         ignoreCase={ignoreCase}
         duplicateMessage={duplicateMessage}
+        duplicateAction={duplicateAction}
         onPaste={field.readOnly ? undefined : onPaste}
         onInput={undoTags ? undefined : clearFeedback}
         placeholder={placeholder}
@@ -469,29 +537,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
           </bdi>
         </div>
       )}
-      <div aria-live="polite">
-        <TagList
-          input={input}
-          value={value}
-          onValueChange={updateTags}
-          maxLength={field.maxLength}
-          editable={editable}
-          readOnly={field.readOnly}
-          maxVisible={maxVisible}
-          moreLabel={moreLabel}
-          moreWithErrorsLabel={moreWithErrorsLabel}
-          collapseLabel={collapseLabel}
-          ignoreCase={ignoreCase}
-          duplicateMessage={duplicateMessage}
-          tagsLabel={tagsLabel}
-          firstErrorLabel={firstErrorLabel}
-          tagError={tagError}
-          removeLabel={removeLabel}
-          editLabel={editLabel}
-          saveLabel={saveLabel}
-          cancelLabel={cancelLabel}
-        />
-      </div>
+      <div aria-live="polite">{list}</div>
       {!field.readOnly && feedback}
       {undoTags && (
         <Button
