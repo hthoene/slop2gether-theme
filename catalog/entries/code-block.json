@@ -1,0 +1,6 @@
+{
+  "name": "CodeBlock",
+  "useWhen": "Show and copy code or commands with indentation intact. Scroll sideways to read long lines.",
+  "selector": ".s2g-code-block",
+  "spec": "code-block.md"
+}
