@@ -21,13 +21,13 @@ export type TimestampProps = Omit<ControlProps<'time'>, 'children' | 'dateTime'>
   };
 
 export const Timestamp = forwardRef<HTMLTimeElement, TimestampProps>(function Timestamp(
-  { value, locale, timeZone, compact, relative, now, className, ...props },
+  { value, locale, timeZone, compact, relative, relativeStyle, now, className, ...props },
   ref,
 ) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLSpanElement>(null);
-  const options = { locale, timeZone, compact, relative, now };
+  const options = { locale, timeZone, compact, relative, relativeStyle, now };
   const { dateTime, absolute, label, nextUpdate } = formatTimestamp(value, options);
   const hasDetails = label !== undefined;
 

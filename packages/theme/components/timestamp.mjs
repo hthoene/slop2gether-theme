@@ -8,7 +8,7 @@ const units = [
 
 export function formatTimestamp(
   value,
-  { locale, timeZone, compact, relative, now = Date.now() } = {},
+  { locale, timeZone, compact, relative, relativeStyle, now = Date.now() } = {},
 ) {
   const date = new Date(value);
   const dateTime = date.toISOString();
@@ -32,6 +32,7 @@ export function formatTimestamp(
     units.find(([, , minimum]) => Math.abs(delta) >= minimum) ?? units.at(-1);
   const count = Math.sign(delta) * Math.round(Math.abs(delta) / duration);
   const label = new Intl.RelativeTimeFormat(locale, {
+    style: relativeStyle,
     numeric: count === 0 ? 'auto' : 'always',
   }).format(count, unit);
 

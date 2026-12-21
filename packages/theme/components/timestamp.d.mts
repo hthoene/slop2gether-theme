@@ -3,6 +3,7 @@ export type TimestampOptions = {
   timeZone?: string;
   compact?: boolean;
   relative?: boolean;
+  relativeStyle?: Intl.RelativeTimeFormatOptions['style'];
   now?: number;
 };
 

@@ -17,8 +17,9 @@ function TimestampDemo() {
     locale,
     timeZone,
     compact: format === 'compact',
-    relative: format === 'relative',
-  };
+    relative: format === 'relative' || format === 'short',
+    relativeStyle: format === 'short' ? 'short' : 'long',
+  } as const;
 
   const saved = <Timestamp {...options} value={start - 5 * 60_000} />;
   const scheduled = <Timestamp {...options} value={start + 3 * 3_600_000} />;
@@ -46,6 +47,7 @@ function TimestampDemo() {
           { value: 'absolute', label: 'Full' },
           { value: 'compact', label: 'Compact' },
           { value: 'relative', label: 'Relative' },
+          { value: 'short', label: 'Short relative' },
         ]}
         value={format}
         onValueChange={setFormat}

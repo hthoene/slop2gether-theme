@@ -64,7 +64,11 @@ export function SavedAt() {
   locale's short date and time, without seconds or the zone name.
 - `relative` takes precedence over `compact`. Relative labels round to seconds, minutes, hours
   or 24-hour days. The zone only affects the clock reading.
-  React updates the label automatically. Pass `now` in Unix milliseconds for a fixed reference
+  Use `relativeStyle="short"` with `relative` for labels such as “5 min. ago” or “in 3 hr.”
+  In `formatTimestamp`, pass `{ relative: true, relativeStyle: 'short' }`.
+  `Intl.RelativeTimeFormat` supports `long` (default), `short` and `narrow`. Some locales use
+  the same wording for multiple styles.
+- React updates the label automatically. Pass `now` in Unix milliseconds for a fixed reference
   or to share a clock across many rows. For hydration, use the same reference on the server
   and client, then omit it to resume automatic updates.
 - Keep compact and relative timestamps outside links and buttons. Press Enter or Space, click or tap to
