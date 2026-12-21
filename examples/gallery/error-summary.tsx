@@ -4,8 +4,10 @@ import {
   Disclosure,
   ErrorSummary,
   FormField,
+  ResizablePanels,
   Tabs,
   TextField,
+  Typography,
   type FieldError,
 } from '@slop2gether/react';
 
@@ -37,6 +39,7 @@ function WorkspaceTabs({ workspace, email, errors }: WorkspaceTabsProps) {
   return (
     <Tabs
       label="Workspace settings"
+      style={{ padding: 'var(--s2g-space-2)' }}
       items={[
         {
           value: 'workspace',
@@ -60,6 +63,34 @@ function WorkspaceTabs({ workspace, email, errors }: WorkspaceTabsProps) {
         },
       ]}
     />
+  );
+}
+
+function WorkspacePanels(props: WorkspaceTabsProps) {
+  return (
+    <ResizablePanels
+      firstLabel="Workspace profile"
+      secondLabel="Settings"
+      collapsible={{
+        panel: 'second',
+        collapseLabel: 'Hide settings',
+        expandLabel: 'Show settings',
+      }}
+      defaultSize={40}
+      minSize={35}
+      maxSize={45}
+      style={{ '--s2g-panels-height': '16rem', '--s2g-panels-stacked-height': '35rem' }}
+    >
+      <div className="field-demo" style={{ padding: 'var(--s2g-space-2)' }}>
+        <FormField label="Display name">
+          <TextField defaultValue="Design team" />
+        </FormField>
+        <Typography variant="caption">
+          Hide settings with the arrow, select Check details, then follow an error link.
+        </Typography>
+      </div>
+      <WorkspaceTabs {...props} />
+    </ResizablePanels>
   );
 }
 
@@ -94,11 +125,11 @@ export function ErrorSummaryDemo() {
         heading={errors.length === 1 ? 'Check 1 field' : `Check ${errors.length} fields`}
         errors={errors}
       />
-      <WorkspaceTabs workspace={workspace} email={email} errors={errors} />
+      <WorkspacePanels workspace={workspace} email={email} errors={errors} />
       <Button type="submit" variant="primary">
         Check details
       </Button>
-      {attempt > 0 && !errors.length && <p role="status">Both fields are valid.</p>}
+      {attempt > 0 && !errors.length && <p role="status">All required fields are valid.</p>}
     </form>
   );
 }

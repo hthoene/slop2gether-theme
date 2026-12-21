@@ -121,6 +121,10 @@ again to restore the current split and edits, even after stacking. Toggling leav
 `onSizeChange` alone. At 0% or 100% use the separator to resize instead. The toggle appears only
 when both panels have space in the split.
 
+An [ErrorSummary](error-summary.md) link reopens the panel containing the invalid field and
+focuses it without discarding edits. If the separator hid the panel at 0% or 100%, the link
+requests the last split with both panels visible (initially 50%), subject to the current limits.
+
 Pass `resetLabel` to show the reset button and give it a localized name. Tab to
 the reset button and press Enter or Space, or tap it. Reset restores the first rendered percentage
 (from `size` or `defaultSize`) within the current limits. Changes to `size` do not move this target.

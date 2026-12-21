@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { tabNavigationTarget } from '@slop2gether/theme/components/tabs.mjs';
 import { classes, type ControlProps } from './control.js';
+import { useFieldReveal } from './field-reveal.js';
 
 export type TabItem = {
   value: string;
@@ -138,38 +139,8 @@ type TabPanelProps = Pick<TabListProps, 'prefix' | 'selected' | 'select'> & {
 };
 
 function TabPanel({ item, index, prefix, selected, select }: TabPanelProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const focusField = useRef<(() => void) | null>(null);
   const hidden = item.value !== selected;
-
-  useFocusEffect(() => {
-    const panel = ref.current!;
-    if (!hidden) {
-      focusField.current?.();
-      focusField.current = null;
-      return;
-    }
-
-    if (item.disabled) return;
-
-    function reveal(event: Event) {
-      const field = event.target;
-      if (!(field instanceof HTMLElement)) return;
-      const origin = panel.ownerDocument.activeElement;
-      focusField.current = () => {
-        if (
-          panel.ownerDocument.activeElement === origin ||
-          origin?.closest('[role="tabpanel"][hidden]')
-        ) {
-          field.focus();
-        }
-      };
-      select(item.value);
-    }
-
-    panel.addEventListener('s2g:reveal-field', reveal);
-    return () => panel.removeEventListener('s2g:reveal-field', reveal);
-  }, [hidden, item.disabled, item.value, select]);
+  const ref = useFieldReveal(hidden, item.disabled ? undefined : () => select(item.value));
 
   return (
     <div
