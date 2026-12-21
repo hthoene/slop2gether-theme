@@ -64,6 +64,7 @@ function UploadListDemo() {
         onRetry={(id) => update([id], 'uploading')}
         onPauseAll={(ids) => update(ids, 'paused')}
         onResumeAll={(ids) => update(ids, 'uploading')}
+        onCancelAll={(ids) => update(ids, 'canceled')}
         onRetryFailed={(ids) => update(ids, 'uploading')}
         onClearCompleted={clearCompleted}
       />
