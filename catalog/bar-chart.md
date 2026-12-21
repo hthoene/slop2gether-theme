@@ -11,7 +11,15 @@ above the minimum. Set each row's numeric value and repeat it as visible text wi
 
 ```html
 <div data-s2g-theme="keynote">
-  <dl class="s2g-bar-chart" aria-label="Visits by source" style="--s2g-bar-chart-max: 1000">
+  <dl
+    class="s2g-bar-chart"
+    aria-label="Visits by source"
+    style="--s2g-bar-chart-max: 1000; --s2g-bar-chart-target-value: 700"
+  >
+    <div data-target>
+      <dt><bdi>Target</bdi></dt>
+      <dd><bdi>700 visits</bdi></dd>
+    </div>
     <div style="--s2g-bar-chart-value: 840">
       <dt><bdi>Organic search</bdi></dt>
       <dd><bdi>840 visits</bdi></dd>
@@ -23,6 +31,11 @@ above the minimum. Set each row's numeric value and repeat it as visible text wi
   </dl>
 </div>
 ```
+
+For a shared goal, set `--s2g-bar-chart-target-value` on the list and include it in the scale.
+Use a leading `div[data-target]` for the label and formatted value so screen readers announce
+the goal once. Keep each reading in the last `bdi` of its `dd` to draw the marker on every bar,
+including grouped bars. Omit the target row and variable to hide the goal.
 
 For signed data, set a negative `--s2g-bar-chart-min`. Positive values extend from zero toward
 the inline end and negative values toward the inline start. Keep the sign in the text. The
@@ -66,6 +79,7 @@ export function Traffic() {
     <BarChart
       aria-label="Visits by source"
       max={1000}
+      target={{ label: 'Target', value: 700 }}
       items={[
         { id: 'search', label: 'Organic search', value: 840 },
         { id: 'newsletter', label: 'Email newsletter', value: 560 },
@@ -111,6 +125,9 @@ export function TrafficChange() {
 
 - Supply stable, unique IDs within each series. The scale includes zero and all finite readings.
   Optional finite `min` and `max` extend the range. Values beyond them expand the scale to avoid clipping.
+- Pass `target={{ label, value }}` with either data format. A finite target extends the scale
+  when needed and uses the same `formatValue` as readings. Nonfinite targets are ignored.
+  Set `--s2g-bar-chart-target` to change the color of the markers and the sample beside the label.
 - An empty array renders nothing. Zero has an empty bar. Nonfinite readings display an em dash
   and do not affect the scale. Use `formatValue` to localize finite readings.
 - Native attributes and the ref target the `dl`. Set `aria-labelledby` to a visible heading's ID

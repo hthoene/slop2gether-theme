@@ -12,6 +12,12 @@
     font-weight: var(--s2g-weight-medium);
   }
 
+  & > [data-target] > dt {
+    display: flex;
+    align-items: center;
+    gap: var(--s2g-space-2);
+  }
+
   & dd {
     margin: 0;
     text-align: end;
@@ -19,7 +25,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  &[data-grouped] > div {
+  &[data-grouped] > div:where(:not([data-target])) {
     display: grid;
     gap: var(--s2g-space-2);
     min-inline-size: 0;
@@ -52,13 +58,57 @@
   }
 
   &:not([data-grouped]) > div,
-  &[data-grouped] > div > dd {
+  & > [data-target],
+  &[data-grouped] > div:not([data-target]) > dd {
     display: grid;
     grid-template-columns: minmax(0, 1fr) fit-content(50%);
     align-items: baseline;
     gap: var(--s2g-space-1) var(--s2g-space-3);
     min-inline-size: 0;
+  }
 
+  & > [data-target] > dt::before,
+  & > [data-target] ~ div > dd > bdi:last-child::after {
+    content: '';
+    flex: none;
+    inline-size: 3px;
+    block-size: 1em;
+    border-radius: var(--s2g-radius-pill);
+    background: var(--s2g-bar-chart-target, var(--s2g-text));
+    outline: var(--s2g-border-width) solid var(--s2g-surface);
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: CanvasText;
+      outline-color: Canvas;
+    }
+  }
+
+  &:not([data-grouped]) > [data-target] ~ div,
+  &[data-grouped] > [data-target] ~ div > dd {
+    position: relative;
+
+    &:dir(rtl) {
+      --target-direction: rtl;
+    }
+  }
+
+  & > [data-target] ~ div > dd > bdi:last-child::after {
+    --position: calc(100% * (var(--s2g-bar-chart-target-value) - var(--lower)) / var(--range));
+
+    position: absolute;
+    direction: var(--target-direction, ltr);
+    inset-inline-start: clamp(0px, var(--position) - 1.5px, 100% - 3px);
+    inset-block-end: -2px;
+    block-size: calc(var(--s2g-bar-chart-height, var(--s2g-space-3)) + 4px);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: inset-inline-start var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+  }
+
+  &:not([data-grouped]) > div:not([data-target]),
+  &[data-grouped] > div:not([data-target]) > dd {
     &::before,
     &::after {
       content: '';
