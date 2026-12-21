@@ -1,0 +1,33 @@
+import { useState } from 'react';
+import { Button, PageHeader } from '@slop2gether/react';
+import type { Example } from './gallery';
+
+const monthLabel = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
+
+function PageHeaderDemo() {
+  const [month, setMonth] = useState(8);
+
+  return (
+    <PageHeader
+      heading="Community workshop schedule"
+      headingAs="h3"
+      description={
+        <span aria-live="polite">
+          {monthLabel.format(new Date(2026, month, 1))} · Riverside Arts Center
+        </span>
+      }
+      actions={
+        <>
+          <Button onClick={() => setMonth(month - 1)}>Previous month</Button>
+          <Button onClick={() => setMonth(month + 1)}>Next month</Button>
+        </>
+      }
+    />
+  );
+}
+
+export default {
+  group: 'Layout',
+  render: PageHeaderDemo,
+  icon: 'M3 5h9 M3 10h6 M16 5h5v5h-5z M3 16h18 M3 20h12',
+} satisfies Example;
