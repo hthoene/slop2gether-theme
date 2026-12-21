@@ -67,7 +67,9 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
           aria-disabled={atMin || undefined}
           onClick={() => !atMin && adjust(input.current!, 'stepDown')}
         >
-          −
+          <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor">
+            <path d="M3 8h10" strokeWidth="1.75" strokeLinecap="round" />
+          </svg>
         </Button>
         <Button
           aria-label={increaseLabel}
@@ -76,7 +78,9 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
           aria-disabled={atMax || undefined}
           onClick={() => !atMax && adjust(input.current!, 'stepUp')}
         >
-          +
+          <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor">
+            <path d="M3 8h10M8 3v10" strokeWidth="1.75" strokeLinecap="round" />
+          </svg>
         </Button>
       </div>
     </div>
