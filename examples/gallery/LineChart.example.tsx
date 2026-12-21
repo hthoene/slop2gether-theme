@@ -4,7 +4,7 @@ import type { Example } from './gallery';
 
 const readings = [
   { time: 6, today: -3, yesterday: -1 },
-  { time: 7, today: 0, yesterday: 2 },
+  { time: 7, today: 0, yesterday: 0 },
   { time: 10, today: 7, yesterday: null },
   { time: 12, today: 3, yesterday: 6 },
   { time: 14, today: 7, yesterday: 4 },
@@ -33,6 +33,7 @@ function formatTemperature(value: number) {
 function LineChartDemo() {
   const [day, setDay] = useState('Compare');
   const [interactive, setInteractive] = useState(true);
+  const [showDifference, setShowDifference] = useState(false);
   const [showTarget, setShowTarget] = useState(true);
   const [showRange, setShowRange] = useState(true);
   const [showZero, setShowZero] = useState(true);
@@ -58,6 +59,14 @@ function LineChartDemo() {
           <Switch
             checked={interactive}
             onChange={(event) => setInteractive(event.currentTarget.checked)}
+          />
+        </label>
+        <label className="row">
+          Show difference
+          <Switch
+            checked={showDifference}
+            disabled={day !== 'Compare'}
+            onChange={(event) => setShowDifference(event.currentTarget.checked)}
           />
         </label>
         <label className="row">
@@ -108,6 +117,8 @@ function LineChartDemo() {
       <LineChart
         label="Outdoor temperature"
         interactive={interactive}
+        showDifference={showDifference}
+        formatDifference={(value) => `${value > 0 ? '+' : ''}${formatTemperature(value)}`}
         min={-4}
         max={8}
         zeroLine={showZero}
