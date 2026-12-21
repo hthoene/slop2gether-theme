@@ -1,6 +1,6 @@
 {
   "name": "ActivityTimeline",
-  "useWhen": "Show events with timestamps, details and new activity labels. Choose the time zone and day heading level.",
+  "useWhen": "Show timestamps, formatted titles, details and new activity labels. Choose the time zone and day heading level.",
   "selector": ".s2g-activity-timeline",
   "spec": "activity-timeline.md"
 }

@@ -6,10 +6,12 @@ import {
   type DateRangeFieldProps,
   EmptyState,
   FormField,
+  Highlight,
   SearchField,
   Stack,
 } from '@slop2gether/react';
 import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
+import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
 
 type Activity = { id: string; dateTime: string; event: string; details?: string };
 type HistoryProps = { events: readonly Activity[]; presets?: DateRangeFieldProps['presets'] };
@@ -25,6 +27,28 @@ function prepareEvents(events: readonly Activity[]) {
     .sort((a, b) => b.dateTime.localeCompare(a.dateTime));
 }
 
+function matchingEvents(
+  timeline: ReturnType<typeof prepareEvents>,
+  query: string,
+  { start, end }: DateRangeFieldProps['value'],
+) {
+  const terms = query.match(/\S+/g) ?? [];
+  const patterns = terms.map(highlightPattern);
+  const matches = timeline.filter(
+    ({ day, event, details }) =>
+      (!start || day >= start) &&
+      (!end || day <= end) &&
+      patterns.every((pattern) => pattern.test(event) || pattern.test(details ?? '')),
+  );
+
+  if (!terms.length) return matches;
+  return matches.map((item) => ({
+    ...item,
+    event: <Highlight query={terms}>{item.event}</Highlight>,
+    details: item.details && <Highlight query={terms}>{item.details}</Highlight>,
+  }));
+}
+
 function HistoryResults({
   events,
   query,
@@ -38,16 +62,7 @@ function HistoryResults({
   const { start, end } = range;
   const invalid = (start && !isCalendarDate(start)) || (end && !isCalendarDate(end));
   const reversed = end && start > end;
-  const term = query.toLowerCase();
-  const matches =
-    invalid || reversed
-      ? []
-      : timeline.filter(
-          ({ day, event, details }) =>
-            (!start || day >= start) &&
-            (!end || day <= end) &&
-            `${event} ${details ?? ''}`.toLowerCase().includes(term),
-        );
+  const items = invalid || reversed ? [] : matchingEvents(timeline, query, range);
 
   return (
     <>
@@ -56,8 +71,8 @@ function HistoryResults({
           'Enter a valid date in YYYY-MM-DD format or clear the date filter.'
         ) : reversed ? (
           'Correct the date range to see events.'
-        ) : matches.length ? (
-          `${matches.length} of ${events.length} ${events.length === 1 ? 'event' : 'events'}`
+        ) : items.length ? (
+          `${items.length} of ${events.length} ${events.length === 1 ? 'event' : 'events'}`
         ) : (
           <EmptyState
             headingAs="h3"
@@ -72,7 +87,7 @@ function HistoryResults({
       </div>
       <ActivityTimeline
         aria-label="Activity by day"
-        items={matches}
+        items={items}
         groupByDay
         timeZone="UTC"
         locale="en-GB"
@@ -119,7 +134,7 @@ export function ActivityHistory({ events, presets }: HistoryProps) {
           setRange(allDates);
         }}
       />
-      <HistoryResults events={events} query={query.trim()} range={range} />
+      <HistoryResults events={events} query={query} range={range} />
     </Stack>
   );
 }
