@@ -55,7 +55,10 @@ export function connectColumnResize(handle, onWidthChange = (width) => applyWidt
   handle.addEventListener('pointerdown', start, { signal });
   handle.addEventListener('pointermove', move, { signal });
   handle.addEventListener('lostpointercapture', stop, { signal });
-  return () => controller.abort();
+  return () => {
+    controller.abort();
+    if (drag && handle.hasPointerCapture(drag.id)) handle.releasePointerCapture(drag.id);
+  };
 }
 
 function setStickyHeight(region, section, height) {

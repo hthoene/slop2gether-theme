@@ -154,6 +154,7 @@ function ReportFilters({ search, filters, formatSize, onChange, onClear }: Repor
 const initialWidths = { title: 160, file: 238, rows: 96, size: 108 };
 
 type ReportHeadersProps = {
+  headersLocked: boolean;
   stickyRowHeaders: boolean;
   widths: typeof initialWidths;
   onResize: (column: keyof typeof initialWidths, width: number) => void;
@@ -163,6 +164,7 @@ type ReportHeadersProps = {
 };
 
 function ReportHeaders({
+  headersLocked,
   optional,
   sort,
   onSort,
@@ -180,6 +182,7 @@ function ReportHeaders({
 
   function sorting(column: Sort['column']) {
     return {
+      'aria-disabled': headersLocked,
       direction: sort?.column === column ? sort.direction : undefined,
       sortHints: {
         ascending: 'Sort reports in ascending order',
@@ -434,6 +437,7 @@ export function DataTableDemo() {
     useReports();
   const [compact, setCompact] = useState(false);
   const [units, setUnits] = useState('decimal');
+  const [headersLocked, setHeadersLocked] = useState(false);
   const [stickyHeadings, setStickyHeadings] = useState(true);
   const [stickyTotal, setStickyTotal] = useState(true);
   const [stickyNames, setStickyNames] = useState(true);
@@ -460,7 +464,7 @@ export function DataTableDemo() {
           {...picker}
         />
         <Button
-          disabled={columns.every(({ id }) => widths[id] === initialWidths[id])}
+          disabled={headersLocked || columns.every(({ id }) => widths[id] === initialWidths[id])}
           onClick={() => setWidths(initialWidths)}
         >
           Reset column widths
@@ -487,6 +491,13 @@ export function DataTableDemo() {
           <Switch
             checked={stickyNames}
             onChange={(event) => setStickyNames(event.currentTarget.checked)}
+          />
+        </label>
+        <label>
+          Lock sorting and column widths
+          <Switch
+            checked={headersLocked}
+            onChange={(event) => setHeadersLocked(event.currentTarget.checked)}
           />
         </label>
         <label>
@@ -528,6 +539,7 @@ export function DataTableDemo() {
           stickyColumnHeaders={stickyHeadings}
           stickyFooter={stickyTotal}
           stickyRowHeaders={stickyNames}
+          headersLocked={headersLocked}
           widths={widths}
           onResize={(column, width) => setWidths((previous) => ({ ...previous, [column]: width }))}
         />

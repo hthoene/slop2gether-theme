@@ -161,6 +161,7 @@ decorative span for the direction indicator. Here the rows are already ordered b
 In React, `SortableHeader` calls `onSortChange` with alternating directions by default.
 Pass `undefined` as the direction for inactive columns. Native props and the ref target the `th`.
 The button keeps the column name and describes the next action with `aria-description`.
+While locked, the button omits the next action and keeps the current sort indicator.
 Translate any of the `ascending`, `descending` and `clear` messages through `sortHints`.
 
 To restore the original order on the third activation, provide `onSortClear`. It runs after
@@ -250,6 +251,12 @@ const disconnect = connectColumnResize(document.querySelector('.s2g-table-resize
 In React, pass a controlled `resize` object to `TableColumnHeader` or `SortableHeader`. The
 default bounds are 96 and 640 pixels. Keep widths by column ID, separate from sorting and
 selection, so hiding a column or changing pages preserves the user's adjustments.
+
+Set `aria-disabled` to `true` or `"true"` on a React `TableColumnHeader` or `SortableHeader`
+to lock that column. Its sort button and resize handle stay in the tab order. The header stops
+any active drag at the current width and ignores sorting, clearing and resizing until unlocked.
+Other columns remain independent. In plain HTML, mark the controls with `aria-disabled="true"`,
+ignore sort clicks and disconnect the resize handler. Reconnect it when unlocking.
 
 ```tsx
 import { useState } from 'react';
