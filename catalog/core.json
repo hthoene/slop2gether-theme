@@ -56,7 +56,7 @@
     },
     {
       "name": "ActionMenu",
-      "useWhen": "Group less frequent actions behind a button, with optional submenus for related commands.",
+      "useWhen": "Group less frequent actions behind a button and toggle settings in the menu or its submenus.",
       "selector": ".s2g-action-menu",
       "spec": "action-menu.md"
     },
