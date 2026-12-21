@@ -17,7 +17,9 @@ export const ChoiceCard = forwardRef<HTMLInputElement, ChoiceCardProps>(function
   const labelId = useId();
   const descriptionId = useId();
   const reasonId = useId();
-  const reason = props.disabled ? disabledReason?.trim() : undefined;
+  const unavailable =
+    props.disabled || props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+  const reason = unavailable ? disabledReason?.trim() : undefined;
   const descriptions = [
     description && descriptionId,
     reason && reasonId,

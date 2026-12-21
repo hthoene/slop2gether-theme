@@ -35,7 +35,7 @@
         background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
     }
 
-    &:hover:has(> input:enabled:not(:checked, [readonly])) {
+    &:hover:has(> input:enabled:not(:checked, [readonly], [aria-disabled='true'])) {
       border-color: var(--s2g-border-control);
       background: var(--s2g-surface-raised);
     }
@@ -45,7 +45,7 @@
       background: var(--s2g-accent-soft);
     }
 
-    &:has(> input:disabled) > span > span {
+    &:has(> input:is(:disabled, [aria-disabled='true']:not([readonly]))) > span > span {
       color: inherit;
     }
 
