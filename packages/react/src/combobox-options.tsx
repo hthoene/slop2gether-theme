@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
-export type ComboboxOption = { value: string; label: string; group?: string };
+export type ComboboxOption = { value: string; label: string; group?: string; disabled?: boolean };
 export type ComboboxSource = {
   options: readonly ComboboxOption[];
   loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ComboboxOption[]>;
@@ -69,13 +69,26 @@ export function useSuggestions(
   return response?.request === request ? response : { matches: [], groups: [], state: 'loading' };
 }
 
+export function enabledIndex(matches: readonly ComboboxOption[], start: number, step: 1 | -1) {
+  let index = start;
+  for (let count = 0; count < matches.length; count++) {
+    if (index < 0) index = matches.length - 1;
+    if (index >= matches.length) index = 0;
+    if (!matches[index].disabled) return index;
+    index += step;
+  }
+  return -1;
+}
+
 export function ResultOptions({
   results,
   listId,
+  unavailableLabel = 'Unavailable',
   choose,
 }: {
   results: ResultsSnapshot;
   listId: string;
+  unavailableLabel?: string;
   choose: (option: ComboboxOption) => void;
 }) {
   return results.groups.map(({ name, options, start }) => {
@@ -84,10 +97,12 @@ export function ResultOptions({
         role="option"
         key={option.value}
         id={listId + '-' + (start + index)}
+        aria-disabled={option.disabled}
         aria-selected={start + index === results.active}
         onClick={() => choose(option)}
       >
         {option.label}
+        {option.disabled && <small aria-hidden="true">{unavailableLabel}</small>}
       </div>
     ));
     if (!name) return rows;
@@ -103,6 +118,7 @@ export function ResultOptions({
 
 export type ResultLabels = {
   listLabel?: string;
+  unavailableLabel?: string;
   loadingMessage?: string;
   errorMessage?: string;
   emptyMessage?: string;

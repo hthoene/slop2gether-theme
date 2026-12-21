@@ -10,7 +10,7 @@ const destinations = [
   { value: 'EDI', label: 'Edinburgh', group: 'Northern Europe' },
   { value: 'LIS', label: 'Lisbon Humberto Delgado', group: 'Southern Europe' },
   { value: 'LCY', label: 'London City', group: 'Northern Europe' },
-  { value: 'LGW', label: 'London Gatwick', group: 'Northern Europe' },
+  { value: 'LGW', label: 'London Gatwick', group: 'Northern Europe', disabled: true },
   { value: 'LHR', label: 'London Heathrow', group: 'Northern Europe' },
   { value: 'MAD', label: 'Madrid–Barajas', group: 'Southern Europe' },
   { value: 'JFK', label: 'New York John F. Kennedy International', group: 'North America' },
@@ -38,7 +38,7 @@ function ComboboxDemo() {
     <div className="field-demo">
       <FormField
         label="Departure airport"
-        hint="Try “lin” across regions. Use ↑ and ↓, then Enter to choose or Escape to cancel."
+        hint="Try “London”. ↑ and ↓ skip unavailable airports. Enter selects and Escape cancels."
       >
         <Combobox
           options={destinations}
