@@ -14,9 +14,20 @@ function parse(text) {
 }
 
 export function isTimeRangeReversed(start, end) {
+  return getTimeRangeState({ start, end }) === 'orderError';
+}
+
+export function getTimeRangeState({ start, end, allowOvernight = false, maxMinutes }) {
   const from = parse(start);
   const to = parse(end);
-  return from !== null && to !== null && to < from;
+  if (from === null || to === null) return null;
+  const overnight = to < from;
+  if (overnight && !allowOvernight) return 'orderError';
+  const duration = to - from + (overnight ? day : 0);
+  if (Number.isInteger(maxMinutes) && maxMinutes > 0 && duration > maxMinutes * minute) {
+    return 'tooLong';
+  }
+  return overnight ? 'overnight' : null;
 }
 
 function digits(value, width = 2) {
