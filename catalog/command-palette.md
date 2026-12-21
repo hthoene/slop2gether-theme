@@ -38,6 +38,10 @@ use the React component. Keep IDs unique across instances.
       <div role="listbox" id="actions" aria-labelledby="commands">
         <div role="group" aria-labelledby="status-filter">
           <h3 id="status-filter">Filter by status</h3>
+          <div role="option" aria-selected="false" aria-disabled="true" id="sent">
+            Show sent issues
+            <small aria-hidden="true">Unavailable</small>
+          </div>
           <div role="option" aria-selected="true" id="drafts">
             Show drafts
             <kbd class="s2g-keyboard-shortcut">
@@ -45,13 +49,12 @@ use the React component. Keep IDs unique across instances.
               <span> + <kbd>2</kbd></span>
             </kbd>
           </div>
-          <div role="option" aria-selected="false" id="sent">Show sent issues</div>
         </div>
       </div>
       <div role="status"></div>
     </div>
     <div class="s2g-command-footer">
-      <span id="keys">↑ ↓ to navigate · Enter to run</span>
+      <span id="keys" aria-live="polite">↑ ↓ to navigate · Enter to run</span>
       <button class="s2g-button" type="button">Close</button>
     </div>
   </dialog>
@@ -61,14 +64,17 @@ use the React component. Keep IDs unique across instances.
 - Focus the trigger before calling `showModal()` so [Dialog](dialog.md) restores focus on
   dismissal. Keep search first in the tab order. Select the existing query on focus.
 - Match the trimmed query anywhere in a label or its keywords, ignoring case. Start with
-  the first match. Clear search restores the full list and focuses the field.
+  the first enabled match. Clear search restores the full list and focuses the field.
 - Optionally wrap related options in a `role="group"` labelled by its visible heading.
   Hide groups without matches. Keep ungrouped options directly in the listbox.
-- With focus in search, Up and Down wrap through actions across groups, skipping headings.
+- With focus in search, Up and Down wrap through enabled actions across groups.
   Keep `aria-activedescendant` and `aria-selected` in sync and scroll the active option into view.
   Preserve IME composition.
-  With no matches, remove `aria-activedescendant`, announce the empty message and ignore Enter.
-- Enter runs the active action. Clicking or tapping runs the chosen row. Close before
+- Keep disabled matches visible with `aria-disabled="true"`, `aria-selected="false"` and a text
+  label. Ignore clicks and taps on them. If no enabled match remains, remove
+  `aria-activedescendant` and ignore Enter. When all matches are disabled, replace
+  the keyboard hint with a polite announcement. Use the empty message only for zero matches.
+- Enter runs the active action. Clicking or tapping runs the chosen enabled row. Close before
   dispatching the command so the action can move focus to its destination.
 - Escape overrides [SearchField](search-field.md) clearing. Call `requestClose()` for Escape
   and Close. A backdrop click or tap also cancels. Never dispatch commands from a close event.
@@ -84,7 +90,7 @@ import { Button, CommandPalette } from '@slop2gether/react';
 
 export function Issues() {
   const palette = useRef<HTMLDialogElement>(null);
-  const [view, setView] = useState('Drafts');
+  const [view, setView] = useState('Sent');
   return (
     <div data-s2g-theme="daylight">
       <Button
@@ -102,16 +108,18 @@ export function Issues() {
         items={[
           { value: 'Calendar', label: 'Open calendar', group: 'Navigate' },
           {
-            value: 'Drafts',
-            label: 'Show drafts',
-            group: 'Filter by status',
-            shortcut: ['Alt', '2'],
-          },
-          {
             value: 'Sent',
             label: 'Show sent issues',
             group: 'Filter by status',
             keywords: 'published',
+            disabled: view === 'Sent',
+          },
+          {
+            value: 'Drafts',
+            label: 'Show drafts',
+            group: 'Filter by status',
+            shortcut: ['Alt', '2'],
+            disabled: view === 'Drafts',
           },
         ]}
         onAction={setView}
@@ -130,7 +138,9 @@ Set `shortcut` to the keys of an existing application binding in display order. 
 the [KeyboardShortcut](keyboard-shortcut.md) after the label inside the option. The hint wraps
 below the label when space is tight. The palette registers no shortcuts or extra focus stops.
 
-Pass only available actions with unique, stable string values. The application owns permissions
-and confirmation for destructive commands. The ref targets the native dialog. Keeping it mounted
-retains the query between uses. Localize `label`, `searchLabel`, `clearLabel`, `closeLabel`,
-`emptyMessage` and `hint` along with the items.
+Set `disabled: true` to keep an unavailable command searchable. The visible `unavailableLabel`
+(default “Unavailable”) replaces its shortcut. Apply the same guard to application shortcuts.
+Use unique, stable string values. The application owns permissions and confirmation for destructive
+commands. The ref targets the native dialog. Keeping it mounted retains the query between uses.
+Localize `label`, `searchLabel`, `clearLabel`, `closeLabel`, `emptyMessage`, `unavailableLabel`,
+`unavailableMessage` and `hint` along with the items.

@@ -49,6 +49,7 @@
   & [role='option'] {
     cursor: pointer;
 
+    &[aria-disabled='true'],
     &:has(> .s2g-keyboard-shortcut) {
       display: flex;
       flex-wrap: wrap;
@@ -56,7 +57,16 @@
       gap: var(--s2g-space-1) var(--s2g-space-2);
     }
 
-    &:not([aria-selected='true']):hover {
+    &[aria-disabled='true'] {
+      color: var(--s2g-text-muted);
+      cursor: not-allowed;
+
+      & > small {
+        font-size: var(--s2g-font-size-sm);
+      }
+    }
+
+    &:not([aria-selected='true'], [aria-disabled='true']):hover {
       background: color-mix(in srgb, currentColor 12%, var(--s2g-surface-raised));
     }
 
