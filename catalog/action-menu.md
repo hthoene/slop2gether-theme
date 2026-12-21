@@ -37,6 +37,10 @@ button. Use Select for choosing a value and links for navigation. Load `base.css
         Export as
       </button>
       <button type="button" role="menuitem" tabindex="-1" aria-disabled="true">Archive</button>
+      <hr class="s2g-divider" />
+      <button type="button" role="menuitem" tabindex="-1" data-variant="destructive">
+        Delete draft permanently
+      </button>
     </div>
   </div>
 </div>
@@ -65,6 +69,14 @@ Place a [divider](divider.md) between groups of actions at any menu level. Leave
 tab order and target only buttons for keyboard navigation and activation. In React, set
 `separatorBefore: true` on the first action of each new group. The first action on a level
 ignores this flag, even when a Back button precedes it.
+
+## Destructive commands
+
+Use `data-variant="destructive"` or React's `variant: 'destructive'` on a direct command at any
+level. Name what will be lost and whether the action is permanent in the visible label.
+The theme adds a decorative exclamation mark and keeps the warning visible on hover and focus.
+Group these commands last with a divider when practical. React ignores the variant on submenu
+openers and toggles. The application handles confirmation and deletion in `onAction`.
 
 ## Toggle settings
 
@@ -110,6 +122,12 @@ export function DraftActions() {
               { value: 'pdf', label: 'PDF document' },
               { value: 'md', label: 'Markdown' },
             ],
+          },
+          {
+            value: 'delete',
+            label: 'Delete draft permanently',
+            variant: 'destructive',
+            separatorBefore: true,
           },
         ]}
         onAction={(value) => {
