@@ -1,0 +1,6 @@
+{
+  "name": "Quotation",
+  "useWhen": "Quote a phrase within a sentence or set a passage apart with an optional speaker, work or source.",
+  "selector": ".s2g-quotation",
+  "spec": "quotation.md"
+}
