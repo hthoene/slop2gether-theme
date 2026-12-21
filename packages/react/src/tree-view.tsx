@@ -60,7 +60,7 @@ function navigate(event: KeyboardEvent<HTMLLIElement>, item: TreeViewItem, state
     if (item.children?.length && state.expanded.has(item.id)) state.toggle(item.id);
     else next = current.parentElement?.closest('[role="treeitem"]');
   } else if (key === 'Enter' || key === ' ') {
-    if (!event.repeat) state.select(item);
+    if (!event.repeat) state.activate(item);
   } else if (typing) next = matchLabel(rows, index, event, search, (row) => row.ariaLabel);
   else return;
 
@@ -87,7 +87,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
         onKeyDown={(event) => navigate(event, item, state)}
         aria-label={label}
         aria-expanded={open}
-        aria-selected={state.selected === id}
+        aria-selected={item.selectable === false ? undefined : state.selected === id}
         tabIndex={state.tabStop === id ? 0 : -1}
       >
         <div
@@ -97,7 +97,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
           onClick={(event) => {
             event.currentTarget.parentElement?.focus({ preventScroll: true });
             if ((event.target as Element).closest('[data-toggle]')) state.toggle(id);
-            else state.select(item);
+            else state.activate(item);
           }}
         >
           {open !== undefined && <span data-toggle="" aria-hidden="true" />}
@@ -148,7 +148,11 @@ function useTreeState({
   const visible = target == null ? undefined : visibleTarget(items, expanded, target);
   const tabStop = visible ?? items[0]?.id;
 
-  function select(item: TreeViewItem) {
+  function activate(item: TreeViewItem) {
+    if (item.selectable === false) {
+      if (item.children?.length && (!filter || filter.branches.has(item.id))) view.toggle(item.id);
+      return;
+    }
     if (item.id === selected) return;
     if (selectedId === undefined) setSelection(item.id);
     onSelectionChange?.(item);
@@ -159,7 +163,7 @@ function useTreeState({
     listProps,
     selected,
     tabStop,
-    select,
+    activate,
     search,
     setFocus,
     ...view,

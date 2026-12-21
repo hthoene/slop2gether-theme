@@ -24,11 +24,13 @@ const issues = [
     id: 'spring',
     label: 'Spring issue',
     icon: folder,
+    selectable: false,
     children: [
       {
         id: 'art',
         label: 'Artwork',
         icon: folder,
+        selectable: false,
         children: [cover, { id: 'map', label: 'Garden map.svg', icon: file }],
       },
       { id: 'intro', label: 'Welcome.md', icon: file },
@@ -38,11 +40,13 @@ const issues = [
     id: 'archive',
     label: 'Archive',
     icon: folder,
+    selectable: false,
     children: [
       {
         id: 'winter',
         label: 'Winter issue',
         icon: folder,
+        selectable: false,
         children: [
           { id: 'illustration', label: 'Cover illustration.svg', icon: file },
           { id: 'interview', label: 'Interview.md', icon: file },
@@ -59,7 +63,10 @@ function TreeViewDemo() {
   const [selected, setSelected] = useState<TreeViewItem>(cover);
   return (
     <Stack gap="small">
-      <Typography variant="caption">Search for “cover” to see matches in both issues.</Typography>
+      <Typography variant="caption">
+        Click a folder or press Enter to open or close it. Your file stays selected. Search for
+        “cover” to see both issues.
+      </Typography>
       <TreeView
         aria-label="Newsletter files"
         searchLabel="Search files and folders"

@@ -9,13 +9,7 @@ with `base.css`.
 ```html
 <div data-s2g-theme="daylight">
   <ul class="s2g-tree-view" role="tree" aria-label="Newsletter files">
-    <li
-      role="treeitem"
-      aria-label="Artwork"
-      aria-expanded="true"
-      aria-selected="false"
-      tabindex="-1"
-    >
+    <li role="treeitem" aria-label="Artwork" aria-expanded="true" tabindex="-1">
       <div class="s2g-tree-row">
         <span data-toggle aria-hidden="true"></span>
         <span><bdi>Artwork</bdi></span>
@@ -49,9 +43,12 @@ In plain HTML, implement these interactions before exposing the tree.
 - Right opens a closed branch or moves to its first child. Left closes an open branch
   or moves to the parent. Swap Left and Right for right-to-left layouts.
 - Clicking the arrow focuses and toggles the branch. Keep the selection and nested expansion
-  state when collapsing. Clicking elsewhere on the row focuses and selects the item.
-- Enter or Space selects the focused item. Update `aria-selected` on both affected items.
-  Prevent scrolling for handled keys and keep the focused row in view.
+  state when collapsing. Prevent scrolling for handled keys and keep the focused row in view.
+- Set `aria-selected` to `true` or `false` on selectable items. Clicking the rest of the row
+  focuses and selects the item. Enter or Space selects the focused item.
+- For a folder that only groups items, omit `aria-selected` and keep it focusable. Clicking
+  anywhere on its row, Enter or Space toggles the folder without changing the selection.
+  If a search hides all its children, the folder remains unselectable and has no toggle.
 
 ### Optional name filter
 
@@ -116,10 +113,11 @@ function FileTree() {
         {
           id: 'art',
           label: 'Artwork',
+          selectable: false,
           children: [{ id: 'cover', label: 'Cover.jpg' }],
         },
       ]}
-      defaultSelectedId="art"
+      defaultSelectedId="cover"
     />
   );
 }
@@ -130,6 +128,10 @@ unique across the tree, a plain text `label` and optional `icon` and `children`.
 An empty child array creates a leaf. An empty tree renders nothing. Branches start
 closed unless listed in `defaultExpandedIds`. Include all ancestors of a selection
 to show it initially.
+
+Items are selectable by default. Set `selectable: false` on individual folders to let
+people browse without changing the selected file or firing `onSelectionChange`. Children
+keep their own settings. Use only selectable IDs for the selection.
 
 To control expansion, pass `expandedIds` as a read-only set of branch IDs. It takes
 precedence over `defaultExpandedIds`. A toggle or bulk action calls `onExpansionChange`
