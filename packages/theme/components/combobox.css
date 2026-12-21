@@ -126,10 +126,6 @@
       font-size: var(--s2g-font-size-sm);
     }
 
-    &:not([aria-selected='true'], [aria-disabled='true']) > span > small {
-      color: var(--s2g-text-secondary);
-    }
-
     &[aria-disabled='true'] {
       display: flex;
       flex-wrap: wrap;
@@ -141,6 +137,10 @@
       & > small {
         font-size: var(--s2g-font-size-sm);
       }
+    }
+
+    &:not([aria-selected='true'], [aria-disabled='true']) > span > small {
+      color: var(--s2g-text-secondary);
     }
 
     &:not([aria-selected='true'], [aria-disabled='true']):hover {
