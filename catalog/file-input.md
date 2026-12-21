@@ -275,6 +275,7 @@ export function Attachments() {
         appendFiles
         pasteFiles
         duplicateHint="Possible duplicate"
+        firstErrorLabel="Go to first invalid file"
         removeInvalidLabel="Remove invalid files"
         clearAllLabel="Clear all attachments"
         previewImages
@@ -313,6 +314,11 @@ the combined selection. By default, each new selection replaces the previous one
 
 Pass a localized `duplicateHint` with `multiple` to flag possible duplicates. Omit it to
 disable the check. Hints update when files are added or removed, including with `appendFiles`.
+
+With `multiple`, set `firstErrorLabel` to a localized button label to focus the first file that
+fails `validateAccept`, `minFileSize` or `maxFileSize`. The focused row exposes its filename and
+messages to screen readers. The selection and order stay intact. Duplicate hints and limits on
+file count or total size alone do not show the button.
 
 With `multiple`, pass a localized `removeInvalidLabel` to offer a button when files fail
 `validateAccept`, `minFileSize` or `maxFileSize`. It removes only those files, returns focus to

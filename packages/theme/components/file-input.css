@@ -137,6 +137,11 @@
       color: var(--s2g-accent-text);
     }
 
+    & > li[tabindex]:focus {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: var(--s2g-focus-offset);
+    }
+
     & > li + li {
       margin-block-start: var(--s2g-space-2);
     }
