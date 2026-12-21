@@ -95,6 +95,16 @@ Copy [SignInForm](sign-in-form.tsx) from **Code examples** into a themed React a
 `sample` and pass an async `onSignIn(email, password)`. Resolve with `true` for success or
 `false` for invalid credentials. Reject when the service is unavailable.
 
+## Team invitations template
+
+Open `#example-team-invitations` under **Templates**. Paste one email address per line or
+press Enter after each address. Select a typo to correct it in place, choose a shared role
+and select **Simulate invitations**. The demo sends no email.
+
+Copy [TeamInvitations](team-invitations.tsx) from **Code examples** into a themed React app.
+Omit `initialEmails` to start empty. Adapt the roles and address checks to your team.
+The example requires a dotted domain and treats addresses as case-insensitive.
+
 ## Keyboard shortcuts template
 
 Choose **Templates** or open `#example-keyboard-shortcuts`. Select **Show keyboard shortcuts**
