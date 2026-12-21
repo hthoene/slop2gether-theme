@@ -1,6 +1,6 @@
 {
   "name": "ExpandableText",
-  "useWhen": "Preview long descriptions, highlight search matches and let readers expand or collapse them individually or together.",
+  "useWhen": "Preview long descriptions, highlight search matches and expand or collapse them individually or together. Lock individual previews while keeping group controls available.",
   "selector": ".s2g-expandable-text",
   "spec": "expandable-text.md"
 }

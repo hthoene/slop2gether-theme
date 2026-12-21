@@ -43,9 +43,11 @@ function ExpandableTextDemo() {
   const [search, setSearch] = useState('cafe print cover');
   const [ignoreAccents, setIgnoreAccents] = useState(true);
   const [lines, setLines] = useState('3');
+  const [locked, setLocked] = useState(false);
   const [expanded, setExpanded] = useState<string[]>([]);
   const allOpen = expanded.length === workshops.length;
   const previewProps = {
+    'aria-disabled': locked,
     lines: Number(lines),
     highlightQuery: search.split(/\s+/).filter(Boolean),
     ignoreAccents,
@@ -68,6 +70,9 @@ function ExpandableTextDemo() {
         value={lines}
         onValueChange={setLines}
       />
+      <SettingRow label="Lock individual previews">
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </SettingRow>
       <Stack direction="row" gap="small">
         <Button
           aria-disabled={allOpen}

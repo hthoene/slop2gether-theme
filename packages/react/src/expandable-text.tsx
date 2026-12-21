@@ -57,6 +57,7 @@ export const ExpandableText = forwardRef<HTMLDivElement, ExpandableTextProps>(
     ref,
   ) {
     const id = useId();
+    const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
     const { text, overflows, open, toggle } = useTextPreview(lines, expanded, onExpandedChange);
     const layout: ControlProps<'div'>['style'] =
       lines !== undefined && Number.isInteger(lines) && lines > 0
@@ -82,9 +83,10 @@ export const ExpandableText = forwardRef<HTMLDivElement, ExpandableTextProps>(
         <button
           type="button"
           aria-controls={id}
+          aria-disabled={locked || undefined}
           aria-expanded={open}
           hidden={!overflows}
-          onClick={toggle}
+          onClick={locked ? undefined : toggle}
         >
           <span>{expandLabel}</span>
           <span>{collapseLabel}</span>

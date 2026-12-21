@@ -62,14 +62,20 @@
       visibility: hidden;
     }
 
-    &:hover {
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
-    }
-
     &:focus-visible {
       outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
       outline-offset: var(--s2g-focus-offset);
     }
+  }
+
+  &[aria-disabled='true'] > button,
+  & > button[aria-disabled='true'] {
+    color: var(--s2g-text-muted);
+    cursor: not-allowed;
+  }
+
+  &:not([aria-disabled='true']) > button:not([aria-disabled='true']):hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 }
