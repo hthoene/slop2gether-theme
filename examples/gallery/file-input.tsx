@@ -68,6 +68,7 @@ export function FileInputDemo() {
           firstErrorLabel="Go to first invalid file"
           removeInvalidLabel="Remove invalid files"
           clearAllLabel="Clear all attachments"
+          undoRemovalLabel="Undo removal"
           previewImages
           dropLabel="Choose or drop files, or tab here to paste (Ctrl+V or ⌘V)"
           accept=".pdf,.png,application/pdf,image/png"

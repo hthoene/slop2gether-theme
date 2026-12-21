@@ -53,6 +53,7 @@ export type FileInputProps = FileValidation &
     firstErrorLabel?: string;
     invalidOnlyLabel?: string;
     removeInvalidLabel?: string;
+    undoRemovalLabel?: string;
     removeLabel?: (name: string, index: number) => string;
   };
 
@@ -178,12 +179,14 @@ function useDropZone({ dropLabel, ...props }: FileInputProps) {
   return { inputProps, prompt };
 }
 
-function useFileList(formId: string | undefined, appendFiles?: boolean) {
+function useFileList(formId: string | undefined, appendFiles?: boolean, allowUndo?: boolean) {
   const input = useRef<HTMLInputElement>(null);
   const lastSelection = useRef<FileList | null>(null);
   const [files, setFiles] = useState<File[]>([]);
+  const [beforeRemoval, setBeforeRemoval] = useState<File[] | null>(null);
 
   function sync(field: HTMLInputElement) {
+    setBeforeRemoval(null);
     lastSelection.current = field.files;
     setFiles(Array.from(field.files ?? []));
   }
@@ -192,9 +195,11 @@ function useFileList(formId: string | undefined, appendFiles?: boolean) {
     const field = input.current!;
     const form = field.form;
     if (!form) return;
-    function reset() {
+    function reset(event: Event) {
       // The browser clears the FileList after dispatching the cancelable reset event.
-      setTimeout(() => sync(field), 0);
+      setTimeout(() => {
+        if (!event.defaultPrevented) sync(field);
+      }, 0);
     }
     form.addEventListener('reset', reset);
     return () => form.removeEventListener('reset', reset);
@@ -209,19 +214,29 @@ function useFileList(formId: string | undefined, appendFiles?: boolean) {
     lastSelection.current = replaceFiles(field, [...previous, ...field.files]);
   }
 
-  function applyRemoval(remaining: File[], target?: HTMLButtonElement | null) {
+  function updateFiles(next: File[], target?: HTMLButtonElement | null) {
     const field = input.current!;
     if (
-      !field.files?.length ||
+      field.files?.length !== files.length ||
       field.files !== lastSelection.current ||
       field.matches(':disabled')
     ) {
       return;
     }
-    lastSelection.current = replaceFiles(field, remaining);
+    if (!next.length) {
+      clearFileSelection(field);
+      return true;
+    }
+    const list = replaceFiles(field, next);
+    lastSelection.current = list;
     (target ?? field).focus();
     field.dispatchEvent(new Event('input', { bubbles: true }));
     field.dispatchEvent(new Event('change', { bubbles: true }));
+    return field.files === list;
+  }
+
+  function applyRemoval(remaining: File[], target?: HTMLButtonElement | null) {
+    if (updateFiles(remaining, target) && allowUndo) setBeforeRemoval(files);
   }
 
   function removeFile(index: number, button: HTMLButtonElement, filter: HTMLButtonElement | null) {
@@ -234,7 +249,8 @@ function useFileList(formId: string | undefined, appendFiles?: boolean) {
     applyRemoval(remaining, target ?? (remaining.length ? filter : null));
   }
 
-  return { input, files, append, sync, removeFile, applyRemoval };
+  const undoRemoval = allowUndo && beforeRemoval ? () => updateFiles(beforeRemoval) : undefined;
+  return { input, files, append, sync, removeFile, applyRemoval, undoRemoval };
 }
 
 function useFileValidation(
@@ -311,6 +327,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     firstErrorLabel,
     invalidOnlyLabel,
     removeInvalidLabel,
+    undoRemovalLabel,
     removeLabel = (name) => `Remove ${name}`,
     validateAccept,
     fileCount,
@@ -328,7 +345,11 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   ref,
 ) {
   const { inputProps, prompt } = useDropZone(props);
-  const selection = useFileList(props.form, props.multiple && appendFiles);
+  const selection = useFileList(
+    props.form,
+    props.multiple && appendFiles,
+    props.multiple && !!undoRemovalLabel?.trim(),
+  );
   const { input, append, sync, removeFile } = selection;
   const [invalidOnly, setInvalidOnly] = useState(false);
   const filter = useRef<HTMLButtonElement>(null);
@@ -387,7 +408,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       />
       {prompt}
       {countStatus}
-      {(showFilter || jumpId || showRemoveInvalid || showClear) && (
+      {(showFilter || jumpId || showRemoveInvalid || showClear || selection.undoRemoval) && (
         <div className="s2g-file-actions">
           {showFilter && (
             <Button
@@ -421,9 +442,17 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
           {showClear && (
             <Button
               disabled={props.disabled}
-              onClick={() => clearFileSelection(input.current!, { allowSingle: !props.multiple })}
+              onClick={() => {
+                if (props.multiple) selection.applyRemoval([]);
+                else clearFileSelection(input.current!, { allowSingle: true });
+              }}
             >
               {actionLabel}
+            </Button>
+          )}
+          {selection.undoRemoval && (
+            <Button disabled={props.disabled} onClick={selection.undoRemoval}>
+              {undoRemovalLabel}
             </Button>
           )}
         </div>
