@@ -37,7 +37,7 @@ alongside the base and each control's CSS.
 - **Keyboard** — Tab visits enabled checkboxes and enters or leaves a radio set. Space selects
   a radio or toggles a checkbox. Arrow keys change the selected radio. Keep the legend free of
   controls so `disabled` on the fieldset disables all inputs and excludes them from submission.
-- **Layout** — Labels, hints and errors wrap. Adjust `--s2g-space-1` on the group to change spacing.
+- **Layout** — Labels, hints and errors wrap. Adjust `--s2g-space-2` on the group to change spacing.
 
 ## React
 

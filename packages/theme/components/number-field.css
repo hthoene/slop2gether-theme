@@ -13,12 +13,6 @@
 
   & .s2g-text-field {
     appearance: textfield;
-    font-variant-numeric: tabular-nums;
-
-    &:enabled[aria-disabled='true'] {
-      cursor: not-allowed;
-      opacity: 0.6;
-    }
 
     &::-webkit-inner-spin-button,
     &::-webkit-outer-spin-button {
@@ -44,13 +38,5 @@
   & .s2g-button {
     inline-size: var(--s2g-control-height);
     padding: 0;
-    font-size: var(--s2g-font-size-lg);
-
-    &:enabled[aria-disabled='true'] {
-      background: var(--s2g-surface-raised);
-      border-color: var(--s2g-border-control);
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
   }
 }

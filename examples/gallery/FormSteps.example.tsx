@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, DescriptionList, FormField, FormSteps, TextField } from '@slop2gether/react';
+import {
+  Button,
+  DescriptionList,
+  FormField,
+  FormSteps,
+  TextField,
+  Typography,
+} from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const steps = ['Event', 'Venue', 'Review'];
 
 function useStepFocus(step: number) {
   const field = useRef<HTMLInputElement>(null);
-  const review = useRef<HTMLHeadingElement>(null);
+  const review = useRef<HTMLElement>(null);
   const previous = useRef(step);
 
   useEffect(() => {
@@ -91,9 +98,9 @@ function FormStepsDemo() {
       />
       {step === steps.length ? (
         <>
-          <h3 ref={review} tabIndex={-1}>
+          <Typography as="h3" variant="heading" ref={review} tabIndex={-1}>
             {position} · Review
-          </h3>
+          </Typography>
           <ReviewDetails values={values} onEdit={editStep} />
         </>
       ) : (

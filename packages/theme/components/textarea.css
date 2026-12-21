@@ -2,6 +2,7 @@
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-textarea {
   display: block;
+  padding-block: var(--s2g-space-2);
   line-height: var(--s2g-line-height);
   resize: vertical;
   resize: block;

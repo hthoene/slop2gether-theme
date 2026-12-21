@@ -3,7 +3,7 @@
 Use for a single text value with explicit save and cancel actions. Load the base and
 `components/inline-edit.css`, which includes [Button](button.md), [FormField](form-field.md),
 [TextField](text-field.md) and [Textarea](textarea.md). Adjust `--s2g-inline-edit-gap` locally
-for action spacing.
+for spacing between the label, saved value and actions.
 
 ## Saved value
 

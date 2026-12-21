@@ -62,7 +62,7 @@
 
   & small {
     display: block;
-    margin-block-start: var(--s2g-space-1);
+    line-height: var(--s2g-line-height);
     color: var(--s2g-text-muted);
     font-size: var(--s2g-font-size-sm);
     font-weight: var(--s2g-weight-normal);
@@ -73,11 +73,12 @@
     place-items: center;
     flex: none;
     box-sizing: border-box;
-    min-inline-size: var(--s2g-space-8);
-    min-block-size: var(--s2g-space-8);
+    min-inline-size: var(--s2g-space-6);
+    min-block-size: var(--s2g-space-6);
     padding-inline: var(--s2g-space-1);
     border: var(--s2g-border-width) solid currentColor;
-    border-radius: var(--s2g-radius-pill);
+    border-radius: var(--s2g-radius-sm);
+    font-size: var(--s2g-font-size-sm);
     color: var(--s2g-success);
     font-variant-numeric: tabular-nums;
   }

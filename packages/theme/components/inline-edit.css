@@ -20,6 +20,7 @@
       flex: 1 1 7rem;
       min-inline-size: 0;
       white-space: pre-wrap;
+      font-variant-numeric: tabular-nums;
 
       &[data-empty='true'] {
         color: var(--s2g-text-muted);
@@ -35,11 +36,13 @@
     flex-basis: 100%;
   }
 
-  &:has(> strong) {
-    row-gap: var(--s2g-space-1);
+  & > div[aria-live] > span {
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
   }
 
   & > strong {
+    line-height: var(--s2g-line-height-tight);
     font-weight: var(--s2g-weight-semibold);
   }
 }

@@ -8,7 +8,6 @@
   & > legend {
     max-inline-size: 100%;
     padding: 0;
-    margin-block-end: var(--s2g-space-1);
-    font-weight: var(--s2g-weight-semibold);
+    margin-block-end: var(--s2g-space-2);
   }
 }

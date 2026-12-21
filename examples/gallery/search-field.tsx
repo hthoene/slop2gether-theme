@@ -61,9 +61,18 @@ export function SearchFieldDemo() {
       >
         <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
       </SettingRow>
-      <ul aria-busy={loading} style={{ minBlockSize: `${projects.length}lh` }}>
+      <ul
+        role="list"
+        aria-busy={loading}
+        style={{
+          margin: 0,
+          padding: 0,
+          listStyle: 'none',
+          minBlockSize: `calc(${projects.length} * (1lh + var(--s2g-space-2)))`,
+        }}
+      >
         {matches.map((name) => (
-          <li key={name}>
+          <li key={name} style={{ paddingBlock: 'var(--s2g-space-1)' }}>
             <Highlight query={term} ignoreAccents={ignoreAccents}>
               {name}
             </Highlight>
