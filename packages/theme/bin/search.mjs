@@ -18,8 +18,9 @@ function printUsage(print, command, usage, example, allowExamples) {
     print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
     print(`Example: ${command} --example react Button`);
   } else {
-    print(`Usage: ${command} [--json] --component <ComponentName>`);
-    print(`Example: ${command} --component Card`);
+    print(`Usage: ${command} [--json] --component <ComponentName> [search terms...]`);
+    print('Filter by variable name or CSS default. All terms must match, ignoring case.');
+    print(`Example: ${command} --component Card padding space`);
   }
 }
 
@@ -236,6 +237,20 @@ function searchTokens(tokens, query) {
     .sort((a, b) => Number(b.name === target) - Number(a.name === target));
 }
 
+function splitComponentQuery(components, query) {
+  const words = query.split(/\s+/);
+  const names = components.map(({ name }) => name.toLowerCase());
+  // Keep the longest catalog name so "avatar group" still resolves to AvatarGroup.
+  let end = 1;
+  let prefix = '';
+  for (const [index, word] of words.entries()) {
+    prefix += normalizeComponentName(word);
+    if (!names.some((name) => name.startsWith(prefix))) break;
+    if (names.includes(prefix)) end = index + 1;
+  }
+  return { name: words.slice(0, end).join(' '), terms: words.slice(end) };
+}
+
 export function findToken(command, components, catalog) {
   const { query, json, byComponent, list } = readQuery(
     command,
@@ -245,10 +260,18 @@ export function findToken(command, components, catalog) {
   let matches;
   let hint = 'No matching tokens. Try fewer words or a token name.';
   if (byComponent) {
-    const component = resolveComponent(components, query, json, 'Card');
+    const { name, terms } = splitComponentQuery(components, query);
+    const component = resolveComponent(components, name, json, 'Card');
     if (!component) return;
     matches = componentTokens(component, catalog);
     hint = `No public CSS variables found for ${component.name}.`;
+    if (matches.length && terms.length) {
+      matches = matches.filter(({ name, values }) => {
+        const text = [name, ...values.map(({ value }) => value)].join(' ').toLowerCase();
+        return terms.every((term) => text.includes(term));
+      });
+      hint = `No matching CSS variables for ${component.name}. Try another name or value.`;
+    }
   } else {
     const tokens = Array.from(themeTokens(), ([name, values]) => ({ name, values }));
     matches = list ? tokens : searchTokens(tokens, query);

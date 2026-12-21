@@ -45,8 +45,14 @@ Pass one catalog name to list the public variables used in that component's own 
 
 ```sh
 npm exec --offline -- s2g-find-token --component Card
-npm exec --offline -- s2g-find-token --json --component Card
+npm exec --offline -- s2g-find-token --component Card --s2g-card-background
+npm exec --offline -- s2g-find-token --json --component Card padding space
 ```
+
+Add words after the component name to filter by variable name or CSS default, as in the
+gallery. Every word must match somewhere in the same variable's name or values. For example,
+`padding space` finds `--s2g-card-padding` because its default is `var(--s2g-space-5)`.
+Each match keeps all its defaults and its position in the original order.
 
 Documented component variables come first, followed by the shared and mode-specific tokens
 referenced in the stylesheet. For example, `--s2g-card-background` defaults to
