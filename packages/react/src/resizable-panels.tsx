@@ -22,6 +22,7 @@ export type ResizablePanelsProps = Omit<ControlProps<'div'>, 'children'> & {
     panel: 'first' | 'second';
     collapseLabel: string;
     expandLabel: string;
+    error?: string | null;
   };
   resetLabel?: string;
   minSize?: number;
@@ -220,10 +221,12 @@ function usePanelToggle(
 
   const { panel, collapseLabel, expandLabel } = option;
   const label = collapsed ? expandLabel : collapseLabel;
+  const error = collapsed ? option.error?.trim() || undefined : undefined;
   const toggle = (
     <Button
       aria-label={label}
-      title={label}
+      aria-description={error}
+      title={error ? `${label} — ${error}` : label}
       aria-controls={panel === 'first' ? firstId : secondId}
       aria-expanded={!collapsed}
       onClick={() => setCollapsedPanel(collapsed ? undefined : panel)}
@@ -239,6 +242,11 @@ function usePanelToggle(
       >
         <path d={panel === 'first' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
       </svg>
+      {error && (
+        <span className="s2g-panel-error" aria-hidden="true">
+          !
+        </span>
+      )}
     </Button>
   );
   return { ...panels, toggle };
