@@ -87,11 +87,13 @@ export function ReportingPeriod() {
   return (
     <DateRangeField
       legend="Reporting period"
-      hint="Choose up to 7 days, starting and ending on weekdays."
+      hint="Choose 3 to 7 days, starting and ending on weekdays."
+      minDays={3}
       maxDays={7}
       isDateDisabled={isWeekend}
       presets={[
         { label: 'Fri–Thu', start: '2027-06-11', end: '2027-06-17' },
+        { label: 'Mon–Tue', start: '2027-06-14', end: '2027-06-15' },
         { label: 'Mon–Sun', start: '2027-06-14', end: '2027-06-20' },
         { label: 'Full month', start: '2027-06-01', end: '2027-06-30' },
       ]}
@@ -107,15 +109,15 @@ export function ReportingPeriod() {
 Store both strings on every change, including partial dates and empty strings. DateRangeField handles
 the order check and blocks native form submission while reversed. Set `startLabel`, `endLabel`
 and `orderError` to localize the text. Use `required` for both dates and indicate it in the legend.
-Pass `min` and `max` to limit both calendars. Equal dates are valid.
+Pass `min` and `max` to limit both calendars. Equal dates count as one day.
 The ref, `disabled` and group attributes target the fieldset. The `form` ID also reaches both inputs.
 
-Set `maxDays` to a positive integer to limit the number of calendar days. Both dates count,
-so June 11 through June 17 is seven days and `maxDays={1}` allows only the same date.
-Weekends count even when unavailable as endpoints. Daylight saving changes do not affect the count.
-Longer presets are disabled. A longer typed or picked range stays editable and blocks submission.
-The end field describes the limit. Set `maxDaysError` to translate the message.
-Omit `maxDays` for no length limit.
+Set `minDays`, `maxDays` or both to positive integers to limit the number of calendar days.
+Both dates count, so Monday through Wednesday meets `minDays={3}` and `maxDays={1}` allows
+only the same date. Weekends count even when unavailable as endpoints. Daylight saving changes
+do not affect the count. Presets outside the limits are disabled. A typed or picked range
+that is too short or too long stays editable and blocks submission. The end field explains
+the limit. Set `minDaysError` and `maxDaysError` to translate the messages.
 
 Pass the same `isDateDisabled(date)` rule as for DateField. Return `true` for a `YYYY-MM-DD`
 date to block it in both calendars. A typed unavailable date stays editable and blocks form

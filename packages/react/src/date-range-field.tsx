@@ -20,6 +20,8 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> & {
   startName?: string;
   endName?: string;
   orderError?: string;
+  minDays?: number;
+  minDaysError?: string;
   maxDays?: number;
   maxDaysError?: string;
   required?: boolean;
@@ -32,28 +34,32 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> & {
 
 type RangeRules = Pick<
   DateRangeFieldProps,
-  'min' | 'max' | 'maxDays' | 'isDateDisabled' | 'checkInteriorDates'
+  'min' | 'max' | 'minDays' | 'maxDays' | 'isDateDisabled' | 'checkInteriorDates'
 >;
 
 const dayMs = 86_400_000;
 
+function isDayLimit(days?: number): days is number {
+  return days !== undefined && Number.isInteger(days) && days > 0;
+}
+
 function rangeIssue(
   { start, end }: DateRange,
-  { min = '', max = '', maxDays, isDateDisabled, checkInteriorDates }: RangeRules,
+  { min = '', max = '', minDays, maxDays, isDateDisabled, checkInteriorDates }: RangeRules,
 ) {
   if (!isCalendarDate(start) || !isCalendarDate(end)) return 'invalid';
   if (start > end) return 'order';
-  if (maxDays !== undefined && Number.isInteger(maxDays) && maxDays > 0) {
-    const days = (Date.parse(end) - Date.parse(start)) / dayMs + 1;
-    if (days > maxDays) return 'length';
-  }
+  const startTime = Date.parse(start);
+  const endTime = Date.parse(end);
+  const days = (endTime - startTime) / dayMs + 1;
+  if (isDayLimit(minDays) && days < minDays) return 'tooShort';
+  if (isDayLimit(maxDays) && days > maxDays) return 'tooLong';
   if ((isCalendarDate(min) && start < min) || (isCalendarDate(max) && end > max)) {
     return 'invalid';
   }
   if (isDateDisabled?.(start) || isDateDisabled?.(end)) return 'invalid';
   if (checkInteriorDates && isDateDisabled) {
-    const stop = Date.parse(end);
-    for (let time = Date.parse(start) + dayMs; time < stop; time += dayMs) {
+    for (let time = startTime + dayMs; time < endTime; time += dayMs) {
       if (isDateDisabled(new Date(time).toISOString().slice(0, 10))) return 'disabled';
     }
   }
@@ -101,6 +107,8 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       startName,
       endName,
       orderError = 'Choose an end date on or after the start date.',
+      minDays,
+      minDaysError = `Choose at least ${minDays} calendar days, including both dates.`,
       maxDays,
       maxDaysError = maxDays === 1
         ? 'Choose the same start and end date.'
@@ -118,11 +126,12 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
   ) {
     const errorId = useId();
     const fieldProps = { form: group.form, min, max, required, isDateDisabled };
-    const rules = { min, max, maxDays, isDateDisabled, checkInteriorDates };
-    const issue = rangeIssue(value, checkInteriorDates ? rules : { maxDays });
+    const rules = { min, max, minDays, maxDays, isDateDisabled, checkInteriorDates };
+    const issue = rangeIssue(value, checkInteriorDates ? rules : { minDays, maxDays });
     let error = '';
     if (issue === 'order') error = orderError;
-    if (issue === 'length') error = maxDaysError;
+    if (issue === 'tooShort') error = minDaysError;
+    if (issue === 'tooLong') error = maxDaysError;
     if (issue === 'disabled') error = disabledDateError;
 
     return (
