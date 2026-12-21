@@ -19,6 +19,7 @@ export type CommandPaletteItem = {
   keywords?: string;
   group?: string;
   shortcut?: readonly string[];
+  disabled?: boolean;
 };
 
 export type CommandPaletteProps = Omit<
@@ -32,6 +33,8 @@ export type CommandPaletteProps = Omit<
   clearLabel?: string;
   closeLabel?: string;
   emptyMessage?: string;
+  unavailableLabel?: string;
+  unavailableMessage?: string;
   hint?: string;
 };
 
@@ -66,18 +69,16 @@ function useCommands(items: readonly CommandPaletteItem[], onAction: (value: str
   const [query, setQuery] = useState('');
   const [value, setValue] = useState<string>();
   const { groups, matches } = matchCommands(items, query);
-  const active = Math.max(
-    0,
-    matches.findIndex((item) => item.value === value),
-  );
-  const current = matches[active];
+  const enabled = matches.filter((item) => !item.disabled);
+  const current = enabled.find((item) => item.value === value) ?? enabled[0];
+  const active = matches.indexOf(current);
 
   useLayoutEffect(() => {
     if (dialog.current?.open) selected.current?.scrollIntoView({ block: 'nearest' });
   }, [active, current?.value, query]);
 
   function run(item: CommandPaletteItem) {
-    if (!dialog.current?.open) return;
+    if (item.disabled || !dialog.current?.open) return;
     dialog.current.close();
     onAction(item.value);
   }
@@ -97,7 +98,8 @@ function useCommands(items: readonly CommandPaletteItem[], onAction: (value: str
     } else if (current && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault();
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      setValue(matches[(active + step + matches.length) % matches.length].value);
+      const next = (enabled.indexOf(current) + step + enabled.length) % enabled.length;
+      setValue(enabled[next].value);
     }
   }
 
@@ -116,7 +118,7 @@ function CommandSearch({
   searchLabel,
   clearLabel,
 }: CommandControls & Pick<CommandPaletteProps, 'searchLabel' | 'clearLabel'>) {
-  const { selected, matches, active, query, filter, navigate } = commands;
+  const { selected, active, query, filter, navigate } = commands;
   return (
     <SearchField
       aria-label={searchLabel}
@@ -125,7 +127,7 @@ function CommandSearch({
       autoComplete="off"
       aria-autocomplete="list"
       aria-controls={id + '-list'}
-      aria-activedescendant={matches.length ? id + '-' + active : undefined}
+      aria-activedescendant={active >= 0 ? id + '-' + active : undefined}
       aria-describedby={id + '-hint'}
       value={query}
       onFocus={(event) => {
@@ -142,7 +144,8 @@ function CommandResults({
   id,
   commands,
   emptyMessage,
-}: CommandControls & { emptyMessage: string }) {
+  unavailableLabel,
+}: CommandControls & { emptyMessage: string; unavailableLabel: string }) {
   const { active, selected, groups, matches, run } = commands;
 
   function option(item: CommandPaletteItem, index: number) {
@@ -153,11 +156,16 @@ function CommandResults({
         id={id + '-' + index}
         role="option"
         aria-selected={index === active}
+        aria-disabled={item.disabled}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => run(item)}
       >
         {item.label}
-        {item.shortcut && <KeyboardShortcut keys={item.shortcut} />}
+        {item.disabled ? (
+          <small aria-hidden="true">{unavailableLabel}</small>
+        ) : (
+          item.shortcut && <KeyboardShortcut keys={item.shortcut} />
+        )}
       </div>
     );
   }
@@ -192,6 +200,8 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       clearLabel,
       closeLabel = 'Close',
       emptyMessage = 'No actions found. Try a different search.',
+      unavailableLabel = 'Unavailable',
+      unavailableMessage = 'All matches are unavailable.',
       hint = '↑ ↓ to navigate · Enter to run',
       className,
       ...props
@@ -200,7 +210,7 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
   ) {
     const id = useId();
     const commands = useCommands(items, onAction);
-    const { dialog } = commands;
+    const { dialog, matches, active } = commands;
     useImperativeHandle(ref, () => dialog.current!, []);
 
     return (
@@ -219,9 +229,16 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
           searchLabel={searchLabel}
           clearLabel={clearLabel}
         />
-        <CommandResults id={id} commands={commands} emptyMessage={emptyMessage} />
+        <CommandResults
+          id={id}
+          commands={commands}
+          emptyMessage={emptyMessage}
+          unavailableLabel={unavailableLabel}
+        />
         <div className="s2g-command-footer">
-          <span id={id + '-hint'}>{hint}</span>
+          <span id={id + '-hint'} aria-live="polite">
+            {matches.length > 0 && active < 0 ? unavailableMessage : hint}
+          </span>
           <Button onClick={() => dialog.current?.requestClose()}>{closeLabel}</Button>
         </div>
       </Dialog>

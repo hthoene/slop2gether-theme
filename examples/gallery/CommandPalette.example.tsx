@@ -8,7 +8,7 @@ const issues = [
   { title: 'A new workspace', status: 'Sent' },
 ];
 
-const commands = [
+const actions = [
   {
     value: 'All',
     group: 'Filter by status',
@@ -39,6 +39,10 @@ function CommandPaletteDemo() {
   const [reverse, setReverse] = useState(false);
   const visible = issues.filter(({ status }) => filter === 'All' || status === filter);
   if (reverse) visible.reverse();
+  const commands = actions.map((action) => ({
+    ...action,
+    disabled: action.value === 'reverse' ? visible.length < 2 : action.value === filter,
+  }));
 
   return (
     <>
@@ -60,7 +64,7 @@ function CommandPaletteDemo() {
           if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
           if (event.defaultPrevented || event.nativeEvent.isComposing || event.repeat) return;
           const command = commands.find(({ shortcut }) => shortcut?.[1] === event.key);
-          if (!command) return;
+          if (!command || command.disabled) return;
           event.preventDefault();
           event.currentTarget.close();
           setFilter(command.value);

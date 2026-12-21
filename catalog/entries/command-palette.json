@@ -1,6 +1,6 @@
 {
   "name": "CommandPalette",
-  "useWhen": "Search actions with optional groups and shortcuts. Run commands by keyboard or pointer.",
+  "useWhen": "Search actions with optional groups and shortcuts. Keep disabled commands visible and run available ones by keyboard or pointer.",
   "selector": ".s2g-command-palette",
   "spec": "command-palette.md"
 }
