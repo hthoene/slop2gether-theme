@@ -17,12 +17,15 @@ const requiredMessage = 'This field is required.';
 function validate(workspace: HTMLInputElement, email: HTMLInputElement) {
   const errors: FieldError[] = [];
   const workspaceId = workspace.value.trim();
-  if (workspaceId.length < 3) {
-    errors.push({
-      fieldId: workspace.id,
-      fieldLabel: 'Workspace ID',
-      message: workspaceId ? 'Use at least 3 characters.' : requiredMessage,
-    });
+  const messages = [];
+  if (!workspaceId) {
+    messages.push(requiredMessage);
+  } else {
+    if (workspaceId.length < 3) messages.push('Use at least 3 characters.');
+    if (!/^[a-z]/i.test(workspaceId)) messages.push('Start with a letter.');
+  }
+  if (messages.length) {
+    errors.push({ fieldId: workspace.id, fieldLabel: 'Workspace ID', message: messages });
   }
   if (!email.validity.valid) {
     errors.push({
@@ -55,7 +58,7 @@ function WorkspaceTabs({ workspace, email, errors }: WorkspaceTabsProps) {
           label: 'Workspace',
           panel: (
             <FormField label="Workspace ID (required)" error={errorFor(workspaceId)}>
-              <TextField ref={workspace} id={workspaceId} required />
+              <TextField ref={workspace} id={workspaceId} defaultValue="2a" required />
             </FormField>
           ),
         },
@@ -95,7 +98,7 @@ function WorkspacePanels(props: WorkspaceTabsProps) {
           <TextField defaultValue="Design team" />
         </FormField>
         <Typography variant="caption">
-          Hide settings with the arrow, select Check details, then follow an error link.
+          Select Check details, then change 2a to 2ab and finally to lab. Try hiding settings first.
         </Typography>
       </div>
       <WorkspaceTabs {...props} />
