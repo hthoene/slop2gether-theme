@@ -29,8 +29,14 @@ function PageCommands({ items, onAction, label, iconOnly }: SecondaryActions) {
     <>
       <div ref={secondary} className="s2g-page-header-secondary">
         <div>
-          {items.map(({ value, label, disabled }) => (
-            <Button key={value} value={value} disabled={disabled} onClick={() => onAction(value)}>
+          {items.map(({ value, label, disabled, variant }) => (
+            <Button
+              key={value}
+              value={value}
+              disabled={disabled}
+              variant={variant}
+              onClick={() => onAction(value)}
+            >
               {label}
             </Button>
           ))}

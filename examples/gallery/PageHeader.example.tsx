@@ -6,6 +6,7 @@ const monthLabel = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric
 
 function PageHeaderDemo() {
   const [month, setMonth] = useState(10);
+  const [hasVenue, setHasVenue] = useState(true);
 
   return (
     <PageHeader
@@ -13,7 +14,8 @@ function PageHeaderDemo() {
       headingAs="h3"
       description={
         <span aria-live="polite">
-          {monthLabel.format(new Date(2026, month, 1))} · Riverside Arts Center
+          {monthLabel.format(new Date(2026, month, 1))} ·{' '}
+          {hasVenue ? 'Riverside Arts Center' : 'No venue assigned'}
         </span>
       }
       actions={
@@ -26,8 +28,16 @@ function PageHeaderDemo() {
         items: [
           { value: 'previous', label: 'Previous month', disabled: month === 8 },
           { value: 'start', label: 'First month', disabled: month === 8 },
+          {
+            value: 'venue',
+            label: hasVenue ? 'Remove venue' : 'Restore venue',
+            variant: hasVenue ? 'destructive' : undefined,
+          },
         ],
-        onAction: (action) => setMonth(action === 'previous' ? month - 1 : 8),
+        onAction: (action) => {
+          if (action === 'venue') setHasVenue(!hasVenue);
+          else setMonth(action === 'previous' ? month - 1 : 8);
+        },
       }}
     />
   );

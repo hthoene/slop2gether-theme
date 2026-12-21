@@ -27,7 +27,8 @@ For optional overflow, keep the main action in place. Wrap the other buttons in
 `<div class="s2g-page-header-secondary"><div>…</div></div>` and put an
 [ActionMenu](action-menu.md) immediately after that wrapper inside the actions group.
 Give each button and its matching menu item the same unique `value`, label, availability
-and handler. Once the menu supports keyboard interaction, connect the wrapper:
+and handler. For destructive actions, set `data-variant="destructive"` on both elements.
+Once the menu supports keyboard interaction, connect the wrapper:
 
 ```js
 import { connectPageHeaderActions } from '@slop2gether/theme/components/page-header.mjs';
@@ -78,6 +79,7 @@ and the ref target the `header`.
 
 Keep the main action in `actions`. Pass a flat list of commands with stable, unique values
 in `secondaryActions.items`. Both presentations use the same `onAction` and `disabled` flags.
+Set `variant: 'destructive'` on an item to mark both its button and its menu entry.
 Use `iconOnly: true` for a compact trigger with an accessible `label`. Omit `secondaryActions`
 to keep the normal wrapping layout.
 
