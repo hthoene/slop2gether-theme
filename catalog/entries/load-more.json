@@ -1,0 +1,6 @@
+{
+  "name": "LoadMore",
+  "useWhen": "Append more results to a list in batches and retry failed requests without losing your place.",
+  "selector": ".s2g-load-more",
+  "spec": "load-more.md"
+}
