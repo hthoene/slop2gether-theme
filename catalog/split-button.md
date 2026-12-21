@@ -72,6 +72,9 @@ The main [Button](button.md) defaults to `variant="primary"` and `type="button"`
 and the ref target it. Only this button can submit a form. Set `disabled` or `loading` to block
 both controls. Disable individual menu items with `disabled`. An empty list leaves a single button.
 
+Accents matter by default. Set `ignoreAccents` to `true` to type
+`et` to focus Étude in the open menu. Typing moves focus without running the command.
+
 For items with a `shortcut`, pass `shortcutLabels={{ keyNames: { '⇧': 'Shift' } }}` to give the
 [ActionMenu](action-menu.md) a spoken name for the symbol while keeping it visible on the keycap.
 

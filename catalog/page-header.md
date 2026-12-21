@@ -83,6 +83,9 @@ Set `variant: 'destructive'` on an item to mark both its button and its menu ent
 Use `iconOnly: true` for a compact trigger with an accessible `label`. Omit `secondaryActions`
 to keep the normal wrapping layout.
 
+Accents matter by default. Set `secondaryActions.ignoreAccents` to `true` to type
+`ev` to focus Évora studio in the open menu. Typing moves focus without running the command.
+
 For items with a `shortcut`, pass `secondaryActions.shortcutLabels` to customize spoken key
 names in the compact [ActionMenu](action-menu.md). The inline buttons keep their plain labels.
 
