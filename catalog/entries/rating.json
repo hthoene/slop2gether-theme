@@ -1,0 +1,6 @@
+{
+  "name": "Rating",
+  "useWhen": "Show a star rating or let people choose a score with a mouse, touch or keyboard.",
+  "selector": ".s2g-rating",
+  "spec": "rating.md"
+}
