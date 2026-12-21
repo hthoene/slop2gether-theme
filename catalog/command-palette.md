@@ -22,7 +22,7 @@ use the React component. Keep IDs unique across instances.
         autocomplete="off"
         aria-label="Search actions"
         placeholder="Search actions"
-        value="issues show"
+        value="status issues show"
         aria-autocomplete="list"
         aria-controls="actions"
         aria-activedescendant="drafts"
@@ -37,7 +37,9 @@ use the React component. Keep IDs unique across instances.
     <div class="s2g-command-results" tabindex="-1">
       <div role="listbox" id="actions" aria-labelledby="commands">
         <div role="group" aria-labelledby="status-filter">
-          <h3 id="status-filter">Filter by status</h3>
+          <h3 id="status-filter">
+            <span class="s2g-highlight">Filter by <mark>status</mark></span>
+          </h3>
           <div role="option" aria-selected="false" aria-disabled="true" id="sent">
             <span class="s2g-highlight"><mark>Show</mark> sent <mark>issues</mark></span>
             <small aria-hidden="true">Unavailable</small>
@@ -63,9 +65,9 @@ use the React component. Keep IDs unique across instances.
 
 - Focus the trigger before calling `showModal()` so [Dialog](dialog.md) restores focus on
   dismissal. Keep search first in the tab order. Select the existing query on focus.
-- Split the query on whitespace. Each term must occur anywhere in the label or its keywords,
-  in any order. Ignore case and treat punctuation literally.
-- Pass the terms as an array to [Highlight](highlight.md) to mark matches in the label only.
+- Split the query on whitespace. Match every term against the command's group heading, label
+  or keywords in any order. Ignore case and treat punctuation literally.
+- Pass the terms as an array to [Highlight](highlight.md) to mark matches in headings and labels.
   Underline matches in the active row to preserve its contrast. Start with the first enabled match.
   Clear search restores the full list and focuses the field.
 - Optionally wrap related options in a `role="group"` labelled by its visible heading.
@@ -144,9 +146,9 @@ export function Issues() {
 
 Set `group` to a localized heading on each related item. Ungrouped actions appear first,
 followed by groups in order of first appearance. Actions keep their order within each group.
-Omit `group` on all items for a flat list. Search matches labels and keywords only.
-For example, “issues show” highlights both words in “Show sent issues”. Searching for
-“published show” finds the same command through its keyword and highlights only “Show”.
+Omit `group` on all items for a flat list. Searching for “status” shows every command in
+“Filter by status”. Searching for “status issues published” finds only “Show sent issues”
+through its keyword and highlights “status” in the heading and “issues” in the label.
 
 Pass `recentValues` in display order to move those commands above even the ungrouped actions
 while the trimmed query is empty. The first occurrence wins. Unknown values are ignored and
