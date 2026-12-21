@@ -275,6 +275,7 @@ export function Attachments() {
         appendFiles
         pasteFiles
         duplicateHint="Possible duplicate"
+        duplicatesOnlyLabel="Possible duplicates only"
         invalidOnlyLabel="Invalid only"
         firstErrorLabel="Go to first invalid file"
         removeInvalidLabel="Remove invalid files"
@@ -314,14 +315,19 @@ With `multiple`, set `appendFiles` to add each new selection, drop or paste afte
 The list keeps duplicate names in order. Limits, removal, `onChange` and form submission use
 the combined selection. By default, each new selection replaces the previous one.
 
-Pass a localized `duplicateHint` with `multiple` to flag possible duplicates. Omit it to
-disable the check. Hints update when files are added or removed, including with `appendFiles`.
+With `multiple`, pass a localized `duplicateHint` to flag each possible duplicate or
+`duplicatesOnlyLabel` to offer a filter with a count. Use either option or both. Each group
+includes its first match. Matches update after additions, removals and undo. The duplicate
+filter hides bulk removal actions and hides the jump button if the first invalid file is hidden.
 
 With `multiple`, pass a localized `invalidOnlyLabel` to show a toggle with the number of files
 that fail `validateAccept`, `minFileSize` or `maxFileSize`. Each file counts once. Duplicate hints
-and selection-wide limits do not count. Filtering hides the clear-all action and keeps the full
-selection, original removal indices, validation and totals. Removing the last invalid file restores
-the full list and returns focus to the toggle, or to the picker if no files remain.
+and selection-wide limits do not count.
+
+Only one filter can be active at a time. Both keep the full selection, original removal indices,
+validation and totals intact and hide the clear-all action. Press the active toggle again to
+show all files. When an individual removal leaves no matches, the full list returns and focus
+moves to the toggle, or to the picker if no files remain.
 
 With `multiple`, set `firstErrorLabel` to a localized button label to focus the first file that
 fails `validateAccept`, `minFileSize` or `maxFileSize`. The focused row exposes its filename and

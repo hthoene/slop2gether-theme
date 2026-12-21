@@ -37,6 +37,7 @@ export type FileInputProps = FileValidation &
     appendFiles?: boolean;
     pasteFiles?: boolean;
     duplicateHint?: string;
+    duplicatesOnlyLabel?: string;
     fileCount?: boolean | ((count: number, limit: number) => string);
     dropLabel?: string;
     previewImages?: boolean;
@@ -239,24 +240,16 @@ function useFileList(formId: string | undefined, appendFiles?: boolean, allowUnd
     if (updateFiles(remaining, target) && allowUndo) setBeforeRemoval(files);
   }
 
-  function removeFile(index: number, button: HTMLButtonElement, filter: HTMLButtonElement | null) {
-    const remaining = files.filter((_, position) => position !== index);
-    // The next visible file inherits this button, even across gaps in the selection.
-    const row = button.parentElement;
-    const target = row?.nextElementSibling
-      ? button
-      : row?.previousElementSibling?.querySelector('button');
-    applyRemoval(remaining, target ?? (remaining.length ? filter : null));
-  }
-
   const undoRemoval = allowUndo && beforeRemoval ? () => updateFiles(beforeRemoval) : undefined;
-  return { input, files, append, sync, removeFile, applyRemoval, undoRemoval };
+  return { input, files, append, sync, applyRemoval, undoRemoval };
 }
+
+type FileFilter = 'invalid' | 'duplicates';
 
 function useFileValidation(
   { input, files }: ReturnType<typeof useFileList>,
   describedBy: string | undefined,
-  invalidOnly: boolean,
+  filter: FileFilter | null,
   rules: FileInputProps,
 ) {
   const baseId = useId();
@@ -267,7 +260,8 @@ function useFileValidation(
         .map((part) => part.trim())
         .filter(Boolean)
     : [];
-  const duplicates = rules.duplicateHint ? getDuplicateFileIndices(files) : undefined;
+  const duplicates =
+    rules.duplicateHint || rules.duplicatesOnlyLabel ? getDuplicateFileIndices(files) : undefined;
   const rows = files.map((file, index) => ({
     file,
     index,
@@ -277,7 +271,11 @@ function useFileValidation(
   }));
   const errors = rows.filter((row) => row.error);
   const first = errors[0];
-  const visible = invalidOnly ? errors : rows;
+  let visible = rows;
+  if (filter === 'invalid') visible = errors;
+  if (filter === 'duplicates') visible = rows.filter(({ index }) => duplicates?.has(index));
+  const hiddenError =
+    filter === 'duplicates' && first && !duplicates?.has(first.index) ? first : undefined;
   const total = selectionTotal(files, rules, `${baseId}-total`);
   const count = selectionCount(files.length, rules, `${baseId}-count`);
   const message = first ? `${first.file.name}: ${first.error}` : count?.error || total.error;
@@ -288,7 +286,7 @@ function useFileValidation(
     return () => field.setCustomValidity('');
   }, [input, message]);
 
-  const descriptions = [describedBy];
+  const descriptions = [describedBy, hiddenError?.id];
   for (const row of visible) {
     if (row.error || row.hint) descriptions.push(row.id);
   }
@@ -298,6 +296,8 @@ function useFileValidation(
     rows,
     visible,
     invalidCount: errors.length,
+    duplicateCount: duplicates?.size ?? 0,
+    hiddenError,
     countStatus: count?.status,
     invalid: !!message,
     firstErrorId: first?.id,
@@ -313,6 +313,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     pasteFiles,
     appendFiles,
     duplicateHint,
+    duplicatesOnlyLabel,
     previewImages,
     showFileSize,
     showTotalSize,
@@ -350,12 +351,14 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     props.multiple && appendFiles,
     props.multiple && !!undoRemovalLabel?.trim(),
   );
-  const { input, append, sync, removeFile } = selection;
-  const [invalidOnly, setInvalidOnly] = useState(false);
-  const filter = useRef<HTMLButtonElement>(null);
-  const validation = useFileValidation(selection, inputProps['aria-describedby'], invalidOnly, {
+  const { input, append, sync } = selection;
+  const [filter, setFilter] = useState<FileFilter | null>(null);
+  const activeFilter = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const validation = useFileValidation(selection, inputProps['aria-describedby'], filter, {
     accept: props.accept,
     duplicateHint: props.multiple ? duplicateHint : undefined,
+    duplicatesOnlyLabel: props.multiple ? duplicatesOnlyLabel?.trim() : undefined,
     validateAccept,
     fileCount,
     maxFiles: props.multiple ? maxFiles : undefined,
@@ -372,16 +375,36 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     locale,
     binary,
   });
-  const { rows, visible, invalidCount, invalid, firstErrorId, describedBy, countStatus, total } =
+  const { rows, visible, invalid, firstErrorId, hiddenError, describedBy, countStatus, total } =
     validation;
-  const showFilter = props.multiple && invalidOnlyLabel?.trim() && rows.length > 0;
-  if (invalidOnly && (!showFilter || !invalidCount)) setInvalidOnly(false);
+  const filters = [
+    { type: 'invalid', label: invalidOnlyLabel, count: validation.invalidCount },
+    { type: 'duplicates', label: duplicatesOnlyLabel, count: validation.duplicateCount },
+  ] as const;
+  const available = filters.filter(({ label }) => props.multiple && rows.length && label?.trim());
+  if (filter && !available.some(({ type, count }) => type === filter && count)) setFilter(null);
   const errorTarget = useRef<HTMLLIElement>(null);
-  const jumpId = props.multiple && firstErrorLabel?.trim() ? firstErrorId : undefined;
-  const showRemoveInvalid = props.multiple && removeInvalidLabel && firstErrorId;
+  const jumpId =
+    props.multiple && firstErrorLabel?.trim() && !hiddenError ? firstErrorId : undefined;
+  const showRemoveInvalid =
+    props.multiple && removeInvalidLabel && firstErrorId && filter !== 'duplicates';
   const actionLabel = props.multiple ? clearAllLabel : clearLabel?.trim();
-  const showClear = actionLabel && rows.length > 0 && !invalidOnly;
+  const showClear = actionLabel && rows.length > 0 && !filter;
   useImperativeHandle(ref, () => input.current!, []);
+
+  function removeFile(index: number, position: number) {
+    const remaining = selection.files.filter((_, i) => i !== index);
+    // Removing one of a pair can also hide its remaining partner.
+    let next = Math.min(position, visible.length - 2);
+    if (filter === 'duplicates') {
+      const matches = getDuplicateFileIndices(remaining);
+      let before = 0;
+      for (const match of matches) if (match < index) before++;
+      next = Math.min(before, matches.size - 1);
+    }
+    const target = list.current?.children[next]?.querySelector('button');
+    selection.applyRemoval(remaining, target ?? activeFilter.current);
+  }
 
   return (
     <div className="s2g-file-input">
@@ -408,22 +431,32 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       />
       {prompt}
       {countStatus}
-      {(showFilter || jumpId || showRemoveInvalid || showClear || selection.undoRemoval) && (
+      {hiddenError && (
+        <span hidden id={hiddenError.id}>
+          {hiddenError.file.name}: {hiddenError.error}
+        </span>
+      )}
+      {(available.length > 0 ||
+        jumpId ||
+        showRemoveInvalid ||
+        showClear ||
+        selection.undoRemoval) && (
         <div className="s2g-file-actions">
-          {showFilter && (
+          {available.map(({ type, label, count }) => (
             <Button
-              ref={filter}
+              key={type}
+              ref={filter === type ? activeFilter : undefined}
               disabled={props.disabled}
-              aria-pressed={invalidOnly}
-              aria-disabled={!invalidCount}
-              variant={invalidOnly ? 'primary' : 'secondary'}
+              aria-pressed={filter === type}
+              aria-disabled={!count}
+              variant={filter === type ? 'primary' : 'secondary'}
               onClick={() => {
-                if (invalidCount) setInvalidOnly(!invalidOnly);
+                if (count) setFilter(filter === type ? null : type);
               }}
             >
-              {invalidOnlyLabel} ({invalidCount.toLocaleString(locale)})
+              {label} ({count.toLocaleString(locale)})
             </Button>
-          )}
+          ))}
           {jumpId && (
             <Button disabled={props.disabled} onClick={() => errorTarget.current?.focus()}>
               {firstErrorLabel}
@@ -457,7 +490,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
           )}
         </div>
       )}
-      <ul role="list" aria-live="polite">
+      <ul ref={list} role="list" aria-live="polite">
         {visible.map(({ file, index, id, error, hint }, position) => (
           <li
             key={position}
@@ -487,7 +520,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
                 disabled={props.disabled}
                 label={removeLabel(file.name, index)}
                 aria-describedby={error || hint ? `${id}-messages` : undefined}
-                onClick={(event) => removeFile(index, event.currentTarget, filter.current)}
+                onClick={() => removeFile(index, position)}
               >
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor">
                   <path d="M4 4l8 8M12 4l-8 8" strokeWidth="1.75" strokeLinecap="round" />
