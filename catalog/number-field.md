@@ -2,7 +2,7 @@
 
 Use for quantities and measurements that users can type or adjust in steps. Use
 [TextField](text-field.md) for numeric identifiers that must preserve leading zeros.
-Load the base, `components/number-field.css` (includes TextField and Button) and
+Load the base, `components/number-field.css` (includes AffixField, TextField and Button) and
 [FormField](form-field.md) styles.
 
 ```html
@@ -10,17 +10,20 @@ Load the base, `components/number-field.css` (includes TextField and Button) and
   <div class="s2g-form-field">
     <label for="weight">Weight (kg)</label>
     <div class="s2g-number-field">
-      <input
-        class="s2g-text-field"
-        id="weight"
-        name="weight"
-        type="number"
-        min="0.25"
-        max="20"
-        step="0.25"
-        value="1.75"
-        aria-describedby="weight-hint"
-      />
+      <div class="s2g-affix-field">
+        <input
+          class="s2g-text-field"
+          id="weight"
+          name="weight"
+          type="number"
+          min="0.25"
+          max="20"
+          step="0.25"
+          value="1.75"
+          aria-describedby="weight-hint"
+        />
+        <span aria-hidden="true">kg</span>
+      </div>
       <div>
         <button
           type="button"
@@ -49,7 +52,7 @@ Load the base, `components/number-field.css` (includes TextField and Button) and
 </div>
 <script>
   const weight = document.getElementById('weight');
-  const [less, more] = weight.nextElementSibling.children;
+  const [less, more] = weight.closest('.s2g-number-field').querySelectorAll('button');
 
   function canStep(direction) {
     const probe = weight.cloneNode();
@@ -81,6 +84,10 @@ Load the base, `components/number-field.css` (includes TextField and Button) and
 </script>
 ```
 
+- **Unit** — Use [AffixField](affix-field.md) for a short, fixed suffix. Include the unit in
+  the visible label and hide the repeated suffix from assistive technology. Only the number
+  is submitted (here `weight=1.75`). For a unitless count, place the input directly before
+  the button group without the wrapper or span.
 - **Limits** — Omit either bound if unnecessary. Use a positive `step` (default 1). Steps start
   at `min`, otherwise the HTML value attribute or zero. With `min="0"`, `max="10"` and
   `step="3"`, the last reachable value is 9. At 9, Increase is marked `aria-disabled="true"`
@@ -103,6 +110,7 @@ export function Weight() {
     <FormField label="Weight (kg)" hint="0.25–20 kg in 0.25 kg steps">
       <NumberField
         name="weight"
+        unit="kg"
         defaultValue={1.75}
         min={0.25}
         max={20}
@@ -115,7 +123,8 @@ export function Weight() {
 }
 ```
 
-The ref and native attributes target the input. For controlled editing, pass `value` and store
+Pass `unit` to display a fixed suffix. The ref and native attributes target the input.
+For controlled editing, pass `value` and store
 `event.currentTarget.value` in `onChange`, including the empty string. Button steps also trigger
 `onChange`. Localize `decreaseLabel` and `increaseLabel` (defaults “Decrease” and “Increase”) and
 include the field name when multiple number fields appear together.
