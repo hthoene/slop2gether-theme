@@ -13,7 +13,8 @@
     max-inline-size: 100%;
   }
 
-  & button {
+  & button,
+  & [data-fixed] {
     display: flex;
     align-items: center;
     gap: var(--s2g-space-2);
@@ -32,6 +33,15 @@
     white-space: normal;
     overflow-wrap: anywhere;
     text-align: start;
+  }
+
+  & [data-fixed] {
+    padding-inline: var(--s2g-space-3);
+    background: var(--s2g-surface-raised);
+    color: var(--s2g-text-secondary);
+  }
+
+  & button {
     cursor: pointer;
 
     @media (prefers-reduced-motion: no-preference) {

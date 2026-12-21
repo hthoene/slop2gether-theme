@@ -194,7 +194,7 @@
     },
     {
       "name": "ActiveFilters",
-      "useWhen": "Show active filters and let people remove them individually or clear all at once.",
+      "useWhen": "Show fixed filters and let people remove optional filters individually or all at once.",
       "selector": ".s2g-active-filters",
       "spec": "active-filters.md"
     },

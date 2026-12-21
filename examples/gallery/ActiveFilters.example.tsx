@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
-import { ActiveFilters, Button, SearchField } from '@slop2gether/react';
+import { type ActiveFilter, ActiveFilters, Button, SearchField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-const initial = [
+const initial: ActiveFilter[] = [
   { id: 'status', label: 'Open' },
+  { id: 'team', label: 'Design team', fixed: true },
   { id: 'priority', label: 'High priority' },
   { id: 'owner', label: 'Assigned to me' },
   { id: 'project', label: 'Project: International partner onboarding' },
@@ -33,8 +34,8 @@ function ActiveFiltersDemo() {
           if (id === 'query') setQuery('');
           else setFilters(filters.filter((filter) => filter.id !== id));
         }}
-        onClearAll={() => {
-          setFilters([]);
+        onClearAll={(remaining) => {
+          setFilters(remaining);
           setQuery('');
         }}
         emptyFocusRef={search}
