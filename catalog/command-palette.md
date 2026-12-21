@@ -105,10 +105,11 @@ use the React component. Keep IDs unique across instances.
   `aria-describedby`. Keep the shortcut or reason outside the span so it can wrap below.
 - Optionally wrap related options in a `role="group"` labelled by its visible heading.
   Hide groups without matches. Keep ungrouped options directly in the listbox.
-- When the trimmed query is empty, optionally move recent commands into a labelled group
-  above all other options. Restore their usual positions when filtering. While this group is
-  visible, you can offer a “Clear history” button in the footer outside the listbox. Restore
-  the usual groups and focus search without closing the dialog or running a command.
+- When the trimmed query is empty, optionally show pinned commands first, followed by recent
+  commands, then the remaining options. Show each command once. Restore the usual groups when
+  filtering. While the recent group is visible, you can offer a “Clear history” button in the
+  footer outside the listbox. Keep pinned commands in place and focus search without closing
+  the dialog or running a command.
 - With focus in search, Up and Down wrap through enabled actions across groups.
   Keep `aria-activedescendant` and `aria-selected` in sync and scroll the active option into view.
   Preserve IME composition.
@@ -168,6 +169,7 @@ export function Issues() {
             disabled: view === 'Drafts',
           },
         ]}
+        pinnedValues={['Calendar']}
         recentValues={recent}
         onClearRecent={() => setRecent([])}
         formatResults={(total, available) => `${available} of ${total} available`}
@@ -194,16 +196,19 @@ Use `description` for a short second line that distinguishes similar commands. S
 “show delivery” highlights “Show” in both labels and “delivery” in both descriptions.
 Keep synonyms that do not need to be displayed in `keywords`.
 
-Pass `recentValues` in display order to move those commands above even the ungrouped actions
-while the trimmed query is empty. The first occurrence wins. Unknown values are ignored and
-disabled commands stay visible. Localize the heading with `recentLabel` (default “Recently used”).
-The application controls history, including its length, persistence and updates from shortcuts.
+Pass `pinnedValues` and `recentValues` in display order. With an empty or whitespace-only query,
+pinned commands appear above recent commands, then ungrouped actions and the usual groups follow.
+The first occurrence wins within and across both lists. Unknown values are ignored and disabled
+commands stay visible. Localize the headings with `pinnedLabel` (default “Pinned”) and
+`recentLabel` (default “Recently used”). Search uses the original groups and their headings.
+
+The application controls pins and history, including persistence and updates from shortcuts.
 Pass `onClearRecent` to offer a button only when the recent group is visible. Clear
-`recentValues` in the callback and keep `items` intact so the result counts stay the same.
+`recentValues` in the callback and keep `pinnedValues` and `items` intact.
 Localize the button with `clearRecentLabel` (default “Clear history”).
 
 Pass `formatResults(total, available)` to show a localized count in the footer. Each matching
-command counts once, including recent commands. Group headings do not count. Only enabled
+command counts once, including pinned and recent commands. Group headings do not count. Only enabled
 commands contribute to `available`. When all matches are disabled, the same live region announces
 the count and `unavailableMessage` together. With no matches, only `emptyMessage` is announced.
 Omit the formatter to hide the count.
