@@ -2,10 +2,12 @@
 
 ## Use the theme
 
-1. Match the user's task to `useWhen` in the [core catalog](catalog/core.json) and
-   [individual entries](catalog/entries/). Resolve each chosen `spec` relative to `catalog/` and
-   read only those files. Each includes HTML, supported states and keyboard behavior. For the
-   combined `components` array, run `node tools/components.mjs` and read `catalog/manifest.json`.
+1. From the repository root, run `node tools/find-component.mjs choose several`. Replace
+   `choose several` with a component name or words describing its purpose. The search matches
+   all words regardless of case across names, selectors and `useWhen`. Read only the returned
+   `catalog/*.md` files you need for HTML, supported states and keyboard behavior.
+   To combine the [core catalog](catalog/core.json) and [individual entries](catalog/entries/),
+   run `node tools/components.mjs` and read `catalog/manifest.json`.
 2. Compose the native elements inside a `data-s2g-theme` container. Choose `keynote` for dark
    surfaces or `daylight` for light ones. Share one container across related controls. Replace
    sample labels, IDs and destinations. Keep data, permissions and event handlers in the application.
