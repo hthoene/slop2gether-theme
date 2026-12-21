@@ -12,14 +12,28 @@
   white-space: normal;
   overflow-wrap: anywhere;
 
-  & > span {
+  & > .s2g-keyboard-shortcut-spoken {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  & > .s2g-keyboard-shortcut-step {
+    flex-wrap: wrap;
+  }
+
+  & > span,
+  & > .s2g-keyboard-shortcut-step > span {
     display: inline-flex;
     align-items: center;
     max-inline-size: 100%;
     gap: var(--s2g-space-1);
   }
 
-  & > span > kbd {
+  & span > kbd {
     box-sizing: border-box;
     min-inline-size: var(--s2g-space-6);
     padding: calc(var(--s2g-space-1) / 2) calc(var(--s2g-space-3) / 2);

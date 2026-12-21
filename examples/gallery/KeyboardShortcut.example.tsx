@@ -1,16 +1,11 @@
 import { useState } from 'react';
-import { ActionMenu, KeyboardShortcut, Typography } from '@slop2gether/react';
+import { ActionMenu, DescriptionList, KeyboardShortcut, Typography } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const commands = [
-  { value: 'find', label: 'Find on page', shortcut: ['Ctrl', 'F'], hint: 'search this page' },
-  {
-    value: 'reopen',
-    label: 'Reopen tab',
-    shortcut: ['Ctrl', 'Shift', 'T'],
-    hint: 'reopen the last closed tab',
-  },
-  { value: 'print', label: 'Print', shortcut: ['Ctrl', 'P'], hint: 'print this page' },
+  { value: 'find', label: 'Find on page', shortcut: ['Ctrl', 'F'] },
+  { value: 'reopen', label: 'Reopen tab', shortcut: ['Ctrl', 'Shift', 'T'] },
+  { value: 'print', label: 'Print', shortcut: ['Ctrl', 'P'] },
 ];
 
 function KeyboardShortcutDemo() {
@@ -19,12 +14,32 @@ function KeyboardShortcutDemo() {
 
   return (
     <div className="field-demo">
-      <Typography aria-live="polite">
-        Press <KeyboardShortcut keys={command.shortcut} /> to {command.hint}.
-      </Typography>
       <Typography variant="caption">
-        Close the menu with <KeyboardShortcut keys={['Esc']} />.
+        Press keys joined by a plus sign together. Release them before the next step.
       </Typography>
+      <DescriptionList
+        items={[
+          {
+            id: 'editor',
+            label: 'Comment selection',
+            value: (
+              <KeyboardShortcut
+                sequence={[
+                  ['Ctrl', 'K'],
+                  ['Ctrl', 'C'],
+                ]}
+              />
+            ),
+          },
+          {
+            id: 'browser',
+            label: command.label,
+            value: <KeyboardShortcut keys={command.shortcut} />,
+          },
+          { id: 'menu', label: 'Close menu', value: <KeyboardShortcut keys={['Esc']} /> },
+        ]}
+        aria-live="polite"
+      />
       <ActionMenu
         label="Browser shortcuts"
         items={commands}
