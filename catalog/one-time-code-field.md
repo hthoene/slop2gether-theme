@@ -52,7 +52,8 @@ Pass a positive integer as `length` (default 6). Use `defaultValue` for an initi
 control the field with `value` and `onChange`. The ref points to the input.
 
 By default, `format="numeric"` keeps digits 0–9. Use `format="alphanumeric"` to also accept
-A–Z and a–z without changing case. Both formats filter typing and paste. Pasting a complete
+A–Z and a–z without changing case. Both formats convert Arabic-Indic, Persian and full-width
+digits to 0–9 before filtering typed or pasted text. Pasting a complete
 code replaces an existing draft, even with spaces or hyphens in the pasted code. Partial
 pastes edit the current selection up to the length limit.
 Use `readOnly` to allow copying or `disabled` to exclude the field from submission.

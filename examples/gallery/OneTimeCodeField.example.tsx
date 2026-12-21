@@ -4,14 +4,15 @@ import type { Example } from './gallery';
 
 const mixedCode = 'A7b2K9';
 const samples = [
-  { value: '024681', label: '6 digits' },
-  { value: '0315', label: '4 digits' },
-  { value: mixedCode, label: 'Letters & digits' },
+  { value: '024681', label: '6 digits', alternative: '٠٢٤٦٨١' },
+  { value: '0315', label: '4 digits', alternative: '۰۳۱۵' },
+  { value: mixedCode, label: 'Letters & digits', alternative: 'A７b２K９' },
 ];
 
 function OneTimeCodeFieldDemo() {
   const input = useRef<HTMLInputElement>(null);
-  const [sample, setSample] = useState(samples[0].value);
+  const [selected, setSelected] = useState(samples[0]);
+  const { value: sample, alternative } = selected;
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState(false);
   const value = drafts[sample] ?? '';
@@ -37,13 +38,13 @@ function OneTimeCodeFieldDemo() {
         items={samples}
         value={sample}
         onValueChange={(code) => {
-          setSample(code);
+          setSelected(samples.find((item) => item.value === code) ?? samples[0]);
           setChecked(false);
         }}
       />
       <FormField
         label="Verification code"
-        hint={`Try the sample code ${sample}.`}
+        hint={`Try ${sample} or ${alternative}.`}
         error={checked && !matches ? error : null}
       >
         <OneTimeCodeField
