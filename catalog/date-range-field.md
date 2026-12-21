@@ -176,9 +176,10 @@ and `orderError` to localize the text. Use `required` for both dates and indicat
 Pass `min` and `max` to limit both calendars. Equal dates count as one day.
 The ref, `disabled` and group attributes target the fieldset. The `form` ID also reaches both inputs.
 
-Set `readOnly` to prevent typing, calendar selection and preset changes. Both dates stay
-focusable and submit under `startName` and `endName`. Switching modes preserves drafts and
-the day count.
+Set `readOnly` to prevent typing, calendar selection, presets and clearing. Use
+`aria-disabled={true}` or `aria-disabled="true"` to apply the same restrictions and announce
+the group and both inputs as disabled. Either mode closes an open calendar and preserves
+drafts and the day count. Both dates stay focusable and submit under `startName` and `endName`.
 
 Set `dayCount` to show the inclusive count below the calendar grid for valid previews and
 below the inputs for complete, valid ranges. The preview line keeps its space when the count

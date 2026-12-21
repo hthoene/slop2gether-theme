@@ -82,6 +82,9 @@ function DateRangeFieldDemo() {
   const hasOneDate =
     Boolean(range.start) !== Boolean(range.end) && !error(range.start || range.end);
   const previewHint = weekdaysOnly && checkInterior ? conflictHint : emptyHint;
+  const lockedHint = german
+    ? 'Du kannst die gesperrten Datumswerte markieren und kopieren.'
+    : 'You can select and copy the locked dates.';
 
   const presets = [
     {
@@ -161,18 +164,19 @@ function DateRangeFieldDemo() {
           <Switch checked={limited} onChange={(event) => setLimited(event.currentTarget.checked)} />
         </label>
       </div>
-      {weekdaysOnly && (
-        <span lang={options.lang}>{checkInterior ? interiorHint : endpointHint}</span>
-      )}
-      <ChoiceForm label="Date range mode">
-        {(readOnly) => (
+      <ChoiceForm label="Date range mode" showAriaDisabled>
+        {(readOnly, ariaDisabled) => (
           <>
+            {weekdaysOnly && !readOnly && !ariaDisabled && (
+              <span lang={options.lang}>{checkInterior ? interiorHint : endpointHint}</span>
+            )}
             <DateRangeField
               readOnly={readOnly}
+              aria-disabled={ariaDisabled}
               {...weeks.options}
               {...options}
               {...labels}
-              hint={hasOneDate ? previewHint : labels.hint}
+              hint={readOnly || ariaDisabled ? lockedHint : hasOneDate ? previewHint : labels.hint}
               showEventList
               max={max}
               previewDayLimits
@@ -190,7 +194,7 @@ function DateRangeFieldDemo() {
               onValueChange={setRange}
             />
             <Button
-              disabled={readOnly}
+              disabled={readOnly || ariaDisabled}
               onClick={() => setRange({ start: range.end, end: range.start })}
             >
               Swap dates
