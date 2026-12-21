@@ -7,7 +7,9 @@
    all words regardless of case across names, [aliases](packages/theme/bin/component-aliases.json),
    selectors and `useWhen`. Try `modal` for Dialog or `color picker` for ColorField in the CLI
    or gallery. Run `node tools/find-component.mjs --full-text maxVisible` to include all
-   catalog text and code examples. Use `node tools/find-component.mjs --spec Button` to read
+   catalog text and code examples. To search only React examples with catalog line numbers,
+   run `node tools/find-component.mjs --code react --lines maxVisible`. Use `--code html` for HTML.
+   Use `node tools/find-component.mjs --spec Button` to read
    the full Markdown entry, including usage rules, keyboard behavior and examples.
    For code alone, run `node tools/find-component.mjs --example html Button` or
    `node tools/find-component.mjs --example react Button` with a single catalog name.
@@ -57,6 +59,7 @@ Only gallery examples link back to GitHub.
 npm exec --offline -- s2g-find-component --list --json
 npm exec --offline -- s2g-find-component choose several
 npm exec --offline -- s2g-find-component --full-text maxVisible
+npm exec --offline -- s2g-find-component --code react --lines maxVisible
 npm exec --offline -- s2g-find-component --token --s2g-surface
 npm exec --offline -- s2g-find-component --spec Button
 npm exec --offline -- s2g-find-component --example react Button

@@ -12,9 +12,13 @@ function printUsage(print, command, usage, example, allowExamples) {
   print(`Usage: ${command} [--json] --list`);
   if (allowExamples) {
     print(`Usage: ${command} [--json] --full-text [--lines] <search terms...>`);
-    print('Include catalog Markdown and code examples. All terms must match, ignoring case.');
+    print('Include catalog Markdown and code examples.');
+    print(`Usage: ${command} [--json] --code <html|react> [--lines] <search terms...>`);
+    print('Search only HTML or React (TSX) examples.');
+    print('Both searches require all terms to match one component, ignoring case.');
     print('Add --lines to show numbered catalog lines containing any search term.');
     print(`Example: ${command} --full-text --lines maxVisible`);
+    print(`Example: ${command} --code react --lines ArticleTags maxVisible`);
     print(`Usage: ${command} [--json] --token <variable>`);
     print(`Example: ${command} --token --s2g-surface`);
     print(`Usage: ${command} [--json] --spec <ComponentName>`);
@@ -46,31 +50,41 @@ function readCatalogFormat(args) {
     }
     return 'markdown';
   }
-  const index = args.indexOf('--example');
+  return readExampleFormat(args, '--example');
+}
+
+function readExampleFormat(args, option) {
+  const index = args.indexOf(option);
   if (index === -1) return;
   const format = args.splice(index, 2)[1];
-  if (!['html', 'react'].includes(format) || args.includes('--example')) {
-    console.error('Use --example once with html or react and a component name.');
+  if (!['html', 'react'].includes(format) || args.includes(option)) {
+    const query = option === '--example' ? 'a component name' : 'search terms';
+    console.error(`Use ${option} once with html or react and ${query}.`);
     process.exit(2);
   }
   return format;
 }
 
-function readFullText(args, format) {
+function readCatalogSearch(args, format) {
+  const code = readExampleFormat(args, '--code');
   const fullText = args.includes('--full-text');
   const lines = args.includes('--lines');
   if (fullText) args.splice(args.indexOf('--full-text'), 1);
   if (lines) args.splice(args.indexOf('--lines'), 1);
+  const scope = fullText ? 'full-text' : code;
   if (
-    (lines && !fullText) ||
-    (fullText && format) ||
+    (lines && !scope) ||
+    (scope && format) ||
+    (code && fullText) ||
     args.includes('--full-text') ||
     args.includes('--lines')
   ) {
-    console.error('Use --full-text once with search terms and optional --lines and --json.');
+    console.error(
+      'Use either --full-text or --code html|react with search terms and optional --lines and --json.',
+    );
     process.exit(2);
   }
-  return { fullText, lines };
+  return { scope, lines };
 }
 
 function readTokenOptions(args) {
@@ -122,7 +136,7 @@ function readQuery(command, usage, example, allowExamples = false) {
     return { token, json };
   }
   const format = allowExamples ? readCatalogFormat(args) : undefined;
-  const { fullText, lines } = allowExamples ? readFullText(args, format) : {};
+  const { scope, lines } = allowExamples ? readCatalogSearch(args, format) : {};
   const tokenOptions = allowExamples ? {} : readTokenOptions(args);
   const query = args
     .filter((arg) => arg !== '--json')
@@ -134,12 +148,12 @@ function readQuery(command, usage, example, allowExamples = false) {
   }
   if (!query || query === '--help' || query === '-h') {
     const needsQuery =
-      json || format || fullText || tokenOptions.byComponent || tokenOptions.includeValues;
+      json || format || scope || tokenOptions.byComponent || tokenOptions.includeValues;
     const print = needsQuery && !query ? console.error : console.log;
     printUsage(print, command, usage, example, allowExamples);
     process.exit(query ? 0 : 2);
   }
-  return { query, json, format, fullText, lines, ...tokenOptions };
+  return { query, json, format, scope, lines, ...tokenOptions };
 }
 
 function printMatches(matches, json, noMatches, format) {
@@ -158,13 +172,20 @@ export function readExamples(path) {
   return extractExamples(readFileSync(path, 'utf8'));
 }
 
+function exampleBlocks(source) {
+  const blocks = [];
+  for (const match of source.matchAll(/^```(\w+)\r?\n([\s\S]*?)^```\r?$/gm)) {
+    const [, tag, text] = match;
+    if (!['html', 'tsx'].includes(tag) || !text.trim()) continue;
+    const line = source.slice(0, match.index).split('\n').length + 1;
+    blocks.push({ format: tag === 'html' ? 'html' : 'react', text, line });
+  }
+  return blocks;
+}
+
 function extractExamples(source) {
   const examples = { html: [], react: [] };
-  for (const [, tag, code] of source.matchAll(/^```(\w+)\r?\n([\s\S]*?)^```\r?$/gm)) {
-    if (!code.trim()) continue;
-    if (tag === 'html') examples.html.push(code.trimEnd());
-    if (tag === 'tsx') examples.react.push(code.trimEnd());
-  }
+  for (const { format, text } of exampleBlocks(source)) examples[format].push(text.trimEnd());
   return examples;
 }
 
@@ -204,16 +225,17 @@ function resolveComponent(components, query, json, example) {
   return component;
 }
 
-function matchingLines(markdown, terms) {
-  return markdown.split(/\r?\n/).flatMap((text, index) => {
+function matchingLines({ text: source, line }, terms) {
+  return source.split(/\r?\n/).flatMap((text, index) => {
     const lower = text.toLowerCase();
-    return terms.some((term) => lower.includes(term)) ? [{ line: index + 1, text }] : [];
+    return terms.some((term) => lower.includes(term)) ? [{ line: line + index, text }] : [];
   });
 }
 
-function searchComponents(components, query, catalogDirectory, lines) {
+function searchComponents(components, query, catalogDirectory, scope, lines) {
   const terms = query.split(/\s+/);
   const target = normalizeComponentName(query);
+  const codeOnly = scope === 'html' || scope === 'react';
 
   function rank({ name }) {
     const lower = name.toLowerCase();
@@ -225,11 +247,15 @@ function searchComponents(components, query, catalogDirectory, lines) {
   return components
     .flatMap((component) => {
       const { name, selector, useWhen, spec } = component;
-      const markdown = catalogDirectory ? readFileSync(join(catalogDirectory, spec), 'utf8') : '';
-      const fields = [name, selector, useWhen, ...(aliases[name] ?? []), markdown];
-      const text = fields.join(' ').toLowerCase();
+      const markdown = scope ? readFileSync(join(catalogDirectory, spec), 'utf8') : '';
+      const blocks = codeOnly
+        ? exampleBlocks(markdown).filter(({ format }) => format === scope)
+        : [{ text: markdown, line: 1 }];
+      const fields = codeOnly ? [] : [name, selector, useWhen, ...(aliases[name] ?? [])];
+      const text = [...fields, ...blocks.map((block) => block.text)].join(' ').toLowerCase();
       if (!terms.every((term) => text.includes(term))) return [];
-      return lines ? { ...component, lines: matchingLines(markdown, terms) } : component;
+      if (!lines) return component;
+      return { ...component, lines: blocks.flatMap((block) => matchingLines(block, terms)) };
     })
     .sort((a, b) => rank(a) - rank(b));
 }
@@ -245,7 +271,7 @@ function tokenName(query) {
 }
 
 export function findComponent(command, components, catalog, root = '.') {
-  const { query, json, format, fullText, lines, list, token } = readQuery(
+  const { query, json, format, scope, lines, list, token } = readQuery(
     command,
     'name or purpose',
     'choose several',
@@ -283,8 +309,7 @@ export function findComponent(command, components, catalog, root = '.') {
       if (suggestion) hint += ` ${suggestion}`;
     }
   } else if (!list) {
-    const directory = fullText ? join(root, catalog) : undefined;
-    matches = searchComponents(components, query, directory, lines);
+    matches = searchComponents(components, query, join(root, catalog), scope, lines);
   }
   printMatches(matches.map(describe), json, hint, formatComponent);
 }
