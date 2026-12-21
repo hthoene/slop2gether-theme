@@ -1,11 +1,14 @@
 import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { observeExpandableText } from '@slop2gether/theme/components/expandable-text.mjs';
 import { classes, type ControlProps } from './control.js';
+import { Highlight, type HighlightProps } from './highlight.js';
 
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export type ExpandableTextProps = Omit<ControlProps<'div'>, 'children'> & {
   children: string;
+  highlightQuery?: HighlightProps['query'];
+  ignoreAccents?: boolean;
   lines?: number;
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
@@ -40,6 +43,8 @@ export const ExpandableText = forwardRef<HTMLDivElement, ExpandableTextProps>(
   function ExpandableText(
     {
       children,
+      highlightQuery,
+      ignoreAccents,
       lines,
       expanded,
       onExpandedChange,
@@ -66,7 +71,13 @@ export const ExpandableText = forwardRef<HTMLDivElement, ExpandableTextProps>(
         style={layout}
       >
         <p id={id} ref={text} data-preview={overflows && !open ? '' : undefined}>
-          {children}
+          {highlightQuery?.length ? (
+            <Highlight query={highlightQuery} ignoreAccents={ignoreAccents}>
+              {children}
+            </Highlight>
+          ) : (
+            children
+          )}
         </p>
         <button
           type="button"

@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { Button, ExpandableText, SegmentedControl, Stack, Typography } from '@slop2gether/react';
+import {
+  Button,
+  ExpandableText,
+  FormField,
+  SearchField,
+  SegmentedControl,
+  SettingRow,
+  Stack,
+  Switch,
+  Typography,
+} from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const previewLengths = [
@@ -13,7 +23,7 @@ const workshops = [
     id: 'print',
     title: 'Print a poster',
     description:
-      'Follow a poster from the first pencil marks to the final print. At the type cabinet, choose ' +
+      'Follow a café poster from the first pencil marks to the final print. At the type cabinet, choose ' +
       'a handful of wooden letters and arrange them in a frame.\n\n' +
       'Roll ink onto the type, lay a sheet of paper on top and turn the wheel of the press. ' +
       'Take your print home on a piece of card so the ink can dry on the way.',
@@ -30,12 +40,28 @@ const workshops = [
 ];
 
 function ExpandableTextDemo() {
+  const [search, setSearch] = useState('cafe print cover');
+  const [ignoreAccents, setIgnoreAccents] = useState(true);
   const [lines, setLines] = useState('3');
   const [expanded, setExpanded] = useState<string[]>([]);
   const allOpen = expanded.length === workshops.length;
+  const previewProps = {
+    lines: Number(lines),
+    highlightQuery: search.split(/\s+/).filter(Boolean),
+    ignoreAccents,
+  };
 
   return (
     <div className="field-demo">
+      <FormField label="Find words in descriptions">
+        <SearchField value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
+      </FormField>
+      <SettingRow label="Ignore accents">
+        <Switch
+          checked={ignoreAccents}
+          onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+        />
+      </SettingRow>
       <SegmentedControl
         label="Preview length"
         items={previewLengths}
@@ -59,7 +85,7 @@ function ExpandableTextDemo() {
             {title}
           </Typography>
           <ExpandableText
-            lines={Number(lines)}
+            {...previewProps}
             expanded={expanded.includes(id)}
             onExpandedChange={(open) =>
               setExpanded((ids) => (open ? [...ids, id] : ids.filter((item) => item !== id)))
@@ -73,7 +99,7 @@ function ExpandableTextDemo() {
         <Typography as="h3" variant="heading">
           Admission
         </Typography>
-        <ExpandableText lines={Number(lines)}>Free entry.</ExpandableText>
+        <ExpandableText {...previewProps}>Free entry.</ExpandableText>
       </Stack>
     </div>
   );
