@@ -28,17 +28,20 @@ export class LayoutProbe {
     for (const element of [root, ...this.document.body.querySelectorAll('*')]) {
       if (!(element instanceof globalThis.HTMLElement) || !element.clientWidth) continue;
       const { scrollWidth, clientWidth, scrollHeight, clientHeight } = element;
-      const { overflowX, overflowY } = globalThis.getComputedStyle(element);
       if (
         scrollWidth > clientWidth + 1 &&
-        (element === root || !['auto', 'scroll'].includes(overflowX))
+        (element === root ||
+          !['auto', 'scroll'].includes(globalThis.getComputedStyle(element).overflowX))
       ) {
         this.report(
           this.location(element) + ' horizontal overflow',
           `${scrollWidth}px in ${clientWidth}px`,
         );
       }
-      if (scrollHeight > clientHeight + 1 && ['clip', 'hidden'].includes(overflowY)) {
+      if (
+        scrollHeight > clientHeight + 1 &&
+        ['clip', 'hidden'].includes(globalThis.getComputedStyle(element).overflowY)
+      ) {
         this.report(
           this.location(element) + ' vertical clipping',
           `${scrollHeight}px in ${clientHeight}px`,
