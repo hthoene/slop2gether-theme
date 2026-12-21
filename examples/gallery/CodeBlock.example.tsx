@@ -6,6 +6,7 @@ import {
   NumberField,
   ResponsiveGrid,
   SearchField,
+  Stack,
 } from '@slop2gether/react';
 import type { Example } from './gallery';
 
@@ -29,8 +30,8 @@ function CodeBlockDemo() {
   const terms = search.split(/\s+/).filter(Boolean);
 
   return (
-    <div className="field-demo">
-      <ResponsiveGrid>
+    <Stack>
+      <ResponsiveGrid style={{ '--s2g-grid-min-width': '10rem' }}>
         <FormField
           label="First line number"
           error={valid ? null : 'Enter a positive whole number that fits the excerpt.'}
@@ -50,7 +51,7 @@ function CodeBlockDemo() {
           />
         </FormField>
       </ResponsiveGrid>
-      <div className="row">
+      <Stack direction="row" gap="small">
         <label className="s2g-choice">
           <Checkbox
             checked={lineNumbers}
@@ -62,7 +63,7 @@ function CodeBlockDemo() {
           <Checkbox checked={highlight} onChange={(event) => setHighlight(event.target.checked)} />
           Highlight lines {startLine + 1}–{startLine + 2} and {startLine + 4}
         </label>
-      </div>
+      </Stack>
       <FormField label="Find words in both snippets">
         <SearchField value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
       </FormField>
@@ -88,7 +89,7 @@ function CodeBlockDemo() {
         defaultWrap
         copyButtonProps={{ children: 'Copy command' }}
       />
-    </div>
+    </Stack>
   );
 }
 

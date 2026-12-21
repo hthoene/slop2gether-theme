@@ -12,18 +12,15 @@
     flex-wrap: wrap;
     gap: var(--s2g-space-2);
     padding-block: var(--s2g-space-2);
+    background: var(--s2g-surface-raised);
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
     padding-inline: var(--s2g-disclosure-inset, var(--s2g-space-4));
     border-block-end: var(--s2g-border-width) solid var(--s2g-border);
 
     & > .s2g-button {
       min-inline-size: 0;
-      font-size: var(--s2g-font-size-sm);
-
-      &[aria-disabled='true'] {
-        opacity: 0.6;
-        cursor: not-allowed;
-        background: var(--s2g-surface-raised);
-      }
+      flex: 1 1 max-content;
     }
   }
 
@@ -36,20 +33,8 @@
       border-block-start: var(--s2g-border-width) solid var(--s2g-border);
     }
 
-    & > summary {
-      border-radius: 0;
-
-      &:focus-visible {
-        outline-offset: calc(-1 * var(--s2g-focus-width));
-      }
-
-      @media (prefers-reduced-motion: no-preference) {
-        transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
-
-        &::after {
-          transition: transform var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
-        }
-      }
+    & > summary:focus-visible {
+      outline-offset: calc(-1 * var(--s2g-focus-width));
     }
 
     &:first-child > summary {

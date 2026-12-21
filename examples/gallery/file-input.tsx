@@ -159,7 +159,7 @@ export function FileInputDemo() {
         />
       </FormField>
       <div className="row">
-        <Button disabled={locked} onClick={() => addSamples(attachments.current)}>
+        <Button variant="primary" disabled={locked} onClick={() => addSamples(attachments.current)}>
           Add 4 sample files
         </Button>
         <Button disabled={locked} type="reset">

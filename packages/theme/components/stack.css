@@ -1,5 +1,5 @@
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-stack {
-  --s2g-stack-gap: var(--s2g-space-4);
+  --s2g-stack-gap: var(--s2g-space-3);
 
   flex-direction: column;
   gap: var(--s2g-stack-gap);
@@ -13,6 +13,7 @@
   & > * {
     min-inline-size: 0;
     max-inline-size: 100%;
+    box-sizing: border-box;
   }
 
   &[data-direction='row'] {
@@ -25,7 +26,7 @@
   }
 
   &[data-gap='large'] {
-    --s2g-stack-gap: var(--s2g-space-6);
+    --s2g-stack-gap: var(--s2g-space-5);
   }
 
   &[data-align='start'] {

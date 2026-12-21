@@ -1,17 +1,19 @@
-import { Badge, Divider, Metric } from '@slop2gether/react';
+import { Badge, Divider, Metric, Typography } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function DividerDemo() {
   return (
     <div className="field-demo">
       <div className="row">
-        <strong>Studio notes</strong>
+        <Typography as="h3" variant="heading">
+          Studio notes
+        </Typography>
         <Badge variant="success">Sent</Badge>
       </div>
       <Divider />
       <div
         className="field-demo"
-        style={{ gridTemplateColumns: '1fr auto 1fr', textAlign: 'center' }}
+        style={{ gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', textAlign: 'center' }}
       >
         <Metric label="Opens" value="1,284" />
         <Divider orientation="vertical" />

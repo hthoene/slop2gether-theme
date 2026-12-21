@@ -28,7 +28,8 @@ const disconnect = connectExpandableText(document.querySelector('.s2g-expandable
   checks for overflow when the text, width or loaded fonts change. If the description fits,
   the button stays hidden. Without JavaScript the whole paragraph is visible.
 - **Interaction** — Click, tap or press Enter or Space on the button to toggle the preview.
-  The same button updates its label and `aria-expanded`. The full text stays in the paragraph.
+  The button reserves space for both labels and updates `aria-expanded`. The full text stays
+  in the paragraph.
 - **Cleanup** — Call `disconnect()` before removing the component to stop observing changes
   and restore the full paragraph.
 

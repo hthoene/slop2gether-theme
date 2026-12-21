@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Divider, Select, SettingRow, Switch } from '@slop2gether/react';
+import { Divider, Select, SettingRow, Stack, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function SettingRowDemo() {
   const [enabled, setEnabled] = useState(true);
 
   return (
-    <div className="field-demo">
+    <Stack>
       <SettingRow label="Email digest" description="Get a summary of new comments and mentions.">
         <Switch checked={enabled} onChange={(event) => setEnabled(event.currentTarget.checked)} />
       </SettingRow>
@@ -22,7 +22,7 @@ function SettingRowDemo() {
       <SettingRow label="Include replies" description="Add replies to threads you follow.">
         <Switch disabled={!enabled} />
       </SettingRow>
-    </div>
+    </Stack>
   );
 }
 

@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Button, SegmentedControl, Switch, UploadList, type UploadItem } from '@slop2gether/react';
+import {
+  Button,
+  SegmentedControl,
+  SettingRow,
+  Switch,
+  Typography,
+  UploadList,
+  type UploadItem,
+} from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const initial: UploadItem[] = [
@@ -73,20 +81,18 @@ function UploadListDemo() {
           { value: 'binary', label: 'Binary' },
         ]}
       />
-      <label className="row">
+      <SettingRow label="Ignore accents">
         <Switch
           checked={ignoreAccents}
           onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
         />
-        Ignore accents
-      </label>
-      <label className="row">
+      </SettingRow>
+      <SettingRow label="Simulate missing sizes">
         <Switch
           checked={missingSizes}
           onChange={(event) => setMissingSizes(event.currentTarget.checked)}
         />
-        Simulate missing sizes
-      </label>
+      </SettingRow>
       <UploadList
         aria-label="Exhibition files"
         progressLabel="Files uploaded"
@@ -120,6 +126,7 @@ function UploadListDemo() {
         onClearCanceled={clearUploads}
       />
       <Button
+        variant="primary"
         onClick={() => {
           if (canAdvance) setItems(items.map(advance));
           else {
@@ -130,7 +137,9 @@ function UploadListDemo() {
       >
         {canAdvance ? 'Advance simulated uploads' : 'Restart simulation'}
       </Button>
-      <span>Local simulation only. No files are sent or deleted.</span>
+      <Typography variant="caption">
+        Local simulation only. No files are sent or deleted.
+      </Typography>
     </div>
   );
 }

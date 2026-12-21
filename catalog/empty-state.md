@@ -97,4 +97,4 @@ export function SubscriberSearch() {
   button, return focus to the search field.
 - **Layout** — Text and actions wrap without a fixed height. Adjust `--s2g-empty-state-width`
   (description limit, default `42ch`) or `--s2g-empty-state-padding` (block padding, default
-  `var(--s2g-space-10)`) on a single instance or its container.
+  `var(--s2g-space-8)`) on a single instance or its container.

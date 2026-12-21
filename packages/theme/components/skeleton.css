@@ -12,7 +12,7 @@
   &::before {
     content: '';
     border-radius: inherit;
-    background: var(--s2g-skeleton-fill, var(--s2g-border-strong));
+    background: var(--s2g-skeleton-fill, var(--s2g-border));
   }
 
   &:not([data-variant='image'], [data-variant='avatar'])::before {
@@ -54,6 +54,6 @@
 
 @keyframes s2g-skeleton-pulse {
   50% {
-    opacity: 0.6;
+    opacity: 0.75;
   }
 }

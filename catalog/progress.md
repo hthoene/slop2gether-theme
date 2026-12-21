@@ -61,5 +61,5 @@ Omit `label` to render just the native bar and provide your own associated label
 
 Native attributes, styles and the forwarded ref target the bar. It fills the available width.
 Override `--s2g-progress-height` (default `--s2g-space-2`), `--s2g-progress-track` (default
-`--s2g-border-strong`) or `--s2g-progress-fill` (default `--s2g-accent-text`) on the bar or
+`--s2g-border`) or `--s2g-progress-fill` (default `--s2g-accent-text`) on the bar or
 its container. Keep the fill distinct from the track in both modes.

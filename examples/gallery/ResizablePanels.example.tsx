@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   FormField,
   ResizablePanels,
+  SettingRow,
   Switch,
   Textarea,
   TextField,
@@ -21,7 +22,7 @@ function ResizablePanelsDemo() {
 
   return (
     <div className="field-demo">
-      <label className="row" style={{ justifySelf: 'start' }}>
+      <SettingRow label="Limit draft to 40–60%">
         <Switch
           checked={limited}
           onChange={(event) => {
@@ -29,8 +30,7 @@ function ResizablePanelsDemo() {
             if (event.currentTarget.checked) setSize(Math.max(40, Math.min(60, size)));
           }}
         />
-        Limit draft to 40–60%
-      </label>
+      </SettingRow>
       <ResizablePanels
         firstLabel="Draft"
         secondLabel="Preview"
@@ -67,7 +67,9 @@ function ResizablePanelsDemo() {
           <FormField label="Preview title (required)" error={error}>
             <TextField required value={title} onChange={(event) => setTitle(event.target.value)} />
           </FormField>
-          <p style={{ whiteSpace: 'pre-wrap' }}>{draft || 'Your preview will appear here.'}</p>
+          <Typography style={{ whiteSpace: 'pre-wrap', marginBlockStart: 'var(--s2g-space-2)' }}>
+            {draft || 'Your preview will appear here.'}
+          </Typography>
         </div>
       </ResizablePanels>
       <Typography variant="caption">

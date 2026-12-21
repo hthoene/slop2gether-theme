@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, FormField, Stack, TextField } from '@slop2gether/react';
+import { Button, FormField, Stack, TextField, Typography } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function StackDemo() {
@@ -44,8 +44,10 @@ function StackDemo() {
             Save workshop
           </Button>
         </Stack>
+        <Typography role="status" variant="caption">
+          {message}
+        </Typography>
       </Stack>
-      <div role="status">{message}</div>
     </form>
   );
 }

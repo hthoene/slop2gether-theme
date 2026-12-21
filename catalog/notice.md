@@ -99,6 +99,7 @@ export function SenderNotice({ saveFailed }: { saveFailed: boolean }) {
   Enter and Space dismiss without submitting or resetting the form. If a link is needed,
   use a native anchor with a descriptive name. Tab reaches it and Enter follows it.
 - **Layout** — Labels wrap beside the button and clear the folded corner in both directions.
-  Override `--s2g-notice-padding`
+  The fold and tint use neutral ink for information and independent status colors for
+  warnings and errors. Override `--s2g-notice-padding`
   (default `var(--s2g-space-3) var(--s2g-space-4)`) or `--s2g-notice-color` (fold and
   background tint) on the notice or its container. Check text contrast in both modes.

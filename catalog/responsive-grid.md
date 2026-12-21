@@ -28,7 +28,7 @@ so focus follows the same sequence when rows wrap.
 Set these properties on the grid or an ancestor in either theme:
 
 - `--s2g-grid-min-width` sets the preferred minimum column width (default `16rem`).
-- `--s2g-grid-gap` accepts one spacing value for both axes (default `var(--s2g-space-4)`)
+- `--s2g-grid-gap` accepts one spacing value for both axes (default `var(--s2g-space-3)`)
   or two values for row and column gaps, respectively.
 
 ```css
@@ -45,7 +45,7 @@ Set these properties on the grid or an ancestor in either theme:
 ```tsx
 import { FormField, ResponsiveGrid, TextField } from '@slop2gether/react';
 
-<ResponsiveGrid style={{ '--s2g-grid-min-width': '12rem', '--s2g-grid-gap': 'var(--s2g-space-3)' }}>
+<ResponsiveGrid style={{ '--s2g-grid-min-width': '12rem' }}>
   <FormField label="Name">
     <TextField name="name" autoComplete="name" />
   </FormField>

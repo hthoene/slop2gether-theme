@@ -7,19 +7,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s2g-space-3);
+  gap: var(--s2g-space-2);
   min-inline-size: 0;
   max-inline-size: 100%;
   margin: 0;
   padding: var(--s2g-space-3);
   border: var(--s2g-border-width) solid var(--s2g-border);
   border-radius: var(--s2g-radius-md);
-  background: var(--s2g-surface-sunken);
+  background: var(--s2g-surface-raised);
   color: var(--s2g-text);
 
   & > figcaption {
     margin-inline-end: auto;
-    color: var(--s2g-text-secondary);
+    color: var(--s2g-text);
     font-weight: var(--s2g-weight-semibold);
     overflow-wrap: anywhere;
   }
@@ -57,9 +57,13 @@
   & > pre {
     inline-size: 100%;
     margin: 0;
+    box-sizing: border-box;
     overflow-x: auto;
+    padding: var(--s2g-space-3);
+    background: var(--s2g-page);
+    border: var(--s2g-border-width) solid var(--s2g-border);
     tab-size: var(--s2g-code-tab-size, 4);
-    border-radius: var(--s2g-radius-xs);
+    border-radius: var(--s2g-radius-sm);
 
     &:focus-visible {
       outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
@@ -69,6 +73,7 @@
     & > code {
       font-family: var(--s2g-font-mono);
       font-size: var(--s2g-font-size-body);
+      font-variant-ligatures: none;
       line-height: var(--s2g-line-height);
       white-space: pre;
 
@@ -81,7 +86,7 @@
       }
 
       & > mark {
-        background: color-mix(in srgb, var(--s2g-accent) 18%, var(--s2g-surface-sunken));
+        background: var(--s2g-accent-soft);
         color: inherit;
       }
 
