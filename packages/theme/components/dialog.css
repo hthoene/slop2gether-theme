@@ -14,6 +14,27 @@
   font: inherit;
   overflow-wrap: anywhere;
 
+  &[data-placement='start'],
+  &[data-placement='end'] {
+    block-size: 100dvb;
+    max-block-size: none;
+    max-inline-size: calc(100% - min(15vi, var(--s2g-control-height)));
+    align-content: start;
+    margin: 0;
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  &[data-placement='start'] {
+    margin-inline-end: auto;
+    border-inline-end-width: var(--s2g-border-width);
+  }
+
+  &[data-placement='end'] {
+    margin-inline-start: auto;
+    border-inline-start-width: var(--s2g-border-width);
+  }
+
   &::backdrop {
     background: var(--s2g-dialog-backdrop);
   }

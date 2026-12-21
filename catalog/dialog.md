@@ -1,8 +1,8 @@
 # Dialog
 
-Use a modal dialog for a decision or a short form. Keep longer workflows on a page. Load the
-theme or combine the base and dialog styles with the [Button](button.md) and
-[TextField](text-field.md) styles used below.
+Use a centered dialog for a decision or a side panel to inspect and edit a record. Both are
+modal. Keep longer workflows on a page. Load the theme or combine the base and dialog styles
+with the [Button](button.md) and [TextField](text-field.md) styles used below.
 
 ## Confirm an action
 
@@ -56,7 +56,19 @@ theme or combine the base and dialog styles with the [Button](button.md) and
   motion. Set `--s2g-dialog-width` (default `28rem`), `--s2g-radius-xl` or `--s2g-dialog-backdrop`
   locally. Keep enough contrast between the dialog and its surroundings.
 
-## Edit a draft in React
+## Open a side panel
+
+Set `data-placement="end"` on the same `<dialog>` to place it at the right edge in left-to-right
+layouts or the left edge in right-to-left layouts. Use `start` for the opposite edge. Omit the
+attribute or use `center` for the default layout. In React, use the `placement` prop.
+
+Side panels fill the viewport height and use the same width setting as centered dialogs.
+On narrow screens the panel shrinks to leave a strip of backdrop for dismissal. Keep actions
+in the scrolling content so they remain reachable when the viewport is short. For long
+read-only details, focus the heading with `tabindex="-1"` and `autofocus` on opening so the
+first button does not scroll the beginning out of view.
+
+## Edit a draft in a React side panel
 
 ```tsx
 import { useId, useRef, useState } from 'react';
@@ -74,7 +86,7 @@ export function EditSender() {
     <div data-s2g-theme="keynote">
       <p>Sender name: {sender}</p>
       <Button onClick={() => dialog.current?.showModal()}>Edit sender</Button>
-      <Dialog ref={dialog} aria-labelledby={title} aria-describedby={hint}>
+      <Dialog placement="end" ref={dialog} aria-labelledby={title} aria-describedby={hint}>
         <h2 className="s2g-dialog-title" id={title}>
           Edit sender
         </h2>

@@ -1,14 +1,21 @@
 import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
 
-export type DialogProps = Omit<ControlProps<'dialog'>, 'open'> &
-  ({ 'aria-labelledby': string } | { 'aria-label': string });
+export type DialogProps = Omit<ControlProps<'dialog'>, 'open'> & {
+  placement?: 'center' | 'start' | 'end';
+} & ({ 'aria-labelledby': string } | { 'aria-label': string });
 
 export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog(
-  { className, closedby = 'any', ...props },
+  { className, placement = 'center', closedby = 'any', ...props },
   ref,
 ) {
   return (
-    <dialog {...props} closedby={closedby} ref={ref} className={classes('s2g-dialog', className)} />
+    <dialog
+      {...props}
+      data-placement={placement}
+      closedby={closedby}
+      ref={ref}
+      className={classes('s2g-dialog', className)}
+    />
   );
 });

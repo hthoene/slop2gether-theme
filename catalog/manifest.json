@@ -2,7 +2,7 @@
   "components": [
     {
       "name": "Dialog",
-      "useWhen": "Ask for confirmation or edit a short draft that survives dismissal.",
+      "useWhen": "Confirm an action, view details in a side panel or edit a draft that survives dismissal.",
       "selector": ".s2g-dialog",
       "spec": "dialog.md"
     },
