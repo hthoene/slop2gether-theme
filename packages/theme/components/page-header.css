@@ -1,3 +1,5 @@
+@import './action-menu.css';
+
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-page-header {
   min-inline-size: 0;
   color: var(--s2g-text);
@@ -41,6 +43,34 @@
     & > * {
       min-inline-size: 0;
       max-inline-size: 100%;
+    }
+  }
+
+  & .s2g-page-header-secondary {
+    gap: inherit;
+
+    & > div {
+      display: flex;
+      gap: inherit;
+      inline-size: max-content;
+    }
+
+    &:not([data-responsive]) > div {
+      flex-wrap: wrap;
+      max-inline-size: 100%;
+    }
+
+    &:not([data-compact]) + .s2g-action-menu {
+      display: none;
+    }
+
+    /* Keep the button row measurable without adding scrollable overflow. */
+    &[data-compact] {
+      position: absolute;
+      visibility: hidden;
+      overflow: clip;
+      inline-size: 0;
+      block-size: 0;
     }
   }
 }

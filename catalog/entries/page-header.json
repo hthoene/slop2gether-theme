@@ -1,6 +1,6 @@
 {
   "name": "PageHeader",
-  "useWhen": "Pair a page title with a short description and related actions.",
+  "useWhen": "Pair a page title and description with a main action. Move secondary actions into a menu when space is tight.",
   "selector": ".s2g-page-header",
   "spec": "page-header.md"
 }
