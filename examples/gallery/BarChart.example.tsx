@@ -34,6 +34,7 @@ function BarChartDemo() {
   const [showTarget, setShowTarget] = useState(true);
   const [showTargetDifference, setShowTargetDifference] = useState(false);
   const [showRange, setShowRange] = useState(true);
+  const [showRangeStatus, setShowRangeStatus] = useState(false);
   const [showZero, setShowZero] = useState(true);
   const [highlightExtremes, setHighlightExtremes] = useState(true);
   const [showDifference, setShowDifference] = useState(false);
@@ -72,6 +73,14 @@ function BarChartDemo() {
           <Switch
             checked={showRange}
             onChange={(event) => setShowRange(event.currentTarget.checked)}
+          />
+        </label>
+        <label className="row">
+          Show range status
+          <Switch
+            checked={showRangeStatus}
+            disabled={!showRange}
+            onChange={(event) => setShowRangeStatus(event.currentTarget.checked)}
           />
         </label>
         <label className="row">
@@ -119,6 +128,7 @@ function BarChartDemo() {
         targetDifferenceLabel="vs target"
         formatDifference={formatVisits}
         target={showTarget ? { label: 'Target', value: target } : undefined}
+        showTargetRangeStatus={showRangeStatus}
         targetRange={
           showRange
             ? { label: 'Target range', lower: target - 200, upper: target + 200 }
