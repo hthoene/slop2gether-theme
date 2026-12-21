@@ -15,6 +15,7 @@ export type TreeExpansionOptions = {
   items: readonly TreeViewItem[];
   expansionControls?: boolean;
   searchLabel?: string;
+  searchMode?: 'name' | 'path';
   defaultExpandedIds?: readonly string[];
   expandedIds?: ReadonlySet<string>;
   onExpansionChange?: (expanded: Set<string>) => void;
@@ -51,14 +52,15 @@ export function useTreeExpansion({
   expandedIds,
   onExpansionChange,
   searchLabel,
+  searchMode,
   expansionControls,
 }: TreeExpansionOptions) {
   const [localIds, setLocalIds] = useState(() => new Set(defaultExpandedIds));
   const [query, setQuery] = useState('');
   const [filteredIds, setFilteredIds] = useState<Set<string>>();
   const filter = useMemo(
-    () => (searchLabel ? filterTree(items, query) : undefined),
-    [items, query, searchLabel],
+    () => (searchLabel ? filterTree(items, query, searchMode) : undefined),
+    [items, query, searchLabel, searchMode],
   );
   const expanded = filter ? (filteredIds ?? filter.branches) : (expandedIds ?? localIds);
   const branches = useMemo(

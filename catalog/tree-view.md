@@ -61,7 +61,7 @@ In plain HTML, implement these interactions before exposing the tree.
   anywhere on its row, Enter or Space toggles the folder without changing the selection.
   If a search hides all its children, the folder remains unselectable and has no toggle.
 
-### Optional name filter
+### Optional search
 
 Wrap a labeled [SearchField](search-field.md), an initially empty `<div role="status"></div>`
 and the tree in `<div class="s2g-tree-search">`. The tree stylesheet includes the field
@@ -83,6 +83,12 @@ const filter = filterTree(items, query);
   Use `splitHighlights(label, query.trim())` from [Highlight](highlight.md) to mark each
   occurrence inside the label's `bdi`. Keep the full name in `aria-label`. Leave ancestors
   unmarked unless their own names match.
+- For path search, call `filterTree(items, query, 'path')`. Each whitespace-separated term
+  must occur in the item name or one of its ancestors, in any order and ignoring case.
+  At least one term must occur in the item name itself. For example, `winter cover` finds
+  `Winter issue / Cover.jpg` and excludes `Spring issue / Cover.jpg`. Use
+  the returned `terms` array with `splitHighlights` on all visible labels, including ancestors.
+  Only IDs in `matches` get `data-match` and count toward the result total.
 - Only show toggles for branches in the filtered tree. Start each search with these paths
   open and keep changes to their expansion separate from the original tree.
 - Announce the number of matches in the status region. With no matches, hide the tree
@@ -120,6 +126,7 @@ function FileTree() {
       onExpansionChange={setExpanded}
       aria-label="Newsletter files"
       searchLabel="Search files and folders"
+      searchMode="path"
       expansionControls
       items={[
         {
@@ -163,7 +170,9 @@ query returns to the latest controlled or internally stored set.
 Set `expansionControls` to show both actions. Use `expandAllLabel` and `collapseAllLabel`
 to translate their labels. The actions work with or without a search field.
 
-Supply `searchLabel` to enable the search field and highlight matches in item names.
+Supply `searchLabel` to enable the search field. The default `searchMode="name"` looks
+for the whole trimmed query in each name. Use `searchMode="path"` to match and highlight
+terms across a path, such as `art cover` in the example above.
 Use `clearLabel` and `formatResults(count)` to localize the clear button and the status
 message, including the zero-match case.
 

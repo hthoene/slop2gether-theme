@@ -7,6 +7,7 @@ type TreeItem = {
 export function filterTree(
   items: readonly TreeItem[],
   query: string,
-): { matches: Set<string>; branches: Set<string> } | undefined;
+  mode?: 'name' | 'path',
+): { matches: Set<string>; branches: Set<string>; terms?: readonly string[] } | undefined;
 
 export function treeBranchIds(items: readonly TreeItem[]): Set<string>;

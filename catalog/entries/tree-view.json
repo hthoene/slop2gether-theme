@@ -1,6 +1,6 @@
 {
   "name": "TreeView",
-  "useWhen": "Search nested items, highlight matches and show counts. Open or restore branches without changing the selected file.",
+  "useWhen": "Search nested items by name or folder path, highlight matches and show counts. Open or restore branches without changing the selected file.",
   "selector": ".s2g-tree-view",
   "spec": "tree-view.md"
 }

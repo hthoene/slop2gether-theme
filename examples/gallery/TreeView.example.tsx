@@ -55,7 +55,7 @@ const issues = [
         icon: folder,
         selectable: false,
         children: [
-          { id: 'illustration', label: 'Cover illustration.svg', icon: file },
+          { id: 'winter-cover', label: 'Cover photo.jpg', icon: file },
           { id: 'interview', label: 'Interview.md', icon: file },
         ],
       },
@@ -69,29 +69,38 @@ const issues = [
   },
 ];
 
+function filePath(items: readonly TreeViewItem[], id: string): string | undefined {
+  for (const item of items) {
+    if (item.id === id) return item.label;
+    const child = item.children && filePath(item.children, id);
+    if (child) return `${item.label} / ${child}`;
+  }
+}
+
 function TreeViewDemo() {
   const [expanded, setExpanded] = useState(() => new Set(['spring', 'art']));
   const [saved, setSaved] = useState(expanded);
-  const [selected, setSelected] = useState<TreeViewItem>(cover);
+  const [selectedId, setSelectedId] = useState(cover.id);
   return (
     <Stack gap="small">
       <Typography variant="caption">
-        Counts show unread comments. Click a folder or press Enter to toggle it without changing the
-        selected file. Search for “cover” to see both issues.
+        Search for “cover” to find both photos or “winter cover” to find the archived one. Click a
+        folder or press Enter to toggle it. Counts show unread comments.
       </Typography>
       <TreeView
         aria-label="Newsletter files"
         searchLabel="Search files and folders"
+        searchMode="path"
         clearLabel="Clear file search"
         expansionControls
         items={issues}
         expandedIds={expanded}
         onExpansionChange={setExpanded}
-        selectedId={selected.id}
-        onSelectionChange={setSelected}
+        selectedId={selectedId}
+        onSelectionChange={(item) => setSelectedId(item.id)}
       />
       <Typography variant="caption">
-        <bdi>Selected · {selected.label}</bdi>
+        <bdi>Selected · {filePath(issues, selectedId)}</bdi>
       </Typography>
       <div className="row">
         <Button onClick={() => setSaved(expanded)}>Save view</Button>

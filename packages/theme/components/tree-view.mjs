@@ -1,21 +1,23 @@
 import { highlightPattern } from './highlight.mjs';
 
-export function filterTree(items, query) {
+export function filterTree(items, query, mode = 'name') {
   const term = query.trim();
   if (!term) return;
 
-  const pattern = highlightPattern(term);
+  const terms = mode === 'path' ? term.split(/\s+/u) : undefined;
+  const pattern = highlightPattern(terms ?? term);
   const matches = new Set();
   const branches = new Set();
 
-  function visit(nodes) {
+  function visit(nodes, remaining) {
     let found = false;
     for (const item of nodes) {
-      if (pattern.test(item.label)) {
+      const missing = remaining?.filter((word) => !word.test(item.label));
+      if (!missing?.length && pattern.test(item.label)) {
         matches.add(item.id);
         found = true;
       }
-      if (item.children && visit(item.children)) {
+      if (item.children && visit(item.children, missing)) {
         branches.add(item.id);
         found = true;
       }
@@ -23,8 +25,8 @@ export function filterTree(items, query) {
     return found;
   }
 
-  visit(items);
-  return { matches, branches };
+  visit(items, terms?.map(highlightPattern));
+  return terms ? { matches, branches, terms } : { matches, branches };
 }
 
 export function treeBranchIds(items) {
