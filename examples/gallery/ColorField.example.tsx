@@ -24,6 +24,7 @@ function ColorFieldDemo() {
       <ColorField
         label="Calendar color"
         name="color"
+        hint="Try #abc and press Enter to save #aabbcc, or enter all six digits."
         palette={palette}
         value={color}
         onValueChange={setColor}
