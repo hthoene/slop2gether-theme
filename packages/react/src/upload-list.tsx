@@ -41,6 +41,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   locale?: string;
   binary?: boolean;
   progressLabel?: string;
+  firstErrorLabel?: string;
   showSizeSummary?: boolean;
   formatProgress?: (completed: number, total: number) => string;
   onPause?: (id: string) => void;
@@ -126,6 +127,7 @@ function UploadRow({
 }: RowProps) {
   const rowRef = useUploadRowRef();
   const id = useId();
+  const errorId = item.status === 'failed' ? `${id}-error` : undefined;
   const paused = item.status === 'paused';
   const started = item.status === 'uploading' || paused;
   const cancelable = canCancel(item);
@@ -137,7 +139,13 @@ function UploadRow({
       : Math.min(100, Math.max(0, Math.floor(percent)));
 
   return (
-    <li ref={rowRef} data-status={item.status} tabIndex={-1}>
+    <li
+      ref={rowRef}
+      data-status={item.status}
+      tabIndex={-1}
+      aria-labelledby={errorId ? id : undefined}
+      aria-describedby={errorId}
+    >
       <div>
         <div role="status" aria-atomic="true">
           <bdi id={id}>{item.name}</bdi>
@@ -145,7 +153,7 @@ function UploadRow({
             <FileSize bytes={item.size} locale={locale} binary={binary} />
           )}
           {item.status === 'failed' ? (
-            <Notice variant="error" label={labels.failed}>
+            <Notice id={errorId} variant="error" label={labels.failed}>
               {item.error}
             </Notice>
           ) : (
@@ -186,6 +194,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     locale,
     binary,
     progressLabel,
+    firstErrorLabel,
     showSizeSummary,
     formatProgress = (completed, total) =>
       `${completed.toLocaleString(locale)} of ${total.toLocaleString(locale)}`,
@@ -212,6 +221,9 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     items.filter((item) => item.status === status);
   const completed =
     progressLabel || showSizeSummary || onClearCompleted ? withStatus('completed') : [];
+
+  const failed = firstErrorLabel || onRetryFailed ? withStatus('failed') : [];
+  const showFirstError = !!firstErrorLabel?.trim() && failed.length > 0;
 
   function sizeReading(label: string, rows: readonly UploadItem[]) {
     const bytes = sumSizes(rows);
@@ -262,7 +274,8 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           )}
         </li>
       )}
-      {(onPauseAll ||
+      {(showFirstError ||
+        onPauseAll ||
         onResumeAll ||
         onCancelAll ||
         onRetryFailed ||
@@ -272,10 +285,22 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           {onPauseAll && batchAction(withStatus('uploading'), text.pauseAll, onPauseAll)}
           {onResumeAll && batchAction(withStatus('paused'), text.resumeAll, onResumeAll)}
           {onCancelAll && batchAction(items.filter(canCancel), text.cancelAll, onCancelAll)}
-          {onRetryFailed && batchAction(withStatus('failed'), text.retryFailed, onRetryFailed)}
+          {onRetryFailed && batchAction(failed, text.retryFailed, onRetryFailed)}
           {onClearCompleted && batchAction(completed, text.clearCompleted, onClearCompleted)}
           {onClearCanceled &&
             batchAction(withStatus('canceled'), text.clearCanceled, onClearCanceled)}
+          {showFirstError && (
+            <Button
+              onClick={(event) =>
+                event.currentTarget
+                  .closest('ul')
+                  ?.querySelector<HTMLLIElement>(':scope > li[data-status="failed"]')
+                  ?.focus()
+              }
+            >
+              {firstErrorLabel}
+            </Button>
+          )}
         </li>
       )}
       {items.map((item) => (
