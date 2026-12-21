@@ -62,7 +62,7 @@
     display: grid;
     grid-template-columns: fit-content(35%) minmax(0, 1fr);
     gap: var(--s2g-space-1) var(--s2g-space-3);
-    padding-inline-end: var(--s2g-space-1);
+    padding-inline-end: var(--s2g-space-3);
     color: var(--s2g-text-muted);
     font-size: var(--s2g-font-size-sm);
 
@@ -143,6 +143,17 @@
       stroke-width: var(--s2g-line-chart-width, 2.5px);
     }
 
+    & > circle[data-latest] {
+      fill: var(--s2g-surface);
+      stroke: currentColor;
+      stroke-width: 2px;
+      stroke-dasharray: none;
+
+      @media (forced-colors: active) {
+        fill: Canvas;
+      }
+    }
+
     & > text {
       font-size: var(--s2g-font-size-sm);
       font-weight: var(--s2g-weight-bold);
@@ -174,6 +185,16 @@
         stroke: Canvas;
       }
     }
+  }
+
+  & bdi[data-latest] {
+    display: inline-block;
+    max-inline-size: 100%;
+    padding-inline: var(--s2g-space-2);
+    border: var(--s2g-border-width) solid currentColor;
+    border-radius: var(--s2g-radius-pill);
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
   }
 
   & > section {

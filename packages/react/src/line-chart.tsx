@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 
 export type LineChartItem = {
@@ -21,6 +21,8 @@ export type LineChartProps = Omit<ControlProps<'figure'>, 'children'> & {
   target?: { label: string; value: number };
   targetRange?: TargetRange;
   zeroLine?: boolean;
+  highlightLatest?: boolean;
+  latestLabel?: string;
   min?: number;
   max?: number;
   formatValue?: (value: number) => string;
@@ -39,6 +41,7 @@ function chartData(
   max: number,
   targetValue?: number,
   targetRange?: TargetRange,
+  highlightLatest?: boolean,
 ) {
   const times = new Map<number, string>();
   let lower = Number.isFinite(min) ? min : Infinity;
@@ -53,6 +56,7 @@ function chartData(
   }
   const lines = series.map(({ label, items }) => {
     const readings = new Map<number, number>();
+    let latestTime = -Infinity;
     for (const item of items) {
       const { time, value } = item;
       if (!Number.isFinite(time)) continue;
@@ -61,8 +65,9 @@ function chartData(
       lower = Math.min(lower, value);
       upper = Math.max(upper, value);
       readings.set(time, value);
+      if (highlightLatest) latestTime = Math.max(latestTime, time);
     }
-    return { label, readings };
+    return { label, readings, latestTime };
   });
   const rows = [...times].sort(([a], [b]) => a - b);
   const points = rows.map(([time, label]) => ({
@@ -75,6 +80,7 @@ function chartData(
 }
 
 type ChartData = ReturnType<typeof chartData>;
+type ChartLine = ChartData['lines'][number];
 
 function Marker({ index, x, y }: { index: number; x: string; y: string }) {
   if (index === 0) return <circle cx={x} cy={y} r="4" />;
@@ -95,15 +101,18 @@ function Marker({ index, x, y }: { index: number; x: string; y: string }) {
 }
 
 type SeriesLineProps = Pick<ChartData, 'points' | 'lower' | 'upper'> & {
-  readings: Map<number, number>;
+  line: ChartLine;
   index: number;
 };
 
-function SeriesLine({ readings, points, index, lower, upper }: SeriesLineProps) {
-  const coordinates = points.map(({ time, x }) => {
-    const value = readings.get(time);
+function SeriesLine({ line, points, index, lower, upper }: SeriesLineProps) {
+  let latestIndex = -1;
+  const coordinates = points.map(({ time, x }, i) => {
+    if (time === line.latestTime) latestIndex = i;
+    const value = line.readings.get(time);
     return value === undefined ? null : { time, x, y: position(value, upper, lower) };
   });
+  const latest = coordinates[latestIndex];
   return (
     <g data-series={index + 1}>
       {coordinates.map((point, i) => {
@@ -111,6 +120,7 @@ function SeriesLine({ readings, points, index, lower, upper }: SeriesLineProps) 
         if (!previous || !point) return null;
         return <line key={point.time} x1={previous.x} y1={previous.y} x2={point.x} y2={point.y} />;
       })}
+      {latest && <circle data-latest="" cx={latest.x} cy={latest.y} r="9" />}
       {coordinates.map(
         (point) => point && <Marker key={point.time} index={index} x={point.x} y={point.y} />,
       )}
@@ -160,10 +170,10 @@ function Plot({
         )}
         {zeroY && zeroY !== targetY && <line data-zero="" x2="100%" y1={zeroY} y2={zeroY} />}
         {targetY && <line data-target="" x2="100%" y1={targetY} y2={targetY} />}
-        {lines.map(({ label, readings }, index) => (
+        {lines.map((line, index) => (
           <SeriesLine
-            key={label}
-            readings={readings}
+            key={line.label}
+            line={line}
             points={points}
             index={index}
             lower={lower}
@@ -182,7 +192,7 @@ function Plot({
 type ReadingsProps = Pick<ChartData, 'lines' | 'points'> & {
   label: string;
   timeLabel: string;
-  display: (value?: number) => string;
+  display: (line: ChartLine, time: number) => ReactNode;
 };
 
 function Comparison({ lines, points, label, timeLabel, display }: ReadingsProps) {
@@ -209,10 +219,8 @@ function Comparison({ lines, points, label, timeLabel, display }: ReadingsProps)
               <th scope="row">
                 <bdi>{label}</bdi>
               </th>
-              {lines.map(({ label, readings }) => (
-                <td key={label}>
-                  <bdi>{display(readings.get(time))}</bdi>
-                </td>
+              {lines.map((line) => (
+                <td key={line.label}>{display(line, time)}</td>
               ))}
             </tr>
           ))}
@@ -230,6 +238,8 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     target,
     targetRange,
     zeroLine,
+    highlightLatest,
+    latestLabel = 'Latest',
     min = Infinity,
     max = -Infinity,
     formatValue = String,
@@ -248,9 +258,25 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     targetRange.lower < targetRange.upper
       ? targetRange
       : undefined;
-  const data = chartData(items ? [{ label, items }] : series, min, max, validTarget?.value, range);
+  const data = chartData(
+    items ? [{ label, items }] : series,
+    min,
+    max,
+    validTarget?.value,
+    range,
+    highlightLatest,
+  );
   if (!data.points.length) return null;
-  const display = (value?: number) => (value === undefined ? missingLabel : formatValue(value));
+  function display({ readings, latestTime }: ChartLine, time: number) {
+    const value = readings.get(time);
+    const reading = <bdi>{value === undefined ? missingLabel : formatValue(value)}</bdi>;
+    if (time !== latestTime) return reading;
+    return (
+      <>
+        <bdi data-latest="">{latestLabel}</bdi> {reading}
+      </>
+    );
+  }
 
   return (
     <figure {...props} className={classes('s2g-line-chart', className)} ref={ref}>
@@ -286,9 +312,7 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
               <dt>
                 <bdi>{label}</bdi>
               </dt>
-              <dd>
-                <bdi>{display(data.lines[0].readings.get(time))}</bdi>
-              </dd>
+              <dd>{display(data.lines[0], time)}</dd>
             </div>
           ))}
         </dl>
