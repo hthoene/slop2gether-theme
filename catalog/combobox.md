@@ -97,8 +97,10 @@ export function Destination() {
 
 Use stable, unique nonempty values. Keep the confirmed value in the parent and reset it to
 `''` for no selection. With `name`, a hidden input submits the confirmed value. Set `disabled`
-to skip focus and submission. The ref and label target the visible input. Localize `listLabel`,
-`toggleLabel` and `emptyMessage`. The wrapper accepts `className` and `style`, including
+to skip focus and submission. Use `readOnly` to prevent searches and selection changes while
+keeping the input focusable and the value submitted. The ref and label target the visible
+input. Localize `listLabel`, `toggleLabel` and `emptyMessage`. The wrapper accepts
+`className` and `style`, including
 `--s2g-combobox-height` for the maximum popup height (default `16rem`).
 
 ### Group suggestions

@@ -7,6 +7,12 @@
   padding: 0;
   border: 0;
 
+  & > [role='status'] {
+    overflow-wrap: anywhere;
+    color: var(--s2g-text-secondary);
+  }
+
+  & > [role='status']:not(:empty),
   & .s2g-active-filters {
     margin-block-start: var(--s2g-multi-select-gap, var(--s2g-space-2));
   }

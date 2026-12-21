@@ -1,14 +1,16 @@
-import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { forwardRef, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { ActiveFilters } from './active-filters.js';
 import { Combobox, type ComboboxOption, type ComboboxProps } from './combobox.js';
 import { classes } from './control.js';
 
-export type MultiSelectProps = Omit<ComboboxProps, 'value' | 'onValueChange'> & {
+export type MultiSelectProps = Omit<ComboboxProps, 'value' | 'onValueChange' | 'readOnly'> & {
   value: readonly string[];
   onValueChange: (value: string[]) => void;
   selectedLabel?: string;
   removeLabel?: (label: string) => string;
   allSelectedMessage?: string;
+  maxSelections?: number;
+  limitMessage?: string;
 };
 
 function useMultiSelectOptions(
@@ -52,6 +54,10 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     selectedLabel = 'Selected options',
     removeLabel = (label) => `Remove ${label}`,
     allSelectedMessage = 'All options selected.',
+    maxSelections,
+    limitMessage = maxSelections === 0
+      ? 'No selections allowed.'
+      : 'Limit reached. Remove a choice to add another.',
     className,
     style,
     name,
@@ -59,6 +65,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
   },
   ref,
 ) {
+  const limitId = useId();
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
 
@@ -67,6 +74,9 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     value,
     loadOptions,
   );
+
+  const atLimit = maxSelections !== undefined && filters.length >= maxSelections;
+  const description = field['aria-describedby'];
 
   return (
     <fieldset
@@ -77,6 +87,9 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
       <Combobox
         {...field}
         ref={input}
+        readOnly={atLimit}
+        placeholder={atLimit ? `${filters.length} / ${maxSelections}` : field.placeholder}
+        aria-describedby={atLimit ? [description, limitId].filter(Boolean).join(' ') : description}
         options={available}
         loadOptions={search}
         value=""
@@ -92,6 +105,11 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
           onRemove={(id) => onValueChange(value.filter((item) => item !== id))}
         />
       </div>
+      {maxSelections !== undefined && (
+        <div id={limitId} role="status" dir="auto">
+          {atLimit && limitMessage}
+        </div>
+      )}
       {name &&
         filters.map(({ id }) => (
           <input key={id} type="hidden" name={name} value={id} form={field.form} />
