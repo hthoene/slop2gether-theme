@@ -2,17 +2,26 @@ import { useState } from 'react';
 import { InlineEdit } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-function InlineEditDemo() {
-  const [name, setName] = useState('Garden Club');
+function TeamField({ multiline = false }: { multiline?: boolean }) {
+  const [value, setValue] = useState(
+    multiline
+      ? 'We grow herbs for the community kitchen.\n\nJoin us on Saturdays at 10.'
+      : 'Garden Club',
+  );
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   return (
     <InlineEdit
-      label="Team name"
-      value={name}
+      label={multiline ? 'Description' : 'Team name'}
+      multiline={multiline}
+      value={value}
       draft={draft}
-      hint="Use at least three characters."
+      hint={
+        multiline
+          ? 'Press Enter for a new line. Use at least three characters.'
+          : 'Use at least three characters.'
+      }
       error={error}
       onDraftChange={(next) => {
         setDraft(next);
@@ -20,13 +29,22 @@ function InlineEditDemo() {
       }}
       onSave={(next) => {
         if (next.trim().length < 3) {
-          setError('Enter a longer team name.');
+          setError(multiline ? 'Enter a longer description.' : 'Enter a longer team name.');
           return;
         }
-        setName(next.trim());
+        setValue(multiline ? next : next.trim());
         setDraft(null);
       }}
     />
+  );
+}
+
+function InlineEditDemo() {
+  return (
+    <div className="field-demo">
+      <TeamField />
+      <TeamField multiline />
+    </div>
   );
 }
 

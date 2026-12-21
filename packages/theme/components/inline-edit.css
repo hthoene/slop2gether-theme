@@ -1,6 +1,6 @@
 @import './button.css';
 @import './form-field.css';
-@import './text-field.css';
+@import './textarea.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-inline-edit {
   display: grid;
@@ -25,6 +25,10 @@
     & > .s2g-button {
       min-inline-size: 0;
     }
+  }
+
+  &[data-multiline='true'] > div:last-child > span {
+    flex-basis: 100%;
   }
 
   &:has(> strong) {
