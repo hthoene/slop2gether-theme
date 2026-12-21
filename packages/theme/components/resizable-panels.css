@@ -25,7 +25,21 @@
   & > .s2g-panel-divider {
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    gap: var(--s2g-space-1);
     flex: 0 0 var(--s2g-control-height);
+
+    & > [aria-expanded='false'] > svg {
+      scale: -1;
+    }
+
+    & > [aria-orientation='horizontal'] ~ [aria-expanded] > svg {
+      rotate: 90deg;
+    }
+
+    & > [aria-orientation='vertical'] ~ [aria-expanded]:dir(rtl) > svg {
+      rotate: 180deg;
+    }
 
     & > .s2g-button {
       inline-size: var(--s2g-control-height);
@@ -80,6 +94,10 @@
 
   & > .s2g-panel-divider > [role='separator'] {
     flex: 1;
+
+    &[hidden] {
+      display: none;
+    }
   }
 
   & > :focus-visible,
