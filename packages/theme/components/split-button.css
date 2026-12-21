@@ -1,0 +1,27 @@
+@import './action-menu.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-split-button {
+  display: inline-flex;
+  max-inline-size: 100%;
+  gap: calc(2 * var(--s2g-border-width));
+
+  & > .s2g-button:not(:only-child) {
+    min-inline-size: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  & > .s2g-action-menu {
+    display: flex;
+    flex: none;
+
+    & > .s2g-button {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+  }
+
+  & .s2g-button:focus-visible {
+    z-index: 1;
+  }
+}

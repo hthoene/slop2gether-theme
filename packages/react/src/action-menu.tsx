@@ -12,6 +12,7 @@ export type ActionMenuItem = {
 
 export type ActionMenuProps = Omit<ControlProps<'div'>, 'children'> & {
   label: string;
+  iconOnly?: boolean;
   items: readonly ActionMenuItem[];
   onAction: (value: string) => void;
   disabled?: boolean;
@@ -138,18 +139,19 @@ function navigate(event: KeyboardEvent<HTMLDivElement>, close: () => void) {
   next?.focus();
 }
 
-type MenuTriggerProps = Pick<ActionMenuProps, 'label' | 'disabled'> & {
+type MenuTriggerProps = Pick<ActionMenuProps, 'label' | 'iconOnly' | 'disabled'> & {
   id: string;
   controls: ReturnType<typeof useMenu>;
 };
 
-function MenuTrigger({ id, label, disabled, controls }: MenuTriggerProps) {
+function MenuTrigger({ id, label, iconOnly, disabled, controls }: MenuTriggerProps) {
   const { button, open, close, show } = controls;
   return (
     <Button
       id={id}
       ref={button}
       disabled={disabled}
+      aria-label={iconOnly ? label : undefined}
       aria-haspopup="menu"
       aria-expanded={open}
       aria-controls={id + '-menu'}
@@ -165,7 +167,7 @@ function MenuTrigger({ id, label, disabled, controls }: MenuTriggerProps) {
         show(event.key === 'ArrowUp');
       }}
     >
-      {label}
+      {!iconOnly && label}
       <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
         <path d="m4 6 4 4 4-4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -174,7 +176,7 @@ function MenuTrigger({ id, label, disabled, controls }: MenuTriggerProps) {
 }
 
 export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function ActionMenu(
-  { label, items, onAction, disabled = false, className, ...props },
+  { label, iconOnly, items, onAction, disabled = false, className, ...props },
   ref,
 ) {
   const id = useId();
@@ -184,7 +186,13 @@ export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function A
 
   return (
     <div {...props} className={classes('s2g-action-menu', className)} ref={ref}>
-      <MenuTrigger id={id} label={label} disabled={disabled} controls={controls} />
+      <MenuTrigger
+        id={id}
+        label={label}
+        iconOnly={iconOnly}
+        disabled={disabled}
+        controls={controls}
+      />
       <div
         id={id + '-menu'}
         ref={menu}
