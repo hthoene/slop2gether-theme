@@ -87,21 +87,41 @@ function PeriodMetrics({ period, previous }: { period: Period; previous?: Period
 }
 
 const chartMetrics = [
-  { id: 'visits', label: 'Visits', format: count.format },
-  { id: 'orders', label: 'Orders', format: count.format },
-  { id: 'conversion', label: 'Conversion', format: percent.format },
+  { id: 'visits', label: 'Visits', format: count.format, formatChange: signedCount.format },
+  { id: 'orders', label: 'Orders', format: count.format, formatChange: signedCount.format },
+  { id: 'conversion', label: 'Conversion', format: percent.format, formatChange: signedPoints },
 ] as const;
 
 const columns = [{ id: 'source', label: 'Source' }, ...chartMetrics] as const;
 
-type Sort = { column: (typeof columns)[number]['id']; direction: SortDirection };
-type ChannelRow = Channel & { conversion: number | null };
+type ChartMetric = (typeof chartMetrics)[number];
+type Sort = { column: (typeof columns)[number]['id'] | 'change'; direction: SortDirection };
+type ChannelRow = Channel & {
+  conversion: number | null;
+  prior: number | null;
+  change: number | null;
+};
 
-function channelRows(channels: Channel[], sort?: Sort): ChannelRow[] {
-  const rows = channels.map((channel) => ({
-    ...channel,
-    conversion: channel.visits ? channel.orders / channel.visits : null,
-  }));
+function withConversion(channel: Channel) {
+  return { ...channel, conversion: channel.visits ? channel.orders / channel.visits : null };
+}
+
+function channelRows(
+  channels: Channel[],
+  metric: ChartMetric['id'],
+  baseline?: Period,
+  sort?: Sort,
+): ChannelRow[] {
+  const values = new Map(
+    baseline?.channels.map((channel) => [channel.source, withConversion(channel)[metric]]),
+  );
+  const rows = channels.map((channel) => {
+    const row = withConversion(channel);
+    const current = row[metric];
+    const prior = values.get(row.source) ?? null;
+    const change = current === null || prior === null ? null : current - prior;
+    return { ...row, prior, change };
+  });
   if (!sort) return rows;
   const { column, direction } = sort;
   const sign = direction === 'ascending' ? 1 : -1;
@@ -115,115 +135,139 @@ function channelRows(channels: Channel[], sort?: Sort): ChannelRow[] {
   });
 }
 
-type ChannelChartProps = {
-  label: string;
-  previous?: Period;
-  periods: Period[];
-  rows: ChannelRow[];
-};
-
-function chartData(
+function chartProps(
+  periods: Period[],
   label: string,
   rows: ChannelRow[],
-  metric: (typeof chartMetrics)[number]['id'],
-  previous?: Period,
+  metric: ChartMetric,
+  baseline?: Period,
 ) {
-  const items = rows.map((row) => ({ id: row.source, label: row.source, value: row[metric] }));
-  if (!previous) return { items };
+  const months = baseline ? `${baseline.label} and ${label}` : label;
+  const props = {
+    'aria-label': `${metric.label} by source · ${months}`,
+    max: Math.max(
+      0,
+      ...periods.flatMap(({ channels }) =>
+        channels.map((channel) => withConversion(channel)[metric.id] ?? 0),
+      ),
+    ),
+    formatValue: metric.format,
+  };
+  const items = rows.map((row) => ({ id: row.source, label: row.source, value: row[metric.id] }));
+  if (!baseline) return { ...props, items };
 
-  const values = new Map(channelRows(previous.channels).map((row) => [row.source, row[metric]]));
   return {
+    ...props,
+    showDifference: true,
+    formatDifference: metric.formatChange,
     series: [
       {
-        label: previous.label,
-        items: items.map(({ id, label }) => ({ id, label, value: values.get(id) ?? null })),
+        label: baseline.label,
+        items: rows.map(({ source, prior }) => ({ id: source, label: source, value: prior })),
       },
       { label, items },
     ],
   };
 }
 
-function ChannelChart({ label, previous, periods, rows }: ChannelChartProps) {
-  const [selected, setSelected] = useState('orders');
+type ChannelBreakdownProps = { period: Period; previous?: Period; periods: Period[] };
+
+function ChannelBreakdown({ period, previous, periods }: ChannelBreakdownProps) {
+  const [selectedMetric, setMetric] = useState('orders');
   const [compare, setCompare] = useState(false);
-  const metric = chartMetrics.find(({ id }) => id === selected);
+  const [selectedSort, setSort] = useState<Sort>();
+  const metric = chartMetrics.find(({ id }) => id === selectedMetric);
   if (!metric) return null;
 
-  const heading = `${metric.label} by source`;
   const baseline = compare ? previous : undefined;
-  const months = baseline ? `${baseline.label} and ${label}` : label;
-  const max = Math.max(
-    0,
-    ...periods.flatMap(({ channels }) => channelRows(channels).map((row) => row[metric.id] ?? 0)),
-  );
+  const sort = !baseline && selectedSort?.column === 'change' ? undefined : selectedSort;
+  const rows = channelRows(period.channels, metric.id, baseline, sort);
 
   return (
-    <Card heading={heading} headingAs="h3">
-      <Stack>
-        <SegmentedControl
-          label="Chart metric"
-          items={chartMetrics.map(({ id, label }) => ({ value: id, label }))}
-          value={metric.id}
-          onValueChange={setSelected}
-        />
-        <SettingRow
-          label="Compare with previous month"
-          description={previous ? undefined : 'No earlier month available.'}
-        >
-          <Switch
-            disabled={!previous}
-            checked={Boolean(baseline)}
-            onChange={(event) => setCompare(event.currentTarget.checked)}
+    <ResponsiveGrid style={{ '--s2g-grid-min-width': '27rem' }}>
+      <Card heading={`${metric.label} by source`} headingAs="h3">
+        <Stack>
+          <SegmentedControl
+            label="Chart metric"
+            items={chartMetrics.map(({ id, label }) => ({ value: id, label }))}
+            value={metric.id}
+            onValueChange={setMetric}
           />
-        </SettingRow>
-        <BarChart
-          {...chartData(label, rows, metric.id, baseline)}
-          aria-label={`${heading} · ${months}`}
-          max={max}
-          formatValue={metric.format}
-          showDifference={Boolean(baseline)}
-          formatDifference={metric.id === 'conversion' ? signedPoints : signedCount.format}
-        />
-      </Stack>
-    </Card>
+          <SettingRow
+            label="Compare with previous month"
+            description={previous ? undefined : 'No earlier month available.'}
+          >
+            <Switch
+              disabled={!previous}
+              checked={Boolean(baseline)}
+              onChange={(event) => setCompare(event.currentTarget.checked)}
+            />
+          </SettingRow>
+          <BarChart {...chartProps(periods, period.label, rows, metric, baseline)} />
+        </Stack>
+      </Card>
+      <ChannelTable
+        label={baseline ? `${period.label} · Change from ${baseline.label}` : period.label}
+        rows={rows}
+        comparison={baseline && metric}
+        sort={sort}
+        onSort={setSort}
+      />
+    </ResponsiveGrid>
   );
 }
 
 type ChannelTableProps = {
   label: string;
   rows: ChannelRow[];
+  comparison?: ChartMetric;
   sort?: Sort;
   onSort: (sort: Sort) => void;
 };
 
-function ChannelTable({ label, rows, sort, onSort }: ChannelTableProps) {
+function ChannelTable({ label, rows, comparison, sort, onSort }: ChannelTableProps) {
+  const sourceWidth = comparison ? { inlineSize: 'min(45cqi, 6rem)', minInlineSize: 0 } : undefined;
+  const headers = comparison
+    ? [...columns, { id: 'change' as const, label: `${comparison.label} change` }]
+    : columns;
   return (
     <DataTable
       caption={`Store traffic · ${label}`}
       stickyRowHeaders
-      style={{ minInlineSize: '27rem', '--s2g-table-inset': 'var(--s2g-space-2)' }}
+      style={{
+        minInlineSize: '27rem',
+        '--s2g-table-inset': 'var(--s2g-space-2)',
+      }}
     >
       <thead>
         <tr>
-          {columns.map(({ id, label }) => (
+          {headers.map(({ id, label }) => (
             <SortableHeader
               key={id}
+              style={id === 'source' ? sourceWidth : undefined}
               data-numeric={id !== 'source' || undefined}
               direction={sort?.column === id ? sort.direction : undefined}
               onSortChange={(direction) => onSort({ column: id, direction })}
             >
-              {label}
+              <span style={{ overflowWrap: 'normal' }}>{label}</span>
             </SortableHeader>
           ))}
         </tr>
       </thead>
       <tbody>
-        {rows.map(({ source, visits, orders, conversion }) => (
+        {rows.map(({ source, visits, orders, conversion, change }) => (
           <tr key={source}>
-            <th scope="row">{source}</th>
+            <th scope="row" style={sourceWidth}>
+              {source}
+            </th>
             <td data-numeric>{count.format(visits)}</td>
             <td data-numeric>{count.format(orders)}</td>
             <td data-numeric>{conversion === null ? '—' : percent.format(conversion)}</td>
+            {comparison && (
+              <td data-numeric style={{ whiteSpace: 'normal' }}>
+                {change === null ? '—' : comparison.formatChange(change)}
+              </td>
+            )}
           </tr>
         ))}
       </tbody>
@@ -233,7 +277,6 @@ function ChannelTable({ label, rows, sort, onSort }: ChannelTableProps) {
 
 export function MetricsDashboard({ periods }: { periods: Period[] }) {
   const [selected, setSelected] = useState(periods.at(-1)?.label);
-  const [sort, setSort] = useState<Sort>();
   const index = Math.max(
     0,
     periods.findIndex(({ label }) => label === selected),
@@ -242,7 +285,6 @@ export function MetricsDashboard({ periods }: { periods: Period[] }) {
   if (!period) return null;
 
   const previous = periods[index - 1];
-  const rows = channelRows(period.channels, sort);
 
   return (
     <Stack>
@@ -256,10 +298,7 @@ export function MetricsDashboard({ periods }: { periods: Period[] }) {
         />
       </Stack>
       <PeriodMetrics period={period} previous={previous} />
-      <ResponsiveGrid style={{ '--s2g-grid-min-width': '27rem' }}>
-        <ChannelChart label={period.label} previous={previous} periods={periods} rows={rows} />
-        <ChannelTable label={period.label} rows={rows} sort={sort} onSort={setSort} />
-      </ResponsiveGrid>
+      <ChannelBreakdown period={period} previous={previous} periods={periods} />
     </Stack>
   );
 }
