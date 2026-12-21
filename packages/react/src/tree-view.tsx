@@ -80,8 +80,9 @@ function navigate(
     else next = current.parentElement?.closest('[role="treeitem"]');
   } else if (key === 'Enter' || key === ' ') {
     if (!event.repeat) state.activate(item);
-  } else if (typing) next = matchLabel(rows, index, event, search, (row) => row.ariaLabel);
-  else return;
+  } else if (typing) {
+    next = matchLabel(rows, index, event, search, (row) => row.ariaLabel, state.ignoreAccents);
+  } else return;
 
   event.preventDefault();
   focusRow(next);
