@@ -1,6 +1,6 @@
 # FileInput
 
-Use a native file picker with an optional drop zone and a list of selected filenames.
+Use a native file picker with an optional drop zone and local image previews.
 Load `components/file-input.css` and [FormField](form-field.md) styles with the base.
 
 ```html
@@ -35,12 +35,27 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
     (buttons[index] ?? buttons[index - 1] ?? picker).focus();
   }
 
+  function clearPreviews() {
+    for (const image of names.querySelectorAll('img')) URL.revokeObjectURL(image.src);
+  }
+
   function showNames() {
+    clearPreviews();
     names.replaceChildren(
       ...Array.from(picker.files, (file, index) => {
         const item = document.createElement('li');
         const name = document.createElement('bdi');
         name.textContent = file.name;
+        if (file.type.startsWith('image/')) {
+          const image = new Image();
+          image.alt = '';
+          image.onerror = () => {
+            URL.revokeObjectURL(image.src);
+            image.remove();
+          };
+          image.src = URL.createObjectURL(file);
+          item.append(image);
+        }
         item.append(name);
         if (picker.multiple) {
           const remove = document.createElement('button');
@@ -74,6 +89,16 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
   Without the script, the browser shows its standard selection summary.
 - **States** — Use `disabled` to prevent changes. For required files, set `required` and mark
   the label accordingly. Provide a specific FormField error and retain the selection on failure.
+
+## Local image previews
+
+The example uses a local object URL for each file with an `image/*` MIME type. Keep the filename
+visible and use empty alt text for the thumbnail. If decoding fails or the type is missing,
+show the name alone. Preview availability does not affect validation or form data.
+
+Call `clearPreviews()` before removing the example from the page. Omit the image block for a
+text-only list. Set `--s2g-file-preview-size` on the wrapper to change the square thumbnail size
+(default `var(--s2g-space-12)`). The whole image fits inside the square without cropping.
 
 ## Drop zone
 
@@ -134,16 +159,17 @@ import { FileInput, FormField } from '@slop2gether/react';
 
 export function Attachments() {
   return (
-    <FormField label="Attachments" hint="PDF files up to 2 MB each.">
+    <FormField label="Attachments" hint="PDF or PNG, up to 2 MB each.">
       <FileInput
         name="attachments"
         multiple
-        accept=".pdf,application/pdf"
+        previewImages
+        accept=".pdf,.png,application/pdf,image/png"
         validateAccept
         maxFileSize={2_000_000}
-        formatError="Choose a PDF file."
+        formatError="Choose a PDF or PNG file."
         sizeError="File exceeds the 2 MB limit."
-        dropLabel="Drop PDFs here or choose files"
+        dropLabel="Drop files here or choose files"
       />
     </FormField>
   );
@@ -153,6 +179,9 @@ export function Attachments() {
 Set `dropLabel` to a localized instruction to enable the drop zone. Omit it for the compact
 picker. With `multiple`, FileInput includes remove buttons. Use `removeLabel(name, index)` to
 localize their accessible names. The index starts at zero.
+
+Set `previewImages` to show local thumbnails beside filenames for single or multiple selections.
+FileInput releases the object URLs on removal, replacement, reset, disabling previews or unmount.
 
 Both checks are optional. Set `validateAccept` to enforce the comma-separated `accept` hints.
 A filename extension, MIME type or wildcard such as `image/*` can match, ignoring case. Include

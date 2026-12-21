@@ -84,14 +84,26 @@
       margin-block-start: var(--s2g-space-2);
     }
 
-    &:has(> li > button) {
+    &:has(> li > :is(button, img)) {
       padding-inline-start: 0;
 
       & > li {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        display: flex;
         gap: var(--s2g-space-2);
         align-items: center;
+
+        & > img {
+          flex: none;
+          inline-size: var(--s2g-file-preview-size, var(--s2g-space-12));
+          block-size: var(--s2g-file-preview-size, var(--s2g-space-12));
+          border-radius: var(--s2g-radius-xs);
+          background: var(--s2g-surface-sunken);
+          object-fit: contain;
+        }
+
+        & > button {
+          margin-inline-start: auto;
+        }
       }
     }
   }

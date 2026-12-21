@@ -20,6 +20,7 @@ type FileValidation = {
 export type FileInputProps = FileValidation &
   Omit<ControlProps<'input'>, 'children' | 'type' | 'value' | 'defaultValue' | 'readOnly'> & {
     dropLabel?: string;
+    previewImages?: boolean;
     removeLabel?: (name: string, index: number) => string;
   };
 
@@ -39,6 +40,19 @@ function fileError(file: File, formats: string[], rules: FileValidation) {
     errors.push(rules.sizeError || `File exceeds the limit of ${rules.maxFileSize} bytes.`);
   }
   return errors.join(' ');
+}
+
+function ImagePreview({ file }: { file: File }) {
+  const [preview, setPreview] = useState<{ file: File; url: string } | null>(null);
+
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    setPreview({ file, url });
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  if (preview?.file !== file) return null;
+  return <img alt="" src={preview.url} onError={() => setPreview(null)} />;
 }
 
 function removeFile(field: HTMLInputElement, index: number, button: HTMLButtonElement) {
@@ -127,13 +141,13 @@ function useFileSelection(
         .filter(Boolean)
     : [];
   const rows = files.map((file, index) => ({
-    name: file.name,
+    file,
     id: `${baseId}-file-${index}`,
     error: fileError(file, formats, rules),
   }));
   const invalid = rows.filter((row) => row.error);
   const first = invalid[0];
-  const message = first ? `${first.name}: ${first.error}` : '';
+  const message = first ? `${first.file.name}: ${first.error}` : '';
   useEffect(() => {
     if (!message) return;
     const field = input.current!;
@@ -154,6 +168,7 @@ function useFileSelection(
 export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function FileInput(
   {
     onChange,
+    previewImages,
     removeLabel = (name) => `Remove ${name}`,
     validateAccept,
     maxFileSize,
@@ -193,10 +208,11 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       />
       {prompt}
       <ul role="list" aria-live="polite">
-        {rows.map(({ name, id, error }, index) => (
+        {rows.map(({ file, id, error }, index) => (
           <li key={index}>
+            {previewImages && file.type.startsWith('image/') && <ImagePreview file={file} />}
             <span id={id}>
-              <bdi>{name}</bdi>
+              <bdi>{file.name}</bdi>
               {error && (
                 <span className="s2g-file-error" id={`${id}-error`}>
                   {error}
@@ -206,7 +222,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
             {props.multiple && (
               <IconButton
                 disabled={props.disabled}
-                label={removeLabel(name, index)}
+                label={removeLabel(file.name, index)}
                 aria-describedby={error ? `${id}-error` : undefined}
                 onClick={(event) => removeFile(input.current!, index, event.currentTarget)}
               >
