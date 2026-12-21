@@ -125,6 +125,9 @@ use the React component. Keep IDs unique across instances.
   label. Ignore clicks and taps on them. If no enabled match remains, remove
   `aria-activedescendant` and ignore Enter. When all matches are disabled, replace
   the keyboard hint with a polite announcement. Use the empty message only for zero matches.
+- To lock the palette, mark every option, pin and history button with `aria-disabled="true"`.
+  Block activation in their handlers and in application shortcuts. Keep search and dismissal
+  available by leaving the dialog itself enabled.
 - Enter runs the active action. Clicking or tapping runs the chosen enabled row. Close before
   dispatching the command so the action can move focus to its destination.
 - Escape overrides [SearchField](search-field.md) clearing. Call `requestClose()` for Escape
@@ -250,6 +253,11 @@ Search by whole key symbols or words in `keyNames` to avoid partial matches such
 “Ctrl”. With `Ctrl` named “Control”, try “Ctrl+K R”, “Control + K then R” or “Control” to find
 the sequence above. Spaces around “+” are optional when matching a combination. Combine
 shortcut terms with text, such as “draft Alt+2”.
+
+Set `aria-disabled={true}` or `aria-disabled="true"` on `CommandPalette` to lock all commands,
+pins and history. The palette reports zero available commands and skips `onAction`,
+`onPinnedValuesChange` and `onClearRecent`. Search stays editable. Escape, Close and backdrop
+dismissal preserve the query. Guard application shortcuts with the same lock.
 
 Set `disabled: true` to keep an unavailable command searchable. Supply a short, localized
 `disabledReason` to replace its shortcut and describe the option to screen readers. With “Sent”
