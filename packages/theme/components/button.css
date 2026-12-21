@@ -7,9 +7,9 @@
   max-inline-size: 100%;
   padding-block: var(--s2g-space-1);
   padding-inline: var(--s2g-space-3);
-  border: var(--s2g-border-width) solid var(--s2g-border-control);
-  border-radius: var(--s2g-radius-pill);
-  background: var(--s2g-surface-raised);
+  border: var(--s2g-border-width) solid var(--s2g-border-strong);
+  border-radius: var(--s2g-radius-sm);
+  background: var(--s2g-page);
   color: var(--s2g-text);
   font-weight: var(--s2g-weight-medium);
   white-space: normal;
@@ -18,7 +18,9 @@
   cursor: pointer;
 
   @media (prefers-reduced-motion: no-preference) {
-    transition: border-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    transition-property: border-color, background-color;
+    transition-duration: var(--s2g-motion-duration-fast);
+    transition-timing-function: var(--s2g-motion-easing);
   }
 
   & > svg {
@@ -30,12 +32,9 @@
     block-size: var(--s2g-icon-size);
   }
 
-  &:enabled:not(:where([aria-disabled='true'])):hover {
+  &:where(:enabled:not([aria-disabled='true']):hover) {
+    border-color: var(--s2g-border-control);
     background: var(--s2g-surface-sunken);
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition-property: border-color, background-color;
-    }
   }
 
   &[data-variant='primary'],

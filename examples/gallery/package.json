@@ -1,6 +1,6 @@
 {
   "private": true,
   "scripts": {
-    "build": "npm --prefix ../.. run build && node examples.mjs && tsc && esbuild gallery.tsx gallery.css --inject:dist/examples.ts --bundle --minify --outdir=dist && rm dist/examples.ts && cp index.html dist/"
+    "build": "npm --prefix ../.. run build && node examples.mjs && tsc && esbuild gallery.tsx gallery.css --inject:dist/examples.ts --bundle --loader:.woff2=file --minify --outdir=dist && rm dist/examples.ts && cp index.html ../../packages/theme/fonts/OFL.txt dist/"
   }
 }

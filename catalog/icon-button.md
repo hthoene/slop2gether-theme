@@ -21,7 +21,7 @@ ambiguous, use a [Button](button.md) with visible text. Load the base and
 - **Interaction** — Handle `click` on the button. Tab shows the focus outline. Enter and Space
   activate the command. For a toggle, keep the label stable, update `aria-pressed` and show the
   change visually, for example with a filled star.
-- **Size** — Both dimensions have a minimum of `--s2g-control-height` (2rem, rising to 2.75rem
+- **Size** — Both dimensions have a minimum of `--s2g-control-height` (2.25rem, rising to 2.75rem
   on narrow screens or with a coarse pointer). Let rows wrap with a gap of `--s2g-space-2` and
   leave space around the outline. Resize an SVG without dimensions locally without shrinking
   the button.

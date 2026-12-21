@@ -16,6 +16,9 @@ headings in order. Change the visual variant to adjust emphasis while keeping th
 - Use `body` (default) for paragraphs. Reserve `caption` for supplementary details.
 - All variants remove default margins and allow long words to wrap. Set spacing on the parent.
   For long articles, limit the reading column with `max-inline-size: 65ch`.
+- The base stylesheet loads local Mona Sans with tabular figures. Keep the adjacent `fonts/`
+  directory with its SIL Open Font License when copying the CSS. Set `--s2g-font-sans` on the
+  theme container to use another family.
 - Adjust the existing font size tokens locally. For example, set `--s2g-font-size-xl` on a title.
   The styles add no keyboard behavior or tab stops.
 

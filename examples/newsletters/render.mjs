@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { copyFile, writeFile } from 'node:fs/promises';
 import { URL } from 'node:url';
 import { build } from 'esbuild';
 import { createElement } from 'react';
@@ -9,10 +9,16 @@ await build({
   absWorkingDir: import.meta.dirname,
   entryPoints: ['dist/client.js', 'newsletters.css'],
   bundle: true,
+  loader: { '.woff2': 'file' },
   minify: true,
   outdir: 'dist',
   entryNames: '[name].bundle',
 });
+
+await copyFile(
+  new URL('../../packages/theme/fonts/OFL.txt', import.meta.url),
+  new URL('./dist/OFL.txt', import.meta.url),
+);
 
 for (const mode of ['keynote', 'daylight']) {
   const app = renderToString(createElement(Newsletters, { initialMode: mode }));

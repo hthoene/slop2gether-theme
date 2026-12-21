@@ -18,7 +18,7 @@
 
   &[data-variant='title'] {
     font-size: var(--s2g-font-size-xl);
-    font-weight: var(--s2g-weight-bold);
+    letter-spacing: -0.035em;
   }
 
   &[data-variant='caption'] {
