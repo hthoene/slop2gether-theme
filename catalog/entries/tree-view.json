@@ -1,6 +1,6 @@
 {
   "name": "TreeView",
-  "useWhen": "Search nested items by name or folder path, highlight matches and show counts. Open sibling branches, restore a view or jump to the selection. Keep the selection read-only while browsing.",
+  "useWhen": "Search nested items by name or folder path, highlight matches, jump between results and show counts. Open sibling branches, restore a view or jump to the selection. Keep the selection read-only while browsing.",
   "selector": ".s2g-tree-view",
   "spec": "tree-view.md"
 }
