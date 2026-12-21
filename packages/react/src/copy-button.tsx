@@ -35,7 +35,7 @@ function useCopy(text: string, successDurationMs = 0) {
     }
   }
 
-  return { state: attempt?.state, copy };
+  return { state: attempt?.state, pending, copy };
 }
 
 export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(function CopyButton(
@@ -51,7 +51,7 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(functio
   ref,
 ) {
   const statusId = useId();
-  const { state, copy } = useCopy(text, successDurationMs);
+  const { state, pending, copy } = useCopy(text, successDurationMs);
   const description = [props['aria-describedby'], statusId].filter(Boolean).join(' ');
 
   return (
@@ -60,9 +60,11 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(functio
         {...props}
         ref={ref}
         type="button"
-        loading={state === 'pending'}
+        aria-disabled={pending || props['aria-disabled']}
+        aria-busy={pending || props['aria-busy']}
         aria-describedby={description}
         onClick={(event) => {
+          if (pending) return;
           onClick?.(event);
           if (!event.defaultPrevented) void copy();
         }}

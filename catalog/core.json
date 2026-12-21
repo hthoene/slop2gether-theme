@@ -50,7 +50,7 @@
     },
     {
       "name": "CopyButton",
-      "useWhen": "Copy a link or code to the clipboard and show whether it worked.",
+      "useWhen": "Copy a link or code to the clipboard and report the result without moving focus.",
       "selector": ".s2g-copy-button",
       "spec": "copy-button.md"
     },
