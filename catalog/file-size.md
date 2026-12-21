@@ -36,6 +36,9 @@ export function DownloadSize() {
 ## Behavior
 
 - Pass a non-negative safe integer in bytes, such as `file.size`. Sort by the original byte count.
+- For `null`, `undefined` or `NaN`, both APIs show `No data` once without units or parentheses.
+  Translate it with the `missingLabel` prop or the `missingLabel` option in `formatFileSize`.
+  Pass `0` for an empty file to show the localized zero byte count.
 - Decimal units advance in steps of 1,000 from bytes to petabytes by default. Enable `binary`
   for steps of 1,024 with IEC symbols (KiB, MiB, GiB, TiB, PiB). In English, 1,048,576 bytes
   appear as 1.05 MB by default or 1 MiB with `binary`.
