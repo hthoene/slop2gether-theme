@@ -13,5 +13,10 @@ npm exec --offline -- s2g-find-token border control
 - Search public CSS variables by name, with or without the `--s2g-` prefix. Results show
   shared or mode-specific values and any conditions that apply.
 
+Add `--json` after either command name to get a JSON array in the same order as the text results.
+Each component has `name`, `selector`, `spec` (relative to the working directory) and `useWhen`.
+Each token has a `name` and a `values` array. Each value includes its `scope` (`Shared`, `Keynote`
+or `Daylight`), a `conditions` array of enclosing CSS at-rules and the CSS `value`.
+
 Use `--help` for usage. The exit code is 0 for matches or help, 1 for no matches and 2
-for an empty query.
+for an empty query. With no matches, JSON mode prints `[]` and sends the hint to stderr.

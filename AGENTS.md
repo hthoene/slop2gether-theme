@@ -54,6 +54,10 @@ npm exec --offline -- s2g-find-component choose several
 npm exec --offline -- s2g-find-token border control
 ```
 
+For [structured results](packages/theme/README.md), pass `--json` after the command name in
+either project. In this repository, use `node tools/find-component.mjs --json choose several`
+or `node tools/find-token.mjs --json border control`.
+
 Inside this repository, npm links the workspaces directly. Run the build after changing React
 sources. Keep generated files and local archives out of commits.
 
