@@ -1,0 +1,38 @@
+@import './notice.css';
+@import './button.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-toast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2g-space-2);
+  padding-right: var(--s2g-notice-fold);
+  color: var(--s2g-text);
+  font-weight: var(--s2g-weight-medium);
+
+  & > [role='status'] {
+    flex: 1 1 5rem;
+    min-inline-size: 0;
+    margin: 0;
+    color: inherit;
+  }
+
+  & > .s2g-button {
+    flex: none;
+    inline-size: var(--s2g-control-height);
+    padding: 0;
+    margin-inline-start: auto;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  &[data-open='false'] {
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+  }
+}
