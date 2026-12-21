@@ -1,4 +1,5 @@
 import { forwardRef, useId, useState } from 'react';
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 import { Button } from './button.js';
 import { Checkbox } from './checkbox.js';
 import { classes, type ControlProps } from './control.js';
@@ -10,6 +11,7 @@ export type CodeBlockProps = Omit<ControlProps<'figure'>, 'children'> & {
   text: string;
   previewLines?: number;
   expandLabel?: string;
+  hiddenMatchesLabel?: (lineCount: number) => string;
   collapseLabel?: string;
   lineNumbers?: boolean;
   startLine?: number;
@@ -67,6 +69,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
     text,
     previewLines = 0,
     expandLabel = 'Show all lines',
+    hiddenMatchesLabel,
     collapseLabel = 'Show fewer lines',
     lineNumbers,
     startLine,
@@ -88,6 +91,15 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
   const lines = limit || styled ? text.split(/(?<=\n|\r(?!\n))/) : [text];
   const collapsible = limit > 0 && lines.length > limit;
   const visible = collapsible && !expanded ? lines.slice(0, limit) : lines;
+  let previewLabel = expandLabel;
+  if (collapsible && hiddenMatchesLabel && highlightQuery?.length) {
+    const matcher = createHighlightMatcher(highlightQuery);
+    let count = 0;
+    for (let index = limit; index < lines.length; index++) {
+      if (matcher.test(lines[index])) count++;
+    }
+    if (count) previewLabel += ` (${hiddenMatchesLabel(count)})`;
+  }
 
   return (
     <figure {...props} ref={ref} className={classes('s2g-code-block', className)}>
@@ -99,7 +111,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
-          <span aria-hidden={expanded}>{expandLabel}</span>
+          <span aria-hidden={expanded}>{previewLabel}</span>
           <span aria-hidden={!expanded}>{collapseLabel}</span>
         </Button>
       )}
