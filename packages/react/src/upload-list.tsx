@@ -11,6 +11,7 @@ import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
 import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { CopyButton } from './copy-button.js';
 import { FileSize } from './file-size.js';
 import { FormField } from './form-field.js';
 import { Highlight } from './highlight.js';
@@ -45,6 +46,8 @@ const defaults = {
   resumeAll: 'Resume all',
   cancelAll: 'Cancel all',
   retryFailed: 'Retry failed uploads',
+  copySuccess: 'Names copied',
+  copyError: 'Copy failed. Copy the file names manually.',
   clearCompleted: 'Clear completed uploads',
   clearCanceled: 'Clear canceled uploads',
 };
@@ -59,6 +62,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   formatByteProgress?: (uploaded: string, total: string) => string;
   firstErrorLabel?: string;
   failedOnlyLabel?: string;
+  copyFailedNamesLabel?: string;
   largestFirstLabel?: string;
   searchLabel?: string;
   ignoreAccents?: boolean;
@@ -291,6 +295,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     formatByteProgress = (uploaded, total) => `${uploaded} of ${total}`,
     firstErrorLabel,
     failedOnlyLabel,
+    copyFailedNamesLabel,
     largestFirstLabel,
     searchLabel,
     ignoreAccents,
@@ -334,8 +339,9 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   const [failedOnly, setFailedOnly] = useState(false);
   const filter = useRef<HTMLButtonElement>(null);
   const showFilter = !!failedOnlyLabel?.trim();
+  const showCopy = !!copyFailedNamesLabel?.trim();
   const failed =
-    showFilter || firstErrorLabel || onRetryFailed
+    showFilter || showCopy || firstErrorLabel || onRetryFailed
       ? matches.filter((item) => item.status === 'failed')
       : [];
   if (failedOnly && (!showFilter || !items.some((item) => item.status === 'failed')))
@@ -459,6 +465,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
       )}
       {(showSort ||
         showFilter ||
+        showCopy ||
         showFirstError ||
         onPauseAll ||
         onResumeAll ||
@@ -511,6 +518,19 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
             </Button>
           )}
           {undo}
+          {showCopy && (
+            <CopyButton
+              text={failed.map((item) => item.name).join('\n')}
+              successMessage={text.copySuccess}
+              errorMessage={text.copyError}
+              aria-disabled={!failed.length}
+              onClick={(event) => {
+                if (!failed.length) event.preventDefault();
+              }}
+            >
+              {copyFailedNamesLabel} ({failed.length.toLocaleString(locale)})
+            </CopyButton>
+          )}
         </li>
       )}
       {visible.map((item) => (

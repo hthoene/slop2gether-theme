@@ -2,8 +2,8 @@
 
 Show the state of each transfer after file selection. Use [FileInput](file-input.md) for picking
 files and validation. Load the theme base and `components/upload-list.css`, which imports
-[Progress](progress.md), [Button](button.md), [Notice](notice.md), [FileSize](file-size.md),
-[FormField](form-field.md), [SearchField](search-field.md) and [Highlight](highlight.md).
+[Progress](progress.md), [Button](button.md), [CopyButton](copy-button.md), [Notice](notice.md),
+[FileSize](file-size.md), [FormField](form-field.md), [SearchField](search-field.md) and [Highlight](highlight.md).
 
 ```html
 <div data-s2g-theme="daylight">
@@ -193,6 +193,7 @@ export function ExhibitionUploads({
       byteProgressLabel="Data uploaded"
       firstErrorLabel="Go to first failed upload"
       failedOnlyLabel="Failed only"
+      copyFailedNamesLabel="Copy failed file names"
       largestFirstLabel="Largest first"
       searchLabel="Search by file name"
       ignoreAccents
@@ -280,6 +281,12 @@ Pass a localized `failedOnlyLabel` to offer a toggle with the failure count. It 
 When the last failure in the queue is retried or removed, all matching files return. If the
 last visible failure had focus, focus returns to the toggle. The filter stays off if another
 upload fails later.
+
+Set `copyFailedNamesLabel` to offer a [CopyButton](copy-button.md) with the visible failure
+count. Only on activation, copy one original filename per visible failed row in display order,
+including duplicates. With no visible failures the button stays focusable and does nothing.
+Translate feedback with `labels.copySuccess` and `labels.copyError`. Keep the names selectable
+for manual copying if clipboard access fails.
 
 Each optional batch action calls its handler once with matching visible IDs in display order.
 
