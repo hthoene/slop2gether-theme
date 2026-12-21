@@ -116,7 +116,7 @@
     },
     {
       "name": "FormSteps",
-      "useWhen": "Show progress and errors in a multi-step form and optionally return to earlier steps.",
+      "useWhen": "Show progress and errors in a multi-step form and return to skipped or completed steps.",
       "selector": ".s2g-form-steps",
       "spec": "form-steps.md"
     },

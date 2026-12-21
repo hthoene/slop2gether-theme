@@ -3,6 +3,7 @@ import { classes, type ControlProps } from './control.js';
 
 const defaults = {
   completed: 'Completed',
+  skipped: 'Skipped',
   current: 'Current',
   upcoming: 'Upcoming',
   error: 'Error',
@@ -12,42 +13,53 @@ export type FormStepsProps = Omit<ControlProps<'ol'>, 'children' | 'start' | 're
   'aria-label': string;
   steps: readonly string[];
   current: number;
+  skippedSteps?: readonly number[];
   errorSteps?: readonly number[];
   onStepChange?: (step: number) => void;
   labels?: Partial<typeof defaults>;
 };
 
+function stepState(number: number, active: number, hasError: boolean, skipped: boolean) {
+  if (number === active) return 'current';
+  if (number > active) return 'upcoming';
+  if (hasError) return 'error';
+  return skipped ? 'skipped' : 'completed';
+}
+
 export const FormSteps = forwardRef<HTMLOListElement, FormStepsProps>(function FormSteps(
-  { steps, current, errorSteps, onStepChange, labels, className, ...props },
+  { steps, current, skippedSteps, errorSteps, onStepChange, labels, className, ...props },
   ref,
 ) {
   if (!steps.length) return null;
   const active = Number.isSafeInteger(current) ? Math.min(steps.length, Math.max(1, current)) : 1;
-  const errorLabel = labels?.error ?? defaults.error;
 
   return (
     <ol {...props} role="list" ref={ref} className={classes('s2g-form-steps', className)}>
       {steps.map((label, index) => {
         const number = index + 1;
-        const state = number === active ? 'current' : number < active ? 'completed' : 'upcoming';
-        const onReturn = state === 'completed' ? onStepChange : undefined;
-        const hasError = errorSteps?.includes(number);
+        const onReturn = number < active ? onStepChange : undefined;
+        const hasError = errorSteps?.includes(number) ?? false;
+        const state = stepState(number, active, hasError, skippedSteps?.includes(number) ?? false);
         const status = labels?.[state] ?? defaults[state];
-        const errorStatus = state === 'completed' ? errorLabel : `${status} · ${errorLabel}`;
-        const completedMarker = hasError ? '!' : '✓';
+        const error = hasError && state !== 'error' ? ` · ${labels?.error ?? defaults.error}` : '';
+        const marker = state === 'completed' ? '✓' : state === 'error' ? '!' : number;
         const content = (
           <>
-            <span aria-hidden="true">{state === 'completed' ? completedMarker : number}</span>
+            <span aria-hidden="true">{marker}</span>
             <span>
               {onReturn ? <span>{label}</span> : label}
-              <small>{hasError ? errorStatus : status}</small>
+              <small>
+                {status}
+                {error}
+              </small>
             </span>
           </>
         );
         return (
           <li
             key={number}
-            aria-current={state === 'current' ? 'step' : undefined}
+            aria-current={number === active ? 'step' : undefined}
+            data-skipped={state === 'skipped' || undefined}
             data-error={hasError || undefined}
           >
             {onReturn ? (

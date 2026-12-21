@@ -96,6 +96,10 @@
     }
   }
 
+  & > li[data-skipped='true'] [aria-hidden='true'] {
+    color: var(--s2g-text-muted);
+  }
+
   & > li[data-error='true'] small,
   & > li[data-error='true']:not([aria-current='step']) [aria-hidden='true'] {
     color: var(--s2g-danger);

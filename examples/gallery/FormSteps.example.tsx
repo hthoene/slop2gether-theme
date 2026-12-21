@@ -25,7 +25,7 @@ function ReviewDetails({ values, onEdit }: { values: string[]; onEdit: (step: nu
         label: `${steps[index]} name`,
         value: (
           <div className="row">
-            <bdi>{value.trim() || 'Missing'}</bdi>
+            <bdi>{value.trim() || (index === 1 ? 'Skipped' : 'Missing')}</bdi>
             <Button
               aria-label={`Edit ${steps[index].toLowerCase()} name`}
               onClick={() => onEdit(index + 1)}
@@ -68,7 +68,9 @@ function FormStepsDemo() {
   const { field, review } = useStepFocus(step);
   const position = `Step ${step} of ${steps.length}`;
   const values = [eventName, venue];
-  const errorSteps = reviewed ? values.flatMap((name, i) => (name.trim() ? [] : [i + 1])) : [];
+  const errorSteps = reviewed && !eventName.trim() ? [1] : [];
+  const skipVenue = !venue.trim();
+  const nextLabel = editing ? 'Return to review' : 'Next';
 
   return (
     <form
@@ -83,6 +85,7 @@ function FormStepsDemo() {
         steps={steps}
         current={step}
         errorSteps={errorSteps}
+        skippedSteps={skipVenue ? [2] : []}
         onStepChange={editStep}
       />
       {step === steps.length ? (
@@ -95,11 +98,15 @@ function FormStepsDemo() {
       ) : (
         <FormField
           key={step}
-          label={`${position} · ${steps[step - 1]} name`}
-          hint={reviewed ? undefined : 'Leave a name blank to see an error in Review.'}
-          error={
-            errorSteps.includes(step) ? `Enter the ${steps[step - 1].toLowerCase()} name.` : null
+          label={`${position} · ${step === 1 ? 'Event name' : 'Venue name (optional)'}`}
+          hint={
+            step === 2
+              ? 'Leave this blank to skip it. Select Venue in Review to add it later.'
+              : reviewed
+                ? undefined
+                : 'Leave the event name blank to see an error in Review.'
           }
+          error={errorSteps.includes(step) ? 'Enter the event name.' : null}
         >
           <TextField
             ref={field}
@@ -115,7 +122,7 @@ function FormStepsDemo() {
         </Button>
         {step < steps.length && (
           <Button type="submit" variant="primary">
-            {editing ? 'Return to review' : 'Next'}
+            {step === 2 && skipVenue ? 'Skip venue' : nextLabel}
           </Button>
         )}
       </div>
