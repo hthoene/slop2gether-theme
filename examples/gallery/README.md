@@ -32,6 +32,15 @@ Copy [SettingsPage](settings-page.tsx) from **Code examples** and render it insi
 themed container with the theme CSS loaded. For persistent settings, replace the sample
 values with your data and update the saved snapshot only after a successful save.
 
+## Website homepage template
+
+Choose **Templates** or open `#example-website-homepage`. Switch inks on the featured print,
+follow the workshop link and choose **Add to calendar** to download an offline calendar event.
+
+Copy [WebsiteHomepage](website-homepage.tsx) and [NorthPoint](north-point.tsx) into the same
+directory in your themed React app. Replace the artwork, contact details and event, including
+the calendar times in UTC. On a standalone page use `h1` for the print and `h2` for the workshop.
+
 ## File upload template
 
 Choose **Templates** or open `#example-file-upload`. Pick or drop files to start a local simulation.

@@ -263,6 +263,7 @@ h1 {
       #example-notification-inbox,
       #example-metrics-dashboard,
       #example-multi-step-form,
+      #example-website-homepage,
       #example-workspace-settings
     ) {
     grid-column: 1 / -1;

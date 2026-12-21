@@ -27,6 +27,7 @@ import { PageNotFoundDemo } from './page-not-found';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
+import { WebsiteHomepage } from './website-homepage';
 import {
   CodeExamples,
   ExampleLinks,
@@ -209,6 +210,16 @@ const templateCards = [
       'Undo discard is available until your next edit. Saves last until reset or reload.',
     icon: 'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10 M7 4h4v4H7z M13 10h4v4h-4z M7 16h4v4H7z',
     render: SettingsPage,
+  },
+  {
+    name: 'Website homepage',
+    group: 'Templates',
+    id: 'example-website-homepage',
+    selector:
+      'WebsiteHomepage SiteHeader Hero Section SiteFooter landing page print studio workshop',
+    useWhen: 'Separate the inks in a linocut, find the workshop and download a calendar reminder.',
+    icon: 'M3 4h18v16H3z M3 9h18 M6 13h4 M6 16h3 M13 16l2-3 3 3z',
+    render: WebsiteHomepage,
   },
   {
     name: 'File upload',
