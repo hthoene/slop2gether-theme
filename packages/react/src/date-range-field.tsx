@@ -21,6 +21,8 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     clearLabel?: string;
     startLabel?: ReactNode;
     endLabel?: ReactNode;
+    startPickerLabel?: string;
+    endPickerLabel?: string;
     startName?: string;
     endName?: string;
     orderError?: string;
@@ -85,6 +87,8 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       clearLabel,
       startLabel = 'Start date',
       endLabel = 'End date',
+      startPickerLabel,
+      endPickerLabel,
       startName,
       endName,
       orderError = 'Choose an end date on or after the start date.',
@@ -100,6 +104,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       min,
       max,
       isDateDisabled,
+      closeLabel,
       todayLabel,
       dayMarker,
       showEventList,
@@ -115,11 +120,13 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
     const messageId = useId();
     const fieldProps = {
       form: group.form,
+      lang: group.lang,
       min,
       max,
       required,
       readOnly,
       isDateDisabled,
+      closeLabel,
       todayLabel,
       dayMarker,
       showEventList,
@@ -155,6 +162,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
           <FormField label={startLabel}>
             <DateField
               name={startName}
+              pickerLabel={startPickerLabel}
               {...fieldProps}
               value={value.start}
               onChange={(event) => onValueChange({ ...value, start: event.currentTarget.value })}
@@ -163,6 +171,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
           <FormField label={endLabel}>
             <DateField
               name={endName}
+              pickerLabel={endPickerLabel}
               {...fieldProps}
               value={value.end}
               onChange={(event) => onValueChange({ ...value, end: event.currentTarget.value })}

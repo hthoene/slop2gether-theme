@@ -37,6 +37,7 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
     {
       weekStartsOn: 1,
       showWeekNumbers: true,
+      closeLabel: 'Close visit calendar',
       todayLabel: 'Today',
       showEventList: true,
       dayMarker: (date) => (date === '2027-06-11' ? 'Opening day' : undefined),
@@ -81,8 +82,12 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   with “This date is unavailable. Choose another date.” Explain the rule in the field hint.
 - In HTML connect once after mounting in a browser with the Popover API. The helper adds
   the button and calendar and validates the text input on edits and form reset. After
-  programmatic changes call `validateDateField(input)` from the same module. Pass an optional
-  second argument to `connectDateField` for the button label. Call `disconnect()` on removal.
+  programmatic changes call `validateDateField(input)` from the same module. Call `disconnect()`
+  on removal or before reconnecting with translated labels.
+- Set `lang` on the input for the calendar locale and control language. Supply the accessible
+  name of the opening button and dialog as the second argument to `connectDateField`
+  (`pickerLabel` in React). Set `closeLabel` in the fourth argument or as a React prop for the
+  close button. The defaults are “Open calendar for” followed by the field label and “Close calendar”.
 
 ## React
 
@@ -96,6 +101,8 @@ export function VisitDate() {
         name="visit"
         weekStartsOn={1}
         showWeekNumbers
+        pickerLabel="Open visit calendar"
+        closeLabel="Close visit calendar"
         todayLabel="Today"
         showEventList
         dayMarker={(date) => (date === '2027-06-11' ? 'Opening day' : undefined)}
@@ -117,8 +124,8 @@ export function VisitDate() {
 
 For controlled editing, pass `value` and store `event.currentTarget.value` in `onChange`,
 including partial drafts and the empty string. Only submit valid dates. The ref and native
-attributes target the text input. Read its string `value`. Set `lang` for the calendar locale,
-`pickerLabel` for the calendar button and `validationError` for an additional submission error.
+attributes target the text input. Use `validationError` for an additional submission error.
+Changing `lang`, `pickerLabel` or `closeLabel` keeps the draft intact.
 
 Pass optional `presets` as a list of `DatePreset` objects with unique labels and `YYYY-MM-DD`
 dates. Each button uses the same date rules as the calendar, including `min`, `max`, `step`

@@ -170,12 +170,16 @@ function renderCalendar(input, panel, calendarOptions = {}) {
   panel.append(calendar);
 }
 
-function createPicker(input, pickerLabel) {
+function createPicker(input, pickerLabel, closeLabel) {
   const name = input.labels[0]?.textContent.trim() || input.ariaLabel || 'Date';
   const label = pickerLabel ?? `Open calendar for ${name}`;
   const doc = input.ownerDocument;
   const trigger = doc.createElement('button');
   const panel = doc.createElement('div');
+  if (input.lang) {
+    trigger.lang = input.lang;
+    panel.lang = input.lang;
+  }
   trigger.type = 'button';
   trigger.ariaHasPopup = 'dialog';
   trigger.ariaLabel = label;
@@ -190,14 +194,16 @@ function createPicker(input, pickerLabel) {
   panel.innerHTML = `
     <div class="s2g-date-heading">
       <strong></strong>
-      <button type="button" aria-label="Close calendar">
+      <button type="button">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <path d="M3 3l10 10M13 3L3 13" />
         </svg>
       </button>
     </div>`;
   panel.querySelector('strong').textContent = name;
-  panel.querySelector('button').onclick = () => panel.hidePopover();
+  const close = panel.querySelector('button');
+  close.ariaLabel = closeLabel?.trim() || 'Close calendar';
+  close.onclick = () => panel.hidePopover();
   trigger.popoverTargetElement = panel;
   input.after(trigger, panel);
   return { trigger, panel };
@@ -209,7 +215,7 @@ export function validateDateField(input, error = input.dataset.s2gDateError ?? '
 
 export function connectDateField(input, pickerLabel, isDateDisabled, calendarOptions) {
   if (isDateDisabled) disabledDates.set(input, isDateDisabled);
-  const { trigger, panel } = createPicker(input, pickerLabel);
+  const { trigger, panel } = createPicker(input, pickerLabel, calendarOptions?.closeLabel);
   const form = input.form;
   function validate() {
     validateDateField(input);

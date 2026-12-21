@@ -1,15 +1,30 @@
 import { useState } from 'react';
 import { DateField, FormField, Switch } from '@slop2gether/react';
 import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
+import { useDatePickerLanguage } from './date-picker-language';
 import { useDatePickerWeeks } from './date-picker-weeks';
 import type { Example } from './gallery';
 
 const visitDates = [
-  { label: 'Tour · Jun 11', date: '2027-06-11', event: 'Campus tour' },
-  { label: 'Talk · Jun 16', date: '2027-06-16', event: 'Guest lecture' },
-  { label: 'Lab · Jun 24', date: '2027-06-24', event: 'Open lab' },
-  { label: 'Fair · Jul 1', date: '2027-07-01', event: 'Summer fair' },
+  {
+    label: 'Tour · Jun 11',
+    date: '2027-06-11',
+    event: 'Campus tour',
+    germanEvent: 'Campusführung',
+  },
+  {
+    label: 'Talk · Jun 16',
+    date: '2027-06-16',
+    event: 'Guest lecture',
+    germanEvent: 'Gastvortrag',
+  },
+  { label: 'Lab · Jun 24', date: '2027-06-24', event: 'Open lab', germanEvent: 'Offenes Labor' },
+  { label: 'Fair · Jul 1', date: '2027-07-01', event: 'Summer fair', germanEvent: 'Sommerfest' },
 ];
+
+function germanVisitEvent(date: string) {
+  return visitDates.find((visit) => visit.date === date)?.germanEvent;
+}
 
 function visitEvent(date: string) {
   return visitDates.find((visit) => visit.date === date)?.event;
@@ -21,6 +36,7 @@ function isClosed(date: string) {
 }
 
 function DateFieldDemo() {
+  const { german, control, options } = useDatePickerLanguage();
   const weeks = useDatePickerWeeks();
   const [date, setDate] = useState('2027-06-11');
   const [limited, setLimited] = useState(false);
@@ -39,23 +55,25 @@ function DateFieldDemo() {
   return (
     <div className="field-demo">
       {weeks.control}
+      {control}
       <span>
         <span aria-hidden="true">━ </span>
         Scheduled event
       </span>
       <FormField
-        label="Visit date"
+        label={german ? <span lang="de">Besuchsdatum</span> : 'Visit date'}
         hint={excludeClosed ? `${format} Closed on weekends and June 16, 2027.` : format}
         error={error}
       >
         <DateField
           {...weeks.options}
-          todayLabel="Today"
+          {...options}
+          pickerLabel={german ? 'Kalender für Besuchsdatum öffnen' : undefined}
           name="visit"
           clearLabel="Clear date"
           presets={visitDates}
           showEventList
-          dayMarker={visitEvent}
+          dayMarker={german ? germanVisitEvent : visitEvent}
           isDateDisabled={excludeClosed ? isClosed : undefined}
           min={limited ? '2027-06-01' : undefined}
           max={limited ? '2027-06-30' : undefined}
