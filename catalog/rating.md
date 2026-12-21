@@ -1,7 +1,7 @@
 # Rating
 
 Show a score or collect one whole-star rating. Use [Radio](radio.md) for choices that need
-individual text labels. Load `components/rating.css` with the base to include FormGroup styles.
+individual text labels. Load `components/rating.css` with the base to include FormGroup and Button styles.
 
 ```html
 <div data-s2g-theme="daylight">
@@ -51,6 +51,7 @@ import { Rating } from '@slop2gether/react/rating';
     name="score"
     max={3}
     defaultValue={2}
+    clearLabel="Remove rating"
     hint="Choose between one and three stars."
   />
 </>;
@@ -64,6 +65,11 @@ Omit `defaultValue` to start empty or pass an integer from 1 through `max` to se
 selection restored by form reset. For controlled input use `value` and `onValueChange` and
 reset the value in your form handler. Use 0 for no selection. Pass `name` for a predictable
 form key. Without one, React generates a unique radio group name.
+
+Pass a translated `clearLabel` to offer a button after an optional score is selected.
+Tab to it and press Enter or Space to clear only this group and focus the first star.
+Clearing calls `onValueChange(0)`. Store that value for controlled ratings so the form
+omits the key. Required and read-only ratings never show the button.
 
 The ref, class and style target the [FormGroup](form-group.md) fieldset. Use `hint` and `error`
 for linked guidance and validation. Override `--s2g-rating-color` and `--s2g-rating-size`
