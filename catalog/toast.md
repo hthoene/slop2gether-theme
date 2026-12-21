@@ -21,10 +21,17 @@ confirmation, omit the Undo button and keep the dismiss button last.
     <span role="status" aria-atomic="true"><span aria-hidden="true">Bookmark removed.</span></span>
     <div class="s2g-toast-actions" aria-hidden="true">
       <button type="button" class="s2g-button" disabled>Undo</button>
-      <button type="button" class="s2g-button" aria-label="Dismiss message" disabled>
-        <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 3l10 10M13 3 3 13" />
-        </svg>
+      <button
+        type="button"
+        class="s2g-button s2g-icon-button"
+        aria-label="Dismiss message"
+        disabled
+      >
+        <span aria-hidden="true">
+          <svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 3l10 10M13 3 3 13" />
+          </svg>
+        </span>
       </button>
     </div>
   </div>

@@ -61,4 +61,4 @@ shared parent to keep the size and shape consistent. Only the fill token below a
 | `--s2g-skeleton-width`  | `100%`, capped at the available width                    |
 | `--s2g-skeleton-ratio`  | `16 / 9` for images                                      |
 | `--s2g-skeleton-radius` | `--s2g-radius-xs` for text, `--s2g-radius-md` for images |
-| `--s2g-skeleton-fill`   | `--s2g-border-strong`                                    |
+| `--s2g-skeleton-fill`   | `--s2g-border`                                           |

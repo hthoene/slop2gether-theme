@@ -12,15 +12,16 @@
     --s2g-badge-color,
     color-mix(in srgb, var(--s2g-badge-variant-color) 80%, var(--s2g-text))
   );
-  background: var(--s2g-badge-background, color-mix(in srgb, currentColor 10%, var(--s2g-surface)));
+  background: var(--s2g-badge-background, color-mix(in srgb, currentColor 8%, var(--s2g-surface)));
+  box-shadow: inset 0 0 0 var(--s2g-border-width) color-mix(in srgb, currentColor 16%, transparent);
   font-size: var(--s2g-font-size-sm);
-  font-weight: var(--s2g-weight-semibold);
+  font-weight: var(--s2g-weight-medium);
   line-height: var(--s2g-line-height-tight);
   white-space: normal;
   overflow-wrap: anywhere;
 
   &[data-variant='info'] {
-    --s2g-badge-variant-color: var(--s2g-accent-text);
+    --s2g-badge-variant-color: var(--s2g-text);
   }
 
   &[data-variant='success'] {

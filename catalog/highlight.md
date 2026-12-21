@@ -74,6 +74,7 @@ Use `<Highlight query="cafe" ignoreAccents>Café</Highlight>` to mark the origin
 - Overlapping array matches share one mark, regardless of term order. For example,
   `["print", "inter"]` marks all of `printer` once.
 - Empty terms are ignored. An empty query or no matches leaves the full text unmarked.
+- Underlined matches use the theme accent without changing the text width.
 - Marks add no tab stops or keyboard actions. Keep the search field focused while typing.
 
 Try the [interactive example](../examples/gallery/Highlight.example.tsx).

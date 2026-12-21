@@ -61,5 +61,5 @@ export function Workshop() {
   when it contains other controls.
 - Text wraps, including long words. Actions wrap onto new lines and stay at the bottom of
   equal-height cards. Give wide media a maximum inline size of 100%.
-- Override `--s2g-card-padding` (space 5), `--s2g-card-gap` (space 3), `--s2g-card-radius`
-  (large) or `--s2g-card-background` (surface) on the card or its parent.
+- Override `--s2g-card-padding` (space 4), `--s2g-card-gap` (space 3), `--s2g-card-radius`
+  (medium) or `--s2g-card-background` (raised surface) on the card or its parent.

@@ -4,7 +4,7 @@
   justify-items: center;
   gap: var(--s2g-space-2);
   min-inline-size: 0;
-  padding-block: var(--s2g-empty-state-padding, var(--s2g-space-10));
+  padding-block: var(--s2g-empty-state-padding, var(--s2g-space-8));
   padding-inline: min(5%, var(--s2g-space-6));
   text-align: center;
   color: var(--s2g-text);
@@ -14,13 +14,13 @@
   & .s2g-empty-state-icon {
     display: grid;
     place-items: center;
-    inline-size: var(--s2g-space-12);
+    inline-size: var(--s2g-space-10);
     max-inline-size: 100%;
     aspect-ratio: 1;
     margin-block-end: var(--s2g-space-2);
-    border-radius: var(--s2g-radius-pill);
-    background: var(--s2g-accent-soft);
-    color: var(--s2g-accent-text);
+    border-radius: var(--s2g-radius-md);
+    background: var(--s2g-surface-sunken);
+    color: var(--s2g-text-secondary);
 
     & > svg {
       inline-size: var(--s2g-space-6);
@@ -30,9 +30,10 @@
 
   & .s2g-empty-state-title {
     margin: 0;
-    font-size: var(--s2g-font-size-xl);
+    font-size: var(--s2g-font-size-lg);
     font-weight: var(--s2g-weight-semibold);
     line-height: var(--s2g-line-height-tight);
+    letter-spacing: -0.02em;
   }
 
   & .s2g-empty-state-description {
@@ -43,6 +44,6 @@
 
   & .s2g-empty-state-action {
     max-inline-size: 100%;
-    margin-block-start: var(--s2g-space-3);
+    margin-block-start: var(--s2g-space-2);
   }
 }

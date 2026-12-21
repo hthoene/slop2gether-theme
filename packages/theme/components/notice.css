@@ -1,16 +1,16 @@
 @import './icon-button.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-notice {
-  --s2g-notice-variant-color: var(--s2g-accent-text);
+  --s2g-notice-variant-color: var(--s2g-text-secondary);
   --s2g-notice-tint: var(--s2g-notice-color, var(--s2g-notice-variant-color));
-  --s2g-notice-fold: var(--s2g-space-5);
+  --s2g-notice-fold: var(--s2g-space-4);
 
   position: relative;
   box-sizing: border-box;
   min-inline-size: 0;
   padding: var(--s2g-notice-padding, var(--s2g-space-3) var(--s2g-space-4));
   border-radius: var(--s2g-radius-sm) 0 var(--s2g-radius-sm) var(--s2g-radius-sm);
-  background: color-mix(in srgb, var(--s2g-notice-tint) 10%, var(--s2g-surface));
+  background: color-mix(in srgb, var(--s2g-notice-tint) 8%, var(--s2g-surface));
   clip-path: polygon(
     0 0,
     calc(100% - var(--s2g-notice-fold)) 0,
@@ -56,11 +56,17 @@
     & > :where(.s2g-icon-button) {
       border-color: transparent;
       background: transparent;
+
+      &:enabled:not([aria-disabled='true']):hover {
+        background: var(--s2g-page);
+        border-color: var(--s2g-border-strong);
+      }
     }
   }
 
   & .s2g-notice-label {
     color: var(--s2g-text);
+    line-height: var(--s2g-line-height-tight);
     font-weight: var(--s2g-weight-semibold);
   }
 }

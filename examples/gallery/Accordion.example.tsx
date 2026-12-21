@@ -4,6 +4,7 @@ import {
   FormField,
   SegmentedControl,
   SettingRow,
+  Stack,
   Switch,
   TextField,
   Typography,
@@ -48,7 +49,7 @@ function AccordionDemo() {
   const items = useWorkshopSections(showLocation);
 
   return (
-    <div className="field-demo">
+    <Stack>
       <SegmentedControl
         label="Open sections"
         items={[
@@ -77,7 +78,7 @@ function AccordionDemo() {
         multiple={mode === 'multiple'}
         items={items}
       />
-    </div>
+    </Stack>
   );
 }
 

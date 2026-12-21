@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Toast, useToastQueue } from '@slop2gether/react';
+import { Button, Stack, Toast, Typography, useToastQueue } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function ToastDemo() {
@@ -32,13 +32,15 @@ function ToastDemo() {
 
   return (
     <div className="field-demo">
-      <div className="row">
-        <Button onClick={queueUpdates}>Queue 4 updates</Button>
+      <Stack direction="row" gap="small">
+        <Button variant="primary" onClick={queueUpdates}>
+          Queue 4 updates
+        </Button>
         <Button onClick={updateAgenda}>Update agenda</Button>
-        <span>{count} in queue</span>
-      </div>
+        <Typography variant="caption">{count} in queue</Typography>
+      </Stack>
       <Toast {...toastProps} />
-      <span>{preview}</span>
+      <Typography variant="caption">{preview}</Typography>
     </div>
   );
 }

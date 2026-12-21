@@ -42,7 +42,8 @@ export function Delivery({ sent }: { sent: boolean }) {
 
 - **Meaning** — Use `neutral` (default) for categories or drafts, `info` for progress, `success`
   for completion, `warning` for attention and `error` for failure. Supply a localized text string
-  that makes sense without color. Keep explanations and recovery steps in a Notice.
+  that makes sense without color. Status colors stay independent of the theme accent.
+  Keep explanations and recovery steps in a Notice.
 - **Keyboard** — The span is static and has no tab stop. Use a button for actions or a link for
   navigation. Native attributes and the forwarded ref target the span.
 - **Layout** — Labels wrap even inside long words. Let rows grow and allow groups of badges to

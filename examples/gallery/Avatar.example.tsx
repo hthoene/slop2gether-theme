@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { Avatar, SegmentedControl, Switch } from '@slop2gether/react';
+import {
+  Avatar,
+  SegmentedControl,
+  SettingRow,
+  Stack,
+  Switch,
+  Typography,
+} from '@slop2gether/react';
 import { availabilityLabels } from './availability';
 import type { Example } from './gallery';
 import { portrait } from './portrait';
@@ -19,7 +26,7 @@ function AvatarDemo() {
   const [size, setSize] = useState('var(--s2g-space-10)');
   const [showAvailability, setShowAvailability] = useState(true);
   return (
-    <>
+    <Stack>
       <SegmentedControl
         label="Avatar size"
         value={size}
@@ -30,15 +37,14 @@ function AvatarDemo() {
           { value: 'var(--s2g-space-12)', label: 'Large' },
         ]}
       />
-      <label className="row" style={{ marginBlockStart: 'var(--s2g-space-4)' }}>
+      <SettingRow label="Show availability">
         <Switch
           checked={showAvailability}
           onChange={(event) => setShowAvailability(event.currentTarget.checked)}
         />
-        Show availability
-      </label>
+      </SettingRow>
       {people.map(({ name, src, picture, availability }) => (
-        <div className="row" key={name} style={{ marginBlockStart: 'var(--s2g-space-4)' }}>
+        <Stack direction="row" key={name}>
           <Avatar
             availability={showAvailability ? availability : undefined}
             availabilityLabels={availabilityLabels}
@@ -49,13 +55,13 @@ function AvatarDemo() {
           />
           <div>
             <strong>{name}</strong>
-            <p style={{ color: 'var(--s2g-text-muted)' }}>
+            <Typography variant="caption">
               {showAvailability ? availabilityLabels[availability] : picture}
-            </p>
+            </Typography>
           </div>
-        </div>
+        </Stack>
       ))}
-    </>
+    </Stack>
   );
 }
 

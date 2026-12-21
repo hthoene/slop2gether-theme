@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Disclosure, FormField, SidebarItem, TextField } from '@slop2gether/react';
+import {
+  Button,
+  Disclosure,
+  EmptyState,
+  FormField,
+  SidebarItem,
+  Stack,
+  TextField,
+  Typography,
+} from '@slop2gether/react';
 
 export function ButtonDemo() {
   const [copies, setCopies] = useState(1);
@@ -102,7 +111,7 @@ export function EmptyStateDemo() {
     item.toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
-    <>
+    <Stack>
       <FormField label="Find a collection">
         <TextField
           type="search"
@@ -111,9 +120,9 @@ export function EmptyStateDemo() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </FormField>
-      <p role="status">
+      <Typography variant="caption" role="status">
         <bdi>{matches.length} collections found</bdi>
-      </p>
+      </Typography>
       {matches.length ? (
         <ul>
           {matches.map((item) => (
@@ -121,11 +130,19 @@ export function EmptyStateDemo() {
           ))}
         </ul>
       ) : (
-        <div className="s2g-empty-state">
-          <h3 className="s2g-empty-state-title">No matches</h3>
-          <p className="s2g-empty-state-description">Try a different season.</p>
-          <div className="s2g-empty-state-action">
+        <EmptyState
+          headingAs="h3"
+          heading="No matches"
+          description="Try a different season."
+          icon={
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+          }
+          action={
             <Button
+              variant="primary"
               onClick={() => {
                 setQuery('');
                 input.current?.focus();
@@ -133,9 +150,9 @@ export function EmptyStateDemo() {
             >
               Clear search
             </Button>
-          </div>
-        </div>
+          }
+        />
       )}
-    </>
+    </Stack>
   );
 }

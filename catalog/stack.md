@@ -29,11 +29,11 @@ order, so keyboard focus follows the reading order. The stack adds no tab stops 
 | HTML attribute   | React prop  | Values and defaults                                                                |
 | ---------------- | ----------- | ---------------------------------------------------------------------------------- |
 | `data-direction` | `direction` | `column` (default) or `row`                                                        |
-| `data-gap`       | `gap`       | `small`, `medium` (default), `large` use spacing tokens 2, 4 and 6                 |
+| `data-gap`       | `gap`       | `small`, `medium` (default), `large` use spacing tokens 2, 3 and 5                 |
 | `data-align`     | `align`     | Cross axis with `start`, `center` (row default), `end`, `stretch` (column default) |
 | `data-justify`   | `justify`   | Main axis with `start` (default), `center`, `end`, `space-between`                 |
 
-For a custom gap, set `--s2g-stack-gap: var(--s2g-space-3)` directly on the stack.
+For a custom gap, set `--s2g-stack-gap: var(--s2g-space-4)` directly on the stack.
 Each nested stack starts with its own defaults. Use `justify="end"` on a row to keep
 actions at the inline end of each line in either writing direction.
 

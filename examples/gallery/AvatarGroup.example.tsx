@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { AvatarGroup, SegmentedControl, Switch } from '@slop2gether/react';
+import {
+  AvatarGroup,
+  SegmentedControl,
+  SettingRow,
+  Stack,
+  Switch,
+  Typography,
+} from '@slop2gether/react';
 import { availabilityLabels } from './availability';
 import type { Example } from './gallery';
 import { portrait } from './portrait';
@@ -30,35 +37,36 @@ function AvatarGroupDemo() {
   const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [limit, setLimit] = useState('7');
   return (
-    <>
-      <strong>Avatar limit</strong>
-      <SegmentedControl
-        style={{ marginBlockStart: 'var(--s2g-space-2)' }}
-        label="Avatar limit"
-        value={limit}
-        onValueChange={setLimit}
-        items={[
-          { value: '3', label: '3' },
-          { value: '5', label: '5' },
-          { value: '7', label: '7' },
-        ]}
-      />
-      <label className="row" style={{ marginBlockStart: 'var(--s2g-space-4)' }}>
+    <Stack>
+      <Stack gap="small">
+        <strong>Avatar limit</strong>
+        <SegmentedControl
+          label="Avatar limit"
+          value={limit}
+          onValueChange={setLimit}
+          items={[
+            { value: '3', label: '3' },
+            { value: '5', label: '5' },
+            { value: '7', label: '7' },
+          ]}
+        />
+      </Stack>
+      <SettingRow label="Custom availability labels">
         <Switch
           checked={customLabels}
           onChange={(event) => setCustomLabels(event.currentTarget.checked)}
         />
-        Custom availability labels
-      </label>
-      <label className="row" style={{ marginBlockStart: 'var(--s2g-space-2)' }}>
+      </SettingRow>
+      <SettingRow label="Ignore accents">
         <Switch
           checked={ignoreAccents}
           onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
         />
-        Ignore accents
-      </label>
-      <p>Open the count and try “Alex Support” or turn on Ignore accents for “Jose Montreal”.</p>
-      <div style={{ marginBlockStart: 'var(--s2g-space-4)' }}>
+      </SettingRow>
+      <Typography variant="caption">
+        Open the count and try “Alex Support” or turn on Ignore accents for “Jose Montreal”.
+      </Typography>
+      <Stack gap="small">
         <strong>Contributors</strong>
         <AvatarGroup
           label="Contributors"
@@ -68,10 +76,9 @@ function AvatarGroupDemo() {
           people={people}
           availabilityLabels={customLabels ? availabilityLabels : undefined}
           maxVisible={Number(limit)}
-          style={{ marginBlockStart: 'var(--s2g-space-2)' }}
         />
-      </div>
-    </>
+      </Stack>
+    </Stack>
   );
 }
 

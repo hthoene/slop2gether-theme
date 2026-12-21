@@ -5,6 +5,7 @@ import {
   SearchField,
   SegmentedControl,
   SettingRow,
+  Stack,
   Switch,
   Typography,
 } from '@slop2gether/react';
@@ -20,7 +21,7 @@ function HighlightDemo() {
   const query = mode === 'words' ? search.split(/\s+/) : search;
 
   return (
-    <div className="field-demo">
+    <Stack>
       <FormField label="Find in this result">
         <SearchField
           value={search}
@@ -53,7 +54,7 @@ function HighlightDemo() {
           {description}
         </Highlight>
       </Typography>
-    </div>
+    </Stack>
   );
 }
 

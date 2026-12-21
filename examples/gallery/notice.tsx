@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, FormField, Notice, SegmentedControl, TextField } from '@slop2gether/react';
+import { Button, FormField, Notice, SegmentedControl, Stack, TextField } from '@slop2gether/react';
 
 const notices = [
   {
@@ -49,7 +49,7 @@ export function NoticeDemo() {
       <FormField label="Export file name">
         <TextField ref={filename} defaultValue="notes.csv" />
       </FormField>
-      <div className="field-demo" role="status">
+      <Stack role="status">
         {visible.map(({ variant, label, message }) => (
           <Notice
             key={variant}
@@ -60,7 +60,7 @@ export function NoticeDemo() {
             <bdi>{message}</bdi>
           </Notice>
         ))}
-      </div>
+      </Stack>
       {dismissed.length > 0 && <Button onClick={() => updateDismissed([])}>Restore notices</Button>}
     </form>
   );

@@ -7,7 +7,6 @@ export function CardDemo() {
     <Card
       heading="Night photography workshop"
       headingAs="h3"
-      style={{ '--s2g-card-background': 'var(--s2g-surface-raised)' }}
       actions={
         <>
           <Button variant="primary" disabled={seats === 4} onClick={() => setSeats(seats + 1)}>

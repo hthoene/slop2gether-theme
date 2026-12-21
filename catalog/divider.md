@@ -23,7 +23,8 @@ Separate groups of related content. Load `@slop2gether/theme/base.css` and
   name identical to the visible text. Short labels work best. Long words can wrap.
 - Place vertical lines between items in one flex row or in an auto-sized grid column. The line
   stretches to the row height. Set spacing with the parent's gap and adjust the line color
-  locally with `--s2g-divider-color`, for example `var(--s2g-border)` for a softer line.
+  locally with `--s2g-divider-color`. It defaults to `--s2g-border`. Use `--s2g-border-strong`
+  for more contrast.
 - Separators are static and take no keyboard focus. Use `aria-hidden="true"` for purely
   decorative lines. Use a heading when readers need to navigate to a section.
 

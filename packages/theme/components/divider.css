@@ -1,6 +1,5 @@
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-divider {
-  --s2g-divider-stroke: var(--s2g-border-width) solid
-    var(--s2g-divider-color, var(--s2g-border-strong));
+  --s2g-divider-stroke: var(--s2g-border-width) solid var(--s2g-divider-color, var(--s2g-border));
 
   margin: 0;
   border: 0;
@@ -24,6 +23,7 @@
     color: var(--s2g-text-secondary);
     font-size: var(--s2g-font-size-sm);
     font-weight: var(--s2g-weight-medium);
+    line-height: var(--s2g-line-height-tight);
     text-align: center;
     overflow-wrap: anywhere;
 

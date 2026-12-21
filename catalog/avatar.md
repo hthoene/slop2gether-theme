@@ -62,5 +62,6 @@ export function Author({ picture }: { picture?: string }) {
   actions or tab stop. Wrap it in a named link or button for an action. Attributes and the ref
   target the span.
 - **Layout** — Pictures crop to cover the frame. Initials scale with `--s2g-avatar-size`
-  (default `2.5rem`). Set `--s2g-avatar-radius`, `--s2g-avatar-background` and
-  `--s2g-avatar-color` locally. Keep enough contrast in both modes.
+  (default `2.5rem`). Initials use neutral text on the sunken surface. Set
+  `--s2g-avatar-radius`, `--s2g-avatar-background` and `--s2g-avatar-color` locally. Keep enough
+  contrast in both modes.

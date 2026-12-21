@@ -1,6 +1,7 @@
 import { Fragment, forwardRef, useCallback, useRef, useState } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { IconButton } from './icon-button.js';
 
 export type ToastProps = Omit<ControlProps<'div'>, 'children'> & {
   open: boolean;
@@ -91,10 +92,9 @@ export function useToastQueue({
   return { enqueue, dismissAll, count: messages.length, toastProps };
 }
 
-type ToastActionsProps = Pick<
-  ToastProps,
-  'open' | 'action' | 'onDismiss' | 'dismissLabel' | 'dismissAll'
->;
+type ToastActionsProps = Pick<ToastProps, 'open' | 'action' | 'onDismiss' | 'dismissAll'> & {
+  dismissLabel: string;
+};
 
 function ToastActions({ open, action, onDismiss, dismissLabel, dismissAll }: ToastActionsProps) {
   const previous = useRef<HTMLElement | null>(null);
@@ -138,11 +138,11 @@ function ToastActions({ open, action, onDismiss, dismissLabel, dismissAll }: Toa
           {dismissAll.label}
         </Button>
       )}
-      <Button aria-label={dismissLabel} disabled={!open} onClick={() => dismiss()}>
-        <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.5">
+      <IconButton label={dismissLabel} disabled={!open} onClick={() => dismiss()}>
+        <svg viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.5">
           <path d="M3 3l10 10M13 3 3 13" />
         </svg>
-      </Button>
+      </IconButton>
     </div>
   );
 }

@@ -15,6 +15,7 @@
     min-inline-size: 0;
     min-block-size: 0;
     overflow: auto;
+    overscroll-behavior: contain;
     overflow-wrap: anywhere;
 
     &:last-child {
@@ -29,11 +30,17 @@
     gap: var(--s2g-space-1);
     flex: 0 0 var(--s2g-control-height);
 
+    @media (prefers-reduced-motion: no-preference) {
+      & > [aria-expanded] > svg {
+        transition: transform var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+    }
+
     & > [aria-expanded='false'] {
       position: relative;
 
       & > svg {
-        scale: -1;
+        transform: rotate(180deg);
       }
 
       &[data-dirty='true']::before {
@@ -76,13 +83,6 @@
     & > .s2g-button {
       inline-size: var(--s2g-control-height);
       padding: 0;
-
-      &:enabled[aria-disabled='true'] {
-        background: var(--s2g-surface-raised);
-        border-color: var(--s2g-border-control);
-        opacity: 0.6;
-        cursor: not-allowed;
-      }
     }
   }
 
@@ -105,13 +105,13 @@
       grid-area: 1 / 1;
       inline-size: var(--s2g-border-width);
       block-size: 100%;
-      background: var(--s2g-border-strong);
+      background: var(--s2g-border);
     }
 
     &::after {
       inline-size: var(--s2g-space-1);
       block-size: var(--s2g-space-8);
-      border-radius: var(--s2g-radius-pill);
+      border-radius: var(--s2g-radius-xs);
       background: currentcolor;
     }
 

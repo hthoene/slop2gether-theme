@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import { Badge, Checkbox } from '@slop2gether/react';
+import { Badge, SettingRow, Switch } from '@slop2gether/react';
 
 export function BadgeDemo() {
   const [details, setDetails] = useState(false);
   return (
     <div className="field-demo">
-      <label className="s2g-choice">
-        <Checkbox checked={details} onChange={(event) => setDetails(event.target.checked)} />
-        Show detailed labels
-      </label>
+      <SettingRow label="Show detailed labels">
+        <Switch checked={details} onChange={(event) => setDetails(event.target.checked)} />
+      </SettingRow>
       <div className="row">
         Category
         <Badge>{details ? 'Product news and release notes' : 'Product news'}</Badge>

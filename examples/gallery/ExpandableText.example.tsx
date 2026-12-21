@@ -52,7 +52,7 @@ function ExpandableTextDemo() {
   };
 
   return (
-    <div className="field-demo">
+    <Stack>
       <FormField label="Find words in descriptions">
         <SearchField value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
       </FormField>
@@ -101,7 +101,7 @@ function ExpandableTextDemo() {
         </Typography>
         <ExpandableText {...previewProps}>Free entry.</ExpandableText>
       </Stack>
-    </div>
+    </Stack>
   );
 }
 
