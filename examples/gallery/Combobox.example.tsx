@@ -39,7 +39,7 @@ async function searchAirports(query: string) {
 }
 
 function ComboboxDemo() {
-  const [departure, setDeparture] = useState('BER');
+  const [departure, setDeparture] = useState('PDX');
   const [destination, setDestination] = useState('');
   const [lastQuery, setLastQuery] = useState('');
   const loadAirports = useCallback((query: string) => {
@@ -63,7 +63,7 @@ function ComboboxDemo() {
       </FormField>
       <p role="status">Departure code: {departure}</p>
       <p>
-        Type “London” or “JFK”. Search starts after a 300 ms pause. Try “zzz” for no matches or
+        Type “Portland” or “JFK”. Search starts after a 300 ms pause. Try “zzz” for no matches or
         “error” for a failed search.
       </p>
       <p>Last airport request: {lastQuery || 'None'}</p>

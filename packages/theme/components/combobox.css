@@ -6,19 +6,29 @@
     var(--s2g-icon-size) + 2 * var(--s2g-space-3)
   );
 
-  position: relative;
+  display: grid;
   min-inline-size: 0;
 
   & > .s2g-text-field {
-    display: block;
+    grid-area: 1 / 1;
     padding-inline-end: var(--_s2g-toggle-width);
     text-overflow: ellipsis;
   }
 
+  & > small {
+    margin-block-start: var(--s2g-space-1);
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
+  & > [aria-expanded='true'] ~ small {
+    visibility: hidden;
+  }
+
   & > button {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 0;
+    grid-area: 1 / 1;
+    justify-self: end;
     display: grid;
     place-items: center;
     inline-size: var(--_s2g-toggle-width);
