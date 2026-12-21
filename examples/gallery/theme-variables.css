@@ -139,6 +139,20 @@
     padding: var(--s2g-space-4);
   }
 
+  & dl,
+  & dd {
+    margin: 0;
+  }
+
+  & dl {
+    padding-block: var(--s2g-space-2);
+    font-size: var(--s2g-font-size-sm);
+
+    & .bar {
+      padding-block: var(--s2g-space-1);
+    }
+  }
+
   & small {
     color: var(--s2g-text-secondary);
     font-size: var(--s2g-font-size-sm);

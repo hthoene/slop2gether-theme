@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
+  Badge,
   Button,
   CopyButton,
   Disclosure,
@@ -35,11 +36,11 @@ function luminance([red, green, blue]: Uint8ClampedArray) {
   return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
 }
 
-export function contrastRatio(page: string, background: string, text: string) {
+function measureContrast(page: string, background: string, text: string) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 1;
   const context = canvas.getContext('2d');
-  if (!context) return 'Ratio unavailable';
+  if (!context) return null;
 
   const paint = (color: string) => {
     context.fillStyle = color;
@@ -51,8 +52,40 @@ export function contrastRatio(page: string, background: string, text: string) {
   const surface = luminance(context.getImageData(0, 0, 1, 1).data);
   paint(text);
   const ink = luminance(context.getImageData(0, 0, 1, 1).data);
-  const ratio = (Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05);
-  return `${ratio.toFixed(2)}:1`;
+  return (Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05);
+}
+
+function formatContrast(ratio: number | null) {
+  return ratio === null ? 'Ratio unavailable' : `${ratio.toFixed(2)}:1`;
+}
+
+export function contrastRatio(page: string, background: string, text: string) {
+  return formatContrast(measureContrast(page, background, text));
+}
+
+const aaMinimums = [
+  { label: 'Normal text', minimum: 4.5 },
+  { label: 'Large text', minimum: 3 },
+];
+
+function ContrastResults({ ratio }: { ratio: number }) {
+  return (
+    <dl>
+      {aaMinimums.map(({ label, minimum }) => {
+        const passes = ratio >= minimum;
+        return (
+          <div className="bar" key={label}>
+            <dt>
+              {label} ≥ {minimum}:1
+            </dt>
+            <dd>
+              <Badge variant={passes ? 'success' : 'error'}>{passes ? 'Pass' : 'Fail'}</Badge>
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
 }
 
 function themeColors(variables: Variable[]) {
@@ -75,7 +108,7 @@ function TextContrast({ variables }: { variables: Variable[] }) {
   const options = [...colors.keys()].map((name) => <option key={name}>{name}</option>);
   return (
     <section className="theme-contrast">
-      <h2>WCAG text contrast</h2>
+      <h2>WCAG AA text contrast</h2>
       <div>
         <label>
           Text color
@@ -95,18 +128,22 @@ function TextContrast({ variables }: { variables: Variable[] }) {
           const key = mode === 'Keynote' ? 'dark' : 'light';
           const color = ink[key];
           const backgroundColor = surface[key];
+          const ratio = measureContrast(page[key], backgroundColor, color);
           return (
             <div key={mode} data-s2g-theme={mode.toLowerCase()}>
               <div className="bar">
                 {mode}
-                <strong>{contrastRatio(page[key], backgroundColor, color)}</strong>
+                <strong>{formatContrast(ratio)}</strong>
               </div>
               <p style={{ color, backgroundColor }}>The next workshop starts at 9 am.</p>
+              {ratio !== null && <ContrastResults ratio={ratio} />}
             </div>
           );
         })}
       </div>
-      <small>Transparent backgrounds blend with each theme’s page color.</small>
+      <small>
+        AA checks use unrounded ratios. Transparent backgrounds blend with each theme’s page color.
+      </small>
     </section>
   );
 }
