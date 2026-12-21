@@ -1,7 +1,7 @@
 # Breadcrumbs
 
 Show the page's place in a hierarchy. Use a named navigation landmark with an ordered list,
-starting at the root. Give each parent a real destination. Mark only the current page with
+starting at the root. Give each available parent a real destination. Mark only the current page with
 `aria-current="page"` and leave it out of the Tab order.
 
 ```html
@@ -16,7 +16,9 @@ starting at the root. Give each parent a real destination. Mark only the current
 </div>
 ```
 
-- Tab and Shift+Tab move between links. Enter follows the focused link.
+- Tab and Shift+Tab move between links. Enter follows an enabled link.
+- For an unavailable parent, use `<a role="link" tabindex="0" aria-disabled="true">` without
+  an `href`. Block click handlers and delegated navigation in both the path and the popover.
 - Keep labels complete. Each separator wraps with its item and long words break within the
   available width. CSS draws the separators so screen readers hear only the labels.
 - Use distinct, localized landmark names when the page contains other navigation.
@@ -74,7 +76,7 @@ import { Breadcrumbs } from '@slop2gether/react/breadcrumbs';
   aria-label="Breadcrumb"
   parents={[
     { label: 'Library', href: '/library' },
-    { label: 'Projects', href: '/library/projects' },
+    { label: 'Projects', href: '/library/projects', 'aria-disabled': true },
     { label: 'Audio', href: '/library/projects/audio' },
     { label: 'Field recordings', href: '/library/projects/audio/recordings' },
   ]}
@@ -100,5 +102,9 @@ for a fixed translation or a function to include the number of links in the popo
 updates as the width, parent limit or path changes.
 
 Each `BreadcrumbLink` takes a label, a unique `href` and native link attributes or handlers.
+Set `aria-disabled` to `true` or `'true'` to keep a parent focusable while blocking navigation
+and click handlers. React omits the rendered `href` until the link is enabled again. Activating
+a disabled link in the popover leaves it open.
+
 Use `parents={[]}` at the root to show only the current page. The ref and other navigation
 attributes apply to the `nav`. Adjust `--s2g-space-2` there to change spacing around separators.

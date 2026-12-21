@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { classes, type ControlProps } from './control.js';
+import { classes, lockedLinkProps, type ControlProps } from './control.js';
 import { Popover } from './popover.js';
 
 export type BreadcrumbLink = Omit<ControlProps<'a'>, 'children' | 'aria-current'> & {
@@ -18,7 +18,7 @@ export type BreadcrumbsProps = Omit<ControlProps<'nav'>, 'children'> & {
 
 function parentLink({ label, ...link }: BreadcrumbLink) {
   return (
-    <a key={link.href} {...link}>
+    <a key={link.href} {...link} {...lockedLinkProps(link)}>
       <bdi>{label}</bdi>
     </a>
   );
@@ -85,7 +85,7 @@ const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLay
 function usePathWidth(enabled: boolean, parents: readonly BreadcrumbLink[], limit: number) {
   const list = useRef<HTMLOListElement>(null);
   const measure = useRef<HTMLOListElement>(null);
-  const previousFocus = useRef<Element | null>(null);
+  const previousFocus = useRef<{ active: Element; index: number } | null>(null);
   const [hidden, setHidden] = useState(0);
 
   useClientLayoutEffect(() => {
@@ -97,7 +97,13 @@ function usePathWidth(enabled: boolean, parents: readonly BreadcrumbLink[], limi
       const next = hiddenCount(row, sizes, parents.length > limit);
       if (next === hidden) return;
       const active = row.ownerDocument.activeElement;
-      previousFocus.current = row.contains(active) ? active : null;
+      if (active && row.contains(active)) {
+        // The popover preserves path order, even for disabled links without an href.
+        const index = active.matches('button')
+          ? 1
+          : Array.from(row.querySelectorAll('a')).findIndex((link) => link === active);
+        previousFocus.current = { active, index };
+      }
       setHidden(next);
     };
 
@@ -109,15 +115,13 @@ function usePathWidth(enabled: boolean, parents: readonly BreadcrumbLink[], limi
   }, [enabled, parents, limit, hidden]);
 
   useClientLayoutEffect(() => {
-    const active = previousFocus.current;
+    const previous = previousFocus.current;
     previousFocus.current = null;
-    if (!active || active.isConnected) return;
+    if (!previous || previous.active.isConnected) return;
     const row = list.current!;
-    const links = Array.from(row.querySelectorAll<HTMLAnchorElement>(':scope > li > a'));
-    const target = active.matches('button')
-      ? links[1]
-      : links.find((link) => link.getAttribute('href') === active.getAttribute('href'));
-    (target ?? row.querySelector('button'))?.focus({ preventScroll: true });
+    const link = row.querySelectorAll('a')[previous.index];
+    const target = link?.matches('li > a') ? link : row.querySelector('button');
+    target?.focus({ preventScroll: true });
   }, [hidden]);
 
   return { list, measure, hidden: enabled ? hidden : 0 };

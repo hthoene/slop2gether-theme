@@ -72,7 +72,12 @@
         background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
     }
 
-    &:hover {
+    &[aria-disabled='true'] {
+      color: var(--s2g-text-muted);
+      cursor: not-allowed;
+    }
+
+    &:hover:where(:not([aria-disabled='true'])) {
       color: var(--s2g-accent-text);
       text-decoration: underline;
       text-underline-offset: 0.2em;
@@ -98,6 +103,9 @@
     & a {
       padding-inline: var(--s2g-space-3);
       border-radius: var(--s2g-radius-sm);
+    }
+
+    & a:where(:not([aria-disabled='true'])) {
       color: var(--s2g-text);
 
       &:is(:hover, :focus-visible) {
