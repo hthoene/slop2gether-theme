@@ -29,6 +29,8 @@ export type CommandPaletteProps = Omit<
   label: string;
   items: readonly CommandPaletteItem[];
   onAction: (value: string) => void;
+  recentValues?: readonly string[];
+  recentLabel?: string;
   searchLabel?: string;
   clearLabel?: string;
   closeLabel?: string;
@@ -38,13 +40,30 @@ export type CommandPaletteProps = Omit<
   hint?: string;
 };
 
-function matchCommands(items: readonly CommandPaletteItem[], query: string) {
+function matchCommands(
+  items: readonly CommandPaletteItem[],
+  query: string,
+  recentValues?: readonly string[],
+) {
   const term = query.trim().toLocaleLowerCase();
-  const byGroup = new Map<string, CommandPaletteItem[]>([['', []]]);
+  const byGroup = new Map<string | null, CommandPaletteItem[]>();
+  const recent = new Set(term ? [] : recentValues);
+  if (recent.size) {
+    const byValue = new Map(items.map((item) => [item.value, item]));
+    const actions = [];
+    for (const value of recent) {
+      const item = byValue.get(value);
+      if (item) actions.push(item);
+    }
+    byGroup.set(null, actions);
+  }
+
+  byGroup.set('', []);
   for (const item of items) {
     const name = item.group?.trim() ?? '';
     const actions = byGroup.get(name) ?? [];
     byGroup.set(name, actions);
+    if (recent.has(item.value)) continue;
     if (
       !term ||
       [item.label, item.keywords ?? ''].some((text) => text.toLocaleLowerCase().includes(term))
@@ -63,12 +82,16 @@ function matchCommands(items: readonly CommandPaletteItem[], query: string) {
   return { groups, matches };
 }
 
-function useCommands(items: readonly CommandPaletteItem[], onAction: (value: string) => void) {
+function useCommands({
+  items,
+  recentValues,
+  onAction,
+}: Pick<CommandPaletteProps, 'items' | 'recentValues' | 'onAction'>) {
   const dialog = useRef<HTMLDialogElement>(null);
   const selected = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [value, setValue] = useState<string>();
-  const { groups, matches } = matchCommands(items, query);
+  const { groups, matches } = matchCommands(items, query, recentValues);
   const enabled = matches.filter((item) => !item.disabled);
   const current = enabled.find((item) => item.value === value) ?? enabled[0];
   const active = matches.indexOf(current);
@@ -143,9 +166,10 @@ function CommandSearch({
 function CommandResults({
   id,
   commands,
+  recentLabel,
   emptyMessage,
   unavailableLabel,
-}: CommandControls & { emptyMessage: string; unavailableLabel: string }) {
+}: CommandControls & { recentLabel: string; emptyMessage: string; unavailableLabel: string }) {
   const { active, selected, groups, matches, run } = commands;
 
   function option(item: CommandPaletteItem, index: number) {
@@ -175,11 +199,15 @@ function CommandResults({
       <div role="listbox" aria-labelledby={id} id={id + '-list'}>
         {groups.map(({ name, actions, start }) => {
           const options = actions.map((item, index) => option(item, start + index));
-          if (!name) return options;
+          if (name === '') return options;
           const heading = id + '-group-' + start;
           return (
-            <div key={name} role="group" aria-labelledby={heading}>
-              <h3 id={heading}>{name}</h3>
+            <div
+              key={name === null ? 'recent' : 'group-' + name}
+              role="group"
+              aria-labelledby={heading}
+            >
+              <h3 id={heading}>{name ?? recentLabel}</h3>
               {options}
             </div>
           );
@@ -196,6 +224,8 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       label,
       items,
       onAction,
+      recentValues,
+      recentLabel = 'Recently used',
       searchLabel = 'Search actions',
       clearLabel,
       closeLabel = 'Close',
@@ -209,7 +239,7 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
     ref,
   ) {
     const id = useId();
-    const commands = useCommands(items, onAction);
+    const commands = useCommands({ items, recentValues, onAction });
     const { dialog, matches, active } = commands;
     useImperativeHandle(ref, () => dialog.current!, []);
 
@@ -232,6 +262,7 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
         <CommandResults
           id={id}
           commands={commands}
+          recentLabel={recentLabel}
           emptyMessage={emptyMessage}
           unavailableLabel={unavailableLabel}
         />

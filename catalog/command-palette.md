@@ -67,6 +67,8 @@ use the React component. Keep IDs unique across instances.
   the first enabled match. Clear search restores the full list and focuses the field.
 - Optionally wrap related options in a `role="group"` labelled by its visible heading.
   Hide groups without matches. Keep ungrouped options directly in the listbox.
+- When the trimmed query is empty, optionally move recent commands into a labelled group
+  above all other options. Restore their usual positions when filtering.
 - With focus in search, Up and Down wrap through enabled actions across groups.
   Keep `aria-activedescendant` and `aria-selected` in sync and scroll the active option into view.
   Preserve IME composition.
@@ -91,6 +93,7 @@ import { Button, CommandPalette } from '@slop2gether/react';
 export function Issues() {
   const palette = useRef<HTMLDialogElement>(null);
   const [view, setView] = useState('Sent');
+  const [recent, setRecent] = useState(['Sent']);
   return (
     <div data-s2g-theme="daylight">
       <Button
@@ -122,7 +125,13 @@ export function Issues() {
             disabled: view === 'Drafts',
           },
         ]}
-        onAction={setView}
+        recentValues={recent}
+        onAction={(value) => {
+          setView(value);
+          setRecent((previous) =>
+            [value, ...previous.filter((item) => item !== value)].slice(0, 2),
+          );
+        }}
       />
       <p role="status">Current view: {view}</p>
     </div>
@@ -133,6 +142,11 @@ export function Issues() {
 Set `group` to a localized heading on each related item. Ungrouped actions appear first,
 followed by groups in order of first appearance. Actions keep their order within each group.
 Search matches labels and keywords only. Omit `group` on all items for a flat list.
+
+Pass `recentValues` in display order to move those commands above even the ungrouped actions
+while the trimmed query is empty. The first occurrence wins. Unknown values are ignored and
+disabled commands stay visible. Localize the heading with `recentLabel` (default “Recently used”).
+The application controls history, including its length, persistence and updates from shortcuts.
 
 Set `shortcut` to the keys of an existing application binding in display order. In HTML, place
 the [KeyboardShortcut](keyboard-shortcut.md) after the label inside the option. The hint wraps

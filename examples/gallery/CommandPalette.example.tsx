@@ -36,6 +36,7 @@ const actions = [
 function CommandPaletteDemo() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [filter, setFilter] = useState('All');
+  const [recent, setRecent] = useState(['All', 'Draft']);
   const [reverse, setReverse] = useState(false);
   const visible = issues.filter(({ status }) => filter === 'All' || status === filter);
   if (reverse) visible.reverse();
@@ -43,6 +44,12 @@ function CommandPaletteDemo() {
     ...action,
     disabled: action.value === 'reverse' ? visible.length < 2 : action.value === filter,
   }));
+
+  function run(action: string) {
+    setRecent((previous) => [action, ...previous.filter((value) => value !== action)].slice(0, 2));
+    if (action === 'reverse') setReverse(!reverse);
+    else setFilter(action);
+  }
 
   return (
     <>
@@ -58,8 +65,10 @@ function CommandPaletteDemo() {
       <CommandPalette
         ref={dialog}
         label="Newsletter commands"
-        style={{ '--s2g-command-results-height': '17.5rem' }}
+        style={{ '--s2g-command-results-height': '19rem' }}
         items={commands}
+        recentValues={recent}
+        onAction={run}
         onKeyDown={(event) => {
           if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
           if (event.defaultPrevented || event.nativeEvent.isComposing || event.repeat) return;
@@ -67,11 +76,7 @@ function CommandPaletteDemo() {
           if (!command || command.disabled) return;
           event.preventDefault();
           event.currentTarget.close();
-          setFilter(command.value);
-        }}
-        onAction={(action) => {
-          if (action === 'reverse') setReverse(!reverse);
-          else setFilter(action);
+          run(command.value);
         }}
       />
       <div role="status">
