@@ -53,6 +53,32 @@ In plain HTML, implement these interactions before exposing the tree.
 - Enter or Space selects the focused item. Update `aria-selected` on both affected items.
   Prevent scrolling for handled keys and keep the focused row in view.
 
+### Optional name filter
+
+Wrap a labeled [SearchField](search-field.md), an initially empty `<div role="status"></div>`
+and the tree in `<div class="s2g-tree-search">`. The tree stylesheet includes the field styles.
+Keep the entire data set available, including children of collapsed folders.
+Below 15em, the searchable tree hides decorative icons to leave room for file names.
+
+```js
+import { filterTree } from '@slop2gether/theme/components/tree-view.mjs';
+
+const filter = filterTree(items, query);
+```
+
+- Pass nodes with unique string IDs (`id`), text names (`label`) and optional `children` arrays.
+  Call on input. A blank query returns `undefined`. Otherwise, `matches` contains IDs whose
+  names include the trimmed query, ignoring case. `branches` contains their ancestor IDs.
+- Render the union in tree order. Set `data-match` on each matching `.s2g-tree-row`.
+  Only show toggles for branches in the filtered tree. Start each search with these paths
+  open and keep changes to their expansion separate from the original tree.
+- Announce the number of matches in the status region. With no matches, hide the tree
+  and show a message there. Filtering never selects a row or clears a hidden selection.
+- Down or Enter in the field focuses the selected match or the first match, falling back
+  to its nearest visible ancestor. Escape with a query in the field or tree clears the
+  filter and focuses the field. Restore the original expansion and retain the selection,
+  including any explicit new choice.
+
 ## React
 
 ```tsx
@@ -60,6 +86,7 @@ import { TreeView } from '@slop2gether/react/tree-view';
 
 <TreeView
   aria-label="Newsletter files"
+  searchLabel="Search files and folders"
   items={[
     {
       id: 'art',
@@ -67,8 +94,7 @@ import { TreeView } from '@slop2gether/react/tree-view';
       children: [{ id: 'cover', label: 'Cover.jpg' }],
     },
   ]}
-  defaultExpandedIds={['art']}
-  defaultSelectedId="cover"
+  defaultSelectedId="art"
 />;
 ```
 
@@ -77,6 +103,10 @@ unique across the tree, a plain text `label` and optional `icon` and `children`.
 An empty child array creates a leaf. An empty tree renders nothing. Branches start
 closed unless listed in `defaultExpandedIds`. Include all ancestors of a selection
 to show it initially.
+
+Supply `searchLabel` to enable the search field. Omit it for a standalone tree.
+Use `clearLabel` and `formatResults(count)` to localize the clear button and the status
+message, including the zero-match case.
 
 For controlled selection, replace `defaultSelectedId` with `selectedId` (or `null` for
 no selection) and update it from `onSelectionChange(item)`. The forwarded ref and

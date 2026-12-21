@@ -1,4 +1,7 @@
-import { forwardRef, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { forwardRef, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { filterTree } from '@slop2gether/theme/components/tree-view.mjs';
+import { FormField } from './form-field.js';
+import { SearchField } from './search-field.js';
 import { classes, type ControlProps } from './control.js';
 
 export type TreeViewItem = {
@@ -10,6 +13,9 @@ export type TreeViewItem = {
 
 type TreeOptions = {
   items: readonly TreeViewItem[];
+  searchLabel?: string;
+  clearLabel?: string;
+  formatResults?: (count: number) => string;
   defaultExpandedIds?: readonly string[];
   defaultSelectedId?: string;
   selectedId?: string | null;
@@ -71,7 +77,7 @@ function navigate(event: KeyboardEvent<HTMLLIElement>, item: TreeViewItem, state
   else if (key === 'Home') next = rows[0];
   else if (key === 'End') next = rows.at(-1);
   else if (open) {
-    if (item.children?.length) {
+    if (current.hasAttribute('aria-expanded')) {
       if (state.expanded.has(item.id)) next = rows[index + 1];
       else state.toggle(item.id);
     }
@@ -93,7 +99,10 @@ type TreeState = ReturnType<typeof useTreeState>;
 function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0): ReactNode {
   return items.map((item) => {
     const { id, label, icon, children } = item;
-    const open = children?.length ? state.expanded.has(id) : undefined;
+    const match = state.filter?.matches.has(id);
+    const branch = state.filter ? state.filter.branches.has(id) : children?.length;
+    if (state.filter && !match && !branch) return null;
+    const open = branch ? state.expanded.has(id) : undefined;
     const style: ControlProps<'div'>['style'] = { '--s2g-tree-depth': depth };
     return (
       <li
@@ -108,6 +117,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
       >
         <div
           className="s2g-tree-row"
+          data-match={match || undefined}
           style={style}
           onClick={(event) => {
             event.currentTarget.parentElement?.focus({ preventScroll: true });
@@ -127,30 +137,56 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
   });
 }
 
+function useTreeFilter({ items, defaultExpandedIds, searchLabel }: TreeOptions) {
+  const [expandedIds, setExpandedIds] = useState(() => new Set(defaultExpandedIds));
+  const [query, setQuery] = useState('');
+  const [filteredIds, setFilteredIds] = useState<Set<string>>();
+  const filter = useMemo(
+    () => (searchLabel ? filterTree(items, query) : undefined),
+    [items, query, searchLabel],
+  );
+  const expanded = filter ? (filteredIds ?? filter.branches) : expandedIds;
+  const input = useRef<HTMLInputElement>(null);
+
+  function toggle(id: string) {
+    const next = new Set(expanded);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    if (filter) setFilteredIds(next);
+    else setExpandedIds(next);
+  }
+
+  function changeQuery(value: string) {
+    setFilteredIds(undefined);
+    setQuery(value);
+  }
+
+  return { expanded, toggle, filter, input, query, changeQuery };
+}
+
 function useTreeState({
   items,
+  searchLabel,
+  clearLabel,
+  formatResults = resultMessage,
   defaultExpandedIds,
   defaultSelectedId,
   selectedId,
   onSelectionChange,
   ...listProps
 }: TreeViewProps) {
-  const [expanded, setExpanded] = useState(() => new Set(defaultExpandedIds));
+  const view = useTreeFilter({ items, defaultExpandedIds, searchLabel });
+  const { expanded, filter } = view;
   const [selection, setSelection] = useState(defaultSelectedId);
   const [focus, setFocus] = useState<string>();
   const search = useRef({ prefix: '', time: 0 });
 
   const selected = selectedId === undefined ? selection : selectedId;
-  const target = focus ?? selected;
+  const firstMatch = filter?.matches.values().next().value;
+  const showMatch = filter && (selected == null || !filter.matches.has(selected));
+  const target = focus ?? (showMatch ? firstMatch : selected);
   const visible = target == null ? undefined : visibleTarget(items, expanded, target);
   const tabStop = visible ?? items[0]?.id;
-
-  function toggle(id: string) {
-    const next = new Set(expanded);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setExpanded(next);
-  }
 
   function select(item: TreeViewItem) {
     if (item.id === selected) return;
@@ -158,19 +194,67 @@ function useTreeState({
     onSelectionChange?.(item);
   }
 
-  return { items, listProps, expanded, selected, tabStop, toggle, select, search, setFocus };
+  return {
+    items,
+    listProps,
+    selected,
+    tabStop,
+    select,
+    search,
+    setFocus,
+    ...view,
+    searchLabel,
+    clearLabel,
+    formatResults,
+  };
+}
+
+function resultMessage(count: number) {
+  if (!count) return 'No matches. Try a different search.';
+  return count === 1 ? '1 match' : `${count} matches`;
+}
+
+function TreeSearch({ state, label }: { state: TreeState; label: string }) {
+  return (
+    <FormField label={label}>
+      <SearchField
+        ref={state.input}
+        clearLabel={state.clearLabel}
+        value={state.query}
+        onChange={(event) => state.changeQuery(event.currentTarget.value)}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey)
+            return;
+          if (event.key !== 'ArrowDown' && event.key !== 'Enter') return;
+          event.preventDefault();
+          const tree = event.currentTarget.closest('.s2g-tree-search');
+          tree?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]')?.focus();
+        }}
+      />
+    </FormField>
+  );
 }
 
 export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function TreeView(props, ref) {
   const state = useTreeState(props);
-  const { className, onFocus, onBlur, ...listProps } = state.listProps;
+  const { className, onFocus, onBlur, onKeyDown, ...listProps } = state.listProps;
   if (!state.items.length) return null;
-  return (
+  const tree = (
     <ul
       {...listProps}
+      hidden={state.filter?.matches.size === 0 || listProps.hidden}
       ref={ref}
       role="tree"
       className={classes('s2g-tree-view', className)}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing)
+          return;
+        if (!state.searchLabel || !state.query) return;
+        event.preventDefault();
+        state.input.current?.focus();
+        state.changeQuery('');
+      }}
       onFocus={(event) => {
         state.setFocus(event.target.dataset.id);
         onFocus?.(event);
@@ -185,5 +269,13 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
     >
       {renderItems(state.items, state)}
     </ul>
+  );
+  if (!state.searchLabel) return tree;
+  return (
+    <div className="s2g-tree-search">
+      <TreeSearch state={state} label={state.searchLabel} />
+      <div role="status">{state.filter && state.formatResults(state.filter.matches.size)}</div>
+      {tree}
+    </div>
   );
 });

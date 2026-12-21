@@ -38,7 +38,17 @@ const issues = [
     id: 'archive',
     label: 'Archive',
     icon: folder,
-    children: [{ id: 'winter', label: 'Winter issue.pdf', icon: file }],
+    children: [
+      {
+        id: 'winter',
+        label: 'Winter issue',
+        icon: folder,
+        children: [
+          { id: 'illustration', label: 'Cover illustration.svg', icon: file },
+          { id: 'interview', label: 'Interview.md', icon: file },
+        ],
+      },
+    ],
   },
   { id: 'calendar', label: 'Editorial calendar.xlsx', icon: file },
 ];
@@ -49,6 +59,8 @@ function TreeViewDemo() {
     <Stack gap="small">
       <TreeView
         aria-label="Newsletter files"
+        searchLabel="Search files and folders"
+        clearLabel="Clear file search"
         items={issues}
         defaultExpandedIds={['spring', 'art']}
         selectedId={selected.id}

@@ -1,6 +1,6 @@
 {
   "name": "TreeView",
-  "useWhen": "Expand nested folders and select a single file or folder with the keyboard or pointer.",
+  "useWhen": "Search nested files and folders by name. Filter the tree to matching paths and select one item.",
   "selector": ".s2g-tree-view",
   "spec": "tree-view.md"
 }
