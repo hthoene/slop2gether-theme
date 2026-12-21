@@ -51,8 +51,12 @@ function useDateValue(input: DateInputRef, { value, defaultValue, form }: DateFi
   return value ?? draft;
 }
 
+function isReadOnly(field: DateFieldProps) {
+  return field.readOnly || field['aria-disabled'] === true || field['aria-disabled'] === 'true';
+}
+
 function DateActions({ input, field }: { input: DateInputRef; field: DateFieldProps }) {
-  const { value, defaultValue, min, max, step, isDateDisabled, disabled, readOnly } = field;
+  const { value, defaultValue, min, max, step, isDateDisabled, disabled } = field;
   const selected = useDateValue(input, field);
   const { error } = getDateLimits(
     { min, max, step, defaultValue: value ?? defaultValue },
@@ -64,7 +68,7 @@ function DateActions({ input, field }: { input: DateInputRef; field: DateFieldPr
       presets={field.presets?.map(({ date, ...preset }) => ({ ...preset, value: date }))}
       clearLabel={field.clearLabel}
       onClear={selected ? () => selectDate(input.current!, '') : undefined}
-      disabled={disabled || readOnly}
+      disabled={disabled || isReadOnly(field)}
       value={selected ?? ''}
       onValueChange={(date) => selectDate(input.current!, date)}
       isAvailable={(date) => Boolean(date) && !error(date)}
@@ -162,6 +166,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
           placeholder="YYYY-MM-DD"
           autoComplete="off"
           {...props}
+          readOnly={isReadOnly(field)}
           ref={input}
           type="text"
           data-s2g-date-error={validationError || undefined}
