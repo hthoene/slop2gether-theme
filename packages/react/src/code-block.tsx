@@ -7,6 +7,7 @@ export type CodeBlockProps = Omit<ControlProps<'figure'>, 'children'> & {
   label: string;
   text: string;
   lineNumbers?: boolean;
+  startLine?: number;
   highlightLines?: readonly (number | readonly [start: number, end: number])[];
   defaultWrap?: boolean;
   wrapLabel?: string;
@@ -16,17 +17,27 @@ export type CodeBlockProps = Omit<ControlProps<'figure'>, 'children'> & {
 function CodeLines({
   text,
   lineNumbers,
+  startLine = 1,
   highlightLines,
-}: Pick<CodeBlockProps, 'text' | 'lineNumbers' | 'highlightLines'>) {
+}: Pick<CodeBlockProps, 'text' | 'lineNumbers' | 'startLine' | 'highlightLines'>) {
   if (!text || (!lineNumbers && !highlightLines?.length)) return <code>{text}</code>;
 
   const lines = text.split(/(?<=\n|\r(?!\n))/);
-  const style: ControlProps<'code'>['style'] = { '--s2g-code-digits': String(lines.length).length };
+  const lastIndex = lines.length - 1;
+  const first =
+    Number.isSafeInteger(startLine) &&
+    startLine > 0 &&
+    startLine <= Number.MAX_SAFE_INTEGER - lastIndex
+      ? startLine
+      : 1;
+  const style: ControlProps<'code'>['style'] = {
+    '--s2g-code-digits': String(first + lastIndex).length,
+  };
 
   return (
     <code style={lineNumbers ? style : undefined}>
       {lines.map((line, index) => {
-        const number = index + 1;
+        const number = first + index;
         const highlighted = highlightLines?.some((target) =>
           typeof target === 'number'
             ? target === number
@@ -48,6 +59,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
     label,
     text,
     lineNumbers,
+    startLine,
     highlightLines,
     defaultWrap,
     wrapLabel = 'Wrap lines',
@@ -67,7 +79,12 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
         {wrapLabel}
       </label>
       <pre tabIndex={0} role="group" aria-labelledby={labelId} dir="ltr">
-        <CodeLines text={text} lineNumbers={lineNumbers} highlightLines={highlightLines} />
+        <CodeLines
+          text={text}
+          lineNumbers={lineNumbers}
+          startLine={startLine}
+          highlightLines={highlightLines}
+        />
       </pre>
       <CopyButton {...copyButtonProps} text={text} />
     </figure>

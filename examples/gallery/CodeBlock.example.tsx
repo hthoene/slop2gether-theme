@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, CodeBlock } from '@slop2gether/react';
+import { Checkbox, CodeBlock, FormField, NumberField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const styles = `.workshop-list {
@@ -9,12 +9,28 @@ const styles = `.workshop-list {
   align-items: start;
 }`;
 
+const maxStart = Number.MAX_SAFE_INTEGER - (styles.split('\n').length - 1);
+
 function CodeBlockDemo() {
+  const [firstLine, setFirstLine] = useState(98);
+  const valid = Number.isSafeInteger(firstLine) && firstLine > 0 && firstLine <= maxStart;
+  const startLine = valid ? firstLine : 1;
   const [lineNumbers, setLineNumbers] = useState(true);
   const [highlight, setHighlight] = useState(true);
 
   return (
     <div className="field-demo">
+      <FormField
+        label="First line number"
+        error={valid ? null : 'Enter a positive whole number that fits the excerpt.'}
+      >
+        <NumberField
+          min={1}
+          max={maxStart}
+          defaultValue={98}
+          onChange={(event) => setFirstLine(event.currentTarget.valueAsNumber)}
+        />
+      </FormField>
       <div className="row">
         <label className="s2g-choice">
           <Checkbox
@@ -25,14 +41,15 @@ function CodeBlockDemo() {
         </label>
         <label className="s2g-choice">
           <Checkbox checked={highlight} onChange={(event) => setHighlight(event.target.checked)} />
-          Highlight lines 2–3 and 5
+          Highlight lines {startLine + 1}–{startLine + 2} and {startLine + 4}
         </label>
       </div>
       <CodeBlock
         label="styles.css"
         text={styles}
         lineNumbers={lineNumbers}
-        highlightLines={highlight ? [[2, 3], 5] : []}
+        startLine={startLine}
+        highlightLines={highlight ? [[startLine + 1, startLine + 2], startLine + 4] : []}
         defaultWrap
         copyButtonProps={{ children: 'Copy CSS' }}
       />
