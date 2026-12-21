@@ -31,6 +31,7 @@ function formatVisits(value: number) {
 function BarChartDemo() {
   const [month, setMonth] = useState('Compare');
   const [showTarget, setShowTarget] = useState(true);
+  const [showRange, setShowRange] = useState(true);
   const [target, setTarget] = useState(500);
 
   return (
@@ -45,20 +46,29 @@ function BarChartDemo() {
         value={month}
         onValueChange={setMonth}
       />
-      <label className="row">
-        Show target
-        <Switch
-          checked={showTarget}
-          onChange={(event) => setShowTarget(event.currentTarget.checked)}
-        />
-      </label>
+      <div className="row">
+        <label className="row">
+          Show target
+          <Switch
+            checked={showTarget}
+            onChange={(event) => setShowTarget(event.currentTarget.checked)}
+          />
+        </label>
+        <label className="row">
+          Show range
+          <Switch
+            checked={showRange}
+            onChange={(event) => setShowRange(event.currentTarget.checked)}
+          />
+        </label>
+      </div>
       <Slider
         label="Monthly goal"
         min={-600}
         max={1200}
         step={50}
         value={target}
-        disabled={!showTarget}
+        disabled={!showTarget && !showRange}
         formatValue={formatVisits}
         onChange={(event) => setTarget(event.currentTarget.valueAsNumber)}
       />
@@ -68,6 +78,11 @@ function BarChartDemo() {
         min={-400}
         max={1000}
         target={showTarget ? { label: 'Target', value: target } : undefined}
+        targetRange={
+          showRange
+            ? { label: 'Target range', lower: target - 200, upper: target + 200 }
+            : undefined
+        }
         missingLabel="Not tracked"
         formatValue={formatVisits}
       />
