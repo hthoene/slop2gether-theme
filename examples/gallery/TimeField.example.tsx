@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FormField, TimeField } from '@slop2gether/react';
+import { FormField, Switch, TimeField } from '@slop2gether/react';
 import { getTimeError } from '@slop2gether/theme/components/time-field.mjs';
 import type { Example } from './gallery';
 import { useTimePickerLanguage } from './time-picker-language';
@@ -20,6 +20,7 @@ const reasons: Record<string, { booked: string; lunch: string }> = {
 function TimeFieldDemo() {
   const picker = useTimePickerLanguage();
   const { booked, lunch } = reasons[picker.pickerLabels?.lang ?? 'en'];
+  const [locked, setLocked] = useState(false);
   const [time, setTime] = useState('11:30');
   const disabledReason = (block: string) =>
     block === '11:15' ? `11:15 · ${booked}` : `12:00–13:00 · ${lunch}`;
@@ -31,11 +32,16 @@ function TimeFieldDemo() {
       {picker.control}
       <FormField
         label="Appointment time (required)"
-        hint="Use 09:00–17:00 in 15-minute steps. Type 11:15 to see why it is unavailable."
+        hint={
+          locked
+            ? 'Time locked. You can still focus the field and copy the time.'
+            : 'Use 09:00–17:00 in 15-minute steps. Type 11:15 to see why it is unavailable.'
+        }
         error={error}
       >
         <TimeField
           name="appointment"
+          aria-disabled={locked}
           pickerLabels={picker.pickerLabels}
           pickerLabel={picker.pickerLabel}
           validationMessages={picker.validationMessages}
@@ -54,6 +60,10 @@ function TimeFieldDemo() {
           required
         />
       </FormField>
+      <label className="row">
+        Lock appointment time
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
     </div>
   );
 }
