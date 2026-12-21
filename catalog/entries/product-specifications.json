@@ -1,0 +1,6 @@
+{
+  "name": "ProductSpecifications",
+  "useWhen": "Group product features and technical specifications by topic and keep measured values with their units.",
+  "selector": ".s2g-product-specifications",
+  "spec": "product-specifications.md"
+}

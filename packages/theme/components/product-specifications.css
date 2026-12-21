@@ -1,0 +1,43 @@
+@import './section.css';
+@import './description-list.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-product-specifications > div {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2g-product-specifications-group-gap, var(--s2g-space-5));
+
+  & > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2g-space-3) var(--s2g-space-5);
+    padding-block-start: var(--s2g-space-3);
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+
+    @container (inline-size >= 42em) {
+      grid-template-columns:
+        min(30%, var(--s2g-product-specifications-heading-width, 14rem))
+        minmax(0, 1fr);
+    }
+
+    & > :is(h2, h3, h4, h5, h6) {
+      margin: 0;
+      font-size: var(--s2g-font-size-lg);
+      font-weight: var(--s2g-weight-semibold);
+      line-height: var(--s2g-line-height-tight);
+      text-wrap: balance;
+    }
+
+    & > .s2g-description-list > div {
+      break-inside: avoid;
+
+      @container (inline-size >= 16em) {
+        grid-template-columns: min(46%, var(--s2g-description-list-label-width, 14rem)) minmax(
+            0,
+            1fr
+          );
+        align-items: baseline;
+      }
+    }
+  }
+}
