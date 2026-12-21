@@ -9,6 +9,7 @@
   },
   "files": [
     "bin/*.mjs",
+    "bin/component-aliases.json",
     "*.css",
     "catalog/manifest.json",
     "catalog/*.md",

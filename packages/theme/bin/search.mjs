@@ -2,6 +2,7 @@ import console from 'node:console';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
+import aliases from './component-aliases.json' with { type: 'json' };
 import { componentTokens, themeTokens } from './tokens.mjs';
 
 function printUsage(print, command, usage, example, allowExamples) {
@@ -126,12 +127,15 @@ function searchComponents(components, query) {
   function rank({ name }) {
     const lower = name.toLowerCase();
     if (lower === target) return 0;
-    return terms.every((term) => lower.includes(term)) ? 1 : 2;
+    if (terms.every((term) => lower.includes(term))) return 1;
+    return aliases[name]?.some((alias) => normalizeComponentName(alias.toLowerCase()) === target)
+      ? 2
+      : 3;
   }
 
   return components
     .filter(({ name, selector, useWhen }) => {
-      const text = `${name} ${selector} ${useWhen}`.toLowerCase();
+      const text = [name, selector, useWhen, ...(aliases[name] ?? [])].join(' ').toLowerCase();
       return terms.every((term) => text.includes(term));
     })
     .sort((a, b) => rank(a) - rank(b));

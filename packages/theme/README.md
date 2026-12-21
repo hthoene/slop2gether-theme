@@ -10,8 +10,8 @@ npm exec --offline -- s2g-find-token border control
 ```
 
 - Use `--list` without a query to see every component and its purpose in catalog order.
-  Or search by name, CSS selector or purpose. Open the path in the third column
-  for markup, supported states and keyboard behavior.
+  Or search by name, alias, CSS selector or purpose. Try `modal` for Dialog or `color picker`
+  for ColorField. Open the path in the third column for markup, supported states and keyboard behavior.
 - Search public CSS variables by name, with or without the `--s2g-` prefix. Results show
   shared or mode-specific values and any conditions that apply.
 

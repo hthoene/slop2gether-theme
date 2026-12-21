@@ -13,6 +13,7 @@ import {
 } from '@slop2gether/react';
 import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
 import { components } from '../../catalog/manifest.json';
+import componentAliases from '../../packages/theme/bin/component-aliases.json';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
@@ -165,6 +166,7 @@ const examples: Record<string, Example> = {
   ...extraExamples,
 };
 
+const aliases: Partial<Record<string, string[]>> = componentAliases;
 const componentCards = Object.entries(examples).flatMap(([name, example]) => {
   const component = components.find((entry) => entry.name === name);
   const id = 'example-' + name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
@@ -194,7 +196,10 @@ const cards = [
   },
 ].map((card) => {
   const variables = exampleVariables(card.name).map(({ name }) => name);
-  const searchText = [card.name, card.selector, card.useWhen, ...variables].join(' ').toLowerCase();
+  const names = aliases[card.name] ?? [];
+  const searchText = [card.name, ...names, card.selector, card.useWhen, ...variables]
+    .join(' ')
+    .toLowerCase();
   return { ...card, searchText };
 });
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];
