@@ -72,6 +72,7 @@ const speakerLimit = 2;
 
 function MultiSelectDemo() {
   const [readOnly, setReadOnly] = useState(false);
+  const [limitTopics, setLimitTopics] = useState(false);
   const [submitted, setSubmitted] = useState('');
   const [selected, setSelected] = useState([
     'Accessibility',
@@ -124,11 +125,18 @@ function MultiSelectDemo() {
             onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
           />
         </label>
+        <label className="row">
+          Limit to {topicLimit} topics
+          <Switch
+            checked={limitTopics}
+            onChange={(event) => setLimitTopics(event.currentTarget.checked)}
+          />
+        </label>
       </div>
       <FormField
         label="Topics"
         hint={
-          !readOnly && selected.length < topicLimit
+          !readOnly && (!limitTopics || selected.length < topicLimit)
             ? 'Try “systems full” or ignore accents for “resume”. Space removes the focused topic.'
             : undefined
         }
@@ -139,8 +147,9 @@ function MultiSelectDemo() {
           searchMode="words"
           ignoreAccents={ignoreAccents}
           fixedValues={['Accessibility']}
-          maxSelections={topicLimit}
+          maxSelections={limitTopics ? topicLimit : undefined}
           selectionCount
+          unlimitedCountLabel={(count) => `${count} ${count === 1 ? 'topic' : 'topics'} selected`}
           maxVisible={2}
           moreLabel={(count) => (count === 1 ? 'Show 1 more topic' : `Show ${count} more topics`)}
           collapseLabel="Show fewer topics"

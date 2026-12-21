@@ -202,7 +202,7 @@ its “Unavailable” text with `unavailableLabel`. A selected item stays remova
 
 Use `formatResults(total, available)` to announce how many matching suggestions are selectable.
 Both counts exclude selected options for local and loaded searches. Only the total includes
-disabled suggestions. Use `selectionCount` separately to show progress toward the selection limit.
+disabled suggestions. Use `selectionCount` separately to count selected choices.
 
 The ref, label and field descriptions target the search input. Localize `selectedLabel`,
 `removeLabel={(label) => ...}` and `allSelectedMessage` alongside the Combobox labels and
@@ -234,10 +234,13 @@ accepting searches. Tab to an optional choice and press Space to remove it. Cust
 to explain how to make room in the user's language. Keep any existing choices when lowering
 the limit. They stay selected and submit until removed.
 
-Enable `selectionCount` with `maxSelections` to show “2 of 3 selected” from the start.
-The count includes required, collapsed and remotely loaded choices. It shares the status
-with the limit message and preserves existing field descriptions. Translate the text with
-`selectionCount={(count, limit) => ...}`. Without a limit the counter stays hidden.
+Enable `selectionCount` to show “2 selected” without a limit or “2 of 3 selected” with
+`maxSelections`. The count includes required, collapsed and remotely loaded choices. It shares
+the live status with the limit message and preserves existing field descriptions.
+
+Use `unlimitedCountLabel={(count) => ...}` to translate the unlimited count.
+A `selectionCount={(count, limit) => ...}` formatter runs only with a numeric limit.
+If you switch the limit off, provide both formatters to keep the count visible.
 
 ### Load suggestions as you type
 
