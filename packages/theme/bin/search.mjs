@@ -14,7 +14,7 @@ import {
   stylesheetImporters,
   stylesheetImports,
 } from './stylesheet-imports.mjs';
-import { componentTokens, themeTokens } from './tokens.mjs';
+import { componentTokens, componentTokensWithImports, themeTokens } from './tokens.mjs';
 
 function printUsage(print, command, usage, example, allowExamples) {
   print(`Usage: ${command} [--json] <${usage}>`);
@@ -51,12 +51,15 @@ function printUsage(print, command, usage, example, allowExamples) {
     print('Narrow the list by name or add --values to search names and values.');
     print(`Example: ${command} --differences --values surface "#fff"`);
     print(
-      `Usage: ${command} [--json] --component <ComponentName> [--local|--theme] [search terms...]`,
+      `Usage: ${command} [--json] --component <ComponentName> [--include-imports] ` +
+        '[--local|--theme] [search terms...]',
     );
     print('Use --local for component variables or --theme for theme tokens used by the component.');
-    print('Add --differences to compare only directly used theme tokens. This implies --theme.');
+    print('Add --include-imports to search direct and indirect imports and show sources.');
+    print('Add --differences to keep tokens that differ between modes. This implies --theme.');
     print('Filter by variable name or CSS default. All terms must match, ignoring case.');
     print(`Example: ${command} --component Card --local padding space`);
+    print(`Example: ${command} --component PageHeader --include-imports --local`);
     print(`Example: ${command} --component Card --differences surface "#fff"`);
   }
   print(componentNameHelp);
@@ -112,10 +115,18 @@ function readCatalogSearch(args, format) {
 
 function readTokenOptions(args) {
   const byComponent = args.includes('--component');
+  const includeImports = args.includes('--include-imports');
   const includeValues = args.includes('--values');
   const differencesOnly = args.includes('--differences');
   const origins = args.filter((arg) => arg === '--local' || arg === '--theme');
   const [origin] = origins;
+  if (includeImports) {
+    args.splice(args.indexOf('--include-imports'), 1);
+    if (!byComponent || args.includes('--include-imports')) {
+      console.error('Use --include-imports once with --component.');
+      process.exit(2);
+    }
+  }
   if (origin) {
     if (!byComponent || origins.length > 1) {
       console.error('Use either --local or --theme once with --component.');
@@ -148,7 +159,7 @@ function readTokenOptions(args) {
       process.exit(2);
     }
   }
-  return { byComponent, includeValues, differencesOnly, origin };
+  return { byComponent, includeImports, includeValues, differencesOnly, origin };
 }
 
 function readQuery(command, usage, example, allowExamples = false) {
@@ -405,12 +416,20 @@ function splitComponentQuery(components, query) {
   return { name: words.slice(0, end).join(' '), terms: words.slice(end) };
 }
 
-export function findToken(command, components, catalog) {
-  const { query, json, byComponent, includeValues, differencesOnly, list, origin } = readQuery(
-    command,
-    'token name or words',
-    'border control',
+function formatToken({ name, values, sources }) {
+  const labels = values.map(
+    ({ scope, conditions, value }) => `${[scope, ...conditions].join(' ')}: ${value}`,
   );
+  if (!labels.length) labels.push('No CSS default');
+  if (sources) {
+    labels.push(sources.map(({ component, relation }) => `${component} (${relation})`).join(', '));
+  }
+  return [name, ...labels].join('\t');
+}
+
+export function findToken(command, components, catalog) {
+  const { query, json, byComponent, includeImports, includeValues, differencesOnly, list, origin } =
+    readQuery(command, 'token name or words', 'border control');
   let matches;
   let hint = 'No matching tokens. Try fewer words or a token name.';
   if (byComponent) {
@@ -418,7 +437,9 @@ export function findToken(command, components, catalog) {
     const component = resolveComponent(components, name, json, 'Card');
     if (!component) return;
     const theme = themeTokens();
-    matches = componentTokens(component, catalog, theme);
+    matches = includeImports
+      ? componentTokensWithImports(component, components, catalog, theme)
+      : componentTokens(component, catalog, theme);
     hint = `No public CSS variables found for ${component.name}.`;
     if (differencesOnly) {
       matches = matches.filter(differsByMode);
@@ -446,11 +467,5 @@ export function findToken(command, components, catalog) {
     }
   }
 
-  printMatches(matches, json, hint, ({ name, values }) => {
-    if (!values.length) return `${name}\tNo CSS default`;
-    const labels = values.map(
-      ({ scope, conditions, value }) => `${[scope, ...conditions].join(' ')}: ${value}`,
-    );
-    return [name, ...labels].join('\t');
-  });
+  printMatches(matches, json, hint, formatToken);
 }

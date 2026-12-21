@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { stylesheetImports, stylesheetPath } from './stylesheet-imports.mjs';
 
 function* declarations(file) {
   const path = join(import.meta.dirname, '..', file);
@@ -47,7 +48,8 @@ function fallback(text, start) {
   }
 }
 
-export function componentTokens({ name: scope, spec }, catalog, theme = themeTokens()) {
+export function componentTokens(component, catalog, theme = themeTokens()) {
+  const { name: scope, spec } = component;
   const source = readFileSync(join(catalog, spec), 'utf8');
   const documented = new Set(source.match(/--s2g-[\w-]+/g));
   const referenced = new Set();
@@ -67,8 +69,7 @@ export function componentTokens({ name: scope, spec }, catalog, theme = themeTok
     if (!values.some((item) => isDeepStrictEqual(item, entry))) values.push(entry);
   }
 
-  const file = join('components', spec.replace(/\.md$/, '.css'));
-  for (const { property, value, blocks } of declarations(file)) {
+  for (const { property, value, blocks } of declarations(stylesheetPath(component))) {
     if (property.startsWith('--s2g-')) record(property, value, blocks);
     for (const match of value.matchAll(/var\(\s*(--s2g-[\w-]+)\s*(,?)/g)) {
       const start = match.index + match[0].length;
@@ -80,4 +81,26 @@ export function componentTokens({ name: scope, spec }, catalog, theme = themeTok
     ...Array.from(local, ([name, values]) => ({ name, values })),
     ...Array.from(referenced, (name) => ({ name, values: theme.get(name) })),
   ];
+}
+
+export function componentTokensWithImports(component, components, catalog, theme) {
+  const byPath = new Map(components.map((entry) => [stylesheetPath(entry), entry]));
+  const { direct, indirect } = stylesheetImports(component);
+  const local = new Map();
+  const referenced = new Map();
+
+  function collect(source, relation) {
+    if (!source) return;
+    for (const { name, values } of componentTokens(source, catalog, theme)) {
+      const group = theme.has(name) ? referenced : local;
+      if (!group.has(name)) group.set(name, { name, values, sources: [] });
+      else if (group === local) group.get(name).values.push(...values);
+      group.get(name).sources.push({ component: source.name, relation });
+    }
+  }
+
+  collect(component, 'self');
+  for (const file of direct) collect(byPath.get(file), 'direct');
+  for (const file of indirect) collect(byPath.get(file), 'indirect');
+  return [...local.values(), ...referenced.values()];
 }

@@ -59,6 +59,7 @@ npm exec --offline -- s2g-find-token --component Card --s2g-card-background
 npm exec --offline -- s2g-find-token --json --component Card --local padding space
 npm exec --offline -- s2g-find-token --component Card --theme surface "#fff"
 npm exec --offline -- s2g-find-token --component Card --differences --json
+npm exec --offline -- s2g-find-token --component PageHeader --include-imports --local
 ```
 
 Add words after the component name to filter by variable name or CSS default, as in the
@@ -71,9 +72,15 @@ By default, the command lists both groups in this order. Choose one flag to narr
 - `--local` lists documented component variables, including inputs without a CSS default.
   For example, `--s2g-card-background` defaults to `var(--s2g-surface)`.
 - `--theme` lists shared and mode-specific tokens referenced in the component's stylesheet.
-  The `--s2g-surface` result gives the color in each mode. Look up imported components separately.
+  The `--s2g-surface` result gives the color in each mode.
 
-Use `--differences` to keep only directly referenced theme tokens whose declared CSS values
+Add `--include-imports` to search the selected component and all components its CSS imports.
+Each variable appears once, with all contributing components in the last column. JSON adds a
+`sources` array with a `component` name and a `relation` for each source. For PageHeader, these
+include PageHeader (`self`), ActionMenu (`direct`) and Divider (`indirect`). Direct imports take
+precedence when a component loads through multiple paths. The same filters apply across imports.
+
+Use `--differences` to keep only referenced theme tokens whose declared CSS values
 differ between Keynote and Daylight. It implies `--theme` and cannot be combined with `--local`.
 As with any component search, words match both names and values automatically.
 
