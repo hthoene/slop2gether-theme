@@ -14,12 +14,12 @@ export function useFieldMessages(props: AriaAttributes, hint?: string, error?: s
     },
     hint: hint && (
       <div className="s2g-form-field-hint" id={hintId}>
-        {hint}
+        <bdi>{hint}</bdi>
       </div>
     ),
     error: error && (
       <div className="s2g-form-field-error" id={errorId}>
-        {error}
+        <bdi>{error}</bdi>
       </div>
     ),
   };

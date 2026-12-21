@@ -92,7 +92,9 @@ export function SegmentedControlDemo() {
         value={range}
         onValueChange={setRange}
       />
-      <p role="status">{selected?.downloads} downloads</p>
+      <p role="status">
+        <bdi>{selected?.downloads} downloads</bdi>
+      </p>
     </>
   );
 }

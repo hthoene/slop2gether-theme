@@ -9,7 +9,7 @@ export function ProgressDemo() {
     <div className="field-demo">
       <div className="row">
         <label htmlFor="upload">File upload</label>
-        <span>{files} of 10</span>
+        <bdi>{files} of 10</bdi>
       </div>
       <Progress id="upload" value={files} max={10} />
       <Button onClick={() => setFiles(files === 10 ? 0 : files + 1)}>

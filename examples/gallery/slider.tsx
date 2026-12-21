@@ -22,7 +22,7 @@ export function SliderDemo() {
         max={2}
         step={0.25}
         value={speed}
-        formatValue={(value) => `${value}×`}
+        formatValue={(value) => `\u2066${value}×\u2069`}
         aria-valuetext={`${speed} times normal speed`}
         onChange={(event) => setSpeed(event.currentTarget.valueAsNumber)}
       />

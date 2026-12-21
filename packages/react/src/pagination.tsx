@@ -27,7 +27,7 @@ function PageNumber({
 }: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange' | 'labels'>) {
   const [draft, setDraft] = useState<string>();
   return (
-    <span>
+    <span dir="ltr">
       <input
         type="number"
         inputMode="numeric"

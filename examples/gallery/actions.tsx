@@ -179,7 +179,9 @@ export function EmptyStateDemo() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </FormField>
-      <p role="status">{matches.length} collections found</p>
+      <p role="status">
+        <bdi>{matches.length} collections found</bdi>
+      </p>
       {matches.length ? (
         <ul>
           {matches.map((item) => (

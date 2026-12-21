@@ -19,9 +19,11 @@ export function CardDemo() {
         </>
       }
     >
-      <p>Meet at the observatory on Friday at 8 pm. Bring a tripod.</p>
+      <p>
+        <bdi>Meet at the observatory on Friday at 8 pm. Bring a tripod.</bdi>
+      </p>
       <p role="status">
-        <Badge variant="info">{`${seats} of 4 seats selected`}</Badge>
+        <Badge variant="info" dir="auto">{`${seats} of 4 seats selected`}</Badge>
       </p>
     </Card>
   );

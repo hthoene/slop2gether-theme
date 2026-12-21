@@ -23,7 +23,7 @@ function ActiveFiltersDemo() {
         emptyFocusRef={action}
       />
       <div className="row">
-        <span role="status" style={{ marginBlockStart: 0 }}>
+        <span role="status" dir="auto" style={{ marginBlockStart: 0 }}>
           {filters.length === 1 ? '1 active filter' : `${filters.length} active filters`}
         </span>
         <Button ref={action} onClick={() => setFilters(allActive ? [] : initial)}>
