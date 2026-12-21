@@ -16,6 +16,7 @@ import {
 } from '@slop2gether/theme/components/file-input.mjs';
 import { Button } from './button.js';
 import type { ControlProps } from './control.js';
+import { FileSize } from './file-size.js';
 import { IconButton } from './icon-button.js';
 
 type FileValidation = {
@@ -391,9 +392,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
               {showFileSize && (
                 <>
                   {' '}
-                  <bdi className="s2g-file-size" lang={locale}>
-                    {formatFileSize(file.size, locale)}
-                  </bdi>
+                  <FileSize bytes={file.size} locale={locale} />
                 </>
               )}
               {(error || hint) && (

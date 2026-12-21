@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useId, useRef } from 'react';
-import { formatFileSize } from '@slop2gether/theme/components/file-input.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { FileSize } from './file-size.js';
 import { Notice } from './notice.js';
 import { Progress } from './progress.js';
 
@@ -127,9 +127,7 @@ function UploadRow({
         <div role="status" aria-atomic="true">
           <bdi id={id}>{item.name}</bdi>
           {item.size !== undefined && item.size >= 0 && Number.isFinite(item.size) && (
-            <bdi className="s2g-file-size" lang={locale}>
-              {formatFileSize(item.size, locale)}
-            </bdi>
+            <FileSize bytes={item.size} locale={locale} />
           )}
           {item.status === 'failed' ? (
             <Notice variant="error" label={labels.failed}>

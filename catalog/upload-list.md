@@ -89,7 +89,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
   and percentage outside it so each tick stays quiet. For unknown progress omit both the value
   attribute and the percentage span. Wait for confirmation before marking a transfer completed.
 - Place the optional size after the filename in a separate `bdi` so it can wrap independently.
-  Use `formatFileSize(file.size, locale)` from `@slop2gether/theme/components/file-input.mjs`.
+  Use [FileSize](file-size.md) or `formatFileSize` from `@slop2gether/theme/components/file-size.mjs`.
 - Put optional batch buttons in a presentational list item before the files.
   Count only matching rows. At zero, set `aria-disabled="true"` and ignore activation to keep
   focus in place. Offer separate actions to clear completed or canceled rows from the view.

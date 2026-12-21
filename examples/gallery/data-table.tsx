@@ -16,7 +16,7 @@ import {
   TableSelectionCell,
   type SortDirection,
 } from '@slop2gether/react';
-import { formatFileSize } from '@slop2gether/theme/components/file-input.mjs';
+import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
 import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
 import { disabledIds, ReportSelection, type ReportSelectionProps } from './report-selection';
 import { reports } from './reports';

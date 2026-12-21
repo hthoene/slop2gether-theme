@@ -1,0 +1,6 @@
+{
+  "name": "FileSize",
+  "useWhen": "Display a localized file size in decimal units with an optional exact byte count.",
+  "selector": ".s2g-file-size",
+  "spec": "file-size.md"
+}
