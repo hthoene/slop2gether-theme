@@ -1,5 +1,23 @@
-.theme-settings {
-  margin-block-end: var(--s2g-space-4);
+.theme-settings.s2g-disclosure {
+  --s2g-disclosure-inset: var(--s2g-space-3);
+
+  border-radius: 0;
+  border-inline: 0;
+  background: transparent;
+
+  & + .theme-settings {
+    border-block-start: 0;
+  }
+
+  &:last-child {
+    margin-block-end: var(--s2g-space-4);
+  }
+
+  & > summary {
+    padding-block: var(--s2g-space-2);
+    font-weight: var(--s2g-weight-medium);
+    color: var(--s2g-text-secondary);
+  }
 }
 
 .theme-preview {
@@ -31,6 +49,7 @@
 
 .theme-comparison {
   background: var(--s2g-surface-sunken);
+  border: var(--s2g-border-width) solid var(--s2g-border);
   border-radius: var(--s2g-radius-md);
 
   & [role='status'] {

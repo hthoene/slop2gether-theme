@@ -368,6 +368,7 @@ export function ThemeVariables(props: ComparisonProps) {
     >
       <span hidden ref={keynote} data-s2g-theme="keynote" />
       <span hidden ref={daylight} data-s2g-theme="daylight" />
+      <p className="theme-defaults">Values and contrast use each mode’s default accent.</p>
       <TextContrast variables={variables} />
       <VariableList variables={variables} {...props} />
     </Disclosure>
