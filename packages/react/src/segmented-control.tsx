@@ -1,5 +1,5 @@
 import { forwardRef, useId, type ReactNode } from 'react';
-import { classes, type ControlProps } from './control.js';
+import { classes, readOnlyChoiceProps, type ControlProps } from './control.js';
 
 export type SegmentItem = {
   value: string;
@@ -17,15 +17,17 @@ export type SegmentedControlProps = Omit<
   form?: string;
   value?: string;
   defaultValue?: string;
+  readOnly?: boolean;
   onValueChange?: (value: string) => void;
 };
 
 export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
   function SegmentedControl(
-    { label, items, name, form, value, defaultValue, onValueChange, className, ...props },
+    { label, items, name, form, value, defaultValue, readOnly, onValueChange, className, ...props },
     ref,
   ) {
     const id = useId();
+    const locked = readOnlyChoiceProps({ readOnly }, 'radio');
     const initial = defaultValue ?? items.find((item) => !item.disabled)?.value;
 
     return (
@@ -35,6 +37,7 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
         className={classes('s2g-segmented-control', className)}
         role="radiogroup"
         aria-label={label}
+        aria-readonly={readOnly || props['aria-readonly']}
       >
         {items.map((item) => (
           <label key={item.value}>
@@ -46,7 +49,9 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
               disabled={item.disabled}
               checked={value === undefined ? undefined : value === item.value}
               defaultChecked={value === undefined ? initial === item.value : undefined}
+              readOnly={readOnly}
               onChange={() => onValueChange?.(item.value)}
+              {...locked}
             />
             {item.label}
           </label>

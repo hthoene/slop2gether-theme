@@ -21,8 +21,6 @@ export function readOnlyChoiceProps(
   if (type === 'radio') {
     return {
       ...locked,
-      // aria-readonly applies to a radiogroup, not its individual radios.
-      'aria-disabled': true,
       onKeyDown(event) {
         if (event.key === ' ' || event.key.startsWith('Arrow')) event.preventDefault();
         onKeyDown?.(event);

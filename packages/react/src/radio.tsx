@@ -11,6 +11,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
     <input
       {...props}
       {...readOnlyChoiceProps(props, 'radio')}
+      aria-disabled={props.readOnly || props['aria-disabled']}
       ref={ref}
       type="radio"
       className={classes('s2g-radio', className)}
