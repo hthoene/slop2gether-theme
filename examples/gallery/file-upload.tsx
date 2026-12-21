@@ -1,56 +1,75 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { FileInput, FormField, Stack, UploadList, type UploadItem } from '@slop2gether/react';
 
-function advance(item: UploadItem): UploadItem {
+type SimulatedUpload = UploadItem & { progress: number };
+
+function schedule(items: SimulatedUpload[], paused = false) {
+  if (paused && items.some((item) => item.status === 'paused')) return { items, paused };
+
+  let available = 2 - items.filter((item) => item.status === 'uploading').length;
+  const scheduled = items.map((item): SimulatedUpload => {
+    if (item.status !== 'queued' || available <= 0) return item;
+    available--;
+    return { ...item, status: 'uploading' };
+  });
+  return { items: scheduled, paused: false };
+}
+
+function advance(item: SimulatedUpload): SimulatedUpload {
   if (item.status !== 'uploading') return item;
-  const progress = (item.progress ?? 0) + 5;
-  if (progress >= 100)
-    return { id: item.id, name: item.name, size: item.size, status: 'completed' };
-  return { ...item, progress };
+  const progress = item.progress + 5;
+  return { ...item, progress, status: progress >= 100 ? 'completed' : 'uploading' };
 }
 
 function useSimulatedUploads() {
-  const [items, setItems] = useState<UploadItem[]>([]);
+  const [{ items }, setQueue] = useState(() => schedule([]));
   const input = useRef<HTMLInputElement>(null);
   const nextId = useRef(0);
   const active = items.some((item) => item.status === 'uploading');
 
   useEffect(() => {
     if (!active) return;
-    const timer = window.setInterval(() => setItems((current) => current.map(advance)), 500);
+    const timer = window.setInterval(() => {
+      setQueue((current) => schedule(current.items.map(advance), current.paused));
+    }, 500);
     return () => window.clearInterval(timer);
   }, [active]);
 
   function addFiles(event: ChangeEvent<HTMLInputElement>) {
     const field = event.currentTarget;
-    const additions = Array.from(field.files ?? [], ({ name, size }): UploadItem => ({
+    const additions = Array.from(field.files ?? [], ({ name, size }): SimulatedUpload => ({
       id: String(nextId.current++),
       name,
       size,
-      status: 'uploading',
+      status: 'queued',
       progress: 0,
     }));
     field.value = '';
-    setItems((current) => [...current, ...additions]);
+    setQueue((current) => schedule([...current.items, ...additions], current.paused));
   }
 
-  function update(ids: string[], status: 'canceled' | 'uploading' | 'paused') {
+  function update(ids: string[], action: 'cancel' | 'pause' | 'pauseAll' | 'resume' | 'retry') {
     const selected = new Set(ids);
-    setItems((current) =>
-      current.map((item): UploadItem => {
-        const { id, name, size } = item;
-        if (!selected.has(id) || item.status === 'completed') return item;
-        if (status === 'canceled') return { id, name, size, status };
-        if (item.status === 'paused' || item.status === 'uploading') return { ...item, status };
-        return { id, name, size, status, progress: 0 };
-      }),
-    );
+    setQueue((current) => {
+      const updated = current.items.map((item): SimulatedUpload => {
+        if (!selected.has(item.id) || item.status === 'completed') return item;
+        if (action === 'cancel') return { ...item, status: 'canceled' };
+        if (action === 'retry') return { ...item, status: 'queued', progress: 0 };
+        if (action === 'resume') return { ...item, status: 'queued' };
+        return { ...item, status: 'paused' };
+      });
+      const paused = action === 'pauseAll' || (current.paused && action !== 'resume');
+      return schedule(updated, paused);
+    });
   }
 
   function clearUploads(ids: string[]) {
     const cleared = new Set(ids);
     if (cleared.size === items.length) input.current?.focus();
-    setItems((current) => current.filter((item) => !cleared.has(item.id)));
+    setQueue((current) => ({
+      ...current,
+      items: current.items.filter((item) => !cleared.has(item.id)),
+    }));
   }
 
   return { input, items, addFiles, update, clearUploads };
@@ -61,7 +80,10 @@ export function FileUpload() {
 
   return (
     <Stack>
-      <FormField label="Attachments" hint="Local simulation only. Files stay on your device.">
+      <FormField
+        label="Attachments"
+        hint="Try three or more files. Two uploads are simulated at a time, entirely on your device."
+      >
         <FileInput
           ref={input}
           multiple
@@ -78,14 +100,14 @@ export function FileUpload() {
           completed: 'Simulation complete',
           remove: 'Dismiss',
         }}
-        onPause={(id) => update([id], 'paused')}
-        onResume={(id) => update([id], 'uploading')}
-        onCancel={(id) => update([id], 'canceled')}
-        onRetry={(id) => update([id], 'uploading')}
+        onPause={(id) => update([id], 'pause')}
+        onResume={(id) => update([id], 'resume')}
+        onCancel={(id) => update([id], 'cancel')}
+        onRetry={(id) => update([id], 'retry')}
         onRemove={(id) => clearUploads([id])}
-        onPauseAll={(ids) => update(ids, 'paused')}
-        onResumeAll={(ids) => update(ids, 'uploading')}
-        onCancelAll={(ids) => update(ids, 'canceled')}
+        onPauseAll={(ids) => update(ids, 'pauseAll')}
+        onResumeAll={(ids) => update(ids, 'resume')}
+        onCancelAll={(ids) => update(ids, 'cancel')}
         onClearCompleted={clearUploads}
         onClearCanceled={clearUploads}
       />
