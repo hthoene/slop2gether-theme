@@ -9,6 +9,7 @@ export type ComboboxOption = {
   keywords?: string;
   group?: string;
   disabled?: boolean;
+  disabledReason?: string;
 };
 export type ComboboxSource = {
   options: readonly ComboboxOption[];
@@ -138,39 +139,53 @@ export function enabledIndex(matches: readonly ComboboxOption[], start: number, 
   return -1;
 }
 
+type ResultOptionsProps = {
+  results: ResultsSnapshot;
+  listId: string;
+  unavailableLabel?: string;
+  choose: (option: ComboboxOption) => void;
+};
+
 export function ResultOptions({
   results,
   listId,
   unavailableLabel = 'Unavailable',
   choose,
-}: {
-  results: ResultsSnapshot;
-  listId: string;
-  unavailableLabel?: string;
-  choose: (option: ComboboxOption) => void;
-}) {
+}: ResultOptionsProps) {
   const query = results.terms ?? results.query;
   function highlight(text: string) {
     return query ? <Highlight query={query}>{text}</Highlight> : text;
   }
 
   return results.groups.map(({ name, options, start }) => {
-    const rows = options.map((option, index) => (
-      <div
-        role="option"
-        key={option.value}
-        id={listId + '-' + (start + index)}
-        aria-disabled={option.disabled}
-        aria-selected={start + index === results.active}
-        onClick={() => choose(option)}
-      >
-        <span>
-          {highlight(option.label)}
-          {option.description && <small>{highlight(option.description)}</small>}
-        </span>
-        {option.disabled && <small aria-hidden="true">{unavailableLabel}</small>}
-      </div>
-    ));
+    const rows = options.map((option, index) => {
+      const id = listId + '-' + (start + index);
+      const reason = option.disabled ? option.disabledReason?.trim() : undefined;
+      const labelId = reason ? id + '-label' : undefined;
+      const reasonId = reason ? id + '-reason' : undefined;
+      return (
+        <div
+          role="option"
+          key={option.value}
+          id={id}
+          aria-labelledby={labelId}
+          aria-describedby={reasonId}
+          aria-disabled={option.disabled}
+          aria-selected={start + index === results.active}
+          onClick={() => choose(option)}
+        >
+          <span id={labelId}>
+            {highlight(option.label)}
+            {option.description && <small>{highlight(option.description)}</small>}
+          </span>
+          {option.disabled && (
+            <small id={reasonId} aria-hidden={!reason}>
+              {reason || unavailableLabel}
+            </small>
+          )}
+        </div>
+      );
+    });
     if (!name) return rows;
     const heading = listId + '-group-' + start;
     return (

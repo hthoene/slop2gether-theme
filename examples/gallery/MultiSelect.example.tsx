@@ -44,7 +44,14 @@ const topics = [
 
 const speakers = [
   { value: 'nk', label: 'Nina Kim', group: 'Panelists' },
-  { value: 'al', label: 'Avery Lee', group: 'Panelists', disabled: true },
+  {
+    value: 'al',
+    label: 'Avery Lee',
+    description: 'Seattle',
+    group: 'Panelists',
+    disabled: true,
+    disabledReason: 'Speaking at another session',
+  },
   { value: 'mp', label: 'Maya Patel', description: 'Toronto', group: 'Panelists' },
   { value: 'mp2', label: 'Maya Patel', description: 'Bristol', group: 'Panelists' },
   { value: 'jl', label: 'Jordan Lee', group: 'Facilitators' },
@@ -126,7 +133,7 @@ function MultiSelectDemo() {
         label="Guest speakers"
         hint={
           !readOnly && guests.length < speakerLimit
-            ? 'Search “Maya” twice to add both cities. Try “zzz” for no matches or “error” for a failure.'
+            ? 'Try “Lee” for a conflict, “Maya” twice for both cities, “zzz” for no results or “error” for a failure.'
             : undefined
         }
       >
