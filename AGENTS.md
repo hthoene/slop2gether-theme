@@ -63,6 +63,10 @@ sources. Keep generated files and local archives out of commits.
 
 ### Use one component and adjust it locally
 
+Run `node tools/component-imports.mjs Button TextField` to generate both import blocks from
+exact catalog names. After local installation, use
+`npm exec --offline -- s2g-component-imports Button TextField`.
+
 With a bundler that resolves npm packages in CSS, load the base once and add the component
 styles you use. For the entire set, use `@import '@slop2gether/theme';` alone. With a static
 server, serve the theme package directory intact and link its `index.css` or the individual files.
