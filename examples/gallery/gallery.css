@@ -155,6 +155,7 @@ h1 {
       #example-resizable-panels,
       #example-page-header,
       #example-list-detail,
+      #example-notification-inbox,
       #example-metrics-dashboard,
       #example-multi-step-form,
       #example-workspace-settings
@@ -312,6 +313,7 @@ article {
     #example-activity-history,
     #example-file-upload,
     #example-list-detail,
+    #example-notification-inbox,
     #example-metrics-dashboard,
     #example-multi-step-form
   )

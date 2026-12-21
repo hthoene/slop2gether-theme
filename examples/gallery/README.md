@@ -56,6 +56,16 @@ Pass `events` with stable IDs, ISO timestamps including a time zone, event title
 text details. Supply optional date shortcuts via `presets`. Both date bounds are inclusive
 and can be left open. Filtering and grouping use UTC, with the newest events first.
 
+## Notification inbox template
+
+Choose **Templates** or open `#example-notification-inbox`. Select **Unread**, mark one
+notification as read, then choose **Mark all as read**. Switch to **All** to see read
+notifications again. Reset the example to restore the original unread count.
+
+Copy [NotificationInbox](notification-inbox.tsx) from **Code examples** into a themed React app.
+Pass `notifications` with unique IDs, sender names, messages and read flags in display order.
+Use `onMarkRead` to update the supplied records by ID. The demo keeps changes in memory.
+
 ## List and detail template
 
 Choose **Templates** or open `#example-list-detail`. Select a workshop to see its details
