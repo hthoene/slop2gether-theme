@@ -29,8 +29,8 @@ between panels.
 - To explain a disabled option, show a short, localized reason below its label in a
   `<small class="s2g-segment-reason" aria-hidden="true">`. Set the same text as the radio's
   `aria-description` to keep its name unchanged. Remove both when the option becomes available.
-- The selected segment keeps the same colors on hover. Override `--s2g-primary-hover` and
-  `--s2g-on-primary` together on the group to customize its contrast.
+- The selected segment keeps the same colors on hover. Set `--s2g-accent` on the theme
+  container to match the selected segment to other selections and primary actions.
 
 ## React
 

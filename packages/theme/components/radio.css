@@ -8,8 +8,8 @@
 
     &:checked::before {
       content: '';
-      inline-size: 50%;
-      block-size: 50%;
+      inline-size: var(--s2g-space-2);
+      block-size: var(--s2g-space-2);
       border-radius: inherit;
       background: currentColor;
     }

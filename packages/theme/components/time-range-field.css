@@ -5,16 +5,14 @@
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-time-range-field {
   & > .s2g-time-range-presets {
-    margin-block: var(--s2g-space-1) var(--s2g-space-2);
+    & > .s2g-button[aria-disabled='true'] {
+      background: var(--s2g-surface-sunken);
+    }
 
-    & > .s2g-button {
-      font-weight: var(--s2g-weight-medium);
-
-      &[aria-disabled='true'] {
-        opacity: 0.6;
-        cursor: not-allowed;
-        background: var(--s2g-surface-raised);
-      }
+    & > .s2g-stack > small {
+      color: var(--s2g-text-muted);
+      font-size: var(--s2g-font-size-sm);
+      text-align: center;
     }
   }
 

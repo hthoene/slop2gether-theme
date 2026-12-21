@@ -10,6 +10,8 @@
   & > [role='status'] {
     overflow-wrap: anywhere;
     color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    font-variant-numeric: tabular-nums;
   }
 
   & > [role='status']:not(:empty),

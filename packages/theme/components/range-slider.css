@@ -2,6 +2,10 @@
 @import './slider.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-range-slider {
+  & .s2g-slider > [data-marks] {
+    display: none;
+  }
+
   & > .s2g-range-scale {
     --thumb: var(--s2g-space-8);
     --travel: calc(100cqi - 2 * var(--thumb));
@@ -30,7 +34,7 @@
     &::after {
       inset-inline-start: calc(var(--thumb) / 2 + var(--travel) * var(--s2g-range-lower));
       inline-size: calc(var(--selection) + var(--thumb));
-      background: var(--s2g-accent-text);
+      background: var(--s2g-accent);
     }
 
     & > [data-marks] {
@@ -72,7 +76,7 @@
       }
     }
 
-    & > [aria-hidden] {
+    & > [aria-hidden]:not([data-marks]) {
       min-inline-size: 0;
       max-inline-size: 100%;
       box-sizing: border-box;
@@ -92,25 +96,10 @@
       border: 0;
       background: transparent;
       touch-action: pan-y;
-      --grip: var(--s2g-accent-text);
-
-      &:enabled:not([aria-readonly='true'], [aria-disabled='true']):is(:hover, :active) {
-        --grip: var(--s2g-accent-hover);
-      }
 
       &:focus-visible {
         outline: none;
         --ring: var(--s2g-focus-width) solid var(--s2g-accent-text);
-      }
-
-      @media (prefers-reduced-motion: no-preference) {
-        &::-webkit-slider-thumb {
-          transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
-        }
-
-        &::-moz-range-thumb {
-          transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
-        }
       }
 
       &::-webkit-slider-thumb {
@@ -168,6 +157,7 @@
     & > .s2g-range-scale {
       forced-color-adjust: none;
       --s2g-border-control: GrayText;
+      --s2g-accent: Highlight;
       --s2g-accent-text: Highlight;
       --s2g-accent-hover: Highlight;
       --s2g-text-secondary: CanvasText;

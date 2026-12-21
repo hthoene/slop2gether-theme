@@ -14,7 +14,7 @@
 
   & > .s2g-text-field {
     grid-area: 1 / 1;
-    padding-inline-end: var(--_s2g-toggle-width);
+    padding-inline-end: calc(var(--_s2g-toggle-width) + var(--s2g-space-1));
     text-overflow: ellipsis;
 
     &:has(+ [data-clear]) {
@@ -23,8 +23,8 @@
   }
 
   & > small {
-    margin-block-start: var(--s2g-space-1);
-    color: var(--s2g-text-secondary);
+    margin-block-start: var(--s2g-space-2);
+    color: var(--s2g-text-muted);
     font-size: var(--s2g-font-size-sm);
     overflow-wrap: anywhere;
   }
@@ -61,7 +61,7 @@
     }
 
     &:enabled:hover {
-      color: var(--s2g-text);
+      color: var(--s2g-accent-text);
     }
 
     &:disabled {
@@ -71,6 +71,11 @@
 
     & > svg {
       inline-size: var(--s2g-icon-size);
+      block-size: var(--s2g-icon-size);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: transform var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
     }
 
     &[aria-expanded='true'] > svg {
@@ -92,14 +97,14 @@
     border-radius: var(--s2g-radius-md);
     background: var(--s2g-surface-raised);
     color: var(--s2g-text);
-    box-shadow: 0 var(--s2g-space-2) var(--s2g-space-5)
+    box-shadow: 0 var(--s2g-space-2) var(--s2g-space-4)
       color-mix(in srgb, var(--s2g-dialog-backdrop) 45%, transparent);
 
     @media (prefers-reduced-motion: no-preference) {
       @supports (overlay: auto) and (interactivity: inert) {
         transition-property: opacity, display, overlay;
-        transition-duration: var(--s2g-motion-duration-fast, 120ms);
-        transition-timing-function: var(--s2g-motion-easing, ease-out);
+        transition-duration: var(--s2g-motion-duration-fast);
+        transition-timing-function: var(--s2g-motion-easing);
         transition-behavior: allow-discrete;
 
         &:not(:popover-open) {
@@ -182,12 +187,12 @@
     }
 
     &:not([aria-selected='true'], [aria-disabled='true']):hover {
-      background: color-mix(in srgb, currentColor 12%, var(--s2g-surface-raised));
+      background: var(--s2g-surface-sunken);
     }
 
     &[aria-selected='true'] {
-      background: var(--s2g-primary-hover);
-      color: var(--s2g-on-primary);
+      background: var(--s2g-accent);
+      color: var(--s2g-on-accent);
 
       & .s2g-highlight > mark {
         background: transparent;

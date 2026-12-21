@@ -8,10 +8,10 @@ type SliderMarksProps = {
 
 export function SliderMarks({ min, max, marks, value, dir }: SliderMarksProps) {
   const span = max - min;
-  if (!marks?.length || span <= 0 || !Number.isFinite(span)) return null;
+  if (span <= 0 || !Number.isFinite(span)) return null;
 
   const ticks = [...new Set(marks)].filter((mark) => mark >= min && mark <= max);
-  if (!ticks.length) return null;
+  if (value === undefined && !ticks.length) return null;
   const position = (point: number) => `${((point - min) / span) * 100}%`;
 
   return (

@@ -11,7 +11,7 @@
     inline-size: var(--s2g-rating-size, var(--s2g-space-6));
     max-inline-size: 100%;
     stroke: currentColor;
-    stroke-width: 1.6;
+    stroke-width: 1.5;
     stroke-linejoin: round;
   }
 
@@ -20,6 +20,7 @@
   }
 
   & > bdi {
+    font-weight: var(--s2g-weight-semibold);
     margin-inline-start: var(--s2g-space-2);
     color: var(--s2g-text-secondary);
     font-variant-numeric: tabular-nums;
@@ -58,7 +59,7 @@
 
       @media (hover: hover) {
         &:hover:enabled:not([aria-disabled='true']) {
-          background: var(--s2g-accent-soft);
+          background: var(--s2g-surface-sunken);
         }
       }
 
@@ -69,6 +70,7 @@
 
     & svg {
       position: relative;
+      color: var(--s2g-text-muted);
       pointer-events: none;
       fill: transparent;
     }
@@ -82,6 +84,11 @@
 
     &:has(> input:last-of-type:checked, ~ * > input:checked) svg {
       fill: currentColor;
+    }
+
+    &:has(> input:checked, ~ * > input:checked, > input:enabled:not([aria-disabled='true']):hover)
+      svg {
+      color: inherit;
     }
 
     &:has(> input:focus-visible) {

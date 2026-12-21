@@ -134,7 +134,7 @@
     },
     {
       "name": "Slider",
-      "useWhen": "Adjust a numeric setting and see its current value with optional tick marks and limit labels. Read-only and aria-disabled sliders stay focusable and submit their values.",
+      "useWhen": "Adjust a numeric setting on a filled track with a live value, optional tick marks and limit labels. Read-only and aria-disabled sliders stay focusable and submit their values.",
       "selector": ".s2g-slider",
       "spec": "slider.md"
     },

@@ -17,6 +17,7 @@ export function SliderDemo() {
         name="volume"
         value={volume}
         step={5}
+        marks={[25, 50, 75]}
         disabled={muted}
         aria-disabled={locked}
         readOnly={readOnly}
