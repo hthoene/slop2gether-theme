@@ -38,8 +38,8 @@ Use [FormField](form-field.md) for the label and messages. Include its CSS with 
 
 ## Optional character count
 
-Set `maxlength` on a text input and append the counter ID to `aria-describedby` alongside any
-hint and error IDs. Place this sibling after the input, outside the label.
+Append the counter ID to `aria-describedby` alongside any hint and error IDs. Place this
+sibling after the input, outside the label.
 
 ```html
 <span class="s2g-character-count" id="project-name-count">
@@ -48,8 +48,11 @@ hint and error IDs. Place this sibling after the input, outside the label.
 </span>
 ```
 
-On initialization, input, programmatic edits and after a form reset, subtract `input.value.length`
-from `input.maxLength`. Native limits count UTF-16 code units, so some emoji use two or more.
+Update the count on initialization, input, programmatic edits and after a form reset. Without
+`maxlength`, show `input.value.length` in the non-live span and omit the status. This counts
+UTF-16 code units like the native limit, so some emoji use two or more.
+
+With `maxlength`, subtract `input.value.length` from `input.maxLength`.
 Update the non-live span while space remains. At zero, clear it, set `data-limit="true"` on the
 counter and put “Character limit reached” in the status. Clear the status and attribute when
 space returns. This keeps the count available on focus without announcing every keystroke.
@@ -79,9 +82,14 @@ import { FormField, TextField } from '@slop2gether/react';
 The default type is `text`. Pass `defaultValue` for an initial value or `value` with `onChange`
 for controlled editing. Pass optional `hint` and `error` messages to FormField.
 
-Enable `characterCount` with a nonnegative integer `maxLength`. Omit `characterCount` to keep
-the native limit alone. To localize the message, pass a function as `characterCount` receiving
-the remaining count (zero at the limit, negative for overlong values).
+Without `maxLength`, use `characterCount={{ entered: true }}` to show the current length.
+To translate it, pass `characterCount={{ entered: n => t('characters', { count: n }) }}`
+with your translation function `t`.
+The count is available on focus without announcing each keystroke.
+
+To count down, enable `characterCount` with a nonnegative integer `maxLength`. Omit
+`characterCount` to keep the native limit alone. To localize the message, pass a function as
+`characterCount` receiving the remaining count (zero at the limit, negative for overlong values).
 The counter is inactive for `type="number"`, which has no native length limit.
 
 Use `characterCount={{ warnAt: 5 }}` to warn with one to five characters left. Set `warnAt` to

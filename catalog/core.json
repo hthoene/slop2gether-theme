@@ -62,7 +62,7 @@
     },
     {
       "name": "TextField",
-      "useWhen": "Edit a single line of text with an optional character count and warning near the limit.",
+      "useWhen": "Edit a single line of text. Count characters without a limit or show remaining space and warn near the limit.",
       "selector": ".s2g-text-field",
       "spec": "text-field.md"
     },
@@ -86,7 +86,7 @@
     },
     {
       "name": "Textarea",
-      "useWhen": "Write multiple lines of text with optional auto-grow, a character count and a warning near the limit.",
+      "useWhen": "Write multiple lines of text with optional auto-grow. Count characters without a limit or show remaining space and warn near the limit.",
       "selector": ".s2g-textarea",
       "spec": "textarea.md"
     },

@@ -3,10 +3,13 @@ import type { ControlProps } from './control.js';
 
 export type CountFormatter = (remaining: number) => string;
 
+type EnteredCount = true | ((length: number) => string);
+
 export type CharacterCountProps = {
   characterCount?:
     | boolean
     | CountFormatter
+    | { entered: EnteredCount }
     | {
         warnAt: number;
         warning?: string;
@@ -20,11 +23,22 @@ type LengthProps = Pick<
   'value' | 'defaultValue' | 'maxLength' | 'form' | 'aria-describedby'
 >;
 
+function formatCharacters(length: number) {
+  return `${length} ${length === 1 ? 'character' : 'characters'}`;
+}
+
+function enteredCounter(id: string, length: number, entered: EnteredCount) {
+  const format = entered === true ? formatCharacters : entered;
+  return (
+    <span className="s2g-character-count" id={id} dir="auto" aria-live="off">
+      {format(length)}
+    </span>
+  );
+}
+
 function formatCount(remaining: number) {
   if (remaining === 0) return 'Character limit reached';
-  const count = Math.abs(remaining);
-  const unit = count === 1 ? 'character' : 'characters';
-  return `${count} ${unit} ${remaining < 0 ? 'over the limit' : 'left'}`;
+  return `${formatCharacters(Math.abs(remaining))} ${remaining < 0 ? 'over the limit' : 'left'}`;
 }
 
 function textLength(value: string) {
@@ -66,10 +80,17 @@ export function useCharacterCount<T extends Field>(
   const id = useId();
   const field = useRef<T>(null);
   useImperativeHandle(ref, () => field.current!, []);
-  const active = enabled && maxLength != null && Number.isInteger(maxLength) && maxLength >= 0;
+  const entered = enabled && typeof enabled === 'object' && 'entered' in enabled;
+  const limited =
+    enabled && !entered && maxLength != null && Number.isInteger(maxLength) && maxLength >= 0;
+  const unlimited = entered && maxLength == null;
+  const active = limited || unlimited;
   const length = useFieldLength(field, Boolean(active && props.value == null), props, measure);
-  const attributes = { ref: field, 'aria-describedby': description };
-  if (!active) return { attributes, counter: null };
+  const describedBy = description ? `${description} ${id}` : id;
+  const attributes = { ref: field, 'aria-describedby': active ? describedBy : description };
+
+  if (unlimited) return { attributes, counter: enteredCounter(id, length, enabled.entered) };
+  if (!limited) return { attributes, counter: null };
 
   const remaining = maxLength - length;
   const options = typeof enabled === 'object' ? enabled : undefined;
@@ -78,7 +99,7 @@ export function useCharacterCount<T extends Field>(
   const warning =
     options && Number.isInteger(options.warnAt) && remaining > 0 && remaining <= options.warnAt;
   return {
-    attributes: { ...attributes, 'aria-describedby': description ? `${description} ${id}` : id },
+    attributes,
     counter: (
       <span
         className="s2g-character-count"

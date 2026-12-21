@@ -54,7 +54,7 @@ or with auto-grow off, `rows` and manual resizing still work.
 
 ## Optional character count
 
-Set `maxlength` and append a counter ID to `aria-describedby`. Use the same
+With or without `maxlength`, append a counter ID to `aria-describedby`. Use the same
 [counter markup and updates as TextField](text-field.md#optional-character-count) immediately
 after the textarea. Read `textarea.value.length` so each line break counts once. The textarea
 stylesheet includes the counter styles.
@@ -78,9 +78,14 @@ Pass `autoGrow` to size the field automatically, with an optional local height l
 <Textarea aria-label="Notes" autoGrow style={{ '--s2g-textarea-max-height': '8rem' }} />
 ```
 
-Enable `characterCount` with a nonnegative integer `maxLength`. Omit `characterCount` to keep
-the native limit alone. To localize the message, pass a function as `characterCount` receiving
-the remaining count (zero at the limit, negative for overlong values).
+Without `maxLength`, use `characterCount={{ entered: true }}` to show the current length.
+To translate it, pass `characterCount={{ entered: n => t('characters', { count: n }) }}`
+with your translation function `t`.
+The count is available on focus without announcing each keystroke.
+
+To count down, enable `characterCount` with a nonnegative integer `maxLength`. Omit
+`characterCount` to keep the native limit alone. To localize the message, pass a function as
+`characterCount` receiving the remaining count (zero at the limit, negative for overlong values).
 
 Use `characterCount={{ warnAt: 5 }}` to warn with one to five characters left. Set `warnAt` to
 a positive integer. The status announces the warning once on entry and the limit at zero.
