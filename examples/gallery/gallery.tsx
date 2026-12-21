@@ -13,6 +13,7 @@ import {
 import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
 import { components } from '../../catalog/manifest.json';
 import componentAliases from '../../packages/theme/bin/component-aliases.json';
+import { componentImportPaths } from '../../packages/theme/bin/format-imports.mjs';
 import { ActivityHistoryDemo } from './activity-history';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { FileUpload } from './file-upload';
@@ -346,10 +347,11 @@ const cards = [...componentCards, ...templateCards].map((card) => {
     React: example.react.join(' ').toLowerCase(),
   };
   const names = aliases[card.name] ?? [];
+  const importPaths = 'spec' in card ? Object.values(componentImportPaths(card.spec)) : [];
   const searchText = [card.name, ...names, card.selector, card.useWhen, ...variables]
     .join(' ')
     .toLowerCase();
-  return { ...card, searchText, code, variables, links, imports, related, linkedBy };
+  return { ...card, searchText, importPaths, code, variables, links, imports, related, linkedBy };
 });
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];
 
@@ -460,7 +462,11 @@ function searchableCode({ code }: Card, { enabled, language }: CodeSearch) {
 function matchesSearch(card: Card, terms: string[], search: CodeSearch) {
   const { HTML, React } = searchableCode(card, search);
   return terms.every(
-    (term) => card.searchText.includes(term) || HTML.includes(term) || React.includes(term),
+    (term) =>
+      card.searchText.includes(term) ||
+      card.importPaths.includes(term) ||
+      HTML.includes(term) ||
+      React.includes(term),
   );
 }
 
@@ -778,10 +784,10 @@ function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
       <SearchField
         aria-label={
           enabled
-            ? `Search examples by name, purpose, CSS class, CSS variable or ${formats} code`
-            : 'Search examples by name, purpose, CSS class or CSS variable'
+            ? `Search examples by name, import path, purpose, CSS class, CSS variable or ${formats} code`
+            : 'Search examples by name, import path, purpose, CSS class or CSS variable'
         }
-        placeholder="Name, purpose, CSS class or variable"
+        placeholder="Name, import path, purpose, CSS class or variable"
         clearLabel="Clear example search"
         value={filters.query}
         onChange={(event) => filters.setQuery(event.target.value)}
