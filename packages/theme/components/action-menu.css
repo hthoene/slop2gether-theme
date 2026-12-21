@@ -173,6 +173,41 @@
       color: var(--s2g-on-accent);
     }
 
+    &[data-variant='destructive'] {
+      position: relative;
+      padding-inline-start: calc(var(--s2g-space-3) + var(--s2g-icon-size) + var(--s2g-space-2));
+      color: var(--s2g-danger);
+      font-weight: var(--s2g-weight-semibold);
+
+      &::before {
+        content: '!' / '';
+        position: absolute;
+        inset-inline-start: var(--s2g-space-3);
+        inset-block-start: 50%;
+        translate: 0 -50%;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        inline-size: var(--s2g-icon-size);
+        block-size: var(--s2g-icon-size);
+        border: var(--s2g-border-width) solid currentColor;
+        border-radius: var(--s2g-radius-pill);
+        font-size: var(--s2g-font-size-sm);
+        font-weight: var(--s2g-weight-bold);
+        line-height: 1;
+      }
+
+      &:focus-visible:not([aria-disabled='true']) {
+        background: var(--s2g-danger-soft);
+        color: var(--s2g-danger-hover);
+      }
+
+      &:hover:not([aria-disabled='true']) {
+        background: var(--s2g-danger-hover);
+        color: var(--s2g-on-danger);
+      }
+    }
+
     &[aria-disabled='true'] {
       color: var(--s2g-text-muted);
       cursor: not-allowed;

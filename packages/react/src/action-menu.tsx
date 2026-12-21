@@ -16,6 +16,7 @@ import { KeyboardShortcut } from './keyboard-shortcut.js';
 export type ActionMenuItem = {
   value: string;
   label: string;
+  variant?: 'destructive';
   separatorBefore?: boolean;
   shortcut?: readonly string[];
   checked?: boolean;
@@ -237,7 +238,7 @@ function MenuTrigger({ id, label, iconOnly, disabled, controls }: MenuTriggerPro
 }
 
 function renderCommand(
-  { value, label, shortcut, disabled, children, checked }: ActionMenuItem,
+  { value, label, variant, shortcut, disabled, children, checked }: ActionMenuItem,
   { close, enter }: ReturnType<typeof useMenu>,
   onAction: ActionMenuProps['onAction'],
 ) {
@@ -248,6 +249,7 @@ function renderCommand(
       value={value}
       type="button"
       role={toggle ? 'menuitemcheckbox' : 'menuitem'}
+      data-variant={children || toggle ? undefined : variant}
       aria-checked={toggle ? checked : undefined}
       aria-disabled={unavailable}
       aria-haspopup={children ? 'menu' : undefined}

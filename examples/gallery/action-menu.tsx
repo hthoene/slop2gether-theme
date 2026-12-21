@@ -12,7 +12,7 @@ export function ActionMenuDemo() {
   const [updates, setUpdates] = useState(true);
   const [author, setAuthor] = useState(true);
   const [date, setDate] = useState(false);
-  const [format, setFormat] = useState('');
+  const [status, setStatus] = useState('');
 
   return (
     <div className="bar" style={{ alignItems: 'end' }}>
@@ -23,10 +23,11 @@ export function ActionMenuDemo() {
           <br />
           {[author && 'Maya Chen', date && 'Sep 8'].filter(Boolean).join(' · ') || 'Details hidden'}
         </p>
-        <p role="status">{format ? `Export as ${format}` : 'No export selected'}</p>
+        <p role="status">{status || 'No action selected'}</p>
       </div>
       <ActionMenu
         label="More actions"
+        style={{ '--s2g-action-menu-width': '16rem' }}
         items={[
           { value: 'pin', label: 'Pin to top', checked: pinned },
           { value: 'updates', label: 'Get updates', checked: updates },
@@ -40,14 +41,31 @@ export function ActionMenuDemo() {
           },
           { value: 'export', label: 'Export as', separatorBefore: true, children: formats },
           {
+            value: 'copies',
+            label: 'Manage copies',
+            children: [
+              { value: 'copy', label: 'Save a copy' },
+              { value: 'clear', label: 'Delete all copies', variant: 'destructive' },
+            ],
+          },
+          {
             value: 'reset',
             label: 'Reset settings',
-            disabled: !pinned && updates && author && !date && !format,
+            disabled: !pinned && updates && author && !date && !status,
+          },
+          {
+            value: 'delete',
+            label: 'Delete note permanently',
+            variant: 'destructive',
+            separatorBefore: true,
           },
         ]}
         onAction={(action) => {
           const selected = formats.find(({ value }) => value === action);
-          if (selected) setFormat(selected.label);
+          if (selected) setStatus(`Export as ${selected.label}`);
+          if (action === 'copy') setStatus('Copy saved (demo)');
+          if (action === 'clear') setStatus('All copies deleted (demo)');
+          if (action === 'delete') setStatus('Note deleted (demo)');
           if (action === 'pin') setPinned(!pinned);
           if (action === 'updates') setUpdates(!updates);
           if (action === 'author') setAuthor(!author);
@@ -57,7 +75,7 @@ export function ActionMenuDemo() {
             setUpdates(true);
             setAuthor(true);
             setDate(false);
-            setFormat('');
+            setStatus('');
           }
         }}
       />
