@@ -42,7 +42,7 @@
       margin: 0;
     }
 
-    &:enabled:hover::file-selector-button {
+    &:not(:disabled, [aria-disabled='true']):hover::file-selector-button {
       background: var(--s2g-surface-sunken);
       border-color: var(--s2g-text-secondary);
     }
@@ -57,7 +57,7 @@
       box-shadow: inset 0 0 0 var(--s2g-border-width) var(--s2g-danger);
     }
 
-    &:disabled {
+    &:is(:disabled, [aria-disabled='true']) {
       cursor: not-allowed;
       opacity: 0.6;
     }
@@ -241,11 +241,11 @@
     outline-offset: var(--s2g-focus-offset);
   }
 
-  & > input:disabled + .s2g-file-drop {
+  & > input:is(:disabled, [aria-disabled='true']) + .s2g-file-drop {
     opacity: 0.6;
   }
 
-  & > input:enabled:is(:hover, [data-dragging]) + .s2g-file-drop {
+  & > input:not(:disabled, [aria-disabled='true']):is(:hover, [data-dragging]) + .s2g-file-drop {
     border-color: var(--s2g-accent-text);
     background: var(--s2g-accent-soft);
   }
