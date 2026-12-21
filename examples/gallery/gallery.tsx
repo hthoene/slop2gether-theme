@@ -1,7 +1,8 @@
-import { useLayoutEffect, useState, type ComponentType } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Button,
+  Dialog,
   Disclosure,
   EmptyState,
   IconButton,
@@ -385,6 +386,38 @@ function Results({ filters, width, direction, reset }: ResultsProps) {
   );
 }
 
+function ResetAllButton({ onConfirm }: { onConfirm: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  function confirmReset() {
+    dialog.current?.close();
+    onConfirm();
+  }
+
+  return (
+    <>
+      <Button aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+        <Icon path={resetIcon} />
+        Reset all
+      </Button>
+      <Dialog ref={dialog} aria-labelledby="reset-title" aria-describedby="reset-description">
+        <h2 className="s2g-dialog-title" id="reset-title">
+          Reset all examples?
+        </h2>
+        <p className="s2g-dialog-description" id="reset-description">
+          You’ll lose your edits to every example, including hidden ones. This can’t be undone.
+        </p>
+        <div className="s2g-dialog-actions">
+          <Button onClick={() => dialog.current?.close()}>Cancel</Button>
+          <Button variant="destructive" onClick={confirmReset}>
+            Reset all
+          </Button>
+        </div>
+      </Dialog>
+    </>
+  );
+}
+
 function Gallery() {
   const [mode, setMode] = useState('keynote');
   const [systemTheme, setSystemTheme] = useState('keynote');
@@ -429,10 +462,7 @@ function Gallery() {
               <option value="320">320 px</option>
               <option value="240">240 px</option>
             </Select>
-            <Button onClick={() => setReset(reset + 1)}>
-              <Icon path={resetIcon} />
-              Reset all
-            </Button>
+            <ResetAllButton onConfirm={() => setReset(reset + 1)} />
           </div>
         </div>
         <ThemeVariables />
