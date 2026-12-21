@@ -18,6 +18,8 @@ import {
 } from '@slop2gether/react';
 import { reports } from './reports';
 
+const disabledIds = new Set(reports.filter((report) => report.locked).map((report) => report.file));
+
 const ranges = [
   { id: 'small', label: 'Under 1,000 rows', matches: (rows: number) => rows < 1000 },
   { id: 'large', label: '1,000+ rows', matches: (rows: number) => rows >= 1000 },
@@ -180,7 +182,7 @@ function ReportTable({
   expansion,
   ...headers
 }: ReportTableProps) {
-  const selection = { selectedIds, onSelectionChange };
+  const selection = { selectedIds, disabledIds, onSelectionChange };
   return (
     <DataTable
       caption="Recent exports"
@@ -197,17 +199,17 @@ function ReportTable({
           <TableSelectionCell
             {...selection}
             visibleIds={items.map((report) => report.file)}
-            label="Select all visible exports"
+            label="Select all unlocked exports on this page"
           />
           <ReportHeaders {...headers} />
         </tr>
       </thead>
       <tbody>
-        {items.map(({ title, fields, ...values }) => (
+        {items.map(({ title, fields, locked, ...values }) => (
           <ExpandableTableRow
             key={values.file}
             rowId={values.file}
-            label={title}
+            label={locked ? `${title} (locked)` : title}
             {...expansion}
             colSpan={2 + headers.optional.length}
             details={
