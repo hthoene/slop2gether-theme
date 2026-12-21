@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { InlineEdit, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-function TeamField({ readOnly, multiline = false }: { readOnly: boolean; multiline?: boolean }) {
+type TeamFieldProps = {
+  readOnly: boolean;
+  offline: boolean;
+  multiline?: boolean;
+};
+
+function TeamField({ readOnly, offline, multiline = false }: TeamFieldProps) {
   const [value, setValue] = useState(
     multiline
       ? 'We grow herbs for the community kitchen.\n\nJoin us on Saturdays at 10.'
@@ -15,6 +21,7 @@ function TeamField({ readOnly, multiline = false }: { readOnly: boolean; multili
     <InlineEdit
       label={multiline ? 'Description' : 'Team name'}
       readOnly={readOnly}
+      saveDisabledReason={offline ? 'Connection lost. Reconnect to save.' : null}
       multiline={multiline}
       maxLength={multiline ? 120 : 24}
       characterCount
@@ -46,6 +53,7 @@ function TeamField({ readOnly, multiline = false }: { readOnly: boolean; multili
 
 function InlineEditDemo() {
   const [readOnly, setReadOnly] = useState(false);
+  const [offline, setOffline] = useState(false);
 
   return (
     <div className="field-demo">
@@ -53,8 +61,12 @@ function InlineEditDemo() {
         Read only
         <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
       </label>
-      <TeamField readOnly={readOnly} />
-      <TeamField readOnly={readOnly} multiline />
+      <label className="row">
+        Simulate connection loss
+        <Switch checked={offline} onChange={(event) => setOffline(event.currentTarget.checked)} />
+      </label>
+      <TeamField readOnly={readOnly} offline={offline} />
+      <TeamField readOnly={readOnly} offline={offline} multiline />
     </div>
   );
 }

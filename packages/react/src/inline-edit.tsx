@@ -18,6 +18,7 @@ type EditorProps = CharacterCountProps & {
   error?: string | null;
   readOnly?: boolean;
   saving?: boolean;
+  saveDisabledReason?: string | null;
   saveLabel?: string;
   cancelLabel?: string;
 };
@@ -29,16 +30,10 @@ export type InlineEditProps = Omit<ControlProps<'div'>, 'children'> &
     editLabel?: string;
   };
 
-function useEditControls({
-  draft,
-  multiline,
-  error,
-  readOnly,
-  saving,
-  onSave,
-  onDraftChange,
-  onKeyDown,
-}: InlineEditProps) {
+function useEditControls(
+  { draft, multiline, error, readOnly, saving, onSave, onDraftChange, onKeyDown }: InlineEditProps,
+  saveDisabled: boolean,
+) {
   const editing = draft !== null;
   const edit = useRef<HTMLButtonElement>(null);
   const input = useRef<Field | null>(null);
@@ -61,7 +56,7 @@ function useEditControls({
     if (!submit && event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
-    if (readOnly || saving || event.repeat) return;
+    if (readOnly || saving || event.repeat || (submit && saveDisabled)) return;
     if (submit) onSave(draft);
     else onDraftChange(null);
   }
@@ -81,11 +76,15 @@ function Editor({
   onSave,
   readOnly,
   saving,
+  saveDisabledReason,
   saveLabel = 'Save',
   cancelLabel = 'Cancel',
   input,
 }: EditorProps & { draft: string; input: { current: Field | null } }) {
+  const reasonId = useId();
+  const description = saveDisabledReason ? reasonId : undefined;
   const field = {
+    'aria-describedby': description,
     ref: (node: Field | null) => {
       input.current = node;
     },
@@ -108,8 +107,15 @@ function Editor({
       <FormField label={label} hint={hint} error={error} aria-live="polite">
         {multiline ? <Textarea {...field} autoGrow rows={4} /> : <TextField {...field} />}
       </FormField>
-      <div>
-        <Button variant="primary" disabled={readOnly} loading={saving} onClick={save}>
+      <div aria-live="polite">
+        {saveDisabledReason && <span id={reasonId}>{saveDisabledReason}</span>}
+        <Button
+          variant="primary"
+          disabled={readOnly || !!saveDisabledReason}
+          aria-describedby={description}
+          loading={saving}
+          onClick={save}
+        >
           {saveLabel}
         </Button>
         <Button disabled={readOnly || saving} onClick={() => onDraftChange(null)}>
@@ -122,7 +128,6 @@ function Editor({
 
 export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
   function InlineEdit(props, ref) {
-    const { edit, input, handleKey } = useEditControls(props);
     const valueId = useId();
     const {
       label,
@@ -137,6 +142,7 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
       error,
       readOnly,
       saving,
+      saveDisabledReason,
       editLabel = 'Edit',
       saveLabel,
       cancelLabel,
@@ -144,6 +150,8 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
       ...group
     } = props;
 
+    const reason = !readOnly && !saving ? saveDisabledReason?.trim() : undefined;
+    const { edit, input, handleKey } = useEditControls(props, !!reason);
     const editor = {
       label,
       multiline,
@@ -155,6 +163,7 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
       error,
       readOnly,
       saving,
+      saveDisabledReason: reason,
       saveLabel,
       cancelLabel,
     };
