@@ -59,12 +59,6 @@
     padding-inline-end: var(--s2g-space-2);
     border-radius: var(--s2g-radius-xs);
     color: var(--s2g-text-secondary);
-    cursor: pointer;
-
-    &:hover {
-      background: var(--s2g-surface-sunken);
-      color: var(--s2g-text);
-    }
 
     & > span:last-child {
       flex: 1;
@@ -99,6 +93,15 @@
       border: solid currentColor;
       border-width: 0 var(--s2g-focus-width) var(--s2g-focus-width) 0;
       transform: translateY(-12%) rotate(45deg);
+    }
+  }
+
+  & :where([aria-selected], [aria-expanded]) > .s2g-tree-row {
+    cursor: pointer;
+
+    &:hover {
+      background: var(--s2g-surface-sunken);
+      color: var(--s2g-text);
     }
   }
 

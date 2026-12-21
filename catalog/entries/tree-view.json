@@ -1,6 +1,6 @@
 {
   "name": "TreeView",
-  "useWhen": "Search nested items, highlight matches, select one item and save or restore open branches.",
+  "useWhen": "Search nested items, highlight matches and open folders without changing the selected file. Save or restore open branches.",
   "selector": ".s2g-tree-view",
   "spec": "tree-view.md"
 }
