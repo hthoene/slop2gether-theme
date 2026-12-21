@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { filterTree, treeBranchIds } from '@slop2gether/theme/components/tree-view.mjs';
 
 export type TreeViewItem = {
@@ -21,17 +21,27 @@ export type TreeExpansionOptions = {
   onExpansionChange?: (expanded: Set<string>) => void;
 };
 
-export function visibleTarget(
+type TreePath = { item: TreeViewItem; ancestors: string[] };
+
+function treePath(
   items: readonly TreeViewItem[],
-  expanded: ReadonlySet<string>,
-  id: string,
-): string | undefined {
+  id: string | null | undefined,
+  ancestors: string[] = [],
+): TreePath | undefined {
+  if (id == null) return;
   for (const item of items) {
-    if (item.id === id) return id;
+    if (item.id === id) return { item, ancestors };
     if (!item.children) continue;
-    const child = visibleTarget(item.children, expanded, id);
-    if (child !== undefined) return expanded.has(item.id) ? child : item.id;
+    ancestors.push(item.id);
+    const path = treePath(item.children, id, ancestors);
+    if (path) return path;
+    ancestors.pop();
   }
+}
+
+export function focusRow(row: HTMLElement | null | undefined) {
+  row?.focus({ preventScroll: true });
+  row?.firstElementChild?.scrollIntoView({ block: 'nearest' });
 }
 
 function focusAfterAction(button: HTMLButtonElement, last: HTMLElement | null, expand: boolean) {
@@ -97,5 +107,57 @@ export function useTreeExpansion({
     setExpanded(expand ? new Set(filter?.branches ?? branches) : new Set());
   }
 
-  return { expanded, branches, toggle, filter, input, query, changeQuery, lastRow, changeAll };
+  return {
+    expanded,
+    branches,
+    toggle,
+    filter,
+    input,
+    query,
+    changeQuery,
+    lastRow,
+    changeAll,
+    setExpanded,
+  };
+}
+
+export function useTreeSelection(
+  items: readonly TreeViewItem[],
+  view: ReturnType<typeof useTreeExpansion>,
+  selected: string | null | undefined,
+  focus: string | undefined,
+) {
+  const { expanded, filter } = view;
+  const selection = useMemo(() => treePath(items, selected), [items, selected]);
+  const match = selected != null && filter?.matches.has(selected);
+  const target = focus ?? (filter && !match ? filter.matches.values().next().value : selected);
+  const path = target === selected ? selection : treePath(items, target);
+  const tabStop = path?.ancestors.find((id) => !expanded.has(id)) ?? path?.item.id ?? items[0]?.id;
+
+  const selectedRow = useRef<HTMLLIElement>(null);
+  const available =
+    selection &&
+    selection.item.selectable !== false &&
+    (!filter || match || filter.branches.has(selection.item.id));
+
+  const pending = useRef<{ id: string; origin: Element | null } | null>(null);
+  useEffect(() => {
+    const request = pending.current;
+    if (!request) return;
+    if (!available || request.id !== selected || request.origin !== document.activeElement) {
+      pending.current = null;
+    } else if (selectedRow.current) {
+      pending.current = null;
+      focusRow(selectedRow.current);
+    }
+  }, [available, selected, expanded]);
+
+  function reveal() {
+    if (!available) return;
+    if (selectedRow.current) return focusRow(selectedRow.current);
+    pending.current = { id: selection.item.id, origin: document.activeElement };
+    view.setExpanded(new Set([...expanded, ...selection.ancestors]));
+  }
+
+  return { selectedRow, tabStop, revealSelection: available ? reveal : undefined };
 }
