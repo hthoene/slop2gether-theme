@@ -39,6 +39,9 @@ individual text labels. Load `components/rating.css` with the base to include Fo
   on the second path. The theme mirrors the star and hit areas in RTL.
 - Add `required` to the inputs for a mandatory choice. An empty group submits no value.
   Disable the fieldset to prevent changes and omit the group from submission.
+- To keep a locked score focusable and included in submission, set `aria-disabled="true"`
+  on the fieldset, radios and clear button. In plain HTML, also prevent activation in
+  JavaScript, including arrow keys and Space on the radios.
 - For display only, replace the labels and inputs with decorative SVG stars directly inside
   `.s2g-rating-stars`. Set each path's fill to `currentColor` or `none`. Include the score
   as visible text in a final `<bdi>2 out of 3 stars</bdi>` so it is read once.
@@ -79,6 +82,9 @@ Pass a translated `clearLabel` to offer a button after an optional score is sele
 Tab to it and press Enter or Space to clear only this group and focus the first star.
 Clearing calls `onValueChange(0)`. Store that value for controlled ratings so the form
 omits the key. Required and read-only ratings never show the button.
+
+Set `aria-disabled` on Rating to prevent selection and clearing while keeping the radios
+and clear button focusable. The selected score stays in the form. Use `hint` to explain the lock.
 
 The ref, class and style target the [FormGroup](form-group.md) fieldset. Use `hint` and `error`
 for linked guidance and validation. Override `--s2g-rating-color` and `--s2g-rating-size`

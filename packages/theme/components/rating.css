@@ -57,7 +57,7 @@
       }
 
       @media (hover: hover) {
-        &:hover:enabled {
+        &:hover:enabled:not([aria-disabled='true']) {
           background: var(--s2g-accent-soft);
         }
       }
@@ -89,7 +89,7 @@
       outline-offset: calc(-1 * var(--s2g-focus-width));
     }
 
-    &:has(> input:disabled) {
+    &:has(> input:is(:disabled, [aria-disabled='true'])) {
       cursor: not-allowed;
       color: var(--s2g-text-muted);
     }
