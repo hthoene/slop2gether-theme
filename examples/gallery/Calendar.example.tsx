@@ -66,6 +66,14 @@ type VisitProps = Pick<
   mode: string;
 };
 
+function localizedDayCount(locale?: string) {
+  if (locale === 'en-US') return true;
+  const format = new Intl.NumberFormat(locale, { style: 'unit', unit: 'day', unitDisplay: 'long' });
+  const label = locale === 'ar-EG' ? 'معاينة' : 'Vorschau';
+  return (days: number, preview: boolean) =>
+    preview ? `${label} · ${format.format(days)}` : format.format(days);
+}
+
 function VisitCalendar({ mode, ...calendar }: VisitProps) {
   const { locale, dir } = calendar;
   const today = localCalendarDate();
@@ -105,6 +113,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
             mode="range"
             label={period}
             {...calendar}
+            dayCount={localizedDayCount(locale)}
             minDays={limited ? 3 : undefined}
             maxDays={limited ? 7 : undefined}
             dayMarker={dayMarker}

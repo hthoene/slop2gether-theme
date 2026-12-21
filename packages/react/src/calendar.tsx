@@ -10,6 +10,7 @@ import {
 } from 'react';
 import {
   calendarMonth,
+  calendarRangeDays,
   calendarRangePart,
   localCalendarDate,
   nextCalendarRange,
@@ -19,6 +20,8 @@ import {
 } from '@slop2gether/theme/components/calendar.mjs';
 import { connectCalendarNavigation } from '@slop2gether/theme/components/calendar-navigation.mjs';
 import { classes, type ControlProps } from './control.js';
+
+type DayCount = boolean | ((days: number, preview: boolean) => string);
 
 type Selection<T> = {
   value?: T;
@@ -34,8 +37,8 @@ export type CalendarProps = Omit<ControlProps<'div'>, 'children' | 'defaultValue
     dayMarker?: (date: string) => string | undefined;
     isDateDisabled?: (date: string) => boolean;
   } & (
-    | ({ mode?: 'single'; minDays?: never; maxDays?: never } & Selection<string>)
-    | ({ mode: 'range' } & CalendarRangeLimits & Selection<CalendarRange>)
+    | ({ mode?: 'single'; dayCount?: never; minDays?: never; maxDays?: never } & Selection<string>)
+    | ({ mode: 'range'; dayCount?: DayCount } & CalendarRangeLimits & Selection<CalendarRange>)
   );
 
 function MonthArrow({ target }: { target: GridProps['month']['previous'] }) {
@@ -54,8 +57,15 @@ function MonthArrow({ target }: { target: GridProps['month']['previous'] }) {
   );
 }
 
+function formatDayCount(days: number, preview: boolean) {
+  return `${preview ? 'Preview · ' : ''}${days} calendar ${days === 1 ? 'day' : 'days'}`;
+}
+
 function CalendarView({ todayLabel, ...grid }: GridProps & { todayLabel?: string }) {
-  const { month, browse } = grid;
+  const { month, browse, range, dayCount } = grid;
+  const cells = useCalendarCells(grid);
+  const days = dayCount && range ? calendarRangeDays(cells.preview ?? range) : undefined;
+  const format = typeof dayCount === 'function' ? dayCount : formatDayCount;
   const header = useRef<HTMLDivElement>(null);
   const todayButton = useRef<HTMLButtonElement>(null);
   useEffect(
@@ -74,7 +84,10 @@ function CalendarView({ todayLabel, ...grid }: GridProps & { todayLabel?: string
         </button>
         <MonthArrow target={month.next} />
       </div>
-      <CalendarGrid {...grid} />
+      <CalendarGrid {...grid} cells={cells} />
+      {dayCount && (
+        <output aria-atomic="true">{days !== undefined && format(days, !!cells.preview)}</output>
+      )}
       {todayLabel && (
         <button
           ref={todayButton}
@@ -132,6 +145,7 @@ function useCalendar(
 
 type GridProps = ReturnType<typeof useCalendar> & {
   range?: CalendarRange;
+  dayCount?: DayCount;
   nextRange: (date: string) => CalendarRange;
   readOnly?: boolean;
   select: (date: string) => void;
@@ -177,8 +191,10 @@ function useCalendarCells(props: GridProps) {
   if (!pending && target) setTarget('');
   const date = target === 'focus' ? month.active : target;
   const next = pending && date && date !== range.start ? nextRange(date) : undefined;
+  const preview = next?.end ? next : undefined;
 
   return {
+    preview,
     onBlur: () => setTarget(''),
     onFocus(day: string) {
       if (day !== month.active) browse(day);
@@ -193,7 +209,7 @@ function useCalendarCells(props: GridProps) {
       return {
         'data-range': part,
         'aria-selected': range ? !!part : day === props.selected,
-        'data-preview': next?.end ? calendarRangePart(next, day) : undefined,
+        'data-preview': preview ? calendarRangePart(preview, day) : undefined,
         onPointerEnter(event: PointerEvent) {
           if (pending && event.pointerType !== 'touch') setTarget(disabled ? '' : day);
         },
@@ -205,9 +221,9 @@ function useCalendarCells(props: GridProps) {
   };
 }
 
-function CalendarGrid(props: GridProps) {
+function CalendarGrid(props: GridProps & { cells: ReturnType<typeof useCalendarCells> }) {
   const { month, focusDay, select, range } = props;
-  const { cellProps, onBlur, onFocus, onKeyDown } = useCalendarCells(props);
+  const { cellProps, onBlur, onFocus, onKeyDown } = props.cells;
   return (
     <table
       role="grid"
@@ -257,6 +273,7 @@ function useCalendarSelection({
   value,
   defaultValue,
   onValueChange,
+  dayCount,
   minDays,
   maxDays,
   isDateDisabled,
@@ -288,6 +305,7 @@ function useCalendarSelection({
     selected,
     range: mode === 'range' ? range : undefined,
     nextRange,
+    dayCount,
     select,
     isDateDisabled,
     props,

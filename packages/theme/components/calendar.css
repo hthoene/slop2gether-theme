@@ -157,6 +157,15 @@
     }
   }
 
+  & > output {
+    display: block;
+    min-block-size: 1lh;
+    text-align: center;
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
   & > button {
     margin-block-start: var(--s2g-space-2);
     padding-inline: var(--s2g-space-2);

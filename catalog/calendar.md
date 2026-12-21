@@ -91,7 +91,7 @@ export function Stay() {
   const [dates, setDates] = useState({ start: '2028-02-25', end: '2028-03-04' });
   return (
     <>
-      <Calendar mode="range" label="Stay" value={dates} onValueChange={setDates} />
+      <Calendar mode="range" label="Stay" dayCount value={dates} onValueChange={setDates} />
       <output>
         {dates.start} – {dates.end || 'Choose end date'}
       </output>
@@ -110,6 +110,10 @@ export function Stay() {
 - With a start pending, hover over a day or move keyboard focus to preview the range.
   Dashed edges distinguish the preview from the selection. Only activation changes the
   value or calls `onValueChange`. Read-only calendars omit the preview.
+- Enable `dayCount` to reserve a status line below the grid. It shows the inclusive count
+  for a valid preview (for example, “Preview · 3 calendar days”) or a completed selection
+  (“3 calendar days”). A start alone leaves the line empty. To localize the entire message,
+  pass `dayCount={(days, preview) => ...}` and clearly label the preview.
 - A disabled day cannot be selected. If a range would cross one, no preview appears and
   activating the second day starts a new range. Keep `isDateDisabled` inexpensive as it
   checks intervening days during preview and selection.
@@ -209,3 +213,7 @@ To preview a pending range, call `nextCalendarRange` with the hovered or focused
 saving the result. If it has an end, use `calendarRangePart` on that result for each cell's
 `data-preview`. Keep `data-range` and `aria-selected` tied to the actual selection. Remove
 `data-preview` when the preview ends.
+
+For a count, place an `<output aria-atomic="true"></output>` directly after the table.
+Use `calendarRangeDays` from the same module on the valid preview or otherwise on the saved
+range. Label previews explicitly and clear the output when the result is `undefined`.

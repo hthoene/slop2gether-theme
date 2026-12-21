@@ -175,8 +175,14 @@ export function calendarMonth(cursor, options = {}) {
   };
 }
 
-function isDayLimit(days) {
+function isDayCount(days) {
   return Number.isInteger(days) && days > 0;
+}
+
+export function calendarRangeDays({ start, end }) {
+  if (!start || !end) return;
+  const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
+  return isDayCount(days) ? days : undefined;
 }
 
 export function nextCalendarRange(range, date, isDateDisabled, { minDays, maxDays } = {}) {
@@ -185,9 +191,10 @@ export function nextCalendarRange(range, date, isDateDisabled, { minDays, maxDay
   if (!range.start || range.end) return restart;
   const [start, end] = date < range.start ? [date, range.start] : [range.start, date];
   if (minDays !== undefined || maxDays !== undefined) {
-    const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
-    if (isDayLimit(minDays) && days < minDays) return restart;
-    if (isDayLimit(maxDays) && days > maxDays) return restart;
+    const days = calendarRangeDays({ start, end });
+    if (days === undefined) return restart;
+    if (isDayCount(minDays) && days < minDays) return restart;
+    if (isDayCount(maxDays) && days > maxDays) return restart;
   }
   if (isDateDisabled) {
     const day = new Date(start);
