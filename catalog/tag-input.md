@@ -1,6 +1,6 @@
 # TagInput
 
-Enter free-form tags individually or paste one per line. Use [MultiSelect](multi-select.md) for a fixed set of
+Add, edit and remove free-form tags or paste one per line. Use [MultiSelect](multi-select.md) for a fixed set of
 choices. Load the full theme or `base.css` and `components/tag-input.css`, which includes the
 text field, button and active filter styles.
 
@@ -15,10 +15,19 @@ text field, button and active filter styles.
       <button type="button" class="s2g-button" disabled>Add</button>
     </div>
     <div aria-live="polite">
-      <ul class="s2g-active-filters" role="list" aria-label="Article tags">
+      <ul class="s2g-active-filters" role="list" aria-label="Article tags" data-editable="true">
         <li>
+          <button type="button" aria-label="Edit Typography">
+            <span dir="auto">Typography</span>
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+              <path
+                d="M2 14l1-4 9-9 3 3-9 9zM10 3l3 3"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
           <button type="button" aria-label="Remove Typography">
-            <span>Typography</span>
             <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
               <path d="M4 4l8 8M12 4l-8 8" stroke-width="1.75" stroke-linecap="round" />
             </svg>
@@ -40,11 +49,27 @@ Wire the controls in your application.
 - To support lists, intercept paste only when the plain text contains a line break.
   Trim each line and append new tags in order, skipping blank lines, exact duplicates and
   tags longer than `maxLength`. Preserve the draft and let the browser handle single-line paste.
-- Tab to a tag and press Enter or Space, or tap anywhere on it to remove it. Follow
-  [ActiveFilters](active-filters.md) to focus the next tag, the previous tag at the end,
-  or the input when the list empties. Omit the empty list but keep its live region.
+- Activate a tag label to replace its list item with the editor below. Focus and select its text.
+  Use the same length limit and trimming as for Add. Disable Save for blank, unchanged or duplicate
+  values. Save or Enter replaces just that tag in place. Cancel or Escape keeps the original.
+  Return focus to the tag. Leave the new tag draft and any other edits intact.
+- Use the separate × button to remove a tag. Focus the next remove button, the previous one at
+  the end, or the input when the list empties. Omit the empty list but keep its live region.
 - Submit one hidden input per tag under the same name. Leave the draft unnamed.
   Disable the fieldset to prevent changes and exclude all tags from submission.
+
+```html
+<li data-editing="true">
+  <input
+    class="s2g-text-field"
+    aria-label="Edit Typography"
+    value="Typography"
+    autocomplete="off"
+  />
+  <button type="button" disabled>Save</button>
+  <button type="button">Cancel</button>
+</li>
+```
 
 ## React
 
@@ -57,13 +82,25 @@ export function ArticleTags() {
   return (
     <FormField
       label="Article tags"
-      hint="Press Enter, tap Add or paste one tag per line. Select a tag to remove it."
+      hint="Press Enter, tap Add or paste one tag per line. Select a tag to edit or × to remove."
     >
-      <TagInput pasteLines name="tags" value={tags} onValueChange={setTags} placeholder="New tag" />
+      <TagInput
+        editable
+        pasteLines
+        name="tags"
+        value={tags}
+        onValueChange={setTags}
+        placeholder="New tag"
+      />
     </FormField>
   );
 }
 ```
+
+Enable `editable` for separate edit and remove buttons. By default the entire tag removes it,
+as in [ActiveFilters](active-filters.md). Only saving a valid change calls `onValueChange`
+during editing. Moving focus leaves edits open. Localize `editLabel={(tag) => ...}`,
+`saveLabel` and `cancelLabel`.
 
 Enable `pasteLines` to append a multiline list in one `onValueChange` call. Commas stay
 inside each tag. If no new tags remain, the callback does not run. By default, pasting
@@ -73,6 +110,6 @@ Pass unique, trimmed, nonempty strings in display order. Read committed tags wit
 `formData.getAll('tags')`. Reset the array and change the component key to discard a draft
 when switching records. Add FormField styles if using the wrapper.
 
-The ref, label, descriptions and `maxLength` target the input. Localize `addLabel`,
+The ref, label and descriptions target the new tag input. `maxLength` applies to all inputs. Localize `addLabel`,
 `tagsLabel` and `removeLabel={(tag) => ...}`. Apply `className` and `style` to the fieldset.
 Use `--s2g-tag-input-gap` around the input and `--s2g-active-filters-gap` between tags.

@@ -13,10 +13,12 @@ function TagInputDemo() {
       </CopyButton>
       <FormField
         label="Article tags"
-        hint="Press Enter, tap Add or paste one tag per line. Select a tag to remove it."
+        hint="Press Enter, tap Add or paste one tag per line. Select a tag to edit or × to remove."
       >
         <TagInput
+          editable
           pasteLines
+          maxLength={40}
           name="tags"
           value={tags}
           onValueChange={setTags}
