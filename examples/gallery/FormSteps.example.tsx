@@ -84,6 +84,7 @@ function FormStepsDemo() {
         aria-label="Event details"
         steps={steps}
         current={step}
+        optionalSteps={[2]}
         errorSteps={errorSteps}
         skippedSteps={skipVenue ? [2] : []}
         onStepChange={editStep}

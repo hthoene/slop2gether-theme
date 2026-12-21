@@ -28,6 +28,8 @@ technology.
 </div>
 ```
 
+- Append “ · Optional” to the visible status of current and upcoming optional steps, for
+  example `<small>Upcoming · Optional</small>`. Keep this text accessible to screen readers.
 - For an earlier optional step left out by the user, set `data-skipped="true"`, keep its
   number and show “Skipped”. Once completed, remove the attribute and show “✓” and “Completed”.
 - Mark a step with `data-error="true"` and visible error text. On earlier steps replace
@@ -56,6 +58,7 @@ function EventProgress() {
       aria-label="Event details"
       steps={['Event', 'Venue', 'Review']}
       current={step}
+      optionalSteps={[2]}
       errorSteps={[1]}
       skippedSteps={[2]}
       onStepChange={setStep}
@@ -64,6 +67,7 @@ function EventProgress() {
         skipped: 'Left out',
         current: 'In progress',
         upcoming: 'Next up',
+        optional: 'Not required',
         error: 'Fix needed',
       }}
     />
@@ -75,9 +79,13 @@ function EventProgress() {
 Pass `onStepChange` to receive the one-based number of an earlier step and update `current`
 in the form. Omit the callback for a display-only list.
 
-List skipped optional steps by their one-based numbers in `skippedSteps`. Only earlier steps
-show `labels.skipped` (default “Skipped”). Remove a step from the list when the user fills it
-in. If a number appears in both lists, the error takes priority.
+List optional steps by their one-based numbers in `optionalSteps`. Current and upcoming steps
+append `labels.optional` (default “Optional”) to their status, including any error text.
+This hint never marks a step as skipped.
+
+Track skipped steps separately in `skippedSteps`. Only earlier steps show `labels.skipped`
+(default “Skipped”). Remove a step from this list when the user fills it in. If a step is in
+both `skippedSteps` and `errorSteps`, the error takes priority.
 
 Pass the one-based numbers of steps with validation errors in `errorSteps`. Remove each
 number when its fields are valid. Use `labels.error` to translate “Error”. Errors never
