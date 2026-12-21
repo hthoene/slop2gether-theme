@@ -276,6 +276,7 @@ export function Attachments() {
         pasteFiles
         duplicateHint="Possible duplicate"
         duplicatesOnlyLabel="Possible duplicates only"
+        searchLabel="Search by file name"
         invalidOnlyLabel="Invalid only"
         firstErrorLabel="Go to first invalid file"
         removeInvalidLabel="Remove invalid files"
@@ -318,25 +319,35 @@ the combined selection. By default, each new selection replaces the previous one
 With `multiple`, pass a localized `duplicateHint` to flag each possible duplicate or
 `duplicatesOnlyLabel` to offer a filter with a count. Use either option or both. Each group
 includes its first match. Matches update after additions, removals and undo. The duplicate
-filter hides bulk removal actions and hides the jump button if the first invalid file is hidden.
+filter hides bulk removal actions.
 
 With `multiple`, pass a localized `invalidOnlyLabel` to show a toggle with the number of files
 that fail `validateAccept`, `minFileSize` or `maxFileSize`. Each file counts once. Duplicate hints
 and selection-wide limits do not count.
 
-Only one filter can be active at a time. Both keep the full selection, original removal indices,
-validation and totals intact and hide the clear-all action. Press the active toggle again to
-show all files. When an individual removal leaves no matches, the full list returns and focus
-moves to the toggle, or to the picker if no files remain.
+With `multiple`, set `searchLabel` to show a [SearchField](search-field.md) while files are
+selected. It matches any part of the filename, ignoring case and trimming the query. Use
+`clearSearchLabel` and `formatResults(count)` to translate the clear button and result count,
+including zero matches. Escape clears the text and Enter keeps the form open.
+
+Combine search with either toggle. Toggle counts reflect the query. The search result count
+also takes the active toggle into account. Press the active toggle again to release it, even
+with no results. A toggle resets when its category disappears from the full selection.
+Search and toggles keep the full selection, original removal indices, validation and totals
+intact and hide the clear-all action. Removing the last visible row returns focus to the
+active toggle or search field, or to the picker if no files remain.
 
 With `multiple`, set `firstErrorLabel` to a localized button label to focus the first file that
 fails `validateAccept`, `minFileSize` or `maxFileSize`. The focused row exposes its filename and
 messages to screen readers. The selection and order stay intact. Duplicate hints and limits on
-file count or total size alone do not show the button.
+file count or total size alone do not show the button. During search the jump targets the
+first visible invalid file. Without a query the duplicate filter hides the jump if the first
+invalid file is hidden.
 
 With `multiple`, pass a localized `removeInvalidLabel` to offer a button when files fail
-`validateAccept`, `minFileSize` or `maxFileSize`. It removes only those files, returns focus to
-the picker and fires `input` and `change` once each. The remaining files keep their order, including
+`validateAccept`, `minFileSize` or `maxFileSize`. It removes only visible invalid files and fires
+`input` and `change` once each. Focus returns to the search field during a search with files
+remaining, otherwise to the picker. The remaining files keep their order, including
 possible duplicates. Count and total size limits are checked again and never trigger removal.
 
 For a single file, set `clearLabel="Remove cover image"` to show a button while a file is
@@ -349,8 +360,9 @@ The button appears only with `multiple` and a nonempty selection. Other form fie
 values. The same `onChange` handler receives the empty file list.
 
 With `multiple`, pass a localized `undoRemovalLabel` to restore the most recent removal of one
-file, all invalid files or the entire selection. Undo restores the original files in order,
-including hidden files and duplicates, even with `appendFiles`. It focuses the picker and fires
+file, visible invalid files or the entire selection. Undo restores the original files in order,
+including hidden files and duplicates, even with `appendFiles`. It clears the query or toggle
+if it would hide restored files. It focuses the picker and fires
 `input` and `change` once each. Choosing, dropping or pasting new files or resetting the form
 discards the saved selection.
 
