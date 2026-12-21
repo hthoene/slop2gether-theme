@@ -194,7 +194,8 @@ loaded choice even if it is missing from the initial list.
   debounceMs={300}
   loadingMessage="Searching airports…"
   emptyMessage="No airports found."
-  errorMessage="Airport search failed. Try another city or code."
+  errorMessage="Airport search failed."
+  retryLabel="Retry search"
 />
 ```
 
@@ -217,3 +218,6 @@ loaded choice even if it is missing from the initial list.
   listbox. Use the adjacent `role="status"` for loading, empty and error messages. Set
   `data-state="loading"` or `data-state="error"` on the status for the corresponding style.
   Clear the busy state on completion. Search responses never change the confirmed value.
+- After a failed request, press Enter in the field or tap the retry button in the status
+  outside the listbox. Keep focus and the original text in the field. Retry immediately with
+  the same trimmed query and a fresh signal. Use `retryLabel` to translate “Retry”.
