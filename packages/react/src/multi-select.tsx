@@ -1,20 +1,21 @@
 import { forwardRef, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { ActiveFilters } from './active-filters.js';
+import { ActiveFilters, type ActiveFiltersProps } from './active-filters.js';
 import { Combobox, type ComboboxOption, type ComboboxProps } from './combobox.js';
 import { classes } from './control.js';
 
-export type MultiSelectProps = Omit<ComboboxProps, 'value' | 'onValueChange' | 'readOnly'> & {
-  value: readonly string[];
-  onValueChange: (value: string[]) => void;
-  fixedValues?: readonly string[];
-  fixedLabel?: (label: string) => string;
-  selectedLabel?: string;
-  clearAllLabel?: string;
-  removeLabel?: (label: string) => string;
-  allSelectedMessage?: string;
-  maxSelections?: number;
-  limitMessage?: string;
-};
+export type MultiSelectProps = Omit<ComboboxProps, 'value' | 'onValueChange' | 'readOnly'> &
+  Pick<ActiveFiltersProps, 'maxVisible' | 'moreLabel' | 'collapseLabel'> & {
+    value: readonly string[];
+    onValueChange: (value: string[]) => void;
+    fixedValues?: readonly string[];
+    fixedLabel?: (label: string) => string;
+    selectedLabel?: string;
+    clearAllLabel?: string;
+    removeLabel?: (label: string) => string;
+    allSelectedMessage?: string;
+    maxSelections?: number;
+    limitMessage?: string;
+  };
 
 function useMultiSelectOptions(
   options: readonly ComboboxOption[],
@@ -70,6 +71,9 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     fixedValues,
     fixedLabel = (label) => `Required: ${label}`,
     selectedLabel = 'Selected options',
+    maxVisible,
+    moreLabel = (count) => (count === 1 ? 'Show 1 more option' : `Show ${count} more options`),
+    collapseLabel = 'Show fewer options',
     clearAllLabel,
     removeLabel = (label) => `Remove ${label}`,
     allSelectedMessage = 'All options selected.',
@@ -126,6 +130,9 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
         <ActiveFilters
           aria-label={selectedLabel}
           filters={filters}
+          maxVisible={maxVisible}
+          moreLabel={moreLabel}
+          collapseLabel={collapseLabel}
           emptyFocusRef={input}
           clearAllLabel={clearAllLabel}
           onClearAll={

@@ -103,6 +103,8 @@ Here, Accessibility is required and Typography is optional. Implement the popup 
   Tab visits only removable choices. Click, Space or Enter removes one and makes it available
   again. Focus the next removable choice, the previous one at the end or the search field
   after the last optional choice is removed. Omit an empty list.
+- For long lists, use the [ActiveFilters toggle](active-filters.md) to collapse extra
+  chips. Keep all selected values in hidden inputs and out of the suggestions.
 - Optionally append a `data-clear-all` button while any choice is removable. Clear only optional
   choices and their hidden inputs, then return focus to the search field.
 - At a selection limit, close the popup, stop loading suggestions, make the search input
@@ -138,6 +140,7 @@ export function Topics() {
         ]}
         fixedValues={['a11y']}
         maxSelections={3}
+        maxVisible={2}
         name="topics"
         value={selected}
         onValueChange={setSelected}
@@ -186,13 +189,21 @@ The ref, label and field descriptions target the search input. Localize `selecte
 between search and selections, `--s2g-active-filters-gap` between items and
 `--s2g-combobox-height` for the popup.
 
+### Collapse selected options
+
+Set `maxVisible` to a positive integer to show the first few choices in selection order,
+including fixed choices. Omit it to show every chip. When more choices are selected, use
+`moreLabel(count)` to translate “Show 3 more options” and `collapseLabel` for “Show fewer options”.
+Hidden choices still count toward `maxSelections` and submit with the form. Clearing removes
+all optional choices, including hidden ones, and keeps every fixed choice.
+
 ### Limit selections
 
 Pass a nonnegative integer as `maxSelections` to cap both local and loaded choices. Omit it
 for unlimited selections. At the limit the input shows the count, keeps focus and stops
 accepting searches. Tab to an optional choice and press Space to remove it. Customize `limitMessage`
 to explain how to make room in the user's language. Keep any existing choices when lowering
-the limit. They remain visible and submit until removed.
+the limit. They stay selected and submit until removed.
 
 ### Load suggestions as you type
 
