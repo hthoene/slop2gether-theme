@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button, DateRangeField, Switch } from '@slop2gether/react';
+import { useDatePickerWeeks } from './date-picker-weeks';
 import type { Example } from './gallery';
 
 function isWeekend(date: string) {
@@ -7,6 +8,7 @@ function isWeekend(date: string) {
 }
 
 function DateRangeFieldDemo() {
+  const weeks = useDatePickerWeeks();
   const [range, setRange] = useState({ start: '2027-06-11', end: '2027-06-14' });
   const [weekdaysOnly, setWeekdaysOnly] = useState(true);
   const [checkInterior, setCheckInterior] = useState(false);
@@ -15,7 +17,9 @@ function DateRangeFieldDemo() {
 
   return (
     <div className="field-demo">
+      {weeks.control}
       <DateRangeField
+        {...weeks.options}
         legend="Reporting period through June 30, 2027"
         hint="The count includes both dates and any weekends in between."
         dayCount

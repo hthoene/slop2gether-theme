@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DateField, FormField, Switch } from '@slop2gether/react';
 import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
+import { useDatePickerWeeks } from './date-picker-weeks';
 import type { Example } from './gallery';
 
 const visitDates = [
@@ -16,6 +17,7 @@ function isClosed(date: string) {
 }
 
 function DateFieldDemo() {
+  const weeks = useDatePickerWeeks();
   const [date, setDate] = useState('2027-06-11');
   const [limited, setLimited] = useState(false);
   const [excludeClosed, setExcludeClosed] = useState(true);
@@ -32,12 +34,14 @@ function DateFieldDemo() {
 
   return (
     <div className="field-demo">
+      {weeks.control}
       <FormField
         label="Visit date"
         hint={excludeClosed ? `${format} Closed on weekends and June 16, 2027.` : format}
         error={error}
       >
         <DateField
+          {...weeks.options}
           name="visit"
           presets={visitDates}
           isDateDisabled={excludeClosed ? isClosed : undefined}

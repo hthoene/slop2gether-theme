@@ -1,5 +1,8 @@
 import { forwardRef, useId, type ReactNode } from 'react';
-import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
+import {
+  isCalendarDate,
+  type DateFieldWeekOptions,
+} from '@slop2gether/theme/components/date-field.mjs';
 import { Button } from './button.js';
 import { classes } from './control.js';
 import { DateField, type DateFieldProps } from './date-field.js';
@@ -11,27 +14,28 @@ export type DateRange = { start: string; end: string };
 
 export type DateRangePreset = DateRange & { label: string };
 
-export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> & {
-  value: DateRange;
-  onValueChange: (range: DateRange) => void;
-  presets?: readonly DateRangePreset[];
-  startLabel?: ReactNode;
-  endLabel?: ReactNode;
-  startName?: string;
-  endName?: string;
-  orderError?: string;
-  dayCount?: boolean | ((days: number) => string);
-  minDays?: number;
-  minDaysError?: string;
-  maxDays?: number;
-  maxDaysError?: string;
-  required?: boolean;
-  min?: string;
-  max?: string;
-  isDateDisabled?: DateFieldProps['isDateDisabled'];
-  checkInteriorDates?: boolean;
-  disabledDateError?: string;
-};
+export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
+  DateFieldWeekOptions & {
+    value: DateRange;
+    onValueChange: (range: DateRange) => void;
+    presets?: readonly DateRangePreset[];
+    startLabel?: ReactNode;
+    endLabel?: ReactNode;
+    startName?: string;
+    endName?: string;
+    orderError?: string;
+    dayCount?: boolean | ((days: number) => string);
+    minDays?: number;
+    minDaysError?: string;
+    maxDays?: number;
+    maxDaysError?: string;
+    required?: boolean;
+    min?: string;
+    max?: string;
+    isDateDisabled?: DateFieldProps['isDateDisabled'];
+    checkInteriorDates?: boolean;
+    disabledDateError?: string;
+  };
 
 type RangeRules = Pick<
   DateRangeFieldProps,
@@ -124,6 +128,8 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       min,
       max,
       isDateDisabled,
+      weekStartsOn,
+      showWeekNumbers,
       checkInteriorDates,
       disabledDateError = 'Choose a range without unavailable dates.',
       className,
@@ -132,7 +138,15 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
     ref,
   ) {
     const messageId = useId();
-    const fieldProps = { form: group.form, min, max, required, isDateDisabled };
+    const fieldProps = {
+      form: group.form,
+      min,
+      max,
+      required,
+      isDateDisabled,
+      weekStartsOn,
+      showWeekNumbers,
+    };
     const rules = { min, max, minDays, maxDays, isDateDisabled, checkInteriorDates };
     const { issue, days } = getRangeDetails(
       value,
