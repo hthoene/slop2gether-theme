@@ -1,0 +1,6 @@
+{
+  "name": "ColorField",
+  "useWhen": "Choose a color with a native picker or type a hex value while previewing the last valid color.",
+  "selector": ".s2g-color-field",
+  "spec": "color-field.md"
+}
