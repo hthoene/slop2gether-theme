@@ -31,7 +31,7 @@ the underline marks the open tab.
         tabindex="-1"
         disabled
       >
-        Results
+        Opens <span class="s2g-tab-count">0</span>
       </button>
     </div>
     <div role="tabpanel" id="draft-panel" aria-labelledby="draft" tabindex="0">
@@ -92,6 +92,8 @@ the underline marks the open tab.
 Include the [DateField](date-field.md) and [FormField](form-field.md) styles for Delivery.
 Use unique IDs for every instance and a distinct accessible name for each list.
 
+- For an item count, put a `.s2g-tab-count` span after the label inside the button. Keep the
+  number in the accessible name and choose a label that explains what it counts.
 - Click, Enter and Space open the focused tab. Keep one tab in the Tab order. While browsing,
   use the focused tab. On leaving the list, restore the selected tab as the entry point.
 - `tabNavigationTarget(tab, event)` returns the next enabled button for Left or Right in visual
@@ -135,7 +137,7 @@ import { DateField, FormField, Tabs } from '@slop2gether/react';
         </FormField>
       ),
     },
-    { value: 'results', label: 'Results', disabled: true, panel: 'No opens yet.' },
+    { value: 'results', label: 'Opens', count: 0, disabled: true, panel: 'No opens yet.' },
   ]}
 />;
 ```
@@ -144,6 +146,9 @@ React defaults to `activationMode="automatic"`. Left, Right, Home and End open t
 immediately. With `activationMode="manual"`, these keys only move focus. Press Enter or Space
 to open the tab. Clicking or tapping always opens it immediately. Start expensive work on
 selection changes via `onValueChange`. All panels mount initially, including hidden ones.
+
+Pass a number or formatted string as an item's `count`. Zero stays visible. Omit `count` or
+pass `null` to hide it. Counts are independent of selection and availability.
 
 Give each item a stable, unique string `value` to preserve its
 panel across reordering. Toggle `disabled` on an item to change its availability without losing

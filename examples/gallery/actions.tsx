@@ -87,6 +87,7 @@ export function SidebarDemo() {
 export function TabsDemo() {
   const [manual, setManual] = useState(false);
   const [french, setFrench] = useState(false);
+  const [counts, setCounts] = useState(true);
   return (
     <div className="field-demo">
       <div className="settings">
@@ -98,13 +99,18 @@ export function TabsDemo() {
           Enable French
           <Switch checked={french} onChange={(event) => setFrench(event.currentTarget.checked)} />
         </label>
+        <label>
+          Show recipient counts
+          <Switch checked={counts} onChange={(event) => setCounts(event.currentTarget.checked)} />
+        </label>
       </div>
       <Tabs
         label="Draft language"
         activationMode={manual ? 'manual' : 'automatic'}
-        items={['English', 'French', 'Spanish'].map((language) => ({
+        items={['English', 'French', 'Spanish'].map((language, index) => ({
           value: language,
           label: language,
+          count: counts ? [128, 36, 0][index] : null,
           disabled: language === 'French' && !french,
           panel: (
             <div className="field-demo">
