@@ -162,18 +162,32 @@ export function SegmentedControlDemo() {
   const formId = useId();
   const initialRange = 'week';
   const [readOnly, setReadOnly] = useState(false);
+  const [ariaDisabled, setAriaDisabled] = useState(false);
   const [range, setRange] = useState(initialRange);
   const [submitted, setSubmitted] = useState('');
   const selected = ranges.find((item) => item.value === range);
   return (
     <div className="field-demo">
-      <label className="row">
-        <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
-        Read only
-      </label>
+      <div className="row">
+        <label className="row">
+          <Switch
+            checked={readOnly}
+            onChange={(event) => setReadOnly(event.currentTarget.checked)}
+          />
+          Read only
+        </label>
+        <label className="row">
+          <Switch
+            checked={ariaDisabled}
+            onChange={(event) => setAriaDisabled(event.currentTarget.checked)}
+          />
+          aria-disabled
+        </label>
+      </div>
       <SegmentedControl
         label="Download period"
         readOnly={readOnly}
+        aria-disabled={ariaDisabled}
         items={ranges}
         form={formId}
         name="period"
@@ -196,7 +210,7 @@ export function SegmentedControlDemo() {
           <Button type="submit" variant="primary">
             Run report
           </Button>
-          <Button type="reset" disabled={readOnly}>
+          <Button type="reset" disabled={readOnly || ariaDisabled}>
             Reset
           </Button>
           <output>{selected?.downloads} downloads</output>

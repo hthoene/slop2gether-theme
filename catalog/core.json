@@ -152,7 +152,7 @@
     },
     {
       "name": "SegmentedControl",
-      "useWhen": "Choose one of a few visible options, such as a date range. Explain disabled options inline. A separate form can submit even a read-only selection.",
+      "useWhen": "Choose one of a few visible options, such as a date range. Explain disabled options inline. A separate form can submit read-only or locked selections.",
       "selector": ".s2g-segmented-control",
       "spec": "segmented-control.md"
     },

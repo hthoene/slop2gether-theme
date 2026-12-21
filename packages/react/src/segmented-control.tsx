@@ -28,7 +28,10 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
     ref,
   ) {
     const id = useId();
-    const locked = lockedChoiceProps({ readOnly }, 'radio');
+    const locked = lockedChoiceProps(
+      { readOnly, 'aria-disabled': props['aria-disabled'] },
+      'radio',
+    );
     const initial = defaultValue ?? items.find((item) => !item.disabled)?.value;
 
     return (
