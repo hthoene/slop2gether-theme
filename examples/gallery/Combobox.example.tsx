@@ -58,7 +58,7 @@ function ComboboxDemo() {
     <div className="field-demo">
       <FormField
         label="Departure airport"
-        hint="Try “Maine North Portland” or “NYC Kennedy”. ↓ skips unavailable airports. Enter selects, Escape cancels."
+        hint="Try “London flights” or “NYC Kennedy”. ↓ skips unavailable airports. Enter selects, Escape cancels."
       >
         <Combobox
           options={destinations}

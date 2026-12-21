@@ -160,9 +160,11 @@ Set `keywords` to a string of abbreviations or synonyms separated by spaces. For
 The default `searchMode="phrase"` matches the entire trimmed query in a label or in its keywords.
 
 Set `searchMode="words"` to split the query on whitespace. Each word must occur somewhere in
-the same option’s group heading, label, description or keywords, in any order and ignoring case.
-For example, “East City” finds London City above. [Highlight](highlight.md) marks matching text
-in headings, labels and descriptions. Keywords stay hidden.
+the same option’s group heading, label, description, keywords or visible `disabledReason`, in any
+order and ignoring case. For example, “East City” finds London City above. Give a disabled airport
+a reason such as “No flights on this date” to match “London flights”. [Highlight](highlight.md)
+marks matching words in all visible fields. Keywords stay hidden. The fallback `unavailableLabel`
+and reasons on enabled options are excluded.
 
 Neither mode searches the submitted value. With `loadOptions`, the data source handles the
 whole query and the component skips local filtering in both modes.
