@@ -1,9 +1,10 @@
 import { CodeBlock } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-const styles = `.workshop-card {
-  --s2g-card-padding: 1rem;
-  --s2g-card-radius: var(--s2g-radius-md);
+const styles = `.workshop-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--s2g-space-3);
 }`;
 
 function CodeBlockDemo() {
@@ -12,7 +13,8 @@ function CodeBlockDemo() {
       <CodeBlock label="styles.css" text={styles} copyButtonProps={{ children: 'Copy CSS' }} />
       <CodeBlock
         label="Terminal"
-        text='node tools/find-component.mjs "code block"'
+        text="npm exec --offline -- s2g-find-component --example react CodeBlock --json"
+        defaultWrap
         copyButtonProps={{ children: 'Copy command' }}
       />
     </div>

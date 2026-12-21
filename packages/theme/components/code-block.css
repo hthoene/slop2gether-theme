@@ -1,7 +1,12 @@
+@import './checkbox.css';
 @import './copy-button.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-code-block {
   box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2g-space-3);
   min-inline-size: 0;
   max-inline-size: 100%;
   margin: 0;
@@ -12,13 +17,15 @@
   color: var(--s2g-text);
 
   & > figcaption {
+    margin-inline-end: auto;
     color: var(--s2g-text-secondary);
     font-weight: var(--s2g-weight-semibold);
     overflow-wrap: anywhere;
   }
 
   & > pre {
-    margin: var(--s2g-space-3) 0;
+    inline-size: 100%;
+    margin: 0;
     overflow-x: auto;
     tab-size: var(--s2g-code-tab-size, 4);
     border-radius: var(--s2g-radius-xs);
@@ -34,6 +41,11 @@
       line-height: var(--s2g-line-height);
       white-space: pre;
     }
+  }
+
+  & > .s2g-choice:has(> input:checked) + pre > code {
+    white-space: break-spaces;
+    overflow-wrap: anywhere;
   }
 
   & > .s2g-copy-button > [role='status'] {
