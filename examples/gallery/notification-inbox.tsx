@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Avatar, Badge, Button, EmptyState, SegmentedControl, Stack } from '@slop2gether/react';
 
 type Notification = { id: string; sender: string; message: string; read: boolean };
 type InboxProps = {
   notifications: readonly Notification[];
   onMarkRead: (ids: string[]) => void;
-  onMarkUnread: (id: string) => void;
+  onMarkUnread: (ids: string[]) => void;
 };
 
 function NotificationRow({ item, onToggle }: { item: Notification; onToggle: () => void }) {
@@ -33,21 +33,85 @@ function NotificationRow({ item, onToggle }: { item: Notification; onToggle: () 
   );
 }
 
+function InboxActions({
+  canMarkAll,
+  canUndo,
+  onMarkAll,
+  onUndo,
+}: {
+  canMarkAll: boolean;
+  canUndo: boolean;
+  onMarkAll: () => void;
+  onUndo: () => void;
+}) {
+  const markAll = useRef<HTMLButtonElement>(null);
+  const undo = useRef<HTMLButtonElement>(null);
+  const pendingFocus = useRef<HTMLButtonElement | null>(null);
+
+  useLayoutEffect(() => {
+    pendingFocus.current?.focus();
+    pendingFocus.current = null;
+  });
+
+  return (
+    <Stack direction="row" gap="small">
+      <Button
+        ref={markAll}
+        variant="primary"
+        disabled={!canMarkAll}
+        onClick={() => {
+          pendingFocus.current = undo.current;
+          onMarkAll();
+        }}
+      >
+        Mark all as read
+      </Button>
+      <Button
+        ref={undo}
+        aria-label="Undo mark all as read"
+        disabled={!canUndo}
+        onClick={() => {
+          pendingFocus.current = markAll.current;
+          onUndo();
+        }}
+      >
+        Undo
+      </Button>
+    </Stack>
+  );
+}
+
 export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: InboxProps) {
   const [view, setView] = useState('all');
+  const [lastBatch, setLastBatch] = useState<string[]>([]);
   const filter = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const unread = notifications.filter((item) => !item.read);
   const visible = view === 'all' ? notifications : unread;
+  const readIds = new Set(notifications.filter((item) => item.read).map((item) => item.id));
+  const restorable = lastBatch.filter((id) => readIds.has(id));
 
-  function markRead(item?: Notification) {
-    if (!item || view === 'unread') {
+  function toggle(item: Notification) {
+    if (view === 'unread') {
       const buttons = list.current?.querySelectorAll('button');
-      const index = item ? visible.indexOf(item) : -1;
-      const next = item && (buttons?.[index + 1] ?? buttons?.[index - 1]);
+      const index = visible.indexOf(item);
+      const next = buttons?.[index + 1] ?? buttons?.[index - 1];
       (next ?? filter.current?.querySelector<HTMLInputElement>('input:checked'))?.focus();
     }
-    onMarkRead(item ? [item.id] : unread.map(({ id }) => id));
+    setLastBatch((ids) => ids.filter((id) => id !== item.id));
+    if (item.read) onMarkUnread([item.id]);
+    else onMarkRead([item.id]);
+  }
+
+  function markAll() {
+    const ids = unread.map(({ id }) => id);
+    setLastBatch(ids);
+    onMarkRead(ids);
+  }
+
+  function undo() {
+    setLastBatch([]);
+    onMarkUnread(restorable);
   }
 
   return (
@@ -68,18 +132,17 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
             <Badge variant={unread.length ? 'info' : 'success'}>{`${unread.length} unread`}</Badge>
           </div>
         </Stack>
-        <Button variant="primary" disabled={!unread.length} onClick={() => markRead()}>
-          Mark all as read
-        </Button>
+        <InboxActions
+          canMarkAll={unread.length > 0}
+          canUndo={restorable.length > 0}
+          onMarkAll={markAll}
+          onUndo={undo}
+        />
       </Stack>
       {visible.length ? (
         <Stack ref={list} role="list" aria-label="Notifications" gap="large">
           {visible.map((item) => (
-            <NotificationRow
-              key={item.id}
-              item={item}
-              onToggle={() => (item.read ? onMarkUnread(item.id) : markRead(item))}
-            />
+            <NotificationRow key={item.id} item={item} onToggle={() => toggle(item)} />
           ))}
         </Stack>
       ) : (
@@ -128,8 +191,9 @@ export function NotificationInboxDemo() {
   const [notifications, setNotifications] = useState(sample);
 
   function setRead(ids: string[], read: boolean) {
+    const selected = new Set(ids);
     setNotifications((items) =>
-      items.map((item) => (ids.includes(item.id) ? { ...item, read } : item)),
+      items.map((item) => (selected.has(item.id) ? { ...item, read } : item)),
     );
   }
 
@@ -137,7 +201,7 @@ export function NotificationInboxDemo() {
     <NotificationInbox
       notifications={notifications}
       onMarkRead={(ids) => setRead(ids, true)}
-      onMarkUnread={(id) => setRead([id], false)}
+      onMarkUnread={(ids) => setRead(ids, false)}
     />
   );
 }
