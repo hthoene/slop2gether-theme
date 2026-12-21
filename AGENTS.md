@@ -44,6 +44,11 @@ with matching `@types/react` for TypeScript.
 npm install /path/to/checkout/slop2gether-theme-0.1.0.tgz /path/to/checkout/slop2gether-react-0.1.0.tgz
 ```
 
+In the consuming project, open `node_modules/@slop2gether/theme/catalog/manifest.json`.
+Match `name`, `selector` or `useWhen`, then open the entry's `spec` relative to the manifest.
+For example, Button points to `button.md` in the same directory. Only gallery examples link
+back to GitHub.
+
 Inside this repository, npm links the workspaces directly. Run the build after changing React
 sources. Keep generated files and local archives out of commits.
 
@@ -114,4 +119,5 @@ additional classes or `style={{ '--s2g-space-3': '1.25rem' }}` for a local token
    React package root. Component subpaths are available automatically in both packages.
 3. Add a [gallery demo](examples/gallery/README.md#add-a-demo) and run `npm run check:quick`.
    Builds and checks regenerate `catalog/manifest.json`, `packages/react/src/index.ts` and
-   `packages/theme/index.css`. Leave these generated files out of commits.
+   `packages/theme/index.css`, plus the package catalog in `packages/theme/catalog/`. Keep these
+   generated files out of commits.
