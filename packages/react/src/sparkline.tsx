@@ -7,6 +7,9 @@ export type SparklineProps = Omit<ControlProps<'span'>, 'children'> & {
   targetRange?: { label: string; lower: number; upper: number };
   zeroLine?: boolean;
   highlightLatest?: boolean;
+  highlightExtremes?: boolean;
+  lowestLabel?: string;
+  highestLabel?: string;
   formatValue?: (value: number) => string;
   min?: number;
   max?: number;
@@ -20,8 +23,12 @@ function chartData(
   target: SparklineProps['target'],
   targetRange: SparklineProps['targetRange'],
 ) {
-  const scale = values.filter((value): value is number => Number.isFinite(value));
-  if (!scale.length) return null;
+  const readings = values.filter((value): value is number => Number.isFinite(value));
+  if (!readings.length) return null;
+
+  const lowest = Math.min(...readings);
+  const highest = Math.max(...readings);
+  const scale = [lowest, highest];
 
   const validTarget = target && Number.isFinite(target.value) ? target : undefined;
   if (validTarget) scale.push(validTarget.value);
@@ -45,6 +52,7 @@ function chartData(
     if (value === null || !Number.isFinite(value)) return null;
     latestIndex = index;
     return {
+      value,
       x: values.length === 1 ? '50%' : `${(index / (values.length - 1)) * 100}%`,
       y: position(value),
     };
@@ -55,7 +63,7 @@ function chartData(
     y: position(range.upper),
     height: `${((range.upper - range.lower) / (upper - lower)) * 100}%`,
   };
-  return { points, latestIndex, validTarget, targetY, zeroY, band };
+  return { points, lowest, highest, latestIndex, validTarget, targetY, zeroY, band };
 }
 
 export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sparkline(
@@ -66,6 +74,9 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
     targetRange,
     zeroLine,
     highlightLatest,
+    highlightExtremes,
+    lowestLabel = 'Lowest',
+    highestLabel = 'Highest',
     formatValue = String,
     min = Infinity,
     max = -Infinity,
@@ -76,13 +87,18 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
 ) {
   const data = chartData(values, min, max, target, targetRange);
   if (!data) return null;
-  const { points, validTarget, targetY, zeroY, band } = data;
+  const { points, lowest, highest, validTarget, targetY, zeroY, band } = data;
   const latest = highlightLatest && points[data.latestIndex];
-  let name = label;
-  if (validTarget) name += ` ${validTarget.label} ${formatValue(validTarget.value)}`;
+  const details = [];
+  if (validTarget) details.push(`${validTarget.label} ${formatValue(validTarget.value)}`);
   if (band) {
-    const limits = `${formatValue(band.lower)} – ${formatValue(band.upper)}`;
-    name += `${validTarget ? '.' : ''} ${band.label} ${limits}`;
+    details.push(`${band.label} ${formatValue(band.lower)} – ${formatValue(band.upper)}`);
+  }
+  if (highlightExtremes) {
+    details.push(
+      `${lowestLabel} ${formatValue(lowest)}`,
+      `${highestLabel} ${formatValue(highest)}`,
+    );
   }
 
   return (
@@ -91,7 +107,7 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
       className={classes('s2g-sparkline', className)}
       ref={ref}
       role="img"
-      aria-label={name}
+      aria-label={details.length ? `${label} ${details.join('. ')}` : label}
     >
       <svg aria-hidden="true">
         {band && <rect data-target-range="" width="100%" y={band.y} height={band.height} />}
@@ -108,6 +124,16 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
           }
           return null;
         })}
+        {highlightExtremes &&
+          points.map((point, index) => {
+            if (!point || (point.value !== lowest && point.value !== highest)) return null;
+            return (
+              <svg key={index} x={point.x} y={point.y} width="1" height="1" overflow="visible">
+                {point.value === lowest && <path data-lowest="" d="M-3.5 5H3.5L0 9Z" />}
+                {point.value === highest && <path data-highest="" d="M-3.5 -5H3.5L0 -9Z" />}
+              </svg>
+            );
+          })}
         {latest && <circle data-latest="" cx={latest.x} cy={latest.y} r="3" />}
       </svg>
     </span>

@@ -8,7 +8,7 @@ const trends = [
     delayed: false,
     goal: 12,
     range: { label: 'Range', lower: 8, upper: 16 },
-    readings: [-8, -3, 5, 2, -4, 3, 10, 6, -6, -2, 4, 10, 7, 15],
+    readings: [-8, -3, 5, 2, -4, 3, 15, 6, -8, -2, 4, 10, 7, 15],
   },
   {
     label: 'Net subscribers · Mobile',
@@ -27,6 +27,7 @@ type TrendProps = (typeof trends)[number] & {
   showRanges: boolean;
   showZero: boolean;
   highlightLatest: boolean;
+  highlightExtremes: boolean;
 };
 
 function Trend({
@@ -42,6 +43,7 @@ function Trend({
   showRanges,
   showZero,
   highlightLatest,
+  highlightExtremes,
 }: TrendProps) {
   const lag = missing && delayed ? 2 : 0;
   const values = readings.slice(-days).map((value, index) => {
@@ -67,6 +69,7 @@ function Trend({
             targetRange={showRanges ? range : undefined}
             zeroLine={showZero}
             highlightLatest={highlightLatest}
+            highlightExtremes={highlightExtremes}
             min={shared ? -10 : undefined}
             max={shared ? 20 : undefined}
             label={missing ? summary + gaps : summary}
@@ -85,6 +88,7 @@ function SparklineDemo() {
   const [showRanges, setShowRanges] = useState(true);
   const [showZero, setShowZero] = useState(true);
   const [highlightLatest, setHighlightLatest] = useState(true);
+  const [highlightExtremes, setHighlightExtremes] = useState(true);
 
   return (
     <div className="field-demo">
@@ -135,6 +139,13 @@ function SparklineDemo() {
           onChange={(event) => setHighlightLatest(event.currentTarget.checked)}
         />
       </label>
+      <label className="row">
+        Highlight lows and highs
+        <Switch
+          checked={highlightExtremes}
+          onChange={(event) => setHighlightExtremes(event.currentTarget.checked)}
+        />
+      </label>
       {trends.map((trend) => (
         <Trend
           key={trend.label}
@@ -146,6 +157,7 @@ function SparklineDemo() {
           showRanges={showRanges}
           showZero={showZero}
           highlightLatest={highlightLatest}
+          highlightExtremes={highlightExtremes}
         />
       ))}
     </div>

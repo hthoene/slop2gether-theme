@@ -1,6 +1,6 @@
 {
   "name": "Sparkline",
-  "useWhen": "Show a compact trend beside a metric with gaps for missing readings. Optionally highlight the latest reading and show a zero line, target line or target range.",
+  "useWhen": "Show a compact trend beside a metric with gaps for missing readings. Optionally highlight the latest reading, lows and highs, and show a zero line, target line or target range.",
   "selector": ".s2g-sparkline",
   "spec": "sparkline.md"
 }
