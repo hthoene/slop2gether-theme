@@ -51,6 +51,7 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
   const error = document.querySelector('#period-error');
   const isWeekend = (date) => [0, 6].includes(new Date(date).getUTCDay());
   const calendar = {
+    getEmptyFocusDate: () => start.value || end.value,
     getRange: () => ({ start: start.value, end: end.value }),
     weekStartsOn: 1,
     showWeekNumbers: true,
@@ -78,6 +79,9 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
 - Tab through the inputs and their calendar buttons in order. See [DateField](date-field.md)
   for typing, picking, keyboard shortcuts and dismissal. Open either calendar heading
   to jump to a year and month while keeping both drafts. Use unique IDs for each range.
+- When one field is empty, its calendar focuses the other field’s valid, available date
+  without selecting it. Otherwise the empty calendar opens on today within the limits.
+  In HTML use `getEmptyFocusDate` as above. React handles both directions automatically.
 - Both calendars highlight a valid range across months. The summary above the month shows
   the date being edited in bold. Focus starts on that date and picking changes only that field.
   Incomplete or invalid ranges leave only the current field’s valid date selected.

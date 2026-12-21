@@ -14,7 +14,7 @@ export type DateRange = { start: string; end: string };
 export type DateRangePreset = DateRange & { label: string; disabledReason?: string };
 
 export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
-  Omit<DateFieldCalendarOptions, 'getRange'> & {
+  Omit<DateFieldCalendarOptions, 'getEmptyFocusDate' | 'getRange'> & {
     value: DateRange;
     onValueChange: (range: DateRange) => void;
     presets?: readonly DateRangePreset[];
@@ -164,6 +164,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
               name={startName}
               pickerLabel={startPickerLabel}
               {...fieldProps}
+              getEmptyFocusDate={() => value.end}
               value={value.start}
               onChange={(event) => onValueChange({ ...value, start: event.currentTarget.value })}
             />
@@ -173,6 +174,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
               name={endName}
               pickerLabel={endPickerLabel}
               {...fieldProps}
+              getEmptyFocusDate={() => value.start}
               value={value.end}
               onChange={(event) => onValueChange({ ...value, end: event.currentTarget.value })}
               aria-invalid={error ? true : undefined}
