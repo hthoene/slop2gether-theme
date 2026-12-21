@@ -1,0 +1,44 @@
+@import './disclosure.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-accordion {
+  min-inline-size: 0;
+  border: var(--s2g-border-width) solid var(--s2g-border);
+  border-radius: var(--s2g-radius-md);
+  background: var(--s2g-surface);
+
+  & > .s2g-disclosure {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+
+    & + .s2g-disclosure {
+      border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+    }
+
+    & > summary {
+      border-radius: 0;
+
+      &:focus-visible {
+        outline-offset: calc(-1 * var(--s2g-focus-width));
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+
+        &::after {
+          transition: transform var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+        }
+      }
+    }
+
+    &:first-child > summary {
+      border-start-start-radius: var(--s2g-radius-md);
+      border-start-end-radius: var(--s2g-radius-md);
+    }
+
+    &:last-child:not([open]) > summary {
+      border-end-start-radius: var(--s2g-radius-md);
+      border-end-end-radius: var(--s2g-radius-md);
+    }
+  }
+}

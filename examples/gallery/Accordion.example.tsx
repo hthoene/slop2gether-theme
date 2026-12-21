@@ -1,0 +1,47 @@
+import { useState } from 'react';
+import { Accordion, FormField, SegmentedControl, TextField } from '@slop2gether/react';
+import type { Example } from './gallery';
+
+const sections = [
+  { id: 'event', summary: 'Event', label: 'Title', value: 'Bookbinding workshop' },
+  { id: 'location', summary: 'Location', label: 'Venue', value: 'Riverside Studio' },
+  { id: 'contact', summary: 'Contact', label: 'Host', value: 'Alex Morgan' },
+];
+
+function AccordionDemo() {
+  const [mode, setMode] = useState('single');
+
+  return (
+    <div className="field-demo">
+      <SegmentedControl
+        label="Open sections"
+        items={[
+          { value: 'single', label: 'One at a time' },
+          { value: 'multiple', label: 'Allow several' },
+        ]}
+        value={mode}
+        onValueChange={setMode}
+      />
+      <Accordion
+        label="Workshop details"
+        multiple={mode === 'multiple'}
+        items={sections.map(({ id, summary, label, value }) => ({
+          id,
+          summary,
+          open: id === 'event',
+          children: (
+            <FormField label={label}>
+              <TextField defaultValue={value} />
+            </FormField>
+          ),
+        }))}
+      />
+    </div>
+  );
+}
+
+export default {
+  group: 'Navigation',
+  render: AccordionDemo,
+  icon: 'M3 3h18v18H3z M3 15h18 M7 7h5 M7 11h7 M15 8l2-2 2 2 M15 17l2 2 2-2',
+} satisfies Example;

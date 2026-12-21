@@ -1,4 +1,5 @@
 {
+  "Accordion": ["disclosure group", "collapsible sections"],
   "ActionMenu": ["dropdown menu", "overflow menu", "kebab menu"],
   "ActiveFilters": ["filter chips"],
   "ActivityTimeline": ["activity feed", "event log"],
@@ -16,7 +17,7 @@
   "DateRangeField": ["date range picker"],
   "DescriptionList": ["definition list", "key value pairs"],
   "Dialog": ["modal", "drawer", "side sheet"],
-  "Disclosure": ["accordion", "collapsible panel"],
+  "Disclosure": ["collapsible panel"],
   "Divider": ["separator", "horizontal rule"],
   "ExpandableText": ["read more", "show more"],
   "FileInput": ["file upload", "dropzone"],

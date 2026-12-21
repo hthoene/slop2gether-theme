@@ -1,6 +1,7 @@
 # Disclosure
 
-Use a disclosure for optional details or longer settings. Several sections can stay open together.
+Use a disclosure for optional details or longer settings. Use [Accordion](accordion.md) to group
+related sections and optionally limit the group to one open section.
 Use [Tabs](tabs.md) when only one view should be visible at a time.
 
 ```html
