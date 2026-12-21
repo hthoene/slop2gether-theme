@@ -42,7 +42,7 @@
       margin: 0;
     }
 
-    &:enabled:not([aria-disabled='true']):hover::file-selector-button {
+    &:not(:disabled, [aria-disabled='true']):hover::file-selector-button {
       background: var(--s2g-surface-sunken);
       border-color: var(--s2g-text-secondary);
     }
@@ -245,7 +245,7 @@
     opacity: 0.6;
   }
 
-  & > input:enabled:not([aria-disabled='true']):is(:hover, [data-dragging]) + .s2g-file-drop {
+  & > input:not(:disabled, [aria-disabled='true']):is(:hover, [data-dragging]) + .s2g-file-drop {
     border-color: var(--s2g-accent-text);
     background: var(--s2g-accent-soft);
   }
