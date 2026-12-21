@@ -1,10 +1,12 @@
 import { forwardRef, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { KeyboardShortcut } from './keyboard-shortcut.js';
 
 export type ActionMenuItem = {
   value: string;
   label: string;
+  shortcut?: readonly string[];
   disabled?: boolean;
 };
 
@@ -197,7 +199,7 @@ export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function A
           }
         }}
       >
-        {items.map(({ value, label, disabled }) => (
+        {items.map(({ value, label, shortcut, disabled }) => (
           <button
             key={value}
             type="button"
@@ -211,6 +213,7 @@ export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function A
             }}
           >
             {label}
+            {shortcut && <KeyboardShortcut keys={shortcut} />}
           </button>
         ))}
       </div>

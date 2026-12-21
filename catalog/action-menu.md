@@ -2,7 +2,7 @@
 
 Keep the primary action visible. Group a short list of related commands under a descriptive
 button. Use Select for choosing a value and links for navigation. Load `base.css` and
-`components/action-menu.css` (includes the button styles), or the full theme.
+`components/action-menu.css` (includes button and shortcut styles), or the full theme.
 
 ```html
 <div data-s2g-theme="keynote">
@@ -74,3 +74,8 @@ Provide stable, unique item values. An empty list renders nothing. Set `disabled
 to disable the whole trigger. If a command removes the button, move focus to a logical successor.
 The ref, class and style target the wrapper. Adjust `--s2g-action-menu-width` there to override
 the default width of 13rem. Long labels wrap.
+
+To display a [keyboard shortcut](keyboard-shortcut.md), append its outer `kbd` after the label
+inside the menu item. In React, use an item such as
+`{ value: 'print', label: 'Print', shortcut: ['Ctrl', 'P'] }`. The hint moves below the label
+when space is tight. The application owns the key binding.
