@@ -7,6 +7,8 @@ only the local package and match all query words regardless of case.
 npm exec --offline -- s2g-find-component --list
 npm exec --offline -- s2g-find-component choose several
 npm exec --offline -- s2g-find-component --full-text --lines maxVisible
+npm exec --offline -- s2g-find-component --code html --lines s2g-tag-input data-editing
+npm exec --offline -- s2g-find-component --code react --lines ArticleTags maxVisible --json
 npm exec --offline -- s2g-find-token --list
 npm exec --offline -- s2g-find-token border control
 ```
@@ -14,6 +16,8 @@ npm exec --offline -- s2g-find-token border control
 - Use `s2g-find-component --list` to see every component and its purpose in catalog order.
   Or search by name, alias, CSS selector or purpose. Try `modal` for Dialog or `color picker`
   for ColorField. Add `--full-text` to include the full Markdown entries and code examples.
+  Use `--code html` or `--code react` to search only HTML or React (TSX) examples. All words
+  must occur in the selected code for one component, even if they span several blocks.
   Each matching component appears once. Use `--spec` with a matching name to read its entry.
 - Use `s2g-find-token --list` to see every public theme variable in declaration order.
   Or search by name with or without the `--s2g-` prefix. Results show shared and mode-specific
@@ -21,9 +25,9 @@ npm exec --offline -- s2g-find-token border control
 
 Add `--json` after either command name to get a JSON array in the same order as the text results.
 Each component has `name`, `selector`, `spec` (relative to the working directory) and `useWhen`.
-With `--full-text --lines`, each component also has a `lines` array of `{ line, text }` objects.
-Line numbers start at 1 in the Markdown file. Each line containing any search term appears once,
-in file order. Matches found only in component metadata have an empty array.
+Add `--lines` to `--full-text` or `--code` to include a `lines` array of `{ line, text }` objects.
+Line numbers start at 1 in the Markdown file. Each searched line containing any term appears
+once in file order. With `--full-text`, matches found only in component metadata have an empty array.
 
 Each token has a `name` and a `values` array. Each value includes its `scope` (`Shared`, `Keynote`
 or `Daylight`), a `conditions` array of enclosing CSS at-rules and the CSS `value`.
