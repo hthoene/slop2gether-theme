@@ -1,5 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { CopyButton, Disclosure, Pagination, SearchField, Select } from '@slop2gether/react';
+import {
+  Button,
+  CopyButton,
+  Disclosure,
+  Pagination,
+  SearchField,
+  Select,
+} from '@slop2gether/react';
 
 const pageSize = 6;
 const order = new Intl.Collator('en', { numeric: true });
@@ -117,7 +124,21 @@ function Value({ mode, value }: { mode: string; value: string }) {
   );
 }
 
-function VariableRow({ reference, dark, light }: Variable) {
+type ExampleLinks = {
+  countExamples: (name: string) => number;
+  onShow: (name: string, button: HTMLButtonElement) => void;
+};
+
+function VariableRow({
+  name,
+  reference,
+  dark,
+  light,
+  countExamples,
+  onShow,
+}: Variable & ExampleLinks) {
+  const count = countExamples(name);
+  const label = count === 1 ? '1 example' : `${count} examples`;
   return (
     <li>
       <code>{reference}</code>
@@ -125,12 +146,24 @@ function VariableRow({ reference, dark, light }: Variable) {
         <Value mode="Keynote" value={dark} />
         <Value mode="Daylight" value={light} />
       </dl>
-      <CopyButton text={reference} aria-label={`Copy ${reference}`} errorMessage="Copy failed" />
+      <div className="row">
+        {count ? (
+          <Button
+            aria-label={`Show ${label} using ${name}`}
+            onClick={(event) => onShow(name, event.currentTarget)}
+          >
+            {label}
+          </Button>
+        ) : (
+          <p>No direct uses</p>
+        )}
+        <CopyButton text={reference} aria-label={`Copy ${reference}`} errorMessage="Copy failed" />
+      </div>
     </li>
   );
 }
 
-function VariableList({ variables }: { variables: Variable[] }) {
+function VariableList({ variables, ...links }: { variables: Variable[] } & ExampleLinks) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const terms = query.trim().toLowerCase().split(/\s+/);
@@ -169,14 +202,14 @@ function VariableList({ variables }: { variables: Variable[] }) {
       </div>
       <ul>
         {matches.slice(start, start + pageSize).map((variable) => (
-          <VariableRow key={variable.reference} {...variable} />
+          <VariableRow key={variable.reference} {...variable} {...links} />
         ))}
       </ul>
     </div>
   );
 }
 
-export function ThemeVariables() {
+export function ThemeVariables(links: ExampleLinks) {
   const keynote = useRef<HTMLSpanElement>(null);
   const daylight = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
@@ -210,7 +243,7 @@ export function ThemeVariables() {
       <span hidden ref={keynote} data-s2g-theme="keynote" />
       <span hidden ref={daylight} data-s2g-theme="daylight" />
       <TextContrast variables={variables} />
-      <VariableList variables={variables} />
+      <VariableList variables={variables} {...links} />
     </Disclosure>
   );
 }
