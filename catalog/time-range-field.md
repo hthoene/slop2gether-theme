@@ -201,6 +201,7 @@ export function SupportShift() {
       disabledReason={(block) => (block === '22:30' ? 'Shift handover' : 'Night break')}
       allowOvernight
       duration
+      previewMinuteLimits
       minMinutes={240}
       minMinutesError="Choose a shift of at least 4 hours."
       maxMinutes={480}
@@ -245,6 +246,9 @@ export function SupportShift() {
   22:00 and ending at 02:00 or 06:00 meets the limits exactly. Ending at 01:45 is too short,
   and 06:15 is too long. Both errors appear on the end field and block submission while keeping
   both times editable. Use `minMinutesError` and `maxMinutesError` to translate the messages.
+  Enable `previewMinuteLimits` to show these messages in either picker before confirmation,
+  even with `duration` off. In HTML, check `proposal.state` for `tooShort` or `tooLong`
+  in the preview callback and return the corresponding message.
 - Pass [TimeField's `pickerLabels`](time-field.md#picker-language) once to translate the
   columns, confirmation and empty state in both pickers. In HTML, pass the same object
   as the fifth argument to both `connectTimeField` calls.

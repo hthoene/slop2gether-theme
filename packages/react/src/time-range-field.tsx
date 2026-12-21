@@ -45,6 +45,7 @@ export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     checkInteriorTimes?: boolean;
     disabledTimeError?: string | RangeConflict;
     rangeConflict?: RangeConflict;
+    previewMinuteLimits?: boolean;
     minMinutes?: number;
     minMinutesError?: string;
     maxMinutes?: number;
@@ -80,6 +81,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       allowOvernight = false,
       checkInteriorTimes,
       rangeConflict,
+      previewMinuteLimits,
       disabledTimeError = defaultDisabledTimeError,
       minMinutes,
       minMinutesError = `Choose a range of at least ${minMinutes} ${minMinutes === 1 ? 'minute' : 'minutes'}.`,
@@ -129,10 +131,13 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
     });
     const { state, disabledTime } = details;
     const getEmptyPickerTime = () => getTimeRangeSuggestion(range);
-    let error = '';
+    function limitError(state: typeof details.state) {
+      if (state === 'tooShort') return minMinutesError;
+      if (state === 'tooLong') return maxMinutesError;
+      return '';
+    }
+    let error = limitError(state);
     if (state === 'orderError') error = orderError;
-    if (state === 'tooShort') error = minMinutesError;
-    if (state === 'tooLong') error = maxMinutesError;
     if (disabledTime) {
       error =
         typeof disabledTimeError === 'string'
@@ -148,7 +153,9 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
     }
     function preview(endpoint: keyof TimeRange) {
       const conflict = checkInteriorTimes && disabledTimes?.length ? rangeConflict : undefined;
-      if (!duration && !conflict) return;
+      const showLimits =
+        previewMinuteLimits && (minMinutes !== undefined || maxMinutes !== undefined);
+      if (!duration && !conflict && !showLimits) return;
       return (time: string) => {
         const proposal = getTimeRangeDetails({
           ...range,
@@ -158,7 +165,8 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
         if (proposal.disabledTime && conflict) {
           return conflict(proposal.disabledTime, proposal.disabledReason).trim();
         }
-        return duration && proposal.durationMs !== null ? describe(proposal) : '';
+        if (proposal.durationMs === null) return showLimits ? limitError(proposal.state) : '';
+        return duration ? describe(proposal) : '';
       };
     }
     function fieldError(key: keyof TimeRange) {
