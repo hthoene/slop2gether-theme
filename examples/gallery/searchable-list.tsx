@@ -5,32 +5,37 @@ import {
   EmptyState,
   FormField,
   Highlight,
+  type HighlightProps,
   Notice,
   SearchField,
   SegmentedControl,
+  SettingRow,
   Skeleton,
   Stack,
+  Switch,
 } from '@slop2gether/react';
-import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 
 type Member = { id: string; name: string; role: string };
 type ListProps = { members: Member[] | 'loading' | 'error'; onRetry: () => void };
 
-function MemberRow({ member, terms = [] }: { member?: Member; terms?: string[] }) {
+type Marking = Pick<HighlightProps, 'query' | 'ignoreAccents'>;
+
+function MemberRow({ member, marking = { query: [] } }: { member?: Member; marking?: Marking }) {
   return (
     <Stack direction="row" role={member && 'listitem'}>
       {member ? <Avatar name={member.name} aria-hidden="true" /> : <Skeleton variant="avatar" />}
       <div style={{ flex: 1 }}>
         <strong>
           {member ? (
-            <Highlight query={terms}>{member.name}</Highlight>
+            <Highlight {...marking}>{member.name}</Highlight>
           ) : (
             <Skeleton style={{ '--s2g-skeleton-width': '8em' }} />
           )}
         </strong>
         <div style={{ color: 'var(--s2g-text-secondary)' }}>
           {member ? (
-            <Highlight query={terms}>{member.role}</Highlight>
+            <Highlight {...marking}>{member.role}</Highlight>
           ) : (
             <Skeleton style={{ '--s2g-skeleton-width': '6em' }} />
           )}
@@ -40,7 +45,7 @@ function MemberRow({ member, terms = [] }: { member?: Member; terms?: string[] }
   );
 }
 
-function Results({ members, onRetry, terms }: ListProps & { terms: string[] }) {
+function Results({ members, onRetry, marking }: ListProps & { marking: Marking }) {
   if (members === 'loading') {
     return (
       <Stack aria-busy="true">
@@ -66,20 +71,48 @@ function Results({ members, onRetry, terms }: ListProps & { terms: string[] }) {
   return (
     <Stack role="list" aria-label="Team members">
       {members.map((member) => (
-        <MemberRow key={member.id} member={member} terms={terms} />
+        <MemberRow key={member.id} member={member} marking={marking} />
       ))}
     </Stack>
   );
 }
 
-export function SearchableList({ members, onRetry }: ListProps) {
-  const [query, setQuery] = useState('');
+function useTeamQuery(sessionKey?: string) {
+  const [query, setQuery] = useState(() => {
+    try {
+      return sessionKey ? (sessionStorage.getItem(sessionKey) ?? '') : '';
+    } catch {
+      return '';
+    }
+  });
+
+  function updateQuery(value: string) {
+    setQuery(value);
+    if (!sessionKey) return;
+    try {
+      if (value) sessionStorage.setItem(sessionKey, value);
+      else sessionStorage.removeItem(sessionKey);
+    } catch {
+      // Keep searching in memory when the browser blocks storage.
+    }
+  }
+
+  return [query, updateQuery] as const;
+}
+
+export function SearchableList({
+  members,
+  onRetry,
+  sessionKey,
+}: ListProps & { sessionKey?: string }) {
+  const [query, updateQuery] = useTeamQuery(sessionKey);
+  const [ignoreAccents, setIgnoreAccents] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const terms = query.match(/\S+/g) ?? [];
-  const patterns = terms.map(highlightPattern);
+  const matchers = terms.map((term) => createHighlightMatcher(term, { ignoreAccents }));
   const matches = Array.isArray(members)
     ? members.filter(({ name, role }) =>
-        patterns.every((pattern) => pattern.test(name) || pattern.test(role)),
+        matchers.every((matcher) => matcher.test(name) || matcher.test(role)),
       )
     : members;
 
@@ -95,9 +128,15 @@ export function SearchableList({ members, onRetry }: ListProps) {
           ref={search}
           placeholder="Name or role"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => updateQuery(event.target.value)}
         />
       </FormField>
+      <SettingRow label="Ignore accents">
+        <Switch
+          checked={ignoreAccents}
+          onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+        />
+      </SettingRow>
       <Stack style={{ minBlockSize: 'calc(7lh + 3 * var(--s2g-space-4))' }}>
         <div role="status" style={{ margin: 0, color: 'var(--s2g-text-secondary)' }}>
           {matches === 'loading' && 'Loading team members…'}
@@ -116,7 +155,7 @@ export function SearchableList({ members, onRetry }: ListProps) {
             />
           )}
         </div>
-        <Results members={matches} onRetry={retry} terms={terms} />
+        <Results members={matches} onRetry={retry} marking={{ query: terms, ignoreAccents }} />
       </Stack>
     </Stack>
   );
@@ -124,7 +163,7 @@ export function SearchableList({ members, onRetry }: ListProps) {
 
 const team = [
   { id: 'm1', name: 'Maya Chen', role: 'Product designer' },
-  { id: 'm2', name: 'Theo Davis', role: 'Engineer' },
+  { id: 'm2', name: 'Théo Davis', role: 'Café manager' },
   { id: 'm3', name: 'Avery Patel', role: 'Brand designer' },
 ];
 
@@ -158,7 +197,11 @@ export function SearchableListDemo() {
           { value: 'error', label: 'Error' },
         ]}
       />
-      <SearchableList members={previews[preview]} onRetry={() => setState('retrying')} />
+      <SearchableList
+        sessionKey="s2g-gallery-team-query"
+        members={previews[preview]}
+        onRetry={() => setState('retrying')}
+      />
     </Stack>
   );
 }
