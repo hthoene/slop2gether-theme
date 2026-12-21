@@ -25,6 +25,7 @@
     "./character-count": null,
     "./tag-paste": null,
     "./filter-disclosure": null,
+    "./field-actions": null,
     "./range-actions": null,
     "./*": {
       "types": "./dist/*.d.ts",

@@ -97,6 +97,7 @@ export function VisitDate() {
         min="2027-06-01"
         max="2027-06-30"
         defaultValue="2027-06-11"
+        clearLabel="Clear date"
         presets={[
           { label: 'Opening day', date: '2027-06-11' },
           { label: 'Open house', date: '2027-06-12' },
@@ -119,4 +120,8 @@ dates. Each button uses the same date rules as the calendar, including `min`, `m
 and `isDateDisabled`. Invalid or unavailable dates are disabled, as are all buttons for a
 `readOnly` or `disabled` field. Choosing a different date triggers the usual input change.
 The first available match is marked current after typing, picking or resetting the field.
-Omit `presets` or pass an empty list to show only the date control.
+Omit `presets` or pass an empty list to hide the date shortcuts.
+
+Set `clearLabel` to offer a button that clears a complete or partial date with or without
+presets. Clearing sends an empty string through the usual input events. The button keeps
+focus when the field becomes empty and is unavailable while empty, read-only or disabled.
