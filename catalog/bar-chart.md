@@ -1,7 +1,7 @@
 # BarChart
 
-Compare categories measured in the same unit. Use [Meter](meter.md) for a single reading
-against a limit. Keep the order and scale stable when switching between periods.
+Compare categories or grouped series measured in the same unit. Use [Meter](meter.md) for
+a single reading against a limit. Keep the order and scale stable when switching between periods.
 
 ## HTML
 
@@ -29,6 +29,33 @@ the inline end and negative values toward the inline start. Keep the sign in the
 label and value wrap independently and remain paired without color or graphics. The bars are
 decorative. The chart adds no tab stops.
 
+For grouped bars, add `data-grouped` to the list. Use one `dt` per category and one `dd` per
+series. Move the numeric value to each `dd`. Repeat the series name before each reading in a
+consistent order so the comparison still works without color.
+
+```html
+<div data-s2g-theme="daylight">
+  <dl
+    class="s2g-bar-chart"
+    data-grouped
+    aria-label="Monthly change in visits by source"
+    style="--s2g-bar-chart-min: -400; --s2g-bar-chart-max: 1000"
+  >
+    <div>
+      <dt><bdi>Email newsletter</bdi></dt>
+      <dd data-series="1" style="--s2g-bar-chart-value: -320">
+        <bdi>April</bdi>
+        <bdi>-320 visits</bdi>
+      </dd>
+      <dd data-series="2" style="--s2g-bar-chart-value: 950">
+        <bdi>May</bdi>
+        <bdi>+950 visits</bdi>
+      </dd>
+    </div>
+  </dl>
+</div>
+```
+
 ## React
 
 ```tsx
@@ -49,10 +76,44 @@ export function Traffic() {
 }
 ```
 
-- Supply stable, unique IDs. The scale includes zero and all finite readings. Optional finite
-  `min` and `max` extend the range. Values beyond them expand the scale to avoid clipping.
+For grouped bars, pass `series` instead of `items`. Give each series a distinct label. Match
+categories by ID across series, even when the order differs. The first occurrence of each ID
+sets its label and position. Missing readings display an em dash.
+
+```tsx
+import { BarChart } from '@slop2gether/react/bar-chart';
+
+export function TrafficChange() {
+  return (
+    <BarChart
+      aria-label="Monthly change in visits by source"
+      series={[
+        {
+          label: 'April',
+          items: [
+            { id: 'search', label: 'Organic search', value: 840 },
+            { id: 'newsletter', label: 'Email newsletter', value: -320 },
+          ],
+        },
+        {
+          label: 'May',
+          items: [
+            { id: 'search', label: 'Organic search', value: 620 },
+            { id: 'newsletter', label: 'Email newsletter', value: 950 },
+          ],
+        },
+      ]}
+      formatValue={(value) => `${value} visits`}
+    />
+  );
+}
+```
+
+- Supply stable, unique IDs within each series. The scale includes zero and all finite readings.
+  Optional finite `min` and `max` extend the range. Values beyond them expand the scale to avoid clipping.
 - An empty array renders nothing. Zero has an empty bar. Nonfinite readings display an em dash
   and do not affect the scale. Use `formatValue` to localize finite readings.
 - Native attributes and the ref target the `dl`. Set `aria-labelledby` to a visible heading's ID
   or provide an `aria-label`. Customize `--s2g-bar-chart-height`, `--s2g-bar-chart-track` and
-  `--s2g-bar-chart-fill` on the chart or an ancestor. Keep the bars distinct from the track.
+  `--s2g-bar-chart-fill` on the chart or an ancestor. Use `[data-series="2"]` to set the fill of the
+  second series alone. Keep the bars distinct from the track.
