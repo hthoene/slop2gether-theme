@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import ts from 'typescript';
 import { readExamples } from '../../packages/theme/bin/search.mjs';
 import { componentTokens } from '../../packages/theme/bin/tokens.mjs';
 import { components } from '../../tools/components.mjs';
@@ -11,6 +12,22 @@ export function exampleNames() {
     .filter((file) => file.isFile() && file.name.endsWith(suffix))
     .map((file) => file.name.slice(0, -suffix.length))
     .sort();
+}
+
+function templateComponents(file, source) {
+  const names = new Set();
+  const { statements } = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
+  for (const statement of statements) {
+    if (!ts.isImportDeclaration(statement)) continue;
+    const { importClause, moduleSpecifier } = statement;
+    if (!/^@slop2gether\/react(?:\/|$)/.test(moduleSpecifier.text)) continue;
+    const bindings = importClause?.namedBindings;
+    if (importClause?.isTypeOnly || !bindings || !ts.isNamedImports(bindings)) continue;
+    for (const item of bindings.elements) {
+      if (!item.isTypeOnly) names.add((item.propertyName ?? item.name).text);
+    }
+  }
+  return [...names].sort();
 }
 
 if (import.meta.main) {
@@ -45,10 +62,12 @@ if (import.meta.main) {
     'Team invitations': 'team-invitations.tsx',
   };
   for (const [name, file] of Object.entries(templates)) {
+    const source = readFileSync(join(import.meta.dirname, file), 'utf8');
     examples[name] = {
       html: [],
       variables: [],
-      react: [readFileSync(join(import.meta.dirname, file), 'utf8')],
+      react: [source],
+      imports: templateComponents(file, source),
     };
   }
   const dist = join(import.meta.dirname, 'dist');

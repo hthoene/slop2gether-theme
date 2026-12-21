@@ -16,7 +16,7 @@ type CSSVariable = {
 
 declare const catalogExamples: Record<
   string,
-  { html: string[]; react: string[]; variables: CSSVariable[] }
+  { html: string[]; react: string[]; variables: CSSVariable[]; imports?: string[] }
 >;
 
 export function exampleVariables(name: string) {
@@ -103,7 +103,44 @@ function ComponentVariables({ name }: { name: string }) {
   );
 }
 
-export function CodeExamples({ name }: { name: string }) {
+type TemplateProps = {
+  name: string;
+  components: Map<string, string>;
+  onVisit: (id: string) => void;
+};
+
+export function TemplateExamples({ name, components, onVisit }: TemplateProps) {
+  const links = catalogExamples[name].imports?.flatMap((name) => {
+    const id = components.get(name);
+    return id ? [{ name, id }] : [];
+  });
+  return (
+    <>
+      {links && links.length > 0 && (
+        <nav className="template-components" aria-label={`Components used in ${name}`}>
+          <strong>Components used</strong>
+          <div className="row">
+            {links.map(({ name, id }) => (
+              <a
+                key={id}
+                href={'#' + id}
+                onClick={(event) => {
+                  if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
+                    onVisit(id);
+                }}
+              >
+                {name}
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
+      <CodeExamples name={name} />
+    </>
+  );
+}
+
+function CodeExamples({ name }: { name: string }) {
   const { html, react } = catalogExamples[name];
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState(html.length ? 'HTML' : 'React');
