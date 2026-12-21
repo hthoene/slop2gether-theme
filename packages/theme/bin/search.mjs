@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 import aliases from './component-aliases.json' with { type: 'json' };
+import { suggestComponentNames } from './suggest-component-names.mjs';
 import { componentTokens, themeTokens } from './tokens.mjs';
 
 function printUsage(print, command, usage, example, allowExamples) {
@@ -94,10 +95,6 @@ export function readExamples(path) {
 }
 
 function printExamples(component, format, json, root) {
-  if (!component) {
-    printMatches([], json, 'Unknown component. Use a single catalog name such as Button.');
-    return;
-  }
   const { name, spec } = component;
   let examples;
   try {
@@ -118,6 +115,17 @@ function printExamples(component, format, json, root) {
 
 function normalizeComponentName(query) {
   return query.replace(/[\s-]+/g, '');
+}
+
+function resolveComponent(components, query, json, example) {
+  const target = normalizeComponentName(query);
+  const component = components.find(({ name }) => name.toLowerCase() === target);
+  if (!component) {
+    const hint =
+      suggestComponentNames(target, components) ?? `Use a single catalog name such as ${example}.`;
+    printMatches([], json, `Unknown component. ${hint}`);
+  }
+  return component;
 }
 
 function searchComponents(components, query) {
@@ -154,9 +162,8 @@ export function findComponent(command, components, catalog, root = '.') {
   }
 
   if (format) {
-    const target = normalizeComponentName(query);
-    const component = components.find(({ name }) => name.toLowerCase() === target);
-    printExamples(component && describe(component), format, json, root);
+    const component = resolveComponent(components, query, json, 'Button');
+    if (component) printExamples(describe(component), format, json, root);
     return;
   }
 
@@ -197,12 +204,8 @@ export function findToken(command, components, catalog) {
   let matches;
   let hint = 'No matching tokens. Try fewer words or a token name.';
   if (byComponent) {
-    const target = normalizeComponentName(query);
-    const component = components.find(({ name }) => name.toLowerCase() === target);
-    if (!component) {
-      printMatches([], json, 'Unknown component. Use a single catalog name such as Card.');
-      return;
-    }
+    const component = resolveComponent(components, query, json, 'Card');
+    if (!component) return;
     matches = componentTokens(component, catalog);
     hint = `No public CSS variables found for ${component.name}.`;
   } else {
