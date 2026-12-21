@@ -1,3 +1,4 @@
+@import './copy-button.css';
 @import './file-size.css';
 @import './form-field.css';
 @import './highlight.css';
@@ -78,6 +79,15 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--s2g-space-2);
+
+    & > .s2g-copy-button {
+      flex-direction: row-reverse;
+
+      & > [role='status'] {
+        flex-basis: auto;
+        text-align: end;
+      }
+    }
 
     & > .s2g-button[aria-disabled='true'] {
       background: var(--s2g-surface-raised);

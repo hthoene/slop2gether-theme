@@ -27,6 +27,7 @@ function addSamples(field: HTMLInputElement | null) {
       if (!blob || !field.isConnected) return;
       const photo = new File([blob], 'Élodie.png', { type: blob.type });
       const samples = new DataTransfer();
+      samples.items.add(new File([], 'Draft.pdf', { type: 'application/pdf' }));
       samples.items.add(new File(['Sample notes'], 'Résumé.txt', { type: 'text/plain' }));
       samples.items.add(photo);
       samples.items.add(photo);
@@ -94,8 +95,8 @@ export function FileInputDemo() {
         label="Attachments"
         hint={
           `Nonempty PDF or PNG files, up to ${perFile} each and ${total} total. ` +
-          'Add the samples and try “Largest first”. Turn on “Ignore accents” to find ' +
-          'the images with “elodie” or the text file with “resume”. Files stay on your device.'
+          'Add the samples, sort by size and copy the invalid file names. ' +
+          'Try “resume” with “Ignore accents” on. Files stay on your device.'
         }
       >
         <FileInput
@@ -114,6 +115,8 @@ export function FileInputDemo() {
           invalidOnlyLabel="Invalid only"
           largestFirstLabel="Largest first"
           firstErrorLabel="Go to first invalid file"
+          copyInvalidLabel="Copy invalid file names"
+          copyErrorMessage="Copy failed"
           removeInvalidLabel="Remove invalid files"
           clearAllLabel="Clear all attachments"
           undoRemovalLabel="Undo removal"
@@ -122,7 +125,7 @@ export function FileInputDemo() {
           accept=".pdf,.png,application/pdf,image/png"
           validateAccept
           fileCount
-          maxFiles={3}
+          maxFiles={4}
           minFileSize={1}
           maxFileSize={maxFileSize}
           maxTotalSize={maxTotalSize}
@@ -130,7 +133,7 @@ export function FileInputDemo() {
         />
       </FormField>
       <div className="row">
-        <Button onClick={() => addSamples(attachments.current)}>Add 3 sample files</Button>
+        <Button onClick={() => addSamples(attachments.current)}>Add 4 sample files</Button>
         <Button type="reset">Clear both file fields</Button>
       </div>
     </form>

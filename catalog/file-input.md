@@ -281,6 +281,7 @@ export function Attachments() {
         invalidOnlyLabel="Invalid only"
         largestFirstLabel="Largest first"
         firstErrorLabel="Go to first invalid file"
+        copyInvalidLabel="Copy invalid file names"
         removeInvalidLabel="Remove invalid files"
         clearAllLabel="Clear all attachments"
         undoRemovalLabel="Undo removal"
@@ -352,6 +353,11 @@ With `multiple`, set `firstErrorLabel` to a localized button label to focus the 
 fails `validateAccept`, `minFileSize` or `maxFileSize`. The focused row exposes its filename and
 messages to screen readers. The selection and order stay intact. Duplicate hints and limits on
 file count or total size alone do not show the button. The jump follows the displayed order.
+
+With `multiple`, set `copyInvalidLabel` to show a [CopyButton](copy-button.md) when a visible file
+fails a format or file size check. Activating it copies one original name per invalid entry in
+display order, respecting search, filters and sorting. Duplicate hints and selection-wide limits
+alone never qualify. Use `copySuccessMessage` and `copyErrorMessage` to translate the feedback.
 
 With `multiple`, pass a localized `removeInvalidLabel` to offer a button when files fail
 `validateAccept`, `minFileSize` or `maxFileSize`. It removes only visible invalid files and fires
