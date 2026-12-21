@@ -337,6 +337,10 @@ article {
 .component-variables {
   container-type: inline-size;
 
+  & .s2g-search-field {
+    flex: 1 1 12rem;
+  }
+
   & ul {
     max-block-size: min(24lh, 60svh);
     overflow: auto;
