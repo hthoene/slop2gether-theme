@@ -60,12 +60,13 @@ and can be left open. Filtering and grouping use UTC, with the newest events fir
 ## Notification inbox template
 
 Choose **Templates** or open `#example-notification-inbox`. Select **Unread**, mark one
-notification as read, then choose **Mark all as read**. Switch to **All** to see read
-notifications again. Reset the example to restore the original unread count.
+notification as read, then choose **Mark all as read**. Switch to **All**, choose **Mark as
+unread** on a notification and return to **Unread** to see it again.
 
 Copy [NotificationInbox](notification-inbox.tsx) from **Code examples** into a themed React app.
 Pass `notifications` with unique IDs, sender names, messages and read flags in display order.
-Use `onMarkRead` to update the supplied records by ID. The demo keeps changes in memory.
+Use `onMarkRead(ids)` to mark one or more notifications as read and `onMarkUnread(id)` to
+mark one as unread. The demo keeps changes in memory.
 
 ## List and detail template
 
