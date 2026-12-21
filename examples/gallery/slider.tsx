@@ -6,6 +6,7 @@ export function SliderDemo() {
   const [speed, setSpeed] = useState(1.25);
   const [muted, setMuted] = useState(false);
   const [markSpeed, setMarkSpeed] = useState(true);
+  const [locked, setLocked] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
   const [showBounds, setShowBounds] = useState(true);
 
@@ -17,6 +18,7 @@ export function SliderDemo() {
         value={volume}
         step={5}
         disabled={muted}
+        aria-disabled={locked}
         readOnly={readOnly}
         showBounds={showBounds}
         formatValue={(value) => `${value}%`}
@@ -30,12 +32,17 @@ export function SliderDemo() {
         step={0.25}
         value={speed}
         marks={markSpeed ? [1] : undefined}
+        aria-disabled={locked}
         readOnly={readOnly}
         showBounds={showBounds}
         formatValue={(value) => `\u2066${value}×\u2069`}
         aria-valuetext={`${speed} times normal speed`}
         onChange={(event) => setSpeed(event.currentTarget.valueAsNumber)}
       />
+      <label className="row">
+        Disable but keep focusable
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <label className="row">
         Read only
         <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />

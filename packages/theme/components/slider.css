@@ -120,7 +120,7 @@
     color: var(--s2g-text-secondary);
   }
 
-  &:has(> input:disabled) {
+  &:has(> input:is(:disabled, [aria-disabled='true'])) {
     opacity: 0.6;
 
     & > input {

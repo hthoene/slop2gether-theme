@@ -74,6 +74,8 @@ The controlled `Slider` takes a numeric `value`. Update it synchronously in `onC
 Set `readOnly` to keep the slider focusable and submit its named value without allowing edits.
 The React component blocks adjustments and sets `aria-readonly`. The native `readonly` attribute
 alone has no effect on a range input.
+Use `aria-disabled="true"` for an unavailable slider that still receives focus and submits its
+value. React blocks edits for both `true` and `"true"`. In plain HTML, handle this in script.
 Pass `marks` in the same units as `value`. Duplicate and out-of-range marks are ignored.
 Marks can fall between steps without changing the step size or snapping the thumb.
 `showBounds` displays `min` and `max` below the track (0 and 100 by default).

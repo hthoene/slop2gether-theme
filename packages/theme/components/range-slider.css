@@ -42,10 +42,12 @@
       pointer-events: none;
     }
 
-    &:has(input:disabled) > [data-marks],
-    &:has(input:disabled)::after,
-    &:has(input:disabled)::before {
-      opacity: 0.6;
+    &:has(input:is(:disabled, [aria-disabled='true'])) {
+      & > [data-marks],
+      &::after,
+      &::before {
+        opacity: 0.6;
+      }
     }
   }
 
@@ -92,7 +94,7 @@
       touch-action: pan-y;
       --grip: var(--s2g-accent-text);
 
-      &:enabled:not([aria-readonly='true']):is(:hover, :active) {
+      &:enabled:not([aria-readonly='true'], [aria-disabled='true']):is(:hover, :active) {
         --grip: var(--s2g-accent-hover);
       }
 
