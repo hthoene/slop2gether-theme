@@ -10,10 +10,18 @@ import {
 } from '@slop2gether/react';
 
 const fields = {
-  TextField: { label: 'Project name', error: 'This name is taken. Try another.' },
-  PasswordField: { label: 'Demo password', error: 'Choose a different password.' },
-  Textarea: { label: 'Description', error: 'Add more detail before publishing.' },
-  Select: { label: 'Visibility', error: 'Choose a different audience.' },
+  TextField: {
+    name: 'projectName',
+    label: 'Project name',
+    error: 'This name is taken. Try another.',
+  },
+  PasswordField: { name: undefined, label: 'Demo password', error: 'Choose a different password.' },
+  Textarea: {
+    name: 'description',
+    label: 'Description',
+    error: 'Add more detail before publishing.',
+  },
+  Select: { name: 'visibility', label: 'Visibility', error: 'Choose a different audience.' },
 };
 
 type StateSelectProps = {
@@ -30,6 +38,7 @@ function StateSelect({ type, state, setState }: StateSelectProps) {
         <option>Editable</option>
         <option>Error</option>
         <option>Read only</option>
+        {(type === 'TextField' || type === 'Textarea') && <option>Locked</option>}
         <option>Disabled</option>
       </Select>
     </label>
@@ -49,8 +58,10 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
           maxLength: type === 'TextField' ? 20 : 90,
           characterCount: countMode === 'remaining' || { warnAt: Number(countMode) },
         };
-  const { label, error } = fields[type];
+  const { name, label, error } = fields[type];
   const props = {
+    name,
+    'aria-disabled': state === 'Locked' || undefined,
     readOnly: state === 'Read only',
     disabled: state === 'Disabled',
     onChange: () => setState('Editable'),
@@ -124,7 +135,7 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
             {...countProps}
           />
         ) : (
-          <Select {...props} name="visibility" defaultValue="team" ignoreAccents={ignoreAccents}>
+          <Select {...props} defaultValue="team" ignoreAccents={ignoreAccents}>
             <optgroup label="Workspace">
               <option value="private">Only me</option>
               <option value="team">Team only</option>
@@ -145,14 +156,14 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
       </FormField>
     </div>
   );
-  if (type !== 'Select') return controls;
+  if (!name) return controls;
   return (
     <form
       className="field-demo"
       onSubmit={(event) => {
         event.preventDefault();
-        const value = new FormData(event.currentTarget).get('visibility');
-        setSubmitted(value === null ? 'No value submitted' : `visibility=${value}`);
+        const value = new FormData(event.currentTarget).get(name);
+        setSubmitted(value === null ? 'No value submitted' : `${name}=${value}`);
       }}
     >
       {controls}

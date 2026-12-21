@@ -10,6 +10,13 @@ export function classes(base: string, className?: string) {
   return className ? `${base} ${className}` : base;
 }
 
+export function isTextReadOnly({
+  readOnly,
+  'aria-disabled': ariaDisabled,
+}: Pick<ControlProps<'input'>, 'readOnly' | 'aria-disabled'>) {
+  return readOnly || ariaDisabled === true || ariaDisabled === 'true';
+}
+
 export function lockedChoiceProps(
   { readOnly, 'aria-disabled': ariaDisabled, onClickCapture, onKeyDown }: ControlProps<'input'>,
   type: 'radio' | 'checkbox',

@@ -82,6 +82,10 @@ import { FormField, TextField } from '@slop2gether/react';
 The default type is `text`. Pass `defaultValue` for an initial value or `value` with `onChange`
 for controlled editing. Pass optional `hint` and `error` messages to FormField.
 
+Pass `aria-disabled="true"` to lock editing while keeping the field focusable. Users can
+select and copy the text, and the form still submits its value. React sets `readOnly`
+automatically. In plain HTML, pair `aria-disabled="true"` with `readonly`.
+
 Without `maxLength`, use `characterCount={{ entered: true }}` to show the current length.
 To translate it, pass `characterCount={{ entered: n => t('characters', { count: n }) }}`
 with your translation function `t`.
