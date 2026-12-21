@@ -22,6 +22,10 @@ function printUsage(print, command, usage, example, allowExamples) {
     print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
     print(`Example: ${command} --example react Button`);
   } else {
+    print(`Usage: ${command} [--json] --values <search terms...>`);
+    print('Search names and CSS values, including shared and conditional defaults and both modes.');
+    print('All terms must match the same variable, ignoring case.');
+    print(`Example: ${command} --values space 0.75rem`);
     print(`Usage: ${command} [--json] --component <ComponentName> [search terms...]`);
     print('Filter by variable name or CSS default. All terms must match, ignoring case.');
     print(`Example: ${command} --component Card padding space`);
@@ -65,6 +69,26 @@ function readFullText(args, format) {
   return { fullText, lines };
 }
 
+function readTokenOptions(args) {
+  const byComponent = args.includes('--component');
+  const includeValues = args.includes('--values');
+  if (includeValues) {
+    args.splice(args.indexOf('--values'), 1);
+    if (byComponent || args.includes('--values')) {
+      console.error('Use --values once with search terms and optional --json.');
+      process.exit(2);
+    }
+  }
+  if (byComponent) {
+    args.splice(args.indexOf('--component'), 1);
+    if (args.includes('--component')) {
+      console.error('Use --component once with a single catalog name.');
+      process.exit(2);
+    }
+  }
+  return { byComponent, includeValues };
+}
+
 function readQuery(command, usage, example, allowExamples = false) {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
@@ -87,26 +111,19 @@ function readQuery(command, usage, example, allowExamples = false) {
   }
   const format = allowExamples ? readCatalogFormat(args) : undefined;
   const { fullText, lines } = allowExamples ? readFullText(args, format) : {};
-  const byComponent = !allowExamples && args.includes('--component');
-  if (byComponent) {
-    args.splice(args.indexOf('--component'), 1);
-    if (args.includes('--component')) {
-      console.error('Use --component once with a single catalog name.');
-      process.exit(2);
-    }
-  }
+  const { byComponent, includeValues } = allowExamples ? {} : readTokenOptions(args);
   const query = args
     .filter((arg) => arg !== '--json')
     .join(' ')
     .trim()
     .toLowerCase();
   if (!query || query === '--help' || query === '-h') {
-    const print =
-      (json || format || fullText || byComponent) && !query ? console.error : console.log;
+    const needsQuery = json || format || fullText || byComponent || includeValues;
+    const print = needsQuery && !query ? console.error : console.log;
     printUsage(print, command, usage, example, allowExamples);
     process.exit(query ? 0 : 2);
   }
-  return { query, json, format, fullText, lines, byComponent };
+  return { query, json, format, fullText, lines, byComponent, includeValues };
 }
 
 function printMatches(matches, json, noMatches, format) {
@@ -261,12 +278,19 @@ function formatComponent({ name, selector, spec, useWhen, lines = [] }) {
   return [summary, ...lines.map(({ line, text }) => `  ${line}: ${text}`)].join('\n');
 }
 
-function searchTokens(tokens, query) {
-  const terms = query.split(/\s+/);
+function filterTokens(tokens, terms, includeValues) {
+  return tokens.filter(({ name, values }) => {
+    const fields = includeValues ? [name, ...values.map(({ value }) => value)] : [name];
+    const text = fields.join(' ').toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+}
+
+function searchTokens(tokens, query, includeValues) {
   const target = tokenName(query);
-  return tokens
-    .filter(({ name }) => terms.every((term) => name.toLowerCase().includes(term)))
-    .sort((a, b) => Number(b.name === target) - Number(a.name === target));
+  return filterTokens(tokens, query.split(/\s+/), includeValues).sort(
+    (a, b) => Number(b.name === target) - Number(a.name === target),
+  );
 }
 
 function splitComponentQuery(components, query) {
@@ -284,7 +308,7 @@ function splitComponentQuery(components, query) {
 }
 
 export function findToken(command, components, catalog) {
-  const { query, json, byComponent, list } = readQuery(
+  const { query, json, byComponent, includeValues, list } = readQuery(
     command,
     'token name or words',
     'border control',
@@ -298,16 +322,15 @@ export function findToken(command, components, catalog) {
     matches = componentTokens(component, catalog);
     hint = `No public CSS variables found for ${component.name}.`;
     if (matches.length && terms.length) {
-      matches = matches.filter(({ name, values }) => {
-        const text = [name, ...values.map(({ value }) => value)].join(' ').toLowerCase();
-        return terms.every((term) => text.includes(term));
-      });
+      matches = filterTokens(matches, terms, true);
       hint = `No matching CSS variables for ${component.name}. Try another name or value.`;
     }
   } else {
     const tokens = Array.from(themeTokens(), ([name, values]) => ({ name, values }));
-    matches = list ? tokens : searchTokens(tokens, query);
-    if (!list && !matches.length) {
+    matches = list ? tokens : searchTokens(tokens, query, includeValues);
+    if (includeValues) {
+      hint = 'No matching tokens. Try another name or value.';
+    } else if (!list && !matches.length) {
       const suggestion = suggestComponentNames(tokenName(query), tokens);
       if (suggestion) hint = `No matching tokens. ${suggestion}`;
     }
