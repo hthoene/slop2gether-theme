@@ -75,16 +75,19 @@ sits at the bottom of the viewport in both text directions. It grows with its co
 leaves a strip of backdrop above it for dismissal. On narrow screens it fills the available
 width up to `--s2g-dialog-width`. Wider screens center it horizontally.
 
-## Keep actions visible while scrolling
+## Keep the header or actions visible while scrolling
 
-Set `data-sticky-actions="true"` on the dialog or pass `stickyActions` in React. Group the
-heading, description and fields in `.s2g-dialog-body`, followed by `.s2g-dialog-actions`.
-Put these siblings directly inside the dialog or together inside a single `.s2g-dialog-form`.
+Group scrolling content in `.s2g-dialog-body`. Choose either or both options on the dialog.
+
+- Set `data-sticky-header="true"` or pass `stickyHeader` in React. Place a `.s2g-dialog-header`
+  with the title and a Close button before the body. Otherwise keep the title in the body.
+- Set `data-sticky-actions="true"` or pass `stickyActions` in React. Place `.s2g-dialog-actions`
+  after the body. To scroll the actions with the fields, put them at the end of the body instead.
+
+Keep these sections directly inside the dialog or together inside a single `.s2g-dialog-form`.
+Only the body scrolls when space allows. The header and actions can wrap without covering
+focused fields. Below `20rem` of viewport height the entire dialog scrolls together.
 For a read-only body without interactive controls, add `tabindex="0"` to allow keyboard scrolling.
-
-In every placement the body scrolls in its own space above the actions. Buttons can wrap without
-covering focused fields. Below `20rem` of viewport height the entire dialog scrolls together
-so fields and actions stay reachable. Omit the option for the default single scroll area.
 
 ## Edit a draft in a React bottom sheet
 
@@ -103,9 +106,17 @@ export function EditSender() {
   return (
     <div data-s2g-theme="keynote">
       <p>Sender name: {sender}</p>
-      <Button onClick={() => dialog.current?.showModal()}>Edit sender</Button>
+      <Button
+        onClick={() => {
+          dialog.current?.showModal();
+          dialog.current?.querySelector('input')?.focus();
+        }}
+      >
+        Edit sender
+      </Button>
       <Dialog
         placement="bottom"
+        stickyHeader
         stickyActions
         ref={dialog}
         aria-labelledby={title}
@@ -119,10 +130,13 @@ export function EditSender() {
             dialog.current?.close();
           }}
         >
-          <div className="s2g-dialog-body">
+          <div className="s2g-dialog-header">
             <h2 className="s2g-dialog-title" id={title}>
               Edit sender
             </h2>
+            <Button onClick={() => dialog.current?.requestClose()}>Close</Button>
+          </div>
+          <div className="s2g-dialog-body">
             <p className="s2g-dialog-description" id={hint}>
               Unsaved edits stay here until you leave this page.
             </p>
@@ -137,7 +151,6 @@ export function EditSender() {
             </label>
           </div>
           <div className="s2g-dialog-actions">
-            <Button onClick={() => dialog.current?.requestClose()}>Close</Button>
             <Button type="submit" variant="primary">
               Save changes
             </Button>

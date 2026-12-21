@@ -33,20 +33,14 @@ import {
   FavoriteImports,
 } from './component-imports';
 import { ProgressDemo } from './progress';
-import {
-  ButtonDemo,
-  DialogDemo,
-  DisclosureDemo,
-  EmptyStateDemo,
-  SidebarDemo,
-  TabsDemo,
-} from './actions';
+import { ButtonDemo, DisclosureDemo, EmptyStateDemo, SidebarDemo, TabsDemo } from './actions';
 import { ActionMenuDemo } from './action-menu';
 import { BadgeDemo } from './badge';
 import { BreadcrumbsDemo } from './breadcrumbs';
 import { CardDemo } from './card';
 import { CheckboxDemo, RadioDemo, SegmentedControlDemo, SwitchDemo } from './choices';
 import { SliderDemo } from './slider';
+import { DialogDemo } from './dialog';
 import { DataTableDemo } from './data-table';
 import { FieldDemo, FormFieldDemo } from './fields';
 import { ErrorSummaryDemo } from './error-summary';

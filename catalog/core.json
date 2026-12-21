@@ -2,7 +2,7 @@
   "components": [
     {
       "name": "Dialog",
-      "useWhen": "Confirm an action, view details in a side panel or edit a draft in a bottom sheet. Preserve drafts on dismissal and keep actions visible while scrolling.",
+      "useWhen": "Confirm an action, view details in a side panel or edit a draft in a bottom sheet. Preserve drafts on dismissal and keep the header or actions visible while scrolling.",
       "selector": ".s2g-dialog",
       "spec": "dialog.md"
     },
