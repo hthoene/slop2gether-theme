@@ -10,7 +10,14 @@ const destinations = [
   { value: 'EDI', label: 'Edinburgh', group: 'Northern Europe' },
   { value: 'LIS', label: 'Lisbon Humberto Delgado', group: 'Southern Europe' },
   { value: 'LCY', label: 'London City', group: 'Northern Europe' },
-  { value: 'LGW', label: 'London Gatwick', group: 'Northern Europe', disabled: true },
+  {
+    value: 'LGW',
+    label: 'London Gatwick',
+    description: 'South Terminal · LGW',
+    group: 'Northern Europe',
+    disabled: true,
+    disabledReason: 'No flights on this date',
+  },
   { value: 'LHR', label: 'London Heathrow', group: 'Northern Europe' },
   { value: 'MAD', label: 'Madrid–Barajas', group: 'Southern Europe' },
   {
@@ -66,8 +73,8 @@ function ComboboxDemo() {
       </FormField>
       <p role="status">Departure code: {departure || 'None selected'}</p>
       <p>
-        Type “Portland” or “JFK”. Search starts after a 300 ms pause. Try “zzz” for no matches or
-        “error” for a failed search.
+        Try “London” in either field to see why Gatwick is unavailable. Destination searches start
+        after a 300 ms pause. Try “JFK”, “zzz” for no matches or “error” for a failed search.
       </p>
       <p>Last airport request: {lastQuery || 'None'}</p>
       <FormField label="Destination airport">
