@@ -1,0 +1,140 @@
+import { useState } from 'react';
+import {
+  BarChart,
+  Card,
+  DataTable,
+  Metric,
+  ResponsiveGrid,
+  SegmentedControl,
+  Stack,
+} from '@slop2gether/react';
+
+type Channel = { source: string; visits: number; orders: number };
+type Period = { label: string; channels: Channel[] };
+
+const count = new Intl.NumberFormat('en');
+const percent = new Intl.NumberFormat('en', { style: 'percent', minimumFractionDigits: 1 });
+
+function conversion(orders: number, visits: number) {
+  return visits ? percent.format(orders / visits) : '—';
+}
+
+function ChannelTable({ label, channels }: Period) {
+  return (
+    <DataTable
+      caption={`Store traffic · ${label}`}
+      stickyRowHeaders
+      style={{ minInlineSize: '27rem' }}
+    >
+      <thead>
+        <tr>
+          <th scope="col">Source</th>
+          <th scope="col" data-numeric>
+            Visits
+          </th>
+          <th scope="col" data-numeric>
+            Orders
+          </th>
+          <th scope="col" data-numeric>
+            Conversion
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {channels.map(({ source, visits, orders }) => (
+          <tr key={source}>
+            <th scope="row">{source}</th>
+            <td data-numeric>{count.format(visits)}</td>
+            <td data-numeric>{count.format(orders)}</td>
+            <td data-numeric>{conversion(orders, visits)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </DataTable>
+  );
+}
+
+export function MetricsDashboard({ periods }: { periods: Period[] }) {
+  const [selected, setSelected] = useState(periods[0]?.label);
+  const period = periods.find(({ label }) => label === selected) ?? periods[0];
+  if (!period) return null;
+
+  const visits = period.channels.reduce((sum, channel) => sum + channel.visits, 0);
+  const orders = period.channels.reduce((sum, channel) => sum + channel.orders, 0);
+  const maxOrders = Math.max(
+    0,
+    ...periods.flatMap(({ channels }) => channels.map((channel) => channel.orders)),
+  );
+
+  return (
+    <Stack>
+      <Stack direction="row" justify="space-between">
+        <strong>Online store</strong>
+        <SegmentedControl
+          label="Reporting period"
+          items={periods.map(({ label }) => ({ label, value: label }))}
+          value={period.label}
+          onValueChange={setSelected}
+        />
+      </Stack>
+      <ResponsiveGrid
+        aria-live="polite"
+        aria-atomic="true"
+        style={{ '--s2g-grid-min-width': '7rem' }}
+      >
+        <Metric label="Visits" value={count.format(visits)} />
+        <Metric label="Orders" value={count.format(orders)} />
+        <Metric label="Conversion" value={conversion(orders, visits)} />
+      </ResponsiveGrid>
+      <ResponsiveGrid style={{ '--s2g-grid-min-width': '27rem' }}>
+        <Card heading="Orders by source" headingAs="h3">
+          <BarChart
+            aria-label={`Orders by source · ${period.label}`}
+            max={maxOrders}
+            formatValue={count.format}
+            items={period.channels.map(({ source, orders }) => ({
+              id: source,
+              label: source,
+              value: orders,
+            }))}
+          />
+        </Card>
+        <ChannelTable {...period} />
+      </ResponsiveGrid>
+    </Stack>
+  );
+}
+
+const months = [
+  {
+    label: 'April',
+    channels: [
+      { source: 'Search', visits: 5120, orders: 196 },
+      { source: 'Email', visits: 2800, orders: 154 },
+      { source: 'Direct', visits: 3150, orders: 108 },
+      { source: 'Social', visits: 1640, orders: 42 },
+    ],
+  },
+  {
+    label: 'May',
+    channels: [
+      { source: 'Search', visits: 4820, orders: 174 },
+      { source: 'Email', visits: 3960, orders: 248 },
+      { source: 'Direct', visits: 3410, orders: 132 },
+      { source: 'Social', visits: 2310, orders: 68 },
+    ],
+  },
+  {
+    label: 'June',
+    channels: [
+      { source: 'Search', visits: 6200, orders: 286 },
+      { source: 'Email', visits: 3210, orders: 182 },
+      { source: 'Direct', visits: 3720, orders: 158 },
+      { source: 'Social', visits: 3580, orders: 127 },
+    ],
+  },
+];
+
+export function MetricsDashboardDemo() {
+  return <MetricsDashboard periods={months} />;
+}

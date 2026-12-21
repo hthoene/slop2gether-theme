@@ -15,6 +15,7 @@ import { components } from '../../catalog/manifest.json';
 import componentAliases from '../../packages/theme/bin/component-aliases.json';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { ListDetailDemo } from './list-detail';
+import { MetricsDashboardDemo } from './metrics-dashboard';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import {
@@ -208,6 +209,17 @@ const cards = [
       'Search for “studio” and open a workshop. At 320 px, return to the same spot in the list.',
     icon: 'M3 4h18v16H3z M11 4v16 M6 8h2 M6 12h2 M6 16h2 M14 8h4 M14 12h3',
     render: ListDetailDemo,
+  },
+  {
+    name: 'Metrics dashboard',
+    group: 'Templates',
+    id: 'example-metrics-dashboard',
+    selector:
+      'MetricsDashboard SegmentedControl ResponsiveGrid Metric BarChart DataTable Card Stack KPI date range',
+    useWhen:
+      'Choose a month to see visits, orders and conversion across all traffic sources and for each source.',
+    icon: 'M3 3v18h18 M7 17v-6h2v6z M12 17V5h2v12z M17 17V8h2v9z',
+    render: MetricsDashboardDemo,
   },
 ].map((card) => {
   const variables = exampleVariables(card.name).map(({ name }) => name);
