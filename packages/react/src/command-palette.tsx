@@ -18,6 +18,7 @@ import { createShortcutSearch, shortcutSteps, type Shortcut } from './shortcut-h
 export type CommandPaletteItem = {
   value: string;
   label: string;
+  description?: string;
   keywords?: string;
   group?: string;
   shortcut?: Shortcut;
@@ -66,7 +67,8 @@ function matchCommands({ items, recentValues, shortcutLabels }: CommandSource, q
     const actions = byGroup.get(name) ?? [];
     byGroup.set(name, actions);
     if (recent.has(item.value)) continue;
-    if (matchesCommand(item.shortcut, name, item.label, item.keywords ?? '')) actions.push(item);
+    const { shortcut, label, description = '', keywords = '' } = item;
+    if (matchesCommand(shortcut, name, label, description, keywords)) actions.push(item);
   }
 
   const matches: CommandPaletteItem[] = [];
@@ -176,29 +178,38 @@ function CommandResults({
   }
 
   function option(item: CommandPaletteItem, index: number) {
+    const optionId = id + '-' + index;
+    const description = item.description?.trim();
     const reason = item.disabled ? item.disabledReason?.trim() : undefined;
-    const reasonId = reason ? id + '-reason-' + index : undefined;
+    const steps = !item.disabled && item.shortcut ? shortcutSteps(item.shortcut) : [];
+    const descriptionId = description ? optionId + '-description' : undefined;
+    const reasonId = reason ? optionId + '-reason' : undefined;
+    const shortcutId = steps.some((step) => step.length) ? optionId + '-shortcut' : undefined;
+    const details = [descriptionId, reasonId, shortcutId].filter(Boolean).join(' ');
     return (
       <div
         key={item.value}
         ref={index === active ? selected : undefined}
-        id={id + '-' + index}
+        id={optionId}
         role="option"
         aria-selected={index === active}
         aria-disabled={item.disabled}
-        aria-label={reason ? item.label : undefined}
-        aria-describedby={reasonId}
+        aria-label={item.label}
+        aria-describedby={details || undefined}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => run(item)}
       >
-        {highlight(item.label)}
+        <span>
+          {highlight(item.label)}
+          {description && <small id={descriptionId}>{highlight(description)}</small>}
+        </span>
         {item.disabled ? (
           <small id={reasonId} aria-hidden={!reason}>
             {reason || unavailableLabel}
           </small>
         ) : (
-          item.shortcut && (
-            <KeyboardShortcut sequence={shortcutSteps(item.shortcut)} labels={shortcutLabels} />
+          shortcutId && (
+            <KeyboardShortcut id={shortcutId} sequence={steps} labels={shortcutLabels} />
           )
         )}
       </div>

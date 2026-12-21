@@ -16,17 +16,25 @@ const actions = [
     keywords: 'reset',
     shortcut: ['Alt', '1'],
   },
-  { value: 'Draft', group: 'Filter by status', label: 'Show drafts', shortcut: ['Alt', '2'] },
+  {
+    value: 'Draft',
+    group: 'Filter by status',
+    label: 'Show drafts',
+    description: 'No delivery date set',
+    shortcut: ['Alt', '2'],
+  },
   {
     value: 'Scheduled',
     group: 'Filter by status',
     label: 'Show scheduled issues',
+    description: 'Queued for delivery',
     shortcut: ['Alt', '3'],
   },
   {
     value: 'Sent',
     group: 'Filter by status',
     label: 'Show sent issues',
+    description: 'Delivery complete',
     keywords: 'published',
     shortcut: ['Alt', '4'],
   },
@@ -61,7 +69,7 @@ function CommandPaletteDemo() {
   return (
     <>
       <p>
-        Search for “Alt+2” to find drafts or “status issues published” to find sent issues. Try
+        Search for “show delivery” to match names and descriptions, or “Alt+2” for drafts. Try
         “Ctrl+K R” or “Control” to find the sample sequence for reversing the order. Choose “Show
         drafts”, reopen the palette and clear the search to see why two commands are unavailable.
       </p>
