@@ -146,7 +146,7 @@
     white-space: nowrap;
     text-align: start;
 
-    &:enabled[aria-readonly='true'] {
+    &:enabled:is([aria-readonly='true'], [aria-disabled='true']) {
       padding-inline-end: var(--s2g-space-3);
       background: var(--s2g-surface-sunken);
       cursor: default;
@@ -159,7 +159,7 @@
       background: ButtonFace;
       color: ButtonText;
 
-      &:not([aria-readonly='true'])::after {
+      &:not([aria-readonly='true'], [aria-disabled='true'])::after {
         content: '▾';
       }
     }

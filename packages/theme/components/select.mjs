@@ -3,8 +3,11 @@ import { positionPopover } from './popover.mjs';
 
 let sequence = 0;
 
-function isReadOnly(select) {
-  return select.getAttribute('aria-readonly') === 'true';
+function isLocked(select) {
+  return (
+    select.getAttribute('aria-readonly') === 'true' ||
+    select.getAttribute('aria-disabled') === 'true'
+  );
 }
 
 function choices(select) {
@@ -93,7 +96,7 @@ function keyboard(select, button, controls, ignoreAccents) {
   let prefix = '';
   let last = 0;
   button.onkeydown = (event) => {
-    if (isReadOnly(select)) return;
+    if (isLocked(select)) return;
     if (event.ctrlKey || event.metaKey || event.isComposing || event.defaultPrevented) return;
     const { key } = event;
     const { active, move, open, close, choose } = controls;
@@ -169,7 +172,7 @@ function picker(select, button, list, ignoreAccents) {
   }
   function show() {
     button.focus({ preventScroll: true });
-    if (isReadOnly(select)) return;
+    if (isLocked(select)) return;
     renderList(select, list);
     list.hidden = false;
     list.showPopover?.();
@@ -180,7 +183,7 @@ function picker(select, button, list, ignoreAccents) {
   }
   function choose(option) {
     close();
-    if (!isReadOnly(select)) commit(select, button, option);
+    if (!isLocked(select)) commit(select, button, option);
   }
   const active = () => (stop ? current : select.selectedOptions[0]);
   const open = () => !!stop;
@@ -194,7 +197,7 @@ function picker(select, button, list, ignoreAccents) {
   };
   function update() {
     if (!stop) return;
-    if (isReadOnly(select) || select.matches(':disabled')) return close();
+    if (isLocked(select) || select.matches(':disabled')) return close();
     renderList(select, list);
     const enabled = choices(select);
     move(enabled.includes(current) ? current : enabled[0]);
@@ -210,7 +213,8 @@ function sync(select, button, list) {
   button.disabled = select.disabled;
   button.textContent = select.selectedOptions[0]?.label ?? '';
   button.setAttribute('aria-required', String(select.required));
-  button.setAttribute('aria-readonly', String(isReadOnly(select)));
+  button.setAttribute('aria-readonly', String(select.getAttribute('aria-readonly') === 'true'));
+  copy(button, 'aria-disabled', select.getAttribute('aria-disabled'));
   for (const name of ['aria-invalid', 'aria-describedby', 'aria-errormessage', 'dir', 'title']) {
     copy(button, name, select.getAttribute(name));
   }
@@ -309,7 +313,7 @@ export function connectSelect(select, { ignoreAccents = false } = {}) {
       native &&
       !ignoreAccents &&
       !colors.matches &&
-      !isReadOnly(select) &&
+      !isLocked(select) &&
       !select.querySelector('option:disabled[data-disabled-reason]');
     if (select.multiple || select.size > 1 || useNative) {
       fallback?.destroy();
