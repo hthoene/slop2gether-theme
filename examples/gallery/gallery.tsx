@@ -328,7 +328,7 @@ const templateCards = [
     id: 'example-keyboard-shortcuts',
     selector: 'KeyboardShortcuts Dialog SearchField KeyboardShortcut Stack EmptyState hotkeys',
     useWhen:
-      'Find editor shortcuts by action or key. Try “line”, “↑”, “Control” or “Ctrl+K Ctrl+C”.',
+      'Search by group, action, or key. Try “Navigation”, “Editing line ↑”, or “Ctrl+K Ctrl+C”.',
     icon: 'M2 5h20v14H2z M6 9h.1 M10 9h.1 M14 9h.1 M18 9h.1 M6 12h.1 M10 12h.1 M14 12h.1 M18 12h.1 M8 15h8',
     render: KeyboardShortcutsDemo,
   },
