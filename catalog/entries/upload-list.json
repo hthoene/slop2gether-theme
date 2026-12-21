@@ -1,6 +1,6 @@
 {
   "name": "UploadList",
-  "useWhen": "Show queued files, sizes, progress, errors and a count of successful uploads. Pause, resume or cancel uploads individually or in batches. Retry failures or clear completed uploads.",
+  "useWhen": "Show queued files, sizes, progress, errors and a count of successful uploads. Pause, resume or cancel uploads individually or in batches. Retry failures or clear completed or canceled uploads.",
   "selector": ".s2g-upload-list",
   "spec": "upload-list.md"
 }

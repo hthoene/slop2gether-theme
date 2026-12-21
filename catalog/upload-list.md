@@ -24,6 +24,9 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
       <button class="s2g-button" type="button" aria-disabled="false">
         Clear completed uploads (1)
       </button>
+      <button class="s2g-button" type="button" aria-disabled="true">
+        Clear canceled uploads (0)
+      </button>
     </li>
     <li data-status="paused" tabindex="-1">
       <div>
@@ -78,8 +81,8 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
   Use `formatFileSize(file.size, locale)` from `@slop2gether/theme/components/file-input.mjs`.
 - Put optional batch buttons in a presentational list item before the files.
   Count only matching rows. At zero, set `aria-disabled="true"` and ignore activation to keep
-  focus in place. Clearing removes only `data-status="completed"` rows from the view. Keep the
-  files and all other rows intact. If the list disappears, move focus to a nearby control.
+  focus in place. Offer separate actions to clear completed or canceled rows from the view.
+  Keep files and other rows intact. If the list disappears, move focus to a nearby control.
 - Tab reaches each action. Enter and Space activate the native button. Include the filename in
   each row action's accessible name. On cancel, set `data-status="canceled"`, replace the status
   text with “Canceled”, remove progress and change the same button to “Retry”. On completion,
@@ -110,6 +113,7 @@ export function ExhibitionUploads({
   onCancelAll,
   onRetryFailed,
   onClearCompleted,
+  onClearCanceled,
 }: Pick<
   UploadListProps,
   | 'items'
@@ -122,6 +126,7 @@ export function ExhibitionUploads({
   | 'onCancelAll'
   | 'onRetryFailed'
   | 'onClearCompleted'
+  | 'onClearCanceled'
 >) {
   return (
     <UploadList
@@ -137,6 +142,7 @@ export function ExhibitionUploads({
       onCancelAll={onCancelAll}
       onRetryFailed={onRetryFailed}
       onClearCompleted={onClearCompleted}
+      onClearCanceled={onClearCanceled}
       labels={{ completed: 'Uploaded', retry: 'Try again' }}
     />
   );
@@ -157,9 +163,9 @@ When `onCancel` receives a queued ID, remove it from the application's queue and
 
 Use `status: 'uploading'` or `'paused'` with optional numeric `progress` from 0 to 100,
 `'failed'` with an `error` message, `'canceled'` or `'completed'`. Override any status label,
-`pause`, `resume`, `cancel`, `retry`, `pauseAll`, `resumeAll`, `cancelAll`, `retryFailed` or
-`clearCompleted` through `labels`. The ref and native attributes target the list. An empty array
-renders nothing.
+`pause`, `resume`, `cancel`, `retry`, `pauseAll`, `resumeAll`, `cancelAll`, `retryFailed`,
+`clearCompleted` or `clearCanceled` through `labels`. The ref and native attributes target the list.
+An empty array renders nothing.
 
 Supply `onPause` for uploading files and `onResume` for paused files. Each receives one file ID.
 Omit both for transfers that cannot pause. Keep cancellation available in either state. Change
@@ -175,7 +181,10 @@ Each optional batch action calls its handler once with matching IDs in list orde
 - `onRetryFailed` retries failed uploads. Individual retry stays available for failed and
   canceled files.
 - `onClearCompleted` receives only confirmed successes, even when an active upload shows 100%.
-  Filter those IDs out of the displayed items without deleting files or changing transfers.
+- `onClearCanceled` receives only files already marked as `canceled`. Remove those rows
+  without stopping any transfers.
+
+For either clear action, filter the supplied IDs out of the displayed items without deleting files.
 
 The application owns the files, transfer and state. `onCancel` and `onRetry` receive one ID.
 For a transfer in progress, abort only that request on cancel.
