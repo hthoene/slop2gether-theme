@@ -20,20 +20,21 @@
   & > .s2g-time-presets {
     grid-column: 1 / -1;
 
-    & > .s2g-button {
-      font-weight: var(--s2g-weight-medium);
+    & > .s2g-button[aria-disabled='true'] {
+      background: var(--s2g-surface-sunken);
+    }
 
-      &[aria-disabled='true'] {
-        opacity: 0.6;
-        cursor: not-allowed;
-        background: var(--s2g-surface-raised);
-      }
+    & > :where(.s2g-stack) > small {
+      color: var(--s2g-text-muted);
+      font-size: var(--s2g-font-size-sm);
+      text-align: center;
     }
   }
 
   & > .s2g-time-picker {
     width: var(--s2g-popover-width, 16rem);
-    padding: var(--s2g-space-3);
+    padding: min(var(--s2g-space-3), 3vi);
+    gap: var(--s2g-space-2);
 
     &:has(> div > :nth-child(3)) {
       width: var(--s2g-popover-width, 20rem);
@@ -66,7 +67,7 @@
       display: block;
       margin-block-end: var(--s2g-space-1);
       font-size: var(--s2g-font-size-sm);
-      font-weight: var(--s2g-weight-medium);
+      font-weight: var(--s2g-weight-semibold);
       color: var(--s2g-text-secondary);
     }
 
@@ -110,7 +111,7 @@
 
       &:disabled,
       &[aria-disabled='true'] {
-        color: var(--s2g-text-secondary);
+        color: var(--s2g-text-muted);
         text-decoration: line-through;
         cursor: not-allowed;
       }
@@ -120,25 +121,31 @@
       }
 
       &[aria-disabled='true']:focus,
-      &:enabled:hover:where([aria-pressed='false']) {
+      &:enabled:hover:where([aria-pressed='false']:not([aria-disabled='true'])) {
         background: var(--s2g-surface-sunken);
         @media (prefers-reduced-motion: no-preference) {
           transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
         }
       }
 
-      &[aria-pressed='true'] {
-        background: var(--s2g-primary);
-        color: var(--s2g-on-primary);
-        font-weight: var(--s2g-weight-semibold);
-        @media (forced-colors: active) {
-          border-color: Highlight;
-        }
-      }
-
       &:focus-visible {
         outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
         outline-offset: calc(-1 * var(--s2g-focus-width));
+      }
+
+      &[aria-pressed='true'] {
+        background: var(--s2g-accent);
+        color: var(--s2g-on-accent);
+        font-weight: var(--s2g-weight-semibold);
+
+        &:focus-visible {
+          outline-color: currentColor;
+          outline-offset: calc(-1 * var(--s2g-focus-width) - var(--s2g-focus-offset));
+        }
+
+        @media (forced-colors: active) {
+          border-color: Highlight;
+        }
       }
     }
   }

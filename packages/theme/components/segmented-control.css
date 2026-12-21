@@ -5,11 +5,11 @@
   gap: var(--s2g-space-1);
   padding: var(--s2g-space-1);
   border-radius: var(--s2g-radius-md);
-  background: var(--s2g-surface-sunken);
+  border: var(--s2g-border-width) solid var(--s2g-border);
+  background: var(--s2g-surface);
 
   & > label {
     position: relative;
-    isolation: isolate;
     display: flex;
     flex: auto;
     align-items: center;
@@ -19,16 +19,13 @@
     min-inline-size: 0;
     min-block-size: var(--s2g-control-height);
     padding: var(--s2g-space-1) var(--s2g-space-3);
-    border-radius: var(--s2g-radius-md);
+    border-radius: var(--s2g-radius-sm);
+    line-height: var(--s2g-line-height-tight);
     color: var(--s2g-text-secondary);
     font-weight: var(--s2g-weight-medium);
     text-align: center;
     overflow-wrap: anywhere;
     cursor: pointer;
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition: border-radius var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
-    }
 
     & > input {
       position: absolute;
@@ -68,24 +65,13 @@
       font-weight: var(--s2g-weight-normal);
     }
 
-    &:has(> input:enabled:not(:checked))::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      border-radius: inherit;
-      background: var(--s2g-surface-raised);
-      opacity: 0;
-
-      @media (prefers-reduced-motion: no-preference) {
-        transition: opacity var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
-      }
-    }
-
     &:has(> input:checked) {
-      border-radius: var(--s2g-radius-sm);
-      background: var(--s2g-primary-hover);
-      color: var(--s2g-on-primary);
+      background: var(--s2g-accent);
+      color: var(--s2g-on-accent);
+
+      & > .s2g-segment-reason {
+        color: inherit;
+      }
 
       @media (forced-colors: active) {
         text-decoration: underline;
@@ -99,14 +85,22 @@
   }
 
   &[aria-disabled='true'] > label {
+    color: var(--s2g-text-muted);
     cursor: not-allowed;
   }
 
+  &[aria-disabled='true'] > label:has(> input:checked),
+  & > label:has(> input:checked:disabled) {
+    background: var(--s2g-text-secondary);
+    color: var(--s2g-page);
+  }
+
   &:not([aria-disabled='true']) > label:hover:has(> input:enabled:not(:checked, [readonly])) {
+    background: var(--s2g-surface-sunken);
     color: var(--s2g-text);
 
-    &::before {
-      opacity: 1;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
     }
   }
 }

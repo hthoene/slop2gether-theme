@@ -29,14 +29,14 @@ the base and `components/color-field.css`, which includes FormField, TextField, 
         aria-labelledby="calendar-trigger"
       >
         <div class="s2g-color-palette">
-          <button type="button" class="s2g-button" value="#2862C4" aria-pressed="false">
-            <span class="s2g-color-swatch" style="background-color: #2862c4"></span>
-            Ocean
+          <button type="button" class="s2g-button" value="#12665F" aria-pressed="false">
+            <span class="s2g-color-swatch" style="background-color: #12665f"></span>
+            Teal
             <span aria-hidden="true">✓</span>
           </button>
-          <button type="button" class="s2g-button" value="#168A73" aria-pressed="true">
-            <span class="s2g-color-swatch" style="background-color: #168a73"></span>
-            Jade
+          <button type="button" class="s2g-button" value="#8E3044" aria-pressed="true">
+            <span class="s2g-color-swatch" style="background-color: #8e3044"></span>
+            Bordeaux
             <span aria-hidden="true">✓</span>
           </button>
         </div>
@@ -76,7 +76,7 @@ the base and `components/color-field.css`, which includes FormField, TextField, 
         required
         pattern="#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?"
         aria-describedby="calendar-message"
-        value="#168A73"
+        value="#8E3044"
       />
     </div>
     <div id="calendar-message" class="s2g-form-field-hint" aria-live="polite">
@@ -167,15 +167,15 @@ import { useState } from 'react';
 import { ColorField } from '@slop2gether/react';
 
 export function CalendarColor() {
-  const [color, setColor] = useState('#168A73');
+  const [color, setColor] = useState('#8E3044');
 
   return (
     <ColorField
       label="Calendar color"
       name="color"
       palette={[
-        { label: 'Ocean', value: '#2862C4' },
-        { label: 'Jade', value: '#168A73' },
+        { label: 'Teal', value: '#12665F' },
+        { label: 'Bordeaux', value: '#8E3044' },
       ]}
       value={color}
       onValueChange={setColor}

@@ -55,7 +55,7 @@ function trackPopup(input: HTMLInputElement, popup: HTMLDivElement) {
   popup.showPopover();
   const viewport = window.visualViewport;
   const style = getComputedStyle(popup);
-  const gap = 2 * parseFloat(style.paddingTop);
+  const gap = parseFloat(style.paddingTop);
   const maxHeight = parseFloat(style.maxHeight);
 
   function place() {

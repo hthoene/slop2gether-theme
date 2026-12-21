@@ -128,6 +128,8 @@
     background: transparent;
     color: inherit;
     font: inherit;
+    font-variant-numeric: tabular-nums;
+    line-height: var(--s2g-line-height-tight);
     cursor: pointer;
 
     &:hover:not([aria-disabled='true'], :where(.s2g-calendar > table)[aria-readonly='true'] *) {
@@ -229,8 +231,9 @@
   & > button {
     margin-block-start: var(--s2g-space-2);
     padding-inline: var(--s2g-space-2);
-    border-color: var(--s2g-border);
-    color: var(--s2g-accent-text);
+    border-color: var(--s2g-border-strong);
+    background: var(--s2g-page);
+    color: var(--s2g-text);
     font-weight: var(--s2g-weight-semibold);
     overflow-wrap: anywhere;
 
@@ -320,13 +323,18 @@
 
   & .s2g-calendar-choices button[aria-pressed='true'],
   & [aria-selected='true']:not([data-range='middle']) > button {
-    background: var(--s2g-primary);
-    color: var(--s2g-on-primary);
+    background: var(--s2g-accent);
+    color: var(--s2g-on-accent);
     font-weight: var(--s2g-weight-semibold);
 
     &:hover:not([aria-disabled='true'], :where(.s2g-calendar > table)[aria-readonly='true'] *) {
-      background: var(--s2g-primary-hover);
+      background: var(--s2g-accent-hover);
       transition: none;
+    }
+
+    &:focus-visible {
+      outline-color: currentColor;
+      outline-offset: calc(-1 * var(--s2g-focus-width) - var(--s2g-focus-offset));
     }
 
     @media (forced-colors: active) {

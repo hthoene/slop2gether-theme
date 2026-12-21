@@ -13,14 +13,14 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s2g-space-2);
 
-    & > .s2g-date-presets > .s2g-button {
-      font-weight: var(--s2g-weight-medium);
+    & > .s2g-date-presets > .s2g-button[aria-disabled='true'] {
+      background: var(--s2g-surface-sunken);
+    }
 
-      &[aria-disabled='true'] {
-        opacity: 0.6;
-        cursor: not-allowed;
-        background: var(--s2g-surface-raised);
-      }
+    & > .s2g-date-presets > .s2g-stack > small {
+      color: var(--s2g-text-muted);
+      font-size: var(--s2g-font-size-sm);
+      text-align: center;
     }
   }
 
@@ -45,6 +45,10 @@
     color: var(--s2g-text-secondary);
     cursor: pointer;
 
+    @media (prefers-reduced-motion: no-preference) {
+      transition: color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+
     &:hover,
     &:has(+ :popover-open) {
       color: var(--s2g-accent-text);
@@ -63,10 +67,11 @@
 
   & > .s2g-date-field {
     display: block;
+    text-overflow: ellipsis;
     font-variant-numeric: tabular-nums;
 
     &:enabled:read-write:has(+ button) {
-      padding-inline-end: var(--s2g-control-height);
+      padding-inline-end: calc(var(--s2g-control-height) + var(--s2g-space-1));
     }
 
     &:is(:disabled, :read-only) + button {

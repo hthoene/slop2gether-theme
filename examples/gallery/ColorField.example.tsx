@@ -3,14 +3,14 @@ import { Button, ColorField, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const palette = [
-  { label: 'Ocean', value: '#2862C4' },
-  { label: 'Iris', value: '#845AC9' },
-  { label: 'Jade', value: '#168A73' },
-  { label: 'Coral', value: '#E45E51' },
+  { label: 'Bordeaux', value: '#8E3044' },
+  { label: 'Teal', value: '#12665F' },
+  { label: 'Ink', value: '#344F89' },
+  { label: 'Graphite', value: '#303030' },
 ];
 
 function ColorFieldDemo() {
-  const [color, setColor] = useState('#168A73');
+  const [color, setColor] = useState(palette[0].value);
   const [locked, setLocked] = useState(false);
   const [saved, setSaved] = useState('');
 

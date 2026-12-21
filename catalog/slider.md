@@ -34,7 +34,7 @@ need to type an exact value.
 
 - Keep the label stable. Hide the changing visual value from assistive technology and use
   `aria-valuetext` for units. For plain numbers, the native value is enough.
-- To mark reference values, place `data-marks` just before the input. Set the fill span’s
+- Place `data-marks` before the input for an accent track. Omit the `i` elements for a plain track. Set the fill span’s
   `inline-size` and each tick’s `inset-inline-start` to `(point - min) / (max - min) * 100%`.
   Update the fill with the value. Set direction on the label so marks follow the thumb in RTL.
   Marks are visual only. Explain meaningful values in text too.
@@ -76,6 +76,7 @@ The React component blocks adjustments and sets `aria-readonly`. The native `rea
 alone has no effect on a range input.
 Use `aria-disabled="true"` for an unavailable slider that still receives focus and submits its
 value. React blocks edits for both `true` and `"true"`. In plain HTML, handle this in script.
+React draws the filled track with or without ticks.
 Pass `marks` in the same units as `value`. Duplicate and out-of-range marks are ignored.
 Marks can fall between steps without changing the step size or snapping the thumb.
 `showBounds` displays `min` and `max` below the track (0 and 100 by default).

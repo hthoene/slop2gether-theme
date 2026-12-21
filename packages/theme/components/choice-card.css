@@ -4,11 +4,11 @@
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) {
   & .s2g-choice-card {
     box-sizing: border-box;
-    gap: var(--s2g-space-3);
+    gap: var(--s2g-space-2);
     padding: var(--s2g-space-3);
     border: var(--s2g-border-width) solid var(--s2g-border-strong);
     border-radius: var(--s2g-radius-md);
-    background: var(--s2g-surface);
+    background: var(--s2g-page);
 
     & > span {
       display: grid;
@@ -37,7 +37,7 @@
 
     &:hover:has(> input:enabled:not(:checked, [readonly], [aria-disabled='true'])) {
       border-color: var(--s2g-border-control);
-      background: var(--s2g-surface-raised);
+      background: var(--s2g-surface);
     }
 
     &:has(> input:checked) {
@@ -45,12 +45,17 @@
       background: var(--s2g-accent-soft);
     }
 
-    &:has(> input:is(:disabled, [aria-disabled='true']:not([readonly]))) > span > span {
-      color: inherit;
+    &:has(> input:is(:disabled, [aria-disabled='true']:not([readonly]))) {
+      border-color: var(--s2g-border-strong);
+      background: var(--s2g-surface);
+
+      & > span > span {
+        color: inherit;
+      }
     }
 
     &:has(> input:focus-visible) {
-      outline: var(--s2g-focus-width) solid var(--s2g-text);
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
       outline-offset: var(--s2g-focus-offset);
 
       & > input {

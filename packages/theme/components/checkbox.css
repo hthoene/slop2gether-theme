@@ -8,16 +8,16 @@
 
     &:checked::before {
       content: '';
-      inline-size: 75%;
-      block-size: 75%;
+      inline-size: 70%;
+      block-size: 70%;
       background: currentColor;
       clip-path: polygon(0 50%, 13% 37%, 38% 62%, 87% 13%, 100% 26%, 38% 88%);
     }
 
     &:indeterminate::before {
       content: '';
-      inline-size: 60%;
-      block-size: 15%;
+      inline-size: 55%;
+      block-size: var(--s2g-focus-width);
       border-radius: var(--s2g-radius-pill);
       background: currentColor;
       clip-path: none;
