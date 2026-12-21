@@ -32,6 +32,7 @@ function BarChartDemo() {
   const [month, setMonth] = useState('Compare');
   const [showTarget, setShowTarget] = useState(true);
   const [showRange, setShowRange] = useState(true);
+  const [showZero, setShowZero] = useState(true);
   const [target, setTarget] = useState(500);
 
   return (
@@ -61,6 +62,13 @@ function BarChartDemo() {
             onChange={(event) => setShowRange(event.currentTarget.checked)}
           />
         </label>
+        <label className="row">
+          Show zero line
+          <Switch
+            checked={showZero}
+            onChange={(event) => setShowZero(event.currentTarget.checked)}
+          />
+        </label>
       </div>
       <Slider
         label="Monthly goal"
@@ -77,6 +85,7 @@ function BarChartDemo() {
         {...(month === 'Compare' ? { series } : { items: series[month === 'April' ? 0 : 1].items })}
         min={-400}
         max={1000}
+        zeroLine={showZero}
         target={showTarget ? { label: 'Target', value: target } : undefined}
         targetRange={
           showRange

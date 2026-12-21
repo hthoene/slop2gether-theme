@@ -77,6 +77,7 @@
     flex-wrap: wrap;
   }
 
+  & > div > dd > bdi:last-child > [data-zero],
   & > div > dd > bdi:last-child::before,
   & > div > dd > bdi:last-child::after {
     position: absolute;
@@ -98,6 +99,21 @@
     inset-inline-end: calc(
       100% * (var(--upper) - var(--s2g-bar-chart-target-upper)) / var(--range)
     );
+  }
+
+  & > div > dd > bdi:last-child > [data-zero] {
+    --position: calc(100% * (0 - var(--lower)) / var(--range));
+
+    inset-inline-start: clamp(0px, var(--position) - 1px, 100% - 2px);
+    inline-size: 2px;
+    background: var(--s2g-bar-chart-zero, var(--s2g-text-secondary));
+    outline: var(--s2g-border-width) solid var(--s2g-surface);
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: CanvasText;
+      outline-color: Canvas;
+    }
   }
 
   & > div > dd > bdi:last-child::after {
