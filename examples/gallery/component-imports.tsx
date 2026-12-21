@@ -157,43 +157,37 @@ type CodeExamplesProps = {
   codeMatches: { HTML: string[]; React: string[] };
 };
 
-type TemplateProps = CodeExamplesProps & {
-  components: Map<string, string>;
+type ExampleLinksProps = {
+  name: string;
+  links: { name: string; id: string }[];
   onVisit: (id: string) => void;
 };
 
-export function TemplateExamples({ name, codeMatches, components, onVisit }: TemplateProps) {
-  const links = catalogExamples[name].imports?.flatMap((name) => {
-    const id = components.get(name);
-    return id ? [{ name, id }] : [];
-  });
+export function ExampleLinks({ name, links, onVisit }: ExampleLinksProps) {
+  if (!links.length) return null;
+  const isTemplate = !!catalogExamples[name].imports;
+  const label = isTemplate ? `Components used in ${name}` : `Templates using ${name}`;
   return (
-    <>
-      {links && links.length > 0 && (
-        <nav className="template-components" aria-label={`Components used in ${name}`}>
-          <strong>Components used</strong>
-          <div className="row">
-            {links.map(({ name, id }) => (
-              <a
-                key={id}
-                href={'#' + id}
-                onClick={(event) => {
-                  if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
-                    onVisit(id);
-                }}
-              >
-                {name}
-              </a>
-            ))}
-          </div>
-        </nav>
-      )}
-      <CodeExamples name={name} codeMatches={codeMatches} />
-    </>
+    <nav className="template-components" aria-label={label}>
+      <strong>{isTemplate ? 'Components used' : 'Used in templates'}</strong>
+      <div className="row">
+        {links.map(({ name, id }) => (
+          <a
+            key={id}
+            href={'#' + id}
+            onClick={(event) => {
+              if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onVisit(id);
+            }}
+          >
+            {name}
+          </a>
+        ))}
+      </div>
+    </nav>
   );
 }
 
-function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
+export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
   const { html, react } = catalogExamples[name];
   const [open, setOpen] = useState(false);
   const [selection, setSelection] = useState<string>();

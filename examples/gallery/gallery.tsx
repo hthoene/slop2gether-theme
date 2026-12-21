@@ -27,7 +27,8 @@ import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
 import {
-  TemplateExamples,
+  CodeExamples,
+  ExampleLinks,
   ComponentImports,
   exampleData,
   FavoriteImports,
@@ -183,8 +184,7 @@ const componentCards = Object.entries(examples).flatMap(([name, example]) => {
   return component ? [{ ...component, ...example, id }] : [];
 });
 const componentIds = new Map(componentCards.map(({ name, id }) => [name, id]));
-const cards = [
-  ...componentCards,
+const templateCards = [
   {
     name: 'Workspace settings',
     group: 'Templates',
@@ -321,8 +321,15 @@ const cards = [
     icon: 'M2 5h20v14H2z M6 9h.1 M10 9h.1 M14 9h.1 M18 9h.1 M6 12h.1 M10 12h.1 M14 12h.1 M18 12h.1 M8 15h8',
     render: KeyboardShortcutsDemo,
   },
-].map((card) => {
+];
+const cards = [...componentCards, ...templateCards].map((card) => {
   const example = exampleData(card.name);
+  const links = example.imports
+    ? example.imports.flatMap((name) => {
+        const id = componentIds.get(name);
+        return id ? [{ name, id }] : [];
+      })
+    : templateCards.filter(({ name }) => exampleData(name).imports?.includes(card.name));
   const variables = example.variables.map(({ name }) => name);
   const code = {
     HTML: example.html.join(' ').toLowerCase(),
@@ -332,7 +339,7 @@ const cards = [
   const searchText = [card.name, ...names, card.selector, card.useWhen, ...variables]
     .join(' ')
     .toLowerCase();
-  return { ...card, searchText, code, variables };
+  return { ...card, searchText, code, variables, links };
 });
 const groups = ['All', ...new Set(cards.map(({ group }) => group))];
 
@@ -469,16 +476,16 @@ function useVariableExamples() {
     } else if (origin.current) {
       origin.current.focus({ preventScroll: true });
       origin.current.scrollIntoView({ block: 'center' });
-      origin.current = null;
     }
   }, [variable]);
 
   return { variable, setVariable, direct, show, back };
 }
 
-type TemplateVisit = {
-  template: Card;
-  componentId: string;
+type ExampleVisit = {
+  source: Card;
+  destinationId: string;
+  variable?: string;
   filter: string;
   query: string;
   codeSearch: CodeSearch;
@@ -490,7 +497,7 @@ function useGalleryFilters() {
   const [codeSearch, setCodeSearch] = useState({ enabled: false, language: 'Both' });
   const [filter, setFilter] = useState('All');
   const [target, setTarget] = useState(linkedCard);
-  const [visit, setVisit] = useState<TemplateVisit>();
+  const [visit, setVisit] = useState<ExampleVisit>();
   const usage = useVariableExamples();
   const { direct, setVariable } = usage;
   const favorites = useFavorites(cards);
@@ -508,18 +515,20 @@ function useGalleryFilters() {
     );
   const hidden = target && !matches.has(target);
 
-  function visitComponent(template: Card, componentId: string) {
-    history.replaceState(history.state, '', '#' + template.id);
-    setVisit({ template, componentId, filter, query, codeSearch, only });
+  function visitExample(source: Card, destinationId: string) {
+    if (visit?.destinationId === source.id && visit.source.id === destinationId) return;
+    history.replaceState(history.state, '', '#' + source.id);
+    setVisit({ source, destinationId, filter, query, codeSearch, only, variable: usage.variable });
   }
 
   useLayoutEffect(() => {
     function followLink() {
       const card = linkedCard();
       setTarget(card);
-      if (card?.id !== visit?.componentId) setVisit(undefined);
+      if (card?.id !== visit?.destinationId) setVisit(undefined);
       if (!card || direct?.has(card)) return;
-      if (card === visit?.template) {
+      if (card === visit?.source) {
+        setVariable(visit.variable);
         setFilter(visit.filter);
         setQuery(visit.query);
         setCodeSearch(visit.codeSearch);
@@ -561,7 +570,7 @@ function useGalleryFilters() {
     favorites,
     usage,
     visit,
-    visitComponent,
+    visitExample,
   };
 }
 
@@ -574,7 +583,7 @@ type ExampleCardProps = {
 };
 
 function ExampleCard({ card, filters, direction }: ExampleCardProps) {
-  const { favorites, target, matches, visit, visitComponent } = filters;
+  const { favorites, target, matches, visit, visitExample } = filters;
   const current = target === card;
   const terms = matches.has(card) ? filters.codeTerms : [];
   const code = searchableCode(card, filters.codeSearch);
@@ -587,9 +596,9 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
 
   return (
     <article id={card.id} tabIndex={-1} hidden={!matches.has(card)}>
-      {current && visit?.componentId === card.id && (
-        <a className="template-back" href={'#' + visit.template.id}>
-          ← Back to {visit.template.name}
+      {current && visit?.destinationId === card.id && (
+        <a className="template-back" href={'#' + visit.source.id}>
+          ← Back to {visit.source.name}
         </a>
       )}
       <div className="example-heading">
@@ -620,15 +629,11 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
       <div dir={direction}>
         <card.render key={reset} />
       </div>
+      <ExampleLinks name={card.name} links={card.links} onVisit={(id) => visitExample(card, id)} />
       {'spec' in card ? (
         <ComponentImports name={card.name} spec={card.spec} codeMatches={codeMatches} />
       ) : (
-        <TemplateExamples
-          name={card.name}
-          codeMatches={codeMatches}
-          components={componentIds}
-          onVisit={(id) => visitComponent(card, id)}
-        />
+        <CodeExamples name={card.name} codeMatches={codeMatches} />
       )}
     </article>
   );
