@@ -7,30 +7,45 @@ export type ActivityTimelineItem = {
   time: string;
   event: string;
   details?: ReactNode;
+  isNew?: boolean;
 };
 
 export type ActivityTimelineProps = Omit<ControlProps<'ol'>, 'children'> & {
   items: readonly ActivityTimelineItem[];
   groupByDay?: boolean;
+  newLabel?: string;
   locale?: string;
   timeZone?: string;
 };
 
-function renderEvent({ id, dateTime, time, event, details }: ActivityTimelineItem) {
-  return (
+function renderEvents(items: readonly ActivityTimelineItem[], newLabel: string) {
+  return items.map(({ id, dateTime, time, event, details, isNew }) => (
     <li key={id}>
       <time dateTime={dateTime}>
         <bdi>{time}</bdi>
       </time>
       <div>
-        <strong>{event}</strong>
+        <strong>
+          {event}
+          {isNew && (
+            <>
+              {' '}
+              <bdi data-new="">{newLabel}</bdi>
+            </>
+          )}
+        </strong>
         {details}
       </div>
     </li>
-  );
+  ));
 }
 
-function renderDays(items: readonly ActivityTimelineItem[], locale?: string, timeZone?: string) {
+function renderDays(
+  items: readonly ActivityTimelineItem[],
+  newLabel: string,
+  locale?: string,
+  timeZone?: string,
+) {
   const date = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: 'long' });
   const clock = new Intl.DateTimeFormat(locale, { timeZone, timeStyle: 'short' });
   const days: { label: string; events: ActivityTimelineItem[] }[] = [];
@@ -48,14 +63,17 @@ function renderDays(items: readonly ActivityTimelineItem[], locale?: string, tim
     <li key={label}>
       <h3 dir="auto">{label}</h3>
       <ol role="list" className="s2g-activity-timeline">
-        {events.map(renderEvent)}
+        {renderEvents(events, newLabel)}
       </ol>
     </li>
   ));
 }
 
 export const ActivityTimeline = forwardRef<HTMLOListElement, ActivityTimelineProps>(
-  function ActivityTimeline({ items, groupByDay, locale, timeZone, className, ...props }, ref) {
+  function ActivityTimeline(
+    { items, groupByDay, newLabel = 'New', locale, timeZone, className, ...props },
+    ref,
+  ) {
     if (!items.length) return null;
 
     return (
@@ -66,7 +84,7 @@ export const ActivityTimeline = forwardRef<HTMLOListElement, ActivityTimelinePro
         ref={ref}
         data-group-by-day={groupByDay || undefined}
       >
-        {groupByDay ? renderDays(items, locale, timeZone) : items.map(renderEvent)}
+        {groupByDay ? renderDays(items, newLabel, locale, timeZone) : renderEvents(items, newLabel)}
       </ol>
     );
   },

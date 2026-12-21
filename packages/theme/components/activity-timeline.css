@@ -51,6 +51,17 @@
       display: block;
       color: var(--s2g-text);
       font-weight: var(--s2g-weight-semibold);
+
+      & > [data-new] {
+        display: inline-block;
+        box-sizing: border-box;
+        max-inline-size: 100%;
+        padding-inline: var(--s2g-space-2);
+        border-radius: var(--s2g-radius-pill);
+        background: var(--s2g-accent-soft);
+        color: var(--s2g-accent-text);
+        font-size: var(--s2g-font-size-sm);
+      }
     }
   }
 
