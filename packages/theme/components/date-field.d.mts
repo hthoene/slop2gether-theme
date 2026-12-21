@@ -3,6 +3,7 @@ import type { CalendarOptions } from './calendar.mjs';
 export type DateFieldWeekOptions = Pick<CalendarOptions, 'weekStartsOn' | 'showWeekNumbers'>;
 
 export type DateFieldCalendarOptions = DateFieldWeekOptions & {
+  todayLabel?: string;
   dayMarker?: (date: string) => string | undefined;
 };
 

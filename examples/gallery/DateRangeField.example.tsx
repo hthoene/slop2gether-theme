@@ -28,6 +28,7 @@ function DateRangeFieldDemo() {
       </span>
       <DateRangeField
         {...weeks.options}
+        todayLabel="Today"
         legend="Reporting period through June 30, 2027"
         hint="The count includes both dates and any weekends in between."
         dayMarker={teamMeeting}

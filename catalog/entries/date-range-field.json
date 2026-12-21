@@ -1,6 +1,6 @@
 {
   "name": "DateRangeField",
-  "useWhen": "Choose a date range with presets, optional event markers, ISO week numbers and an inclusive day count. Set length limits and block dates at the endpoints or throughout the range.",
+  "useWhen": "Choose a date range with presets, event markers, ISO week numbers and an inclusive day count. Jump to today in either calendar. Set length limits and block dates at the endpoints or throughout the range.",
   "selector": ".s2g-date-range-field",
   "spec": "date-range-field.md"
 }

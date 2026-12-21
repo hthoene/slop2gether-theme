@@ -65,7 +65,6 @@ function dayGrid(input, panel, month, browse, error, dayMarker) {
   }
   for (const day of month.weekdays) addHeading(header, 'col', day);
   const body = table.createTBody();
-  const today = localCalendarDate();
   for (const [index, week] of month.weeks.entries()) {
     const row = body.insertRow();
     if (month.weekNumbers) {
@@ -86,7 +85,7 @@ function dayGrid(input, panel, month, browse, error, dayMarker) {
       const unavailable = Boolean(error(day.date));
       button.ariaDisabled = String(unavailable);
       button.tabIndex = day.date === month.active ? 0 : -1;
-      if (day.date === today) button.ariaCurrent = 'date';
+      if (day.date === month.today.date) button.ariaCurrent = 'date';
       cell.ariaSelected = String(!unavailable && day.date === input.value);
       button.onclick = () => selectDate(input, day.date, panel);
       button.onkeydown = (event) => {
@@ -102,7 +101,8 @@ function dayGrid(input, panel, month, browse, error, dayMarker) {
   return table;
 }
 
-function renderCalendar(input, panel, { weekStartsOn, showWeekNumbers, dayMarker } = {}) {
+function renderCalendar(input, panel, calendarOptions = {}) {
+  const { weekStartsOn, showWeekNumbers, dayMarker, todayLabel } = calendarOptions;
   const calendar = input.ownerDocument.createElement('div');
   calendar.className = 's2g-calendar';
   calendar.innerHTML = `
@@ -121,6 +121,12 @@ function renderCalendar(input, panel, { weekStartsOn, showWeekNumbers, dayMarker
         <path d="m6 3 5 5-5 5" />
       </svg>`;
   }
+  const todayButton = todayLabel ? input.ownerDocument.createElement('button') : null;
+  if (todayButton) {
+    todayButton.type = 'button';
+    todayButton.textContent = todayLabel;
+    calendar.append(todayButton);
+  }
   let disconnect;
   const { min, max, error } = getDateLimits(input);
   const options = { min, max, locale: input.lang || undefined, weekStartsOn, showWeekNumbers };
@@ -129,10 +135,10 @@ function renderCalendar(input, panel, { weekStartsOn, showWeekNumbers, dayMarker
   function browse(cursor, focus) {
     const month = calendarMonth(cursor, options);
     disconnect?.();
-    disconnect = connectCalendarNavigation(header, month, browse);
+    disconnect = connectCalendarNavigation(header, month, browse, todayButton);
     const grid = dayGrid(input, panel, month, browse, error, dayMarker);
     calendar.querySelector('table')?.remove();
-    calendar.append(grid);
+    header.after(grid);
     const active = grid.querySelector('[tabindex="0"]');
     if (focus) active.focus();
     else active.autofocus = true;

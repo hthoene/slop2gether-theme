@@ -37,6 +37,7 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
     {
       weekStartsOn: 1,
       showWeekNumbers: true,
+      todayLabel: 'Today',
       dayMarker: (date) => (date === '2027-06-11' ? 'Opening day' : undefined),
     },
   );
@@ -56,6 +57,10 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   week boundaries. ISO week numbers appear only for a Monday start. The W column shows
   the ISO week year when it differs from the displayed year, such as week 53 of 2026
   on January 1, 2027.
+- Set `todayLabel` in the same options or as a React prop to add a localized button below
+  the grid. It closes the month and year chooser and focuses the local current day without
+  selecting it or changing the draft. The button is disabled outside `min` and `max`.
+  Within those bounds, unavailable days can still receive focus.
 - Pass `dayMarker(date)` in the same options or as a React prop. Return a short localized
   event description for a `YYYY-MM-DD` date or `undefined` for no event. As in
   [Calendar](calendar.md#mark-days-with-events), nonblank descriptions add a bar above
@@ -87,6 +92,7 @@ export function VisitDate() {
         name="visit"
         weekStartsOn={1}
         showWeekNumbers
+        todayLabel="Today"
         dayMarker={(date) => (date === '2027-06-11' ? 'Opening day' : undefined)}
         min="2027-06-01"
         max="2027-06-30"

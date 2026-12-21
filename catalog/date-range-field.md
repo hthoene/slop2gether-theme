@@ -53,6 +53,7 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
   const calendar = {
     weekStartsOn: 1,
     showWeekNumbers: true,
+    todayLabel: 'Today',
     dayMarker: (date) => (date === '2027-06-11' ? 'Team meeting' : undefined),
   };
   connectDateField(start, undefined, isWeekend, calendar);
@@ -77,6 +78,8 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
 - Both calendars use the same `weekStartsOn` and `showWeekNumbers` props in React.
   In HTML pass the same options to both connections. The default follows the locale and
   hides week numbers. Enable `showWeekNumbers` with `weekStartsOn={1}` for ISO weeks.
+- Set `todayLabel` to add a button in both calendars that focuses today without changing
+  either draft. The button is disabled when today falls outside `min` and `max`.
 - Pass `dayMarker(date)` to describe events in both calendars. A nonblank description
   marks the day with a bar and supplies its accessible description. Explain the bar near
   the fields. Markers leave endpoint and interior date checks unchanged.
@@ -103,6 +106,7 @@ export function ReportingPeriod() {
       dayCount
       weekStartsOn={1}
       showWeekNumbers
+      todayLabel="Today"
       dayMarker={(date) => (date === '2027-06-11' ? 'Team meeting' : undefined)}
       minDays={3}
       maxDays={7}
