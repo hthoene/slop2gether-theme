@@ -1,0 +1,17 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-responsive-grid {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  &:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, var(--s2g-grid-min-width, 16rem)), 1fr)
+    );
+    gap: var(--s2g-grid-gap, var(--s2g-space-4));
+  }
+
+  & > * {
+    min-inline-size: 0;
+  }
+}
