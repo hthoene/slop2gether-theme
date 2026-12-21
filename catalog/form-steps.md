@@ -9,8 +9,10 @@ technology.
 <div data-s2g-theme="daylight">
   <ol class="s2g-form-steps" role="list" aria-label="Event details">
     <li>
-      <span aria-hidden="true">✓</span>
-      <span>Event<small>Completed</small></span>
+      <button type="button">
+        <span aria-hidden="true">✓</span>
+        <span><span>Event</span><small>Completed</small></span>
+      </button>
     </li>
     <li aria-current="step">
       <span aria-hidden="true">2</span>
@@ -24,8 +26,11 @@ technology.
 </div>
 ```
 
-- Keep the list out of the Tab order. Use separate Back and Next buttons operable with
-  Tab, Shift+Tab, Enter and Space. Make Back a non-submit button.
+- For display only, omit the button and keep its contents in the list item. To allow direct
+  return, wrap only completed steps in buttons and handle their clicks in the application.
+  Keep current and upcoming steps static.
+- Provide separate Back and Next buttons. Use Tab and Shift+Tab to reach buttons and Enter
+  or Space to activate them. Only Next should submit the form.
 - After navigation, focus the new step's heading or first field and include the step number
   and total in its label. Keep drafts above the changing content so returning restores edits.
 - Steps wrap to fit and stack below 23rem of available width. Long labels wrap within the item.
@@ -34,16 +39,26 @@ technology.
 ## React
 
 ```tsx
+import { useState } from 'react';
 import { FormSteps } from '@slop2gether/react/form-steps';
 
-<FormSteps
-  aria-label="Event details"
-  steps={['Event', 'Venue', 'Review']}
-  current={2}
-  labels={{ completed: 'Done', current: 'In progress', upcoming: 'Next up' }}
-/>;
+function EventProgress() {
+  const [step, setStep] = useState(2);
+  return (
+    <FormSteps
+      aria-label="Event details"
+      steps={['Event', 'Venue', 'Review']}
+      current={step}
+      onStepChange={setStep}
+      labels={{ completed: 'Done', current: 'In progress', upcoming: 'Next up' }}
+    />
+  );
+}
 ```
 
 `current` is one-based. Earlier steps count as completed and later steps as upcoming.
+Pass `onStepChange` to receive the one-based number of a completed step and update `current`
+in the form. Omit the callback for a display-only list.
+
 Out-of-range integers are clamped to the list, invalid numbers select the first step and an
 empty list renders nothing. The ref and native attributes target the ordered list.

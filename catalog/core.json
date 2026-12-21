@@ -116,7 +116,7 @@
     },
     {
       "name": "FormSteps",
-      "useWhen": "Show completed, current and upcoming steps in a multi-step form.",
+      "useWhen": "Show current and upcoming steps in a multi-step form and optionally return to completed steps.",
       "selector": ".s2g-form-steps",
       "spec": "form-steps.md"
     },

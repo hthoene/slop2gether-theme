@@ -39,8 +39,28 @@ function ReviewDetails({ values, onEdit }: { values: string[]; onEdit: (step: nu
   );
 }
 
-function FormStepsDemo() {
+function useStepNavigation() {
   const [{ step, editing }, navigate] = useState({ step: 1, editing: false });
+
+  function editStep(target: number) {
+    navigate({ step: target, editing: editing || step === steps.length });
+  }
+
+  function next() {
+    if (step < steps.length) {
+      navigate({ step: editing ? steps.length : step + 1, editing: false });
+    }
+  }
+
+  function back() {
+    navigate({ step: step - 1, editing: false });
+  }
+
+  return { step, editing, editStep, next, back };
+}
+
+function FormStepsDemo() {
+  const { step, editing, editStep, next, back } = useStepNavigation();
   const [eventName, setEventName] = useState('');
   const [venue, setVenue] = useState('');
   const { field, review } = useStepFocus(step);
@@ -51,12 +71,10 @@ function FormStepsDemo() {
       className="field-demo"
       onSubmit={(event) => {
         event.preventDefault();
-        if (step < steps.length) {
-          navigate({ step: editing ? steps.length : step + 1, editing: false });
-        }
+        next();
       }}
     >
-      <FormSteps aria-label="Event details" steps={steps} current={step} />
+      <FormSteps aria-label="Event details" steps={steps} current={step} onStepChange={editStep} />
       {step === steps.length ? (
         <>
           <h3 ref={review} tabIndex={-1}>
@@ -64,7 +82,7 @@ function FormStepsDemo() {
           </h3>
           <ReviewDetails
             values={[eventName || 'Untitled event', venue || 'To be confirmed']}
-            onEdit={(step) => navigate({ step, editing: true })}
+            onEdit={editStep}
           />
         </>
       ) : (
@@ -78,7 +96,7 @@ function FormStepsDemo() {
         </FormField>
       )}
       <div className="row">
-        <Button disabled={step === 1} onClick={() => navigate({ step: step - 1, editing: false })}>
+        <Button disabled={step === 1} onClick={back}>
           Back
         </Button>
         {step < steps.length && (
