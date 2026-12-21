@@ -7,12 +7,13 @@ import { classes, type ControlProps } from './control.js';
 
 export type FormattedNumberProps = Omit<ControlProps<'bdi'>, 'children'> & {
   value: FormattedNumberValue;
+  missingLabel?: string;
   locale?: string;
   options?: Intl.NumberFormatOptions;
 };
 
 export const FormattedNumber = forwardRef<HTMLElement, FormattedNumberProps>(
-  function FormattedNumber({ value, locale, options, className, ...props }, ref) {
+  function FormattedNumber({ value, locale, options, missingLabel, className, ...props }, ref) {
     return (
       <bdi
         lang={locale}
@@ -21,7 +22,7 @@ export const FormattedNumber = forwardRef<HTMLElement, FormattedNumberProps>(
         ref={ref}
         className={classes('s2g-formatted-number', className)}
       >
-        {formatNumber(value, locale, options)}
+        {formatNumber(value, locale, options, missingLabel)}
       </bdi>
     );
   },

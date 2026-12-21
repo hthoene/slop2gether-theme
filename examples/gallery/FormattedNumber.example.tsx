@@ -75,8 +75,39 @@ function SalesTable({ locale, arabic }: { locale: string; arabic: boolean }) {
             />
           </td>
         </tr>
+        <FulfillmentRows locale={locale} arabic={arabic} />
       </tbody>
     </DataTable>
+  );
+}
+
+function FulfillmentRows({ locale, arabic }: { locale: string; arabic: boolean }) {
+  const missing = {
+    lang: arabic ? 'ar' : 'en',
+    missingLabel: arabic ? 'لا توجد بيانات' : 'No data',
+  };
+
+  return (
+    <>
+      <tr>
+        <th scope="row">{arabic ? 'الطلبات الملغاة' : 'Canceled orders'}</th>
+        <td data-numeric>
+          <FormattedNumber value={0} locale={locale} />
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">{arabic ? 'المرتجعات' : 'Returns'}</th>
+        <td data-numeric>
+          <FormattedNumber value={null} locale={locale} {...missing} />
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">{arabic ? 'رسوم الشحن' : 'Shipping fees'}</th>
+        <td data-numeric>
+          <FormattedNumber value={[0, NaN]} locale={locale} options={euros} {...missing} />
+        </td>
+      </tr>
+    </>
   );
 }
 
