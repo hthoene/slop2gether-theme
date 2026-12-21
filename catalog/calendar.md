@@ -26,6 +26,7 @@ export function Visit() {
         showEventList
         dayMarker={(day) => (day === '2028-02-14' ? 'Team meeting' : undefined)}
         isDateDisabled={(day) => day === '2028-02-18'}
+        disabledReason={() => 'Closed for maintenance'}
         value={date}
         onValueChange={setDate}
       />
@@ -66,6 +67,13 @@ export function Visit() {
   move a month (Shift for a year), clamping to the last day of shorter months.
   Arrow navigation stays within the bounds. Unavailable days inside them can receive
   focus. Click, tap, Enter or Space selects an available day.
+
+### Explain unavailable dates
+
+Pass `disabledReason(date)` to return a short, localized explanation for an in-bounds date
+blocked by `isDateDisabled`. Return `undefined` or blank text to omit a reason. The reason
+does not affect availability. Hover, focus or tap a blocked day to see its reason below the
+grid without changing the selection. Screen readers can announce both the event and the reason.
 
 ### Mark days with events
 
@@ -196,7 +204,11 @@ Render `month.label`, `month.weekdays` and `month.weeks` using each item's `text
 (-1 elsewhere). Mark unavailable buttons `aria-disabled="true"` and guard activation.
 Also set `disabled` on days with `outside: true` to enforce the bounds.
 For marked days, set `aria-description` on the day button to the event description.
-Remove the attribute for unmarked days. Keep the date in `aria-label`.
+Append any reason to that description. For a reason alone, use `aria-description` with
+`data-event="false"` to omit the event bar. Otherwise omit empty descriptions.
+Keep the date in `aria-label`. For stable height, stack the month's reasons as spans in a
+`p` with `aria-hidden="true"` below the grid. Set `data-active="false"` on each span except
+the one for the hovered, focused or tapped day.
 For a visible event list, append a `dl` labeled with `month.label` after the controls. For each
 marked day, wrap a `dt` (day text with the full date as `aria-label`) and a `dd` (description)
 in a `div`. Update the list when the displayed month changes.
