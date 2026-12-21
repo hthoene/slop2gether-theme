@@ -6,6 +6,7 @@ import {
   FormField,
   SegmentedControl,
   SidebarItem,
+  Switch,
   Tabs,
   TextField,
 } from '@slop2gether/react';
@@ -105,11 +106,55 @@ const placements = [
   { value: 'end', label: 'End' },
 ] as const;
 
+const newsletterFields = [
+  { label: 'Title', value: 'Studio notes' },
+  { label: 'Subject', value: 'Inside the print studio' },
+  { label: 'Preview text', value: 'A new series of botanical prints' },
+  { label: 'Sender name', value: 'North Studio' },
+  { label: 'Reply address', value: 'hello@example.com' },
+  { label: 'Greeting', value: 'Hello from the studio,' },
+  { label: 'Headline', value: 'From sketchbook to screen print' },
+  { label: 'Link text', value: 'Explore the collection' },
+  { label: 'Sign-off', value: 'The studio team' },
+];
+
+function NewsletterBody({
+  draft,
+  setDraft,
+}: {
+  draft: typeof newsletterFields;
+  setDraft: (fields: typeof newsletterFields) => void;
+}) {
+  return (
+    <div className="s2g-dialog-body">
+      <h2 className="s2g-dialog-title" id="edit-title">
+        Newsletter details
+      </h2>
+      <p className="s2g-dialog-description" id="newsletter-details">
+        Close, press Escape or tap outside to keep your draft without saving.
+      </p>
+      {draft.map(({ label, value }, index) => (
+        <FormField key={label} label={label}>
+          <TextField
+            value={value}
+            required
+            onChange={(event) => {
+              const next = { label, value: event.currentTarget.value };
+              setDraft(draft.map((field, i) => (i === index ? next : field)));
+            }}
+          />
+        </FormField>
+      ))}
+    </div>
+  );
+}
+
 export function DialogDemo() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [placement, setPlacement] = useState('end');
-  const [title, setTitle] = useState('Studio notes');
-  const [draft, setDraft] = useState(title);
+  const [sticky, setSticky] = useState(true);
+  const [saved, setSaved] = useState(newsletterFields);
+  const [draft, setDraft] = useState(saved);
   return (
     <>
       <div className="field-demo">
@@ -119,32 +164,28 @@ export function DialogDemo() {
           value={placement}
           onValueChange={setPlacement}
         />
-        <Button onClick={() => dialog.current?.showModal()}>Edit title</Button>
+        <div className="settings">
+          <label>
+            Keep actions visible
+            <Switch checked={sticky} onChange={(event) => setSticky(event.currentTarget.checked)} />
+          </label>
+        </div>
+        <Button onClick={() => dialog.current?.showModal()}>Edit newsletter</Button>
       </div>
-      <p role="status">Title: {title}</p>
+      <p role="status">Title: {saved[0].value}</p>
       <Dialog
         ref={dialog}
+        stickyActions={sticky}
         placement={placements.find((item) => item.value === placement)?.value}
         aria-labelledby="edit-title"
         aria-describedby="newsletter-details"
       >
-        <h2 className="s2g-dialog-title" id="edit-title">
-          Newsletter details
-        </h2>
-        <p className="s2g-dialog-description" id="newsletter-details">
-          Sent every Friday to 348 subscribers.
-        </p>
-        <form className="s2g-dialog-form" method="dialog" onSubmit={() => setTitle(draft.trim())}>
-          <FormField
-            label="Title"
-            hint="Click or tap outside, press Escape or choose Close to keep your draft."
-          >
-            <TextField value={draft} required onChange={(event) => setDraft(event.target.value)} />
-          </FormField>
+        <form className="s2g-dialog-form" method="dialog" onSubmit={() => setSaved(draft)}>
+          <NewsletterBody draft={draft} setDraft={setDraft} />
           <div className="s2g-dialog-actions">
             <Button onClick={() => dialog.current?.requestClose()}>Close</Button>
-            <Button type="submit" variant="primary" disabled={!draft.trim()}>
-              Save
+            <Button type="submit" variant="primary" disabled={!draft[0].value.trim()}>
+              Save changes
             </Button>
           </div>
         </form>

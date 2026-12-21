@@ -2,7 +2,7 @@
   "components": [
     {
       "name": "Dialog",
-      "useWhen": "Confirm an action, view details in a side panel or edit a draft that survives dismissal.",
+      "useWhen": "Confirm an action, view details in a side panel or edit a draft that survives dismissal. Keep actions visible while scrolling long dialogs.",
       "selector": ".s2g-dialog",
       "spec": "dialog.md"
     },

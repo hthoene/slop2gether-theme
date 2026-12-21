@@ -74,14 +74,48 @@
   }
 
   &[open],
-  & .s2g-dialog-form {
+  & .s2g-dialog-form,
+  & .s2g-dialog-body {
     display: grid;
   }
 
   &,
-  & .s2g-dialog-form {
+  & .s2g-dialog-form,
+  & .s2g-dialog-body {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s2g-space-4);
+  }
+
+  @media (height >= 20rem) {
+    &[data-sticky-actions='true'] {
+      &[open],
+      & > .s2g-dialog-form:only-child {
+        display: flex;
+        flex-direction: column;
+        min-block-size: 0;
+      }
+
+      & > .s2g-dialog-form:only-child,
+      & .s2g-dialog-body {
+        flex: auto;
+      }
+
+      & .s2g-dialog-body {
+        align-content: start;
+        min-block-size: 7rem;
+        margin: calc(-1 * var(--s2g-space-2));
+        padding: var(--s2g-space-2);
+        overflow: auto;
+        scroll-padding-block: var(--s2g-space-2);
+      }
+
+      & .s2g-dialog-actions {
+        flex: none;
+        margin-block-start: 0;
+        padding-block-start: var(--s2g-space-4);
+        border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+      }
+    }
   }
 
   & .s2g-dialog-title {
