@@ -11,7 +11,7 @@ import { FieldActions } from './field-actions.js';
 
 export type { DateValidationMessages } from '@slop2gether/theme/components/date-field.mjs';
 
-export type DatePreset = { label: string; date: string };
+export type DatePreset = { label: string; date: string; disabledReason?: string };
 
 export type DateFieldProps = Omit<
   ControlProps<'input'>,
@@ -61,8 +61,9 @@ function DateActions({ input, field }: { input: DateInputRef; field: DateFieldPr
   return (
     <FieldActions
       className="s2g-date-presets"
-      presets={field.presets?.map(({ label, date }) => ({ label, value: date }))}
+      presets={field.presets?.map(({ date, ...preset }) => ({ ...preset, value: date }))}
       clearLabel={field.clearLabel}
+      onClear={selected ? () => selectDate(input.current!, '') : undefined}
       disabled={disabled || readOnly}
       value={selected ?? ''}
       onValueChange={(date) => selectDate(input.current!, date)}

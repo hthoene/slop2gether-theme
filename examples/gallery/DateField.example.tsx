@@ -54,6 +54,17 @@ function DateFieldDemo() {
   };
   const isDateDisabled = excludeClosed ? isClosed : undefined;
   const { error } = getDateLimits(limits, isDateDisabled, options.validationMessages);
+  const presets = (german ? germanVisits : visitDates).map(({ label, date }) => {
+    let disabledReason;
+    if (limits.max && date > limits.max) {
+      disabledReason = german ? 'Nur im Juni' : 'June only';
+    } else if (isDateDisabled?.(date)) {
+      disabledReason = german ? 'Geschlossen' : 'Campus closed';
+    } else if (alternate) {
+      disabledReason = german ? 'Nur jeden zweiten Tag' : 'Every other day only';
+    }
+    return { label, date, disabledReason };
+  });
   const period = german ? '1.–30. Juni 2027 (JJJJ-MM-TT).' : 'June 1–30, 2027 (YYYY-MM-DD).';
   const prompt = german
     ? 'JJJJ-MM-TT eingeben oder den Kalender öffnen.'
@@ -83,7 +94,7 @@ function DateFieldDemo() {
           pickerLabel={german ? 'Kalender für Besuchsdatum öffnen' : undefined}
           name="visit"
           clearLabel={german ? 'Datum löschen' : 'Clear date'}
-          presets={german ? germanVisits : visitDates}
+          presets={presets}
           showEventList
           dayMarker={german ? germanVisitEvent : visitEvent}
           {...limits}

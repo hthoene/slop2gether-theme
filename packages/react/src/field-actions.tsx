@@ -1,54 +1,72 @@
-import { Button } from './button.js';
+import { useId } from 'react';
+import { Button, type ButtonProps } from './button.js';
 import { Stack } from './stack.js';
 
-type FieldActionsProps = {
+type FieldActionsProps<T> = {
   className: string;
-  presets?: readonly { label: string; value: string }[];
+  presets?: readonly { label: string; value: T; disabledReason?: string }[];
   clearLabel?: string;
+  onClear?: () => void;
   disabled?: boolean;
-  value: string;
-  onValueChange: (value: string) => void;
-  isAvailable: (value: string) => boolean;
-  isEqual?: (left: string, right: string) => boolean;
+  value: T;
+  onValueChange: (value: T) => void;
+  isAvailable: (value: T) => boolean;
+  isEqual?: (left: T, right: T) => boolean;
 };
 
-export function FieldActions({
+function PresetButton({ reason, ...props }: ButtonProps & { reason?: string }) {
+  const id = useId();
+  if (!reason) return <Button {...props} />;
+
+  return (
+    <Stack align="center" gap="small">
+      <Button {...props} aria-describedby={id} />
+      <small id={id}>
+        <bdi>{reason}</bdi>
+      </small>
+    </Stack>
+  );
+}
+
+export function FieldActions<T>({
   className,
   presets = [],
   clearLabel,
+  onClear,
   disabled,
   value,
   onValueChange,
   isAvailable,
   isEqual = Object.is,
-}: FieldActionsProps) {
+}: FieldActionsProps<T>) {
   const clearText = clearLabel?.trim();
   if (!presets.length && !clearText) return null;
   const current = presets.findIndex((preset) => isEqual(preset.value, value));
 
+  let align: 'start' | undefined;
+  const actions = presets.map(({ label, value, disabledReason }, index) => {
+    const available = isAvailable(value);
+    const active = available && current === index;
+    const reason = available ? undefined : disabledReason?.trim();
+    if (reason) align = 'start';
+    return (
+      <PresetButton
+        key={label}
+        disabled={disabled || !available}
+        reason={reason}
+        variant={active ? 'primary' : 'secondary'}
+        aria-current={active || undefined}
+        onClick={() => onValueChange(value)}
+      >
+        {label}
+      </PresetButton>
+    );
+  });
   return (
-    <Stack className={className} direction="row" gap="small">
-      {presets.map(({ label, value }, index) => {
-        const available = isAvailable(value);
-        const active = available && current === index;
-        return (
-          <Button
-            key={label}
-            disabled={disabled || !available}
-            aria-current={active || undefined}
-            variant={active ? 'primary' : 'secondary'}
-            onClick={() => onValueChange(value)}
-          >
-            {label}
-          </Button>
-        );
-      })}
+    <Stack className={className} direction="row" gap="small" align={align}>
+      {actions}
       {clearText && (
-        <Button
-          disabled={disabled}
-          aria-disabled={!value || undefined}
-          onClick={value ? () => onValueChange('') : undefined}
-        >
+        <Button disabled={disabled} aria-disabled={!onClear || undefined} onClick={onClear}>
           {clearText}
         </Button>
       )}

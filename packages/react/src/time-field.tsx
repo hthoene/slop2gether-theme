@@ -16,7 +16,7 @@ export type { TimeValidationMessages } from '@slop2gether/theme/components/time-
 
 export type TimePickerLabels = PickerText & Pick<ControlProps<'div'>, 'lang' | 'dir'>;
 
-export type TimePreset = { label: string; value: string };
+export type TimePreset = { label: string; value: string; disabledReason?: string };
 
 export type TimeFieldProps = Omit<
   ControlProps<'input'>,
@@ -106,6 +106,7 @@ function useTimeField(field: TimeFieldProps) {
       className="s2g-time-presets"
       presets={presets}
       clearLabel={clearLabel}
+      onClear={(value ?? draft) ? () => choose('') : undefined}
       disabled={disabled || readOnly}
       value={value ?? draft}
       onValueChange={choose}

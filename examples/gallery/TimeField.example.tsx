@@ -11,8 +11,15 @@ const limits = {
   step: 900,
 };
 
+const reasons: Record<string, { booked: string; lunch: string }> = {
+  en: { booked: 'Already booked', lunch: 'Lunch break' },
+  de: { booked: 'Bereits gebucht', lunch: 'Mittagspause' },
+  ar: { booked: 'محجوز مسبقًا', lunch: 'استراحة الغداء' },
+};
+
 function TimeFieldDemo() {
   const picker = useTimePickerLanguage();
+  const { booked, lunch } = reasons[picker.pickerLabels?.lang ?? 'en'];
   const [time, setTime] = useState('11:30');
   const error = time
     ? getTimeError(time, limits, picker.validationMessages)
@@ -35,9 +42,9 @@ function TimeFieldDemo() {
           clearLabel="Clear time"
           presets={[
             { label: 'Opening · 09:00', value: '09:00' },
-            { label: 'Booked · 11:15', value: '11:15' },
+            { label: 'Morning · 11:15', value: '11:15', disabledReason: booked },
             { label: 'Morning · 11:30', value: '11:30' },
-            { label: 'Lunch · 12:30', value: '12:30' },
+            { label: 'Midday · 12:30', value: '12:30', disabledReason: lunch },
             { label: 'Afternoon · 14:00', value: '14:00' },
           ]}
           {...limits}
