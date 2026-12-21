@@ -30,7 +30,7 @@
     block-size: var(--s2g-icon-size);
   }
 
-  &:enabled:hover {
+  &:enabled:not(:where([aria-disabled='true'])):hover {
     background: var(--s2g-surface-sunken);
 
     @media (prefers-reduced-motion: no-preference) {
@@ -48,7 +48,7 @@
     background: var(--s2g-primary);
     color: var(--s2g-on-primary);
 
-    &:enabled:hover {
+    &:enabled:not(:where([aria-disabled='true'])):hover {
       background: var(--s2g-primary-hover);
     }
   }
@@ -57,13 +57,18 @@
     background: var(--s2g-danger);
     color: var(--s2g-on-danger);
 
-    &:enabled:hover {
+    &:enabled:not(:where([aria-disabled='true'])):hover {
       background: var(--s2g-danger-hover);
     }
   }
 
-  &:enabled:active {
+  &:enabled:not(:where([aria-disabled='true'])):active {
     border-color: currentColor;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.6;
   }
 
   &:is(:disabled, [aria-disabled='true'])[aria-busy='true'] {
