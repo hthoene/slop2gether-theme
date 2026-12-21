@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { readExamples } from '../../packages/theme/bin/search.mjs';
@@ -88,6 +88,7 @@ if (import.meta.main) {
     'Interrupted save': 'interrupted-save.tsx',
     'Keyboard shortcuts': 'keyboard-shortcuts.tsx',
     'List and detail': 'list-detail.tsx',
+    'Magazine feature': 'magazine-feature.tsx',
     'Metrics dashboard': 'metrics-dashboard.tsx',
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
@@ -110,6 +111,7 @@ if (import.meta.main) {
   }
   const dist = join(import.meta.dirname, 'dist');
   mkdirSync(dist, { recursive: true });
+  cpSync(join(import.meta.dirname, 'earthrise'), join(dist, 'earthrise'), { recursive: true });
   writeFileSync(
     join(dist, 'examples.ts'),
     [

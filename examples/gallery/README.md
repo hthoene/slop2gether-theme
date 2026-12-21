@@ -41,6 +41,19 @@ Copy [WebsiteHomepage](website-homepage.tsx) and [NorthPoint](north-point.tsx) i
 directory in your themed React app. Replace the artwork, contact details and event, including
 the calendar times in UTC. On a standalone page use `h1` for the print and `h2` for the workshop.
 
+## Magazine feature template
+
+Choose **Templates** or open `#example-magazine-feature`. Follow the two exposures of Earthrise
+and use the closing links to hear the crew and explore NASA’s reconstruction.
+
+Copy [MagazineFeature](magazine-feature.tsx) into your themed React app and serve the
+[earthrise](earthrise/) directory beside the page. Render `<MagazineFeature />` inside
+`main` for a standalone article. The gallery sets `embedded` to fit its heading hierarchy.
+When replacing the photographs, update their dimensions, descriptions, captions and credits.
+The two local photographs are by Bill Anders / NASA, from
+[Apollo 8 Earthrise](https://www.nasa.gov/image-article/apollo-8-earthrise/) and
+[Earthrise Revisited](https://science.nasa.gov/earth/earth-observatory/earthrise-revisited-82693/).
+
 ## Event website template
 
 Choose **Templates** or open `#example-event-website`. Follow **Programme** to find each

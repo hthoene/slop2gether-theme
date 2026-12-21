@@ -22,6 +22,7 @@ import { FileUpload } from './file-upload';
 import { InterruptedSaveDemo } from './interrupted-save';
 import { KeyboardShortcutsDemo } from './keyboard-shortcuts';
 import { ListDetailDemo } from './list-detail';
+import { MagazineFeature } from './magazine-feature';
 import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
@@ -232,6 +233,17 @@ const templateCards = [
     useWhen: 'Separate the inks in a linocut, find the workshop and download a calendar reminder.',
     icon: 'M3 4h18v16H3z M3 9h18 M6 13h4 M6 16h3 M13 16l2-3 3 3z',
     render: WebsiteHomepage,
+  },
+  {
+    name: 'Magazine feature',
+    group: 'Templates',
+    id: 'example-magazine-feature',
+    fullWidth: true,
+    selector:
+      'MagazineFeature ArticleHeader Prose Figure Quotation RelatedReading website reportage photography',
+    useWhen: 'Read how Apollo 8 captured Earthrise on two rolls of film and hear the crew on tape.',
+    icon: 'M3 4h18v16H3z M6 8h5 M6 11h4 M14 7h4v5h-4z M6 16h12',
+    render: () => <MagazineFeature embedded />,
   },
   {
     name: 'Event website',
