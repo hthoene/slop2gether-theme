@@ -7,49 +7,83 @@ export type BarChartItem = {
   value: number;
 };
 
-export type BarChartProps = Omit<ControlProps<'dl'>, 'children'> & {
+export type BarChartSeries = {
+  label: string;
   items: readonly BarChartItem[];
+};
+
+export type BarChartProps = Omit<ControlProps<'dl'>, 'children'> & {
   min?: number;
   max?: number;
   formatValue?: (value: number) => string;
-};
+} & (
+    | { items: readonly BarChartItem[]; series?: never }
+    | { series: readonly BarChartSeries[]; items?: never }
+  );
+
+function chartData(series: readonly BarChartSeries[], min: number, max: number) {
+  const categories = new Map<string, { label: string; values: number[] }>();
+  let lower = Number.isFinite(min) ? Math.min(0, min) : 0;
+  let upper = Number.isFinite(max) ? Math.max(0, max) : 0;
+
+  series.forEach(({ items }, index) => {
+    for (const { id, label, value } of items) {
+      const category = categories.get(id) ?? { label, values: [] };
+      category.values[index] = value;
+      categories.set(id, category);
+      if (!Number.isFinite(value)) continue;
+      lower = Math.min(lower, value);
+      upper = Math.max(upper, value);
+    }
+  });
+  return { categories, lower, upper };
+}
+
+function barStyle(value: number): ControlProps<'div'>['style'] {
+  return { '--s2g-bar-chart-value': Number.isFinite(value) ? value : 0 };
+}
 
 export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function BarChart(
-  { items, min = 0, max = 0, formatValue = String, className, style, ...props },
+  { items, series, min = 0, max = 0, formatValue = String, className, style, ...props },
   ref,
 ) {
-  if (!items.length) return null;
-
-  let lower = Math.min(0, min);
-  let upper = Math.max(0, max);
-  for (const { value } of items) {
-    if (!Number.isFinite(value)) continue;
-    lower = Math.min(lower, value);
-    upper = Math.max(upper, value);
-  }
+  const { categories, lower, upper } = chartData(items ? [{ label: '', items }] : series, min, max);
+  if (!categories.size) return null;
 
   const scale: ControlProps<'dl'>['style'] = {
     ...style,
     '--s2g-bar-chart-min': lower,
     '--s2g-bar-chart-max': upper === lower ? 1 : upper,
   };
+  const display = (value: number) => (Number.isFinite(value) ? formatValue(value) : '—');
 
   return (
-    <dl {...props} className={classes('s2g-bar-chart', className)} style={scale} ref={ref}>
-      {items.map(({ id, label, value }) => {
-        const valid = Number.isFinite(value);
-        const row: ControlProps<'div'>['style'] = { '--s2g-bar-chart-value': valid ? value : 0 };
-        return (
-          <div key={id} style={row}>
-            <dt>
-              <bdi>{label}</bdi>
-            </dt>
+    <dl
+      {...props}
+      className={classes('s2g-bar-chart', className)}
+      data-grouped={series ? true : undefined}
+      style={scale}
+      ref={ref}
+    >
+      {[...categories].map(([id, { label, values }]) => (
+        <div key={id} style={series ? undefined : barStyle(values[0])}>
+          <dt>
+            <bdi>{label}</bdi>
+          </dt>
+          {series ? (
+            series.map((entry, index) => (
+              <dd key={entry.label} data-series={index + 1} style={barStyle(values[index])}>
+                <bdi>{entry.label}</bdi>
+                <bdi>{display(values[index])}</bdi>
+              </dd>
+            ))
+          ) : (
             <dd>
-              <bdi>{valid ? formatValue(value) : '—'}</bdi>
+              <bdi>{display(values[0])}</bdi>
             </dd>
-          </div>
-        );
-      })}
+          )}
+        </div>
+      ))}
     </dl>
   );
 });

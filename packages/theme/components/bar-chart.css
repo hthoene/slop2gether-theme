@@ -8,23 +8,56 @@
   margin: 0;
   overflow-wrap: anywhere;
 
-  & > div {
+  & dt {
+    font-weight: var(--s2g-weight-medium);
+  }
+
+  & dd {
+    margin: 0;
+    text-align: end;
+    font-weight: var(--s2g-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &[data-grouped] > div {
+    display: grid;
+    gap: var(--s2g-space-2);
+    min-inline-size: 0;
+
+    & > dt {
+      font-weight: var(--s2g-weight-semibold);
+    }
+
+    & > dd {
+      font-size: var(--s2g-font-size-sm);
+
+      & > bdi:first-child {
+        color: var(--s2g-text-secondary);
+        font-weight: var(--s2g-weight-medium);
+        text-align: start;
+      }
+    }
+
+    & > [data-series='2'] {
+      --series-color: var(--s2g-attention-text);
+    }
+
+    & > [data-series='3'] {
+      --series-color: var(--s2g-success);
+    }
+
+    & > [data-series='4'] {
+      --series-color: var(--s2g-text);
+    }
+  }
+
+  &:not([data-grouped]) > div,
+  &[data-grouped] > div > dd {
     display: grid;
     grid-template-columns: minmax(0, 1fr) fit-content(50%);
     align-items: baseline;
     gap: var(--s2g-space-1) var(--s2g-space-3);
     min-inline-size: 0;
-
-    & > dt {
-      font-weight: var(--s2g-weight-medium);
-    }
-
-    & > dd {
-      margin: 0;
-      text-align: end;
-      font-weight: var(--s2g-weight-semibold);
-      font-variant-numeric: tabular-nums;
-    }
 
     &::before,
     &::after {
@@ -41,7 +74,7 @@
 
       margin-inline-start: calc(100% * (min(0, var(--value)) - var(--lower)) / var(--range));
       inline-size: calc(100% * max(var(--value), -1 * var(--value)) / var(--range));
-      background: var(--s2g-bar-chart-fill, var(--s2g-accent-text));
+      background: var(--s2g-bar-chart-fill, var(--series-color, var(--s2g-accent-text)));
 
       @media (prefers-reduced-motion: no-preference) {
         transition:
