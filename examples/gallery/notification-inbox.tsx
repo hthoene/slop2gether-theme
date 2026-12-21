@@ -109,16 +109,29 @@ function InboxActions({
   );
 }
 
-function EmptyInbox({ searching, hasItems }: { searching: boolean; hasItems: boolean }) {
-  if (searching) {
+function EmptyInbox({ searching, hiddenBy }: { searching: boolean; hiddenBy?: string }) {
+  if (hiddenBy === 'read') {
     return (
       <EmptyState
         headingAs="h3"
-        heading={hasItems ? 'No unread matches' : 'No matching notifications'}
+        heading={searching ? 'No matches marked as read' : 'No notifications marked as read'}
         description={
-          hasItems
+          searching
+            ? 'Choose Unread to see matching notifications.'
+            : 'Notifications you mark as read will appear here.'
+        }
+      />
+    );
+  }
+  if (hiddenBy === 'unread') {
+    return (
+      <EmptyState
+        headingAs="h3"
+        heading={searching ? 'No unread matches' : 'No unread notifications'}
+        description={
+          searching
             ? 'Choose All to see matching notifications you’ve already read.'
-            : 'Try another sender or message, or clear the search.'
+            : 'You’re all caught up. Choose All to revisit earlier notifications.'
         }
       />
     );
@@ -126,10 +139,10 @@ function EmptyInbox({ searching, hasItems }: { searching: boolean; hasItems: boo
   return (
     <EmptyState
       headingAs="h3"
-      heading={hasItems ? 'No unread notifications' : 'No notifications yet'}
+      heading={searching ? 'No matching notifications' : 'No notifications yet'}
       description={
-        hasItems
-          ? 'You’re all caught up. Choose All to revisit earlier notifications.'
+        searching
+          ? 'Try another sender or message, or clear the search.'
           : 'New notifications will appear here.'
       }
     />
@@ -149,13 +162,14 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
   const matches = notifications.filter(({ sender, message }) =>
     patterns.every((pattern) => pattern.test(sender) || pattern.test(message)),
   );
-  const unread = matches.filter((item) => !item.read);
-  const visible = view === 'all' ? matches : unread;
+  const showingRead = view === 'read';
+  const visible = view === 'all' ? matches : matches.filter((item) => item.read === showingRead);
+  const unread = visible.filter((item) => !item.read);
   const readIds = new Set(notifications.filter((item) => item.read).map((item) => item.id));
   const restorable = lastBatch.filter((id) => readIds.has(id));
 
   function toggle(item: Notification) {
-    if (view === 'unread') {
+    if (view !== 'all') {
       const buttons = list.current?.querySelectorAll('button');
       const index = visible.indexOf(item);
       const next = buttons?.[index + 1] ?? buttons?.[index - 1];
@@ -197,14 +211,19 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
             items={[
               { value: 'all', label: 'All' },
               { value: 'unread', label: 'Unread' },
+              { value: 'read', label: 'Read' },
             ]}
           />
           <div role="status" style={{ margin: 0 }}>
-            <Badge variant={unread.length ? 'info' : 'success'}>
-              {searching
-                ? `${visible.length} shown · ${unread.length} unread`
-                : `${unread.length} unread`}
-            </Badge>
+            {showingRead ? (
+              <Badge>{`${visible.length} read`}</Badge>
+            ) : (
+              <Badge variant={unread.length ? 'info' : 'success'}>
+                {searching
+                  ? `${visible.length} shown · ${unread.length} unread`
+                  : `${unread.length} unread`}
+              </Badge>
+            )}
           </div>
         </Stack>
         <InboxActions
@@ -228,7 +247,7 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
           ))}
         </Stack>
       ) : (
-        <EmptyInbox searching={searching} hasItems={matches.length > 0} />
+        <EmptyInbox searching={searching} hiddenBy={matches.length ? view : undefined} />
       )}
     </Stack>
   );
