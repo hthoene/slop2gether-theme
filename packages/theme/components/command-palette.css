@@ -20,6 +20,21 @@
     overscroll-behavior: contain;
   }
 
+  & .s2g-command-pin {
+    align-self: center;
+    border-color: transparent;
+    color: var(--s2g-text-secondary);
+
+    &[data-pinned='true'] {
+      color: var(--s2g-text);
+      background: var(--s2g-surface-sunken);
+    }
+
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--s2g-focus-width));
+    }
+  }
+
   & .s2g-command-results:has(.s2g-command-pin) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -41,21 +56,6 @@
     & > [role='toolbar'],
     & > .s2g-command-pin {
       grid-column: 2;
-    }
-  }
-
-  & .s2g-command-pin {
-    align-self: center;
-    border-color: transparent;
-    color: var(--s2g-text-secondary);
-
-    &[data-pinned='true'] {
-      color: var(--s2g-text);
-      background: var(--s2g-surface-sunken);
-    }
-
-    &:focus-visible {
-      outline-offset: calc(-1 * var(--s2g-focus-width));
     }
   }
 
@@ -149,28 +149,6 @@
     color: var(--s2g-text);
   }
 
-  & .s2g-command-hints {
-    display: grid;
-
-    & > span {
-      grid-area: 1 / 1;
-    }
-
-    & > span + span {
-      visibility: hidden;
-    }
-  }
-
-  &:has(.s2g-command-pin:focus) .s2g-command-hints {
-    & > span:first-child {
-      visibility: hidden;
-    }
-
-    & > span + span {
-      visibility: visible;
-    }
-  }
-
   & .s2g-command-footer {
     display: flex;
     flex-wrap: wrap;
@@ -186,6 +164,28 @@
 
     & > button {
       margin-inline-start: auto;
+    }
+  }
+
+  & .s2g-command-hints {
+    display: grid;
+
+    & > span {
+      grid-area: 1 / 1;
+    }
+
+    & > span + span {
+      visibility: hidden;
+    }
+  }
+
+  &:has(.s2g-command-pin:focus) .s2g-command-hints {
+    & > span + span {
+      visibility: visible;
+    }
+
+    & > span:first-child {
+      visibility: hidden;
     }
   }
 }
