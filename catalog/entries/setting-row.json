@@ -1,0 +1,6 @@
+{
+  "name": "SettingRow",
+  "useWhen": "Pair a setting with its control and an optional description. In narrow settings panels the control moves below the text.",
+  "selector": ".s2g-setting-row",
+  "spec": "setting-row.md"
+}
