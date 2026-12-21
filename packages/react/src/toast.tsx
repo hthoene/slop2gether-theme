@@ -7,6 +7,7 @@ export type ToastProps = Omit<ControlProps<'div'>, 'children'> & {
   messageKey?: number;
   onDismiss: () => void;
   dismissLabel?: string;
+  dismissAll?: { label: string; onClick: () => void };
   action?: { label: string; onClick: () => void };
   children: string;
 };
@@ -18,59 +19,63 @@ export type ToastMessage = {
 
 type QueueState = {
   messages: ToastMessage[];
-  open: boolean;
   messageKey: number;
+  last?: { item: ToastMessage; multiple: boolean };
 };
 
-export function useToastQueue() {
-  const [{ messages, open, messageKey }, setQueue] = useState<QueueState>({
+export function useToastQueue({ dismissAllLabel }: { dismissAllLabel?: string } = {}) {
+  const [{ messages, messageKey, last }, setQueue] = useState<QueueState>({
     messages: [],
-    open: false,
     messageKey: 0,
   });
 
   const enqueue = useCallback((item: ToastMessage) => {
     setQueue((state) => ({
-      ...state,
-      messages: state.open ? [...state.messages, item] : [item],
-      open: true,
+      messages: [...state.messages, item],
+      messageKey: state.messageKey,
     }));
   }, []);
 
-  function onDismiss() {
+  function dismiss(all: boolean) {
     setQueue((state) => {
-      if (!state.open || state.messageKey !== messageKey) return state;
-      const remaining = state.messages.slice(1);
+      const current = state.messages[0];
+      if (!current || state.messageKey !== messageKey) return state;
+      const remaining = all ? [] : state.messages.slice(1);
       return {
-        // Keep the last message in the hidden toast to preserve its size as it fades.
-        messages: remaining.length ? remaining : state.messages,
-        open: remaining.length > 0,
+        messages: remaining,
         messageKey: state.messageKey + 1,
+        // Keep only the visible message and its controls in place during the fade.
+        last: remaining.length ? undefined : { item: current, multiple: state.messages.length > 1 },
       };
     });
   }
 
+  const dismissAll = () => dismiss(true);
+  const current = messages[0] ?? last?.item;
+  const multiple = last?.multiple ?? messages.length > 1;
   const toastProps: ToastProps = {
-    open,
+    open: messages.length > 0,
     messageKey,
-    onDismiss,
-    children: messages[0]?.message ?? '',
-    action: messages[0]?.action,
+    onDismiss: () => dismiss(false),
+    dismissAll:
+      multiple && dismissAllLabel ? { label: dismissAllLabel, onClick: dismissAll } : undefined,
+    children: current?.message ?? '',
+    action: current?.action,
   };
-  return { enqueue, count: open ? messages.length : 0, toastProps };
+  return { enqueue, dismissAll, count: messages.length, toastProps };
 }
 
-function ToastActions({
-  open,
-  action,
-  onDismiss,
-  dismissLabel = 'Dismiss message',
-}: Pick<ToastProps, 'open' | 'action' | 'onDismiss' | 'dismissLabel'>) {
+type ToastActionsProps = Pick<
+  ToastProps,
+  'open' | 'action' | 'onDismiss' | 'dismissLabel' | 'dismissAll'
+>;
+
+function ToastActions({ open, action, onDismiss, dismissLabel, dismissAll }: ToastActionsProps) {
   const previous = useRef<HTMLElement | null>(null);
 
-  function dismiss() {
+  function dismiss(callback = onDismiss) {
     previous.current?.focus({ preventScroll: true });
-    onDismiss();
+    callback();
   }
 
   return (
@@ -102,7 +107,12 @@ function ToastActions({
           {action.label}
         </Button>
       )}
-      <Button aria-label={dismissLabel} disabled={!open} onClick={dismiss}>
+      {dismissAll && (
+        <Button disabled={!open} onClick={() => dismiss(dismissAll.onClick)}>
+          {dismissAll.label}
+        </Button>
+      )}
+      <Button aria-label={dismissLabel} disabled={!open} onClick={() => dismiss()}>
         <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.5">
           <path d="M3 3l10 10M13 3 3 13" />
         </svg>
@@ -112,7 +122,7 @@ function ToastActions({
 }
 
 export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
-  { open, messageKey, onDismiss, dismissLabel, action, children, className, ...props },
+  { open, messageKey, onDismiss, dismissLabel, dismissAll, action, children, className, ...props },
   ref,
 ) {
   return (
@@ -129,7 +139,13 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
           <span aria-hidden="true">{children}</span>
         )}
       </span>
-      <ToastActions open={open} action={action} onDismiss={onDismiss} dismissLabel={dismissLabel} />
+      <ToastActions
+        open={open}
+        action={action}
+        onDismiss={onDismiss}
+        dismissLabel={dismissLabel ?? 'Dismiss message'}
+        dismissAll={dismissAll}
+      />
     </div>
   );
 });
