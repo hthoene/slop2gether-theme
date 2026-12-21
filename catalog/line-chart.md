@@ -5,6 +5,9 @@ Show a trend over time or compare named series in the same unit. Use
 Use a small number of lines so readers can follow them across intersections. Give each line a
 distinct stroke and marker, then repeat both in its column header.
 
+To compare readings against a target, draw a dotted line without markers. Repeat its pattern
+beside the target label and formatted value outside the plot so the text stays readable at any width.
+
 ## HTML
 
 Load `base.css` and `components/line-chart.css`. Hide the decorative plot and legend samples
@@ -17,6 +20,12 @@ focusable scroll region so the values remain accessible on narrow screens.
 <div data-s2g-theme="keynote">
   <figure class="s2g-line-chart">
     <figcaption>Outdoor temperature</figcaption>
+    <p>
+      <svg aria-hidden="true" width="36" height="14">
+        <line data-target="" x1="2" x2="34" y1="50%" y2="50%" />
+      </svg>
+      <span><bdi>Target</bdi> <bdi>8 °C</bdi></span>
+    </p>
     <div aria-hidden="true">
       <div><bdi>10 °C</bdi><bdi>0 °C</bdi></div>
       <svg>
@@ -25,6 +34,7 @@ focusable scroll region so the values remain accessible on narrow screens.
           <line x2="100%" y1="50%" y2="50%" />
           <line x2="100%" y1="100%" y2="100%" />
         </g>
+        <line data-target="" x2="100%" y1="20%" y2="20%" />
         <g data-series="1">
           <line x1="0%" y1="80%" x2="25%" y2="30%" />
           <line x1="25%" y1="30%" x2="100%" y2="60%" />
@@ -106,6 +116,7 @@ export function Temperature() {
       label="Outdoor temperature"
       min={0}
       max={10}
+      target={{ label: 'Target', value: 8 }}
       series={[
         { label: 'Today', items: today },
         { label: 'Yesterday', items: yesterday },
@@ -127,6 +138,9 @@ export function Temperature() {
 - Optional finite `min` and `max` extend the shared vertical scale. The range always includes
   all finite values. A constant value with no extra range is centered. Use `formatValue`
   for readings and scale labels.
+- Pass `target={{ label, value }}` with either data format. A finite target extends the scale
+  when needed and uses the same `formatValue` as readings. Nonfinite targets are ignored.
+  Set `--s2g-line-chart-target` to change the line and its legend sample together.
 - Supply `null` for a missing reading. Nonfinite values and times present only in other series
   also break the affected line and display `missingLabel` (default `No data`). With no finite
   readings the chart omits the plot. With no valid times it renders nothing.
