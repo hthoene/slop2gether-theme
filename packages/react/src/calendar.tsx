@@ -31,6 +31,14 @@ type Selection<T> = {
 
 type RangeConflict = (date: string, reason: string | undefined) => string;
 
+type RangeOptions = CalendarRangeLimits & {
+  dayCount?: DayCount;
+  rangeConflict?: RangeConflict;
+  previewDayLimits?: boolean;
+  minDaysError?: string;
+  maxDaysError?: string;
+};
+
 export type CalendarProps = Omit<ControlProps<'div'>, 'children' | 'defaultValue'> &
   CalendarOptions & {
     label: string;
@@ -42,15 +50,8 @@ export type CalendarProps = Omit<ControlProps<'div'>, 'children' | 'defaultValue
     isDateDisabled?: (date: string) => boolean;
     disabledReason?: (date: string) => string | undefined;
   } & (
-    | ({
-        mode?: 'single';
-        dayCount?: never;
-        rangeConflict?: never;
-        minDays?: never;
-        maxDays?: never;
-      } & Selection<string>)
-    | ({ mode: 'range'; dayCount?: DayCount; rangeConflict?: RangeConflict } & CalendarRangeLimits &
-        Selection<CalendarRange>)
+    | ({ mode?: 'single' } & { [K in keyof RangeOptions]?: never } & Selection<string>)
+    | ({ mode: 'range' } & RangeOptions & Selection<CalendarRange>)
   );
 
 function MonthArrow({ target }: { target: GridProps['month']['previous'] }) {
@@ -81,7 +82,8 @@ function CalendarView({
   showEventList,
   ...grid
 }: CalendarViewProps) {
-  const { month, browse, range, dayCount, rangeConflict } = grid;
+  const { month, browse, range, dayCount } = grid;
+  const showConflicts = grid.rangeConflict || grid.limitMessages;
   const cells = useCalendarCells(grid);
   const days = dayCount && range ? calendarRangeDays(cells.preview ?? range) : undefined;
   const format = typeof dayCount === 'function' ? dayCount : formatDayCount;
@@ -104,8 +106,8 @@ function CalendarView({
         <MonthArrow target={month.next} />
       </div>
       <CalendarGrid {...grid} cells={cells} />
-      {(dayCount || rangeConflict) && (
-        <output aria-atomic="true" data-range-conflict={rangeConflict ? '' : undefined}>
+      {(dayCount || showConflicts) && (
+        <output aria-atomic="true" data-range-conflict={showConflicts ? '' : undefined}>
           {cells.conflict || (days !== undefined && format(days, !!cells.preview))}
         </output>
       )}
@@ -192,6 +194,7 @@ type GridProps = ReturnType<typeof useCalendar> & {
   range?: CalendarRange;
   dayCount?: DayCount;
   rangeConflict?: RangeConflict;
+  limitMessages?: ReturnType<typeof dayLimitMessages>;
   nextRange: (date: string) => ReturnType<typeof calendarRangeDetails>;
   readOnly?: boolean;
   select: (date: string) => void;
@@ -248,29 +251,38 @@ function calendarDays({ month, dayMarker, isDateDisabled, disabledReason }: Grid
   return { markers, disabled, reasons };
 }
 
+function calendarPreview(props: GridProps, date: string) {
+  const sameDay = date === props.range?.start;
+  if (sameDay && !props.limitMessages) return {};
+  const { range, limit, disabledDate } = props.nextRange(date);
+  if (limit) return { conflict: props.limitMessages?.[limit].trim() };
+  if (disabledDate && props.rangeConflict) {
+    const reason = props.disabledReason?.(disabledDate)?.trim() || undefined;
+    return { conflict: props.rangeConflict(disabledDate, reason).trim() };
+  }
+  return { preview: range.end && !sameDay ? range : undefined };
+}
+
 function useCalendarCells(props: GridProps) {
-  const { range, month, readOnly, nextRange, navigate, browse } = props;
+  const { range, month, readOnly, navigate, browse } = props;
   const [target, setTarget] = useState('');
   const pending = !readOnly && range?.start && !range.end;
   const days = calendarDays(props);
   const track = pending || days.reasons.size > 0;
   if (!track && target) setTarget('');
   const date = target === 'focus' ? month.active : target;
-  const next =
-    pending && date && date !== range.start && !days.disabled.has(date)
-      ? nextRange(date)
-      : undefined;
-  const preview = next?.range.end ? next.range : undefined;
-  const blocked = next?.disabledDate;
-  const conflict =
-    blocked &&
-    props.rangeConflict?.(blocked, props.disabledReason?.(blocked)?.trim() || undefined).trim();
+  const { preview, conflict } =
+    pending && date && !days.disabled.has(date) ? calendarPreview(props, date) : {};
 
   return {
     ...days,
     target: date,
     preview,
     conflict,
+    select(day: string) {
+      if (props.limitMessages) setTarget('');
+      props.select(day);
+    },
     onBlur: () => setTarget(''),
     onFocus(day: string) {
       if (day !== month.active) browse(day);
@@ -293,7 +305,9 @@ function useCalendarCells(props: GridProps) {
         onPointerLeave(event: PointerEvent) {
           if (target !== day) return;
           const focused = event.currentTarget.closest('table')?.matches(':focus-within');
-          const restore = days.reasons.has(month.active) || (pending && props.rangeConflict);
+          const restore =
+            days.reasons.has(month.active) ||
+            (pending && (props.rangeConflict || props.limitMessages));
           setTarget(focused && restore ? 'focus' : '');
         },
       };
@@ -312,8 +326,8 @@ function dayDescription(cells: ReturnType<typeof useCalendarCells>, date: string
 }
 
 function CalendarGrid(props: GridProps & { cells: ReturnType<typeof useCalendarCells> }) {
-  const { month, focusDay, select, range } = props;
-  const { cellProps, onBlur, onFocus, onKeyDown } = props.cells;
+  const { month, focusDay, range } = props;
+  const { cellProps, onBlur, onFocus, onKeyDown, select } = props.cells;
   return (
     <table
       role="grid"
@@ -361,6 +375,22 @@ function CalendarGrid(props: GridProps & { cells: ReturnType<typeof useCalendarC
   );
 }
 
+function dayLimitMessages({ minDays, maxDays, minDaysError, maxDaysError }: RangeOptions) {
+  if (
+    ![minDays, maxDays].some((days) => days !== undefined && Number.isInteger(days) && days > 0)
+  ) {
+    return;
+  }
+  return {
+    tooShort: minDaysError ?? `Choose at least ${minDays} calendar days.`,
+    tooLong:
+      maxDaysError ??
+      (maxDays === 1
+        ? 'Choose the same start and end date.'
+        : `Choose up to ${maxDays} calendar days.`),
+  };
+}
+
 function useCalendarSelection({
   mode,
   value,
@@ -368,8 +398,11 @@ function useCalendarSelection({
   onValueChange,
   dayCount,
   rangeConflict,
+  previewDayLimits,
   minDays,
+  minDaysError,
   maxDays,
+  maxDaysError,
   isDateDisabled,
   disabledReason,
   ...props
@@ -402,6 +435,9 @@ function useCalendarSelection({
     nextRange,
     dayCount,
     rangeConflict,
+    limitMessages: previewDayLimits
+      ? dayLimitMessages({ minDays, maxDays, minDaysError, maxDaysError })
+      : undefined,
     select,
     isDateDisabled,
     disabledReason,

@@ -203,8 +203,8 @@ export function calendarRangeDetails(range, date, isDateDisabled, { minDays, max
   if (minDays !== undefined || maxDays !== undefined) {
     const days = calendarRangeDays({ start, end });
     if (days === undefined) return restart;
-    if (isDayCount(minDays) && days < minDays) return restart;
-    if (isDayCount(maxDays) && days > maxDays) return restart;
+    if (isDayCount(minDays) && days < minDays) return { ...restart, limit: 'tooShort' };
+    if (isDayCount(maxDays) && days > maxDays) return { ...restart, limit: 'tooLong' };
   }
   if (isDateDisabled) {
     const first = Date.parse(range.start);
