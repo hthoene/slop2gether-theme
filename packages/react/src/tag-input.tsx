@@ -2,7 +2,10 @@ import { forwardRef, type RefObject, useId, useImperativeHandle, useRef, useStat
 import { ActiveFilters } from './active-filters.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useTagPaste, type TagPasteProps } from './tag-paste.js';
 import { TextField } from './text-field.js';
+
+export type { TagPasteResult } from './tag-paste.js';
 
 type DraftFieldProps = Pick<
   ControlProps<'input'>,
@@ -24,7 +27,6 @@ type EditorProps = DraftFieldProps & {
   value: readonly string[];
   onValueChange: (value: string[]) => void;
   addLabel?: string;
-  pasteLines?: boolean;
 };
 
 type TagLabels = {
@@ -37,6 +39,7 @@ type TagLabels = {
 
 export type TagInputProps = EditorProps &
   TagLabels &
+  TagPasteProps &
   Pick<ControlProps<'input'>, 'name' | 'className' | 'style'> & {
     editable?: boolean;
     maxTags?: number;
@@ -47,36 +50,18 @@ function canCommit(tag: string, value: readonly string[], maxLength = -1) {
   return tag !== '' && !value.includes(tag) && (maxLength < 0 || tag.length <= maxLength);
 }
 
-function tagsFromLines(
-  text: string,
-  value: readonly string[],
-  maxLength: number,
-  remaining: number,
-) {
-  const seen = new Set(value);
-  const added: string[] = [];
-  for (const line of text.split(/\r\n?|\n/)) {
-    const tag = line.trim();
-    if (!tag || seen.has(tag) || (maxLength >= 0 && tag.length > maxLength)) continue;
-    seen.add(tag);
-    added.push(tag);
-    if (added.length >= remaining) break;
-  }
-  return added;
-}
-
 function TagEditor({
   input,
   value,
   onValueChange,
   addLabel = 'Add',
-  pasteLines,
   remaining,
   ...field
-}: EditorProps & {
-  remaining: number;
-  input: RefObject<HTMLInputElement | null>;
-}) {
+}: EditorProps &
+  Pick<ControlProps<'input'>, 'onPaste' | 'onInput'> & {
+    remaining: number;
+    input: RefObject<HTMLInputElement | null>;
+  }) {
   const [draft, setDraft] = useState('');
   const tag = draft.trim();
 
@@ -98,14 +83,6 @@ function TagEditor({
         readOnly={remaining <= 0}
         value={draft}
         onChange={(event) => setDraft(event.currentTarget.value)}
-        onPaste={(event) => {
-          if (remaining <= 0 || !pasteLines || field.disabled || event.defaultPrevented) return;
-          const text = event.clipboardData.getData('text/plain');
-          if (!/[\r\n]/.test(text)) return;
-          event.preventDefault();
-          const added = tagsFromLines(text, value, event.currentTarget.maxLength, remaining);
-          if (added.length) onValueChange([...value, ...added]);
-        }}
         onKeyDown={(event) => {
           field.onKeyDown?.(event);
           if (event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing) {
@@ -265,6 +242,8 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     editLabel,
     saveLabel,
     cancelLabel,
+    pasteLines,
+    pasteFeedback,
     maxTags,
     limitMessage = maxTags === 0
       ? 'No tags allowed.'
@@ -278,6 +257,17 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
 ) {
   const limitId = useId();
   const remaining = (maxTags ?? Infinity) - value.length;
+  const { onPaste, clearFeedback, feedback } = useTagPaste(
+    { pasteLines, pasteFeedback },
+    value,
+    onValueChange,
+    remaining,
+  );
+  function updateTags(tags: string[]) {
+    clearFeedback();
+    onValueChange(tags);
+  }
+
   const atLimit = remaining <= 0;
   const description = field['aria-describedby'];
   const input = useRef<HTMLInputElement>(null);
@@ -292,16 +282,18 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         {...field}
         input={input}
         remaining={remaining}
+        onPaste={onPaste}
+        onInput={clearFeedback}
         placeholder={atLimit ? `${value.length} / ${maxTags}` : field.placeholder}
         aria-describedby={atLimit ? [description, limitId].filter(Boolean).join(' ') : description}
         value={value}
-        onValueChange={onValueChange}
+        onValueChange={updateTags}
       />
       <div aria-live="polite">
         <TagList
           input={input}
           value={value}
-          onValueChange={onValueChange}
+          onValueChange={updateTags}
           maxLength={field.maxLength}
           editable={editable}
           tagsLabel={tagsLabel}
@@ -311,6 +303,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
           cancelLabel={cancelLabel}
         />
       </div>
+      {feedback}
       {maxTags !== undefined && (
         <div id={limitId} role="status" dir="auto">
           {atLimit && limitMessage}

@@ -1,6 +1,6 @@
 {
   "name": "TagInput",
-  "useWhen": "Enter custom tags or keywords, paste a list, limit the tag count or edit and remove tags.",
+  "useWhen": "Enter, edit, remove or limit keywords and paste a list with feedback on skipped tags.",
   "selector": ".s2g-tag-input",
   "spec": "tag-input.md"
 }

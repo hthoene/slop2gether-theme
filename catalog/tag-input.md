@@ -35,6 +35,7 @@ text field, button and active filter styles.
         </li>
       </ul>
     </div>
+    <div role="status"></div>
     <input type="hidden" name="tags" value="Typography" />
   </fieldset>
 </div>
@@ -49,7 +50,10 @@ Wire the controls in your application.
 - To support lists, intercept paste only when the plain text contains a line break.
   Trim each line and append new tags in order, skipping blank lines, exact duplicates and
   tags longer than `maxLength`. Preserve the draft and let the browser handle single-line paste.
-- Stop at the tag limit, even during paste. Make only the new tag input read-only and
+- For optional paste feedback, update a separate `role="status"` after the list. Report the
+  number added and group skipped tags by reason. Continue checking lines after the limit is
+  reached. Ignore empty lines and preserve the draft even when nothing fits.
+- Stop adding at the tag limit, even during paste. Make only the new tag input read-only and
   disable Add. Announce the limit in a `role="status"` element after the list and append
   its ID to the input’s `aria-describedby` until space is available again.
 - Activate a tag label to replace its list item with the editor below. Focus and select its text.
@@ -90,6 +94,8 @@ export function ArticleTags() {
       <TagInput
         editable
         pasteLines
+        pasteFeedback
+        maxLength={40}
         maxTags={5}
         name="tags"
         value={tags}
@@ -109,6 +115,14 @@ during editing. Moving focus leaves edits open. Localize `editLabel={(tag) => ..
 Enable `pasteLines` to append a multiline list in one `onValueChange` call. Commas stay
 inside each tag. If no new tags remain, the callback does not run. By default, pasting
 edits the draft only.
+
+With `pasteLines`, enable `pasteFeedback` for a summary below the tags. For custom wording,
+pass a function such as `pasteFeedback={({ added }) => added.length + ' added'}`. It receives
+a `TagPasteResult` with four arrays of trimmed strings in input order. Each nonblank line
+counts once. Check for exact matches with existing or newly added tags (`duplicates`), then
+`maxLength` (`tooLong`), then available slots (`overLimit`). All other lines go into `added`.
+The next multiline paste replaces the summary. Typing in the draft or adding, removing or
+renaming a tag clears it.
 
 Pass a nonnegative integer as `maxTags` to cap additions. Omit it for unlimited tags.
 Pasting keeps the first valid new tags that fit, in order. At or above the limit, the
