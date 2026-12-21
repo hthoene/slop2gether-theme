@@ -1,17 +1,30 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { IconButton } from './icon-button.js';
 
 export type NoticeProps = Omit<ComponentPropsWithoutRef<'div'>, 'style'> &
   Pick<ControlProps<'button'>, 'style'> & {
     variant?: 'info' | 'warning' | 'error';
     label: string;
     children: ReactNode;
+    onDismiss?: () => void;
+    dismissLabel?: string;
   };
 
 export const Notice = forwardRef<HTMLDivElement, NoticeProps>(function Notice(
-  { variant = 'info', label, children, className, role = 'note', ...props },
+  {
+    variant = 'info',
+    label,
+    children,
+    onDismiss,
+    dismissLabel,
+    className,
+    role = 'note',
+    ...props
+  },
   ref,
 ) {
+  const title = <strong className="s2g-notice-label">{label}</strong>;
   return (
     <div
       {...props}
@@ -20,7 +33,22 @@ export const Notice = forwardRef<HTMLDivElement, NoticeProps>(function Notice(
       className={classes('s2g-notice', className)}
       data-variant={variant}
     >
-      <strong className="s2g-notice-label">{label}</strong>
+      {onDismiss ? (
+        <div className="s2g-notice-header">
+          {title}
+          <IconButton
+            type="button"
+            label={dismissLabel?.trim() || `Dismiss ${label}`}
+            onClick={() => onDismiss()}
+          >
+            <svg viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.5">
+              <path d="M3 3l10 10M13 3 3 13" />
+            </svg>
+          </IconButton>
+        </div>
+      ) : (
+        title
+      )}
       {children}
     </div>
   );
