@@ -32,6 +32,7 @@ export { Pagination, type PaginationProps } from './pagination.js';
 export { Tabs, type TabItem, type TabsProps } from './tabs.js';
 export { Avatar, type AvatarProps } from './avatar.js';
 export { Badge, type BadgeProps } from './badge.js';
+export { ActiveFilters, type ActiveFilter, type ActiveFiltersProps } from './active-filters.js';
 export {
   DataTable,
   SortableHeader,
