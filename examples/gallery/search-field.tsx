@@ -24,7 +24,8 @@ export function SearchFieldDemo() {
         <SearchField
           value={query}
           loading={loading}
-          loadingMessage="Searching projects. Showing previous results."
+          loadingMessage="Updating results…"
+          resultCount={matches.length}
           onChange={(event) => {
             const value = event.target.value;
             setQuery(value);
@@ -34,15 +35,6 @@ export function SearchFieldDemo() {
           clearLabel="Clear project search"
         />
       </FormField>
-      <p role="status">
-        {loading ? (
-          <span aria-hidden="true">Previous results</span>
-        ) : (
-          <bdi>
-            {matches.length} of {projects.length} projects
-          </bdi>
-        )}
-      </p>
       <ul aria-busy={loading} style={{ minBlockSize: `${projects.length}lh` }}>
         {matches.map((name) => (
           <li key={name}>{name}</li>

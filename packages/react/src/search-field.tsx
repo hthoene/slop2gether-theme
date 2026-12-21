@@ -1,11 +1,18 @@
-import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useId, useImperativeHandle, useRef } from 'react';
 import { TextField, type TextFieldProps } from './text-field.js';
 
 export type SearchFieldProps = Omit<TextFieldProps, 'type' | 'characterCount'> & {
   clearLabel?: string;
   loading?: boolean;
   loadingMessage?: string;
+  resultCount?: number;
+  formatResults?: (count: number) => string;
 };
+
+function resultMessage(count: number) {
+  if (count === 0) return 'No results';
+  return count === 1 ? '1 result' : `${count} results`;
+}
 
 function clearSearch(input: HTMLInputElement) {
   if (!input.value || input.readOnly || input.matches(':disabled')) return;
@@ -19,6 +26,9 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
     clearLabel = 'Clear search',
     loading,
     loadingMessage = 'Searching…',
+    resultCount,
+    formatResults = resultMessage,
+    'aria-describedby': description,
     placeholder,
     onKeyDown,
     ...props
@@ -26,6 +36,9 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   ref,
 ) {
   const input = useRef<HTMLInputElement>(null);
+  const statusId = useId();
+  const showResults = resultCount !== undefined;
+  const descriptions = [description, showResults && statusId].filter(Boolean);
   useImperativeHandle(ref, () => input.current!, []);
 
   return (
@@ -35,6 +48,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
         ref={input}
         type="search"
         aria-busy={loading ?? props['aria-busy']}
+        aria-describedby={descriptions.join(' ') || undefined}
         placeholder={placeholder || ' '}
         onKeyDown={(event) => {
           onKeyDown?.(event);
@@ -55,9 +69,13 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
           <path d="M4 4l8 8M12 4l-8 8" strokeWidth="1.75" strokeLinecap="round" />
         </svg>
       </button>
-      {loading !== undefined && (
-        <span role="status">
-          <span>{loading && loadingMessage}</span>
+      {(loading !== undefined || showResults) && (
+        <span
+          id={statusId}
+          role="status"
+          className={showResults ? 's2g-search-results' : undefined}
+        >
+          <bdi>{loading ? loadingMessage : showResults && formatResults(resultCount)}</bdi>
         </span>
       )}
     </div>
