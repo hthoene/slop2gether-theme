@@ -1,5 +1,6 @@
 import { connectPopover } from './popover.mjs';
 
+const fieldMessages = new WeakMap();
 const hour = 3600000;
 const minute = 60000;
 const second = 1000;
@@ -139,32 +140,51 @@ function timeConstraints(input, stepBase, blocks) {
   return { ranges, nearest, min, stride };
 }
 
-export function validateTime(input, validationError = input.dataset.s2gTimeError ?? '') {
-  const { ranges, nearest, stride } = constraints(input);
-  const time = parse(input.value);
-  let error = '';
-  if (input.value && time === null) error = 'Enter a time in 24-hour format, such as 09:30.';
-  else if (time !== null && !ranges.some(([low, high]) => time >= low && time <= high)) {
-    if (!input.max) error = 'Choose a time at or after ' + input.min + '.';
-    else if (!input.min) error = 'Choose a time at or before ' + input.max + '.';
-    else error = 'Choose a time from ' + input.min + ' to ' + input.max + '.';
-  } else if (time !== null && time !== nearest(time, time, time, ranges)) {
-    error = 'Choose a time in ' + stride / second + '-second steps.';
-  } else if (time !== null && time !== nearest(time)) {
-    error = 'This time is unavailable. Choose another time.';
+function timeError(value, { min, max }, { ranges, nearest, stride }, messages) {
+  if (!value) return '';
+  const time = parse(value);
+  if (time === null) {
+    return messages?.invalidFormat?.trim() || 'Enter a time in 24-hour format, such as 09:30.';
   }
+  if (!ranges.some(([low, high]) => time >= low && time <= high)) {
+    if (!max) return messages?.min?.(min)?.trim() || `Choose a time at or after ${min}.`;
+    if (!min) return messages?.max?.(max)?.trim() || `Choose a time at or before ${max}.`;
+    return messages?.range?.(min, max)?.trim() || `Choose a time from ${min} to ${max}.`;
+  }
+  if (time !== nearest(time, time, time, ranges)) {
+    const seconds = stride / second;
+    return messages?.step?.(seconds)?.trim() || `Choose a time in ${seconds}-second steps.`;
+  }
+  if (time !== nearest(time)) {
+    return messages?.unavailable?.trim() || 'This time is unavailable. Choose another time.';
+  }
+  return '';
+}
+
+export function validateTime(
+  input,
+  validationError = input.dataset.s2gTimeError ?? '',
+  messages = fieldMessages.get(input),
+) {
+  const error = timeError(input.value, input, constraints(input), messages);
   input.setCustomValidity(error || validationError);
 }
 
-export function isTimeAvailable(value, options) {
-  const time = parse(value);
-  if (time === null) return false;
-  const limits = timeConstraints(
+function optionConstraints(options) {
+  return timeConstraints(
     options,
     options.stepBase,
     disabledBlocks(options.disabledTimes?.join(' ')),
   );
-  return limits.nearest(time) === time;
+}
+
+export function getTimeError(value, options, messages) {
+  return timeError(value, options, optionConstraints(options), messages);
+}
+
+export function isTimeAvailable(value, options) {
+  const time = parse(value);
+  return time !== null && optionConstraints(options).nearest(time) === time;
 }
 
 export function commitTime(input, value) {
@@ -327,8 +347,9 @@ function stepTime(input, event) {
   if (next !== null) commitTime(input, format(next, precision(input, next, stride)));
 }
 
-export function connectTimeField(input, trigger, panel, onEdit, pickerLabels) {
+export function connectTimeField(input, trigger, panel, onEdit, pickerLabels, validationMessages) {
   const disconnect = connectPopover(trigger, panel);
+  fieldMessages.set(input, validationMessages);
   function open(event) {
     if (event.newState !== 'open') return;
     if (input.readOnly || input.matches(':disabled')) return event.preventDefault();
@@ -363,6 +384,7 @@ export function connectTimeField(input, trigger, panel, onEdit, pickerLabels) {
   form?.addEventListener('reset', reset);
   return () => {
     disconnect();
+    fieldMessages.delete(input);
     input.setCustomValidity('');
     panel.removeEventListener('beforetoggle', open);
     input.removeEventListener('input', edit);

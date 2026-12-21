@@ -1,16 +1,50 @@
 import { useState } from 'react';
-import { SegmentedControl, type TimePickerLabels } from '@slop2gether/react';
+import {
+  SegmentedControl,
+  type TimePickerLabels,
+  type TimeValidationMessages,
+  type TimeRangeFieldProps,
+} from '@slop2gether/react';
 
 type PickerTranslation = {
   pickerLabel: string;
   startPickerLabel: string;
   endPickerLabel: string;
   pickerLabels: TimePickerLabels;
+  validationMessages: TimeValidationMessages;
+  requiredError: string;
+  range: Pick<
+    TimeRangeFieldProps,
+    | 'startLabel'
+    | 'endLabel'
+    | 'orderError'
+    | 'minMinutesError'
+    | 'maxMinutesError'
+    | 'disabledTimeError'
+  >;
 };
 
 const translations: Partial<Record<string, PickerTranslation>> = {
   de: {
     pickerLabel: 'Uhrzeit wählen',
+    requiredError: 'Gib eine vollständige Uhrzeit ein.',
+    range: {
+      startLabel: 'Beginn',
+      endLabel: 'Ende',
+      orderError: 'Das Ende darf nicht vor dem Beginn liegen.',
+      minMinutesError: 'Wähle eine Schicht von mindestens 4 Stunden.',
+      maxMinutesError: 'Wähle eine Schicht von höchstens 8 Stunden.',
+      disabledTimeError:
+        'Die Schicht überschneidet sich mit einer Sperrzeit. Wähle eine andere Schicht.',
+    },
+    validationMessages: {
+      invalidFormat: 'Gib die Uhrzeit im 24-Stunden-Format ein, zum Beispiel 09:30.',
+      min: (min) => `Wähle eine Uhrzeit ab ${min} Uhr.`,
+      max: (max) => `Wähle eine Uhrzeit bis einschließlich ${max} Uhr.`,
+      range: (min, max) => `Wähle eine Uhrzeit von ${min} bis ${max} Uhr.`,
+      step: (seconds) => `Wähle die Uhrzeit in Schritten von ${seconds / 60} Minuten.`,
+      unavailable: 'Diese Uhrzeit ist nicht verfügbar. Wähle eine andere Uhrzeit.',
+    },
     startPickerLabel: 'Beginn wählen',
     endPickerLabel: 'Ende wählen',
     pickerLabels: {
@@ -25,6 +59,23 @@ const translations: Partial<Record<string, PickerTranslation>> = {
   },
   ar: {
     pickerLabel: 'اختر الوقت',
+    requiredError: 'أدخل الوقت كاملاً.',
+    range: {
+      startLabel: 'وقت البدء',
+      endLabel: 'وقت الانتهاء',
+      orderError: 'اختر وقت انتهاء لا يسبق وقت البدء.',
+      minMinutesError: 'اختر مناوبة لا تقل عن 4 ساعات.',
+      maxMinutesError: 'اختر مناوبة لا تزيد على 8 ساعات.',
+      disabledTimeError: 'تتداخل المناوبة مع وقت غير متاح. اختر مناوبة أخرى.',
+    },
+    validationMessages: {
+      invalidFormat: 'أدخل الوقت بنظام 24 ساعة، مثل 09:30.',
+      min: (min) => `اختر وقتًا يبدأ من ${min}.`,
+      max: (max) => `اختر وقتًا لا يتجاوز ${max}.`,
+      range: (min, max) => `اختر وقتًا من ${min} إلى ${max}.`,
+      step: (seconds) => `اختر وقتًا بفواصل قدرها ${seconds / 60} دقيقة.`,
+      unavailable: 'هذا الوقت غير متاح. اختر وقتًا آخر.',
+    },
     startPickerLabel: 'اختر وقت البدء',
     endPickerLabel: 'اختر وقت الانتهاء',
     pickerLabels: {
@@ -44,7 +95,7 @@ export function useTimePickerLanguage() {
   const [language, setLanguage] = useState('en');
   const control = (
     <SegmentedControl
-      label="Picker language"
+      label="Picker and validation language"
       value={language}
       onValueChange={setLanguage}
       items={[

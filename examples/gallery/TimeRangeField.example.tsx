@@ -1,17 +1,51 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Switch, TimeRangeField } from '@slop2gether/react';
+import { getTimeError } from '@slop2gether/theme/components/time-field.mjs';
 import { ChoiceForm } from './choices';
 import type { Example } from './gallery';
 import { useTimePickerLanguage } from './time-picker-language';
 
+const limits = { step: 900, disabledTimes: ['22:30', '23:00-01:00'] };
+const initial = { start: '22:00', end: '02:00' };
+
 function TimeRangeFieldDemo() {
   const picker = useTimePickerLanguage();
-  const [range, setRange] = useState({ start: '22:00', end: '02:00' });
+  const [range, setRange] = useState(initial);
   const [overnight, setOvernight] = useState(true);
   const [checkInterior, setCheckInterior] = useState(false);
   const [duration, setDuration] = useState(true);
   const [minimum, setMinimum] = useState(true);
   const [maximum, setMaximum] = useState(true);
+  const errorId = useId();
+  function error(key: 'start' | 'end') {
+    return getTimeError(
+      range[key],
+      { ...limits, stepBase: initial[key] },
+      picker.validationMessages,
+    );
+  }
+  const startError = error('start');
+  const endError = error('end');
+  const errors =
+    startError || endError ? (
+      <div
+        className="s2g-form-field"
+        id={errorId}
+        lang={picker.pickerLabels?.lang}
+        dir={picker.pickerLabels?.dir}
+      >
+        {startError && (
+          <div className="s2g-form-field-error">
+            {picker.range?.startLabel ?? 'Start time'}: {startError}
+          </div>
+        )}
+        {endError && (
+          <div className="s2g-form-field-error">
+            {picker.range?.endLabel ?? 'End time'}: {endError}
+          </div>
+        )}
+      </div>
+    ) : null;
 
   return (
     <div className="field-demo">
@@ -44,40 +78,45 @@ function TimeRangeFieldDemo() {
       {picker.control}
       <ChoiceForm label="Time range mode">
         {(readOnly) => (
-          <TimeRangeField
-            readOnly={readOnly}
-            pickerLabels={picker.pickerLabels}
-            startPickerLabel={picker.startPickerLabel}
-            endPickerLabel={picker.endPickerLabel}
-            legend="Support shift"
-            hint={
-              checkInterior
-                ? 'Use 15-minute steps. Shifts must avoid 22:30 and the 23:00–01:00 break.'
-                : 'Use 15-minute steps. Shifts cannot start or end at 22:30 or during the 23:00–01:00 break.'
-            }
-            clearLabel="Clear times"
-            presets={[
-              { label: 'Day', start: '09:00', end: '17:00' },
-              { label: 'Evening', start: '17:00', end: '22:00' },
-              { label: 'Overnight', start: '22:00', end: '02:00' },
-              { label: '2-hour cover', start: '12:00', end: '14:00' },
-              { label: '10-hour shift', start: '08:00', end: '18:00' },
-            ]}
-            step={900}
-            disabledTimes={['22:30', '23:00-01:00']}
-            checkInteriorTimes={checkInterior}
-            disabledTimeError="This shift overlaps a blocked time. Choose a different shift."
-            startName="from"
-            endName="to"
-            allowOvernight={overnight}
-            duration={duration}
-            minMinutes={minimum ? 240 : undefined}
-            minMinutesError="Choose a shift of at least 4 hours."
-            maxMinutes={maximum ? 480 : undefined}
-            maxMinutesError="Choose a shift of 8 hours or less."
-            value={range}
-            onValueChange={setRange}
-          />
+          <>
+            <TimeRangeField
+              readOnly={readOnly}
+              pickerLabels={picker.pickerLabels}
+              validationMessages={picker.validationMessages}
+              aria-describedby={errors ? errorId : undefined}
+              startPickerLabel={picker.startPickerLabel}
+              endPickerLabel={picker.endPickerLabel}
+              legend="Support shift"
+              hint={
+                checkInterior
+                  ? 'Use 15-minute steps. Shifts must avoid 22:30 and the 23:00–01:00 break.'
+                  : 'Use 15-minute steps. Shifts cannot start or end at 22:30 or during the 23:00–01:00 break.'
+              }
+              clearLabel="Clear times"
+              presets={[
+                { label: 'Day', start: '09:00', end: '17:00' },
+                { label: 'Evening', start: '17:00', end: '22:00' },
+                { label: 'Overnight', start: '22:00', end: '02:00' },
+                { label: '2-hour cover', start: '12:00', end: '14:00' },
+                { label: '10-hour shift', start: '08:00', end: '18:00' },
+              ]}
+              {...limits}
+              checkInteriorTimes={checkInterior}
+              disabledTimeError="This shift overlaps a blocked time. Choose a different shift."
+              startName="from"
+              endName="to"
+              allowOvernight={overnight}
+              duration={duration}
+              minMinutes={minimum ? 240 : undefined}
+              minMinutesError="Choose a shift of at least 4 hours."
+              maxMinutes={maximum ? 480 : undefined}
+              maxMinutesError="Choose a shift of 8 hours or less."
+              {...picker.range}
+              value={range}
+              onValueChange={setRange}
+            />
+            {errors}
+          </>
         )}
       </ChoiceForm>
     </div>

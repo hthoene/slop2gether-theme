@@ -150,9 +150,20 @@ to `connectTimeField(input, trigger, panel, onEdit, pickerLabels)`. Use `undefin
   so `12:00-13:00` leaves 13:00 available. Ranges can overlap or cross midnight.
   The picker strikes through options with no available times and skips them during navigation.
   Typing a blocked time keeps the text visible and prevents valid submission.
+- Pass `validationMessages` in React or as the sixth argument to `connectTimeField`.
+  Each `TimeValidationMessages` entry is optional. Use strings for `invalidFormat` and
+  `unavailable`. Return complete messages from `min(min)`, `max(max)`, `range(min, max)`
+  and `step(seconds)`. With both bounds set, `range` receives both 24-hour strings in
+  their original order, including across midnight. The effective step can include fractions
+  of a second. Missing or blank messages keep the English defaults.
+- Changing `validationMessages` preserves partial edits. For matching inline feedback, use
+  `getTimeError(value, { min, max, step, stepBase, disabledTimes }, validationMessages)`
+  from the time field module. Use the initial value for `stepBase`. The result is empty
+  for valid or empty times. Handle required fields separately.
 - The helper checks the text with `setCustomValidity`. Use `validity.valid` and
   `validationMessage` on blur or submit. Time-specific native validity flags are unavailable.
   Pass the message as the FormField error. After programmatic changes in plain HTML, call
-  `validateTime(input)` from the same module. To block submission for an additional constraint,
+  `validateTime(input)` from the same module. This reuses the connected messages unless you
+  supply a third argument. To block submission for an additional constraint,
   pass a message as the second argument or use the React `validationError` prop. Time format,
   bounds, step and availability errors take precedence. Validate submitted times on the server too.
