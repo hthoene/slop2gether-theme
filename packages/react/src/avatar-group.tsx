@@ -1,5 +1,8 @@
 import { forwardRef, useId, useLayoutEffect, useRef, useState } from 'react';
-import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
+import {
+  createHighlightMatcher,
+  type HighlightQuery,
+} from '@slop2gether/theme/components/highlight.mjs';
 import { Avatar, type AvatarProps } from './avatar.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
@@ -17,6 +20,7 @@ export type AvatarGroupProps = Omit<ControlProps<'div'>, 'children' | 'role'> & 
   availabilityLabels?: AvatarProps['availabilityLabels'];
   maxVisible?: number;
   searchLabel?: string;
+  searchMode?: 'phrase' | 'words';
   ignoreAccents?: boolean;
   clearLabel?: string;
   formatResults?: (count: number) => string;
@@ -70,7 +74,7 @@ function defaultLabel(count: number) {
 }
 
 type PeopleRowsProps = Pick<AvatarGroupProps, 'people' | 'availabilityLabels' | 'ignoreAccents'> & {
-  query?: string;
+  query?: HighlightQuery;
 };
 
 function PeopleRows({ people, query, ignoreAccents, availabilityLabels }: PeopleRowsProps) {
@@ -111,9 +115,24 @@ function resultMessage(count: number) {
   return count === 1 ? '1 match' : `${count} matches`;
 }
 
+function filterPeople(people: readonly Person[], query: HighlightQuery, ignoreAccents?: boolean) {
+  if (!query) return people;
+  const terms = typeof query === 'string' ? [query] : query;
+  const matchers = terms.map((term) => createHighlightMatcher(term, { ignoreAccents }));
+  return people.filter(({ name, detail }) =>
+    matchers.every((matcher) => matcher.test(name) || matcher.test(detail ?? '')),
+  );
+}
+
 type PeopleSearchProps = Pick<
   AvatarGroupProps,
-  'label' | 'people' | 'availabilityLabels' | 'clearLabel' | 'formatResults' | 'ignoreAccents'
+  | 'label'
+  | 'people'
+  | 'availabilityLabels'
+  | 'clearLabel'
+  | 'formatResults'
+  | 'ignoreAccents'
+  | 'searchMode'
 > & {
   id: string;
   searchLabel: string;
@@ -125,17 +144,16 @@ function PeopleSearch({
   availabilityLabels,
   label,
   searchLabel,
+  searchMode,
   ignoreAccents,
   clearLabel,
   formatResults = resultMessage,
 }: PeopleSearchProps) {
   const [value, setValue] = useState('');
   const list = useRef<HTMLUListElement>(null);
-  const query = value.trim();
-  const matcher = query && createHighlightMatcher(query, { ignoreAccents });
-  const results = matcher
-    ? people.filter(({ name, detail }) => matcher.test(name) || matcher.test(detail ?? ''))
-    : people;
+  const text = value.trim();
+  const query = text && searchMode === 'words' ? text.split(/\s+/) : text;
+  const results = filterPeople(people, query, ignoreAccents);
 
   return (
     <div id={id} popover="auto" className="s2g-avatar-group-search">
@@ -178,6 +196,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
     maxVisible = 5,
     moreLabel = defaultLabel,
     searchLabel,
+    searchMode,
     ignoreAccents,
     clearLabel,
     formatResults,
@@ -224,6 +243,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
               availabilityLabels={availabilityLabels}
               label={label}
               searchLabel={searchLabel}
+              searchMode={searchMode}
               ignoreAccents={ignoreAccents}
               clearLabel={clearLabel}
               formatResults={formatResults}

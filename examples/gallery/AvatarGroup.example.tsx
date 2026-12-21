@@ -57,12 +57,13 @@ function AvatarGroupDemo() {
         />
         Ignore accents
       </label>
-      <p>Open the count and search for “Jose” or “Montreal”.</p>
+      <p>Open the count and try “Alex Support” or turn on Ignore accents for “Jose Montreal”.</p>
       <div style={{ marginBlockStart: 'var(--s2g-space-4)' }}>
         <strong>Contributors</strong>
         <AvatarGroup
           label="Contributors"
           searchLabel="Name or team"
+          searchMode="words"
           ignoreAccents={ignoreAccents}
           people={people}
           availabilityLabels={customLabels ? availabilityLabels : undefined}
