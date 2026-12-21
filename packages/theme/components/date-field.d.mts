@@ -4,6 +4,7 @@ export type DateFieldWeekOptions = Pick<CalendarOptions, 'weekStartsOn' | 'showW
 
 export type DateFieldCalendarOptions = DateFieldWeekOptions & {
   todayLabel?: string;
+  showEventList?: boolean;
   dayMarker?: (date: string) => string | undefined;
 };
 

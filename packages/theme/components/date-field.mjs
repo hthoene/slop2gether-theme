@@ -55,7 +55,20 @@ function addHeading(row, scope, { text, label, year }) {
   return th;
 }
 
-function dayGrid(input, panel, month, browse, error, dayMarker) {
+function addEvent(list, day, description) {
+  const doc = list.ownerDocument;
+  const entry = doc.createElement('div');
+  const date = doc.createElement('dt');
+  date.ariaLabel = day.label;
+  date.textContent = day.text;
+  const details = doc.createElement('dd');
+  details.textContent = description;
+  entry.append(date, details);
+  list.append(entry);
+}
+
+function dayGrid(input, panel, month, browse, error, { dayMarker, showEventList }) {
+  const events = showEventList && dayMarker ? input.ownerDocument.createElement('dl') : null;
   const table = input.ownerDocument.createElement('table');
   table.role = 'grid';
   table.ariaLabel = month.label;
@@ -81,7 +94,10 @@ function dayGrid(input, panel, month, browse, error, dayMarker) {
       button.textContent = day.text;
       button.ariaLabel = day.label;
       const marker = dayMarker?.(day.date)?.trim();
-      if (marker) button.setAttribute('aria-description', marker);
+      if (marker) {
+        button.setAttribute('aria-description', marker);
+        if (events) addEvent(events, day, marker);
+      }
       button.disabled = day.outside;
       const unavailable = Boolean(error(day.date));
       button.ariaDisabled = String(unavailable);
@@ -99,11 +115,11 @@ function dayGrid(input, panel, month, browse, error, dayMarker) {
       cell.append(button);
     }
   }
-  return table;
+  return { table, events };
 }
 
 function renderCalendar(input, panel, calendarOptions = {}) {
-  const { weekStartsOn, showWeekNumbers, dayMarker, todayLabel } = calendarOptions;
+  const { weekStartsOn, showWeekNumbers, todayLabel } = calendarOptions;
   const calendar = input.ownerDocument.createElement('div');
   calendar.className = 's2g-calendar';
   calendar.innerHTML = `
@@ -137,10 +153,16 @@ function renderCalendar(input, panel, calendarOptions = {}) {
     const month = calendarMonth(cursor, options);
     disconnect?.();
     disconnect = connectCalendarNavigation(header, month, browse, todayButton);
-    const grid = dayGrid(input, panel, month, browse, error, dayMarker);
+    const { table, events } = dayGrid(input, panel, month, browse, error, calendarOptions);
     calendar.querySelector('table')?.remove();
-    header.after(grid);
-    const active = grid.querySelector('[tabindex="0"]');
+    calendar.querySelector('dl')?.remove();
+    header.after(table);
+    if (events?.childElementCount) {
+      events.ariaLabel = month.label;
+      events.tabIndex = 0;
+      calendar.append(events);
+    }
+    const active = table.querySelector('[tabindex="0"]');
     if (focus) active.focus();
     else active.autofocus = true;
   }

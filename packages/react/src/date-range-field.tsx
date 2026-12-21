@@ -102,6 +102,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       isDateDisabled,
       todayLabel,
       dayMarker,
+      showEventList,
       weekStartsOn,
       showWeekNumbers,
       checkInteriorDates,
@@ -121,6 +122,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       isDateDisabled,
       todayLabel,
       dayMarker,
+      showEventList,
       weekStartsOn,
       showWeekNumbers,
     };
