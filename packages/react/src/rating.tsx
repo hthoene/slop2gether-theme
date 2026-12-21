@@ -1,10 +1,12 @@
-import { forwardRef, useId } from 'react';
+import { forwardRef, useId, useRef } from 'react';
+import { Button } from './button.js';
 import { classes } from './control.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
 
 export type RatingProps = Omit<FormGroupProps, 'children' | 'defaultValue'> & {
   readOnly?: boolean;
   required?: boolean;
+  clearLabel?: string;
   max?: number;
   value?: number;
   defaultValue?: number;
@@ -41,6 +43,7 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rati
     max = 5,
     readOnly,
     required,
+    clearLabel,
     onValueChange,
     formatValue = starCount,
     className,
@@ -49,13 +52,22 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rati
   ref,
 ) {
   const id = useId();
+  const stars = useRef<HTMLDivElement>(null);
   const count = Number.isSafeInteger(max) && max > 0 ? max : 5;
   const scores = Array.from({ length: count }, (_, index) => index + 1);
   const score = Math.max(0, Math.min(count, value ?? defaultValue ?? 0));
 
+  function clearRating() {
+    const selected = stars.current?.querySelector<HTMLInputElement>('input:checked');
+    if (!selected) return;
+    if (value === undefined) selected.checked = false;
+    onValueChange?.(0);
+    stars.current?.querySelector('input')?.focus();
+  }
+
   return (
     <FormGroup {...group} className={classes('s2g-rating', className)} ref={ref}>
-      <div className="s2g-rating-stars">
+      <div className="s2g-rating-stars" ref={stars}>
         {scores.map((step) =>
           readOnly ? (
             <Star key={step} fill={score - step + 1} />
@@ -77,6 +89,9 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rati
           ),
         )}
         {readOnly && <bdi>{formatValue(score, count)}</bdi>}
+        {clearLabel && !readOnly && !required && (
+          <Button onClick={clearRating}>{clearLabel}</Button>
+        )}
       </div>
     </FormGroup>
   );

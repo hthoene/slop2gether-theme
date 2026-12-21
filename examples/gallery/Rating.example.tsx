@@ -4,6 +4,7 @@ import type { Example } from './gallery';
 
 function RatingDemo() {
   const [score, setScore] = useState(0);
+  const [materials, setMaterials] = useState(0);
   const [checked, setChecked] = useState(false);
 
   return (
@@ -17,6 +18,7 @@ function RatingDemo() {
       }}
       onReset={() => {
         setScore(0);
+        setMaterials(0);
         setChecked(false);
       }}
     >
@@ -33,13 +35,27 @@ function RatingDemo() {
         }}
         error={checked && !score ? 'Choose a rating before saving.' : null}
       />
+      <Rating
+        legend="Workshop materials (optional)"
+        hint="After choosing a star, press Tab then Enter to remove this rating."
+        name="materials-rating"
+        clearLabel="Remove rating"
+        value={materials}
+        onValueChange={(value) => {
+          setMaterials(value);
+          setChecked(false);
+        }}
+      />
       <div className="row">
         <Button type="submit" variant="primary">
-          Save rating
+          Save ratings
         </Button>
-        <Button type="reset">Clear</Button>
+        <Button type="reset">Reset form</Button>
       </div>
-      <output hidden={!checked || !score}>Saved {score} out of 5 stars.</output>
+      <output hidden={!checked || !score}>
+        Saved workshop rating {score}/5.{' '}
+        {materials ? `Materials rated ${materials}/5.` : 'Materials left unrated.'}
+      </output>
     </form>
   );
 }

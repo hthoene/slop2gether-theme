@@ -1,3 +1,4 @@
+@import './button.css';
 @import './form-group.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-rating-stars {
@@ -22,6 +23,10 @@
     margin-inline-start: var(--s2g-space-2);
     color: var(--s2g-text-secondary);
     font-variant-numeric: tabular-nums;
+  }
+
+  &:not(:has(input:checked)) > button {
+    visibility: hidden;
   }
 
   & > label {
