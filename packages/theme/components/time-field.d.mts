@@ -42,15 +42,18 @@ export type TimeValidationMessages = {
   unavailable?: string;
 };
 
+type DisabledReason = (block: string) => string | undefined;
+
 export function getTimeError(
   value: string,
-  options: TimeConstraints & { stepBase?: string },
+  options: TimeConstraints & { stepBase?: string; disabledReason?: DisabledReason },
   messages?: TimeValidationMessages,
 ): string;
 export function validateTime(
   input: HTMLInputElement,
   validationError?: string,
   messages?: TimeValidationMessages,
+  disabledReason?: DisabledReason,
 ): void;
 
 export type TimePickerLabels = {
@@ -71,5 +74,5 @@ export function connectTimeField(
   validationMessages?: TimeValidationMessages,
   getEmptyPickerTime?: () => string | undefined,
   getPickerPreview?: (time: string) => string,
-  disabledReason?: (block: string) => string | undefined,
+  disabledReason?: DisabledReason,
 ): () => void;

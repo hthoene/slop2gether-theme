@@ -105,7 +105,7 @@ function useTimeField(field: TimeFieldProps) {
     pickerLabels,
     validationMessages,
   ]);
-  useEffect(() => validateTime(input.current!), [value, validationError]);
+  useEffect(() => validateTime(input.current!), [value, validationError, disabledReason]);
 
   function choose(value: string) {
     if (panel.current!.matches(':popover-open')) panel.current!.hidePopover();
