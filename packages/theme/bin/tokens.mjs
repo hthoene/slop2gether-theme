@@ -47,10 +47,9 @@ function fallback(text, start) {
   }
 }
 
-export function componentTokens({ name: scope, spec }, catalog) {
+export function componentTokens({ name: scope, spec }, catalog, theme = themeTokens()) {
   const source = readFileSync(join(catalog, spec), 'utf8');
   const documented = new Set(source.match(/--s2g-[\w-]+/g));
-  const theme = themeTokens();
   const referenced = new Set();
   const local = new Map();
 
