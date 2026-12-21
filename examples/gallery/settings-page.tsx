@@ -78,8 +78,13 @@ export function SettingsPage() {
   const [saved, setSaved] = useState(initialSettings);
   const [draft, setDraft] = useState(saved);
   const tabs = useRef<HTMLDivElement>(null);
-  const fields = Object.keys(saved) as (keyof Settings)[];
-  const changes = fields.filter((key) => draft[key] !== saved[key]).length;
+  const profileChanges = countChanges('displayName', 'role', 'showActivity');
+  const alertChanges = countChanges('digest', 'mentions', 'replies');
+  const changes = profileChanges + alertChanges;
+
+  function countChanges(...fields: (keyof Settings)[]) {
+    return fields.filter((key) => draft[key] !== saved[key]).length;
+  }
 
   function edit(changes: Partial<Settings>) {
     setDraft((current) => ({ ...current, ...changes }));
@@ -104,8 +109,18 @@ export function SettingsPage() {
           ref={tabs}
           label="Settings sections"
           items={[
-            { value: 'profile', label: 'Profile', panel: <Profile draft={draft} edit={edit} /> },
-            { value: 'alerts', label: 'Alerts', panel: <Alerts draft={draft} edit={edit} /> },
+            {
+              value: 'profile',
+              label: 'Profile',
+              dirty: profileChanges > 0,
+              panel: <Profile draft={draft} edit={edit} />,
+            },
+            {
+              value: 'alerts',
+              label: 'Alerts',
+              dirty: alertChanges > 0,
+              panel: <Alerts draft={draft} edit={edit} />,
+            },
           ]}
         />
         <FormSaveBar
