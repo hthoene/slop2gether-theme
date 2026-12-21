@@ -40,6 +40,24 @@
       font-size: var(--s2g-font-size-body);
       line-height: var(--s2g-line-height);
       white-space: pre;
+
+      &:has(> [data-line]) {
+        --_s2g-number-width: calc(var(--s2g-code-digits, 2) * 1ch);
+
+        position: relative;
+        display: block;
+        padding-inline-start: calc(var(--_s2g-number-width) + var(--s2g-space-3));
+
+        & > [data-line]::before {
+          content: attr(data-line) / '';
+          position: absolute;
+          inset-inline-start: 0;
+          inline-size: var(--_s2g-number-width);
+          color: var(--s2g-text-muted);
+          text-align: end;
+          user-select: none;
+        }
+      }
     }
   }
 

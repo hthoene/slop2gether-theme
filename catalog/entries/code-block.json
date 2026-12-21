@@ -1,6 +1,6 @@
 {
   "name": "CodeBlock",
-  "useWhen": "Show and copy code or commands with indentation intact. Wrap long lines or scroll horizontally.",
+  "useWhen": "Show and copy code or commands with indentation and optional line numbers. Wrap long lines or scroll horizontally.",
   "selector": ".s2g-code-block",
   "spec": "code-block.md"
 }
