@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FormField, PasswordField, Select, Textarea, TextField } from '@slop2gether/react';
+import { Button, FormField, PasswordField, Select, Textarea, TextField } from '@slop2gether/react';
 
 const fields = {
   TextField: { label: 'Project name', error: 'This name is taken. Try another.' },
@@ -21,7 +21,7 @@ function StateSelect({ type, state, setState }: StateSelectProps) {
       <Select aria-label={type + ' state'} value={state} onChange={(e) => setState(e.target.value)}>
         <option>Editable</option>
         <option>Error</option>
-        {type !== 'Select' && <option>Read only</option>}
+        <option>Read only</option>
         <option>Disabled</option>
       </Select>
     </label>
@@ -30,16 +30,17 @@ function StateSelect({ type, state, setState }: StateSelectProps) {
 
 export function FieldDemo({ type }: { type: keyof typeof fields }) {
   const [state, setState] = useState('Editable');
+  const [submitted, setSubmitted] = useState<string>();
   const [maxHeight, setMaxHeight] = useState('8rem');
   const [threshold, setThreshold] = useState('5');
   const characterCount = threshold === 'off' || { warnAt: Number(threshold) };
   const { label, error } = fields[type];
   const props = {
+    readOnly: state === 'Read only',
     disabled: state === 'Disabled',
     onChange: () => setState('Editable'),
   };
-  const textProps = { ...props, readOnly: state === 'Read only' };
-  return (
+  const controls = (
     <div className="field-demo">
       <StateSelect type={type} state={state} setState={setState} />
       {type === 'Textarea' && (
@@ -72,14 +73,14 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
       >
         {type === 'TextField' ? (
           <TextField
-            {...textProps}
+            {...props}
             defaultValue="Studio notes"
             maxLength={20}
             characterCount={characterCount}
           />
         ) : type === 'PasswordField' ? (
           <PasswordField
-            {...textProps}
+            {...props}
             autoComplete="new-password"
             capsLockHint="Caps Lock is on"
             defaultValue="Studio-42"
@@ -91,7 +92,7 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
           />
         ) : type === 'Textarea' ? (
           <Textarea
-            {...textProps}
+            {...props}
             autoGrow
             style={{ '--s2g-textarea-max-height': maxHeight }}
             defaultValue="Weekly sketches and notes from the studio, collected in one place for the whole team."
@@ -99,15 +100,30 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
             characterCount={characterCount}
           />
         ) : (
-          <Select {...props} defaultValue="Team only">
-            <option>Only me</option>
-            <option>Team only</option>
+          <Select {...props} name="visibility" defaultValue="team">
+            <option value="private">Only me</option>
+            <option value="team">Team only</option>
             <option disabled>Invited guests</option>
-            <option>Anyone with the link</option>
+            <option value="link">Anyone with the link</option>
           </Select>
         )}
       </FormField>
     </div>
+  );
+  if (type !== 'Select') return controls;
+  return (
+    <form
+      className="field-demo"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const value = new FormData(event.currentTarget).get('visibility');
+        setSubmitted(value === null ? 'No value submitted' : `visibility=${value}`);
+      }}
+    >
+      {controls}
+      <Button type="submit">Show form value</Button>
+      {submitted && <output>Last submission: {submitted}</output>}
+    </form>
   );
 }
 

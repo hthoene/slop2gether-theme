@@ -2,10 +2,10 @@ import { forwardRef, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 import { connectSelect } from '@slop2gether/theme/components/select.mjs';
 import { classes, type ControlProps } from './control.js';
 
-export type SelectProps = ControlProps<'select'>;
+export type SelectProps = ControlProps<'select'> & { readOnly?: boolean };
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { className, ...props },
+  { className, readOnly, ...props },
   ref,
 ) {
   const select = useRef<HTMLSelectElement>(null);
@@ -18,5 +18,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   }, []);
   useLayoutEffect(() => picker.current?.update());
 
-  return <select {...props} ref={select} className={classes('s2g-select', className)} />;
+  const single = !props.multiple && (props.size ?? 0) <= 1;
+  return (
+    <select
+      {...props}
+      ref={select}
+      aria-readonly={single && readOnly !== undefined ? readOnly : props['aria-readonly']}
+      className={classes('s2g-select', className)}
+    />
+  );
 });
