@@ -1,0 +1,57 @@
+# ActivityTimeline
+
+Use a timeline to show how a record changed over time. Keep the events in chronological or
+reverse chronological order in the DOM so assistive technology follows the same sequence.
+
+```html
+<div data-s2g-theme="daylight">
+  <ol class="s2g-activity-timeline" role="list" aria-label="Studio notes activity">
+    <li>
+      <time datetime="2026-03-06T08:15:00Z">6 Mar, 08:15 UTC</time>
+      <div><strong>Draft approved</strong></div>
+    </li>
+    <li>
+      <time datetime="2026-03-06T09:00:00Z">6 Mar, 09:00 UTC</time>
+      <div>
+        <strong>Studio notes sent</strong>
+        Delivered to 1,284 subscribers.
+      </div>
+    </li>
+  </ol>
+</div>
+```
+
+- Keep each time, event and optional details in one list item. Use a machine-readable timestamp
+  with an offset and a visible label formatted for the reader. Include the time zone when relevant.
+- Keep `role="list"` so browsers that suppress list semantics when markers are hidden still
+  announce the list. The timeline adds no tab stops. Links in details retain native keyboard behavior.
+- Below a list width of 26em the time moves above the event. Long labels and details wrap in both
+  layouts. The dots and connecting lines are decorative.
+
+## React
+
+```tsx
+import { ActivityTimeline } from '@slop2gether/react/activity-timeline';
+
+<ActivityTimeline
+  aria-label="Studio notes activity"
+  items={[
+    {
+      id: 'sent',
+      dateTime: '2026-03-06T09:00:00Z',
+      time: '6 Mar, 09:00 UTC',
+      event: 'Studio notes sent',
+      details: 'Delivered to 1,284 subscribers.',
+    },
+  ]}
+  style={{ '--s2g-activity-timeline-time-width': '10rem' }}
+/>;
+```
+
+Supply a unique, stable `id` per event. The component preserves the supplied order, accepts React
+nodes for `details` and renders nothing for an empty array. Native attributes and the ref target
+the `ol`.
+
+Set `--s2g-activity-timeline-time-width` for the wide time column (default 9rem, capped at 35%)
+and `--s2g-activity-timeline-marker` for the dots (default `var(--s2g-accent-text)`). For standalone
+use, load `@slop2gether/theme/base.css` and `@slop2gether/theme/components/activity-timeline.css`.
