@@ -213,6 +213,12 @@
       border-radius: var(--s2g-radius-sm);
     }
 
+    & [role='option'] small {
+      display: block;
+      margin-block-start: var(--s2g-space-1);
+      font-size: var(--s2g-font-size-sm);
+    }
+
     & [role='option']::before {
       content: '';
       flex: none;

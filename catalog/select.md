@@ -21,6 +21,9 @@ provides a themed listbox in other browsers and uses system colors in forced col
     >
       <option value="">Choose an audience</option>
       <option value="team">Team only</option>
+      <option value="guests" disabled data-disabled-reason="Invite a guest first.">
+        Invited guests
+      </option>
       <option value="everyone">Everyone</option>
     </select>
     <div class="s2g-form-field-hint" id="audience-hint">
@@ -39,6 +42,10 @@ provides a themed listbox in other browsers and uses system colors in forced col
 - **Selection** — Match the visible label to a unique ID. Give each option a stable value.
   An empty first value keeps the required dropdown invalid until the user chooses. Disabled controls
   skip focus and submission. Multiple and multi-row selects stay native.
+- **Unavailable options** — In HTML and React, set `data-disabled-reason` on an option disabled
+  directly or by its `optgroup`. Supply a short, localized explanation. The helper uses the themed
+  listbox to show it below the label and expose it as the option's accessible description.
+  The closed field keeps the option label. Enabled options ignore the attribute.
 - **Read only** — For a single-row dropdown, set `aria-readonly="true"` on the select and call
   `picker.update()`. The helper closes any open list without committing the highlighted option.
   The selection stays focusable and the named select still submits its value. Remove the attribute
@@ -63,6 +70,9 @@ import { FormField, Select } from '@slop2gether/react';
   <Select name="audience" defaultValue="" required>
     <option value="">Choose an audience</option>
     <option value="team">Team only</option>
+    <option value="guests" disabled data-disabled-reason="Invite a guest first.">
+      Invited guests
+    </option>
     <option value="everyone">Everyone</option>
   </Select>
 </FormField>;
