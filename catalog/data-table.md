@@ -6,7 +6,12 @@ mark column headings with `scope="col"` and use `scope="row"` for the label that
 ```html
 <div data-s2g-theme="daylight">
   <div class="s2g-table-scroll" role="region" aria-labelledby="exports" tabindex="0">
-    <table class="s2g-data-table" data-sticky-column-headers data-sticky-row-headers>
+    <table
+      class="s2g-data-table"
+      data-sticky-column-headers
+      data-sticky-row-headers
+      data-sticky-footer
+    >
       <caption id="exports">
         Recent exports
       </caption>
@@ -21,7 +26,17 @@ mark column headings with `scope="col"` and use `scope="row"` for the label that
           <th scope="row">Audience</th>
           <td data-numeric>12,480</td>
         </tr>
+        <tr>
+          <th scope="row">Campaigns</th>
+          <td data-numeric>326</td>
+        </tr>
       </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Total</th>
+          <td data-numeric>12,806</td>
+        </tr>
+      </tfoot>
     </table>
   </div>
 </div>
@@ -45,6 +60,7 @@ import { DataTable } from '@slop2gether/react/data-table';
 <DataTable
   caption="Recent exports"
   stickyColumnHeaders
+  stickyFooter
   stickyRowHeaders
   style={{ '--s2g-table-column-min': '12ch' }}
 >
@@ -61,7 +77,17 @@ import { DataTable } from '@slop2gether/react/data-table';
       <th scope="row">Audience</th>
       <td data-numeric>12,480</td>
     </tr>
+    <tr>
+      <th scope="row">Campaigns</th>
+      <td data-numeric>326</td>
+    </tr>
   </tbody>
+  <tfoot>
+    <tr>
+      <th scope="row">Total</th>
+      <td data-numeric>12,806</td>
+    </tr>
+  </tfoot>
 </DataTable>;
 ```
 
@@ -77,23 +103,29 @@ centers cell contents vertically. Omit the option for the default spacing and to
 Sort buttons, selection labels and detail toggles keep their minimum control height, so
 rows with controls may stay the same height on touch screens.
 
-## Sticky column headers
+## Sticky column headers and footer
 
-Add `data-sticky-column-headers` to the table or pass `stickyColumnHeaders` in React. The
-`thead` stays at the top as the caption and rows scroll inside the focusable region. Combine
-it with sticky row headers to keep both axes in view. Omit it for the default uncapped height.
-Set `--s2g-table-max-height` on the scroll region, an ancestor or the React component to
-override `min(20rem, 60svh)`. Short tables still fit their content.
+- Add `data-sticky-column-headers` to the table or pass `stickyColumnHeaders` in React to
+  keep the `thead` at the top as the caption and rows scroll.
+- Add `data-sticky-footer` or pass `stickyFooter` to keep the native `tfoot` at the bottom.
+  Calculate totals in the application and label their scope, such as “Page total”.
+  Keep footer cells aligned with visible columns, including an empty cell for row selection.
 
-In plain HTML, connect the table after rendering the header. React handles this automatically.
-The helper reserves space for keyboard focus as headings wrap and lets the header scroll away
-when it takes up more than half the region. Call the returned function before removing the table.
+Use either option alone or combine them with each other and sticky row headers. Either option
+limits the height of the focusable scroll region to `min(20rem, 60svh)`. Short tables still fit
+their content. Override `--s2g-table-max-height` on the region, an ancestor or the React component.
+Omit both options for the default uncapped height.
+
+In plain HTML, connect the table after rendering. React handles this automatically.
+The helper measures both sections as content wraps and keeps focused controls in view.
+At least half the region stays available for data. The header takes priority and the footer
+scrolls with the rows if it no longer fits. Call the returned function before removing the table.
 
 ```js
-import { connectStickyColumnHeaders } from '@slop2gether/theme/components/data-table.mjs';
+import { connectStickyTableSections } from '@slop2gether/theme/components/data-table.mjs';
 
-const disconnect = connectStickyColumnHeaders(
-  document.querySelector('[data-sticky-column-headers]'),
+const disconnect = connectStickyTableSections(
+  document.querySelector('[data-sticky-column-headers], [data-sticky-footer]'),
 );
 ```
 

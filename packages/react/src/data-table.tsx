@@ -8,7 +8,7 @@ import {
 } from 'react';
 import {
   connectColumnResize,
-  connectStickyColumnHeaders,
+  connectStickyTableSections,
 } from '@slop2gether/theme/components/data-table.mjs';
 import { Checkbox } from './checkbox.js';
 import { classes, type ControlProps } from './control.js';
@@ -18,12 +18,22 @@ export type DataTableProps = Omit<ComponentPropsWithoutRef<'table'>, 'style'> &
     caption: string;
     compact?: boolean;
     stickyColumnHeaders?: boolean;
+    stickyFooter?: boolean;
     stickyRowHeaders?: boolean;
     children: ReactNode;
   };
 
 export const DataTable = forwardRef<HTMLTableElement, DataTableProps>(function DataTable(
-  { caption, children, className, compact, stickyColumnHeaders, stickyRowHeaders, ...props },
+  {
+    caption,
+    children,
+    className,
+    compact,
+    stickyColumnHeaders,
+    stickyFooter,
+    stickyRowHeaders,
+    ...props
+  },
   ref,
 ) {
   const captionId = useId();
@@ -33,10 +43,10 @@ export const DataTable = forwardRef<HTMLTableElement, DataTableProps>(function D
     maxHeight === undefined ? undefined : { '--s2g-table-max-height': maxHeight };
 
   useLayoutEffect(() => {
-    if (stickyColumnHeaders) {
-      return connectStickyColumnHeaders(region.current!.querySelector('table')!);
+    if (stickyColumnHeaders || stickyFooter) {
+      return connectStickyTableSections(region.current!.querySelector('table')!);
     }
-  }, [stickyColumnHeaders]);
+  }, [stickyColumnHeaders, stickyFooter]);
   return (
     <div
       className="s2g-table-scroll"
@@ -51,6 +61,7 @@ export const DataTable = forwardRef<HTMLTableElement, DataTableProps>(function D
         {...props}
         data-compact={compact || undefined}
         data-sticky-column-headers={stickyColumnHeaders || undefined}
+        data-sticky-footer={stickyFooter || undefined}
         data-sticky-row-headers={stickyRowHeaders || undefined}
         className={classes('s2g-data-table', className)}
         ref={ref}

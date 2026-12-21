@@ -174,6 +174,7 @@ type ReportTableProps = ReportHeadersProps &
   ReportSelectionProps & {
     compact: boolean;
     stickyColumnHeaders: boolean;
+    stickyFooter: boolean;
     terms: string[];
     expansion: {
       expandedIds: Set<string>;
@@ -187,6 +188,7 @@ function ReportTable({
   terms,
   compact,
   stickyColumnHeaders,
+  stickyFooter,
   selectedIds,
   onSelectionChange,
   expansion,
@@ -199,9 +201,10 @@ function ReportTable({
       caption="Recent exports"
       compact={compact}
       stickyColumnHeaders={stickyColumnHeaders}
+      stickyFooter={stickyFooter}
       stickyRowHeaders={headers.stickyRowHeaders}
       style={{
-        '--s2g-table-max-height': '16rem',
+        '--s2g-table-max-height': 'min(18rem, 60svh)',
         '--s2g-table-column-min': '14ch',
         '--s2g-table-inset': 'var(--s2g-space-2)',
       }}
@@ -252,6 +255,20 @@ function ReportTable({
           </ExpandableTableRow>
         ))}
       </tbody>
+      {headers.optional.some(({ id }) => id === 'rows') && (
+        <tfoot>
+          <tr>
+            <td />
+            <th scope="row">Page total</th>
+            {headers.optional.map(({ id }) => (
+              <td key={id} data-numeric={id === 'rows' || undefined}>
+                {id === 'rows' &&
+                  items.reduce((sum, item) => sum + item.rows, 0).toLocaleString('en-US')}
+              </td>
+            ))}
+          </tr>
+        </tfoot>
+      )}
     </DataTable>
   );
 }
@@ -317,9 +334,11 @@ export function DataTableDemo() {
     useReports();
   const [compact, setCompact] = useState(false);
   const [stickyHeadings, setStickyHeadings] = useState(true);
+  const [stickyTotal, setStickyTotal] = useState(true);
   const [stickyNames, setStickyNames] = useState(true);
   const [widths, setWidths] = useState(initialWidths);
 
+  const showTotal = picker.visibleColumns.has('rows');
   const end = start + table.items.length;
   const position = table.items.length === 1 ? end : `${start + 1}–${end}`;
   const total = count === 1 ? '1 export' : `${count} exports`;
@@ -339,6 +358,14 @@ export function DataTableDemo() {
           <Switch
             checked={stickyHeadings}
             onChange={(event) => setStickyHeadings(event.currentTarget.checked)}
+          />
+        </label>
+        <label>
+          Keep page total in view
+          <Switch
+            disabled={!showTotal}
+            checked={stickyTotal}
+            onChange={(event) => setStickyTotal(event.currentTarget.checked)}
           />
         </label>
         <label>
@@ -371,6 +398,7 @@ export function DataTableDemo() {
           {...table}
           compact={compact}
           stickyColumnHeaders={stickyHeadings}
+          stickyFooter={showTotal && stickyTotal}
           stickyRowHeaders={stickyNames}
           widths={widths}
           onResize={(column, width) => setWidths((previous) => ({ ...previous, [column]: width }))}
