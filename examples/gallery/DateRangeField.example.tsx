@@ -16,7 +16,7 @@ const englishRange = {
   clearLabel: 'Clear dates',
   dayCount: true,
   disabledReason: () => 'Start and end on weekdays only',
-  disabledDateError: 'This period includes a weekend. Choose dates within one workweek.',
+  weekendReason: () => 'Choose a period without weekends.',
   dayMarker: (date: string) => (hasMeeting(date) ? 'Team meeting' : undefined),
 };
 
@@ -34,7 +34,7 @@ const germanRange = {
   minDaysError: 'Wähle mindestens 3 Kalendertage.',
   maxDaysError: 'Wähle höchstens 7 Kalendertage.',
   disabledReason: () => 'Beginn und Ende nur an Wochentagen',
-  disabledDateError: 'Wähle einen Zeitraum ohne Wochenende.',
+  weekendReason: () => 'Wähle einen Zeitraum ohne Wochenende.',
   dayMarker: (date: string) => (hasMeeting(date) ? 'Teambesprechung' : undefined),
 };
 
@@ -56,10 +56,25 @@ function DateRangeFieldDemo() {
   const isDateDisabled = weekdaysOnly ? isWeekend : undefined;
   const { error } = getDateLimits({ max }, isDateDisabled);
 
-  const labels = german ? germanRange : englishRange;
+  const { weekendReason, disabledReason, ...labels } = german ? germanRange : englishRange;
+  function disabledDateError(date: string, reason?: string) {
+    const day = new Date(date).toLocaleDateString(options.lang, {
+      dateStyle: 'full',
+      timeZone: 'UTC',
+    });
+    const message = german ? `${day} ist gesperrt.` : `${day} is unavailable.`;
+    return reason ? `${message} ${reason}` : message;
+  }
+
   const emptyHint = german
     ? 'Zeige im Kalender des leeren Felds mit Maus oder Pfeiltasten die Anzahl der Kalendertage an.'
     : 'Hover or use arrow keys in the empty field’s calendar to count days. Try Swap dates.';
+  const endpointHint = german
+    ? 'Gib 2027-06-12 in eines der Felder ein, um den Sperrgrund zu sehen.'
+    : 'Type 2027-06-12 in either field to see why it is unavailable.';
+  const interiorHint = german
+    ? 'Gib 2027-06-11 bis 2027-06-14 ein, um den ersten gesperrten Tag zu sehen.'
+    : 'Enter 2027-06-11 to 2027-06-14 to see the first unavailable day.';
   const hasOneDate =
     Boolean(range.start) !== Boolean(range.end) && !error(range.start || range.end);
 
@@ -142,11 +157,7 @@ function DateRangeFieldDemo() {
         </label>
       </div>
       {weekdaysOnly && (
-        <span lang={options.lang}>
-          {german
-            ? 'Gib 2027-06-12 in eines der Felder ein, um den Sperrgrund zu sehen.'
-            : 'Type 2027-06-12 in either field to see why it is unavailable.'}
-        </span>
+        <span lang={options.lang}>{checkInterior ? interiorHint : endpointHint}</span>
       )}
       <ChoiceForm label="Date range mode">
         {(readOnly) => (
@@ -163,6 +174,8 @@ function DateRangeFieldDemo() {
               maxDays={limited ? 7 : undefined}
               isDateDisabled={isDateDisabled}
               checkInteriorDates={checkInterior}
+              disabledReason={checkInterior ? weekendReason : disabledReason}
+              disabledDateError={disabledDateError}
               presets={presets}
               startName="from"
               endName="to"

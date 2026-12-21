@@ -38,7 +38,7 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     max?: string;
     isDateDisabled?: DateFieldProps['isDateDisabled'];
     checkInteriorDates?: boolean;
-    disabledDateError?: string;
+    disabledDateError?: string | ((date: string, reason: string | undefined) => string);
   };
 
 type RangeRules = Pick<
@@ -47,6 +47,7 @@ type RangeRules = Pick<
 >;
 
 const dayMs = 86_400_000;
+const defaultDisabledDateError = 'Choose a range without unavailable dates.';
 
 function isDayLimit(days?: number): days is number {
   return days !== undefined && Number.isInteger(days) && days > 0;
@@ -69,7 +70,8 @@ function getRangeDetails(
   if (isDateDisabled?.(start) || isDateDisabled?.(end)) return { issue: 'invalid' };
   if (checkInteriorDates && isDateDisabled) {
     for (let time = startTime + dayMs; time < endTime; time += dayMs) {
-      if (isDateDisabled(new Date(time).toISOString().slice(0, 10))) return { issue: 'disabled' };
+      const disabledDate = new Date(time).toISOString().slice(0, 10);
+      if (isDateDisabled(disabledDate)) return { issue: 'disabled', disabledDate };
     }
   }
   return { days };
@@ -110,7 +112,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       weekStartsOn,
       showWeekNumbers,
       checkInteriorDates,
-      disabledDateError = 'Choose a range without unavailable dates.',
+      disabledDateError = defaultDisabledDateError,
       className,
       ...group
     },
@@ -118,7 +120,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
   ) {
     const messageId = useId();
     const rules = { min, max, minDays, maxDays, isDateDisabled, checkInteriorDates };
-    const { issue, days } = getRangeDetails(value, rules);
+    const { issue, days, disabledDate } = getRangeDetails(value, rules);
     const fieldProps = {
       getRange: () => (issue ? undefined : value),
       getRangePreview(date: string) {
@@ -147,7 +149,14 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
     if (issue === 'order') error = orderError;
     if (issue === 'tooShort') error = minDaysError;
     if (issue === 'tooLong') error = maxDaysError;
-    if (issue === 'disabled') error = disabledDateError;
+    if (disabledDate) {
+      if (typeof disabledDateError === 'string') {
+        error = disabledDateError;
+      } else {
+        const reason = disabledReason?.(disabledDate)?.trim() || undefined;
+        error = disabledDateError(disabledDate, reason).trim() || defaultDisabledDateError;
+      }
+    }
     const { error: fieldError } = getDateLimits(
       { min, max },
       isDateDisabled,
