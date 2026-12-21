@@ -53,6 +53,38 @@
         }
       }
 
+      &:has(> .s2g-tab-error) {
+        position: relative;
+        padding-inline-end: var(--s2g-space-8);
+      }
+
+      & > .s2g-tab-error {
+        position: absolute;
+        inset-inline-end: var(--s2g-space-2);
+        inset-block: 0;
+        margin-block: auto;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        inline-size: var(--s2g-space-4);
+        block-size: var(--s2g-space-4);
+        border: var(--s2g-border-width) solid;
+        border-radius: var(--s2g-radius-pill);
+        color: var(--s2g-danger);
+        font-size: var(--s2g-font-size-sm);
+        font-weight: var(--s2g-weight-bold);
+        line-height: 1;
+        -webkit-text-stroke: 0;
+
+        &:empty {
+          opacity: 0;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+          transition: opacity var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+        }
+      }
+
       & > .s2g-tab-count {
         padding: calc(var(--s2g-space-1) / 2) var(--s2g-space-2);
         border-radius: var(--s2g-radius-pill);
