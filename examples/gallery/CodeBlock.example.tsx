@@ -26,6 +26,7 @@ function CodeBlockDemo() {
   const [previewLines, setPreviewLines] = useState(3);
   const [lineNumbers, setLineNumbers] = useState(true);
   const [highlight, setHighlight] = useState(true);
+  const [locked, setLocked] = useState(false);
   const [search, setSearch] = useState('grid gap s2g start');
   const terms = search.split(/\s+/).filter(Boolean);
 
@@ -63,12 +64,17 @@ function CodeBlockDemo() {
           <Checkbox checked={highlight} onChange={(event) => setHighlight(event.target.checked)} />
           Highlight lines {startLine + 1}–{startLine + 2} and {startLine + 4}
         </label>
+        <label className="s2g-choice">
+          <Checkbox checked={locked} onChange={(event) => setLocked(event.target.checked)} />
+          Lock code controls
+        </label>
       </Stack>
       <FormField label="Find words in both snippets">
         <SearchField value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
       </FormField>
       <CodeBlock
         label="styles.css"
+        aria-disabled={locked}
         text={styles}
         lineNumbers={lineNumbers}
         startLine={startLine}
@@ -83,6 +89,7 @@ function CodeBlockDemo() {
       />
       <CodeBlock
         label="Terminal"
+        aria-disabled={locked}
         text="npm exec --offline -- s2g-find-component --example react CodeBlock --json"
         previewLines={previewLines}
         highlightQuery={terms}
