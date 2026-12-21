@@ -1,0 +1,6 @@
+{
+  "name": "ArticleHeader",
+  "useWhen": "Open a report or magazine article with a headline, summary, author byline and publication date.",
+  "selector": ".s2g-article-header",
+  "spec": "article-header.md"
+}
