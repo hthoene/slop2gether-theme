@@ -21,6 +21,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
       </div>
     </li>
     <li role="presentation">
+      <button class="s2g-button" type="button" aria-pressed="false">Failed only (1)</button>
       <button class="s2g-button" type="button" aria-disabled="true">Pause all (0)</button>
       <button class="s2g-button" type="button" aria-disabled="false">Resume all (1)</button>
       <button class="s2g-button" type="button" aria-disabled="false">Cancel all (1)</button>
@@ -105,9 +106,13 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
 - Show “Go to first failed upload” only while a file has failed. On activation, focus the first
   row with `data-status="failed"` in list order. Label the row with its filename and reference
   the error notice with `aria-describedby`.
+- While “Failed only” is pressed, show just failed rows in their original order. Use
+  `aria-pressed="true"` and the primary button variant. Keep progress and both size readings
+  based on all uploads. Release the filter when no failures remain and keep the toggle
+  focusable with `aria-disabled="true"`.
 - Put optional batch buttons in a presentational list item before the files.
-  Count only matching rows. At zero, set `aria-disabled="true"` and ignore activation to keep
-  focus in place. Offer separate actions to clear completed or canceled rows from the view.
+  Count and act on matching visible rows only. At zero, set `aria-disabled="true"` and ignore
+  activation to keep focus in place. Offer separate actions to clear completed or canceled rows.
   Keep files and other rows intact. If the list disappears, move focus to a nearby control.
 - Offer “Remove” only for completed, failed or canceled entries. Keep “Retry” first when
   available. Remove just the row and keep the file. If the removed row had focus, focus the
@@ -164,6 +169,7 @@ export function ExhibitionUploads({
       aria-label="Exhibition files"
       progressLabel="Files uploaded"
       firstErrorLabel="Go to first failed upload"
+      failedOnlyLabel="Failed only"
       showSizeSummary
       items={items}
       onPause={onPause}
@@ -218,7 +224,11 @@ the only row, move focus to a nearby control such as the file picker.
 Set `firstErrorLabel` to a localized button label to jump to the first failed upload without
 changing any transfers. Canceled uploads are skipped. The button works without batch actions.
 
-Each optional batch action calls its handler once with matching IDs in list order.
+Pass a localized `failedOnlyLabel` to offer a toggle with the failure count. It starts off.
+When the last failure is retried or removed, the full list returns. If the filtered row had
+focus, focus returns to the toggle. The filter stays off if another upload fails later.
+
+Each optional batch action calls its handler once with matching visible IDs in list order.
 
 - `onPauseAll` receives only `uploading` IDs. Keep queued files waiting and save each active
   file's progress.

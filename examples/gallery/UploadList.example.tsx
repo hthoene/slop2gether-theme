@@ -74,6 +74,7 @@ function UploadListDemo() {
         aria-label="Exhibition files"
         progressLabel="Files uploaded"
         firstErrorLabel="Go to first failed upload"
+        failedOnlyLabel="Failed only"
         showSizeSummary
         binary={units === 'binary'}
         items={items}
