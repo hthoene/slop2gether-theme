@@ -51,6 +51,7 @@ function OneTimeCodeFieldDemo() {
           ref={input}
           name="code"
           required
+          characterCount
           format={mixed ? 'alphanumeric' : undefined}
           length={sample.length}
           value={value}
