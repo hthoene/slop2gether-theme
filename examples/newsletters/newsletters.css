@@ -1,185 +1,31 @@
 @import '@slop2gether/theme';
 
 .dispatch {
-  --s2g-control-height: 2.75rem;
-  display: grid;
-  place-items: center;
   box-sizing: border-box;
   min-block-size: 100svh;
-  padding: clamp(var(--s2g-space-3), 4vw, var(--s2g-space-12));
-  overflow-wrap: anywhere;
+  padding: clamp(var(--s2g-space-4), 4vw, var(--s2g-space-10));
 }
 
 .dispatch-layout {
-  display: grid;
-  grid-template-columns: 16rem minmax(0, 1fr);
-  inline-size: min(100%, 58rem);
-  border: var(--s2g-border-width) solid var(--s2g-border);
-  border-radius: var(--s2g-radius-xl);
-  background: var(--s2g-surface);
-  overflow: clip;
+  max-inline-size: 56rem;
+  margin-inline: auto;
 }
 
-.dispatch aside {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s2g-space-10);
-  padding: var(--s2g-space-6) var(--s2g-space-4);
-  border-inline-end: var(--s2g-border-width) solid var(--s2g-border);
-  background: var(--s2g-page);
+.dispatch-header {
+  padding-block-end: var(--s2g-space-5);
+  border-block-end: var(--s2g-border-width) solid var(--s2g-border);
 
-  & strong,
   & label {
     display: flex;
     align-items: center;
     gap: var(--s2g-space-2);
-    margin-inline: var(--s2g-space-2);
-  }
-
-  & strong {
-    font-size: var(--s2g-font-size-xl);
-    letter-spacing: -0.04em;
-  }
-
-  & strong svg {
-    inline-size: var(--s2g-space-6);
-  }
-
-  & label {
-    margin-block-start: auto;
-    justify-content: space-between;
-    font-weight: var(--s2g-weight-medium);
+    min-block-size: var(--s2g-control-height);
     cursor: pointer;
   }
-
-  & small {
-    display: block;
-    font-size: var(--s2g-font-size-sm);
-    color: var(--s2g-text-muted);
-  }
 }
 
-.dispatch nav {
-  display: grid;
-  gap: var(--s2g-space-1);
-
-  & h2 {
-    margin: 0 var(--s2g-space-2) var(--s2g-space-2);
-    font-size: var(--s2g-font-size-sm);
-    font-weight: var(--s2g-weight-semibold);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--s2g-text-muted);
-  }
-}
-
-.dispatch main {
-  min-inline-size: 0;
-  padding: clamp(var(--s2g-space-4), 4vw, var(--s2g-space-10));
-
-  & header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s2g-space-2);
-    margin-block: var(--s2g-space-5) var(--s2g-space-6);
-    padding-block-end: var(--s2g-space-6);
-    border-block-end: var(--s2g-border-width) solid var(--s2g-border);
-    color: var(--s2g-text-muted);
-  }
-
-  & h1 {
-    margin: 0;
-    font-size: 2rem;
-    line-height: var(--s2g-line-height-tight);
-    color: var(--s2g-text);
-    letter-spacing: -0.04em;
-  }
-
-  & h2 {
-    margin: 0;
-    font-size: var(--s2g-font-size-lg);
-  }
-
-  & p {
-    margin: var(--s2g-space-1) 0 var(--s2g-space-6);
-    color: var(--s2g-text-muted);
-  }
-}
-
-.dispatch-cover {
-  display: block;
-  inline-size: 100%;
-  border-radius: var(--s2g-radius-md);
-  background: var(--s2g-gradient) top / 100% 97% no-repeat;
-  color: var(--s2g-text);
-  fill: var(--s2g-page);
-}
-
-.dispatch form {
-  display: grid;
-  gap: var(--s2g-space-5);
-
-  & label {
-    display: grid;
-    gap: var(--s2g-space-2);
-    font-weight: var(--s2g-weight-medium);
-  }
-
-  & footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: end;
-    align-items: center;
-    gap: var(--s2g-space-3);
-    padding-block-start: var(--s2g-space-3);
-  }
-
-  & [role='status'] {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-
-  & .s2g-button {
-    --s2g-space-3: var(--s2g-space-5);
-  }
-
-  & button[type='submit'] {
-    display: inline-grid;
-    place-items: center;
-
-    & span {
-      grid-area: 1 / 1;
-
-      @media (prefers-reduced-motion: no-preference) {
-        transition: opacity 150ms ease;
-      }
-    }
-
-    &[data-saved='false'] span:last-child,
-    &[data-saved='true'] span:first-child {
-      opacity: 0;
-    }
-  }
-}
-
-@media (width < 48rem) {
-  .dispatch-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .dispatch aside {
-    gap: var(--s2g-space-5);
-    border-inline-end: 0;
-    border-block-end: var(--s2g-border-width) solid var(--s2g-border);
-  }
-
-  .dispatch nav {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-
-    & h2 {
-      grid-column: 1 / -1;
-    }
-  }
+.dispatch-status {
+  flex: 1 1 4rem;
+  min-block-size: 1lh;
+  color: var(--s2g-success);
 }

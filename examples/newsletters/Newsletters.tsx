@@ -1,6 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Button, SidebarItem, Switch, TextField } from '@slop2gether/react';
-import { Landscape } from './Landscape.js';
+import {
+  Button,
+  Card,
+  DescriptionList,
+  FormField,
+  PageHeader,
+  SidebarItem,
+  SideNavigation,
+  Stack,
+  Switch,
+  Tabs,
+  TextField,
+  Typography,
+} from '@slop2gether/react';
 
 const lists = [
   { id: 'studio', title: 'Studio notes', count: 348, icon: 'M4 3h16v18H4z M8 8h8 M8 12h8 M8 16h4' },
@@ -18,6 +30,8 @@ function Icon({ path }: { path: string }) {
   return (
     <svg
       aria-hidden="true"
+      width="24"
+      height="24"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -43,38 +57,34 @@ function useCurrentList() {
   return list;
 }
 
-function ListNavigation({ current }: { current: string }) {
-  return (
-    <nav aria-label="Newsletters">
-      <h2>Newsletters</h2>
-      {lists.map(({ id, title, count, icon }) => (
-        <SidebarItem
-          key={id}
-          href={'#' + id}
-          icon={<Icon path={icon} />}
-          count={count}
-          aria-label={`${title}, ${count} subscribers`}
-          aria-current={current === id ? 'page' : undefined}
-        >
-          {title}
-        </SidebarItem>
-      ))}
-    </nav>
-  );
+function ListLinks({ current }: { current: string }) {
+  return lists.map(({ id, title, count, icon }) => (
+    <SidebarItem
+      key={id}
+      href={'#' + id}
+      icon={<Icon path={icon} />}
+      count={count}
+      aria-label={`${title}, ${count} subscribers`}
+      aria-current={current === id ? 'page' : undefined}
+    >
+      {title}
+    </SidebarItem>
+  ));
 }
 
 type Sender = { name: string; email: string };
 
 function SenderActions({ saveCount }: { saveCount: number }) {
   return (
-    <footer>
-      <span role="status">{saveCount > 0 && <span key={saveCount}>Changes saved</span>}</span>
+    <Stack direction="row" gap="small" justify="end">
+      <span className="dispatch-status" role="status">
+        {saveCount > 0 && <span key={saveCount}>Saved</span>}
+      </span>
       <Button type="reset">Reset</Button>
       <Button variant="primary" type="submit" data-saved={saveCount > 0}>
-        <span>Save changes</span>
-        <span aria-hidden="true">Saved</span>
+        Save changes
       </Button>
-    </footer>
+    </Stack>
   );
 }
 
@@ -108,27 +118,65 @@ function SenderForm({ sender, draft, onEdit, onSave }: SenderFormProps) {
         setSaveCount(0);
       }}
     >
-      <label>
-        Sender name
-        <TextField
-          name="sender"
-          required
-          value={draft.name}
-          onChange={(event) => onEdit({ ...draft, name: event.currentTarget.value })}
-        />
-      </label>
-      <label>
-        Reply-to email
-        <TextField
-          name="email"
-          type="email"
-          required
-          value={draft.email}
-          onChange={(event) => onEdit({ ...draft, email: event.currentTarget.value })}
-        />
-      </label>
-      <SenderActions saveCount={saveCount} />
+      <Stack gap="large">
+        <FormField label="Sender name" hint="The name readers see in their inbox.">
+          <TextField
+            name="sender"
+            required
+            value={draft.name}
+            onChange={(event) => onEdit({ ...draft, name: event.currentTarget.value })}
+          />
+        </FormField>
+        <FormField label="Reply-to email" hint="Replies go to this address.">
+          <TextField
+            name="email"
+            type="email"
+            required
+            value={draft.email}
+            onChange={(event) => onEdit({ ...draft, email: event.currentTarget.value })}
+          />
+        </FormField>
+        <SenderActions saveCount={saveCount} />
+      </Stack>
     </form>
+  );
+}
+
+function SenderSettings({ list, ...props }: SenderFormProps & { list: (typeof lists)[number] }) {
+  const { sender, draft } = props;
+  return (
+    <main>
+      <Stack>
+        <PageHeader heading={list.title} description={`${list.count} subscribers`} />
+        <Tabs
+          label="Newsletter settings"
+          items={[
+            {
+              value: 'sender',
+              label: 'Sender details',
+              dirty: draft.name !== sender.name || draft.email !== sender.email,
+              panel: <SenderForm key={list.id} {...props} />,
+            },
+            {
+              value: 'preview',
+              label: 'Preview',
+              panel: (
+                <Card heading="Message preview">
+                  <DescriptionList
+                    missingLabel="Not set"
+                    items={[
+                      { id: 'from', label: 'From', value: draft.name },
+                      { id: 'subject', label: 'Subject', value: list.title },
+                      { id: 'reply', label: 'Reply to', value: draft.email },
+                    ]}
+                  />
+                </Card>
+              ),
+            },
+          ]}
+        />
+      </Stack>
+    </main>
   );
 }
 
@@ -140,37 +188,35 @@ export function Newsletters({ initialMode }: { initialMode: 'keynote' | 'dayligh
   const sender = senders[list.id] ?? { name: 'North Studio', email: list.id + '@north.example' };
   return (
     <div className="dispatch" data-s2g-theme={dark ? 'keynote' : 'daylight'}>
-      <div className="dispatch-layout">
-        <aside>
-          <strong>
-            <Icon path="M2 10 22 2l-8 20-3-9-9-3Zm9 3L22 2" />
-            Dispatch
-          </strong>
-          <ListNavigation current={list.id} />
-          <label>
-            <span>
-              Dark mode<small aria-hidden="true">{dark ? 'Keynote' : 'Daylight'}</small>
-            </span>
-            <Switch checked={dark} onChange={(event) => setDark(event.currentTarget.checked)} />
-          </label>
-        </aside>
-        <main>
-          <Landscape />
-          <header>
-            <h1>{list.title}</h1>
-            <span>{list.count} subscribers</span>
-          </header>
-          <h2>Sender details</h2>
-          <p>Choose the name readers see and where their replies go.</p>
-          <SenderForm
-            key={list.id}
+      <Stack className="dispatch-layout" gap="large">
+        <header className="dispatch-header">
+          <Stack direction="row" justify="space-between" gap="small">
+            <Stack direction="row" gap="small">
+              <Icon path="M2 10 22 2l-8 20-3-9-9-3Zm9 3L22 2" />
+              <Typography as="span" variant="heading">
+                Dispatch
+              </Typography>
+            </Stack>
+            <label>
+              Dark mode
+              <Switch checked={dark} onChange={(event) => setDark(event.currentTarget.checked)} />
+            </label>
+          </Stack>
+        </header>
+        <SideNavigation
+          label="Newsletters"
+          collapseBelow={640}
+          items={<ListLinks current={list.id} />}
+        >
+          <SenderSettings
+            list={list}
             sender={sender}
             draft={drafts[list.id] ?? sender}
             onEdit={(value) => setDrafts((prev) => ({ ...prev, [list.id]: value }))}
             onSave={(value) => setSenders((prev) => ({ ...prev, [list.id]: value }))}
           />
-        </main>
-      </div>
+        </SideNavigation>
+      </Stack>
     </div>
   );
 }
