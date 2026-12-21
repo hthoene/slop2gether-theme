@@ -4,6 +4,7 @@ import { classes, type ControlProps } from './control.js';
 export type SparklineProps = Omit<ControlProps<'span'>, 'children'> & {
   label: string;
   target?: { label: string; value: number };
+  targetRange?: { label: string; lower: number; upper: number };
   formatValue?: (value: number) => string;
   min?: number;
   max?: number;
@@ -15,12 +16,21 @@ function chartData(
   min: number,
   max: number,
   target: SparklineProps['target'],
+  targetRange: SparklineProps['targetRange'],
 ) {
   const scale = values.filter((value): value is number => Number.isFinite(value));
   if (!scale.length) return null;
 
   const validTarget = target && Number.isFinite(target.value) ? target : undefined;
   if (validTarget) scale.push(validTarget.value);
+  const range =
+    targetRange &&
+    Number.isFinite(targetRange.lower) &&
+    Number.isFinite(targetRange.upper) &&
+    targetRange.lower < targetRange.upper
+      ? targetRange
+      : undefined;
+  if (range) scale.push(range.lower, range.upper);
 
   const lower = Math.min(Number.isFinite(min) ? min : Infinity, ...scale);
   const upper = Math.max(Number.isFinite(max) ? max : -Infinity, ...scale);
@@ -35,7 +45,12 @@ function chartData(
     };
   });
 
-  return { points, validTarget, targetY };
+  const band = range && {
+    ...range,
+    y: position(range.upper),
+    height: `${((range.upper - range.lower) / (upper - lower)) * 100}%`,
+  };
+  return { points, validTarget, targetY, band };
 }
 
 export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sparkline(
@@ -43,6 +58,7 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
     label,
     values,
     target,
+    targetRange,
     formatValue = String,
     min = Infinity,
     max = -Infinity,
@@ -51,9 +67,15 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
   },
   ref,
 ) {
-  const data = chartData(values, min, max, target);
+  const data = chartData(values, min, max, target, targetRange);
   if (!data) return null;
-  const { points, validTarget, targetY } = data;
+  const { points, validTarget, targetY, band } = data;
+  let name = label;
+  if (validTarget) name += ` ${validTarget.label} ${formatValue(validTarget.value)}`;
+  if (band) {
+    const limits = `${formatValue(band.lower)} – ${formatValue(band.upper)}`;
+    name += `${validTarget ? '.' : ''} ${band.label} ${limits}`;
+  }
 
   return (
     <span
@@ -61,11 +83,10 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
       className={classes('s2g-sparkline', className)}
       ref={ref}
       role="img"
-      aria-label={
-        validTarget ? `${label} ${validTarget.label} ${formatValue(validTarget.value)}` : label
-      }
+      aria-label={name}
     >
       <svg aria-hidden="true">
+        {band && <rect data-target-range="" width="100%" y={band.y} height={band.height} />}
         {targetY && <line data-target="" x2="100%" y1={targetY} y2={targetY} />}
         {points.map((point, index) => {
           if (!point) return null;

@@ -1,6 +1,6 @@
 {
   "name": "Sparkline",
-  "useWhen": "Show a compact line chart beside a metric with an optional target line and gaps for missing readings.",
+  "useWhen": "Show a compact line chart beside a metric with an optional target line, target range and gaps for missing readings.",
   "selector": ".s2g-sparkline",
   "spec": "sparkline.md"
 }
