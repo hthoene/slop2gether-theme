@@ -58,6 +58,11 @@ export function UnitPrice() {
   `formatNumber([4.5, 18], 'de-DE')`. Both APIs use `Intl.NumberFormat.formatRange`
   for locale-specific separators, shared symbols and rounding. Keep the entire range
   inside one `bdi`, including when the surrounding text reads in the opposite direction.
+- A `null` or `NaN` value at either end replaces the entire range with “No data”.
+  The same applies to a single missing value. Zero remains valid. Translate the message
+  with the React `missingLabel` prop or the fourth argument to `formatNumber`, as in
+  `formatNumber([0, null], 'de-DE', undefined, 'Keine Daten')`. Override `lang` if
+  the message uses a different language from the number format.
 - Currency requires a currency code. Pass major units. Percentages take a ratio, so
   `0.125` becomes 12.5% in English with `maximumFractionDigits: 1`.
 - Keep the formatter's spacing and directional marks intact. In tables put `data-numeric`
