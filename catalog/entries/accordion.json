@@ -1,0 +1,6 @@
+{
+  "name": "Accordion",
+  "useWhen": "Open related sections one at a time or several at once without losing edits.",
+  "selector": ".s2g-accordion",
+  "spec": "accordion.md"
+}
