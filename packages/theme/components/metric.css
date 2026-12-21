@@ -21,6 +21,10 @@
     font-weight: var(--s2g-weight-semibold);
     line-height: var(--s2g-line-height-tight);
     letter-spacing: -0.02em;
+
+    &[data-missing] {
+      color: var(--s2g-text-secondary);
+    }
   }
 
   & .s2g-metric-comparison {

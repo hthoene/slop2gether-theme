@@ -22,7 +22,8 @@ value to show a short trend.
 ```
 
 Load `base.css` and `components/metric.css`. Omit the comparison span when there is no
-baseline. Keep the optional symbol hidden from assistive technology.
+baseline. Keep the optional symbol hidden from assistive technology. For a missing reading,
+add `data-missing` to the value span, write a visible message there and omit the comparison.
 
 ## React
 
@@ -34,10 +35,10 @@ export function DeliverySummary() {
     <div>
       <Metric
         label="Unsubscribes"
-        value={36}
+        value={0}
         comparison={{ direction: 'down', text: 'Down 12 from last month' }}
       />
-      <Metric label="Issues sent" value={4} />
+      <Metric label="Open rate" value={null} missingLabel="Not tracked" />
     </div>
   );
 }
@@ -49,6 +50,8 @@ the ref target the `dl`.
 
 ## Behavior
 
+- Pass `null` for a missing reading. React shows `missingLabel` (default `No data`) and hides
+  the comparison for `null`, `NaN` and either infinity. Zero keeps its value and comparison.
 - Write the direction, amount and baseline in `comparison.text`. For no change, use wording
   such as “Same as last month”. The optional `direction` (`up`, `down` or `unchanged`) adds a
   decorative symbol. A decrease can be desirable, so the symbols carry no success or error color.

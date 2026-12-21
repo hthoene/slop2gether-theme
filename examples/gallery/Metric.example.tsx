@@ -10,8 +10,13 @@ const metrics: MetricProps[] = [
   },
   {
     label: 'Unsubscribes',
-    value: 36,
+    value: 0,
     comparison: { direction: 'down', text: 'Down 12 from last month' },
+  },
+  {
+    label: 'Open rate',
+    value: null,
+    missingLabel: 'Not tracked',
   },
   {
     label: 'Issues sent',
@@ -33,13 +38,8 @@ function MetricDemo() {
         className="field-demo"
         style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))' }}
       >
-        {metrics.map(({ label, value, comparison }) => (
-          <Metric
-            key={label}
-            label={label}
-            value={value}
-            comparison={compare ? comparison : undefined}
-          />
+        {metrics.map(({ comparison, ...metric }) => (
+          <Metric key={metric.label} {...metric} comparison={compare ? comparison : undefined} />
         ))}
       </div>
     </div>
