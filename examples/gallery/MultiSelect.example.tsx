@@ -127,6 +127,9 @@ function MultiSelectDemo() {
           onValueChange={setSelected}
           name="topics"
           placeholder="Search topics"
+          formatResults={(total, available) =>
+            `${total} ${total === 1 ? 'topic' : 'topics'} found · ${available} available`
+          }
           listLabel="Workshop topics"
           unavailableLabel="Full"
           selectedLabel="Selected topics"
@@ -157,6 +160,9 @@ function MultiSelectDemo() {
           onValueChange={setGuests}
           name="speakers"
           placeholder="Search speakers"
+          formatResults={(total, available) =>
+            `${total} ${total === 1 ? 'speaker' : 'speakers'} found · ${available} available`
+          }
           listLabel="Guest speakers"
           selectedLabel="Selected speakers"
           clearAllLabel="Clear all speakers"

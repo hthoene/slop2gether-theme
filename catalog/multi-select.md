@@ -43,6 +43,7 @@ Here, Accessibility is required and Typography is optional. Implement the popup 
         </svg>
       </button>
       <div popover="manual" tabindex="-1">
+        <div role="status">2 of 3 available</div>
         <div role="listbox" id="topics" aria-label="Workshop topics">
           <div role="group" aria-labelledby="visual">
             <h3 id="visual">Visual design</h3>
@@ -58,7 +59,6 @@ Here, Accessibility is required and Typography is optional. Implement the popup 
             <div role="option" id="motion" aria-selected="false">Motion design</div>
           </div>
         </div>
-        <div role="status"></div>
       </div>
     </div>
     <div aria-live="polite">
@@ -152,6 +152,7 @@ export function Topics() {
         onValueChange={setSelected}
         placeholder="Search topics"
         listLabel="Workshop topics"
+        formatResults={(total, available) => `${available} of ${total} available`}
         unavailableLabel="Full"
         selectedLabel="Selected topics"
         clearAllLabel="Clear optional topics"
@@ -194,6 +195,10 @@ Set `group` on initial or loaded options to [group suggestions](combobox.md#grou
 Only groups with matching, unselected options appear. Arrow keys skip headings and disabled
 options. Set `disabled: true` to keep a suggestion visible while preventing selection. Customize
 its “Unavailable” text with `unavailableLabel`. A selected item stays removable unless fixed.
+
+Use `formatResults(total, available)` to announce how many matching suggestions are selectable.
+Both counts exclude selected options for local and loaded searches. Only the total includes
+disabled suggestions. Use `selectionCount` separately to show progress toward the selection limit.
 
 The ref, label and field descriptions target the search input. Localize `selectedLabel`,
 `removeLabel={(label) => ...}` and `allSelectedMessage` alongside the Combobox labels and

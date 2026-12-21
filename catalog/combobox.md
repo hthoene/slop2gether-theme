@@ -48,6 +48,7 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
     </button>
     <small id="airport-details" dir="auto">LCY · East London</small>
     <div popover="manual" tabindex="-1">
+      <div role="status">2 of 3 available</div>
       <div role="listbox" id="airports" aria-label="Destination airports">
         <div role="group" aria-labelledby="london">
           <h3 id="london">London</h3>
@@ -60,7 +61,6 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
           <div role="option" id="heathrow" aria-selected="false">London Heathrow</div>
         </div>
       </div>
-      <div role="status"></div>
     </div>
     <input type="hidden" name="destination" value="LCY" />
   </div>
@@ -91,7 +91,7 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
 - Put the confirmed description in a `<small>` after the toggle. Include its ID in the input’s
   `aria-describedby` only while closed. Keep any hint and error IDs in both states.
 - With no matches, remove `aria-activedescendant` and show a helpful status outside the listbox.
-  Enter cannot commit arbitrary text. Clear the status when results return.
+  Enter cannot commit arbitrary text. When results return, clear the status or announce the counts.
 - Match the popup width to the input. Allow labels to wrap and scroll the list locally. Use
   available space above the input if there is too little below.
 
@@ -111,6 +111,7 @@ export function Destination() {
         onValueChange={setAirport}
         clearLabel="Clear destination airport"
         listLabel="Destination airports"
+        formatResults={(total, available) => `${available} of ${total} available`}
         options={[
           { value: 'LCY', label: 'London City', description: 'LCY · East London', group: 'London' },
           { value: 'LGW', label: 'London Gatwick', group: 'London', disabled: true },
@@ -139,6 +140,11 @@ input. Localize `listLabel`, `toggleLabel` and `emptyMessage`. The wrapper accep
 Set `disabled: true` on an individual option in `options` or `loadOptions` results to prevent
 selection. Localize the visible “Unavailable” text with `unavailableLabel`. Disabling an
 option does not clear a previously confirmed value.
+
+Pass `formatResults(total, available)` to show a localized summary in the popup’s `role="status"`.
+For local and loaded results, the total includes disabled options and excludes group headings.
+The available count excludes disabled options and can be zero. Minimum length, loading, error
+and empty messages take precedence. Omit the formatter to hide the counts.
 
 Pass a localized `clearLabel` to offer a clear button for a confirmed local or loaded choice.
 Tab to the button and press Enter or Space to call `onValueChange('')` and return focus to

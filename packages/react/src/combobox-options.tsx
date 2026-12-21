@@ -218,12 +218,18 @@ export type ResultLabels = {
   errorMessage?: string;
   retryLabel?: string;
   emptyMessage?: string;
+  formatResults?: (total: number, available: number) => string;
 };
 
 export function resultMessage(results: Suggestions | undefined, labels: ResultLabels) {
-  if (results?.state === 'too-short') return labels.minQueryMessage;
-  if (!results || results.matches.length) return null;
+  if (!results) return null;
+  if (results.state === 'too-short') return labels.minQueryMessage;
   if (results.state === 'loading') return labels.loadingMessage ?? 'Loading suggestions…';
   if (results.state === 'error') return labels.errorMessage ?? 'Could not load suggestions.';
-  return labels.emptyMessage ?? 'No matches. Try a different search.';
+  const { matches } = results;
+  if (!matches.length) return labels.emptyMessage ?? 'No matches. Try a different search.';
+  return labels.formatResults?.(
+    matches.length,
+    matches.reduce((count, option) => (option.disabled ? count : count + 1), 0),
+  );
 }
