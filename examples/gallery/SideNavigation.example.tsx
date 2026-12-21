@@ -1,39 +1,55 @@
 import { useState } from 'react';
-import { SidebarItem, SideNavigation, Textarea } from '@slop2gether/react';
+import { Disclosure, SidebarItem, SideNavigation, Textarea } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-const projects = [
+const active = [
   { id: 'studio', name: 'Studio notes', count: 8 },
   { id: 'events', name: 'Events', count: 3 },
+];
+const archived = [
   { id: 'research', name: 'Research', count: 12 },
+  { id: 'exhibit', name: 'Exhibition', count: 5 },
 ];
 
 function SideNavigationDemo() {
-  const [project, setProject] = useState(projects[0]);
+  const [project, setProject] = useState(active[0]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const links = projects.map((item) => (
-    <SidebarItem
-      key={item.id}
-      href={'#project-' + item.id}
-      aria-current={item === project ? 'page' : undefined}
-      count={item.count}
-      onClick={(event) => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        setProject(item);
-      }}
-    >
-      {item.name}
-    </SidebarItem>
-  ));
+
+  function link(item: (typeof active)[number]) {
+    return (
+      <SidebarItem
+        key={item.id}
+        href={'#project-' + item.id}
+        aria-current={item === project ? 'page' : undefined}
+        count={item.count}
+        onClick={(event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          setProject(item);
+        }}
+      >
+        {item.name}
+      </SidebarItem>
+    );
+  }
 
   return (
-    <SideNavigation label="Projects" items={links}>
+    <SideNavigation
+      label="Projects"
+      items={
+        <>
+          <Disclosure summary="In progress" open>
+            {active.map(link)}
+          </Disclosure>
+          <Disclosure summary="Archive">{archived.map(link)}</Disclosure>
+        </>
+      }
+    >
       <label className="field-demo">
         <strong>{project.name} · Draft</strong>
         <Textarea
           rows={4}
-          placeholder="Write a note, then switch projects or change the card width."
+          placeholder="Write a note, then switch projects or try a narrower card."
           value={drafts[project.id] ?? ''}
           onChange={(event) => setDrafts({ ...drafts, [project.id]: event.currentTarget.value })}
         />

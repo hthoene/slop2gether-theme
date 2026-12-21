@@ -1,6 +1,6 @@
 {
   "name": "SideNavigation",
-  "useWhen": "Keep destinations beside a view or open them in a side panel when space is tight.",
+  "useWhen": "Show sidebar links with optional collapsible groups. Open a side panel on narrow screens.",
   "selector": ".s2g-side-navigation",
   "spec": "side-navigation.md"
 }

@@ -23,16 +23,31 @@ export type SideNavigationProps = ControlProps<'div'> & {
 function useNavigationLayout(collapseBelow: number) {
   const panel = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const navigation = useRef<HTMLElement>(null);
   const restoreFocus = useRef(false);
   const [compact, setCompact] = useState(false);
 
   useLayoutEffect(() => {
+    if (!compact) return;
+    // Move the mounted navigation so native disclosures and uncontrolled inputs keep their state.
+    const nav = navigation.current!;
+    const area = panel.current!;
+    dialog.current!.append(nav);
+    return () => {
+      area.append(nav);
+    };
+  }, [compact]);
+
+  useLayoutEffect(() => {
     const area = panel.current!;
     if (restoreFocus.current) {
+      const nav = navigation.current!;
+      const current = nav.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
       const target = compact
         ? area.querySelector('button')
-        : (area.querySelector<HTMLAnchorElement>('a[aria-current="page"]') ??
-          area.querySelector('a'));
+        : (current?.closest('details:not([open])')?.querySelector('summary') ??
+          current ??
+          nav.querySelector<HTMLElement>('a, summary'));
       target?.focus();
       restoreFocus.current = false;
     }
@@ -53,7 +68,7 @@ function useNavigationLayout(collapseBelow: number) {
     return () => observer.disconnect();
   }, [compact, collapseBelow]);
 
-  return { compact, panel, dialog };
+  return { compact, panel, dialog, navigation };
 }
 
 function followLink(event: MouseEvent<HTMLElement>) {
@@ -65,11 +80,11 @@ function followLink(event: MouseEvent<HTMLElement>) {
   }
 }
 
-type NavigationDialogProps = Pick<SideNavigationProps, 'label' | 'closeLabel' | 'items'> & {
+type NavigationDialogProps = Pick<SideNavigationProps, 'label' | 'closeLabel'> & {
   dialog: RefObject<HTMLDialogElement | null>;
 };
 
-function NavigationDialog({ label, closeLabel = 'Close', items, dialog }: NavigationDialogProps) {
+function NavigationDialog({ label, closeLabel = 'Close', dialog }: NavigationDialogProps) {
   const id = useId();
   return (
     <>
@@ -91,9 +106,6 @@ function NavigationDialog({ label, closeLabel = 'Close', items, dialog }: Naviga
           <strong>{label}</strong>
           <Button onClick={() => dialog.current?.requestClose()}>{closeLabel}</Button>
         </div>
-        <nav aria-label={label} onClick={followLink}>
-          {items}
-        </nav>
       </Dialog>
     </>
   );
@@ -104,7 +116,7 @@ export const SideNavigation = forwardRef<HTMLDivElement, SideNavigationProps>(
     { label, closeLabel, items, children, collapseBelow = 480, className, ...props },
     ref,
   ) {
-    const { compact, panel, dialog } = useNavigationLayout(collapseBelow);
+    const { compact, panel, dialog, navigation } = useNavigationLayout(collapseBelow);
 
     return (
       <div
@@ -114,14 +126,11 @@ export const SideNavigation = forwardRef<HTMLDivElement, SideNavigationProps>(
         data-compact={compact || undefined}
       >
         <div className="s2g-side-navigation-panel" ref={panel}>
-          {compact ? (
-            <NavigationDialog label={label} closeLabel={closeLabel} items={items} dialog={dialog} />
-          ) : (
-            <nav aria-label={label}>
-              <strong>{label}</strong>
-              {items}
-            </nav>
-          )}
+          {compact && <NavigationDialog label={label} closeLabel={closeLabel} dialog={dialog} />}
+          <nav ref={navigation} aria-label={label} onClick={compact ? followLink : undefined}>
+            {!compact && <strong>{label}</strong>}
+            {items}
+          </nav>
         </div>
         <div>{children}</div>
       </div>
