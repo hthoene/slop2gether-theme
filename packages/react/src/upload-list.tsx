@@ -1,4 +1,12 @@
-import { forwardRef, useCallback, useId, useRef, useState, type RefObject } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { FileSize } from './file-size.js';
@@ -27,6 +35,7 @@ const defaults = {
   cancel: 'Cancel',
   retry: 'Retry',
   remove: 'Remove',
+  undoRemoval: 'Undo removal',
   pauseAll: 'Pause all',
   resumeAll: 'Resume all',
   cancelAll: 'Cancel all',
@@ -50,6 +59,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
   onRemove?: (id: string) => void;
+  onUndoRemoval?: () => void;
   onPauseAll?: (ids: string[]) => void;
   onResumeAll?: (ids: string[]) => void;
   onCancelAll?: (ids: string[]) => void;
@@ -197,6 +207,34 @@ function UploadRow({
   );
 }
 
+function useUndoFocus(
+  items: readonly UploadItem[],
+  visible: readonly UploadItem[],
+  onUndoRemoval: UploadListProps['onUndoRemoval'],
+  setFailedOnly: (value: boolean) => void,
+) {
+  const pending = useRef<{ list: HTMLUListElement; ids: Set<string> } | null>(null);
+  useLayoutEffect(() => {
+    const before = pending.current;
+    if (!before || onUndoRemoval) return;
+    const restored = items.find((item) => !before.ids.has(item.id));
+    if (restored) {
+      const index = visible.indexOf(restored);
+      if (index < 0) {
+        setFailedOnly(false);
+        return;
+      }
+      before.list.querySelectorAll<HTMLLIElement>(':scope > li[data-status]')[index]?.focus();
+    }
+    pending.current = null;
+  }, [items, visible, onUndoRemoval, setFailedOnly]);
+
+  return (button: HTMLButtonElement) => {
+    const list = button.closest('ul');
+    if (list) pending.current = { list, ids: new Set(items.map((item) => item.id)) };
+  };
+}
+
 export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function UploadList(
   {
     items,
@@ -213,6 +251,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     onCancel,
     onRetry,
     onRemove,
+    onUndoRemoval,
     onPauseAll,
     onResumeAll,
     onCancelAll,
@@ -233,10 +272,12 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
       ? items.filter((item) => item.status === 'failed')
       : [];
   if (failedOnly && (!showFilter || !failed.length)) setFailedOnly(false);
-  if (!items.length) return null;
+  const emptyUndo = useRef<HTMLButtonElement>(null);
+  const visible = failedOnly ? failed : items;
+  const rememberRows = useUndoFocus(items, visible, onUndoRemoval, setFailedOnly);
+  if (!items.length && !onUndoRemoval) return null;
 
   const text = { ...defaults, ...labels };
-  const visible = failedOnly ? failed : items;
   const withStatus = (status: UploadItem['status']) =>
     visible.filter((item) => item.status === status);
   const completed =
@@ -244,6 +285,33 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
       ? items.filter((item) => item.status === 'completed')
       : [];
   const showFirstError = !!firstErrorLabel?.trim() && failed.length > 0;
+
+  const undo = onUndoRemoval && (
+    <Button
+      ref={items.length ? undefined : emptyUndo}
+      onClick={(event) => {
+        rememberRows(event.currentTarget);
+        onUndoRemoval();
+      }}
+    >
+      {text.undoRemoval}
+    </Button>
+  );
+  const listProps = { ...props, className: classes('s2g-upload-list', className) };
+  if (!items.length) {
+    return (
+      <ul role="list" {...listProps} ref={ref}>
+        <li role="presentation">{undo}</li>
+      </ul>
+    );
+  }
+
+  function removal<T>(handler: (selection: T) => void) {
+    return (selection: T) => {
+      handler(selection);
+      queueMicrotask(() => emptyUndo.current?.focus());
+    };
+  }
 
   function sizeReading(label: string, rows: readonly UploadItem[]) {
     const bytes = sumSizes(rows);
@@ -275,7 +343,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   }
 
   return (
-    <ul role="list" {...props} className={classes('s2g-upload-list', className)} ref={ref}>
+    <ul role="list" {...listProps} ref={ref}>
       {(progressLabel || showSizeSummary) && (
         <li role="presentation">
           {progressLabel && (
@@ -301,7 +369,8 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
         onCancelAll ||
         onRetryFailed ||
         onClearCompleted ||
-        onClearCanceled) && (
+        onClearCanceled ||
+        undo) && (
         <li role="presentation">
           {showFilter && (
             <Button
@@ -321,9 +390,13 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           {onCancelAll && batchAction(visible.filter(canCancel), text.cancelAll, onCancelAll)}
           {onRetryFailed && batchAction(failed, text.retryFailed, onRetryFailed)}
           {onClearCompleted &&
-            batchAction(failedOnly ? [] : completed, text.clearCompleted, onClearCompleted)}
+            batchAction(
+              failedOnly ? [] : completed,
+              text.clearCompleted,
+              removal(onClearCompleted),
+            )}
           {onClearCanceled &&
-            batchAction(withStatus('canceled'), text.clearCanceled, onClearCanceled)}
+            batchAction(withStatus('canceled'), text.clearCanceled, removal(onClearCanceled))}
           {showFirstError && (
             <Button
               onClick={(event) =>
@@ -336,6 +409,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
               {firstErrorLabel}
             </Button>
           )}
+          {undo}
         </li>
       )}
       {visible.map((item) => (
@@ -350,7 +424,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           onResume={onResume}
           onCancel={onCancel}
           onRetry={onRetry}
-          onRemove={onRemove}
+          onRemove={onRemove && removal(onRemove)}
         />
       ))}
     </ul>
