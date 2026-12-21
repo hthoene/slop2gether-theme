@@ -50,6 +50,9 @@ Place shared actions next to a selectable list or table, outside its scroll area
   selected items on other pages if the action applies to them. Clearing only resets selection.
 - **States** — Keep the count mounted for polite announcements. Disable the fieldset when empty
   or busy. Use native buttons so they inherit the disabled state. Links stay interactive.
+- **Focus while locked** — For a nonempty selection, use `aria-disabled="true"` on the fieldset
+  to keep the buttons in the tab order. In plain HTML, also call `preventDefault()` and
+  `stopPropagation()` in a capture-phase click listener on the locked fieldset.
 - **Keyboard** — Tab and Shift+Tab move between enabled controls. Enter or Space activates a
   button. Before clearing, focus a nearby selection control that will remain available.
 - **Layout** — The count and actions wrap independently. Adjust `--s2g-selection-actions-gap`
@@ -58,7 +61,12 @@ Place shared actions next to a selectable list or table, outside its scroll area
 ## React
 
 ```tsx
-<SelectionActions aria-label="Task actions" count={selectedIds.size} onClear={clearSelection}>
+<SelectionActions
+  aria-label="Task actions"
+  aria-disabled={locked}
+  count={selectedIds.size}
+  onClear={clearSelection}
+>
   <Button variant="primary" onClick={() => complete(selectedIds)}>
     Complete
   </Button>
@@ -66,7 +74,12 @@ Place shared actions next to a selectable list or table, outside its scroll area
 </SelectionActions>
 ```
 
-Pass action buttons as children and handle data changes in the application. Localize the count
-with `countLabel={(count) => ...}` and the reset button with `clearLabel`. Native attributes and
-the forwarded ref target the fieldset. See the [table example](../examples/gallery/SelectionActions.example.tsx)
-for shared selection state with [TableSelectionCell](data-table.md).
+Pass action buttons as children and handle data changes in their `onClick` handlers.
+With `aria-disabled` set to `true` or `"true"`, SelectionActions blocks clicks, taps and keyboard
+activation of all actions, including Clear selection. The count still updates when rows change.
+Native `disabled` or a zero count removes the buttons from the tab order even while locked.
+
+Localize the count with `countLabel={(count) => ...}` and the reset button with `clearLabel`.
+Native attributes and the forwarded ref target the fieldset. See the
+[table example](../examples/gallery/SelectionActions.example.tsx) for shared selection state
+with [TableSelectionCell](data-table.md).
