@@ -78,24 +78,27 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
   const current = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const wasShowingDetail = useRef(false);
+  const focusRevealed = useRef(false);
   const terms = query.match(/\S+/g) ?? [];
   const matchers = terms.map((term) => createHighlightMatcher(term, { ignoreAccents }));
   const marking = { query: terms, ignoreAccents };
-  const matches = workshops.filter(
-    ({ title, location, host, seats }) =>
-      (!hideFullyBooked || seats > 0) &&
-      matchers.every(
-        (matcher) => matcher.test(title) || matcher.test(location) || matcher.test(host),
-      ),
+  const results = workshops.filter(({ title, location, host }) =>
+    matchers.every(
+      (matcher) => matcher.test(title) || matcher.test(location) || matcher.test(host),
+    ),
   );
+  const matches = hideFullyBooked ? results.filter(({ seats }) => seats > 0) : results;
+  const allHidden = results.length > 0 && !matches.length;
   const selected = matches.find(({ id }) => id === selectedId) ?? matches[0];
   const showDetail = compact && open && !!selected;
 
   useLayoutEffect(() => {
     if (showDetail) back.current?.focus();
     else if (wasShowingDetail.current) current.current?.focus({ preventScroll: true });
+    else if (focusRevealed.current) current.current?.focus();
+    focusRevealed.current = false;
     wasShowingDetail.current = showDetail;
-  }, [showDetail]);
+  }, [showDetail, hideFullyBooked]);
 
   return (
     <Stack ref={container} direction={compact ? 'column' : 'row'} align="stretch">
@@ -134,7 +137,23 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
           aria-label="Workshops"
           style={{ blockSize: '19rem', overflowY: 'auto', padding: 'var(--s2g-space-1)' }}
         >
-          {!matches.length && <div role="status">No workshops found.</div>}
+          {!matches.length && (
+            <div role="status">
+              {allHidden
+                ? 'The filter hides all matches because they’re fully booked.'
+                : 'No workshops found.'}
+            </div>
+          )}
+          {allHidden && (
+            <Button
+              onClick={() => {
+                focusRevealed.current = true;
+                setHideFullyBooked(false);
+              }}
+            >
+              Show matches
+            </Button>
+          )}
           {matches.map((workshop) => (
             <Button
               key={workshop.id}
