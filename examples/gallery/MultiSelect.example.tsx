@@ -89,6 +89,7 @@ function MultiSelectDemo() {
           listLabel="Workshop topics"
           unavailableLabel="Full"
           selectedLabel="Selected topics"
+          clearAllLabel="Clear all topics"
         />
       </FormField>
       <p>Last speaker request: {lastQuery || 'None'}</p>
@@ -115,6 +116,7 @@ function MultiSelectDemo() {
           placeholder="Search speakers"
           listLabel="Guest speakers"
           selectedLabel="Selected speakers"
+          clearAllLabel="Clear all speakers"
         />
       </FormField>
     </div>

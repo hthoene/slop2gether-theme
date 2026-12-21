@@ -1,6 +1,6 @@
 {
   "name": "MultiSelect",
-  "useWhen": "Choose several options from a grouped list or asynchronous search results. Supports local search keywords, a minimum search length, debounced requests, unavailable options and a selection limit.",
+  "useWhen": "Choose several options from a grouped list or asynchronous search results. Remove choices individually or clear all selections at once. Supports local search keywords, a minimum search length, debounced requests, unavailable options and a selection limit.",
   "selector": ".s2g-multi-select",
   "spec": "multi-select.md"
 }
