@@ -16,6 +16,11 @@
   background: var(--s2g-accent-soft);
   overflow-wrap: anywhere;
 
+  &[aria-disabled='true'] button:enabled:not([aria-busy='true']) {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
   & > span {
     color: var(--s2g-accent-text);
     font-weight: var(--s2g-weight-semibold);

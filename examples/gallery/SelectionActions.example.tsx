@@ -1,5 +1,12 @@
 import { useRef, useState } from 'react';
-import { Badge, Button, DataTable, SelectionActions, TableSelectionCell } from '@slop2gether/react';
+import {
+  Badge,
+  Button,
+  DataTable,
+  SelectionActions,
+  Switch,
+  TableSelectionCell,
+} from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const tasks = [
@@ -33,6 +40,7 @@ function useTaskActions() {
 
 function SelectionActionsDemo() {
   const { table, selection, completed, setDone, clearSelection } = useTaskActions();
+  const [locked, setLocked] = useState(false);
   return (
     <div className="field-demo">
       <DataTable
@@ -63,8 +71,13 @@ function SelectionActionsDemo() {
           ))}
         </tbody>
       </DataTable>
+      <label className="row">
+        Lock bulk actions
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <SelectionActions
         aria-label="Task actions"
+        aria-disabled={locked}
         count={selection.selectedIds.size}
         onClear={clearSelection}
       >
