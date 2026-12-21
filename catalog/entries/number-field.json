@@ -1,0 +1,6 @@
+{
+  "name": "NumberField",
+  "useWhen": "Type a quantity or measurement, or adjust it in whole or fractional steps with optional limits.",
+  "selector": ".s2g-number-field",
+  "spec": "number-field.md"
+}

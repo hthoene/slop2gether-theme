@@ -1,0 +1,107 @@
+# NumberField
+
+Use for quantities and measurements that users can type or adjust in steps. Use
+[TextField](text-field.md) for numeric identifiers that must preserve leading zeros.
+Load the base, `components/number-field.css` (includes TextField and Button) and
+[FormField](form-field.md) styles.
+
+```html
+<div data-s2g-theme="daylight">
+  <div class="s2g-form-field">
+    <label for="weight">Weight (kg)</label>
+    <div class="s2g-number-field">
+      <input
+        class="s2g-text-field"
+        id="weight"
+        name="weight"
+        type="number"
+        min="0.25"
+        max="20"
+        step="0.25"
+        value="1.75"
+        aria-describedby="weight-hint"
+      />
+      <div>
+        <button
+          type="button"
+          class="s2g-button"
+          aria-label="Decrease weight"
+          aria-controls="weight"
+        >
+          −
+        </button>
+        <button
+          type="button"
+          class="s2g-button"
+          aria-label="Increase weight"
+          aria-controls="weight"
+        >
+          +
+        </button>
+      </div>
+    </div>
+    <div class="s2g-form-field-hint" id="weight-hint">0.25–20 kg in 0.25 kg steps</div>
+  </div>
+</div>
+<script>
+  const weight = document.getElementById('weight');
+  const [less, more] = weight.nextElementSibling.children;
+
+  function sync() {
+    less.disabled = more.disabled = weight.readOnly || weight.disabled;
+    less.ariaDisabled = String(weight.min !== '' && weight.valueAsNumber <= Number(weight.min));
+    more.ariaDisabled = String(weight.max !== '' && weight.valueAsNumber >= Number(weight.max));
+  }
+
+  function adjust(button, direction) {
+    if (button.ariaDisabled === 'true') return;
+    const previous = weight.value;
+    weight[direction]();
+    if (previous !== weight.value) weight.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  less.addEventListener('click', () => adjust(less, 'stepDown'));
+  more.addEventListener('click', () => adjust(more, 'stepUp'));
+  weight.addEventListener('input', sync);
+  weight.form?.addEventListener('reset', () => setTimeout(sync, 0));
+  sync();
+</script>
+```
+
+- **Limits** — Omit either bound if unnecessary. Use a positive `step` (default 1). Steps start
+  at `min`, otherwise the HTML value attribute or zero. Align the upper limit to a step so it is
+  reachable. Call `sync()` after changing values, limits or editability in script.
+- **Editing** — Tab to the input and type or use Up and Down. Tab to the buttons and press
+  Enter or Space. At a limit, the corresponding button stays focusable and stops stepping.
+  Use `readonly` to allow copying or `disabled` to exclude the value from submission.
+- **Validation** — Allow clearing unless `required`. Keep out-of-range and off-step entries
+  editable. Explain corrections with a linked error and `aria-invalid`.
+- **Sizing** — Keep the buttons together so they wrap below the input in narrow spaces.
+  Adjust `--s2g-control-height` on FormField to resize all three controls.
+
+## React
+
+```tsx
+import { FormField, NumberField } from '@slop2gether/react';
+
+export function Weight() {
+  return (
+    <FormField label="Weight (kg)" hint="0.25–20 kg in 0.25 kg steps">
+      <NumberField
+        name="weight"
+        defaultValue={1.75}
+        min={0.25}
+        max={20}
+        step={0.25}
+        decreaseLabel="Decrease weight"
+        increaseLabel="Increase weight"
+      />
+    </FormField>
+  );
+}
+```
+
+The ref and native attributes target the input. For controlled editing, pass `value` and store
+`event.currentTarget.value` in `onChange`, including the empty string. Button steps also trigger
+`onChange`. Localize `decreaseLabel` and `increaseLabel` (defaults “Decrease” and “Increase”) and
+include the field name when multiple number fields appear together.
