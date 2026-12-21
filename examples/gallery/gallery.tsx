@@ -230,9 +230,9 @@ const templateCards = [
     id: 'example-activity-history',
     selector:
       'ActivityHistory ActivityTimeline Highlight SearchField DateRangeField ActiveFilters EmptyState ' +
-      'Switch ignoreAccents',
+      'Switch ignoreAccents Select time zone',
     useWhen:
-      'Choose 4–5 Mar, search for “cafe theo” and turn on Ignore accents to find events on both days.',
+      'Choose 6 Mar and switch between UTC, Berlin and New York to see which events fall on that day.',
     icon: 'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2',
     render: ActivityHistoryDemo,
   },
