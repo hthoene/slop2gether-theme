@@ -1,6 +1,6 @@
 {
   "name": "Accordion",
-  "useWhen": "Navigate headings by keyboard and expand or collapse related sections individually or all at once.",
+  "useWhen": "Navigate headings by keyboard and expand or collapse sections individually or all available sections at once.",
   "selector": ".s2g-accordion",
   "spec": "accordion.md"
 }

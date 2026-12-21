@@ -18,6 +18,10 @@ export type AccordionProps = ExpansionOptions &
     multiple?: boolean;
   };
 
+const availableSections = ':scope > details:not([hidden], [inert])';
+const openSections = `${availableSections}[open]`;
+const closedSections = `${availableSections}:not([open])`;
+
 function navigateHeadings(event: KeyboardEvent<HTMLDivElement>) {
   if (event.defaultPrevented || event.nativeEvent.isComposing) return;
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -25,9 +29,7 @@ function navigateHeadings(event: KeyboardEvent<HTMLDivElement>) {
   if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) return;
 
   const headings = Array.from(
-    currentTarget.querySelectorAll<HTMLElement>(
-      ':scope > details:not([hidden], [inert]) > summary',
-    ),
+    currentTarget.querySelectorAll<HTMLElement>(`${availableSections} > summary`),
   );
   const index = headings.findIndex((heading) => heading === target);
   if (index < 0) return;
@@ -44,34 +46,37 @@ function ExpansionControls({
   collapseAllLabel = 'Collapse all',
 }: ExpansionOptions) {
   const actions = useRef<HTMLDivElement>(null);
-  const [expanded, setExpanded] = useState<'all' | 'some' | 'none'>('some');
+  const [canExpand, setCanExpand] = useState(false);
+  const [canCollapse, setCanCollapse] = useState(false);
 
   useLayoutEffect(() => {
     const group = actions.current!.parentElement!;
     function sync() {
-      const open = group.querySelector(':scope > details[open]');
-      const closed = group.querySelector(':scope > details:not([open])');
-      setExpanded(open ? (closed ? 'some' : 'all') : 'none');
+      setCanExpand(!!group.querySelector(closedSections));
+      setCanCollapse(!!group.querySelector(openSections));
     }
     sync();
-    group.addEventListener('toggle', sync, true);
-    return () => group.removeEventListener('toggle', sync, true);
+    const observer = new MutationObserver(sync);
+    for (const section of group.querySelectorAll(':scope > details')) {
+      observer.observe(section, { attributeFilter: ['open', 'hidden', 'inert'] });
+    }
+    return () => observer.disconnect();
   });
 
   function changeAll(open: boolean) {
-    if (expanded === (open ? 'all' : 'none')) return;
-    const bar = actions.current!;
-    const sections = bar.parentElement!.querySelectorAll<HTMLDetailsElement>(':scope > details');
-    for (const section of sections) section.open = open;
-    setExpanded(open ? 'all' : 'none');
+    const group = actions.current!.parentElement!;
+    const selector = open ? closedSections : openSections;
+    for (const section of group.querySelectorAll<HTMLDetailsElement>(selector)) {
+      section.open = open;
+    }
   }
 
   return (
     <div className="s2g-accordion-actions" ref={actions}>
-      <Button aria-disabled={expanded === 'all'} onClick={() => changeAll(true)}>
+      <Button aria-disabled={!canExpand} onClick={() => changeAll(true)}>
         {expandAllLabel}
       </Button>
-      <Button aria-disabled={expanded === 'none'} onClick={() => changeAll(false)}>
+      <Button aria-disabled={!canCollapse} onClick={() => changeAll(false)}>
         {collapseAllLabel}
       </Button>
     </div>

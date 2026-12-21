@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Accordion, FormField, SegmentedControl, TextField, Typography } from '@slop2gether/react';
+import {
+  Accordion,
+  FormField,
+  SegmentedControl,
+  SettingRow,
+  Switch,
+  TextField,
+  Typography,
+} from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const sections = [
@@ -9,6 +17,7 @@ const sections = [
 ];
 
 function AccordionDemo() {
+  const [showLocation, setShowLocation] = useState(true);
   const [mode, setMode] = useState('multiple');
 
   return (
@@ -26,6 +35,15 @@ function AccordionDemo() {
         Focus a heading and use ↑ or ↓ to move between headings. Home jumps to the first and End to
         the last. Press Enter or Space to toggle a section.
       </Typography>
+      <SettingRow
+        label="Show location"
+        description="Hidden sections keep their edits and skip Expand all and Collapse all."
+      >
+        <Switch
+          checked={showLocation}
+          onChange={(event) => setShowLocation(event.currentTarget.checked)}
+        />
+      </SettingRow>
       <Accordion
         label="Workshop details"
         expansionControls
@@ -33,6 +51,7 @@ function AccordionDemo() {
         items={sections.map(({ id, summary, label, value }) => ({
           id,
           summary,
+          hidden: id === 'location' && !showLocation,
           open: id === 'event',
           children: (
             <FormField label={label}>
