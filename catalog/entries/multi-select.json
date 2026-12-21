@@ -1,6 +1,6 @@
 {
   "name": "MultiSelect",
-  "useWhen": "Choose several options from a grouped list or asynchronous search results with unavailable options or a selection limit.",
+  "useWhen": "Choose several options from a grouped list or asynchronous search results. Supports a minimum search length, unavailable options and a selection limit.",
   "selector": ".s2g-multi-select",
   "spec": "multi-select.md"
 }

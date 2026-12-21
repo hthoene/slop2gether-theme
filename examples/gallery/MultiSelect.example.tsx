@@ -44,7 +44,7 @@ const speakers = [
 
 async function searchSpeakers(query: string) {
   const term = query.toLowerCase();
-  await new Promise((resolve) => setTimeout(resolve, term.length === 1 ? 1200 : 550));
+  await new Promise((resolve) => setTimeout(resolve, term.length === 3 ? 1200 : 550));
   if (term === 'error') throw new Error('Speaker search unavailable');
   return speakers.filter(({ label }) => label.toLowerCase().includes(term));
 }
@@ -81,7 +81,7 @@ function MultiSelectDemo() {
         label={`Guest speakers (up to ${speakerLimit})`}
         hint={
           guests.length < speakerLimit
-            ? 'Search for “Maya” or “Lee”. Try “zzz” for no matches or “error” for a failed search.'
+            ? 'Try “Le”, then “Lee”. Use “zzz” for no matches or “error” for a failed search.'
             : undefined
         }
       >
@@ -89,6 +89,7 @@ function MultiSelectDemo() {
           options={speakers.slice(0, 3)}
           maxSelections={speakerLimit}
           loadOptions={searchSpeakers}
+          minQueryLength={3}
           loadingMessage="Searching speakers…"
           emptyMessage="No more matches. Try another name."
           errorMessage="Speaker search failed. Try another name."

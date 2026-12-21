@@ -49,6 +49,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
   {
     options,
     loadOptions,
+    minQueryLength,
     value,
     onValueChange,
     selectedLabel = 'Selected options',
@@ -92,6 +93,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
         aria-describedby={atLimit ? [description, limitId].filter(Boolean).join(' ') : description}
         options={unselected}
         loadOptions={search}
+        minQueryLength={minQueryLength}
         value=""
         onValueChange={(id) => onValueChange([...value, id])}
         emptyMessage={allSelected ? allSelectedMessage : field.emptyMessage}

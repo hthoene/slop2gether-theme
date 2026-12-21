@@ -3,13 +3,14 @@ import { useEffect, useMemo, useState } from 'react';
 export type ComboboxOption = { value: string; label: string; group?: string; disabled?: boolean };
 export type ComboboxSource = {
   options: readonly ComboboxOption[];
+  minQueryLength?: number;
   loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ComboboxOption[]>;
 };
 
 type Suggestions = {
   matches: readonly ComboboxOption[];
   groups: { name: string; options: readonly ComboboxOption[]; start: number }[];
-  state?: 'loading' | 'error';
+  state?: 'too-short' | 'loading' | 'error';
 };
 
 export type ResultsSnapshot = Suggestions & { active: number };
@@ -36,14 +37,28 @@ function groupSuggestions(options: readonly ComboboxOption[], term?: string): Su
   return { matches, groups };
 }
 
+const graphemes = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : undefined;
+
+function isTooShort(term: string, minimum: number) {
+  const characters = (graphemes?.segment(term) ?? term)[Symbol.iterator]();
+  for (let count = 0; count < minimum; count++) {
+    if (characters.next().done) return true;
+  }
+  return false;
+}
+
 export function useSuggestions(
-  { options, loadOptions }: ComboboxSource,
+  { options, loadOptions, minQueryLength = 1 }: ComboboxSource,
   query?: string,
 ): Suggestions {
   const term = query?.trim();
+  const tooShort = loadOptions && minQueryLength > 1 && isTooShort(term ?? '', minQueryLength);
   const request = useMemo(
-    () => (loadOptions && term ? (signal: AbortSignal) => loadOptions(term, signal) : undefined),
-    [term, loadOptions],
+    () =>
+      loadOptions && term && !tooShort
+        ? (signal: AbortSignal) => loadOptions(term, signal)
+        : undefined,
+    [term, loadOptions, tooShort],
   );
   const [response, setResponse] = useState<Suggestions & { request: typeof request }>();
 
@@ -65,6 +80,7 @@ export function useSuggestions(
     return () => controller.abort();
   }, [request]);
 
+  if (tooShort) return { ...groupSuggestions(term ? [] : options), state: 'too-short' };
   if (!request) return groupSuggestions(options, term?.toLocaleLowerCase());
   return response?.request === request ? response : { matches: [], groups: [], state: 'loading' };
 }
@@ -119,12 +135,14 @@ export function ResultOptions({
 export type ResultLabels = {
   listLabel?: string;
   unavailableLabel?: string;
+  minQueryMessage?: string;
   loadingMessage?: string;
   errorMessage?: string;
   emptyMessage?: string;
 };
 
 export function resultMessage(results: Suggestions | undefined, labels: ResultLabels) {
+  if (results?.state === 'too-short') return labels.minQueryMessage;
   if (!results || results.matches.length) return null;
   if (results.state === 'loading') return labels.loadingMessage ?? 'Loading suggestions…';
   if (results.state === 'error')

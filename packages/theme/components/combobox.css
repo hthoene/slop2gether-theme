@@ -96,6 +96,7 @@
     margin: 0;
     color: var(--s2g-text-muted);
 
+    &[data-state='too-short'],
     &[data-state='loading'] {
       color: var(--s2g-text-secondary);
     }
