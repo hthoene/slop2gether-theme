@@ -212,9 +212,16 @@ Pasting keeps the first valid new tags that fit, in order. At or above the limit
 draft stays intact and read-only. You can still edit and remove tags. Lowering the limit
 never discards existing values. Use `limitMessage` to localize the announcement.
 
-Enable `tagCount` with `maxTags` to show “1 of 5 tags” below the input. The counter uses
-`value.length`, so drafts and skipped paste entries never increase it. To translate the
-text, pass a function such as `tagCount={(count, limit) => count + " of " + limit + " selected"}`.
+Enable `tagCount` to show a running total below the input. The status describes the input and
+counts all committed tags in `value`, including collapsed tags. Drafts and skipped duplicates
+do not increase the count.
+
+- Without a limit, `tagCount` shows “1 tag” or “2 tags”. Localize it with
+  `unlimitedCountLabel={(count) => count + (count === 1 ? " recipient" : " recipients")}`.
+- With `maxTags`, the default is “1 of 5 tags”. A formatter such as
+  `tagCount={(count, limit) => count + " of " + limit + " selected"}` runs only with a numeric
+  limit. If the limit can change, provide `unlimitedCountLabel` alongside that formatter to
+  keep the counter visible when the limit is removed.
 
 Pass unique, trimmed, nonempty strings in display order. Read committed tags with
 `formData.getAll('tags')`. Reset the array and change the component key to discard a draft

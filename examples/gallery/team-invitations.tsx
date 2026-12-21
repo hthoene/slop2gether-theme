@@ -134,6 +134,8 @@ function RecipientField({
         ref={input}
         editable
         tagError={addressError}
+        tagCount
+        unlimitedCountLabel={(count) => `${count} ${count === 1 ? 'recipient' : 'recipients'}`}
         maxVisible={3}
         moreLabel={(count) => `Show ${count} more ${count === 1 ? 'recipient' : 'recipients'}`}
         collapseLabel="Show fewer recipients"
