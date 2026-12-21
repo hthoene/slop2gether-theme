@@ -23,5 +23,7 @@
   --s2g-attention-text: #ff8a63;
   --s2g-success: #34d399;
   --s2g-danger: #ff6b6b;
+  --s2g-danger-hover: #ff8585;
+  --s2g-on-danger: #000;
   --s2g-danger-soft: #3a1417;
 }

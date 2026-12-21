@@ -38,14 +38,27 @@
     }
   }
 
-  &[data-variant='primary'] {
+  &[data-variant='primary'],
+  &[data-variant='destructive'] {
     border-color: transparent;
+    font-weight: var(--s2g-weight-semibold);
+  }
+
+  &[data-variant='primary'] {
     background: var(--s2g-primary);
     color: var(--s2g-on-primary);
-    font-weight: var(--s2g-weight-semibold);
 
     &:enabled:hover {
       background: var(--s2g-primary-hover);
+    }
+  }
+
+  &[data-variant='destructive'] {
+    background: var(--s2g-danger);
+    color: var(--s2g-on-danger);
+
+    &:enabled:hover {
+      background: var(--s2g-danger-hover);
     }
   }
 

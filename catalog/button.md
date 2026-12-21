@@ -12,6 +12,9 @@ Use a button for a command. Use a link when the user can navigate to a URL.
 - **Hierarchy** — Give the main action in a group `primary`. Use `secondary` for supporting actions.
   The primary pill stays light in Keynote and dark in Daylight, including on hover. Reserve violet
   for accents. A global hover rule must preserve the pill's contrast.
+- **Irreversible actions** — Use `destructive` for the step that commits a permanent change.
+  Name the action, its scope and its permanence in visible text so the consequence is clear
+  without color. Use `secondary` for a safe alternative such as Cancel.
 - **Narrow layouts** — Let action rows wrap with `flex-wrap: wrap` and leave room for the focus
   outline. Allow the pill to grow taller for longer labels. A direct SVG without dimensions uses
   `--s2g-icon-size`. Keep icons small so the text has room to wrap beside them.
@@ -21,6 +24,21 @@ Use a button for a command. Use a link when the user can navigate to a URL.
 - **Feedback** — Name the outcome with a visible verb. Hide decorative icons with
   `aria-hidden="true"`. Set `disabled` while a repeat action would be unsafe. Disabled buttons leave
   the tab order, so put any explanation in visible text outside the button.
+
+## Permanent deletion
+
+```html
+<div data-s2g-theme="daylight">
+  <button class="s2g-button" type="button" data-variant="secondary">Cancel</button>
+  <button class="s2g-button" type="button" data-variant="destructive">
+    Permanently delete all copies
+  </button>
+</div>
+```
+
+In React, use `<Button variant="destructive">Permanently delete all copies</Button>`.
+The application handles confirmation and deletion. When customizing the button locally,
+check `--s2g-on-danger` against both `--s2g-danger` and `--s2g-danger-hover` in each mode.
 
 ## Loading
 

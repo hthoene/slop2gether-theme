@@ -44,7 +44,7 @@
     },
     {
       "name": "Button",
-      "useWhen": "Run an action or submit a form, with an optional loading state while waiting.",
+      "useWhen": "Run an action or submit a form. Show loading or flag destructive actions like permanent deletion.",
       "selector": ".s2g-button",
       "spec": "button.md"
     },
