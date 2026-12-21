@@ -182,7 +182,7 @@
     },
     {
       "name": "Avatar",
-      "useWhen": "Show a person’s picture or their initials if the picture is missing or fails to load.",
+      "useWhen": "Show a person’s profile picture with fallback initials and optional availability (available, away or busy).",
       "selector": ".s2g-avatar",
       "spec": "avatar.md"
     },
