@@ -4,16 +4,16 @@ import type { Example } from './gallery';
 
 const trends = [
   {
-    label: 'Orders',
-    goal: 90,
-    range: { label: 'Range', lower: 70, upper: 100 },
-    readings: [34, 45, 37, 56, 49, 51, 42, 63, 54, 72, 66, 75, 62, 86],
+    label: 'Net subscribers · Web',
+    goal: 12,
+    range: { label: 'Range', lower: 8, upper: 16 },
+    readings: [-8, -3, 5, 2, -4, 3, 10, 6, -6, -2, 4, 10, 7, 15],
   },
   {
-    label: 'Returns',
-    goal: 10,
-    range: { label: 'Range', lower: 4, upper: 16 },
-    readings: [15, 11, 12, 8, 14, 17, 12, 10, 14, 11, 8, 10, 7, 5],
+    label: 'Net subscribers · Mobile',
+    goal: 0,
+    range: { label: 'Range', lower: -4, upper: 4 },
+    readings: [6, 3, -3, -6, -1, 4, 8, 3, -2, -7, -4, -3, 1, 5],
   },
 ];
 
@@ -23,6 +23,7 @@ type TrendProps = (typeof trends)[number] & {
   shared: boolean;
   showTargets: boolean;
   showRanges: boolean;
+  showZero: boolean;
 };
 
 function Trend({
@@ -35,6 +36,7 @@ function Trend({
   shared,
   showTargets,
   showRanges,
+  showZero,
 }: TrendProps) {
   const values = readings
     .slice(-days)
@@ -52,8 +54,9 @@ function Trend({
             values={values}
             target={showTargets ? { label: 'Target', value: goal } : undefined}
             targetRange={showRanges ? range : undefined}
-            min={shared ? 0 : undefined}
-            max={shared ? 100 : undefined}
+            zeroLine={showZero}
+            min={shared ? -10 : undefined}
+            max={shared ? 20 : undefined}
             label={missing ? `${summary} No reading three days ago.` : summary}
           />
         </span>
@@ -68,6 +71,7 @@ function SparklineDemo() {
   const [missing, setMissing] = useState(true);
   const [showTargets, setShowTargets] = useState(true);
   const [showRanges, setShowRanges] = useState(true);
+  const [showZero, setShowZero] = useState(true);
 
   return (
     <div className="field-demo">
@@ -84,7 +88,7 @@ function SparklineDemo() {
         label="Scale"
         items={[
           { value: 'auto', label: 'Auto' },
-          { value: 'shared', label: 'Shared 0–100' },
+          { value: 'shared', label: 'Shared −10 to 20' },
         ]}
         value={scale}
         onValueChange={setScale}
@@ -107,6 +111,10 @@ function SparklineDemo() {
           onChange={(event) => setShowRanges(event.currentTarget.checked)}
         />
       </label>
+      <label className="row">
+        Show zero line
+        <Switch checked={showZero} onChange={(event) => setShowZero(event.currentTarget.checked)} />
+      </label>
       {trends.map((trend) => (
         <Trend
           key={trend.label}
@@ -116,6 +124,7 @@ function SparklineDemo() {
           shared={scale === 'shared'}
           showTargets={showTargets}
           showRanges={showRanges}
+          showZero={showZero}
         />
       ))}
     </div>

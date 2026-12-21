@@ -33,6 +33,15 @@
       stroke-width: var(--s2g-sparkline-width, 2px);
       stroke-linecap: round;
 
+      &[data-zero] {
+        stroke: var(--s2g-sparkline-zero, var(--s2g-text-secondary));
+        stroke-width: 1px;
+
+        @media (forced-colors: active) {
+          stroke: CanvasText;
+        }
+      }
+
       &[data-target] {
         stroke: var(--s2g-sparkline-target, var(--s2g-text));
         stroke-width: 3px;

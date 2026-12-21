@@ -5,6 +5,7 @@ export type SparklineProps = Omit<ControlProps<'span'>, 'children'> & {
   label: string;
   target?: { label: string; value: number };
   targetRange?: { label: string; lower: number; upper: number };
+  zeroLine?: boolean;
   formatValue?: (value: number) => string;
   min?: number;
   max?: number;
@@ -37,6 +38,7 @@ function chartData(
   const position = (value: number) =>
     upper === lower ? '50%' : `${((upper - value) / (upper - lower)) * 100}%`;
   const targetY = validTarget && position(validTarget.value);
+  const zeroY = lower < 0 && upper > 0 && validTarget?.value !== 0 ? position(0) : undefined;
   const points = values.map((value, index) => {
     if (value === null || !Number.isFinite(value)) return null;
     return {
@@ -50,7 +52,7 @@ function chartData(
     y: position(range.upper),
     height: `${((range.upper - range.lower) / (upper - lower)) * 100}%`,
   };
-  return { points, validTarget, targetY, band };
+  return { points, validTarget, targetY, zeroY, band };
 }
 
 export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sparkline(
@@ -59,6 +61,7 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
     values,
     target,
     targetRange,
+    zeroLine,
     formatValue = String,
     min = Infinity,
     max = -Infinity,
@@ -69,7 +72,7 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
 ) {
   const data = chartData(values, min, max, target, targetRange);
   if (!data) return null;
-  const { points, validTarget, targetY, band } = data;
+  const { points, validTarget, targetY, zeroY, band } = data;
   let name = label;
   if (validTarget) name += ` ${validTarget.label} ${formatValue(validTarget.value)}`;
   if (band) {
@@ -87,6 +90,7 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
     >
       <svg aria-hidden="true">
         {band && <rect data-target-range="" width="100%" y={band.y} height={band.height} />}
+        {zeroLine && zeroY && <line data-zero="" x2="100%" y1={zeroY} y2={zeroY} />}
         {targetY && <line data-target="" x2="100%" y1={targetY} y2={targetY} />}
         {points.map((point, index) => {
           if (!point) return null;

@@ -75,6 +75,11 @@ export function OrdersToday() {
 - Set the same `min` and `max` on related trends to compare changes in the same units.
   Choose bounds that cover all series and targets. Each line expands to include readings
   outside the bounds. Omitted or nonfinite bounds are automatic.
+- Enable `zeroLine` to mark zero when the scale spans negative and positive values. It never
+  extends the scale. A target at zero takes the place of the solid line. In HTML, place
+  `<line data-zero="" x2="100%" y1="75%" y2="75%"></line>` after the range band and before
+  the readings for a scale from −2 to 6. Override `--s2g-sparkline-zero` (default
+  `--s2g-text-secondary`) to change its color.
 - Pass `target={{ label, value }}` to draw a dotted line behind the trend. A finite target
   extends the scale when needed. React appends the target label and value to the image name.
   Use `formatValue` to include units or localize the number. Show the target beside the metric
