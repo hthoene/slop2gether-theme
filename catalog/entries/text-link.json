@@ -1,0 +1,6 @@
+{
+  "name": "TextLink",
+  "useWhen": "Link to a page or section within a paragraph of body text.",
+  "selector": ".s2g-text-link",
+  "spec": "text-link.md"
+}

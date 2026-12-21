@@ -1,0 +1,19 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-text-link {
+  color: var(--s2g-text-link-color, var(--s2g-accent-text));
+  text-decoration: underline;
+  text-decoration-thickness: var(--s2g-border-width);
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: text-decoration-thickness var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+  }
+
+  &:hover {
+    text-decoration-thickness: var(--s2g-focus-width);
+  }
+
+  &:focus-visible {
+    outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+  }
+}
