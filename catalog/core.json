@@ -200,7 +200,7 @@
     },
     {
       "name": "DataTable",
-      "useWhen": "Compare and sort rows, or select individual rows or all rows on the current page.",
+      "useWhen": "Show or hide optional columns, sort rows and select individual rows or the current page.",
       "selector": ".s2g-data-table",
       "spec": "data-table.md"
     }

@@ -196,3 +196,76 @@ function Exports({ page }: { page: { id: string; report: string }[] }) {
   );
 }
 ```
+
+## Column visibility
+
+Put a named group of checkboxes above the scroll region so the controls stay in reach when
+the table scrolls. Include only optional columns. Always render the row identifier and any
+selection cells. The table stylesheet includes the choice group and checkbox styles.
+
+```html
+<fieldset class="s2g-choice-group s2g-table-columns">
+  <legend>Optional columns</legend>
+  <label class="s2g-choice">
+    <input class="s2g-checkbox" type="checkbox" value="rows" checked />
+    Rows
+  </label>
+</fieldset>
+```
+
+Tab between checkboxes and press Space, or tap a label. On change, set `hidden` on the
+matching heading and every corresponding cell together. Keep focus on the checkbox.
+Clear sorting if its column disappears. Keep row selection in a separate set of stable IDs.
+
+In React, give `TableColumnPicker` a label and optional columns with unique string IDs.
+It calls `onVisibilityChange` with a new set of visible IDs. Filter the column definitions
+once so headings and cells always follow the same order, even after restoring a column.
+
+```tsx
+import { useState } from 'react';
+import { DataTable, TableColumnPicker } from '@slop2gether/react/data-table';
+
+const columns = [
+  { id: 'rows', label: 'Rows' },
+  { id: 'size', label: 'Size' },
+] as const;
+
+function Exports() {
+  const [visible, setVisible] = useState(new Set<string>(['rows', 'size']));
+  const optional = columns.filter(({ id }) => visible.has(id));
+  const values = { rows: '12,480', size: '1.8 MB' };
+
+  return (
+    <>
+      <TableColumnPicker
+        label="Optional columns"
+        columns={columns}
+        visibleColumns={visible}
+        onVisibilityChange={setVisible}
+      />
+      <DataTable caption="Recent exports">
+        <thead>
+          <tr>
+            <th scope="col">Report</th>
+            {optional.map(({ id, label }) => (
+              <th key={id} scope="col" data-numeric>
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Audience</th>
+            {optional.map(({ id }) => (
+              <td key={id} data-numeric>
+                {values[id]}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </DataTable>
+    </>
+  );
+}
+```
