@@ -45,19 +45,26 @@ function printMatches(matches, json, noMatches, format) {
   for (const match of matches) console.log(format(match));
 }
 
+export function readExamples(path) {
+  const source = readFileSync(path, 'utf8');
+  const examples = { html: [], react: [] };
+  for (const [, tag, code] of source.matchAll(/^```(\w+)\r?\n([\s\S]*?)^```\r?$/gm)) {
+    if (!code.trim()) continue;
+    if (tag === 'html') examples.html.push(code.trimEnd());
+    if (tag === 'tsx') examples.react.push(code.trimEnd());
+  }
+  return examples;
+}
+
 function printExamples(component, format, json, root) {
   if (!component) {
     printMatches([], json, 'Unknown component. Use a single catalog name such as Button.');
     return;
   }
   const { name, spec } = component;
-  const language = format === 'html' ? 'html' : 'tsx';
-  const examples = [];
+  let examples;
   try {
-    const source = readFileSync(join(root, spec), 'utf8');
-    for (const [, tag, code] of source.matchAll(/^```(\w+)\r?\n([\s\S]*?)^```\r?$/gm)) {
-      if (tag === language && code.trim()) examples.push(code.trimEnd());
-    }
+    examples = readExamples(join(root, spec))[format];
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     printMatches([], json, `Missing catalog file for ${name}: ${spec}`);
