@@ -12,11 +12,14 @@ export type LineChartSeries = {
   items: readonly LineChartItem[];
 };
 
+type TargetRange = { label: string; lower: number; upper: number };
+
 export type LineChartProps = Omit<ControlProps<'figure'>, 'children'> & {
   label: string;
   timeLabel?: string;
   missingLabel?: string;
   target?: { label: string; value: number };
+  targetRange?: TargetRange;
   min?: number;
   max?: number;
   formatValue?: (value: number) => string;
@@ -34,6 +37,7 @@ function chartData(
   min: number,
   max: number,
   targetValue?: number,
+  targetRange?: TargetRange,
 ) {
   const times = new Map<number, string>();
   let lower = Number.isFinite(min) ? min : Infinity;
@@ -41,6 +45,10 @@ function chartData(
   if (targetValue !== undefined) {
     lower = Math.min(lower, targetValue);
     upper = Math.max(upper, targetValue);
+  }
+  if (targetRange) {
+    lower = Math.min(lower, targetRange.lower);
+    upper = Math.max(upper, targetRange.upper);
   }
   const lines = series.map(({ label, items }) => {
     const readings = new Map<number, number>();
@@ -62,7 +70,7 @@ function chartData(
     x: position(time, rows[0][0], rows[rows.length - 1][0]),
   }));
   const targetY = targetValue === undefined ? undefined : position(targetValue, upper, lower);
-  return { lines, points, lower, upper, targetY };
+  return { lines, points, lower, upper, targetY, targetRange };
 }
 
 type ChartData = ReturnType<typeof chartData>;
@@ -115,6 +123,7 @@ function Plot({
   lower,
   upper,
   targetY,
+  targetRange,
   formatValue,
 }: ChartData & {
   formatValue: (value: number) => string;
@@ -133,6 +142,14 @@ function Plot({
           <line x2="100%" y1="50%" y2="50%" />
           <line x2="100%" y1="100%" y2="100%" />
         </g>
+        {targetRange && (
+          <rect
+            data-target-range=""
+            width="100%"
+            y={position(targetRange.upper, upper, lower)}
+            height={position(targetRange.upper - targetRange.lower, 0, upper - lower)}
+          />
+        )}
         {targetY && <line data-target="" x2="100%" y1={targetY} y2={targetY} />}
         {lines.map(({ label, readings }, index) => (
           <SeriesLine
@@ -202,6 +219,7 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     items,
     series,
     target,
+    targetRange,
     min = Infinity,
     max = -Infinity,
     formatValue = String,
@@ -213,7 +231,14 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
   ref,
 ) {
   const validTarget = target && Number.isFinite(target.value) ? target : undefined;
-  const data = chartData(items ? [{ label, items }] : series, min, max, validTarget?.value);
+  const range =
+    targetRange &&
+    Number.isFinite(targetRange.lower) &&
+    Number.isFinite(targetRange.upper) &&
+    targetRange.lower < targetRange.upper
+      ? targetRange
+      : undefined;
+  const data = chartData(items ? [{ label, items }] : series, min, max, validTarget?.value, range);
   if (!data.points.length) return null;
   const display = (value?: number) => (value === undefined ? missingLabel : formatValue(value));
 
@@ -227,6 +252,17 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
           </svg>
           <span>
             <bdi>{validTarget.label}</bdi> <bdi>{formatValue(validTarget.value)}</bdi>
+          </span>
+        </p>
+      )}
+      {range && (
+        <p>
+          <svg aria-hidden="true" width="36" height="14">
+            <rect data-target-range="" x="1" y="1" width="34" height="12" />
+          </svg>
+          <span>
+            <bdi>{range.label}</bdi> <bdi>{formatValue(range.lower)}</bdi> –{' '}
+            <bdi>{formatValue(range.upper)}</bdi>
           </span>
         </p>
       )}
