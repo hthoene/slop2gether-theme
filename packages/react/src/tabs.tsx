@@ -14,6 +14,7 @@ import { classes, type ControlProps } from './control.js';
 export type TabItem = {
   value: string;
   label: string;
+  dirty?: boolean;
   count?: number | string | null;
   panel: ReactNode;
   disabled?: boolean;
@@ -26,6 +27,7 @@ export type TabsProps = Omit<
   Pick<ControlProps<'button'>, 'style'> & {
     label: string;
     items: readonly TabItem[];
+    unsavedLabel?: string;
     orientation?: 'horizontal' | 'vertical';
     activationMode?: 'automatic' | 'manual';
     value?: string;
@@ -35,7 +37,10 @@ export type TabsProps = Omit<
 
 const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-type TabListProps = Pick<TabsProps, 'label' | 'items' | 'orientation' | 'activationMode'> & {
+type TabListProps = Pick<
+  TabsProps,
+  'label' | 'items' | 'unsavedLabel' | 'orientation' | 'activationMode'
+> & {
   prefix: string;
   selected: string | undefined;
   select: (value: string) => void;
@@ -83,6 +88,7 @@ function TabList({
   selected,
   select,
   activationMode,
+  unsavedLabel = 'Unsaved changes',
   orientation = 'horizontal',
 }: TabListProps) {
   const manual = activationMode === 'manual';
@@ -90,7 +96,7 @@ function TabList({
 
   return (
     <div role="tablist" aria-label={label} aria-orientation={orientation} {...listProps}>
-      {items.map(({ value, label, count, disabled }, index) => (
+      {items.map(({ value, label, count, dirty, disabled }, index) => (
         <button
           key={value}
           type="button"
@@ -98,6 +104,8 @@ function TabList({
           disabled={disabled}
           id={`${prefix}-tab-${index}`}
           aria-controls={`${prefix}-panel-${index}`}
+          data-dirty={dirty}
+          aria-description={dirty ? unsavedLabel : undefined}
           aria-selected={value === selected}
           tabIndex={value === tabStop ? 0 : -1}
           value={value}
@@ -181,6 +189,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   {
     label,
     items,
+    unsavedLabel,
     orientation,
     activationMode,
     value,
@@ -208,6 +217,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   return (
     <div {...props} className={classes('s2g-tabs', className)} ref={ref}>
       <TabList
+        unsavedLabel={unsavedLabel}
         orientation={orientation}
         activationMode={activationMode}
         label={label}
