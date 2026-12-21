@@ -47,7 +47,7 @@ label and the cross activate the same action. Load `components/active-filters.cs
   const filters = document.getElementById('task-filters');
   filters.addEventListener('click', (event) => {
     const button = event.target.closest('button');
-    if (!button) return;
+    if (!button || button.getAttribute('aria-disabled') === 'true') return;
     const removable = Array.from(filters.querySelectorAll('button:not([data-clear-all])'));
     if (button.hasAttribute('data-clear-all')) {
       for (const filter of removable) filter.parentElement.remove();
@@ -73,6 +73,9 @@ label and the cross activate the same action. Load `components/active-filters.cs
   so it is available without the lock icon. Keep these criteria in the query when clearing.
 - **Read-only lists** — Replace each optional button with a `<span data-readonly dir="auto">`
   containing its label. Keep fixed labels and the disclosure button. Omit the clear button.
+- **Locked lists** — Set `aria-disabled="true"` on the list and each removal and clear button.
+  Keep those buttons focusable and ignore activation. Use `aria-disabled="false"` on the
+  disclosure so people can still inspect hidden filters.
 - **Long lists** — Place a button with `aria-expanded` inside a `<li role="none">` after the
   initial filters. Include the number of hidden filters in its collapsed label. Insert the extra
   filters after the button when expanded. Keep the full set in the query and clear all optional
@@ -122,6 +125,8 @@ criteria with `fixed: true`. Pass `onClearAll` to show a clear button while any 
 removable. It receives the remaining fixed filters in order (an empty array if none are fixed)
 without calling `onRemove`. Store that array and reset any separate search terms.
 
+Set `aria-disabled` to `true` or `"true"` to keep removal and clearing actions focusable without
+calling either callback, moving focus or collapsing the list. The disclosure stays available.
 Set `readOnly` to hide removal and clearing actions while keeping the disclosure available.
 Only fixed filters retain their lock and fixed label. Switching modes preserves the expanded state.
 

@@ -61,9 +61,11 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
       collapseLabel,
     });
     if (!filters.length) return null;
+    const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
     const fixed = filters.filter((filter) => filter.fixed);
 
     function remove(filter: ActiveFilter, index: number) {
+      if (locked) return;
       const target = removalTarget(filters, index, visibleCount);
       if (target) focusFilter.current = target.id;
       else if (filters.length - fixed.length > 1) toggle.current?.focus();
@@ -101,6 +103,7 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
               }
             }}
             aria-label={removeLabel?.(filter) ?? `Remove filter: ${filter.label}`}
+            aria-disabled={locked || undefined}
             onClick={() => remove(filter, index)}
           >
             <span dir="auto">{filter.label}</span>
@@ -119,7 +122,9 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
             <button
               type="button"
               data-clear-all=""
+              aria-disabled={locked || undefined}
               onClick={() => {
+                if (locked) return;
                 collapse();
                 emptyFocusRef.current?.focus();
                 onClearAll(fixed);
