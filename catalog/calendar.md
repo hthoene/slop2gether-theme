@@ -1,0 +1,99 @@
+# Calendar
+
+Choose one day while keeping the month visible. Use [DateField](date-field.md) for a compact
+native input. Load the base and `components/calendar.css`. Use Gregorian `YYYY-MM-DD` strings
+for dates and inclusive bounds (`0001-01-01` through `9999-12-31`, `min` ≤ `max`).
+
+## React
+
+```tsx
+import { useState } from 'react';
+import { Calendar } from '@slop2gether/react/calendar';
+
+export function Visit() {
+  const [date, setDate] = useState('2028-02-14');
+  return (
+    <>
+      <Calendar
+        label="Visit date"
+        locale="en-GB"
+        min="2028-02-01"
+        max="2028-03-31"
+        isDateDisabled={(day) => day === '2028-02-18'}
+        value={date}
+        onValueChange={setDate}
+      />
+      <input type="hidden" name="visit" value={date} />
+    </>
+  );
+}
+```
+
+- Start empty with `value=""` or use `defaultValue` for uncontrolled selection. Browsing
+  leaves the selection unchanged. Keep it valid if the application changes availability.
+  The ref and native attributes target the group. The optional hidden input submits the date.
+- Pass a localized group `label` and BCP 47 `locale`. Dates, weekday names and month buttons
+  use that locale or the runtime default. The week starts on the locale's first day when
+  available, otherwise Monday. Override with `weekStartsOn` (0 Sunday through 6 Saturday).
+  Inherit direction from the document or set `dir="rtl"` for right-to-left layouts.
+- Today has a dot, the selection a solid fill, keyboard focus an outline and unavailable
+  dates a strike. Pass `today` to match a specific time zone or server render. The default
+  is the local calendar day at render time.
+- Tab through the month buttons and one day. Left and Right follow visual direction.
+  Up and Down move a week. Home and End reach week boundaries. Page Up and Page Down
+  move a month (Shift for a year), clamping to the last day of shorter months.
+  Arrow navigation stays within the bounds. Unavailable days inside them can receive
+  focus. Click, tap, Enter or Space selects an available day.
+
+## HTML and JavaScript
+
+Use this structure for the group and repeat the header cells and day cells for all seven
+columns and six weeks. Leave cells outside the month empty to keep the grid height stable.
+
+```html
+<div class="s2g-calendar" role="group" aria-label="Visit date" lang="en-GB">
+  <div>
+    <button type="button" aria-label="January 2028" aria-disabled="true">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="m6 3 5 5-5 5" />
+      </svg>
+    </button>
+    <strong aria-live="polite" aria-atomic="true">February 2028</strong>
+    <button type="button" aria-label="March 2028">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="m6 3 5 5-5 5" />
+      </svg>
+    </button>
+  </div>
+  <table role="grid" aria-label="February 2028">
+    <thead>
+      <tr>
+        <th scope="col" aria-label="Monday">M</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td aria-selected="true">
+          <button type="button" tabindex="0" aria-label="Monday, 14 February 2028">14</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+```js
+import { calendarMonth, localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
+
+const today = localCalendarDate();
+const month = calendarMonth('2028-02-14', { locale: 'en-GB', min: '2028-02-01' });
+```
+
+Render `month.label`, `month.weekdays` and `month.weeks` using each item's `text` and accessible
+`label`. A null day represents an empty cell. Compare each `date` with `today` for
+`aria-current="date"`, the selection for `aria-selected` and `month.active` for `tabindex="0"`
+(-1 elsewhere). Mark unavailable buttons `aria-disabled="true"` and guard activation.
+Also set `disabled` on days with `outside: true` to enforce the bounds.
+Use `previous` and `next` for the month buttons' destination `date`, `label` and `disabled` state.
+For day keydowns, call `month.move(event.key, rtl, event.shiftKey)`. When it returns a date,
+prevent the default action, rebuild the month with that cursor and focus the active day.
