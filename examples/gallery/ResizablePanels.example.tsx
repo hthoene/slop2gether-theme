@@ -1,18 +1,31 @@
 import { useState } from 'react';
-import { Card, FormField, ResizablePanels, Textarea, Typography } from '@slop2gether/react';
+import { Card, FormField, ResizablePanels, Switch, Textarea, Typography } from '@slop2gether/react';
 import type { Example } from './gallery';
 
+const initialDraft = 'Meet at the north pier at 7 am. Bring a camera and a tripod.';
+
 function ResizablePanelsDemo() {
+  const [limited, setLimited] = useState(true);
   const [size, setSize] = useState(50);
-  const [draft, setDraft] = useState(
-    'Meet at the north pier at 7 am. Bring a camera and a tripod.',
-  );
+  const [draft, setDraft] = useState(initialDraft);
 
   return (
     <div className="field-demo">
+      <label className="row" style={{ justifySelf: 'start' }}>
+        <Switch
+          checked={limited}
+          onChange={(event) => {
+            setLimited(event.currentTarget.checked);
+            if (event.currentTarget.checked) setSize(Math.max(40, Math.min(60, size)));
+          }}
+        />
+        Limit draft to 40–60%
+      </label>
       <ResizablePanels
         firstLabel="Draft"
         secondLabel="Preview"
+        minSize={limited ? 40 : undefined}
+        maxSize={limited ? 60 : undefined}
         size={size}
         onSizeChange={setSize}
         style={{ '--s2g-panels-height': '10rem' }}
@@ -35,7 +48,8 @@ function ResizablePanelsDemo() {
         </Card>
       </ResizablePanels>
       <Typography variant="caption">
-        Draft {size}% · Preview {100 - size}% · Drag the divider or focus it and use the arrow keys.
+        Draft {size}% · Preview {100 - size}% · Drag the divider or use the arrow keys, Home and
+        End.
       </Typography>
     </div>
   );

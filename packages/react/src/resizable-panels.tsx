@@ -16,15 +16,15 @@ export type ResizablePanelsProps = Omit<ControlProps<'div'>, 'children'> & {
   secondLabel: string;
   size?: number;
   defaultSize?: number;
+  minSize?: number;
+  maxSize?: number;
   onSizeChange?: (size: number) => void;
   stackBelow?: number;
 };
 
-const minimum = 25;
-const maximum = 75;
-
-function clamp(size: number) {
-  return Math.max(minimum, Math.min(maximum, Math.round(size)));
+function percentage(value: number | undefined, fallback: number) {
+  if (value === undefined || !Number.isFinite(value)) return fallback;
+  return Math.max(0, Math.min(100, Math.round(value)));
 }
 
 function usePanelLayout(stackBelow: number) {
@@ -54,6 +54,8 @@ type SeparatorProps = {
   label: string;
   stackBelow: number;
   size: number;
+  minimum: number;
+  maximum: number;
   change: (size: number) => void;
 };
 
@@ -65,7 +67,7 @@ type Drag = {
   scale: number;
 };
 
-function usePanelControls(stacked: boolean, size: number, change: (size: number) => void) {
+function usePanelControls(stacked: boolean, { size, minimum, maximum, change }: SeparatorProps) {
   const drag = useRef<Drag | null>(null);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -112,9 +114,10 @@ function usePanelControls(stacked: boolean, size: number, change: (size: number)
   return { onKeyDown, onPointerDown, onPointerMove, onLostPointerCapture };
 }
 
-function Separator({ firstId, label, size, change, stackBelow }: SeparatorProps) {
+function Separator(props: SeparatorProps) {
+  const { firstId, label, size, minimum, maximum, stackBelow } = props;
   const { separator, stacked } = usePanelLayout(stackBelow);
-  const controls = usePanelControls(stacked, size, change);
+  const controls = usePanelControls(stacked, props);
 
   return (
     <div
@@ -135,7 +138,11 @@ function Separator({ firstId, label, size, change, stackBelow }: SeparatorProps)
 
 export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
   function ResizablePanels({ children, firstLabel, secondLabel, stackBelow = 480, ...rest }, ref) {
-    const { size, defaultSize = 50, onSizeChange, className, style, ...props } = rest;
+    const { minSize, maxSize, ...attributes } = rest;
+    const { size, defaultSize = 50, onSizeChange, className, style, ...props } = attributes;
+    const minimum = percentage(minSize, 25);
+    const maximum = Math.max(minimum, percentage(maxSize, 75));
+    const clamp = (value: number) => Math.max(minimum, Math.min(maximum, percentage(value, 50)));
     const firstId = useId();
     const [localSize, setLocalSize] = useState(defaultSize);
     const current = clamp(size ?? localSize);
@@ -155,17 +162,19 @@ export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
         className={classes('s2g-resizable-panels', className)}
         style={layout}
       >
-        <div id={firstId} role="group" aria-label={firstLabel} tabIndex={0}>
+        <div id={firstId} role="group" aria-label={firstLabel} tabIndex={0} hidden={current === 0}>
           {children[0]}
         </div>
         <Separator
           firstId={firstId}
           label={firstLabel}
           size={current}
+          minimum={minimum}
+          maximum={maximum}
           change={change}
           stackBelow={stackBelow}
         />
-        <div role="group" aria-label={secondLabel} tabIndex={0}>
+        <div role="group" aria-label={secondLabel} tabIndex={0} hidden={current === 100}>
           {children[1]}
         </div>
       </div>
