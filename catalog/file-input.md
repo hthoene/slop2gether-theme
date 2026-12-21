@@ -19,6 +19,7 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
   const picker = document.getElementById('attachments');
   const names = document.createElement('ul');
   names.setAttribute('role', 'list');
+  names.setAttribute('aria-live', 'polite');
   picker.after(names);
 
   function removeFile(index) {
@@ -99,6 +100,33 @@ for (const type of ['dragleave', 'drop']) {
 Leave the native drop action enabled. Each new selection replaces the previous one.
 Use an optional decorative SVG with `aria-hidden="true"` before the prompt text.
 
+## Per-file errors
+
+For optional checks, run the same rules on every change and reset. Keep all files visible.
+Give each invalid entry a unique ID and include it in the input's `aria-describedby` alongside
+the prompt and hint. Link each remove button to its own error. For example, inside the list:
+
+```html
+<li>
+  <span id="attachments-file-1">
+    <bdi>Annual report.pdf</bdi>
+    <span class="s2g-file-error" id="attachments-error-1">File exceeds the 2 MB limit.</span>
+  </span>
+  <button
+    type="button"
+    class="s2g-button s2g-icon-button"
+    aria-label="Remove Annual report.pdf"
+    aria-describedby="attachments-error-1"
+  >
+    ×
+  </button>
+</li>
+```
+
+Set `aria-invalid="true"` and pass the first filename and error to `picker.setCustomValidity()`
+to block native submission. When the selection passes, clear the message with an empty string
+and restore the original ARIA attributes. Check file contents and limits again on the server.
+
 ## React
 
 ```tsx
@@ -106,11 +134,15 @@ import { FileInput, FormField } from '@slop2gether/react';
 
 export function Attachments() {
   return (
-    <FormField label="Attachments" hint="Choose one or more PDF files.">
+    <FormField label="Attachments" hint="PDF files up to 2 MB each.">
       <FileInput
         name="attachments"
         multiple
         accept=".pdf,application/pdf"
+        validateAccept
+        maxFileSize={2_000_000}
+        formatError="Choose a PDF file."
+        sizeError="File exceeds the 2 MB limit."
         dropLabel="Drop PDFs here or choose files"
       />
     </FormField>
@@ -121,6 +153,13 @@ export function Attachments() {
 Set `dropLabel` to a localized instruction to enable the drop zone. Omit it for the compact
 picker. With `multiple`, FileInput includes remove buttons. Use `removeLabel(name, index)` to
 localize their accessible names. The index starts at zero.
+
+Both checks are optional. Set `validateAccept` to enforce the comma-separated `accept` hints.
+A filename extension, MIME type or wildcard such as `image/*` can match, ignoring case. Include
+extensions for files with no reported MIME type. Set `maxFileSize` in bytes per file, inclusive.
+Use `formatError` and `sizeError` to localize the messages. Both appear if both checks fail.
+Invalid files block native submission but remain in `input.files` and `FormData` until removed
+or replaced. Call `form.reportValidity()` before sending form data manually.
 
 Native props, handlers and the ref target the input. Read `event.currentTarget.files` in
 `onChange` after selection or removal. Keep the input uncontrolled and mounted across view

@@ -6,11 +6,17 @@ export function FileInputDemo() {
       <FormField label="Cover image" hint="Choose one image.">
         <FileInput accept="image/*" />
       </FormField>
-      <FormField
-        label="Attachments"
-        hint="Remove files individually with the × button. Files stay on your device."
-      >
-        <FileInput name="attachments" multiple dropLabel="Drop files here or choose files" />
+      <FormField label="Attachments" hint="PDF or PNG, up to 2 MB each. Files stay on your device.">
+        <FileInput
+          name="attachments"
+          multiple
+          dropLabel="Drop files here or choose files"
+          accept=".pdf,.png,application/pdf,image/png"
+          validateAccept
+          maxFileSize={2_000_000}
+          formatError="Choose a PDF or PNG file."
+          sizeError="File exceeds the 2 MB limit."
+        />
       </FormField>
       <div>
         <Button type="reset">Clear selections</Button>
