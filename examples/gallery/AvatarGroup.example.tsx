@@ -11,6 +11,11 @@ const people = [
   { id: 'dani', name: 'Dani Costa', availability: 'available' },
   { id: 'alex', name: 'Alex Morgan', availability: 'busy' },
   { id: 'imani', name: 'Imani Okafor', availability: 'away' },
+  { id: 'sana', name: 'Sana Morgan', availability: 'available' },
+  { id: 'elliot', name: 'Elliot Reyes' },
+  { id: 'noor', name: 'Noor Saleh', availability: 'available' },
+  { id: 'morgan', name: 'Morgan Lee', availability: 'away' },
+  { id: 'lucas', name: 'Lucas Kim' },
 ] as const;
 
 function AvatarGroupDemo() {
@@ -33,6 +38,7 @@ function AvatarGroupDemo() {
         <strong>Contributors</strong>
         <AvatarGroup
           label="Contributors"
+          searchLabel="Search by name"
           people={people}
           maxVisible={Number(limit)}
           style={{ marginBlockStart: 'var(--s2g-space-2)' }}
