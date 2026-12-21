@@ -18,6 +18,7 @@
     "./control": null,
     "./tree-expansion": null,
     "./typeahead": null,
+    "./shortcut-hint": null,
     "./field-messages": null,
     "./field-reveal": null,
     "./character-count": null,

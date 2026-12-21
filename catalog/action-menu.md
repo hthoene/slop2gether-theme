@@ -194,9 +194,10 @@ Use `iconOnly` when an adjacent action already provides context, as in
 `aria-label`. Keep the visible label for standalone menus.
 
 To display a [keyboard shortcut](keyboard-shortcut.md), append its outer `kbd` after the label
-inside the menu item. In React, use an item such as
-`{ value: 'print', label: 'Print', shortcut: ['Ctrl', 'P'] }`. The hint moves below the label
-when space is tight. The application owns the key binding.
+inside the menu item. In React, use `shortcut: ['Ctrl', 'P']` for one combination or
+`shortcut: [['Ctrl', 'E'], ['P']]` for Ctrl + E followed by P. Both forms work on commands,
+toggles and radio options at any level. The hint moves below the label when space is tight.
+The application owns the key binding.
 
-Pass `shortcutLabels={{ keyNames: { Ctrl: 'Control' }, plus: 'plus' }}` to `ActionMenu` to
-localize spoken shortcuts across all levels, including radio options. Keycaps stay unchanged.
+Pass `shortcutLabels={{ keyNames: { Ctrl: 'Control' }, then: 'then' }}` to `ActionMenu` to
+localize spoken key names and the visible and spoken step separator across all levels.

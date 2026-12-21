@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { ActionMenu } from '@slop2gether/react/action-menu';
 
 const formats = [
-  { value: 'pdf', label: 'PDF document' },
-  { value: 'md', label: 'Markdown', separatorBefore: true },
-  { value: 'txt', label: 'Plain text' },
+  { value: 'pdf', label: 'PDF document', shortcut: [['Ctrl', 'E'], ['P']] },
+  { value: 'md', label: 'Markdown', shortcut: [['Ctrl', 'E'], ['M']], separatorBefore: true },
+  { value: 'txt', label: 'Plain text', shortcut: [['Ctrl', 'E'], ['T']] },
 ];
 
 const notes = [
@@ -14,9 +14,9 @@ const notes = [
 ];
 
 const orders = [
-  { value: 'newest', label: 'Newest first' },
-  { value: 'oldest', label: 'Oldest first' },
-  { value: 'title', label: 'Title A–Z' },
+  { value: 'newest', label: 'Newest first', shortcut: [['S'], ['N']] },
+  { value: 'oldest', label: 'Oldest first', shortcut: [['S'], ['O']] },
+  { value: 'title', label: 'Title A–Z', shortcut: [['S'], ['T']] },
 ];
 
 function NoteOrder() {
@@ -40,6 +40,7 @@ function NoteOrder() {
       </div>
       <ActionMenu
         label="View options"
+        style={{ '--s2g-action-menu-width': '17rem' }}
         items={[
           { value: 'order', label: 'Sort by', selectedValue: order.value, options: orders },
           { value: 'dates', label: 'Show dates', checked: dates, separatorBefore: true },
@@ -65,8 +66,9 @@ export function ActionMenuDemo() {
     <div className="bar" style={{ alignItems: 'end' }}>
       <NoteOrder />
       <p>
-        In More actions, type <strong>ex</strong> for Export as or repeat <strong>e</strong> to
-        cycle through matches. In Export as, type <strong>pd</strong> for PDF document.
+        View options and Export as show sample key sequences. In More actions, type{' '}
+        <strong>ex</strong> for Export as or repeat <strong>e</strong> to cycle through matches. In
+        Export as, type <strong>pd</strong> for PDF document.
       </p>
       <div style={{ flexBasis: '11em' }}>
         <strong>Studio notes</strong>
@@ -79,7 +81,8 @@ export function ActionMenuDemo() {
       </div>
       <ActionMenu
         label="More actions"
-        style={{ '--s2g-action-menu-width': '16rem' }}
+        shortcutLabels={{ keyNames: { Ctrl: 'Control' } }}
+        style={{ '--s2g-action-menu-width': '20rem' }}
         items={[
           { value: 'pin', label: 'Pin to top', checked: pinned },
           { value: 'updates', label: 'Get updates', checked: updates },
