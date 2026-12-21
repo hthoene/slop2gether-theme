@@ -85,24 +85,34 @@ export function SidebarDemo() {
 }
 
 export function TabsDemo() {
+  const [french, setFrench] = useState(false);
   return (
-    <Tabs
-      label="Draft language"
-      items={['English', 'French'].map((language) => ({
-        value: language,
-        label: language,
-        panel: (
-          <div className="field-demo">
-            <FormField label={language + ' subject'}>
-              <TextField placeholder="Write a draft" />
-            </FormField>
-            <FormField label="Send on">
-              <DateField name={language + '-date'} defaultValue="2027-06-12" />
-            </FormField>
-          </div>
-        ),
-      }))}
-    />
+    <div className="field-demo">
+      <div className="settings">
+        <label>
+          Enable French
+          <Switch checked={french} onChange={(event) => setFrench(event.currentTarget.checked)} />
+        </label>
+      </div>
+      <Tabs
+        label="Draft language"
+        items={['English', 'French', 'Spanish'].map((language) => ({
+          value: language,
+          label: language,
+          disabled: language === 'French' && !french,
+          panel: (
+            <div className="field-demo">
+              <FormField label={language + ' subject'}>
+                <TextField placeholder="Write a draft" />
+              </FormField>
+              <FormField label="Send on">
+                <DateField name={language + '-date'} defaultValue="2027-06-12" />
+              </FormField>
+            </div>
+          ),
+        }))}
+      />
+    </div>
   );
 }
 

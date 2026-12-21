@@ -27,7 +27,19 @@
       overflow-wrap: anywhere;
       cursor: pointer;
 
-      &[aria-selected='false']:hover {
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing),
+          color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+
+      &:disabled {
+        color: var(--s2g-text-muted);
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+
+      &[aria-selected='false']:enabled:hover {
         background: var(--s2g-surface-sunken);
         color: var(--s2g-text);
       }
@@ -53,6 +65,7 @@
     margin-block-start: var(--s2g-space-4);
   }
 
+  & > [role='tablist']:focus-visible,
   & > [role='tablist'] > [role='tab']:focus-visible,
   & > [role='tabpanel']:focus-visible {
     outline: var(--s2g-focus-width) solid var(--s2g-accent-text);

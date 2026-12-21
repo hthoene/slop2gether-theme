@@ -20,6 +20,17 @@ short and distinct. The list wraps in reading order, including long words at lar
       >
         Delivery
       </button>
+      <button
+        type="button"
+        role="tab"
+        id="results"
+        aria-controls="results-panel"
+        aria-selected="false"
+        tabindex="-1"
+        disabled
+      >
+        Results
+      </button>
     </div>
     <div role="tabpanel" id="draft-panel" aria-labelledby="draft" tabindex="0">
       <label>Subject <input name="subject" /></label>
@@ -35,6 +46,9 @@ short and distinct. The list wraps in reading order, including long words at lar
           placeholder="YYYY-MM-DD"
         />
       </div>
+    </div>
+    <div role="tabpanel" id="results-panel" aria-labelledby="results" tabindex="0" hidden>
+      No opens yet.
     </div>
   </div>
 </div>
@@ -54,6 +68,10 @@ the tab interface. Use unique IDs for every instance and a distinct accessible n
 - On the tabs, handle Left and Right in visual order, wrapping at both ends. Reverse the direction
   in RTL. Home selects the first tab and End the last. Prevent default scrolling for handled keys,
   move focus and select immediately. Leave Up and Down available for scrolling.
+- Use `disabled` for temporarily unavailable tabs. Skip them with arrows, Home and End. If the
+  selection becomes unavailable, select the first enabled tab. Move focus there only if it was
+  in the list or the panel being hidden. If all tabs are disabled, hide all panels and use the
+  list itself as the focus fallback with `tabindex="-1"`.
 - Update `aria-selected`, `tabindex` and panel `hidden` together. Keep all panels mounted so
   drafts survive. Hidden fields still participate in form submission and validation. For separate
   actions use separate forms per panel.
@@ -86,12 +104,19 @@ import { DateField, FormField, Tabs } from '@slop2gether/react';
         </FormField>
       ),
     },
+    { value: 'results', label: 'Results', disabled: true, panel: 'No opens yet.' },
   ]}
 />;
 ```
 
 React provides the behavior above. Give each item a stable, unique string `value` to preserve its
-panel across reordering. The first item is the fallback for a missing selection. An empty list
-renders nothing. For controlled selection, replace `defaultValue` with `value={view}` and
-`onValueChange={setView}`. External changes leave focus outside the group alone. The ref, class
-and style apply to the wrapper. Adjust `--s2g-space-3` there to change tab padding locally.
+panel across reordering. Toggle `disabled` on an item to change its availability without losing
+edits. A missing or disabled selection falls back to the first enabled tab. An empty list renders
+nothing.
+
+For controlled selection, replace `defaultValue` with `value={view}` and `onValueChange={setView}`.
+The fallback does not fire `onValueChange`. A controlled tab becomes active again when re-enabled
+if its value is still requested. Uncontrolled tabs keep the fallback selection.
+
+The ref, class and style apply to the wrapper. Adjust `--s2g-space-3` there to change tab padding
+locally.
