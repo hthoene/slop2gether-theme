@@ -1,6 +1,6 @@
 {
   "name": "DescriptionList",
-  "useWhen": "Show one record’s details as pairs of labels and values.",
+  "useWhen": "Show one record’s details as pairs of labels and values, with optional text for missing values.",
   "selector": ".s2g-description-list",
   "spec": "description-list.md"
 }
