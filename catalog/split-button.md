@@ -69,8 +69,10 @@ export function AddTime({ add }: { add: (minutes: number) => void }) {
 ```
 
 The main [Button](button.md) defaults to `variant="primary"` and `type="button"`. Native attributes
-and the ref target it. Only this button can submit a form. Set `disabled` or `loading` to block
-both controls. Disable individual menu items with `disabled`. An empty list leaves a single button.
+and the ref target it. Only this button can submit a form. Set `disabled` or `loading` to disable
+both controls. Use `aria-disabled="true"` to keep both buttons focusable while blocking the main
+action and all menu commands. Locking an open menu closes it and returns focus to the chevron.
+Disable individual menu items with `disabled`. An empty list leaves a single button.
 
 Accents matter by default. Set `ignoreAccents` to `true` to type
 `et` to focus Étude in the open menu. Typing moves focus without running the command.
