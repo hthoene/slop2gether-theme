@@ -119,8 +119,14 @@ Omit `maxDays` for no length limit.
 
 Pass the same `isDateDisabled(date)` rule as for DateField. Return `true` for a `YYYY-MM-DD`
 date to block it in both calendars. A typed unavailable date stays editable and blocks form
-submission. Only the start and end are checked. For example, Friday through Monday is valid
-when weekends are unavailable, but a preset ending on Sunday is disabled.
+submission. By default, only the start and end are checked. For example, Friday through Monday
+is valid when weekends are unavailable, but a preset ending on Sunday is disabled.
+
+Set `checkInteriorDates` to apply `isDateDisabled` to the days in between as well. This
+disables the Friday–Monday preset in the weekend example. A range typed or picked across
+an unavailable day stays editable and blocks submission. Set `disabledDateError` to translate
+the end field message or explain the rule. The check stops at the first unavailable day.
+Use a fast predicate and consider `maxDays` for long periods.
 
 Pass optional `presets` as a list of `DateRangePreset` objects with unique labels and inclusive
 `YYYY-MM-DD` dates. Compute relative periods such as “Last 7 days” in the application's time zone.

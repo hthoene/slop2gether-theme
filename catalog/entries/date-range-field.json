@@ -1,6 +1,6 @@
 {
   "name": "DateRangeField",
-  "useWhen": "Choose a date range with presets, month and year navigation, unavailable start or end dates and an optional limit on calendar days.",
+  "useWhen": "Choose a date range with presets, month and year navigation, unavailable dates at the endpoints or throughout the range and an optional limit on calendar days.",
   "selector": ".s2g-date-range-field",
   "spec": "date-range-field.md"
 }

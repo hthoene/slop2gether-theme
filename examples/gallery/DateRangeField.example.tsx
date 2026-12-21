@@ -9,6 +9,7 @@ function isWeekend(date: string) {
 function DateRangeFieldDemo() {
   const [range, setRange] = useState({ start: '2027-06-11', end: '2027-06-14' });
   const [weekdaysOnly, setWeekdaysOnly] = useState(true);
+  const [checkInterior, setCheckInterior] = useState(false);
   const [limited, setLimited] = useState(true);
 
   return (
@@ -23,10 +24,13 @@ function DateRangeFieldDemo() {
         max="2027-06-30"
         maxDays={limited ? 7 : undefined}
         isDateDisabled={weekdaysOnly ? isWeekend : undefined}
+        checkInteriorDates={checkInterior}
+        disabledDateError="This period includes a weekend. Choose dates within one workweek."
         presets={[
           { label: 'Fri–Mon', start: '2027-06-11', end: '2027-06-14' },
           { label: 'Sat–Mon', start: '2027-06-12', end: '2027-06-14' },
           { label: 'Fri–Thu', start: '2027-06-11', end: '2027-06-17' },
+          { label: 'Mon–Fri', start: '2027-06-14', end: '2027-06-18' },
           { label: 'Mon–Sun', start: '2027-06-14', end: '2027-06-20' },
           { label: 'Full month', start: '2027-06-01', end: '2027-06-30' },
         ]}
@@ -41,6 +45,14 @@ function DateRangeFieldDemo() {
           <Switch
             checked={weekdaysOnly}
             onChange={(event) => setWeekdaysOnly(event.currentTarget.checked)}
+          />
+        </label>
+        <label className="row">
+          Check days in between
+          <Switch
+            checked={checkInterior}
+            disabled={!weekdaysOnly}
+            onChange={(event) => setCheckInterior(event.currentTarget.checked)}
           />
         </label>
         <label className="row">
