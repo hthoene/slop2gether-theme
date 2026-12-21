@@ -74,6 +74,24 @@
         opacity: 0.7;
       }
 
+      &:disabled:has(> small) {
+        display: grid;
+        align-content: center;
+        row-gap: var(--s2g-space-1);
+        opacity: 1;
+
+        &:has(> .s2g-tab-count) {
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+
+        & > small {
+          grid-column: 1 / -1;
+          color: var(--s2g-text-secondary);
+          font-size: var(--s2g-font-size-sm);
+          font-weight: var(--s2g-weight-normal);
+        }
+      }
+
       &[aria-selected='false']:enabled:hover {
         background: var(--s2g-surface-sunken);
         color: var(--s2g-text);

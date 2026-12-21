@@ -69,6 +69,7 @@ function useDraftTabs(french: boolean, counts: boolean) {
       label: language,
       count: counts ? count : null,
       disabled: language === 'French' && !french,
+      disabledReason: 'Translation paused.',
       dirty,
       panel: (
         <DraftForm

@@ -19,6 +19,7 @@ export type TabItem = {
   count?: number | string | null;
   panel: ReactNode;
   disabled?: boolean;
+  disabledReason?: string;
 };
 
 export type TabsProps = Omit<
@@ -82,53 +83,51 @@ function useTabFocus(items: readonly TabItem[], selected: string | undefined, ma
   return { listProps, tabStop, setCursor };
 }
 
-function TabList({
-  label,
-  items,
-  prefix,
-  selected,
-  select,
-  activationMode,
-  unsavedLabel = 'Unsaved changes',
-  orientation = 'horizontal',
-}: TabListProps) {
+function TabList(props: TabListProps) {
+  const { items, prefix, selected, select, activationMode } = props;
+  const { label, orientation = 'horizontal', unsavedLabel = 'Unsaved changes' } = props;
   const manual = activationMode === 'manual';
   const { listProps, tabStop, setCursor } = useTabFocus(items, selected, manual);
 
   return (
     <div role="tablist" aria-label={label} aria-orientation={orientation} {...listProps}>
-      {items.map(({ value, label, count, dirty, disabled }, index) => (
-        <button
-          key={value}
-          type="button"
-          role="tab"
-          disabled={disabled}
-          id={`${prefix}-tab-${index}`}
-          aria-controls={`${prefix}-panel-${index}`}
-          data-dirty={dirty}
-          aria-description={dirty ? unsavedLabel : undefined}
-          aria-selected={value === selected}
-          tabIndex={value === tabStop ? 0 : -1}
-          value={value}
-          onFocus={() => {
-            if (manual) setCursor(value);
-          }}
-          onClick={(event) => {
-            event.currentTarget.focus();
-            select(value);
-          }}
-          onKeyDown={(event) => {
-            const target = tabNavigationTarget(event.currentTarget, event);
-            if (!target) return;
-            event.preventDefault();
-            if (manual) target.focus();
-            else select(target.value);
-          }}
-        >
-          {label}
-          {count != null && <span className="s2g-tab-count">{count}</span>}
-        </button>
-      ))}
+      {items.map(({ value, label, count, dirty, disabled, disabledReason }, index) => {
+        const reason = disabled ? disabledReason?.trim() : undefined;
+        const description = [dirty && unsavedLabel, reason].filter(Boolean).join('. ');
+        return (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            disabled={disabled}
+            id={`${prefix}-tab-${index}`}
+            aria-controls={`${prefix}-panel-${index}`}
+            data-dirty={dirty}
+            aria-description={description || undefined}
+            aria-selected={value === selected}
+            tabIndex={value === tabStop ? 0 : -1}
+            value={value}
+            onFocus={() => {
+              if (manual) setCursor(value);
+            }}
+            onClick={(event) => {
+              event.currentTarget.focus();
+              select(value);
+            }}
+            onKeyDown={(event) => {
+              const target = tabNavigationTarget(event.currentTarget, event);
+              if (!target) return;
+              event.preventDefault();
+              if (manual) target.focus();
+              else select(target.value);
+            }}
+          >
+            {label}
+            {count != null && <span className="s2g-tab-count">{count}</span>}
+            {reason && <small aria-hidden="true">{reason}</small>}
+          </button>
+        );
+      })}
     </div>
   );
 }
