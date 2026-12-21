@@ -1,0 +1,6 @@
+{
+  "name": "RelatedReading",
+  "useWhen": "Suggest related articles or projects at the end of a page with descriptive links and optional images.",
+  "selector": ".s2g-related-reading",
+  "spec": "related-reading.md"
+}
