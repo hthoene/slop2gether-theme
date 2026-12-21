@@ -16,12 +16,14 @@ function SideNavigationDemo() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   function link(item: (typeof active)[number]) {
+    const hasDraft = Boolean(drafts[item.id]?.trim());
     return (
       <SidebarItem
         key={item.id}
         href={'#project-' + item.id}
         aria-current={item === project ? 'page' : undefined}
-        count={item.count}
+        aria-label={`${item.name}, ${item.count} notes${hasDraft ? ', unsaved draft' : ''}`}
+        count={hasDraft ? `Draft · ${item.count}` : item.count}
         onClick={(event) => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
