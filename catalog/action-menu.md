@@ -46,7 +46,16 @@ button. Use Select for form values and links for navigation. Load `base.css` and
       >
         Export as
       </button>
-      <button type="button" role="menuitem" tabindex="-1" aria-disabled="true">Archive</button>
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        aria-disabled="true"
+        aria-describedby="archive-reason"
+      >
+        Archive
+        <small id="archive-reason" aria-hidden="true">Publish the draft first.</small>
+      </button>
       <hr class="s2g-divider" />
       <button type="button" role="menuitem" tabindex="-1" data-variant="destructive">
         Delete draft permanently
@@ -70,11 +79,22 @@ behavior in your application before exposing menu roles. React supplies it below
 - Type the first few letters of a label to focus it without running the command. Repeat one
   letter to cycle through matches. For example, type `d` to move between Duplicate and Delete,
   or `de` to focus Delete. Match labels case-insensitively on the current level only, ignoring
-  shortcut hints. Start a new search after a 600 ms pause, navigation or reopening the menu.
+  shortcut hints and reasons. Start a new search after a 600 ms pause, navigation or reopening
+  the menu.
 - For a regular command, click, tap, Enter or Space closes the menu and returns focus to the
   button before running the command. Escape dismisses the menu. Tab and Shift+Tab close and
   continue from the button in page order. Respect focus moving to another control on outside
   interaction.
+
+## Explain unavailable commands
+
+Pass a short, localized `disabledReason` on a command, toggle, submenu opener or radio option
+at any level. React shows it only when the item is disabled or its submenu is empty. Blank
+reasons are ignored. The reason itself never disables an item.
+
+In HTML, put the reason in a `small` after the label and any shortcut. Reference its unique ID
+with `aria-describedby` and use `aria-hidden="true"` on the text to keep it out of the item name.
+Remove both the reference and the text when the item becomes available.
 
 ## Separate groups
 
@@ -109,8 +129,8 @@ Keep the selection when reopening. Choosing the current option closes without cl
 In React, give each group a stable `value`, a visible `label`, an array of `options` and the
 `selectedValue` of one option. Update that value in `onAction` when a different option is chosen.
 The callback receives the option value. Keep values unique across the menu. Options support
-`disabled` and `shortcut`. If the selection is missing, the first option is shown as selected.
-An empty group appears as an unavailable command.
+`disabled`, `disabledReason` and `shortcut`. If the selection is missing, the first option is shown
+as selected. An empty group appears as an unavailable command.
 
 ## Submenus
 
@@ -159,6 +179,12 @@ export function DraftActions() {
               { value: 'pdf', label: 'PDF document' },
               { value: 'md', label: 'Markdown' },
             ],
+          },
+          {
+            value: 'archive',
+            label: 'Archive',
+            disabled: true,
+            disabledReason: 'Publish the draft first.',
           },
           {
             value: 'delete',

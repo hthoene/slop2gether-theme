@@ -42,7 +42,20 @@ function NoteOrder() {
         label="View options"
         style={{ '--s2g-action-menu-width': '17rem' }}
         items={[
-          { value: 'order', label: 'Sort by', selectedValue: order.value, options: orders },
+          {
+            value: 'order',
+            label: 'Sort by',
+            selectedValue: order.value,
+            options: [
+              ...orders,
+              {
+                value: 'edited',
+                label: 'Last edited',
+                disabled: true,
+                disabledReason: 'These notes have no edit history.',
+              },
+            ],
+          },
           { value: 'dates', label: 'Show dates', checked: dates, separatorBefore: true },
         ]}
         onAction={(value) => {
@@ -60,6 +73,7 @@ export function ActionMenuDemo() {
   const [updates, setUpdates] = useState(true);
   const [author, setAuthor] = useState(true);
   const [date, setDate] = useState(false);
+  const [hasCopies, setHasCopies] = useState(false);
   const [status, setStatus] = useState('');
 
   return (
@@ -100,13 +114,20 @@ export function ActionMenuDemo() {
             label: 'Manage copies',
             children: [
               { value: 'copy', label: 'Save a copy' },
-              { value: 'clear', label: 'Delete all copies', variant: 'destructive' },
+              {
+                value: 'clear',
+                label: 'Delete all copies',
+                variant: 'destructive',
+                disabled: !hasCopies,
+                disabledReason: 'No copies have been saved.',
+              },
             ],
           },
           {
             value: 'reset',
             label: 'Reset settings',
             disabled: !pinned && updates && author && !date && !status,
+            disabledReason: 'All settings are already at their defaults.',
           },
           {
             value: 'delete',
@@ -118,8 +139,10 @@ export function ActionMenuDemo() {
         onAction={(action) => {
           const selected = formats.find(({ value }) => value === action);
           if (selected) setStatus(`Export as ${selected.label}`);
-          if (action === 'copy') setStatus('Copy saved (demo)');
-          if (action === 'clear') setStatus('All copies deleted (demo)');
+          if (action === 'copy' || action === 'clear') {
+            setHasCopies(action === 'copy');
+            setStatus(action === 'copy' ? 'Copy saved (demo)' : 'All copies deleted (demo)');
+          }
           if (action === 'delete') setStatus('Note deleted (demo)');
           if (action === 'pin') setPinned(!pinned);
           if (action === 'updates') setUpdates(!updates);
