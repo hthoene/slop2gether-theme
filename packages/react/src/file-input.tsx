@@ -21,10 +21,12 @@ type FileValidation = {
   validateAccept?: boolean;
   maxFiles?: number;
   fileCountError?: string;
+  minFileSize?: number;
   maxFileSize?: number;
   maxTotalSize?: number;
   totalSizeError?: string;
   formatError?: string;
+  minSizeError?: string;
   sizeError?: string;
 };
 
@@ -56,10 +58,13 @@ function matchesFormat(file: File, format: string) {
 }
 
 function fileError(file: File, formats: string[], rules: FileInputProps) {
-  const { maxFileSize, sizeError, locale } = rules;
+  const { minFileSize, maxFileSize, minSizeError, sizeError, locale } = rules;
   const errors = [];
   if (formats.length && !formats.some((format) => matchesFormat(file, format))) {
     errors.push(rules.formatError || `Unsupported format. Choose ${formats.join(', ')}.`);
+  }
+  if (minFileSize !== undefined && file.size < minFileSize) {
+    errors.push(minSizeError || `File must be at least ${formatFileSize(minFileSize, locale)}.`);
   }
   if (maxFileSize !== undefined && file.size > maxFileSize) {
     errors.push(sizeError || `File exceeds the limit of ${formatFileSize(maxFileSize, locale)}.`);
@@ -286,10 +291,12 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     fileCount,
     maxFiles,
     fileCountError,
+    minFileSize,
     maxFileSize,
     maxTotalSize,
     totalSizeError,
     formatError,
+    minSizeError,
     sizeError,
     ...props
   },
@@ -308,9 +315,11 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
       fileCount,
       maxFiles: props.multiple ? maxFiles : undefined,
       fileCountError,
+      minFileSize,
       maxFileSize,
       maxTotalSize,
       formatError,
+      minSizeError,
       sizeError,
       totalSizeError,
       showTotalSize,

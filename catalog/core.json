@@ -80,7 +80,7 @@
     },
     {
       "name": "FileInput",
-      "useWhen": "Choose or drop files in one or more steps, preview images, flag possible duplicates, show the selected file count, localized file sizes, total size and remaining space, check formats, file count and size limits, and clear a single file or remove some or all attachments.",
+      "useWhen": "Choose or drop files in one or more steps, preview images, flag possible duplicates, show the selected file count, localized file sizes, total size and remaining space, and clear a single file or remove some or all attachments. Check formats, file count, minimum and maximum file sizes and the total size limit.",
       "selector": ".s2g-file-input",
       "spec": "file-input.md"
     },

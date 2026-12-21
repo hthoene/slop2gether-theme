@@ -38,7 +38,7 @@ export function FileInputDemo() {
       <FormField
         label="Attachments"
         hint={
-          `PDF or PNG files, ${perFile} each and ${total} total. ` +
+          `Nonempty PDF or PNG files, up to ${perFile} each and ${total} total. ` +
           'Add a file twice to see the duplicate hint. Files stay on your device.'
         }
       >
@@ -58,6 +58,7 @@ export function FileInputDemo() {
           validateAccept
           fileCount
           maxFiles={3}
+          minFileSize={1}
           maxFileSize={maxFileSize}
           maxTotalSize={maxTotalSize}
           formatError="Choose a PDF or PNG file."
