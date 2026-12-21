@@ -1,6 +1,6 @@
 {
   "name": "Calendar",
-  "useWhen": "Choose a single date in a visible monthly calendar with unavailable days.",
+  "useWhen": "Choose a single date or a date range across months in a visible calendar with unavailable days.",
   "selector": ".s2g-calendar",
   "spec": "calendar.md"
 }

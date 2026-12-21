@@ -21,3 +21,15 @@ export function calendarMonth(
   weekdays: Heading[];
   weeks: ((Heading & { date: string; outside: boolean }) | null)[][];
 };
+
+export type CalendarRange = { start: string; end: string };
+
+export function nextCalendarRange(
+  range: CalendarRange,
+  date: string,
+  isDateDisabled?: (date: string) => boolean,
+): CalendarRange;
+export function calendarRangePart(
+  range: CalendarRange,
+  date: string,
+): 'start' | 'middle' | 'end' | 'single' | undefined;

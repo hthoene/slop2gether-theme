@@ -1,20 +1,26 @@
 import { forwardRef, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   calendarMonth,
+  calendarRangePart,
   localCalendarDate,
+  nextCalendarRange,
   type CalendarOptions,
+  type CalendarRange,
 } from '@slop2gether/theme/components/calendar.mjs';
 import { classes, type ControlProps } from './control.js';
+
+type Selection<T> = {
+  value?: T;
+  defaultValue?: T;
+  onValueChange?: (value: T) => void;
+};
 
 export type CalendarProps = Omit<ControlProps<'div'>, 'children' | 'defaultValue'> &
   CalendarOptions & {
     label: string;
-    value?: string;
-    defaultValue?: string;
-    onValueChange?: (date: string) => void;
     today?: string;
     isDateDisabled?: (date: string) => boolean;
-  };
+  } & (({ mode?: 'single' } & Selection<string>) | ({ mode: 'range' } & Selection<CalendarRange>));
 
 function CalendarHeader({ month, browse }: Pick<GridProps, 'month' | 'browse'>) {
   function button(step: 'previous' | 'next') {
@@ -89,14 +95,15 @@ function useCalendar(
 }
 
 type GridProps = ReturnType<typeof useCalendar> & {
+  range?: CalendarRange;
   select: (date: string) => void;
   isDateDisabled: CalendarProps['isDateDisabled'];
 };
 
 function CalendarGrid(props: GridProps) {
-  const { month, navigate, focusDay, today, selected, select, isDateDisabled, browse } = props;
+  const { month, navigate, focusDay, today, selected, select, range, browse } = props;
   return (
-    <table role="grid" aria-label={month.label}>
+    <table role="grid" aria-label={month.label} aria-multiselectable={range ? true : undefined}>
       <thead>
         <tr>
           {month.weekdays.map(({ text, label }) => (
@@ -112,9 +119,11 @@ function CalendarGrid(props: GridProps) {
             {week.map((day, column) => {
               if (!day) return <td key={column} />;
               const active = day.date === month.active;
-              const disabled = day.outside || isDateDisabled?.(day.date);
+              const disabled = day.outside || props.isDateDisabled?.(day.date);
+              const part = range && calendarRangePart(range, day.date);
+              const isSelected = range ? !!part : day.date === selected;
               return (
-                <td key={column} aria-selected={day.date === selected}>
+                <td key={column} data-range={part} aria-selected={isSelected}>
                   <button
                     type="button"
                     ref={active ? focusDay : undefined}
@@ -139,33 +148,52 @@ function CalendarGrid(props: GridProps) {
   );
 }
 
-export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
-  {
+function useCalendarSelection({
+  mode,
+  value,
+  defaultValue,
+  onValueChange,
+  isDateDisabled,
+  ...props
+}: CalendarProps) {
+  const [single, setSingle] = useState(mode === 'range' ? '' : (defaultValue ?? ''));
+  const [dates, setDates] = useState(
+    mode === 'range' && defaultValue ? defaultValue : { start: '', end: '' },
+  );
+  const range = mode === 'range' ? (value ?? dates) : dates;
+  const selected = mode === 'range' ? range.end || range.start : (value ?? single);
+
+  function select(date: string) {
+    if (mode === 'range') {
+      const next = nextCalendarRange(range, date, isDateDisabled);
+      if (value === undefined) setDates(next);
+      onValueChange?.(next);
+    } else if (date !== selected) {
+      if (value === undefined) setSingle(date);
+      onValueChange?.(date);
+    }
+  }
+
+  return { selected, range: mode === 'range' ? range : undefined, select, isDateDisabled, props };
+}
+
+export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(input, ref) {
+  const { selected, range, select, isDateDisabled, props } = useCalendarSelection(input);
+  const {
     label,
-    value,
-    defaultValue = '',
-    onValueChange,
     today = localCalendarDate(),
-    isDateDisabled,
     locale,
     weekStartsOn,
     min,
     max,
     className,
-    ...props
-  },
-  ref,
-) {
-  const [internal, setInternal] = useState(defaultValue);
-  const selected = value ?? internal;
+    ...group
+  } = props;
   const grid = useCalendar(selected, today, { locale, weekStartsOn, min, max });
-  const { month, browse } = grid;
 
-  function select(date: string) {
-    browse(date);
-    if (date === selected) return;
-    if (value === undefined) setInternal(date);
-    onValueChange?.(date);
+  function choose(date: string) {
+    grid.browse(date);
+    select(date);
   }
 
   return (
@@ -173,12 +201,12 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
       role="group"
       aria-label={label}
       lang={locale}
-      {...props}
+      {...group}
       ref={ref}
       className={classes('s2g-calendar', className)}
     >
-      <CalendarHeader month={month} browse={browse} />
-      <CalendarGrid {...grid} select={select} isDateDisabled={isDateDisabled} />
+      <CalendarHeader month={grid.month} browse={grid.browse} />
+      <CalendarGrid {...grid} range={range} select={choose} isDateDisabled={isDateDisabled} />
     </div>
   );
 });
