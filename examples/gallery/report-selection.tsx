@@ -1,6 +1,5 @@
 import type { RefObject } from 'react';
 import { Button, SelectionActions } from '@slop2gether/react';
-import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
 import { reports } from './reports';
 
 export const disabledIds = new Set(
@@ -10,6 +9,7 @@ export const disabledIds = new Set(
 export type ReportSelectionProps = {
   tableRef: RefObject<HTMLTableElement | null>;
   items: typeof reports;
+  formatSize: (bytes: number) => string;
   selectedIds: Set<string>;
   onSelectionChange: (ids: Set<string>) => void;
 };
@@ -17,6 +17,7 @@ export type ReportSelectionProps = {
 export function ReportSelection({
   tableRef,
   items,
+  formatSize,
   matches,
   selectedIds,
   onSelectionChange,
@@ -45,7 +46,7 @@ export function ReportSelection({
       aria-label="Export selection"
       count={selectedIds.size}
       countLabel={(count) =>
-        `${count} selected overall (${formatFileSize(selectedBytes, 'en-US')}) · ${onPage} on this page` +
+        `${count} selected overall (${formatSize(selectedBytes)}) · ${onPage} on this page` +
         (outside ? ` · ${outside} outside these results` : '')
       }
       clearLabel="Clear all selections"
