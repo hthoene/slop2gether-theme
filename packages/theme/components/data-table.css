@@ -161,3 +161,9 @@
     content: none;
   }
 }
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-table-columns {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s2g-space-4);
+}

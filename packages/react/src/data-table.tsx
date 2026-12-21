@@ -96,3 +96,44 @@ export function TableSelectionCell<Id extends string | number>({
     </Cell>
   );
 }
+
+export type TableColumnPickerProps<Id extends string> = Omit<
+  ControlProps<'fieldset'>,
+  'children'
+> & {
+  label: string;
+  columns: readonly { id: Id; label: string }[];
+  visibleColumns: ReadonlySet<Id>;
+  onVisibilityChange: (columns: Set<Id>) => void;
+};
+
+export function TableColumnPicker<Id extends string>({
+  label,
+  columns,
+  visibleColumns,
+  onVisibilityChange,
+  className,
+  ...props
+}: TableColumnPickerProps<Id>) {
+  function toggle(id: Id, checked: boolean) {
+    const next = new Set(visibleColumns);
+    if (checked) next.add(id);
+    else next.delete(id);
+    onVisibilityChange(next);
+  }
+
+  return (
+    <fieldset {...props} className={classes('s2g-choice-group s2g-table-columns', className)}>
+      <legend>{label}</legend>
+      {columns.map((column) => (
+        <label key={column.id} className="s2g-choice">
+          <Checkbox
+            checked={visibleColumns.has(column.id)}
+            onChange={(event) => toggle(column.id, event.currentTarget.checked)}
+          />
+          {column.label}
+        </label>
+      ))}
+    </fieldset>
+  );
+}

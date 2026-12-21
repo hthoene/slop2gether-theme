@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import {
-  Checkbox,
   DataTable,
   SortableHeader,
+  TableColumnPicker,
   TableSelectionCell,
   type SortDirection,
 } from '@slop2gether/react';
@@ -13,26 +13,75 @@ const reports = [
   { title: 'Clicks', file: 'outbound-link-clicks-2026-03.csv', rows: 5922, size: '680 KB' },
 ];
 
-type Sort = { column: 'report' | 'rows'; direction: SortDirection };
+const columns = [
+  { id: 'file', label: 'File name' },
+  { id: 'rows', label: 'Rows' },
+  { id: 'size', label: 'Size' },
+] as const;
+
+type Column = (typeof columns)[number];
+type Sort = { column: 'title' | 'file' | 'rows'; direction: SortDirection };
+
+function sortReports(sort?: Sort) {
+  if (!sort) return reports;
+  const { column, direction } = sort;
+  return [...reports].sort((a, b) => {
+    const order = column === 'rows' ? a.rows - b.rows : a[column].localeCompare(b[column]);
+    return direction === 'ascending' ? order : -order;
+  });
+}
+
+type ReportHeadersProps = {
+  optional: readonly Column[];
+  sort?: Sort;
+  onSort: (sort: Sort) => void;
+};
+
+function ReportHeaders({ optional, sort, onSort }: ReportHeadersProps) {
+  function sorting(column: Sort['column']) {
+    return {
+      direction: sort?.column === column ? sort.direction : undefined,
+      onSortChange: (direction: SortDirection) => onSort({ column, direction }),
+    };
+  }
+
+  return (
+    <>
+      <SortableHeader {...sorting('title')}>Report</SortableHeader>
+      {optional.map(({ id, label }) =>
+        id === 'size' ? (
+          <th key={id} scope="col" data-numeric>
+            {label}
+          </th>
+        ) : (
+          <SortableHeader key={id} data-numeric={id === 'rows' || undefined} {...sorting(id)}>
+            {label}
+          </SortableHeader>
+        ),
+      )}
+    </>
+  );
+}
 
 export function DataTableDemo() {
-  const [files, setFiles] = useState(false);
+  const [visible, setVisible] = useState(new Set<Column['id']>(['rows', 'size']));
   const [selectedIds, setSelectedIds] = useState(new Set<string>());
   const selection = { selectedIds, onSelectionChange: setSelectedIds };
   const [sort, setSort] = useState<Sort>();
-  const label = files ? 'file' : 'title';
-  const sorted = [...reports].sort((a, b) => {
-    if (!sort) return 0;
-    const order = sort.column === 'rows' ? a.rows - b.rows : a[label].localeCompare(b[label]);
-    return sort.direction === 'ascending' ? order : -order;
-  });
+  const sorted = sortReports(sort);
+  const optional = columns.filter(({ id }) => visible.has(id));
 
   return (
     <div className="field-demo">
-      <label className="s2g-choice">
-        <Checkbox checked={files} onChange={(event) => setFiles(event.target.checked)} />
-        Show file names
-      </label>
+      <TableColumnPicker
+        label="Optional columns"
+        columns={columns}
+        visibleColumns={visible}
+        onVisibilityChange={(next) => {
+          if (sort && sort.column !== 'title' && !next.has(sort.column)) setSort(undefined);
+          setVisible(next);
+        }}
+      />
       <DataTable caption="Recent exports" style={{ '--s2g-table-inset': 'var(--s2g-space-2)' }}>
         <thead>
           <tr>
@@ -41,35 +90,19 @@ export function DataTableDemo() {
               visibleIds={sorted.map((report) => report.file)}
               label="Select all visible exports"
             />
-            <SortableHeader
-              direction={sort?.column === 'report' ? sort.direction : undefined}
-              onSortChange={(direction) => setSort({ column: 'report', direction })}
-            >
-              {files ? 'File name' : 'Report'}
-            </SortableHeader>
-            <SortableHeader
-              data-numeric
-              direction={sort?.column === 'rows' ? sort.direction : undefined}
-              onSortChange={(direction) => setSort({ column: 'rows', direction })}
-            >
-              Rows
-            </SortableHeader>
-            <th scope="col" data-numeric>
-              Size
-            </th>
+            <ReportHeaders optional={optional} sort={sort} onSort={setSort} />
           </tr>
         </thead>
         <tbody>
-          {sorted.map((report) => (
-            <tr key={report.file}>
-              <TableSelectionCell
-                {...selection}
-                rowId={report.file}
-                label={`Select ${report[label]}`}
-              />
-              <th scope="row">{report[label]}</th>
-              <td data-numeric>{report.rows.toLocaleString('en-US')}</td>
-              <td data-numeric>{report.size}</td>
+          {sorted.map(({ title, ...values }) => (
+            <tr key={values.file}>
+              <TableSelectionCell {...selection} rowId={values.file} label={`Select ${title}`} />
+              <th scope="row">{title}</th>
+              {optional.map(({ id }) => (
+                <td key={id} data-numeric={id !== 'file' || undefined}>
+                  {id === 'rows' ? values.rows.toLocaleString('en-US') : values[id]}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
