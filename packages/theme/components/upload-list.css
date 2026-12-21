@@ -39,7 +39,10 @@
       }
 
       &[role='presentation'] {
-        justify-items: end;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--s2g-space-2);
       }
     }
 

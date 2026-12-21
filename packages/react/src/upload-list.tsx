@@ -18,6 +18,7 @@ const defaults = {
   cancel: 'Cancel',
   retry: 'Retry',
   retryFailed: 'Retry failed uploads',
+  clearCompleted: 'Clear completed uploads',
 };
 
 export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel'> & {
@@ -26,6 +27,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel'> 
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
   onRetryFailed?: (ids: string[]) => void;
+  onClearCompleted?: (ids: string[]) => void;
   labels?: Partial<typeof defaults>;
 };
 
@@ -85,25 +87,36 @@ function UploadRow({ item, onCancel, onRetry, labels }: RowProps) {
 }
 
 export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function UploadList(
-  { items, onCancel, onRetry, onRetryFailed, labels, className, ...props },
+  { items, onCancel, onRetry, onRetryFailed, onClearCompleted, labels, className, ...props },
   ref,
 ) {
   if (!items.length) return null;
   const text = { ...defaults, ...labels };
-  const failed = onRetryFailed ? items.filter((item) => item.status === 'failed') : [];
+
+  function batchAction(
+    status: 'failed' | 'completed',
+    label: string,
+    onAction: (ids: string[]) => void,
+  ) {
+    const matches = items.filter((item) => item.status === status);
+    return (
+      <Button
+        aria-disabled={matches.length === 0}
+        onClick={() => {
+          if (matches.length) onAction(matches.map((item) => item.id));
+        }}
+      >
+        {label} ({matches.length})
+      </Button>
+    );
+  }
 
   return (
     <ul role="list" {...props} className={classes('s2g-upload-list', className)} ref={ref}>
-      {onRetryFailed && (
+      {(onRetryFailed || onClearCompleted) && (
         <li role="presentation">
-          <Button
-            aria-disabled={failed.length === 0}
-            onClick={() => {
-              if (failed.length) onRetryFailed(failed.map((item) => item.id));
-            }}
-          >
-            {text.retryFailed} ({failed.length})
-          </Button>
+          {onRetryFailed && batchAction('failed', text.retryFailed, onRetryFailed)}
+          {onClearCompleted && batchAction('completed', text.clearCompleted, onClearCompleted)}
         </li>
       )}
       {items.map((item) => (
