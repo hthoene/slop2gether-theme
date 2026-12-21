@@ -51,8 +51,12 @@ function focusAfterAction(button: HTMLButtonElement, last: HTMLElement | null, e
     : tree?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]');
   const target = expand ? row : row?.closest<HTMLElement>('[role="tree"] > [role="treeitem"]');
   target?.focus({ preventScroll: true });
+  if (target) scrollAfterExpansion(target);
+}
+
+function scrollAfterExpansion(target: HTMLElement) {
   requestAnimationFrame(() => {
-    if (target?.matches(':focus')) target.firstElementChild?.scrollIntoView({ block: 'nearest' });
+    if (target.matches(':focus')) target.firstElementChild?.scrollIntoView({ block: 'nearest' });
   });
 }
 
@@ -89,6 +93,20 @@ export function useTreeExpansion({
     onExpansionChange?.(expandedIds === undefined ? new Set(next) : next);
   }
 
+  function isBranch(item: TreeViewItem) {
+    return filter ? filter.branches.has(item.id) : !!item.children?.length;
+  }
+
+  function expandSiblings(siblings: readonly TreeViewItem[], current: HTMLElement) {
+    const next = new Set(expanded);
+    for (const item of siblings) {
+      if (isBranch(item)) next.add(item.id);
+    }
+    if (next.size === expanded.size) return;
+    setExpanded(next);
+    scrollAfterExpansion(current);
+  }
+
   function toggle(id: string) {
     const next = new Set(expanded);
     if (next.has(id)) next.delete(id);
@@ -110,6 +128,8 @@ export function useTreeExpansion({
   return {
     expanded,
     branches,
+    isBranch,
+    expandSiblings,
     toggle,
     filter,
     input,

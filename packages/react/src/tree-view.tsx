@@ -31,13 +31,24 @@ export type TreeViewProps = Omit<ControlProps<'ul'>, 'children'> &
     'aria-label': string;
   };
 
-function navigate(event: KeyboardEvent<HTMLLIElement>, item: TreeViewItem, state: TreeState) {
+function navigate(
+  event: KeyboardEvent<HTMLLIElement>,
+  item: TreeViewItem,
+  siblings: readonly TreeViewItem[],
+  state: TreeState,
+) {
   const current = event.currentTarget;
   if (current !== event.target || event.defaultPrevented || event.nativeEvent.isComposing) return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
+  const search = state.search.current;
+  if (event.key === '*') {
+    event.preventDefault();
+    search.prefix = '';
+    if (!event.repeat) state.expandSiblings(siblings, current);
+    return;
+  }
   const tree = current.closest('[role="tree"]');
   if (!tree) return;
-  const search = state.search.current;
   const rows = Array.from(tree.querySelectorAll<HTMLElement>('[role="treeitem"]'));
   const index = rows.indexOf(current);
   if (index < 0) return;
@@ -76,7 +87,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
   return items.map((item) => {
     const { id, label, icon, count, children } = item;
     const match = state.filter?.matches.has(id);
-    const branch = state.filter ? state.filter.branches.has(id) : children?.length;
+    const branch = state.isBranch(item);
     if (state.filter && !match && !branch) return null;
     const highlight = state.filter?.terms ?? (match ? state.query.trim() : undefined);
     const open = branch ? state.expanded.has(id) : undefined;
@@ -87,7 +98,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
         ref={state.selected === id ? state.selectedRow : undefined}
         role="treeitem"
         data-id={id}
-        onKeyDown={(event) => navigate(event, item, state)}
+        onKeyDown={(event) => navigate(event, item, items, state)}
         aria-label={label}
         aria-description={count == null ? undefined : (item.countLabel ?? String(count))}
         aria-expanded={open}
@@ -153,11 +164,10 @@ function useTreeState({
     expansionControls,
   });
   const targets = useTreeSelection(items, view, selected, focus);
-  const { filter } = view;
 
   function activate(item: TreeViewItem) {
     if (item.selectable === false) {
-      if (item.children?.length && (!filter || filter.branches.has(item.id))) view.toggle(item.id);
+      if (view.isBranch(item)) view.toggle(item.id);
       return;
     }
     if (item.id === selected) return;

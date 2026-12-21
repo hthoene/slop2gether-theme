@@ -84,9 +84,9 @@ function TreeViewDemo() {
   return (
     <Stack gap="small">
       <Typography variant="caption">
-        Collapse all folders, then choose “Show selection” to return to the selected file. Search
-        for “cover” to find both photos or “winter cover” for the archived one. Counts show unread
-        comments.
+        Press <kbd>*</kbd> on “Spring issue” to open it and its sibling folders. Choose “Show
+        selection” to return to the selected file. Search for “cover” to find both photos or “winter
+        cover” for the archived one. Counts show unread comments.
       </Typography>
       <TreeView
         aria-label="Newsletter files"

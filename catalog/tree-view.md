@@ -53,6 +53,9 @@ In plain HTML, implement these interactions before exposing the tree.
   the first and last. Typing a prefix jumps to a matching visible label.
 - Right opens a closed branch or moves to its first child. Left closes an open branch
   or moves to the parent. Swap Left and Right for right-to-left layouts.
+- Press `*` on any item to open all visible branches with the same parent, including the
+  focused branch. On a top-level item this opens all visible top-level branches. Keep focus,
+  selection, search and deeper expansion states unchanged.
 - Clicking the arrow focuses and toggles the branch. Keep the selection and nested expansion
   state when collapsing. Prevent scrolling for handled keys and keep the focused row in view.
 - Set `aria-selected` to `true` or `false` on selectable items. Clicking the rest of the row
