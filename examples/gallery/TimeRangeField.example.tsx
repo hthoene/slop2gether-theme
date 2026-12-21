@@ -3,9 +3,10 @@ import { Switch, TimeRangeField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function TimeRangeFieldDemo() {
-  const [range, setRange] = useState({ start: '22:00', end: '06:00' });
+  const [range, setRange] = useState({ start: '22:00', end: '02:00' });
   const [overnight, setOvernight] = useState(true);
-  const [limited, setLimited] = useState(true);
+  const [minimum, setMinimum] = useState(true);
+  const [maximum, setMaximum] = useState(true);
 
   return (
     <div className="field-demo">
@@ -17,8 +18,12 @@ function TimeRangeFieldDemo() {
         />
       </label>
       <label className="row">
-        Limit shifts to 8 hours
-        <Switch checked={limited} onChange={(event) => setLimited(event.currentTarget.checked)} />
+        Minimum shift of 4 hours
+        <Switch checked={minimum} onChange={(event) => setMinimum(event.currentTarget.checked)} />
+      </label>
+      <label className="row">
+        Maximum shift of 8 hours
+        <Switch checked={maximum} onChange={(event) => setMaximum(event.currentTarget.checked)} />
       </label>
       <TimeRangeField
         legend="Support shift"
@@ -28,7 +33,9 @@ function TimeRangeFieldDemo() {
         startName="from"
         endName="to"
         allowOvernight={overnight}
-        maxMinutes={limited ? 480 : undefined}
+        minMinutes={minimum ? 240 : undefined}
+        minMinutesError="Choose a shift of at least 4 hours."
+        maxMinutes={maximum ? 480 : undefined}
         maxMinutesError="Choose a shift of 8 hours or less."
         value={range}
         onValueChange={setRange}

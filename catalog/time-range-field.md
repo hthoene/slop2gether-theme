@@ -108,6 +108,7 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
   } from '@slop2gether/theme/components/time-field.mjs';
 
   const allowOvernight = true;
+  const minMinutes = 240;
   const maxMinutes = 480;
   const start = document.querySelector('#from');
   const end = document.querySelector('#to');
@@ -124,10 +125,12 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
       start: start.value,
       end: end.value,
       allowOvernight,
+      minMinutes,
       maxMinutes,
     });
     let error = '';
     if (state === 'orderError') error = 'Choose an end time at or after the start time.';
+    if (state === 'tooShort') error = 'Choose a shift of at least 4 hours.';
     if (state === 'tooLong') error = 'Choose a shift of 8 hours or less.';
     message.className = error ? 's2g-form-field-error' : 's2g-form-field-hint';
     message.textContent = error || (state === 'overnight' ? 'Ends the next day.' : '');
@@ -159,6 +162,8 @@ export function SupportShift() {
       onValueChange={setRange}
       disabledTimes={['22:30', '23:00-01:00']}
       allowOvernight
+      minMinutes={240}
+      minMinutesError="Choose a shift of at least 4 hours."
       maxMinutes={480}
       maxMinutesError="Choose a shift of 8 hours or less."
     />
@@ -167,12 +172,13 @@ export function SupportShift() {
 ```
 
 - Store both strings in `TimeRange` on every change, including partial edits. Only complete times
-  are compared. Equal times are valid on the same day. An earlier end time blocks form submission
-  by default. With `allowOvernight`, it shows a next-day hint instead. The values stay unchanged.
-- Set `maxMinutes` to a positive integer to limit the duration. Omit it for no limit. With
-  overnight shifts enabled and a limit of 480 minutes, 22:00 to 06:00 fits exactly. Ending at
-  06:15 shows an error on the end field and blocks submission until corrected. Both times
-  remain editable. Use `maxMinutesError` to translate the message.
+  are compared. Equal times count as zero minutes. An earlier end time blocks form submission
+  by default. With `allowOvernight`, it counts as the next day and shows a hint if the range is valid.
+- Set `minMinutes`, `maxMinutes` or both to positive integers for inclusive duration limits.
+  Omit either limit to leave that side unrestricted. For the overnight shift above, starting at
+  22:00 and ending at 02:00 or 06:00 meets the limits exactly. Ending at 01:45 is too short,
+  and 06:15 is too long. Both errors appear on the end field and block submission while keeping
+  both times editable. Use `minMinutesError` and `maxMinutesError` to translate the messages.
 - Set `startLabel`, `endLabel`, `startPickerLabel`, `endPickerLabel`, `orderError` and `overnightHint`
   to customize the text. The ref and `disabled` target the fieldset. The `form` ID, `required`,
   `min`, `max` and `step` (seconds) apply to both inputs. Mark required fields in the legend.
