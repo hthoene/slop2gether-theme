@@ -72,12 +72,14 @@ function MonthArrow({ target }: { target: GridProps['month']['previous'] }) {
 
 type CalendarViewProps = GridProps &
   Pick<CalendarProps, 'todayLabel' | 'clearLabel' | 'showEventList'> & {
+    disableClear?: boolean;
     onClear?: () => void;
   };
 
 function CalendarView({
   todayLabel,
   clearLabel,
+  disableClear,
   onClear,
   showEventList,
   ...grid
@@ -98,7 +100,7 @@ function CalendarView({
     <>
       <div ref={header}>
         <MonthArrow target={month.previous} />
-        <button type="button" aria-expanded="false">
+        <button type="button" aria-disabled="false" aria-expanded="false">
           <strong aria-live="polite" aria-atomic="true">
             {month.label}
           </strong>
@@ -131,7 +133,7 @@ function CalendarView({
         </button>
       )}
       {clearLabel?.trim() && (
-        <button type="button" disabled={grid.readOnly} aria-disabled={!onClear} onClick={onClear}>
+        <button type="button" disabled={disableClear} aria-disabled={!onClear} onClick={onClear}>
           {clearLabel}
         </button>
       )}
@@ -355,7 +357,7 @@ function CalendarGrid(props: GridProps & { cells: ReturnType<typeof useCalendarC
                     aria-label={day.label}
                     {...dayDescription(props.cells, day.date)}
                     disabled={day.outside}
-                    aria-disabled={disabled}
+                    aria-disabled={disabled || undefined}
                     onFocus={() => onFocus(day.date)}
                     onKeyDown={onKeyDown}
                     onClick={(event) => {
@@ -465,9 +467,11 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
   } = props;
   const grid = useCalendar(selected, today, { locale, weekStartsOn, showWeekNumbers, min, max });
 
+  const locked = group['aria-disabled'] === true || group['aria-disabled'] === 'true' || readOnly;
+
   function choose(date: string) {
     grid.browse(date);
-    if (!readOnly) select(date);
+    if (!locked) select(date);
   }
 
   return (
@@ -483,8 +487,9 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
         {...grid}
         todayLabel={todayLabel}
         clearLabel={clearLabel}
-        onClear={!readOnly && selected ? () => select('') : undefined}
-        readOnly={readOnly}
+        disableClear={readOnly}
+        onClear={!locked && selected ? () => select('') : undefined}
+        readOnly={locked}
         dayMarker={dayMarker}
         showEventList={showEventList}
         {...selection}
