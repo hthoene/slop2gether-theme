@@ -277,6 +277,7 @@ export function Attachments() {
         duplicateHint="Possible duplicate"
         duplicatesOnlyLabel="Possible duplicates only"
         searchLabel="Search by file name"
+        ignoreAccents
         invalidOnlyLabel="Invalid only"
         firstErrorLabel="Go to first invalid file"
         removeInvalidLabel="Remove invalid files"
@@ -326,8 +327,12 @@ that fail `validateAccept`, `minFileSize` or `maxFileSize`. Each file counts onc
 and selection-wide limits do not count.
 
 With `multiple`, set `searchLabel` to show a [SearchField](search-field.md) while files are
-selected. It matches any part of the filename, ignoring case and trimming the query. Use
-`clearSearchLabel` and `formatResults(count)` to translate the clear button and result count,
+selected. It trims the query and highlights matching parts of the filename, ignoring case.
+Accents matter by default. Set `ignoreAccents` to find “Résumé.pdf” with “resume”.
+[Highlight](highlight.md) keeps the original spelling, including combining accents.
+Duplicate detection still compares exact names, sizes and modification times.
+
+Use `clearSearchLabel` and `formatResults(count)` to translate the clear button and result count,
 including zero matches. Escape clears the text and Enter keeps the form open.
 
 Combine search with either toggle. Toggle counts reflect the query. The search result count
