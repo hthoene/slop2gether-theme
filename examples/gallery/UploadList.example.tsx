@@ -46,7 +46,7 @@ function UploadListDemo() {
     );
   }
 
-  function clearCompleted(ids: string[]) {
+  function clearUploads(ids: string[]) {
     const cleared = new Set(ids);
     if (cleared.size === items.length) simulation.current?.focus();
     setItems((current) => current.filter((item) => !cleared.has(item.id)));
@@ -66,7 +66,8 @@ function UploadListDemo() {
         onResumeAll={(ids) => update(ids, 'uploading')}
         onCancelAll={(ids) => update(ids, 'canceled')}
         onRetryFailed={(ids) => update(ids, 'uploading')}
-        onClearCompleted={clearCompleted}
+        onClearCompleted={clearUploads}
+        onClearCanceled={clearUploads}
       />
       <Button ref={simulation} onClick={() => setItems(canAdvance ? items.map(advance) : initial)}>
         {canAdvance ? 'Advance simulated uploads' : 'Restart simulation'}

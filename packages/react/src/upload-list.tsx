@@ -28,6 +28,7 @@ const defaults = {
   cancelAll: 'Cancel all',
   retryFailed: 'Retry failed uploads',
   clearCompleted: 'Clear completed uploads',
+  clearCanceled: 'Clear canceled uploads',
 };
 
 export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' | 'onPause'> & {
@@ -45,6 +46,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   onCancelAll?: (ids: string[]) => void;
   onRetryFailed?: (ids: string[]) => void;
   onClearCompleted?: (ids: string[]) => void;
+  onClearCanceled?: (ids: string[]) => void;
   labels?: Partial<typeof defaults>;
 };
 
@@ -153,6 +155,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     onCancelAll,
     onRetryFailed,
     onClearCompleted,
+    onClearCanceled,
     labels,
     className,
     ...props
@@ -190,13 +193,20 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           />
         </li>
       )}
-      {(onPauseAll || onResumeAll || onCancelAll || onRetryFailed || onClearCompleted) && (
+      {(onPauseAll ||
+        onResumeAll ||
+        onCancelAll ||
+        onRetryFailed ||
+        onClearCompleted ||
+        onClearCanceled) && (
         <li role="presentation">
           {onPauseAll && batchAction(withStatus('uploading'), text.pauseAll, onPauseAll)}
           {onResumeAll && batchAction(withStatus('paused'), text.resumeAll, onResumeAll)}
           {onCancelAll && batchAction(items.filter(canCancel), text.cancelAll, onCancelAll)}
           {onRetryFailed && batchAction(withStatus('failed'), text.retryFailed, onRetryFailed)}
           {onClearCompleted && batchAction(completed, text.clearCompleted, onClearCompleted)}
+          {onClearCanceled &&
+            batchAction(withStatus('canceled'), text.clearCanceled, onClearCanceled)}
         </li>
       )}
       {items.map((item) => (

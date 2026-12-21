@@ -47,17 +47,17 @@ function useSimulatedUploads() {
     );
   }
 
-  function clearCompleted(ids: string[]) {
+  function clearUploads(ids: string[]) {
     const cleared = new Set(ids);
     if (cleared.size === items.length) input.current?.focus();
     setItems((current) => current.filter((item) => !cleared.has(item.id)));
   }
 
-  return { input, items, addFiles, update, clearCompleted };
+  return { input, items, addFiles, update, clearUploads };
 }
 
 export function FileUpload() {
-  const { input, items, addFiles, update, clearCompleted } = useSimulatedUploads();
+  const { input, items, addFiles, update, clearUploads } = useSimulatedUploads();
 
   return (
     <Stack>
@@ -81,7 +81,8 @@ export function FileUpload() {
         onPauseAll={(ids) => update(ids, 'paused')}
         onResumeAll={(ids) => update(ids, 'uploading')}
         onCancelAll={(ids) => update(ids, 'canceled')}
-        onClearCompleted={clearCompleted}
+        onClearCompleted={clearUploads}
+        onClearCanceled={clearUploads}
       />
     </Stack>
   );
