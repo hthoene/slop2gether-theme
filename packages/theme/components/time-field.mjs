@@ -41,11 +41,17 @@ export function getTimeRangeDetails(range) {
     return { state: 'tooLong', durationMs: null };
   }
 
-  const exclusions = disabledTimes?.join(' ');
+  const blocks = disabledBlocks(disabledTimes?.join(' '));
   function available(time, base) {
-    return timeConstraints(range, base, exclusions).nearest(time) === time;
+    return timeConstraints(range, base, blocks).nearest(time) === time;
   }
   const valid = available(from, stepBase?.start) && available(to, stepBase?.end);
+  if (valid && range.checkInteriorTimes) {
+    const overlaps = blocks.some(([start, end]) =>
+      overnight ? end > from || start < to : end > from && start < to,
+    );
+    if (overlaps) return { state: 'disabledTime', durationMs: null };
+  }
   return { state: overnight ? 'overnight' : null, durationMs: valid ? duration : null };
 }
 
@@ -61,8 +67,8 @@ function format(time, precision) {
   return hours + ':' + minutes + (precision < minute ? ':' + seconds + fraction : '');
 }
 
-function availableRanges(ranges, exclusions) {
-  if (!exclusions) return ranges;
+function disabledBlocks(exclusions) {
+  if (!exclusions) return [];
   const blocks = [];
   for (const token of exclusions.split(/\s+/)) {
     const [from, to, extra] = token.split('-');
@@ -70,10 +76,16 @@ function availableRanges(ranges, exclusions) {
     if (start === null || extra !== undefined) continue;
     const end = to === undefined ? start + 1 : parse(to);
     if (end === null || end === start) continue;
-    if (end < start) blocks.push([start, day], [0, end]);
-    else blocks.push([start, end]);
+    if (end < start) {
+      blocks.push([start, day]);
+      if (end > 0) blocks.push([0, end]);
+    } else blocks.push([start, end]);
   }
-  blocks.sort(([a], [b]) => a - b);
+  return blocks.sort(([a], [b]) => a - b);
+}
+
+function availableRanges(ranges, blocks) {
+  if (!blocks.length) return ranges;
   const available = [];
   for (const [low, high] of ranges) {
     let cursor = low;
@@ -91,11 +103,11 @@ function constraints(input) {
   return timeConstraints(
     input,
     input.dataset.s2gStepBase ?? input.defaultValue,
-    input.dataset.s2gDisabledTimes,
+    disabledBlocks(input.dataset.s2gDisabledTimes),
   );
 }
 
-function timeConstraints(input, stepBase, exclusions) {
+function timeConstraints(input, stepBase, blocks) {
   const min = parse(input.min) ?? 0;
   const max = parse(input.max) ?? day - 1;
   const ranges =
@@ -105,7 +117,7 @@ function timeConstraints(input, stepBase, exclusions) {
           [min, day - 1],
           [0, max],
         ];
-  const available = availableRanges(ranges, exclusions);
+  const available = availableRanges(ranges, blocks);
   const base = parse(input.min) ?? parse(stepBase) ?? 0;
   const step = input.step === 'any' ? 1 : Math.round(Number(input.step) * second) || minute;
   const stride = step > 0 && Number.isFinite(step) ? step : minute;
@@ -147,7 +159,11 @@ export function validateTime(input, validationError = input.dataset.s2gTimeError
 export function isTimeAvailable(value, options) {
   const time = parse(value);
   if (time === null) return false;
-  const limits = timeConstraints(options, options.stepBase, options.disabledTimes?.join(' '));
+  const limits = timeConstraints(
+    options,
+    options.stepBase,
+    disabledBlocks(options.disabledTimes?.join(' ')),
+  );
   return limits.nearest(time) === time;
 }
 

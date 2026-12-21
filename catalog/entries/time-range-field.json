@@ -1,6 +1,6 @@
 {
   "name": "TimeRangeField",
-  "useWhen": "Choose a preset or enter start and end times. Show duration, set limits, exclude unavailable times and allow overnight shifts across midnight. Submit both values even in read-only mode.",
+  "useWhen": "Choose a preset or enter start and end times. Show duration, set limits, allow overnight shifts across midnight and check availability at both endpoints or throughout the shift. Submit both values even in read-only mode.",
   "selector": ".s2g-time-range-field",
   "spec": "time-range-field.md"
 }

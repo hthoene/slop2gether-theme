@@ -6,6 +6,7 @@ import type { Example } from './gallery';
 function TimeRangeFieldDemo() {
   const [range, setRange] = useState({ start: '22:00', end: '02:00' });
   const [overnight, setOvernight] = useState(true);
+  const [checkInterior, setCheckInterior] = useState(false);
   const [duration, setDuration] = useState(true);
   const [minimum, setMinimum] = useState(true);
   const [maximum, setMaximum] = useState(true);
@@ -17,6 +18,13 @@ function TimeRangeFieldDemo() {
         <Switch
           checked={overnight}
           onChange={(event) => setOvernight(event.currentTarget.checked)}
+        />
+      </label>
+      <label className="row">
+        Check the entire shift
+        <Switch
+          checked={checkInterior}
+          onChange={(event) => setCheckInterior(event.currentTarget.checked)}
         />
       </label>
       <label className="row">
@@ -36,7 +44,11 @@ function TimeRangeFieldDemo() {
           <TimeRangeField
             readOnly={readOnly}
             legend="Support shift"
-            hint="Times use 15-minute steps. Shifts cannot start or end at 22:30 or during the 23:00–01:00 break."
+            hint={
+              checkInterior
+                ? 'Use 15-minute steps. Shifts must avoid 22:30 and the 23:00–01:00 break.'
+                : 'Use 15-minute steps. Shifts cannot start or end at 22:30 or during the 23:00–01:00 break.'
+            }
             presets={[
               { label: 'Day', start: '09:00', end: '17:00' },
               { label: 'Evening', start: '17:00', end: '22:00' },
@@ -46,6 +58,8 @@ function TimeRangeFieldDemo() {
             ]}
             step={900}
             disabledTimes={['22:30', '23:00-01:00']}
+            checkInteriorTimes={checkInterior}
+            disabledTimeError="This shift overlaps a blocked time. Choose a different shift."
             startName="from"
             endName="to"
             allowOvernight={overnight}

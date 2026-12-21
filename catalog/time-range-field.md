@@ -134,6 +134,7 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
     if (state === 'orderError') error = 'Choose an end time at or after the start time.';
     if (state === 'tooShort') error = 'Choose a shift of at least 4 hours.';
     if (state === 'tooLong') error = 'Choose a shift of 8 hours or less.';
+    if (state === 'disabledTime') error = 'This shift includes unavailable time.';
     message.className = error ? 's2g-form-field-error' : 's2g-form-field-hint';
     const hint = state === 'overnight' ? 'Ends the next day.' : '';
     const duration = durationMs === null ? '' : `Duration: ${durationMs / 60000} min`;
@@ -211,8 +212,13 @@ export function SupportShift() {
   the duration and the overnight hint.
 - `disabledTimes` applies to both endpoints. In HTML, set `data-s2g-disabled-times` on both inputs.
   Pickers and arrow keys skip blocked times. Typing one keeps the draft and blocks submission.
-  A shift can span a blocked period. Here 22:00 to 06:00 is valid, 22:30 and 23:00 are blocked,
-  and 01:00 is available again.
+  By default a shift can span a blocked period. Here 22:00 to 06:00 is valid, 22:30 and 23:00
+  are blocked, and 01:00 is available again.
+- Set `checkInteriorTimes` to reject shifts that cross a blocked instant or interval, including
+  across midnight and between steps. This disables the Overnight preset above. Manual entries
+  stay editable, with an error on the end field that blocks submission. Use `disabledTimeError`
+  to translate it. In HTML, pass `checkInteriorTimes: true` to `getTimeRangeDetails` to receive
+  the `disabledTime` state and a null duration for overlaps.
 - Tab between inputs and clock buttons. Use Up and Down to step, Set to apply a picker choice
   and Escape to dismiss it. See [TimeField](time-field.md) for formats and step rules.
 - Adjust `--s2g-time-range-gap` and `--s2g-time-range-min-width` on the group to tune spacing
