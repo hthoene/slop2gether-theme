@@ -22,6 +22,7 @@ const orders = [
 
 function SendCopy() {
   const [ignoreAccents, setIgnoreAccents] = useState(false);
+  const [locked, setLocked] = useState(false);
   const [recipient, setRecipient] = useState('');
 
   return (
@@ -30,7 +31,7 @@ function SendCopy() {
         Turn on “Ignore accents” and open Send a copy. Type <strong>ev</strong> for Évora studio,
         press Enter to open it, then type <strong>er</strong> for Érica Costa. Press Enter to send.
       </p>
-      <div>
+      <div className="field-demo">
         <label className="row">
           Ignore accents
           <Switch
@@ -38,10 +39,15 @@ function SendCopy() {
             onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
           />
         </label>
+        <label className="row">
+          Lock sending
+          <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+        </label>
         <p role="status">{recipient ? `Copy sent to ${recipient} (demo)` : 'No copy sent'}</p>
       </div>
       <ActionMenu
         label="Send a copy"
+        aria-disabled={locked}
         ignoreAccents={ignoreAccents}
         items={[
           { value: 'Maya Chen', label: 'Maya Chen' },
