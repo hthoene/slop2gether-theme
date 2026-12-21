@@ -32,7 +32,14 @@ function TimeRangeFieldDemo() {
       </label>
       <TimeRangeField
         legend="Support shift"
-        hint="Choose start and end times in 15-minute steps. Avoid 22:30 and the 23:00–01:00 break."
+        hint="Edit times in 15-minute steps. Avoid starting or ending at 22:30 or during the 23:00–01:00 break."
+        presets={[
+          { label: 'Day', start: '09:00', end: '17:00' },
+          { label: 'Evening', start: '17:00', end: '22:00' },
+          { label: 'Overnight', start: '22:00', end: '02:00' },
+          { label: '2-hour cover', start: '12:00', end: '14:00' },
+          { label: '10-hour shift', start: '08:00', end: '18:00' },
+        ]}
         step={900}
         disabledTimes={['22:30', '23:00-01:00']}
         startName="from"

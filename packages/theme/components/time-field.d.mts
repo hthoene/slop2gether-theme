@@ -1,3 +1,4 @@
+export function isSameTime(left: string, right: string): boolean;
 export function isTimeRangeReversed(start: string, end: string): boolean;
 type TimeRangeOptions = {
   start: string;

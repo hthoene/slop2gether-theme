@@ -164,6 +164,11 @@ export function SupportShift() {
       endName="to"
       value={range}
       onValueChange={setRange}
+      presets={[
+        { label: 'Day', start: '09:00', end: '17:00' },
+        { label: 'Overnight', start: '22:00', end: '06:00' },
+        { label: '2-hour cover', start: '12:00', end: '14:00' },
+      ]}
       disabledTimes={['22:30', '23:00-01:00']}
       allowOvernight
       duration
@@ -179,6 +184,12 @@ export function SupportShift() {
 - Store both strings in `TimeRange` on every change, including partial edits. Only complete times
   are compared. Equal times count as zero minutes. An earlier end time blocks form submission
   by default. With `allowOvernight`, it counts as the next day and shows a hint if the range is valid.
+- Pass optional `presets` as a list of `TimeRangePreset` objects with unique labels. Each button
+  calls `onValueChange` once with both times and keeps both fields editable. The first matching
+  available preset is marked current, even after typing or using a clock picker. Equivalent
+  times such as `09:00` and `09:00:00` match. Omit the list or pass an empty array to hide it.
+- Presets follow the same endpoint, step, overnight and duration rules as manual entries.
+  In this example the two-hour shift is disabled because the minimum is four hours.
 - Enable `duration` to show elapsed time alongside the overnight hint. Omit it to hide the
   duration. Pass a function to localize the entire label, for example
   `duration={(ms) => t('shiftMinutes', { count: ms / 60000 })}` for whole-minute steps.
