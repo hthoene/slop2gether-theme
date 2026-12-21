@@ -20,3 +20,15 @@ or `Daylight`), a `conditions` array of enclosing CSS at-rules and the CSS `valu
 
 Use `--help` for usage. The exit code is 0 for matches or help, 1 for no matches and 2
 for an empty query. With no matches, JSON mode prints `[]` and sends the hint to stderr.
+
+## Generate CSS and React imports
+
+Pass exact component names from the search results as separate arguments.
+
+```sh
+npm exec --offline -- s2g-component-imports Button TextField
+```
+
+Copy the first block into your stylesheet and the second into your React module. The command
+prints the base stylesheet once and lists each selected component once in catalog order.
+Unknown names are listed on stderr with exit code 1 and no partial output.
