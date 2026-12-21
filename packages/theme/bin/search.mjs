@@ -7,6 +7,13 @@ import { componentTokens, themeTokens } from './tokens.mjs';
 function readQuery(command, usage, example, allowExamples = false) {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
+  if (allowExamples && args.includes('--list')) {
+    if (args.filter((arg) => arg !== '--json').length !== 1) {
+      console.error('Use --list alone or with --json.');
+      process.exit(2);
+    }
+    return { list: true, json };
+  }
   const index = allowExamples ? args.indexOf('--example') : -1;
   let format;
   if (index !== -1) {
@@ -34,6 +41,7 @@ function readQuery(command, usage, example, allowExamples = false) {
     print(`Usage: ${command} [--json] <${usage}>`);
     print(`Example: ${command} ${example}`);
     if (allowExamples) {
+      print(`Usage: ${command} [--json] --list`);
       print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
       print(`Example: ${command} --example react Button`);
     } else {
@@ -91,20 +99,13 @@ function printExamples(component, format, json, root) {
   );
 }
 
-export function findComponent(command, components, catalog, root = '.') {
-  const { query, json, format } = readQuery(command, 'name or purpose', 'choose several', true);
+function normalizeComponentName(query) {
+  return query.replace(/[\s-]+/g, '');
+}
+
+function searchComponents(components, query) {
   const terms = query.split(/\s+/);
-  const target = query.replace(/[\s-]+/g, '');
-
-  function describe({ name, selector, spec, useWhen }) {
-    return { name, selector, spec: join(catalog, spec), useWhen };
-  }
-
-  if (format) {
-    const component = components.find(({ name }) => name.toLowerCase() === target);
-    printExamples(component && describe(component), format, json, root);
-    return;
-  }
+  const target = normalizeComponentName(query);
 
   function rank({ name }) {
     const lower = name.toLowerCase();
@@ -112,16 +113,36 @@ export function findComponent(command, components, catalog, root = '.') {
     return terms.every((term) => lower.includes(term)) ? 1 : 2;
   }
 
-  const matches = components
+  return components
     .filter(({ name, selector, useWhen }) => {
       const text = `${name} ${selector} ${useWhen}`.toLowerCase();
       return terms.every((term) => text.includes(term));
     })
-    .sort((a, b) => rank(a) - rank(b))
-    .map(describe);
+    .sort((a, b) => rank(a) - rank(b));
+}
 
+export function findComponent(command, components, catalog, root = '.') {
+  const { query, json, format, list } = readQuery(
+    command,
+    'name or purpose',
+    'choose several',
+    true,
+  );
+
+  function describe({ name, selector, spec, useWhen }) {
+    return { name, selector, spec: join(catalog, spec), useWhen };
+  }
+
+  if (format) {
+    const target = normalizeComponentName(query);
+    const component = components.find(({ name }) => name.toLowerCase() === target);
+    printExamples(component && describe(component), format, json, root);
+    return;
+  }
+
+  const matches = list ? components : searchComponents(components, query);
   printMatches(
-    matches,
+    matches.map(describe),
     json,
     'No matching components. Try fewer words or a component name.',
     ({ name, selector, spec, useWhen }) => [name, selector, spec, useWhen].join('\t'),
@@ -143,7 +164,7 @@ export function findToken(command, components, catalog) {
   let matches;
   let hint = 'No matching tokens. Try fewer words or a token name.';
   if (byComponent) {
-    const target = query.replace(/[\s-]+/g, '');
+    const target = normalizeComponentName(query);
     const component = components.find(({ name }) => name.toLowerCase() === target);
     if (!component) {
       printMatches([], json, 'Unknown component. Use a single catalog name such as Card.');

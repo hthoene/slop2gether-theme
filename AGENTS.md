@@ -8,8 +8,8 @@
    `catalog/*.md` files you need for HTML, supported states and keyboard behavior.
    For code alone, run `node tools/find-component.mjs --example html Button` or
    `node tools/find-component.mjs --example react Button` with a single catalog name.
-   To combine the [core catalog](catalog/core.json) and [individual entries](catalog/entries/),
-   run `node tools/components.mjs` and read `catalog/manifest.json`.
+   Run `node tools/find-component.mjs --list` to see every component and its purpose
+   from the [core catalog](catalog/core.json) and [individual entries](catalog/entries/).
 2. Compose the native elements inside a `data-s2g-theme` container. Choose `keynote` for dark
    surfaces or `daylight` for light ones. Share one container across related controls. Replace
    sample labels, IDs and destinations. Keep data, permissions and event handlers in the application.
@@ -47,11 +47,11 @@ npm install /path/to/checkout/slop2gether-theme-0.1.0.tgz /path/to/checkout/slop
 ```
 
 In the consuming project, [search the installed theme offline](packages/theme/README.md).
-Open the spec path printed for each matching component. For the full list, read
-`node_modules/@slop2gether/theme/catalog/manifest.json` and resolve each `spec` relative to it.
+Use `--list` for the full catalog. Open the spec path printed for each matching component.
 Only gallery examples link back to GitHub.
 
 ```sh
+npm exec --offline -- s2g-find-component --list --json
 npm exec --offline -- s2g-find-component choose several
 npm exec --offline -- s2g-find-component --example react Button
 npm exec --offline -- s2g-find-token border control
