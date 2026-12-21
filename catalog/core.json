@@ -194,7 +194,7 @@
     },
     {
       "name": "ActiveFilters",
-      "useWhen": "Show fixed and removable filters, collapse long lists or clear all optional filters.",
+      "useWhen": "Show fixed, removable or read-only filters, collapse long lists or clear all optional filters.",
       "selector": ".s2g-active-filters",
       "spec": "active-filters.md"
     },

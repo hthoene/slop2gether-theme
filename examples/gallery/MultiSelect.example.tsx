@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { FormField, MultiSelect } from '@slop2gether/react';
+import { Button, FormField, MultiSelect, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function topicGroup(group: string, labels: string[]) {
@@ -63,6 +63,8 @@ const topicLimit = 7;
 const speakerLimit = 2;
 
 function MultiSelectDemo() {
+  const [readOnly, setReadOnly] = useState(false);
+  const [submitted, setSubmitted] = useState('');
   const [selected, setSelected] = useState([
     'Accessibility',
     'Typography',
@@ -79,16 +81,28 @@ function MultiSelectDemo() {
   }, []);
 
   return (
-    <div className="field-demo">
+    <form
+      className="field-demo"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        setSubmitted(Array.from(data, ([key, value]) => `${key}=${value}`).join(', '));
+      }}
+    >
+      <label className="row">
+        Read only
+        <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
+      </label>
       <FormField
         label="Topics"
         hint={
-          selected.length < topicLimit
+          !readOnly && selected.length < topicLimit
             ? 'Try “data beginner” or “charts information”. ↓ skips full workshops. Space removes the focused topic.'
             : undefined
         }
       >
         <MultiSelect
+          readOnly={readOnly}
           options={topics}
           searchMode="words"
           fixedValues={['Accessibility']}
@@ -111,12 +125,13 @@ function MultiSelectDemo() {
       <FormField
         label="Guest speakers"
         hint={
-          guests.length < speakerLimit
+          !readOnly && guests.length < speakerLimit
             ? 'Search “Maya” twice to add both cities. Try “zzz” for no matches or “error” for a failure.'
             : undefined
         }
       >
         <MultiSelect
+          readOnly={readOnly}
           options={speakers.slice(0, 3)}
           maxSelections={speakerLimit}
           selectionCount={(count, limit) => `${count} of ${limit} speakers selected`}
@@ -135,7 +150,13 @@ function MultiSelectDemo() {
           clearAllLabel="Clear all speakers"
         />
       </FormField>
-    </div>
+      <Button type="submit">Show form values</Button>
+      <output hidden={!submitted}>
+        <strong>Last submission</strong>
+        <br />
+        {submitted}
+      </output>
+    </form>
   );
 }
 

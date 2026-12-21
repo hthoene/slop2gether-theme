@@ -71,6 +71,8 @@ label and the cross activate the same action. Load `components/active-filters.cs
   label in each button name. Include the field in the label if two values could look alike.
 - **Fixed filters** — Use static text with `data-fixed`. Include the fixed status in the text
   so it is available without the lock icon. Keep these criteria in the query when clearing.
+- **Read-only lists** — Replace each optional button with a `<span data-readonly dir="auto">`
+  containing its label. Keep fixed labels and the disclosure button. Omit the clear button.
 - **Long lists** — Place a button with `aria-expanded` inside a `<li role="none">` after the
   initial filters. Include the number of hidden filters in its collapsed label. Insert the extra
   filters after the button when expanded. Keep the full set in the query and clear all optional
@@ -119,6 +121,9 @@ Use a unique, stable string `id` per filter. `onRemove` receives that ID. Mark p
 criteria with `fixed: true`. Pass `onClearAll` to show a clear button while any filter is
 removable. It receives the remaining fixed filters in order (an empty array if none are fixed)
 without calling `onRemove`. Store that array and reset any separate search terms.
+
+Set `readOnly` to hide removal and clearing actions while keeping the disclosure available.
+Only fixed filters retain their lock and fixed label. Switching modes preserves the expanded state.
 
 Set `maxVisible` to a positive integer to show the first few filters in order, counting fixed
 filters too. Omit it to show the full list. The toggle appears only when the limit is exceeded.

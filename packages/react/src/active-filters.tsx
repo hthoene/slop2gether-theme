@@ -12,6 +12,7 @@ export type ActiveFiltersProps = Omit<ControlProps<'ul'>, 'children'> &
   Partial<FilterDisclosureOptions> & {
     'aria-label': string;
     filters: readonly ActiveFilter[];
+    readOnly?: boolean;
     onRemove: (id: string) => void;
     onClearAll?: (remaining: ActiveFilter[]) => void;
     fixedLabel?: (filter: ActiveFilter) => string;
@@ -38,6 +39,7 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
   function ActiveFilters(
     {
       filters,
+      readOnly,
       maxVisible,
       moreLabel = defaultMoreLabel,
       collapseLabel = 'Show fewer filters',
@@ -85,6 +87,10 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
             </svg>
             <span dir="auto">{fixedLabel?.(filter) ?? `Fixed: ${filter.label}`}</span>
           </span>
+        ) : readOnly ? (
+          <span data-readonly="" dir="auto">
+            {filter.label}
+          </span>
         ) : (
           <button
             type="button"
@@ -108,7 +114,7 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
     return (
       <ul {...props} className={classes('s2g-active-filters', className)} role="list" ref={ref}>
         {withToggle(items)}
-        {onClearAll && fixed.length < filters.length && (
+        {!readOnly && onClearAll && fixed.length < filters.length && (
           <li role="none">
             <button
               type="button"

@@ -3,13 +3,14 @@ import { ActiveFilters, type ActiveFiltersProps } from './active-filters.js';
 import { Combobox, type ComboboxOption, type ComboboxProps } from './combobox.js';
 import { classes } from './control.js';
 
-export type MultiSelectProps = Omit<ComboboxProps, 'value' | 'onValueChange' | 'readOnly'> &
+export type MultiSelectProps = Omit<ComboboxProps, 'value' | 'onValueChange'> &
   Pick<ActiveFiltersProps, 'maxVisible' | 'moreLabel' | 'collapseLabel'> & {
     value: readonly string[];
     onValueChange: (value: string[]) => void;
     fixedValues?: readonly string[];
     fixedLabel?: (label: string) => string;
     selectedLabel?: string;
+    readOnlyLabel?: string;
     clearAllLabel?: string;
     removeLabel?: (label: string) => string;
     allSelectedMessage?: string;
@@ -73,6 +74,8 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     fixedValues,
     fixedLabel = (label) => `Required: ${label}`,
     selectedLabel = 'Selected options',
+    readOnly,
+    readOnlyLabel = 'Read only',
     maxVisible,
     moreLabel = (count) => (count === 1 ? 'Show 1 more option' : `Show ${count} more options`),
     collapseLabel = 'Show fewer options',
@@ -100,7 +103,12 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     fixedValues,
   );
 
-  const atLimit = maxSelections !== undefined && filters.length >= maxSelections;
+  const showLimit = !readOnly && maxSelections !== undefined && filters.length >= maxSelections;
+  const placeholder = readOnly
+    ? readOnlyLabel
+    : showLimit
+      ? `${filters.length} / ${maxSelections}`
+      : field.placeholder;
   const countLabel =
     maxSelections !== undefined &&
     selectionCount &&
@@ -124,10 +132,10 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
       <Combobox
         {...field}
         ref={input}
-        readOnly={atLimit}
-        placeholder={atLimit ? `${filters.length} / ${maxSelections}` : field.placeholder}
+        readOnly={readOnly || showLimit}
+        placeholder={placeholder}
         aria-describedby={
-          countLabel || atLimit ? [description, limitId].filter(Boolean).join(' ') : description
+          countLabel || showLimit ? [description, limitId].filter(Boolean).join(' ') : description
         }
         options={unselected}
         loadOptions={search}
@@ -142,6 +150,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
         <ActiveFilters
           aria-label={selectedLabel}
           filters={filters}
+          readOnly={readOnly}
           maxVisible={maxVisible}
           moreLabel={moreLabel}
           collapseLabel={collapseLabel}
@@ -158,7 +167,7 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
       {maxSelections !== undefined && (
         <div id={limitId} role="status" dir="auto">
           {countLabel && <div dir="auto">{countLabel}</div>}
-          {atLimit && (limitMessage ?? defaultLimitMessage)}
+          {showLimit && (limitMessage ?? defaultLimitMessage)}
         </div>
       )}
       {name &&
