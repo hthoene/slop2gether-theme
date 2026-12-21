@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { Button, SelectionActions } from '@slop2gether/react';
+import { ActiveFilters, Button, Disclosure, SelectionActions } from '@slop2gether/react';
 import { reports } from './reports';
 
 export const disabledIds = new Set(
@@ -30,10 +30,8 @@ export function ReportSelection({
   const onPage = items.filter(({ file }) => selectedIds.has(file)).length;
   const selectedMatches = unlocked.filter((file) => selectedIds.has(file));
   const outside = selectedIds.size - selectedMatches.length;
-  const selectedBytes = reports.reduce(
-    (sum, { file, size }) => (selectedIds.has(file) ? sum + size : sum),
-    0,
-  );
+  const selected = reports.filter(({ file }) => selectedIds.has(file));
+  const selectedBytes = selected.reduce((sum, { size }) => sum + size, 0);
 
   function updateSelection(ids: Set<string>) {
     const header = tableRef.current?.tHead?.querySelector<HTMLInputElement>('input:enabled');
@@ -42,30 +40,50 @@ export function ReportSelection({
   }
 
   return (
-    <SelectionActions
-      aria-label="Export selection"
-      count={selectedIds.size}
-      countLabel={(count) =>
-        `${count} selected overall (${formatSize(selectedBytes)}) · ${onPage} on this page` +
-        (outside ? ` · ${outside} outside these results` : '')
-      }
-      clearLabel="Clear all selections"
-      onClear={() => updateSelection(new Set())}
-    >
-      {matches.length > items.length && (
-        <Button
-          variant="primary"
-          disabled={!selectedMatches.length || selectedMatches.length === unlocked.length}
-          onClick={() => updateSelection(new Set([...selectedIds, ...unlocked]))}
-        >
-          Select all {unlocked.length} unlocked matches
-        </Button>
+    <>
+      <SelectionActions
+        aria-label="Export selection"
+        count={selectedIds.size}
+        countLabel={(count) =>
+          `${count} selected overall (${formatSize(selectedBytes)}) · ${onPage} on this page` +
+          (outside ? ` · ${outside} outside these results` : '')
+        }
+        clearLabel="Clear all selections"
+        onClear={() => updateSelection(new Set())}
+      >
+        {matches.length > items.length && (
+          <Button
+            variant="primary"
+            disabled={!selectedMatches.length || selectedMatches.length === unlocked.length}
+            onClick={() => updateSelection(new Set([...selectedIds, ...unlocked]))}
+          >
+            Select all {unlocked.length} unlocked matches
+          </Button>
+        )}
+        {outside > 0 && (
+          <Button onClick={() => updateSelection(new Set(selectedMatches))}>
+            Deselect non-matching reports
+          </Button>
+        )}
+      </SelectionActions>
+      {selected.length > 0 && (
+        <Disclosure summary="All selected reports">
+          <ActiveFilters
+            aria-label="Selected reports"
+            filters={selected.map(({ file, title, size }) => ({
+              id: file,
+              label: `${title} · ${formatSize(size)}`,
+            }))}
+            removeLabel={({ label }) => `Deselect ${label}`}
+            onRemove={(file) => {
+              const next = new Set(selectedIds);
+              next.delete(file);
+              onSelectionChange(next);
+            }}
+            emptyFocusRef={search}
+          />
+        </Disclosure>
       )}
-      {outside > 0 && (
-        <Button onClick={() => updateSelection(new Set(selectedMatches))}>
-          Deselect non-matching reports
-        </Button>
-      )}
-    </SelectionActions>
+    </>
   );
 }
