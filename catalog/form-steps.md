@@ -14,23 +14,27 @@ technology.
         <span><span>Event</span><small>Error</small></span>
       </button>
     </li>
-    <li aria-current="step">
-      <span aria-hidden="true">2</span>
-      <span>Venue<small>Current</small></span>
+    <li data-skipped="true">
+      <button type="button">
+        <span aria-hidden="true">2</span>
+        <span><span>Venue</span><small>Skipped</small></span>
+      </button>
     </li>
-    <li>
+    <li aria-current="step">
       <span aria-hidden="true">3</span>
-      <span>Review<small>Upcoming</small></span>
+      <span>Review<small>Current</small></span>
     </li>
   </ol>
 </div>
 ```
 
+- For an earlier optional step left out by the user, set `data-skipped="true"`, keep its
+  number and show “Skipped”. Once completed, remove the attribute and show “✓” and “Completed”.
 - Mark a step with `data-error="true"` and visible error text. On earlier steps replace
   the check mark and “Completed” with “!” and “Error”. On current and upcoming steps keep
   the number and append “ · Error” to the status. Explain how to fix each field next to it.
 - For display only, omit the button and keep its contents in the list item. To allow direct
-  return, wrap only earlier steps in buttons, including those with errors.
+  return, wrap only earlier steps in buttons, including skipped steps and those with errors.
   Keep current and upcoming steps static.
 - Provide separate Back and Next buttons. Use Tab and Shift+Tab to reach buttons and Enter
   or Space to activate them. Only Next should submit the form.
@@ -46,16 +50,18 @@ import { useState } from 'react';
 import { FormSteps } from '@slop2gether/react/form-steps';
 
 function EventProgress() {
-  const [step, setStep] = useState(2);
+  const [step, setStep] = useState(3);
   return (
     <FormSteps
       aria-label="Event details"
       steps={['Event', 'Venue', 'Review']}
       current={step}
       errorSteps={[1]}
+      skippedSteps={[2]}
       onStepChange={setStep}
       labels={{
         completed: 'Done',
+        skipped: 'Left out',
         current: 'In progress',
         upcoming: 'Next up',
         error: 'Fix needed',
@@ -65,9 +71,13 @@ function EventProgress() {
 }
 ```
 
-`current` is one-based. Earlier steps count as completed and later steps as upcoming.
+`current` is one-based. By default, earlier steps count as completed and later steps as upcoming.
 Pass `onStepChange` to receive the one-based number of an earlier step and update `current`
 in the form. Omit the callback for a display-only list.
+
+List skipped optional steps by their one-based numbers in `skippedSteps`. Only earlier steps
+show `labels.skipped` (default “Skipped”). Remove a step from the list when the user fills it
+in. If a number appears in both lists, the error takes priority.
 
 Pass the one-based numbers of steps with validation errors in `errorSteps`. Remove each
 number when its fields are valid. Use `labels.error` to translate “Error”. Errors never
