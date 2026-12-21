@@ -1,0 +1,56 @@
+# Metric
+
+Use a metric to emphasize one figure. For a set of equally weighted facts, use a
+[DescriptionList](description-list.md).
+
+## HTML
+
+```html
+<div data-s2g-theme="daylight">
+  <dl class="s2g-metric">
+    <dt>Newsletter subscribers</dt>
+    <dd>
+      <span class="s2g-metric-value">12,840</span>
+      <span class="s2g-metric-comparison">
+        <span aria-hidden="true">↑</span>
+        Up 840 since last month
+      </span>
+    </dd>
+  </dl>
+</div>
+```
+
+Load `base.css` and `components/metric.css`. Omit the comparison span when there is no
+baseline. Keep the optional symbol hidden from assistive technology.
+
+## React
+
+```tsx
+import { Metric } from '@slop2gether/react/metric';
+
+export function DeliverySummary() {
+  return (
+    <div>
+      <Metric
+        label="Unsubscribes"
+        value={36}
+        comparison={{ direction: 'down', text: 'Down 12 from last month' }}
+      />
+      <Metric label="Issues sent" value={4} />
+    </div>
+  );
+}
+```
+
+Pass a number or a localized string with units as `value`. The app calculates the change and
+formats both values. Native attributes and the ref target the `dl`.
+
+## Behavior
+
+- Write the direction, amount and baseline in `comparison.text`. For no change, use wording
+  such as “Same as last month”. The optional `direction` (`up`, `down` or `unchanged`) adds a
+  decorative symbol. A decrease can be desirable, so the symbols carry no success or error color.
+- The metric is read-only and has no tab stop. Long labels, values and comparisons wrap.
+- Override `--s2g-metric-value-size` (default `--s2g-font-size-xl`), `--s2g-metric-gap`
+  (default `--s2g-space-1`) or `--s2g-metric-comparison-color` (default `--s2g-text-secondary`)
+  on a metric or its container.
