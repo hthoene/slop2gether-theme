@@ -15,6 +15,8 @@ const numberFormats = [
   { value: 'ar-EG', label: 'العربية' },
 ];
 
+const euros = { style: 'currency', currency: 'EUR' } as const;
+
 function FormattedNumberDemo() {
   const [locale, setLocale] = useState('en-US');
   const [arabic, setArabic] = useState(false);
@@ -33,36 +35,48 @@ function FormattedNumberDemo() {
       <div className="field-demo" dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'en'}>
         <Metric
           label={arabic ? 'صافي الإيرادات' : 'Net revenue'}
-          value={
-            <FormattedNumber
-              value={12840.5}
-              locale={locale}
-              options={{ style: 'currency', currency: 'EUR' }}
-            />
-          }
+          value={<FormattedNumber value={12840.5} locale={locale} options={euros} />}
         />
-        <DataTable caption={arabic ? 'مبيعات شهر مارس' : 'March sales'}>
-          <tbody>
-            <tr>
-              <th scope="row">{arabic ? 'الطلبات' : 'Orders'}</th>
-              <td data-numeric>
-                <FormattedNumber value={1248} locale={locale} />
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">{arabic ? 'التغير منذ فبراير' : 'Change since February'}</th>
-              <td data-numeric>
-                <FormattedNumber
-                  value={-0.125}
-                  locale={locale}
-                  options={{ style: 'percent', maximumFractionDigits: 1 }}
-                />
-              </td>
-            </tr>
-          </tbody>
-        </DataTable>
+        <SalesTable locale={locale} arabic={arabic} />
       </div>
     </div>
+  );
+}
+
+function SalesTable({ locale, arabic }: { locale: string; arabic: boolean }) {
+  return (
+    <DataTable caption={arabic ? 'مبيعات شهر مارس' : 'March sales'}>
+      <tbody>
+        <tr>
+          <th scope="row">{arabic ? 'الطلبات' : 'Orders'}</th>
+          <td data-numeric>
+            <FormattedNumber value={1248} locale={locale} />
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">{arabic ? 'سعر الوحدة' : 'Unit price'}</th>
+          <td data-numeric>
+            <FormattedNumber value={[4.5, 18]} locale={locale} options={euros} />
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">{arabic ? 'الخصم' : 'Discount'}</th>
+          <td data-numeric>
+            <FormattedNumber value={[0.05, 0.25]} locale={locale} options={{ style: 'percent' }} />
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">{arabic ? 'التغير منذ فبراير' : 'Change since February'}</th>
+          <td data-numeric>
+            <FormattedNumber
+              value={-0.125}
+              locale={locale}
+              options={{ style: 'percent', maximumFractionDigits: 1 }}
+            />
+          </td>
+        </tr>
+      </tbody>
+    </DataTable>
   );
 }
 

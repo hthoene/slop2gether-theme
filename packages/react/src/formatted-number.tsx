@@ -1,9 +1,12 @@
 import { forwardRef } from 'react';
-import { formatNumber } from '@slop2gether/theme/components/formatted-number.mjs';
+import {
+  formatNumber,
+  type FormattedNumberValue,
+} from '@slop2gether/theme/components/formatted-number.mjs';
 import { classes, type ControlProps } from './control.js';
 
 export type FormattedNumberProps = Omit<ControlProps<'bdi'>, 'children'> & {
-  value: number | bigint;
+  value: FormattedNumberValue;
   locale?: string;
   options?: Intl.NumberFormatOptions;
 };

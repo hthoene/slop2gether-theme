@@ -1,3 +1,4 @@
 export function formatNumber(value, locale, options) {
-  return new Intl.NumberFormat(locale, options).format(value);
+  const formatter = new Intl.NumberFormat(locale, options);
+  return Array.isArray(value) ? formatter.formatRange(value[0], value[1]) : formatter.format(value);
 }
