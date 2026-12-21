@@ -9,6 +9,7 @@ import {
   Highlight,
   Pagination,
   SearchField,
+  SegmentedControl,
   Select,
   SortableHeader,
   Switch,
@@ -167,10 +168,6 @@ function ReportHeaders({
   );
 }
 
-function formatReportNumber(column: 'rows' | 'size', value: number) {
-  return column === 'size' ? formatFileSize(value, 'en-US') : value.toLocaleString('en-US');
-}
-
 type ReportTableProps = ReportHeadersProps &
   ReportSelectionProps & {
     compact: boolean;
@@ -187,6 +184,7 @@ type ReportTableProps = ReportHeadersProps &
 function ReportTable({
   tableRef,
   items,
+  formatSize,
   terms,
   compact,
   showTotal,
@@ -198,6 +196,11 @@ function ReportTable({
   ...headers
 }: ReportTableProps) {
   const selection = { selectedIds, disabledIds, onSelectionChange };
+
+  function formatReportNumber(column: 'rows' | 'size', value: number) {
+    return column === 'size' ? formatSize(value) : value.toLocaleString('en-US');
+  }
+
   return (
     <DataTable
       ref={tableRef}
@@ -345,11 +348,14 @@ export function DataTableDemo() {
   const { controls, actions, picker, table, paging, pageSize, changePageSize, count, start } =
     useReports();
   const [compact, setCompact] = useState(false);
+  const [units, setUnits] = useState('decimal');
   const [stickyHeadings, setStickyHeadings] = useState(true);
   const [stickyTotal, setStickyTotal] = useState(true);
   const [stickyNames, setStickyNames] = useState(true);
   const [widths, setWidths] = useState(initialWidths);
 
+  const formatSize = (bytes: number) =>
+    formatFileSize(bytes, 'en-US', { binary: units === 'binary' });
   const end = start + table.items.length;
   const position = table.items.length === 1 ? end : `${start + 1}–${end}`;
   const total = count === 1 ? '1 export' : `${count} exports`;
@@ -400,6 +406,18 @@ export function DataTableDemo() {
         </label>
       </div>
       <div className="bar">
+        File size units
+        <SegmentedControl
+          label="File size units"
+          value={units}
+          onValueChange={setUnits}
+          items={[
+            { value: 'decimal', label: 'Decimal' },
+            { value: 'binary', label: 'Binary' },
+          ]}
+        />
+      </div>
+      <div className="bar">
         <FormField label="Rows per page">
           <Select value={pageSize} onChange={(event) => changePageSize(Number(event.target.value))}>
             {[2, 3, 5, 10].map((size) => (
@@ -415,6 +433,7 @@ export function DataTableDemo() {
       {count ? (
         <ReportTable
           {...table}
+          formatSize={formatSize}
           compact={compact}
           stickyColumnHeaders={stickyHeadings}
           stickyFooter={stickyTotal}
@@ -430,7 +449,7 @@ export function DataTableDemo() {
           action={<Button onClick={reset}>Reset search and filters</Button>}
         />
       )}
-      <ReportSelection {...actions} />
+      <ReportSelection {...actions} formatSize={formatSize} />
     </div>
   );
 }
