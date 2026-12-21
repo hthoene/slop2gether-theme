@@ -36,7 +36,7 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
                 onRemove(filter.id);
               }}
             >
-              <span>{filter.label}</span>
+              <span dir="auto">{filter.label}</span>
               <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
                 <path d="M4 4l8 8M12 4l-8 8" strokeWidth="1.75" strokeLinecap="round" />
               </svg>

@@ -62,8 +62,10 @@ export function useCharacterCount<T extends Field>(
     attributes: { ...attributes, 'aria-describedby': description ? `${description} ${id}` : id },
     counter: (
       <span className="s2g-character-count" id={id} data-limit={remaining <= 0 || undefined}>
-        <span>{remaining > 0 && message}</span>
-        <span role="status">{remaining <= 0 && message}</span>
+        <span dir="auto">{remaining > 0 && message}</span>
+        <span role="status" dir="auto">
+          {remaining <= 0 && message}
+        </span>
       </span>
     ),
   };

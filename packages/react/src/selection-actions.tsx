@@ -32,7 +32,7 @@ export const SelectionActions = forwardRef<HTMLFieldSetElement, SelectionActions
         className={classes('s2g-selection-actions', className)}
         disabled={disabled || count === 0}
       >
-        <span aria-live="polite" aria-atomic="true">
+        <span dir="auto" aria-live="polite" aria-atomic="true">
           {countLabel(count)}
         </span>
         <div>

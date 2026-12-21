@@ -84,7 +84,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
       {remaining.length > 0 && (
         <>
           <Button ref={more} popoverTarget={id} aria-label={moreLabel(remaining.length)}>
-            +{remaining.length}
+            <bdi dir="ltr">+{remaining.length}</bdi>
           </Button>
           <ul id={id} popover="auto" tabIndex={0} aria-label={moreLabel(remaining.length)}>
             {remaining.map(({ id, name, src, initials }) => (

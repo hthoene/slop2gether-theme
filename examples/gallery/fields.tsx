@@ -44,8 +44,8 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
         <label className="row">
           Max height
           <Select value={maxHeight} onChange={(event) => setMaxHeight(event.target.value)}>
-            <option value="8rem">8 rem</option>
-            <option value="16rem">16 rem</option>
+            <option value="8rem">&lrm;8 rem</option>
+            <option value="16rem">&lrm;16 rem</option>
           </Select>
         </label>
       )}

@@ -81,7 +81,7 @@ function ReportFilters({ search, filters, onChange }: ReportFiltersProps) {
             <option value="">All counts</option>
             {ranges.map(({ id, label }) => (
               <option key={id} value={id}>
-                {label}
+                &lrm;{label}
               </option>
             ))}
           </Select>
@@ -180,7 +180,7 @@ function ReportTable({
           >
             {headers.optional.map(({ id }) => (
               <td key={id} data-numeric={id !== 'file' || undefined}>
-                {id === 'rows' ? values.rows.toLocaleString('en-US') : values[id]}
+                <bdi>{id === 'rows' ? values.rows.toLocaleString('en-US') : values[id]}</bdi>
               </td>
             ))}
           </ExpandableTableRow>
@@ -253,9 +253,9 @@ export function DataTableDemo() {
       <TableColumnPicker label="Optional columns" {...picker} />
       <div className="bar">
         <p role="status" style={{ marginBlockStart: 0 }}>
-          {count > 1 ? `${position} of ${total}` : total}
+          <bdi>{count > 1 ? `${position} of ${total}` : total}</bdi>
           <br />
-          {table.selectedIds.size} selected overall
+          <bdi>{table.selectedIds.size} selected overall</bdi>
         </p>
         <Pagination aria-label="Recent exports" style={{ flex: '0 1 18rem' }} {...paging} />
       </div>

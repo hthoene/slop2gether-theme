@@ -20,7 +20,9 @@ export function SearchFieldDemo() {
         />
       </FormField>
       <p role="status">
-        {matches.length} of {projects.length} projects
+        <bdi>
+          {matches.length} of {projects.length} projects
+        </bdi>
       </p>
       <ul style={{ minBlockSize: `${projects.length}lh` }}>
         {matches.map((name) => (
