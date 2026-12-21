@@ -1,0 +1,41 @@
+@import './popover.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-timestamp {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  & > button {
+    max-inline-size: 100%;
+    min-block-size: var(--s2g-control-height);
+    padding: 0;
+    border: 0;
+    border-radius: var(--s2g-radius-xs);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: var(--s2g-accent-text);
+      text-decoration-style: solid;
+    }
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: var(--s2g-focus-offset);
+    }
+  }
+
+  & > .s2g-popover {
+    width: var(--s2g-popover-width, max-content);
+    white-space: normal;
+  }
+}
