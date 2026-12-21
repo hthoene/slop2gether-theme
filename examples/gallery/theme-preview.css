@@ -15,6 +15,7 @@
 
   & > summary {
     padding-block: var(--s2g-space-2);
+    border-radius: 0;
     font-weight: var(--s2g-weight-medium);
     color: var(--s2g-text-secondary);
   }
