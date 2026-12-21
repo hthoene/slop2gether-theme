@@ -74,6 +74,15 @@ Copy [MultiStepForm](multi-step-form.tsx) from **Code examples** into a themed R
 Replace the sample sessions and submit `draft` in the review branch of `advance`. Set
 `submitted` only after a successful response and keep the draft available on failure.
 
+## Keyboard shortcuts template
+
+Choose **Templates** or open `#example-keyboard-shortcuts`. Select **Show keyboard shortcuts**
+and search for `line` to see matching actions in **Navigation** and **Editing**.
+
+Copy [KeyboardShortcuts](keyboard-shortcuts.tsx) from **Code examples** into a themed React app.
+Pass `groups` with unique names and distinct action names within each group. Supply the keys
+your app supports on the current platform. The dialog displays shortcuts without registering them.
+
 ## Follow the system in another app
 
 With the theme CSS loaded, subscribe to the current mode and subsequent changes. The callback
