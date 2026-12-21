@@ -1,6 +1,6 @@
 @import './dialog.css';
 @import './search-field.css';
-@import './button.css';
+@import './icon-button.css';
 @import './keyboard-shortcut.css';
 @import './highlight.css';
 
@@ -18,6 +18,40 @@
     max-block-size: 100%;
     overflow: auto;
     overscroll-behavior: contain;
+  }
+
+  & .s2g-command-results:has(> .s2g-command-pin) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    column-gap: var(--s2g-space-1);
+
+    & [role='listbox'],
+    & [role='group'] {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    & [role='listbox'] {
+      grid-column: 1;
+    }
+  }
+
+  & .s2g-command-pin {
+    grid-column: 2;
+    align-self: center;
+    border-color: transparent;
+    color: var(--s2g-text-secondary);
+
+    &[data-pinned='true'] {
+      color: var(--s2g-text);
+      background: var(--s2g-surface-sunken);
+    }
+
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--s2g-focus-width));
+    }
   }
 
   & [role='group'] > h3 {

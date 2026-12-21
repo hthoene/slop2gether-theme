@@ -11,6 +11,7 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
 import { Highlight } from './highlight.js';
+import { IconButton } from './icon-button.js';
 import { KeyboardShortcut, type KeyboardShortcutProps } from './keyboard-shortcut.js';
 import { SearchField } from './search-field.js';
 import { createShortcutSearch, shortcutSteps, type Shortcut } from './shortcut-hint.js';
@@ -36,6 +37,8 @@ export type CommandPaletteProps = Omit<
   shortcutLabels?: KeyboardShortcutProps['labels'];
   pinnedValues?: readonly string[];
   pinnedLabel?: string;
+  onPinnedValuesChange?: (values: string[]) => void;
+  formatPinLabel?: (label: string, pinned: boolean) => string;
   recentValues?: readonly string[];
   recentLabel?: string;
   onClearRecent?: () => void;
@@ -148,6 +151,11 @@ function useCommands(source: CommandSource, onAction: CommandPaletteProps['onAct
     }
   }
 
+  function restoreSelection() {
+    setValue(current?.value);
+    search.current?.focus();
+  }
+
   function filter(text: string) {
     setQuery(text);
     setValue(undefined);
@@ -164,6 +172,7 @@ function useCommands(source: CommandSource, onAction: CommandPaletteProps['onAct
     query,
     filter,
     navigate,
+    restoreSelection,
     run,
   };
 }
@@ -199,18 +208,74 @@ function CommandSearch({
   );
 }
 
+type PinControls = Pick<
+  CommandPaletteProps,
+  'pinnedValues' | 'onPinnedValuesChange' | 'formatPinLabel'
+>;
+
+function commandPins(
+  { groups, restoreSelection }: CommandControls['commands'],
+  { pinnedValues = [], onPinnedValuesChange, formatPinLabel }: PinControls,
+) {
+  // Share grid rows with the listbox while keeping buttons outside its accessibility tree.
+  let rows = 0;
+  if (!onPinnedValuesChange) return { rows, buttons: null };
+  const pinned = new Set(pinnedValues);
+  const buttons = groups.flatMap(({ name, actions }) => {
+    if (name) rows++;
+    return actions.map(({ value, label }) => {
+      rows++;
+      const isPinned = pinned.has(value);
+      const action = formatPinLabel?.(label, isPinned) ?? (isPinned ? 'Unpin ' : 'Pin ') + label;
+      return (
+        <IconButton
+          key={value}
+          className="s2g-command-pin"
+          style={{ gridRow: rows }}
+          label={action}
+          title={action}
+          data-pinned={isPinned}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            restoreSelection();
+            onPinnedValuesChange(
+              isPinned ? pinnedValues.filter((id) => id !== value) : [...pinnedValues, value],
+            );
+          }}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill={isPinned ? 'currentColor' : 'none'}
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M15 3l6 6-2 2-1-1-5 5v4l-8-8h4l5-5-1-1zM9 15l-6 6" />
+          </svg>
+        </IconButton>
+      );
+    });
+  });
+  return { rows, buttons };
+}
+
 function CommandResults({
   id,
   commands,
   emptyMessage,
   unavailableLabel,
   shortcutLabels,
-}: CommandControls & {
-  emptyMessage: string;
-  unavailableLabel: string;
-  shortcutLabels?: KeyboardShortcutProps['labels'];
-}) {
+  ...pinControls
+}: CommandControls &
+  PinControls & {
+    emptyMessage: string;
+    unavailableLabel: string;
+    shortcutLabels?: KeyboardShortcutProps['labels'];
+  }) {
   const { active, selected, groups, matches, terms, run } = commands;
+
+  const { rows, buttons } = commandPins(commands, pinControls);
 
   function highlight(text: string) {
     return terms.length ? <Highlight query={terms}>{text}</Highlight> : text;
@@ -257,19 +322,30 @@ function CommandResults({
 
   return (
     <div className="s2g-command-results" tabIndex={-1}>
-      <div role="listbox" aria-labelledby={id} id={id + '-list'}>
+      <div
+        role="listbox"
+        aria-labelledby={id}
+        id={id + '-list'}
+        style={rows ? { gridRow: `1 / span ${rows}` } : undefined}
+      >
         {groups.map(({ key, name, actions, start }) => {
           const options = actions.map((item, index) => option(item, start + index));
           if (name === '') return options;
           const heading = id + '-group-' + start;
           return (
-            <div key={key} role="group" aria-labelledby={heading}>
+            <div
+              key={key}
+              role="group"
+              aria-labelledby={heading}
+              style={rows ? { gridRow: `span ${actions.length + 1}` } : undefined}
+            >
               <h3 id={heading}>{highlight(name)}</h3>
               {options}
             </div>
           );
         })}
       </div>
+      {buttons}
       <div role="status">{!matches.length && emptyMessage}</div>
     </div>
   );
@@ -284,6 +360,8 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       shortcutLabels,
       pinnedValues,
       pinnedLabel = 'Pinned',
+      onPinnedValuesChange,
+      formatPinLabel,
       recentValues,
       recentLabel = 'Recently used',
       onClearRecent,
@@ -333,6 +411,9 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
           emptyMessage={emptyMessage}
           unavailableLabel={unavailableLabel}
           shortcutLabels={shortcutLabels}
+          pinnedValues={pinnedValues}
+          onPinnedValuesChange={onPinnedValuesChange}
+          formatPinLabel={formatPinLabel}
         />
         <div className="s2g-command-footer">
           <span>
