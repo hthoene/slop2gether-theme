@@ -103,11 +103,13 @@ so `TextField`, `textfield`, `text-field` and `"text field"` all select the same
 
 ```sh
 npm exec --offline -- s2g-component-imports Button TextField
+npm exec --offline -- s2g-component-imports --css --no-base Button TextField
 npm exec --offline -- s2g-component-imports --json Button TextField
 ```
 
 Copy the first block into your stylesheet and the second into your React module. The command
-prints the base stylesheet once and lists each selected component once in catalog order.
+lists each selected component once in catalog order and includes the base stylesheet by default.
+If your project already loads `base.css`, use `--no-base` to omit that import from the CSS block.
 Use `--css` for the stylesheet imports alone or `--react` for the module imports alone.
 With `--json`, the object contains only the requested keys (`css` and `react` by default).
 Unknown names are listed on stderr with exit code 1 and no partial output.

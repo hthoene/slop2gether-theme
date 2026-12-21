@@ -1,5 +1,5 @@
-export function formatComponentImports(components) {
-  const css = ["@import '@slop2gether/theme/base.css';"];
+export function formatComponentImports(components, includeBase = true) {
+  const css = includeBase ? ["@import '@slop2gether/theme/base.css';"] : [];
   const react = [];
   for (const { name, spec } of components) {
     const slug = spec.replace(/\.md$/, '');
