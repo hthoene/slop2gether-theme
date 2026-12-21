@@ -1,5 +1,12 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
-import { ActiveFilters, Button, Disclosure, SelectionActions } from '@slop2gether/react';
+import {
+  ActiveFilters,
+  Button,
+  CopyButton,
+  Disclosure,
+  SelectionActions,
+  Stack,
+} from '@slop2gether/react';
 import { reports } from './reports';
 
 export const disabledIds = new Set(
@@ -37,6 +44,7 @@ export function ReportSelection({
   const selectedMatches = unlocked.filter((file) => selectedIds.has(file));
   const outside = selectedIds.size - selectedMatches.length;
   const selected = reports.filter(({ file }) => selectedIds.has(file));
+  const fileNames = selected.map(({ file }) => file).join('\n');
   const selectedBytes = selected.reduce((sum, { size }) => sum + size, 0);
 
   useLayoutEffect(() => {
@@ -86,20 +94,26 @@ export function ReportSelection({
       )}
       {selected.length > 0 && (
         <Disclosure summary="All selected reports">
-          <ActiveFilters
-            aria-label="Selected reports"
-            filters={selected.map(({ file, title, size }) => ({
-              id: file,
-              label: `${title} · ${formatSize(size)}`,
-            }))}
-            removeLabel={({ label }) => `Deselect ${label}`}
-            onRemove={(file) => {
-              const next = new Set(selectedIds);
-              next.delete(file);
-              onSelectionChange(next);
-            }}
-            emptyFocusRef={search}
-          />
+          <Stack>
+            <ActiveFilters
+              aria-label="Selected reports"
+              filters={selected.map(({ file, title, size }) => ({
+                id: file,
+                label: `${title} · ${formatSize(size)}`,
+              }))}
+              removeLabel={({ label }) => `Deselect ${label}`}
+              onRemove={(file) => {
+                const next = new Set(selectedIds);
+                next.delete(file);
+                onSelectionChange(next);
+              }}
+              emptyFocusRef={search}
+            />
+            <code style={{ whiteSpace: 'pre-wrap' }}>{fileNames}</code>
+            <CopyButton text={fileNames}>
+              {selected.length === 1 ? 'Copy file name' : `Copy all ${selected.length} file names`}
+            </CopyButton>
+          </Stack>
         </Disclosure>
       )}
     </>
