@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button, FormField, Notice, PasswordField, Stack, TextField } from '@slop2gether/react';
 
 type SignInFormProps = {
@@ -7,6 +7,7 @@ type SignInFormProps = {
 };
 
 type Status = 'idle' | 'loading' | 'invalid' | 'unavailable' | 'success';
+type SignInErrors = { email?: string; password?: string };
 
 function Feedback({ status, sample }: { status: Status; sample: SignInFormProps['sample'] }) {
   if (status === 'success') {
@@ -32,16 +33,46 @@ function Feedback({ status, sample }: { status: Status; sample: SignInFormProps[
   );
 }
 
+function validate(email: HTMLInputElement, password: HTMLInputElement) {
+  const errors: SignInErrors = {};
+  if (email.validity.valueMissing) errors.email = 'Enter your email address.';
+  else if (!email.validity.valid) errors.email = 'Use an address like name@example.com.';
+  if (password.validity.valueMissing) errors.password = 'Enter your password.';
+  return errors;
+}
+
 function useSignIn(onSignIn: SignInFormProps['onSignIn']) {
   const email = useRef<HTMLInputElement>(null);
   const password = useRef<HTMLInputElement>(null);
+  const pendingFocus = useRef<HTMLInputElement | null>(null);
+  const [errors, setErrors] = useState<SignInErrors>({});
   const [status, setStatus] = useState<Status>('idle');
   const loading = status === 'loading';
+
+  useEffect(() => {
+    pendingFocus.current?.focus();
+    pendingFocus.current = null;
+  }, [errors]);
+
+  function edit() {
+    setStatus('idle');
+    if ((errors.email || errors.password) && email.current && password.current) {
+      setErrors(validate(email.current, password.current));
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading || !email.current || !password.current) return;
     const form = event.currentTarget;
+    const issues = validate(email.current, password.current);
+    setErrors(issues);
+    if (issues.email || issues.password) {
+      setStatus('idle');
+      pendingFocus.current = issues.email ? email.current : password.current;
+      return;
+    }
+
     setStatus('loading');
     try {
       const accepted = await onSignIn(email.current.value, password.current.value);
@@ -52,21 +83,22 @@ function useSignIn(onSignIn: SignInFormProps['onSignIn']) {
     }
   }
 
-  return { email, password, status, loading, submit, clear: () => setStatus('idle') };
+  return { email, password, status, errors, loading, submit, edit };
 }
 
 export function SignInForm({ onSignIn, sample }: SignInFormProps) {
-  const { email, password, status, loading, submit, clear } = useSignIn(onSignIn);
+  const { email, password, status, errors, loading, submit, edit } = useSignIn(onSignIn);
 
   return (
     <form
       aria-label={sample ? 'Sign-in demo' : 'Sign in'}
       autoComplete={sample ? 'off' : 'on'}
+      noValidate
       onSubmit={submit}
-      onChange={clear}
+      onChange={edit}
     >
       <Stack>
-        <FormField label="Email address">
+        <FormField label="Email address" error={errors.email}>
           <TextField
             ref={email}
             type="email"
@@ -76,7 +108,7 @@ export function SignInForm({ onSignIn, sample }: SignInFormProps) {
             defaultValue={sample?.email}
           />
         </FormField>
-        <FormField label="Password">
+        <FormField label="Password" error={errors.password}>
           <PasswordField
             ref={password}
             required
