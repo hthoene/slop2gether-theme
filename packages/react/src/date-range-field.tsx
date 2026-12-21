@@ -20,6 +20,7 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> & {
   startName?: string;
   endName?: string;
   orderError?: string;
+  dayCount?: boolean | ((days: number) => string);
   minDays?: number;
   minDaysError?: string;
   maxDays?: number;
@@ -43,26 +44,31 @@ function isDayLimit(days?: number): days is number {
   return days !== undefined && Number.isInteger(days) && days > 0;
 }
 
-function rangeIssue(
+function formatDayCount(days: number) {
+  return `${days} calendar ${days === 1 ? 'day' : 'days'}`;
+}
+
+function getRangeDetails(
   { start, end }: DateRange,
   { min = '', max = '', minDays, maxDays, isDateDisabled, checkInteriorDates }: RangeRules,
 ) {
-  if (!isCalendarDate(start) || !isCalendarDate(end)) return 'invalid';
-  if (start > end) return 'order';
+  if (!isCalendarDate(start) || !isCalendarDate(end)) return { issue: 'invalid' };
+  if (start > end) return { issue: 'order' };
   const startTime = Date.parse(start);
   const endTime = Date.parse(end);
   const days = (endTime - startTime) / dayMs + 1;
-  if (isDayLimit(minDays) && days < minDays) return 'tooShort';
-  if (isDayLimit(maxDays) && days > maxDays) return 'tooLong';
+  if (isDayLimit(minDays) && days < minDays) return { issue: 'tooShort' };
+  if (isDayLimit(maxDays) && days > maxDays) return { issue: 'tooLong' };
   if ((isCalendarDate(min) && start < min) || (isCalendarDate(max) && end > max)) {
-    return 'invalid';
+    return { issue: 'invalid' };
   }
-  if (isDateDisabled?.(start) || isDateDisabled?.(end)) return 'invalid';
+  if (isDateDisabled?.(start) || isDateDisabled?.(end)) return { issue: 'invalid' };
   if (checkInteriorDates && isDateDisabled) {
     for (let time = startTime + dayMs; time < endTime; time += dayMs) {
-      if (isDateDisabled(new Date(time).toISOString().slice(0, 10))) return 'disabled';
+      if (isDateDisabled(new Date(time).toISOString().slice(0, 10))) return { issue: 'disabled' };
     }
   }
+  return { days };
 }
 
 function RangePresets({
@@ -77,7 +83,7 @@ function RangePresets({
   return (
     <Stack className="s2g-date-range-presets" direction="row" gap="small">
       {presets.map(({ label, start, end }, index) => {
-        const disabled = rangeIssue({ start, end }, rules) !== undefined;
+        const disabled = getRangeDetails({ start, end }, rules).issue !== undefined;
         const active = !disabled && current === index;
 
         return (
@@ -107,6 +113,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       startName,
       endName,
       orderError = 'Choose an end date on or after the start date.',
+      dayCount,
       minDays,
       minDaysError = `Choose at least ${minDays} calendar days, including both dates.`,
       maxDays,
@@ -124,15 +131,20 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
     },
     ref,
   ) {
-    const errorId = useId();
+    const messageId = useId();
     const fieldProps = { form: group.form, min, max, required, isDateDisabled };
     const rules = { min, max, minDays, maxDays, isDateDisabled, checkInteriorDates };
-    const issue = rangeIssue(value, checkInteriorDates ? rules : { minDays, maxDays });
+    const { issue, days } = getRangeDetails(
+      value,
+      dayCount || checkInteriorDates ? rules : { minDays, maxDays },
+    );
     let error = '';
     if (issue === 'order') error = orderError;
     if (issue === 'tooShort') error = minDaysError;
     if (issue === 'tooLong') error = maxDaysError;
     if (issue === 'disabled') error = disabledDateError;
+    const format = typeof dayCount === 'function' ? dayCount : formatDayCount;
+    const message = dayCount && days !== undefined ? format(days) : error;
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-date-range-field', className)}>
@@ -153,13 +165,18 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
               value={value.end}
               onChange={(event) => onValueChange({ ...value, end: event.currentTarget.value })}
               aria-invalid={error ? true : undefined}
-              aria-describedby={error ? errorId : undefined}
+              aria-describedby={message ? messageId : undefined}
               validationError={error}
             />
           </FormField>
         </div>
-        <div className="s2g-form-field-error" id={errorId} aria-live="polite">
-          {error}
+        <div
+          className={error ? 's2g-form-field-error' : 's2g-form-field-hint'}
+          id={messageId}
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {message}
         </div>
       </FormGroup>
     );
