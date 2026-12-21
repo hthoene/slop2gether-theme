@@ -239,18 +239,23 @@ function Filters({ filter, change }: { filter: string; change: (group: string) =
 
 type Card = (typeof cards)[number];
 
-function matchesSearch({ name, useWhen }: Card, query: string) {
-  const term = query.trim().toLowerCase();
-  return name.toLowerCase().includes(term) || useWhen.toLowerCase().includes(term);
+function searchTerms(query: string) {
+  return query.trim().toLowerCase().split(/\s+/);
+}
+
+function matchesSearch({ name, selector, useWhen }: Card, terms: string[]) {
+  const text = `${name} ${selector} ${useWhen}`.toLowerCase();
+  return terms.every((term) => text.includes(term));
 }
 
 function useGalleryFilters() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
   const [target, setTarget] = useState<Card>();
+  const terms = searchTerms(query);
   const matches = new Set(
     cards.filter(
-      (card) => (filter === 'All' || card.group === filter) && matchesSearch(card, query),
+      (card) => (filter === 'All' || card.group === filter) && matchesSearch(card, terms),
     ),
   );
   const hidden = target && !matches.has(target);
@@ -261,7 +266,7 @@ function useGalleryFilters() {
       setTarget(card);
       if (!card) return;
       setFilter((group) => (group === card.group ? group : 'All'));
-      setQuery((text) => (matchesSearch(card, text) ? text : ''));
+      setQuery((text) => (matchesSearch(card, searchTerms(text)) ? text : ''));
     }
 
     followLink();
@@ -373,8 +378,8 @@ function Gallery() {
         <Header mode={mode} change={setMode} />
         <div className="bar tools">
           <SearchField
-            aria-label="Search components by name or purpose"
-            placeholder="Search by name or purpose"
+            aria-label="Search components by name, purpose or CSS class"
+            placeholder="Name, purpose or CSS class"
             clearLabel="Clear component search"
             value={filters.query}
             onChange={(event) => filters.setQuery(event.target.value)}
