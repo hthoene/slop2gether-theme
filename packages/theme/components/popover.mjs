@@ -1,4 +1,4 @@
-function position(trigger, panel) {
+function position(trigger, panel, blockAnchor) {
   const doc = panel.ownerDocument;
   const win = doc.defaultView;
   const viewport = win.visualViewport;
@@ -7,12 +7,13 @@ function position(trigger, panel) {
   const width = viewport?.width ?? doc.documentElement.clientWidth;
   const height = viewport?.height ?? doc.documentElement.clientHeight;
   const anchor = trigger.getBoundingClientRect();
+  const bounds = blockAnchor?.getBoundingClientRect() ?? anchor;
   const style = win.getComputedStyle(panel);
   const gap = parseFloat(style.paddingTop) / 2;
   panel.style.maxWidth = Math.max(0, width - 2 * gap) + 'px';
 
-  const above = anchor.top - y - 2 * gap;
-  const below = y + height - anchor.bottom - 2 * gap;
+  const above = bounds.top - y - 2 * gap;
+  const below = y + height - bounds.bottom - 2 * gap;
   const fullHeight = panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
   const flip = below < fullHeight && above > below;
   const available = flip ? above : below;
@@ -20,7 +21,7 @@ function position(trigger, panel) {
   const limit = available < anchor.height + 4 * gap ? height : available;
   panel.style.maxHeight = Math.min(limit, height - 2 * gap) + 'px';
   const left = style.direction === 'rtl' ? anchor.right - panel.offsetWidth : anchor.left;
-  const top = flip ? anchor.top - panel.offsetHeight - gap : anchor.bottom + gap;
+  const top = flip ? bounds.top - panel.offsetHeight - gap : bounds.bottom + gap;
   panel.style.left = Math.max(x + gap, Math.min(left, x + width - panel.offsetWidth - gap)) + 'px';
   panel.style.top = Math.max(y + gap, Math.min(top, y + height - panel.offsetHeight - gap)) + 'px';
 }
@@ -28,10 +29,11 @@ function position(trigger, panel) {
 export function connectPopover(trigger, panel) {
   const doc = panel.ownerDocument;
   const win = doc.defaultView;
+  const blockAnchor = trigger.closest('[data-s2g-popover-anchor]');
   const update = () => {
     if (!panel.matches(':popover-open')) return;
     if (!trigger.getClientRects().length) panel.hidePopover();
-    else position(trigger, panel);
+    else position(trigger, panel, blockAnchor);
   };
   const observer = new win.ResizeObserver(update);
   function leave(event) {
@@ -50,6 +52,7 @@ export function connectPopover(trigger, panel) {
     trigger.focus({ preventScroll: true });
     observer.observe(trigger);
     observer.observe(panel);
+    if (blockAnchor) observer.observe(blockAnchor);
     doc.addEventListener('focusin', leave);
     doc.addEventListener('scroll', update, true);
     win.addEventListener('resize', update);

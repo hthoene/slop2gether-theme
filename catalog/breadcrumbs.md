@@ -21,6 +21,50 @@ starting at the root. Give each parent a real destination. Mark only the current
   available width. CSS draws the separators so screen readers hear only the labels.
 - Use distinct, localized landmark names when the page contains other navigation.
 
+## Compact paths
+
+Keep the root, nearest parent and current page visible. Replace consecutive middle items with
+one list item containing a [Popover](popover.md). The breadcrumbs stylesheet includes its styles.
+Add `data-s2g-popover-anchor` to the `ol` to keep the panel clear of wrapped items. Use unique
+IDs and a localized button label. Keep the links in path order.
+
+```html
+<li>
+  <button
+    class="s2g-button"
+    type="button"
+    id="more-parents"
+    aria-label="More parent pages"
+    popovertarget="parent-links"
+  >
+    ⋯
+  </button>
+  <div
+    class="s2g-popover"
+    id="parent-links"
+    popover="auto"
+    role="group"
+    aria-labelledby="more-parents"
+  >
+    <a href="/library/projects">Projects</a>
+    <a href="/library/projects/audio">Audio</a>
+  </div>
+</li>
+```
+
+Connect the panel after rendering and call `disconnect()` before removing it.
+
+```js
+import { connectPopover } from '@slop2gether/theme/components/popover.mjs';
+
+const trigger = document.querySelector('#more-parents');
+const panel = document.querySelector('#parent-links');
+const disconnect = connectPopover(trigger, panel);
+```
+
+Click, tap or press Enter or Space on the button. Tab through the links or use Shift+Tab to
+go back. Escape returns focus to the button. Moving focus or clicking outside closes the panel.
+
 ## React
 
 ```tsx
@@ -30,12 +74,21 @@ import { Breadcrumbs } from '@slop2gether/react/breadcrumbs';
   aria-label="Breadcrumb"
   parents={[
     { label: 'Library', href: '/library' },
-    { label: 'Field recordings', href: '/library/recordings' },
+    { label: 'Projects', href: '/library/projects' },
+    { label: 'Audio', href: '/library/projects/audio' },
+    { label: 'Field recordings', href: '/library/projects/audio/recordings' },
   ]}
+  maxVisibleParents={2}
+  moreLabel="More parent folders"
   current="North Atlantic"
   style={{ '--s2g-space-2': '0.625rem' }}
 />;
 ```
+
+Omit `maxVisibleParents` to show the full path. A limit of two keeps the root and nearest parent
+inline. Higher limits keep additional parents closest to the current page. The current page
+never counts toward the limit. Integers below two use two. The button appears only when the
+limit is exceeded. Set `moreLabel` to localize “More parent pages”.
 
 Each `BreadcrumbLink` takes a label, a unique `href` and native link attributes or handlers.
 Use `parents={[]}` at the root to show only the current page. The ref and other navigation
