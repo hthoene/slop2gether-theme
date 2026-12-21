@@ -8,6 +8,24 @@ const issues = [
   { title: 'A new workspace', status: 'Sent' },
 ];
 
+const commands = [
+  {
+    value: 'All',
+    group: 'Filter by status',
+    label: 'Show all issues',
+    keywords: 'reset filter',
+  },
+  { value: 'Draft', group: 'Filter by status', label: 'Show drafts' },
+  { value: 'Scheduled', group: 'Filter by status', label: 'Show scheduled issues' },
+  {
+    value: 'Sent',
+    group: 'Filter by status',
+    label: 'Show sent issues',
+    keywords: 'published',
+  },
+  { value: 'reverse', group: 'Sort', label: 'Reverse issue order', keywords: 'sort' },
+];
+
 function CommandPaletteDemo() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [filter, setFilter] = useState('All');
@@ -29,13 +47,8 @@ function CommandPaletteDemo() {
       <CommandPalette
         ref={dialog}
         label="Newsletter commands"
-        items={[
-          { value: 'All', label: 'Show all issues', keywords: 'reset filter' },
-          { value: 'Draft', label: 'Show drafts' },
-          { value: 'Scheduled', label: 'Show scheduled issues' },
-          { value: 'Sent', label: 'Show sent issues', keywords: 'published' },
-          { value: 'reverse', label: 'Reverse issue order', keywords: 'sort' },
-        ]}
+        style={{ '--s2g-command-results-height': '17.5rem' }}
+        items={commands}
         onAction={(action) => {
           if (action === 'reverse') setReverse(!reverse);
           else setFilter(action);
