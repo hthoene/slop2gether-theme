@@ -1,6 +1,6 @@
 {
   "name": "Accordion",
-  "useWhen": "Navigate headings by keyboard, flag form errors and expand or collapse sections individually or all at once.",
+  "useWhen": "Toggle sections one by one or all at once, navigate by keyboard and flag unsaved changes and errors.",
   "selector": ".s2g-accordion",
   "spec": "accordion.md"
 }

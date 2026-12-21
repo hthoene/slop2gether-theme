@@ -29,8 +29,8 @@ optional section.
 - Click a summary or focus it with Tab and press Enter or Space. All sections can be closed.
   Keep controls inside the content `div`. Collapsing skips them in the tab order but preserves
   their values and keeps them in form submission and validation.
-- For sections with invalid fields, use the [Disclosure error marker](disclosure.md) and
-  describe the error on the affected summary, even while collapsed.
+- Use [Disclosure markers](disclosure.md) for unsaved changes and form errors. Keep both
+  messages in the affected summary's `aria-description` even while collapsed.
 - Load `@slop2gether/theme/base.css` and `@slop2gether/theme/components/accordion.css`.
   The latter includes Button and Disclosure styles. Set `--s2g-disclosure-inset` on the group to adjust
   horizontal padding throughout.
@@ -78,6 +78,10 @@ The component generates a shared name by default. Pass `multiple` to remove it. 
 modes keeps the sections mounted. Use stable item IDs unique within the group as React keys.
 Other item props go to Disclosure, including `open` for the initial state and `onToggle` to
 observe changes. The ref and native attributes on Accordion target the group.
+
+Set `dirty` on each editable item by comparing its draft to the last saved value. The dot
+stays visible when the section closes. Use the item's `unsavedLabel` to translate “Unsaved
+changes”. The heading describes unsaved changes and errors together.
 
 Set an item's `error` to a localized message to show a circled exclamation mark and describe
 the error on its heading. Explain the correction at the field. Pass `null` when valid to
