@@ -19,6 +19,9 @@ export type BarChartProps = Omit<ControlProps<'dl'>, 'children'> & {
   targetRange?: TargetRange;
   zeroLine?: boolean;
   missingLabel?: string;
+  highlightExtremes?: boolean;
+  lowestLabel?: string;
+  highestLabel?: string;
   min?: number;
   max?: number;
   formatValue?: (value: number) => string;
@@ -38,17 +41,22 @@ function chartData(
   let lower = Math.min(range?.lower ?? 0, 0, target, Number.isFinite(min) ? min : 0);
   let upper = Math.max(range?.upper ?? 0, 0, target, Number.isFinite(max) ? max : 0);
 
-  series.forEach(({ items }, index) => {
+  const extremes = series.map(({ items }, index) => {
+    let lowest = Infinity;
+    let highest = -Infinity;
     for (const { id, label, value } of items) {
       const category = categories.get(id) ?? { label, values: [] };
       categories.set(id, category);
       if (value === null || !Number.isFinite(value)) continue;
       category.values[index] = value;
-      lower = Math.min(lower, value);
-      upper = Math.max(upper, value);
+      lowest = Math.min(lowest, value);
+      highest = Math.max(highest, value);
     }
+    lower = Math.min(lower, lowest);
+    upper = Math.max(upper, highest);
+    return { lowest, highest };
   });
-  return { categories, lower, upper };
+  return { categories, lower, upper, extremes };
 }
 
 function barProps(value: number | undefined) {
@@ -68,6 +76,9 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
     max = 0,
     formatValue = String,
     missingLabel = 'No data',
+    highlightExtremes,
+    lowestLabel = 'Lowest',
+    highestLabel = 'Highest',
     className,
     style,
     ...props
@@ -82,7 +93,7 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
     targetRange.lower < targetRange.upper
       ? targetRange
       : undefined;
-  const { categories, lower, upper } = chartData(
+  const { categories, lower, upper, extremes } = chartData(
     items ? [{ label: '', items }] : series,
     min,
     max,
@@ -103,12 +114,25 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
   }
 
   const showZero = zeroLine && lower < 0 && upper > 0 && validTarget?.value !== 0;
-  const reading = (value?: number) => (
-    <bdi>
-      {value === undefined ? missingLabel : formatValue(value)}
-      {showZero && value !== undefined && <span data-zero="" />}
-    </bdi>
-  );
+  function reading(value: number | undefined, index = 0) {
+    if (value === undefined) return <bdi>{missingLabel}</bdi>;
+    const { lowest, highest } = extremes[index];
+    const marked = highlightExtremes && (value === lowest || value === highest);
+    return (
+      <bdi>
+        {marked ? (
+          <>
+            {value === lowest && <bdi data-lowest="">{lowestLabel}</bdi>}{' '}
+            {value === highest && <bdi data-highest="">{highestLabel}</bdi>}{' '}
+            <bdi>{formatValue(value)}</bdi>
+          </>
+        ) : (
+          formatValue(value)
+        )}
+        {showZero && <span data-zero="" />}
+      </bdi>
+    );
+  }
 
   return (
     <dl
@@ -147,7 +171,7 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
             series.map((entry, index) => (
               <dd key={entry.label} data-series={index + 1} {...barProps(values[index])}>
                 <bdi>{entry.label}</bdi>
-                {reading(values[index])}
+                {reading(values[index], index)}
               </dd>
             ))
           ) : (

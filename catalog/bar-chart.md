@@ -22,7 +22,9 @@ above the minimum. Set each row's numeric value and repeat it as visible text wi
     </div>
     <div style="--s2g-bar-chart-value: 840">
       <dt><bdi>Organic search</bdi></dt>
-      <dd><bdi>840 visits</bdi></dd>
+      <dd>
+        <bdi><bdi data-highest>Highest</bdi> <bdi>840 visits</bdi></bdi>
+      </dd>
     </div>
     <div data-missing>
       <dt><bdi>Email newsletter</bdi></dt>
@@ -30,7 +32,9 @@ above the minimum. Set each row's numeric value and repeat it as visible text wi
     </div>
     <div style="--s2g-bar-chart-value: 0">
       <dt><bdi>Social media</bdi></dt>
-      <dd><bdi>0 visits</bdi></dd>
+      <dd>
+        <bdi><bdi data-lowest>Lowest</bdi> <bdi>0 visits</bdi></bdi>
+      </dd>
     </div>
   </dl>
 </div>
@@ -39,6 +43,10 @@ above the minimum. Set each row's numeric value and repeat it as visible text wi
 For a missing reading, replace the numeric style with `data-missing` on the row (on the `dd`
 for grouped bars). Provide a visible label. A dashed line replaces the track and any target markers.
 Keep measured zeros numeric so they retain the empty track and any target marker.
+
+To mark extremes, nest a `bdi[data-lowest]` or `bdi[data-highest]` label and a separate
+`bdi` for the value inside the reading's outer `bdi`. Mark every tie within each series.
+Keep any zero line directly inside the outer `bdi`.
 
 For a shared goal, set `--s2g-bar-chart-target-value` on the list and include it in the scale.
 Use a leading `div[data-target]` for the label and formatted value so screen readers announce
@@ -104,6 +112,7 @@ export function Traffic() {
     <BarChart
       aria-label="Visits by source"
       max={1000}
+      highlightExtremes
       missingLabel="Not tracked"
       target={{ label: 'Target', value: 700 }}
       items={[
@@ -129,6 +138,7 @@ export function TrafficChange() {
     <BarChart
       aria-label="Monthly change in visits by source"
       zeroLine
+      highlightExtremes
       targetRange={{ label: 'Target range', lower: 300, upper: 700 }}
       series={[
         {
@@ -154,6 +164,10 @@ export function TrafficChange() {
 
 - Supply stable, unique IDs within each series. The scale includes zero and all finite readings.
   Optional finite `min` and `max` extend the range. Values beyond them expand the scale to avoid clipping.
+- Enable `highlightExtremes` to label every tied low and high within each series. Only finite
+  readings count. Scale limits, targets and missing readings are excluded. A single reading
+  or a constant series gets both labels. Translate them with `lowestLabel` (default `Lowest`)
+  and `highestLabel` (default `Highest`).
 - Enable `zeroLine` to mark the shared origin when the scale spans negative and positive values.
   It leaves the scale unchanged and skips missing readings. A target at zero serves as the
   only marker there. Set `--s2g-bar-chart-zero` to change the zero line color.

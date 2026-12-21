@@ -1,6 +1,6 @@
 {
   "name": "BarChart",
-  "useWhen": "Compare categories or grouped series with horizontal bars, a zero line, targets, ranges and missing data labels.",
+  "useWhen": "Compare categories or grouped series with horizontal bars, highs and lows, a zero line, targets, ranges and missing data labels.",
   "selector": ".s2g-bar-chart",
   "spec": "bar-chart.md"
 }
