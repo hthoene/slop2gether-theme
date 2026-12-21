@@ -51,7 +51,8 @@ the ref target the `dl`.
 ## Behavior
 
 - Pass `null` for a missing reading. React shows `missingLabel` (default `No data`) and hides
-  the comparison for `null`, `NaN` and either infinity. Zero keeps its value and comparison.
+  the comparison for `null`, an empty string, `NaN` and either infinity. Both `0` and `"0"`
+  keep their value and comparison.
 - Write the direction, amount and baseline in `comparison.text`. For no change, use wording
   such as “Same as last month”. The optional `direction` (`up`, `down` or `unchanged`) adds a
   decorative symbol. A decrease can be desirable, so the symbols carry no success or error color.
