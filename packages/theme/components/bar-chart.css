@@ -26,6 +26,10 @@
     font-variant-numeric: tabular-nums;
   }
 
+  & > [data-target-range] > dd {
+    margin-inline-start: auto;
+  }
+
   &[data-grouped] > div:where(:not([data-target], [data-target-range])) {
     display: grid;
     gap: var(--s2g-space-2);
@@ -71,10 +75,6 @@
   & > div[data-target-range] {
     display: flex;
     flex-wrap: wrap;
-
-    & > dd {
-      margin-inline-start: auto;
-    }
   }
 
   & > div > dd > bdi:last-child::before,
