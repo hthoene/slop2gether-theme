@@ -6,7 +6,8 @@
    `choose several` with a component name or words describing its purpose. The search matches
    all words regardless of case across names, [aliases](packages/theme/bin/component-aliases.json),
    selectors and `useWhen`. Try `modal` for Dialog or `color picker` for ColorField in the CLI
-   or gallery. Run `node tools/find-component.mjs --spec Button` with a matching name to read
+   or gallery. Run `node tools/find-component.mjs --full-text maxVisible` to include all
+   catalog text and code examples. Use `node tools/find-component.mjs --spec Button` to read
    the full Markdown entry, including usage rules, keyboard behavior and examples.
    For code alone, run `node tools/find-component.mjs --example html Button` or
    `node tools/find-component.mjs --example react Button` with a single catalog name.
@@ -55,6 +56,7 @@ Only gallery examples link back to GitHub.
 ```sh
 npm exec --offline -- s2g-find-component --list --json
 npm exec --offline -- s2g-find-component choose several
+npm exec --offline -- s2g-find-component --full-text maxVisible
 npm exec --offline -- s2g-find-component --token --s2g-surface
 npm exec --offline -- s2g-find-component --spec Button
 npm exec --offline -- s2g-find-component --example react Button

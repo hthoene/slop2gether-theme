@@ -6,13 +6,15 @@ only the local package and match all query words regardless of case.
 ```sh
 npm exec --offline -- s2g-find-component --list
 npm exec --offline -- s2g-find-component choose several
+npm exec --offline -- s2g-find-component --full-text maxVisible
 npm exec --offline -- s2g-find-token --list
 npm exec --offline -- s2g-find-token border control
 ```
 
 - Use `s2g-find-component --list` to see every component and its purpose in catalog order.
   Or search by name, alias, CSS selector or purpose. Try `modal` for Dialog or `color picker`
-  for ColorField. Use `--spec` with a matching name for markup, supported states and keyboard behavior.
+  for ColorField. Add `--full-text` to include the full Markdown entries and code examples.
+  Each matching component appears once. Use `--spec` with a matching name to read its entry.
 - Use `s2g-find-token --list` to see every public theme variable in declaration order.
   Or search by name with or without the `--s2g-` prefix. Results show shared and mode-specific
   defaults and any conditions that apply. Use `--component` for component-specific variables.
