@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   Button,
   DescriptionList,
@@ -99,30 +99,63 @@ function settingValue(settings: Settings, field: keyof Settings) {
   return value ? <bdi style={{ whiteSpace: 'pre-wrap' }}>“{value}”</bdi> : <em>Empty</em>;
 }
 
-type ChangesProps = { fields: (keyof Settings)[]; saved: Settings; draft: Settings };
+type ChangesProps = SectionProps & {
+  fields: (keyof Settings)[];
+  saved: Settings;
+  focusSection: () => void;
+};
 
-function SettingsChanges({ fields, saved, draft }: ChangesProps) {
+function SettingsChanges({ fields, saved, draft, edit, focusSection }: ChangesProps) {
+  const list = useRef<HTMLDListElement>(null);
+  const pendingFocus = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    const index = pendingFocus.current;
+    if (index === null) return;
+    pendingFocus.current = null;
+    const buttons = list.current?.querySelectorAll('button');
+    const next = buttons?.[index] ?? buttons?.[index - 1];
+    if (next) next.focus();
+    else focusSection();
+  }, [fields, focusSection]);
+
   if (!fields.length) return null;
 
   return (
     <Disclosure summary="Review changes">
       <DescriptionList
-        items={fields.map((field) => ({
+        ref={list}
+        items={fields.map((field, index) => ({
           id: field,
           label: labels[field],
           value: (
-            <ResponsiveGrid
-              style={{ '--s2g-grid-min-width': '9rem', '--s2g-grid-gap': 'var(--s2g-space-2)' }}
-            >
-              <div>
-                <Typography variant="caption">Saved</Typography>
-                {settingValue(saved, field)}
-              </div>
-              <div>
-                <Typography variant="caption">New</Typography>
-                {settingValue(draft, field)}
-              </div>
-            </ResponsiveGrid>
+            <Stack direction="row" gap="small">
+              <ResponsiveGrid
+                style={{
+                  flex: '1 1 16rem',
+                  '--s2g-grid-min-width': '7rem',
+                  '--s2g-grid-gap': 'var(--s2g-space-2)',
+                }}
+              >
+                <div>
+                  <Typography variant="caption">Saved</Typography>
+                  {settingValue(saved, field)}
+                </div>
+                <div>
+                  <Typography variant="caption">New</Typography>
+                  {settingValue(draft, field)}
+                </div>
+              </ResponsiveGrid>
+              <Button
+                aria-label={`Revert ${labels[field]} to saved value`}
+                onClick={() => {
+                  pendingFocus.current = index;
+                  edit({ [field]: saved[field] });
+                }}
+              >
+                Revert
+              </Button>
+            </Stack>
           ),
         }))}
       />
@@ -183,7 +216,13 @@ export function SettingsPage() {
             },
           ]}
         />
-        <SettingsChanges fields={fields} saved={saved} draft={draft} />
+        <SettingsChanges
+          fields={fields}
+          saved={saved}
+          draft={draft}
+          edit={edit}
+          focusSection={focusSection}
+        />
         <FormSaveBar
           dirty={changes > 0}
           savedLabel={discarded ? 'Changes discarded' : undefined}
