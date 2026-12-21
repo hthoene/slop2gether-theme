@@ -1,17 +1,17 @@
 # LineChart
 
-Show a single measurement over time. Use [BarChart](bar-chart.md) to compare categories.
-Give the series a visible caption and pair every time with its value and unit in a description
-list. The list wraps into fewer columns on narrow screens. Reading it requires no pointer,
-keyboard interaction or color perception.
+Show a trend over time or compare named series in the same unit. Use
+[BarChart](bar-chart.md) to compare categories. Keep the caption, readings and gaps visible.
+Use a small number of lines so readers can follow them across intersections. Give each line a
+distinct stroke and marker, then repeat both in its column header.
 
 ## HTML
 
-Load `base.css` and `components/line-chart.css`. Keep the decorative plot hidden from assistive
-technology. Its first and last times and upper and lower bounds frame the SVG. Position each
-point by elapsed time from the start and distance down from the upper bound as percentages
-of the respective ranges. Connect adjacent readings only. Keep missing times in the list
-with an explicit missing value and leave a gap in the line.
+Load `base.css` and `components/line-chart.css`. Hide the decorative plot and legend samples
+from assistive technology. Position points by elapsed time and distance down from the upper
+bound as percentages of the shared ranges. Connect adjacent readings only. Use matching
+`data-series` numbers on plot groups and legend samples. Keep row and column headers in a
+focusable scroll region so the values remain accessible on narrow screens.
 
 ```html
 <div data-s2g-theme="keynote">
@@ -25,28 +25,61 @@ with an explicit missing value and leave a gap in the line.
           <line x2="100%" y1="50%" y2="50%" />
           <line x2="100%" y1="100%" y2="100%" />
         </g>
-        <line x1="0%" y1="80%" x2="25%" y2="30%" />
-        <line x1="25%" y1="30%" x2="100%" y2="60%" />
-        <circle cx="0%" cy="80%" r="4" />
-        <circle cx="25%" cy="30%" r="4" />
-        <circle cx="100%" cy="60%" r="4" />
+        <g data-series="1">
+          <line x1="0%" y1="80%" x2="25%" y2="30%" />
+          <line x1="25%" y1="30%" x2="100%" y2="60%" />
+          <circle cx="0%" cy="80%" r="4" />
+          <circle cx="25%" cy="30%" r="4" />
+          <circle cx="100%" cy="60%" r="4" />
+        </g>
+        <g data-series="2">
+          <line x1="0%" y1="50%" x2="25%" y2="40%" />
+          <rect x="0%" y="50%" width="8" height="8" transform="translate(-4 -4)" />
+          <rect x="25%" y="40%" width="8" height="8" transform="translate(-4 -4)" />
+        </g>
       </svg>
       <div><bdi>09:00</bdi><bdi>13:00</bdi></div>
     </div>
-    <dl>
-      <div>
-        <dt><bdi>09:00</bdi></dt>
-        <dd><bdi>2 °C</bdi></dd>
-      </div>
-      <div>
-        <dt><bdi>10:00</bdi></dt>
-        <dd><bdi>7 °C</bdi></dd>
-      </div>
-      <div>
-        <dt><bdi>13:00</bdi></dt>
-        <dd><bdi>4 °C</bdi></dd>
-      </div>
-    </dl>
+    <section aria-label="Outdoor temperature" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Time</th>
+            <th scope="col">
+              <svg aria-hidden="true" width="36" height="14" data-series="1">
+                <line x2="100%" y1="50%" y2="50%" />
+                <circle cx="50%" cy="50%" r="4" />
+              </svg>
+              Today
+            </th>
+            <th scope="col">
+              <svg aria-hidden="true" width="36" height="14" data-series="2">
+                <line x2="100%" y1="50%" y2="50%" />
+                <rect x="50%" y="50%" width="8" height="8" transform="translate(-4 -4)" />
+              </svg>
+              Yesterday
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">09:00</th>
+            <td>2 °C</td>
+            <td>5 °C</td>
+          </tr>
+          <tr>
+            <th scope="row">10:00</th>
+            <td>7 °C</td>
+            <td>6 °C</td>
+          </tr>
+          <tr>
+            <th scope="row">13:00</th>
+            <td>4 °C</td>
+            <td>No data</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
   </figure>
 </div>
 ```
@@ -57,15 +90,25 @@ with an explicit missing value and leave a gap in the line.
 import { LineChart } from '@slop2gether/react/line-chart';
 
 export function Temperature() {
+  const today = [
+    { time: 9, label: '09:00', value: 2 },
+    { time: 10, label: '10:00', value: 7 },
+    { time: 13, label: '13:00', value: 4 },
+  ];
+  const yesterday = [
+    { time: 9, label: '09:00', value: 5 },
+    { time: 10, label: '10:00', value: 6 },
+    { time: 13, label: '13:00', value: null },
+  ];
+
   return (
     <LineChart
       label="Outdoor temperature"
       min={0}
       max={10}
-      items={[
-        { time: 9, label: '09:00', value: 2 },
-        { time: 10, label: '10:00', value: 7 },
-        { time: 13, label: '13:00', value: 4 },
+      series={[
+        { label: 'Today', items: today },
+        { label: 'Yesterday', items: yesterday },
       ]}
       formatValue={(value) => `${value} °C`}
     />
@@ -73,15 +116,22 @@ export function Temperature() {
 }
 ```
 
-- Supply unique numeric times in a consistent unit and localized labels that distinguish
-  each timestamp. The chart ignores nonfinite times, sorts chronologically and preserves
-  unequal intervals. A single time sits in the middle.
-- Optional finite `min` and `max` extend the vertical scale to compare periods consistently.
-  The range always includes all finite values. A constant series with no extra range is
-  centered. Use `formatValue` for readings and scale labels.
-- Supply `null` for a missing reading. Missing and nonfinite values break the line and display
-  `missingLabel` (default `No data`). With no finite readings only the caption and list remain.
-  An empty series renders nothing.
+- For one trend, pass `items={today}` in place of `series`. The chart pairs each timestamp
+  with its reading in a description list that wraps on narrow screens.
+- For comparisons, supply distinct series labels. The first four lines use circles, squares,
+  triangles and diamonds with different strokes. Further lines have numbered markers.
+  Localize the first column with `timeLabel` (default `Time`).
+- Supply unique numeric times per series with a consistent unit and localized labels.
+  The chart ignores nonfinite times, sorts all timestamps together and preserves unequal
+  intervals. The first label for each time wins. A single time sits in the middle.
+- Optional finite `min` and `max` extend the shared vertical scale. The range always includes
+  all finite values. A constant value with no extra range is centered. Use `formatValue`
+  for readings and scale labels.
+- Supply `null` for a missing reading. Nonfinite values and times present only in other series
+  also break the affected line and display `missingLabel` (default `No data`). With no finite
+  readings the chart omits the plot. With no valid times it renders nothing.
 - Native attributes and the ref target the `figure`. Override `--s2g-line-chart-height`
-  (plot height), `--s2g-line-chart-width` (stroke width), `--s2g-line-chart-color`
-  (line and points) and `--s2g-line-chart-grid` (guide color) locally or on an ancestor.
+  (plot height), `--s2g-line-chart-width` (stroke width), `--s2g-line-chart-grid` (guide color)
+  and `--s2g-line-chart-color` (default series color) locally or on an ancestor. Use
+  `--s2g-line-chart-second`, `--s2g-line-chart-third` and `--s2g-line-chart-fourth`
+  to change the corresponding series and legend samples together.

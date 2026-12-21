@@ -50,7 +50,7 @@
       stroke-width: var(--s2g-line-chart-width, 2.5px);
       fill: currentColor;
 
-      & > g {
+      & > g:not([data-series]) {
         stroke: var(--s2g-line-chart-grid, var(--s2g-border));
         stroke-width: var(--s2g-border-width);
       }
@@ -63,13 +63,108 @@
         forced-color-adjust: none;
         color: CanvasText;
 
-        & > g {
+        & > g:not([data-series]) {
           stroke: GrayText;
         }
       }
     }
+  }
 
-    &:dir(rtl) > svg {
+  & [data-series] {
+    color: var(--s2g-line-chart-color, var(--s2g-accent-text));
+    fill: currentColor;
+    stroke: none;
+
+    & > line {
+      stroke: currentColor;
+      stroke-width: var(--s2g-line-chart-width, 2.5px);
+    }
+
+    & > text {
+      font-size: var(--s2g-font-size-sm);
+      font-weight: var(--s2g-weight-bold);
+      paint-order: stroke;
+      stroke: var(--s2g-surface);
+      stroke-width: 4px;
+    }
+
+    &:where([data-series='2']) {
+      color: var(--s2g-line-chart-second, var(--s2g-attention-text));
+      stroke-dasharray: 7 4;
+    }
+
+    &:where([data-series='3']) {
+      color: var(--s2g-line-chart-third, var(--s2g-success));
+      stroke-dasharray: 2 3;
+    }
+
+    &:where([data-series='4']) {
+      color: var(--s2g-line-chart-fourth, var(--s2g-text));
+      stroke-dasharray: 8 3 2 3;
+    }
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      color: CanvasText;
+
+      & > text {
+        stroke: Canvas;
+      }
+    }
+  }
+
+  & > section {
+    overflow-x: auto;
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: var(--s2g-focus-offset);
+    }
+
+    & table {
+      inline-size: 100%;
+      border-spacing: 0;
+      font-size: var(--s2g-font-size-sm);
+    }
+
+    & :is(th, td) {
+      min-inline-size: 5ch;
+      padding: var(--s2g-space-2) 0;
+      text-align: end;
+      font-weight: var(--s2g-weight-semibold);
+
+      &:first-child {
+        color: var(--s2g-text-secondary);
+        font-weight: var(--s2g-weight-medium);
+        text-align: start;
+      }
+
+      & + * {
+        padding-inline-start: var(--s2g-space-2);
+      }
+    }
+
+    & thead th {
+      vertical-align: bottom;
+
+      & > svg {
+        display: block;
+        margin-inline-start: auto;
+        margin-block-end: var(--s2g-space-1);
+      }
+    }
+
+    & tbody :is(th, td) {
+      border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+    }
+  }
+
+  & > div:dir(rtl) > svg {
+    transform: scaleX(-1);
+
+    & text {
+      transform-box: fill-box;
+      transform-origin: center;
       transform: scaleX(-1);
     }
   }
