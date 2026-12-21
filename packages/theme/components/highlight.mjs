@@ -10,7 +10,11 @@ export function highlightPattern(query) {
   return new RegExp(`(${terms.map(escapeTerm).join('|')})`, 'iu');
 }
 
-function foldAccents(text, offsets) {
+export function foldAccents(text) {
+  return foldWithOffsets(text);
+}
+
+function foldWithOffsets(text, offsets) {
   let folded = '';
   let index = 0;
   for (const character of text) {
@@ -44,7 +48,7 @@ export function splitHighlights(text, query, options) {
 
 function splitMatches(text, matches, ignoreAccents) {
   const offsets = ignoreAccents ? [0] : undefined;
-  const source = ignoreAccents ? foldAccents(text, offsets) : text;
+  const source = ignoreAccents ? foldWithOffsets(text, offsets) : text;
   const parts = [];
   let start = 0;
   let end = 0;

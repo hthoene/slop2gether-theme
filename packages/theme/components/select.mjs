@@ -1,3 +1,4 @@
+import { foldAccents } from './highlight.mjs';
 import { positionPopover } from './popover.mjs';
 
 let sequence = 0;
@@ -87,7 +88,8 @@ function trackList(button, list, close) {
   };
 }
 
-function keyboard(select, button, controls) {
+function keyboard(select, button, controls, ignoreAccents) {
+  const prepare = (text) => (ignoreAccents ? foldAccents(text) : text).toLocaleLowerCase();
   let prefix = '';
   let last = 0;
   button.onkeydown = (event) => {
@@ -112,14 +114,15 @@ function keyboard(select, button, controls) {
       const step = key === 'ArrowDown' ? 1 : -1;
       next = options[index + step] ?? (index < 0 ? options.at(-1) : undefined);
     } else if (key.length === 1 && !event.altKey) {
-      const letter = key.toLocaleLowerCase();
+      const letter = prepare(key);
+      if (!letter) return;
       prefix = (event.timeStamp - last > 600 || prefix === letter ? '' : prefix) + letter;
       last = event.timeStamp;
       const start = Math.max(0, index + (prefix.length === 1 ? 1 : 0));
       next = options
         .slice(start)
         .concat(options.slice(0, start))
-        .find((option) => option.label.toLocaleLowerCase().startsWith(prefix));
+        .find((option) => prepare(option.label).startsWith(prefix));
     } else return;
     event.preventDefault();
     if (next) {
@@ -147,7 +150,7 @@ function highlight(button, list, option) {
   row.scrollIntoView({ block: 'nearest' });
 }
 
-function picker(select, button, list) {
+function picker(select, button, list, ignoreAccents) {
   let current;
   let stop;
   function move(option) {
@@ -181,7 +184,7 @@ function picker(select, button, list) {
   }
   const active = () => (stop ? current : select.selectedOptions[0]);
   const open = () => !!stop;
-  keyboard(select, button, { active, open, move, close, show, choose });
+  keyboard(select, button, { active, open, move, close, show, choose }, ignoreAccents);
   button.onclick = () => (stop ? close() : show());
   list.onmousedown = (event) => event.preventDefault();
   list.onclick = (event) => {
@@ -247,7 +250,7 @@ function listen(select, button, popup, update) {
   return events;
 }
 
-function mount(select) {
+function mount(select, ignoreAccents) {
   const doc = select.ownerDocument;
   const button = doc.createElement('button');
   const list = doc.createElement('span');
@@ -268,7 +271,7 @@ function mount(select) {
   select.tabIndex = -1;
   select.setAttribute('aria-hidden', 'true');
   button.tabIndex = Number(tabIndex ?? 0);
-  const popup = picker(select, button, list);
+  const popup = picker(select, button, list, ignoreAccents);
   function update() {
     sync(select, button, list);
     popup.update();
@@ -296,7 +299,7 @@ function copy(element, name, value) {
   else element.setAttribute(name, value);
 }
 
-export function connectSelect(select) {
+export function connectSelect(select, { ignoreAccents = false } = {}) {
   const win = select.ownerDocument.defaultView;
   const colors = win.matchMedia('(forced-colors: active)');
   const native = win.CSS.supports('(appearance: base-select) and selector(::picker(select))');
@@ -304,6 +307,7 @@ export function connectSelect(select) {
   function update() {
     const useNative =
       native &&
+      !ignoreAccents &&
       !colors.matches &&
       !isReadOnly(select) &&
       !select.querySelector('option:disabled[data-disabled-reason]');
@@ -311,7 +315,7 @@ export function connectSelect(select) {
       fallback?.destroy();
       fallback = undefined;
     } else if (fallback) fallback.update();
-    else fallback = mount(select);
+    else fallback = mount(select, ignoreAccents);
   }
   colors.addEventListener('change', update);
   update();

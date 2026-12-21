@@ -53,6 +53,12 @@ provides a themed listbox in other browsers and uses system colors in forced col
 - **Interaction** — Click, tap or press Space to open. Use arrow keys, Home, End or type a prefix.
   In the fallback list, Enter or Space commits the focused option. Escape or Tab dismisses without
   committing. The checkmark stays on the current choice until you commit.
+- **Prefix search** — Pass `{ ignoreAccents: true }` as the second argument to `connectSelect`
+  or set `ignoreAccents` on React's `Select`. This uses the themed listbox even in browsers with
+  native picker styling. Type `mal` to reach “Málaga”. Matching ignores accents in both the
+  prefix and the option label. It skips disabled options and keeps labels and form values intact.
+  Typing selects immediately when closed and only moves focus when open. Repeat a letter to cycle
+  through matching options. Omit the option for the usual browser or fallback behavior.
 - **Updates** — Call `picker.update()` after changing values, labels or options in code and
   `picker.disconnect()` before removing the select. Keep the helper loaded for single-row dropdowns.
   Without JavaScript, browsers without picker styling can only provide their platform menu.

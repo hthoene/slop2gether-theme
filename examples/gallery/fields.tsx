@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Button, FormField, PasswordField, Select, Textarea, TextField } from '@slop2gether/react';
+import {
+  Button,
+  FormField,
+  PasswordField,
+  Select,
+  Switch,
+  Textarea,
+  TextField,
+} from '@slop2gether/react';
 
 const fields = {
   TextField: { label: 'Project name', error: 'This name is taken. Try another.' },
@@ -30,6 +38,7 @@ function StateSelect({ type, state, setState }: StateSelectProps) {
 
 export function FieldDemo({ type }: { type: keyof typeof fields }) {
   const [state, setState] = useState('Editable');
+  const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [submitted, setSubmitted] = useState<string>();
   const [maxHeight, setMaxHeight] = useState('8rem');
   const [threshold, setThreshold] = useState('5');
@@ -43,6 +52,18 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
   const controls = (
     <div className="field-demo">
       <StateSelect type={type} state={state} setState={setState} />
+      {type === 'Select' && (
+        <>
+          <label className="row">
+            Ignore accents
+            <Switch
+              checked={ignoreAccents}
+              onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+            />
+          </label>
+          <p>Turn on “Ignore accents” and type “mal” in the dropdown to reach Málaga.</p>
+        </>
+      )}
       {type === 'Textarea' && (
         <label className="row">
           Max height
@@ -102,10 +123,15 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
             characterCount={characterCount}
           />
         ) : (
-          <Select {...props} name="visibility" defaultValue="team">
+          <Select {...props} name="visibility" defaultValue="team" ignoreAccents={ignoreAccents}>
             <optgroup label="Workspace">
               <option value="private">Only me</option>
               <option value="team">Team only</option>
+            </optgroup>
+            <optgroup label="Regional teams">
+              <option value="madrid">Madrid</option>
+              <option value="malaga">Málaga</option>
+              <option value="montreal">Montréal</option>
             </optgroup>
             <optgroup label="External">
               <option value="guests" disabled data-disabled-reason="Invite a guest first.">
