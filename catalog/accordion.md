@@ -35,9 +35,9 @@ optional section.
 
 For optional **Expand all** and **Collapse all** actions, omit the shared name and put two
 `type="button"` [buttons](button.md) in a `.s2g-accordion-actions` div before the first
-section. Set `open` on each direct `details` child without replacing its content. Leave
-nested groups alone. Keep focus on the button and use `aria-disabled` to indicate when
-its action would have no effect.
+section. Change `open` only on direct `details` children without `hidden` or `inert`. Leave
+nested groups alone. Keep focus on the button and set `aria-disabled` when its action would
+have no effect. If no sections are available, disable both actions.
 
 ## React
 
@@ -83,3 +83,7 @@ sections unchanged and keep their usual behavior inside section content.
 
 Set `expansionControls` to show both actions when `multiple` is enabled and there are at
 least two sections. Use `expandAllLabel` and `collapseAllLabel` to translate the buttons.
+
+Heading navigation and both actions skip `hidden` and `inert` items. To temporarily hide a
+section, set `hidden` and keep its ID stable. Expanding or collapsing all other sections
+preserves the hidden section’s open state and input values.
