@@ -21,9 +21,10 @@ top of the scale. Connect neighbors only. Draw isolated readings with
         <span
           class="s2g-sparkline"
           role="img"
-          aria-label="Orders rose from 4 to 9 over six days. Day three is missing. Target 7"
+          aria-label="Orders rose from 4 to 9 over six days. Day three is missing. Target 7. Range 6–8"
         >
           <svg aria-hidden="true">
+            <rect data-target-range="" width="100%" y="20%" height="40%"></rect>
             <line data-target="" x2="100%" y1="40%" y2="40%"></line>
             <line x1="0%" y1="100%" x2="20%" y2="60%"></line>
             <line x1="60%" y1="20%" x2="80%" y2="40%"></line>
@@ -31,7 +32,7 @@ top of the scale. Connect neighbors only. Draw isolated readings with
           </svg>
         </span>
       </span>
-      <span class="s2g-metric-comparison">Target 7</span>
+      <span class="s2g-metric-comparison">Target 7 · Range 6–8</span>
     </dd>
   </dl>
 </div>
@@ -47,12 +48,13 @@ export function OrdersToday() {
   return (
     <Metric
       label="Orders today"
-      comparison={{ text: 'Target 7' }}
+      comparison={{ text: 'Target 7 · Range 6–8' }}
       value={
         <>
           9{' '}
           <Sparkline
             values={[4, 6, null, 8, 7, 9]}
+            targetRange={{ label: 'Range', lower: 6, upper: 8 }}
             target={{ label: 'Target', value: 7 }}
             label="Orders rose from 4 to 9 over six days. Day three is missing."
           />
@@ -76,8 +78,14 @@ export function OrdersToday() {
 - Pass `target={{ label, value }}` to draw a dotted line behind the trend. A finite target
   extends the scale when needed. React appends the target label and value to the image name.
   Use `formatValue` to include units or localize the number. Show the target beside the metric
-  for sighted readers. In HTML, place the `data-target` line first and include the target in
+  for sighted readers. In HTML, place the `data-target` line before the readings and include it in
   `aria-label`. Override `--s2g-sparkline-target` (default `--s2g-text`) to change its color.
+- Pass `targetRange={{ label, lower, upper }}` alone or with `target` to shade a band behind
+  the lines. Both limits must be finite with `lower < upper`. React ignores invalid ranges.
+  Valid limits extend the scale as needed and appear with the range label in the image name
+  using `formatValue`. Show both limits beside the metric. In HTML, draw the `data-target-range`
+  rectangle first and include the range in `aria-label`. Override `--s2g-sparkline-target-range`
+  (default `--s2g-text-secondary`) to change the band color.
 - Supply a localized `label` summarizing the trend, period and gaps. It names the image
   for assistive technology. The graphic has no tab stop. Native attributes and the ref
   target the outer `span`.

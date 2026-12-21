@@ -16,6 +16,18 @@
     overflow: visible;
     fill: currentColor;
 
+    & > rect[data-target-range] {
+      color: var(--s2g-sparkline-target-range, var(--s2g-text-secondary));
+      fill: currentColor;
+      fill-opacity: 0.14;
+      stroke: currentColor;
+      stroke-width: 1px;
+
+      @media (forced-colors: active) {
+        color: CanvasText;
+      }
+    }
+
     & > line {
       stroke: currentColor;
       stroke-width: var(--s2g-sparkline-width, 2px);
