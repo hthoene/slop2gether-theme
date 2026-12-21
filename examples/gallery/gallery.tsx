@@ -302,9 +302,14 @@ function useGalleryFilters() {
 
 const resetIcon = 'M3 5v6h6 M3 11a9 9 0 1 1 2 7';
 
-type ExampleCardProps = { card: Card; current: boolean; hidden: boolean };
+type ExampleCardProps = {
+  card: Card;
+  current: boolean;
+  hidden: boolean;
+  direction: string;
+};
 
-function ExampleCard({ card, current, hidden }: ExampleCardProps) {
+function ExampleCard({ card, current, hidden, direction }: ExampleCardProps) {
   const [reset, setReset] = useState(0);
   const label = `Reset ${card.name} example`;
 
@@ -332,7 +337,9 @@ function ExampleCard({ card, current, hidden }: ExampleCardProps) {
         </IconButton>
       </div>
       <p>{card.useWhen}</p>
-      <card.render key={reset} />
+      <div dir={direction}>
+        <card.render key={reset} />
+      </div>
       <ComponentImports name={card.name} spec={card.spec} />
     </article>
   );
@@ -341,10 +348,11 @@ function ExampleCard({ card, current, hidden }: ExampleCardProps) {
 type ResultsProps = {
   filters: ReturnType<typeof useGalleryFilters>;
   width: string;
+  direction: string;
   reset: number;
 };
 
-function Results({ filters, width, reset }: ResultsProps) {
+function Results({ filters, width, direction, reset }: ResultsProps) {
   const { filter, setFilter, matches, target } = filters;
   return (
     <>
@@ -366,6 +374,7 @@ function Results({ filters, width, reset }: ResultsProps) {
             <ExampleCard
               key={card.name}
               card={card}
+              direction={direction}
               current={target === card}
               hidden={!matches.has(card)}
             />
@@ -380,6 +389,7 @@ function Gallery() {
   const [mode, setMode] = useState('keynote');
   const [systemTheme, setSystemTheme] = useState('keynote');
   const filters = useGalleryFilters();
+  const [direction, setDirection] = useState('ltr');
   const [width, setWidth] = useState('auto');
   const [reset, setReset] = useState(0);
 
@@ -401,6 +411,15 @@ function Gallery() {
             onChange={(event) => filters.setQuery(event.target.value)}
           />
           <div className="row">
+            <SegmentedControl
+              label="Example text direction"
+              value={direction}
+              onValueChange={setDirection}
+              items={[
+                { value: 'ltr', label: 'LTR' },
+                { value: 'rtl', label: 'RTL' },
+              ]}
+            />
             <Select
               aria-label="Maximum card width"
               value={width}
@@ -420,7 +439,7 @@ function Gallery() {
         <Disclosure className="theme-settings" summary="Customize card spacing and corners">
           <ThemePreview key={reset} />
         </Disclosure>
-        <Results filters={filters} width={width} reset={reset} />
+        <Results filters={filters} width={width} direction={direction} reset={reset} />
       </div>
     </div>
   );
