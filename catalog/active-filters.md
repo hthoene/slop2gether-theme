@@ -1,6 +1,6 @@
 # ActiveFilters
 
-Show the criteria currently narrowing a result set. Use one button per filter so the whole
+Show the criteria currently narrowing a result set. Use one button per removable filter so the
 label and the cross activate the same action. Load `components/active-filters.css` with the base.
 
 ```html
@@ -16,6 +16,21 @@ label and the cross activate the same action. Load `components/active-filters.cs
       </button>
     </li>
     <li>
+      <span data-fixed>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <rect x="3" y="7" width="10" height="7" rx="1.5" />
+          <path d="M5 7V5a3 3 0 0 1 6 0v2" />
+        </svg>
+        <span>Fixed: Design team</span>
+      </span>
+    </li>
+    <li>
       <button type="button" aria-label="Remove filter: Assigned to me">
         <span>Assigned to me</span>
         <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
@@ -24,7 +39,7 @@ label and the cross activate the same action. Load `components/active-filters.cs
       </button>
     </li>
     <li role="none">
-      <button type="button" data-clear-all>Clear all filters</button>
+      <button type="button" data-clear-all>Clear optional filters</button>
     </li>
   </ul>
 </div>
@@ -33,30 +48,35 @@ label and the cross activate the same action. Load `components/active-filters.cs
   filters.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (!button.hasAttribute('data-clear-all')) {
-      const item = button.parentElement;
-      const next = item.nextElementSibling?.querySelector('button:not([data-clear-all])');
-      const neighbor = next ?? item.previousElementSibling?.querySelector('button');
+    const removable = Array.from(filters.querySelectorAll('button:not([data-clear-all])'));
+    if (button.hasAttribute('data-clear-all')) {
+      for (const filter of removable) filter.parentElement.remove();
+    } else {
+      const index = removable.indexOf(button);
+      const neighbor = removable[index + 1] ?? removable[index - 1];
+      button.parentElement.remove();
       if (neighbor) {
         neighbor.focus();
-        item.remove();
         return;
       }
     }
     document.getElementById('task-search').focus();
-    filters.remove();
+    filters.querySelector('[data-clear-all]')?.parentElement.remove();
+    if (!filters.children.length) filters.remove();
   });
 </script>
 ```
 
 - **Names** — Give the list a distinct name. Include the action and the full visible filter
   label in each button name. Include the field in the label if two values could look alike.
-- **Keyboard** — Tab and Shift+Tab move between buttons. Enter or Space removes the focused
-  filter or activates the optional **Clear all filters** button. After a single removal, focus
-  the next filter or the previous one at the end. Skip the clear button when moving focus.
-  Return focus to the search or filter control after clearing all or removing the last filter.
-- **States** — Remove the matching criterion from the query and update the results. Omit the
-  list when empty. Announce changing result counts with `role="status"`.
+- **Fixed filters** — Use static text with `data-fixed`. Include the fixed status in the text
+  so it is available without the lock icon. Keep these criteria in the query when clearing.
+- **Keyboard** — Tab and Shift+Tab move between buttons. Enter or Space activates a button.
+  After removal, focus the next removable filter or the previous one at the end. Skip fixed
+  filters and the clear button. Return focus to the search or filter control after clearing
+  or removing the last optional filter.
+- **States** — Update the query and results after removal. Hide the clear button when only fixed
+  filters remain. Omit an empty list. Announce changing result counts with `role="status"`.
 - **Layout** — Filters wrap across rows. Keep the span so long labels can wrap beside the
   fixed-size icon. Adjust `--s2g-active-filters-gap` and `--s2g-active-filters-radius` locally.
 
@@ -64,12 +84,13 @@ label and the cross activate the same action. Load `components/active-filters.cs
 
 ```tsx
 import { useRef, useState } from 'react';
-import { ActiveFilters, SearchField } from '@slop2gether/react';
+import { type ActiveFilter, ActiveFilters, SearchField } from '@slop2gether/react';
 
 export function TaskFilters() {
   const search = useRef<HTMLInputElement>(null);
-  const [filters, setFilters] = useState([
+  const [filters, setFilters] = useState<ActiveFilter[]>([
     { id: 'status', label: 'Open' },
+    { id: 'team', label: 'Design team', fixed: true },
     { id: 'owner', label: 'Assigned to me' },
   ]);
 
@@ -80,7 +101,7 @@ export function TaskFilters() {
         aria-label="Active task filters"
         filters={filters}
         onRemove={(id) => setFilters(filters.filter((filter) => filter.id !== id))}
-        onClearAll={() => setFilters([])}
+        onClearAll={setFilters}
         emptyFocusRef={search}
       />
     </>
@@ -88,9 +109,12 @@ export function TaskFilters() {
 }
 ```
 
-Use a unique, stable string `id` per filter. `onRemove` receives that ID. Pass `onClearAll` to
-show one extra button whenever the list has filters. It calls `onClearAll` once without calling
-`onRemove`. Use `clearAllLabel` to translate “Clear all filters”. Keep the
-`emptyFocusRef` target mounted and focusable throughout removal. Localize the default
-“Remove filter: …” with `removeLabel={(filter) => ...}`. Native props and the forwarded
-ref target the list. When `filters` is empty, the component renders nothing.
+Use a unique, stable string `id` per filter. `onRemove` receives that ID. Mark permanent
+criteria with `fixed: true`. Pass `onClearAll` to show a clear button while any filter is
+removable. It receives the remaining fixed filters in order (an empty array if none are fixed)
+without calling `onRemove`. Store that array and reset any separate search terms.
+
+Use `fixedLabel` and `removeLabel` to format “Fixed: …” and “Remove filter: …” from each filter.
+`clearAllLabel` overrides “Clear optional filters” or, without fixed filters, “Clear all filters”.
+Keep the `emptyFocusRef` target mounted and focusable throughout removal. Native props and the
+forwarded ref target the list. When `filters` is empty, the component renders nothing.
