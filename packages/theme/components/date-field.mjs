@@ -132,7 +132,8 @@ function showConflict(button, message) {
   };
 }
 
-function previewDetails(date, { getRangePreview, dayCount, rangeConflict, disabledReason }, error) {
+function previewDetails(date, options, error) {
+  const { getRangePreview, dayCount, rangeConflict, disabledReason, rangeLimitMessages } = options;
   const candidate = date && getRangePreview(date);
   if (!candidate) return {};
   const blocked = candidate.disabledDate;
@@ -142,13 +143,15 @@ function previewDetails(date, { getRangePreview, dayCount, rangeConflict, disabl
     return { conflict: rangeConflict(blocked, reason).trim() };
   }
   const range = validRange(date, candidate, error);
+  if (!range) return {};
+  if (candidate.limit) return { conflict: rangeLimitMessages?.[candidate.limit]?.trim() };
   const format = typeof dayCount === 'function' ? dayCount : formatDayCount;
-  const days = dayCount && range ? calendarRangeDays(range) : undefined;
+  const days = dayCount ? calendarRangeDays(range) : undefined;
   return { range, count: days === undefined ? '' : format(days, true) };
 }
 
 function connectDayFeedback({ cells, reasons, preview }, options, error, output) {
-  const { rangeConflict } = options;
+  const showConflicts = options.rangeConflict || options.rangeLimitMessages;
   let hovered;
   let focused;
   let clearConflict;
@@ -175,7 +178,7 @@ function connectDayFeedback({ cells, reasons, preview }, options, error, output)
     };
     button.onblur = () => {
       focused = undefined;
-      show(rangeConflict || reasons.has(hovered) ? hovered : undefined);
+      show(showConflicts || reasons.has(hovered) ? hovered : undefined);
     };
     cell.onpointermove = (event) => {
       if (event.pointerType === 'touch' || hovered === date) return;
@@ -185,7 +188,7 @@ function connectDayFeedback({ cells, reasons, preview }, options, error, output)
     cell.onpointerleave = () => {
       if (hovered !== date) return;
       hovered = undefined;
-      show(rangeConflict || reasons.has(focused) ? focused : undefined);
+      show(showConflicts || reasons.has(focused) ? focused : undefined);
     };
   }
 }
@@ -288,14 +291,15 @@ function renderCalendar(input, panel, calendarOptions = {}) {
         <path d="m6 3 5 5-5 5" />
       </svg>`;
   }
-  const { getRangePreview, dayCount, rangeConflict } = calendarOptions;
+  const { getRangePreview, dayCount, rangeConflict, rangeLimitMessages } = calendarOptions;
+  const showConflicts = rangeConflict || rangeLimitMessages;
   const output =
-    !input.value && getRangePreview && (dayCount || rangeConflict)
+    !input.value && getRangePreview && (dayCount || showConflicts)
       ? input.ownerDocument.createElement('output')
       : null;
   if (output) {
     output.setAttribute('aria-atomic', 'true');
-    if (rangeConflict) output.dataset.rangeConflict = '';
+    if (showConflicts) output.dataset.rangeConflict = '';
     calendar.append(output);
   }
   const todayButton = todayLabel ? input.ownerDocument.createElement('button') : null;

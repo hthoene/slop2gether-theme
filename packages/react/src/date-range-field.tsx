@@ -16,7 +16,10 @@ export type DateRange = { start: string; end: string };
 export type DateRangePreset = DateRange & { label: string; disabledReason?: string };
 
 export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
-  Omit<DateFieldCalendarOptions, 'getEmptyFocusDate' | 'getRange' | 'getRangePreview'> & {
+  Omit<
+    DateFieldCalendarOptions,
+    'getEmptyFocusDate' | 'getRange' | 'getRangePreview' | 'rangeLimitMessages'
+  > & {
     value: DateRange;
     onValueChange: (range: DateRange) => void;
     presets?: readonly DateRangePreset[];
@@ -28,6 +31,7 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     startName?: string;
     endName?: string;
     orderError?: string;
+    previewDayLimits?: boolean;
     minDays?: number;
     minDaysError?: string;
     maxDays?: number;
@@ -93,6 +97,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       orderError = 'Choose an end date on or after the start date.',
       dayCount,
       rangeConflict,
+      previewDayLimits,
       minDays,
       minDaysError = `Choose at least ${minDays} calendar days, including both dates.`,
       maxDays,
@@ -123,6 +128,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
     const rules = { min, max, minDays, maxDays, isDateDisabled, checkInteriorDates };
     const { issue, days, disabledDate } = getRangeDetails(value, rules);
     const pending = Boolean(value.start) !== Boolean(value.end);
+    const limitMessages = { tooShort: minDaysError, tooLong: maxDaysError };
     const fieldProps = {
       getRange: () => (issue ? undefined : value),
       getRangePreview(date: string) {
@@ -130,8 +136,15 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
         const range = { start: value.start || date, end: value.end || date };
         const details = getRangeDetails(range, rules);
         if (!details.issue) return range;
+        if (previewDayLimits && (details.issue === 'tooShort' || details.issue === 'tooLong')) {
+          return { ...range, limit: details.issue } as const;
+        }
         if (details.disabledDate) return { disabledDate: details.disabledDate };
       },
+      rangeLimitMessages:
+        pending && previewDayLimits && (isDayLimit(minDays) || isDayLimit(maxDays))
+          ? limitMessages
+          : undefined,
       rangeConflict: pending && checkInteriorDates && isDateDisabled ? rangeConflict : undefined,
       dayCount: value.start || value.end ? dayCount : undefined,
       form: group.form,
@@ -152,8 +165,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
     };
     let error = '';
     if (issue === 'order') error = orderError;
-    if (issue === 'tooShort') error = minDaysError;
-    if (issue === 'tooLong') error = maxDaysError;
+    if (issue === 'tooShort' || issue === 'tooLong') error = limitMessages[issue];
     if (disabledDate) {
       if (typeof disabledDateError === 'string') {
         error = disabledDateError;
