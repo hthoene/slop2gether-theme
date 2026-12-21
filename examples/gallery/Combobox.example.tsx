@@ -58,10 +58,12 @@ function ComboboxDemo() {
           name="departure"
           value={departure}
           onValueChange={setDeparture}
+          clearLabel="Clear departure airport"
+          placeholder="Search by city or airport"
           listLabel="Departure airports"
         />
       </FormField>
-      <p role="status">Departure code: {departure}</p>
+      <p role="status">Departure code: {departure || 'None selected'}</p>
       <p>
         Type “Portland” or “JFK”. Search starts after a 300 ms pause. Try “zzz” for no matches or
         “error” for a failed search.
@@ -77,6 +79,7 @@ function ComboboxDemo() {
           errorMessage="Airport search failed. Try another city or code."
           value={destination}
           onValueChange={setDestination}
+          clearLabel="Clear destination airport"
           placeholder="Search by city or airport code"
           listLabel="Destination airports"
         />

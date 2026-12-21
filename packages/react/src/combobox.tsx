@@ -43,6 +43,7 @@ export type ComboboxProps = Pick<
   ResultLabels & {
     value: string;
     onValueChange: (value: string) => void;
+    clearLabel?: string;
     toggleLabel?: string;
   };
 
@@ -265,6 +266,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     className,
     style,
     name,
+    clearLabel,
     toggleLabel = 'Toggle options',
     listLabel,
     unavailableLabel,
@@ -298,6 +300,23 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   return (
     <div className={classes('s2g-combobox', className)} style={style}>
       <SearchInput controls={controls} field={field} />
+      {clearLabel?.trim() && value && !locked && (
+        <button
+          type="button"
+          data-clear=""
+          aria-label={clearLabel}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            close();
+            input.current!.focus();
+            onValueChange('');
+          }}
+        >
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+            <path d="M4 4l8 8M12 4l-8 8" strokeWidth="1.75" strokeLinecap="round" />
+          </svg>
+        </button>
+      )}
       <button
         type="button"
         aria-label={toggleLabel}
