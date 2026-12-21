@@ -16,6 +16,10 @@ export function ActionMenuDemo() {
 
   return (
     <div className="bar" style={{ alignItems: 'end' }}>
+      <p>
+        Type <strong>ex</strong> for Export as or repeat <strong>e</strong> to cycle through
+        matches. In Export as, type <strong>pd</strong> for PDF document.
+      </p>
       <div style={{ flexBasis: '11em' }}>
         <strong>Studio notes</strong>
         <p>
@@ -33,7 +37,7 @@ export function ActionMenuDemo() {
           { value: 'updates', label: 'Get updates', checked: updates },
           {
             value: 'details',
-            label: 'Visible details',
+            label: 'Edit details',
             children: [
               { value: 'author', label: 'Show author', checked: author },
               { value: 'date', label: 'Show date', checked: date },

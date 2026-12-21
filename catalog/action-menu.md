@@ -55,9 +55,12 @@ behavior in your application before exposing menu roles. React supplies it below
 - Place the menu next to the button, keeping it inside the viewport on scroll and resize.
   Use the space above when there is too little room below and more above. Limit the height
   to the available space so long lists scroll locally.
-- Up and Down wrap. Home and End focus the first and last commands. A printable character
-  moves to the next label starting with it. Keep unavailable commands focusable and suppress
-  activation for `aria-disabled="true"`.
+- Up and Down wrap. Home and End focus the first and last commands. Keep unavailable commands
+  focusable and suppress activation for `aria-disabled="true"`.
+- Type the first few letters of a label to focus it without running the command. Repeat one
+  letter to cycle through matches. For example, type `d` to move between Duplicate and Delete,
+  or `de` to focus Delete. Match labels case-insensitively on the current level only, ignoring
+  shortcut hints. Start a new search after a 600 ms pause, navigation or reopening the menu.
 - For a regular command, click, tap, Enter or Space closes the menu and returns focus to the
   button before running the command. Escape dismisses the menu. Tab and Shift+Tab close and
   continue from the button in page order. Respect focus moving to another control on outside

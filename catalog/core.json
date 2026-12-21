@@ -56,7 +56,7 @@
     },
     {
       "name": "ActionMenu",
-      "useWhen": "Group actions with dividers, toggle settings and flag destructive commands in menus and submenus.",
+      "useWhen": "Group commands and toggles in menus and submenus with dividers, destructive actions and typeahead navigation.",
       "selector": ".s2g-action-menu",
       "spec": "action-menu.md"
     },
