@@ -19,6 +19,7 @@
 
   &::before {
     inset: 0;
+    border: var(--s2g-border-width) solid var(--s2g-danger);
     border-radius: inherit;
     background: var(--s2g-danger-soft);
     clip-path: polygon(
