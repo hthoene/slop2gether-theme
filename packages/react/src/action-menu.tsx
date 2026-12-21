@@ -11,7 +11,8 @@ import {
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Divider } from './divider.js';
-import { KeyboardShortcut, type KeyboardShortcutProps } from './keyboard-shortcut.js';
+import type { KeyboardShortcutProps } from './keyboard-shortcut.js';
+import { ShortcutHint, type Shortcut } from './shortcut-hint.js';
 import { matchLabel } from './typeahead.js';
 
 export type ActionMenuItem = {
@@ -19,7 +20,7 @@ export type ActionMenuItem = {
   label: string;
   variant?: 'destructive';
   separatorBefore?: boolean;
-  shortcut?: readonly string[];
+  shortcut?: Shortcut;
   checked?: boolean;
   children?: readonly MenuEntry[];
   backLabel?: string;
@@ -307,7 +308,7 @@ function renderCommand(
       }}
     >
       {label}
-      {!children && shortcut && <KeyboardShortcut keys={shortcut} labels={shortcutLabels} />}
+      {!children && shortcut && <ShortcutHint shortcut={shortcut} labels={shortcutLabels} />}
     </button>
   );
 }

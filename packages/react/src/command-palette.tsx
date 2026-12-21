@@ -12,15 +12,16 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
 import { Highlight } from './highlight.js';
-import { KeyboardShortcut, type KeyboardShortcutProps } from './keyboard-shortcut.js';
+import type { KeyboardShortcutProps } from './keyboard-shortcut.js';
 import { SearchField } from './search-field.js';
+import { ShortcutHint, type Shortcut } from './shortcut-hint.js';
 
 export type CommandPaletteItem = {
   value: string;
   label: string;
   keywords?: string;
   group?: string;
-  shortcut?: readonly string[];
+  shortcut?: Shortcut;
   disabled?: boolean;
   disabledReason?: string;
 };
@@ -211,7 +212,7 @@ function CommandResults({
             {reason || unavailableLabel}
           </small>
         ) : (
-          item.shortcut && <KeyboardShortcut keys={item.shortcut} labels={shortcutLabels} />
+          item.shortcut && <ShortcutHint shortcut={item.shortcut} labels={shortcutLabels} />
         )}
       </div>
     );

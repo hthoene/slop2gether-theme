@@ -30,7 +30,12 @@ const actions = [
     keywords: 'published',
     shortcut: ['Alt', '4'],
   },
-  { value: 'reverse', group: 'Sort', label: 'Reverse issue order' },
+  {
+    value: 'reverse',
+    group: 'Sort',
+    label: 'Reverse issue order',
+    shortcut: [['Ctrl', 'K'], ['R']],
+  },
 ];
 
 function CommandPaletteDemo() {
@@ -58,7 +63,7 @@ function CommandPaletteDemo() {
       <p>
         Choose “Show drafts” and reopen the palette to see why two commands are unavailable. Search
         for “status issues published” to find only sent issues. Screen readers announce “Alt key
-        plus 2” for “Show drafts”.
+        plus 2” for “Show drafts”. “Reverse issue order” shows a sample sequence without binding it.
       </p>
       <Button
         aria-haspopup="dialog"
@@ -74,7 +79,7 @@ function CommandPaletteDemo() {
         label="Newsletter commands"
         style={{ '--s2g-command-results-height': '19rem' }}
         items={commands}
-        shortcutLabels={{ keyNames: { Alt: 'Alt key' } }}
+        shortcutLabels={{ keyNames: { Alt: 'Alt key', Ctrl: 'Control' } }}
         recentValues={recent}
         onAction={run}
         onKeyDown={(event) => {

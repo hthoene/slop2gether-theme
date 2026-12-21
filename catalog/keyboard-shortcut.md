@@ -76,5 +76,5 @@ Use `labels.keyNames` to map visible symbols or abbreviations to localized spoke
 step. Keys without a matching name keep their displayed text. The keycaps stay unchanged.
 Localize the spoken “plus” with `labels.plus` and the visible and spoken “then” with `labels.then`.
 The ref, class and style target the outer `kbd`. For [ActionMenu](action-menu.md) and
-[CommandPalette](command-palette.md), pass a single combination as `shortcut` on each relevant item.
+[CommandPalette](command-palette.md), set each item’s `shortcut` to the same array as `keys` or `sequence`.
 Pass the same `labels` object as `shortcutLabels` on the menu or palette.

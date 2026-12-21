@@ -163,11 +163,12 @@ while the trimmed query is empty. The first occurrence wins. Unknown values are 
 disabled commands stay visible. Localize the heading with `recentLabel` (default “Recently used”).
 The application controls history, including its length, persistence and updates from shortcuts.
 
-Set `shortcut` to the keys of an existing application binding in display order. In HTML, place
+Use `shortcut: ['Alt', '2']` for one combination or `shortcut: [['Ctrl', 'K'], ['R']]` for
+Ctrl + K followed by R. Show only existing application bindings. In HTML, place
 the [KeyboardShortcut](keyboard-shortcut.md) after the label inside the option. The hint wraps
 below the label when space is tight. The palette registers no shortcuts or extra focus stops.
-Pass `shortcutLabels={{ keyNames: { Alt: 'Alt key' }, plus: 'plus' }}` to `CommandPalette` to
-localize spoken shortcuts in both recent and filtered results without changing the keycaps.
+Pass `shortcutLabels={{ keyNames: { Alt: 'Alt key' }, then: 'then' }}` to `CommandPalette` to
+localize spoken key names and the visible and spoken step separator in recent and filtered results.
 
 Set `disabled: true` to keep an unavailable command searchable. Supply a short, localized
 `disabledReason` to replace its shortcut and describe the option to screen readers. A missing
