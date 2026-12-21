@@ -64,6 +64,13 @@ In plain HTML, implement these interactions before exposing the tree.
   anywhere on its row, Enter or Space toggles the folder without changing the selection.
   If a search hides all its children, the folder remains unselectable and has no toggle.
 
+### Read-only selection
+
+Add `data-readonly` to the tree and describe the restriction in each selectable item's
+`aria-description` alongside any count. Keep `aria-selected` and keyboard focus intact.
+Ignore selection attempts by pointer, Enter or Space. In this mode, activating any branch
+toggles it, even if it is selectable. Search and all navigation controls remain available.
+
 ### Optional search
 
 Wrap a labeled [SearchField](search-field.md), an initially empty `<div role="status"></div>`
@@ -161,6 +168,10 @@ It defaults to the displayed count. Filtering does not recalculate counts or sea
 Items are selectable by default. Set `selectable: false` on individual folders to let
 people browse without changing the selected file or firing `onSelectionChange`. Children
 keep their own settings. Use only selectable IDs for the selection.
+
+Set `readOnly` to keep the current selection while browsing. This blocks user changes and
+`onSelectionChange` for both controlled and uncontrolled trees. The application can still
+update `selectedId`. Use `readOnlyLabel` to translate “Selection is read-only”.
 
 To control expansion, pass `expandedIds` as a read-only set of branch IDs. It takes
 precedence over `defaultExpandedIds`. A toggle or bulk action calls `onExpansionChange`

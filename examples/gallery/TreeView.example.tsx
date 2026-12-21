@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Stack, TreeView, Typography, type TreeViewItem } from '@slop2gether/react';
+import { Button, Stack, Switch, TreeView, Typography, type TreeViewItem } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function icon(path: string) {
@@ -80,6 +80,7 @@ function filePath(items: readonly TreeViewItem[], id: string): string | undefine
 function TreeViewDemo() {
   const [expanded, setExpanded] = useState(() => new Set(['spring', 'art']));
   const [saved, setSaved] = useState(expanded);
+  const [readOnly, setReadOnly] = useState(false);
   const [selectedId, setSelectedId] = useState(cover.id);
   return (
     <Stack gap="small">
@@ -88,6 +89,10 @@ function TreeViewDemo() {
         selection” to return to the selected file. Search for “cover” to find both photos or “winter
         cover” for the archived one. Counts show unread comments.
       </Typography>
+      <label className="row">
+        Read-only selection
+        <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
+      </label>
       <TreeView
         aria-label="Newsletter files"
         searchLabel="Search files and folders"
@@ -98,6 +103,7 @@ function TreeViewDemo() {
         items={issues}
         expandedIds={expanded}
         onExpansionChange={setExpanded}
+        readOnly={readOnly}
         selectedId={selectedId}
         onSelectionChange={(item) => setSelectedId(item.id)}
       />

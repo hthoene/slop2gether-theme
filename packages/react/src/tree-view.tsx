@@ -21,6 +21,8 @@ type TreeOptions = TreeExpansionOptions & {
   revealSelectionLabel?: string;
   clearLabel?: string;
   formatResults?: (count: number) => string;
+  readOnly?: boolean;
+  readOnlyLabel?: string;
   defaultSelectedId?: string;
   selectedId?: string | null;
   onSelectionChange?: (item: TreeViewItem) => void;
@@ -89,6 +91,8 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
     const match = state.filter?.matches.has(id);
     const branch = state.isBranch(item);
     if (state.filter && !match && !branch) return null;
+    const countText = count == null ? undefined : (item.countLabel ?? String(count));
+    const lockText = item.selectable === false ? undefined : state.readOnlyLabel;
     const highlight = state.filter?.terms ?? (match ? state.query.trim() : undefined);
     const open = branch ? state.expanded.has(id) : undefined;
     const style: ControlProps<'div'>['style'] = { '--s2g-tree-depth': depth };
@@ -100,7 +104,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
         data-id={id}
         onKeyDown={(event) => navigate(event, item, items, state)}
         aria-label={label}
-        aria-description={count == null ? undefined : (item.countLabel ?? String(count))}
+        aria-description={[lockText, countText].filter(Boolean).join('. ') || undefined}
         aria-expanded={open}
         aria-selected={item.selectable === false ? undefined : state.selected === id}
         tabIndex={state.tabStop === id ? 0 : -1}
@@ -145,6 +149,8 @@ function useTreeState({
   defaultExpandedIds,
   expandedIds,
   onExpansionChange,
+  readOnly,
+  readOnlyLabel = 'Selection is read-only',
   defaultSelectedId,
   selectedId,
   onSelectionChange,
@@ -166,7 +172,7 @@ function useTreeState({
   const targets = useTreeSelection(items, view, selected, focus);
 
   function activate(item: TreeViewItem) {
-    if (item.selectable === false) {
+    if (readOnly || item.selectable === false) {
       if (view.isBranch(item)) view.toggle(item.id);
       return;
     }
@@ -178,6 +184,7 @@ function useTreeState({
   return {
     items,
     listProps,
+    readOnlyLabel: readOnly ? readOnlyLabel : undefined,
     selected,
     activate,
     search,
@@ -261,6 +268,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
       hidden={state.filter?.matches.size === 0 || listProps.hidden}
       ref={ref}
       role="tree"
+      data-readonly={props.readOnly || undefined}
       className={classes('s2g-tree-view', className)}
       onKeyDown={(event) => {
         onKeyDown?.(event);

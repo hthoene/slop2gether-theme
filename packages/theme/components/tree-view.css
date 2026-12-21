@@ -111,7 +111,8 @@
     }
   }
 
-  & :where([aria-selected], [aria-expanded]) > .s2g-tree-row {
+  &:where(:not([data-readonly])) :where([aria-selected]) > .s2g-tree-row,
+  & :where([aria-expanded]) > .s2g-tree-row {
     cursor: pointer;
 
     &:hover {
