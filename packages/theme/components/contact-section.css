@@ -1,0 +1,33 @@
+@import './section.css';
+@import './responsive-grid.css';
+@import './text-link.css';
+@import './description-list.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-contact-section {
+  & > div > .s2g-responsive-grid {
+    --s2g-grid-min-width: var(--s2g-contact-section-column-width, 20rem);
+    --s2g-grid-gap: var(--s2g-space-6);
+
+    & > address {
+      font-style: normal;
+
+      & > ul {
+        margin: var(--s2g-space-2) 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      & > ul > li > .s2g-text-link {
+        display: block;
+        inline-size: fit-content;
+        box-sizing: border-box;
+        min-block-size: var(--s2g-control-height);
+        padding-block: calc((var(--s2g-control-height) - 1lh) / 2);
+      }
+    }
+
+    & > div > .s2g-description-list {
+      margin-block-start: var(--s2g-space-3);
+    }
+  }
+}
