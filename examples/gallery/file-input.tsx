@@ -27,9 +27,9 @@ function addSamples(field: HTMLInputElement | null) {
       if (!blob || !field.isConnected) return;
       const photo = new File([blob], 'Élodie.png', { type: blob.type });
       const samples = new DataTransfer();
-      samples.items.add(photo);
-      samples.items.add(photo);
       samples.items.add(new File(['Sample notes'], 'Résumé.txt', { type: 'text/plain' }));
+      samples.items.add(photo);
+      samples.items.add(photo);
       field.files = samples.files;
       field.focus();
       field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -94,8 +94,8 @@ export function FileInputDemo() {
         label="Attachments"
         hint={
           `Nonempty PDF or PNG files, up to ${perFile} each and ${total} total. ` +
-          'Add the samples and turn on “Ignore accents”. Try “elodie” for duplicate images or ' +
-          '“resume” for the invalid text file. Files stay on your device.'
+          'Add the samples and try “Largest first”. Turn on “Ignore accents” to find ' +
+          'the images with “elodie” or the text file with “resume”. Files stay on your device.'
         }
       >
         <FileInput
@@ -112,6 +112,7 @@ export function FileInputDemo() {
           searchLabel="Search by file name"
           ignoreAccents={ignoreAccents}
           invalidOnlyLabel="Invalid only"
+          largestFirstLabel="Largest first"
           firstErrorLabel="Go to first invalid file"
           removeInvalidLabel="Remove invalid files"
           clearAllLabel="Clear all attachments"
