@@ -210,9 +210,10 @@ const cards = [
     name: 'Searchable list',
     group: 'Templates',
     id: 'example-searchable-list',
-    selector: 'SearchableList SearchField Avatar Skeleton EmptyState Notice loading retry',
+    selector:
+      'SearchableList SearchField Highlight Avatar Skeleton EmptyState Notice loading retry',
     useWhen:
-      'Search by name or role. Choose Error and retry without losing your search, or try “writer” for no matches.',
+      'Try “designer Maya” to match a role and name in any order. Choose Error and retry to keep your search.',
     icon: 'M3 5h18M3 12h6M3 19h6M12 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0M19 17l3 3',
     render: SearchableListDemo,
   },

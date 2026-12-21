@@ -4,33 +4,43 @@ import {
   Button,
   EmptyState,
   FormField,
+  Highlight,
   Notice,
   SearchField,
   SegmentedControl,
   Skeleton,
   Stack,
 } from '@slop2gether/react';
+import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
 
 type Member = { id: string; name: string; role: string };
 type ListProps = { members: Member[] | 'loading' | 'error'; onRetry: () => void };
 
-function MemberRow({ member }: { member?: Member }) {
+function MemberRow({ member, terms = [] }: { member?: Member; terms?: string[] }) {
   return (
     <Stack direction="row" role={member && 'listitem'}>
       {member ? <Avatar name={member.name} aria-hidden="true" /> : <Skeleton variant="avatar" />}
       <div style={{ flex: 1 }}>
         <strong>
-          {member ? member.name : <Skeleton style={{ '--s2g-skeleton-width': '8em' }} />}
+          {member ? (
+            <Highlight query={terms}>{member.name}</Highlight>
+          ) : (
+            <Skeleton style={{ '--s2g-skeleton-width': '8em' }} />
+          )}
         </strong>
         <div style={{ color: 'var(--s2g-text-secondary)' }}>
-          {member ? member.role : <Skeleton style={{ '--s2g-skeleton-width': '6em' }} />}
+          {member ? (
+            <Highlight query={terms}>{member.role}</Highlight>
+          ) : (
+            <Skeleton style={{ '--s2g-skeleton-width': '6em' }} />
+          )}
         </div>
       </div>
     </Stack>
   );
 }
 
-function Results({ members, onRetry }: ListProps) {
+function Results({ members, onRetry, terms }: ListProps & { terms: string[] }) {
   if (members === 'loading') {
     return (
       <Stack aria-busy="true">
@@ -56,7 +66,7 @@ function Results({ members, onRetry }: ListProps) {
   return (
     <Stack role="list" aria-label="Team members">
       {members.map((member) => (
-        <MemberRow key={member.id} member={member} />
+        <MemberRow key={member.id} member={member} terms={terms} />
       ))}
     </Stack>
   );
@@ -65,9 +75,12 @@ function Results({ members, onRetry }: ListProps) {
 export function SearchableList({ members, onRetry }: ListProps) {
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
-  const term = query.trim().toLowerCase();
+  const terms = query.match(/\S+/g) ?? [];
+  const patterns = terms.map(highlightPattern);
   const matches = Array.isArray(members)
-    ? members.filter(({ name, role }) => `${name} ${role}`.toLowerCase().includes(term))
+    ? members.filter(({ name, role }) =>
+        patterns.every((pattern) => pattern.test(name) || pattern.test(role)),
+      )
     : members;
 
   function retry() {
@@ -97,13 +110,13 @@ export function SearchableList({ members, onRetry }: ListProps) {
               heading={members.length ? 'No matching members' : 'No team members yet'}
               description={
                 members.length
-                  ? 'Try another name or clear the search.'
+                  ? 'Try another name or role, or clear the search.'
                   : 'Members will appear here when they join.'
               }
             />
           )}
         </div>
-        <Results members={matches} onRetry={retry} />
+        <Results members={matches} onRetry={retry} terms={terms} />
       </Stack>
     </Stack>
   );
