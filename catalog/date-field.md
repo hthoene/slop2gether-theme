@@ -75,6 +75,12 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   include both endpoints. Keep `min` at or before `max`. Use `step` for intervals in days.
   Invalid or incomplete dates block submission. Leave optional dates empty or set `required`.
   Use `readonly` to submit a fixed date or `disabled` to exclude it.
+- Pass `validationMessages` as a React prop or in the fourth argument to `connectDateField`.
+  The optional `DateValidationMessages` entries are strings for `invalidFormat` and `unavailable`,
+  and functions `min(min)`, `max(max)` and `step(step, base)` returning complete messages.
+  Dates use `YYYY-MM-DD` and the step is a number of days. Missing or blank messages keep
+  the English defaults. To display the same message inline, call
+  `getDateLimits({ min, max, step, defaultValue }, isDateDisabled, validationMessages).error(value)`.
 - Pass `isDateDisabled` as the third argument to `connectDateField` or as a React prop.
   Return `true` for unavailable `YYYY-MM-DD` dates. The rule runs after format, range and
   step checks. Crossed-out days are marked `aria-disabled` and remain reachable with arrow
@@ -125,7 +131,7 @@ export function VisitDate() {
 For controlled editing, pass `value` and store `event.currentTarget.value` in `onChange`,
 including partial drafts and the empty string. Only submit valid dates. The ref and native
 attributes target the text input. Use `validationError` for an additional submission error.
-Changing `lang`, `pickerLabel` or `closeLabel` keeps the draft intact.
+Changing `lang`, `pickerLabel`, `closeLabel` or `validationMessages` keeps the draft intact.
 
 Pass optional `presets` as a list of `DatePreset` objects with unique labels and `YYYY-MM-DD`
 dates. Each button uses the same date rules as the calendar, including `min`, `max`, `step`
