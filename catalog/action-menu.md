@@ -81,6 +81,9 @@ behavior in your application before exposing menu roles. React supplies it below
   or `de` to focus Delete. Match labels case-insensitively on the current level only, ignoring
   shortcut hints and reasons. Start a new search after a 600 ms pause, navigation or reopening
   the menu.
+- Accents matter by default. Pass `ignoreAccents` to React's `ActionMenu` to match
+  `ev` to Évora and `er` to Érica in its submenu. This applies to every level and leaves
+  labels and keyboard shortcuts unchanged.
 - For a regular command, click, tap, Enter or Space closes the menu and returns focus to the
   button before running the command. Escape dismisses the menu. Tab and Shift+Tab close and
   continue from the button in page order. Respect focus moving to another control on outside
