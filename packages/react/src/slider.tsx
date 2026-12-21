@@ -20,14 +20,16 @@ export type SliderProps = Omit<
   min?: number;
   max?: number;
   step?: number | 'any';
+  showBounds?: boolean;
   formatValue?: (value: number) => string;
 };
 
 export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
-  { label, value, formatValue, ...props },
+  { label, value, showBounds, formatValue, ...props },
   ref,
 ) {
   const formatted = formatValue?.(value);
+  const { min = 0, max = 100 } = props;
 
   return (
     <label className="s2g-slider">
@@ -40,6 +42,12 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         value={value}
         aria-valuetext={props['aria-valuetext'] ?? formatted}
       />
+      {showBounds && (
+        <span data-bounds="" dir={props.dir} aria-hidden="true">
+          <bdi>{formatValue?.(min) ?? min}</bdi>
+          <bdi>{formatValue?.(max) ?? max}</bdi>
+        </span>
+      )}
     </label>
   );
 });

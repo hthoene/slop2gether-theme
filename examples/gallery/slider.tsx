@@ -5,6 +5,7 @@ export function SliderDemo() {
   const [volume, setVolume] = useState(70);
   const [speed, setSpeed] = useState(1.25);
   const [muted, setMuted] = useState(false);
+  const [showBounds, setShowBounds] = useState(true);
 
   return (
     <div className="field-demo">
@@ -13,6 +14,7 @@ export function SliderDemo() {
         value={volume}
         step={5}
         disabled={muted}
+        showBounds={showBounds}
         formatValue={(value) => `${value}%`}
         onChange={(event) => setVolume(event.currentTarget.valueAsNumber)}
       />
@@ -22,10 +24,18 @@ export function SliderDemo() {
         max={2}
         step={0.25}
         value={speed}
+        showBounds={showBounds}
         formatValue={(value) => `\u2066${value}×\u2069`}
         aria-valuetext={`${speed} times normal speed`}
         onChange={(event) => setSpeed(event.currentTarget.valueAsNumber)}
       />
+      <label className="row">
+        Show limits
+        <Switch
+          checked={showBounds}
+          onChange={(event) => setShowBounds(event.currentTarget.checked)}
+        />
+      </label>
       <label className="row">
         Mute audio
         <Switch checked={muted} onChange={(event) => setMuted(event.currentTarget.checked)} />

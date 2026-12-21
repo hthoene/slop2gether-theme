@@ -134,7 +134,7 @@
     },
     {
       "name": "Slider",
-      "useWhen": "Adjust a numeric setting within a range and see its current value.",
+      "useWhen": "Adjust a numeric setting and see its current value with optional minimum and maximum labels.",
       "selector": ".s2g-slider",
       "spec": "slider.md"
     },
