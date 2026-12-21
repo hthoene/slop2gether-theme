@@ -1,4 +1,4 @@
-import { forwardRef, type RefObject, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, type RefObject, useId, useImperativeHandle, useRef, useState } from 'react';
 import { ActiveFilters } from './active-filters.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
@@ -39,13 +39,20 @@ export type TagInputProps = EditorProps &
   TagLabels &
   Pick<ControlProps<'input'>, 'name' | 'className' | 'style'> & {
     editable?: boolean;
+    maxTags?: number;
+    limitMessage?: string;
   };
 
 function canCommit(tag: string, value: readonly string[], maxLength = -1) {
   return tag !== '' && !value.includes(tag) && (maxLength < 0 || tag.length <= maxLength);
 }
 
-function tagsFromLines(text: string, value: readonly string[], maxLength: number) {
+function tagsFromLines(
+  text: string,
+  value: readonly string[],
+  maxLength: number,
+  remaining: number,
+) {
   const seen = new Set(value);
   const added: string[] = [];
   for (const line of text.split(/\r\n?|\n/)) {
@@ -53,6 +60,7 @@ function tagsFromLines(text: string, value: readonly string[], maxLength: number
     if (!tag || seen.has(tag) || (maxLength >= 0 && tag.length > maxLength)) continue;
     seen.add(tag);
     added.push(tag);
+    if (added.length >= remaining) break;
   }
   return added;
 }
@@ -63,13 +71,16 @@ function TagEditor({
   onValueChange,
   addLabel = 'Add',
   pasteLines,
+  remaining,
   ...field
 }: EditorProps & {
+  remaining: number;
   input: RefObject<HTMLInputElement | null>;
 }) {
   const [draft, setDraft] = useState('');
   const tag = draft.trim();
-  const canAdd = canCommit(tag, value, field.maxLength);
+
+  const canAdd = remaining > 0 && canCommit(tag, value, field.maxLength);
 
   function addTag() {
     if (!canAdd) return;
@@ -84,14 +95,15 @@ function TagEditor({
         {...field}
         ref={input}
         autoComplete="off"
+        readOnly={remaining <= 0}
         value={draft}
         onChange={(event) => setDraft(event.currentTarget.value)}
         onPaste={(event) => {
-          if (!pasteLines || field.disabled || event.defaultPrevented) return;
+          if (remaining <= 0 || !pasteLines || field.disabled || event.defaultPrevented) return;
           const text = event.clipboardData.getData('text/plain');
           if (!/[\r\n]/.test(text)) return;
           event.preventDefault();
-          const added = tagsFromLines(text, value, event.currentTarget.maxLength);
+          const added = tagsFromLines(text, value, event.currentTarget.maxLength, remaining);
           if (added.length) onValueChange([...value, ...added]);
         }}
         onKeyDown={(event) => {
@@ -253,6 +265,10 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     editLabel,
     saveLabel,
     cancelLabel,
+    maxTags,
+    limitMessage = maxTags === 0
+      ? 'No tags allowed.'
+      : 'Tag limit reached. Remove a tag to add another.',
     name,
     className,
     style,
@@ -260,6 +276,10 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
   },
   ref,
 ) {
+  const limitId = useId();
+  const remaining = (maxTags ?? Infinity) - value.length;
+  const atLimit = remaining <= 0;
+  const description = field['aria-describedby'];
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
   return (
@@ -268,7 +288,15 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
       style={style}
       disabled={field.disabled}
     >
-      <TagEditor input={input} {...field} value={value} onValueChange={onValueChange} />
+      <TagEditor
+        {...field}
+        input={input}
+        remaining={remaining}
+        placeholder={atLimit ? `${value.length} / ${maxTags}` : field.placeholder}
+        aria-describedby={atLimit ? [description, limitId].filter(Boolean).join(' ') : description}
+        value={value}
+        onValueChange={onValueChange}
+      />
       <div aria-live="polite">
         <TagList
           input={input}
@@ -283,6 +311,11 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
           cancelLabel={cancelLabel}
         />
       </div>
+      {maxTags !== undefined && (
+        <div id={limitId} role="status" dir="auto">
+          {atLimit && limitMessage}
+        </div>
+      )}
       {name &&
         value.map((item) => (
           <input key={item} type="hidden" name={name} value={item} form={field.form} />
