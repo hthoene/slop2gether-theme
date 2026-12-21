@@ -87,8 +87,8 @@ function TreeViewDemo() {
       <Typography variant="caption">
         Press <kbd>*</kbd> on “Spring issue” to open it and its sibling folders. Choose “Show
         selection” to return to the selected file. Search for “cover”, collapse all folders and use
-        “Next match” to visit both photos. Try “winter cover” for the archived one. Counts show
-        unread comments.
+        “Next match” to see your position above the tree. Try “winter cover” for the archived photo.
+        Row counts show unread comments.
       </Typography>
       <label className="row">
         Read-only selection
@@ -99,6 +99,7 @@ function TreeViewDemo() {
         searchLabel="Search files and folders"
         searchMode="path"
         matchControls
+        formatMatchPosition={(position, total) => `Match ${position} of ${total}`}
         clearLabel="Clear file search"
         expansionControls
         revealSelectionLabel="Show selection"

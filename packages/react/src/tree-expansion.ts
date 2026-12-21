@@ -83,7 +83,10 @@ export function useTreeExpansion({
   );
   const input = useRef<HTMLInputElement>(null);
   const lastRow = useRef<HTMLElement | null>(null);
-  const lastMatch = useRef<string | undefined>(undefined);
+  const [lastMatch, setLastMatch] = useState<string>();
+  const matches = useMemo(() => (filter ? Array.from(filter.matches) : []), [filter]);
+  const matchIndex = lastMatch === undefined ? -1 : matches.indexOf(lastMatch);
+  if (lastMatch !== undefined && matchIndex < 0) setLastMatch(undefined);
   const [jump, setJump] = useState<string>();
 
   function setExpanded(next: Set<string>) {
@@ -118,17 +121,16 @@ export function useTreeExpansion({
 
   function changeQuery(value: string) {
     lastRow.current = null;
-    lastMatch.current = undefined;
+    setLastMatch(undefined);
     setFilteredIds(undefined);
     setQuery(value);
   }
 
   function moveMatch(step: -1 | 1) {
-    if (!filter?.matches.size) return;
-    const ids = Array.from(filter.matches);
-    const index = lastMatch.current === undefined ? -1 : ids.indexOf(lastMatch.current);
-    const start = step === 1 ? 0 : ids.length - 1;
-    const id = ids[index < 0 ? start : (index + step + ids.length) % ids.length];
+    const count = matches.length;
+    if (!count) return;
+    const start = step === 1 ? 0 : count - 1;
+    const id = matches[matchIndex < 0 ? start : (matchIndex + step + count) % count];
     const path = treePath(items, id);
     if (!path) return;
     if (path.ancestors.some((ancestor) => !expanded.has(ancestor))) {
@@ -159,7 +161,8 @@ export function useTreeExpansion({
     query,
     changeQuery,
     lastRow,
-    lastMatch,
+    setLastMatch,
+    matchIndex,
     jump,
     focusMatch,
     moveMatch,

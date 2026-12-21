@@ -24,6 +24,7 @@ type TreeOptions = TreeExpansionOptions & {
   revealSelectionLabel?: string;
   clearLabel?: string;
   formatResults?: (count: number) => string;
+  formatMatchPosition?: (position: number, total: number) => string;
   readOnly?: boolean;
   readOnlyLabel?: string;
   defaultSelectedId?: string;
@@ -153,6 +154,7 @@ function useTreeState({
   searchMode,
   clearLabel,
   formatResults = resultMessage,
+  formatMatchPosition,
   defaultExpandedIds,
   expandedIds,
   onExpansionChange,
@@ -206,7 +208,11 @@ function useTreeState({
     revealSelectionLabel,
     searchLabel,
     clearLabel,
-    formatResults,
+    resultMessage:
+      view.filter &&
+      (formatMatchPosition && view.matchIndex >= 0
+        ? formatMatchPosition(view.matchIndex + 1, view.filter.matches.size)
+        : formatResults(view.filter.matches.size)),
   };
 }
 
@@ -302,7 +308,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
       onFocus={(event) => {
         state.lastRow.current = event.target;
         const id = event.target.dataset.id;
-        if (id !== undefined && state.filter?.matches.has(id)) state.lastMatch.current = id;
+        if (id !== undefined && state.filter?.matches.has(id)) state.setLastMatch(id);
         state.setFocus(id);
         onFocus?.(event);
       }}
@@ -323,7 +329,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
       {state.searchLabel && (
         <>
           <TreeSearch state={state} label={state.searchLabel} />
-          <div role="status">{state.filter && state.formatResults(state.filter.matches.size)}</div>
+          <div role="status">{state.resultMessage}</div>
         </>
       )}
       <TreeActions state={state} />
