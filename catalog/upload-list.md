@@ -15,18 +15,21 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
         Clear completed uploads (1)
       </button>
     </li>
-    <li data-status="uploading" tabindex="-1">
+    <li data-status="paused" tabindex="-1">
       <div>
         <div role="status" aria-atomic="true">
           <bdi id="cover">Spring cover.jpg</bdi>
           <bdi class="s2g-file-size" lang="en">2.4 MB</bdi>
-          <span>Uploading</span>
+          <span>Paused</span>
         </div>
         <div class="s2g-upload-progress">
           <progress class="s2g-progress" aria-labelledby="cover" max="100" value="68"></progress>
           <span aria-hidden="true">68%</span>
         </div>
       </div>
+      <button class="s2g-button" type="button" id="resume" aria-labelledby="resume cover">
+        Resume
+      </button>
       <button class="s2g-button" type="button" id="cancel" aria-labelledby="cancel cover">
         Cancel
       </button>
@@ -68,7 +71,12 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
   each row action's accessible name. On cancel, set `data-status="canceled"`, replace the status
   text with “Canceled”, remove progress and change the same button to “Retry”. On completion,
   move focus from the disappearing button to its list item only if the button still has focus.
-- Actions stack below the file in containers narrower than 21em. Adjust row padding with
+- For pausable uploads, put “Pause” before “Cancel”. On pause, change the status from
+  `uploading` to `paused`, show “Paused” and change the same button to “Resume”. Keep the
+  last progress value and percentage until the upload resumes. The theme stops the animation
+  for unknown progress while paused.
+- Actions move below the file in containers narrower than 21em for a single action or 26em
+  for two actions. Adjust row padding with
   `--s2g-upload-list-padding` (default `var(--s2g-space-3)`) and bars with `--s2g-progress-fill`.
 
 ## React
@@ -78,15 +86,22 @@ import { UploadList, type UploadListProps } from '@slop2gether/react/upload-list
 
 export function ExhibitionUploads({
   items,
+  onPause,
+  onResume,
   onCancel,
   onRetry,
   onRetryFailed,
   onClearCompleted,
-}: Pick<UploadListProps, 'items' | 'onCancel' | 'onRetry' | 'onRetryFailed' | 'onClearCompleted'>) {
+}: Pick<
+  UploadListProps,
+  'items' | 'onPause' | 'onResume' | 'onCancel' | 'onRetry' | 'onRetryFailed' | 'onClearCompleted'
+>) {
   return (
     <UploadList
       aria-label="Exhibition files"
       items={items}
+      onPause={onPause}
+      onResume={onResume}
       onCancel={onCancel}
       onRetry={onRetry}
       onRetryFailed={onRetryFailed}
@@ -101,10 +116,14 @@ Pass a stable, unique `id` and display `name` for every `UploadItem`. Disambigua
 in the display text. Set `size` to the file size in bytes and keep it through status changes.
 Omit it for unknown sizes. Pass `locale` to the list to format sizes like FileInput.
 
-Use `status: 'uploading'` with optional numeric `progress` from 0 to 100,
+Use `status: 'uploading'` or `'paused'` with optional numeric `progress` from 0 to 100,
 `'failed'` with an `error` message, `'canceled'` or `'completed'`. Override any status label,
-`cancel`, `retry`, `retryFailed` or `clearCompleted` through `labels`. The ref and native attributes
-target the list. An empty array renders nothing.
+`pause`, `resume`, `cancel`, `retry`, `retryFailed` or `clearCompleted` through `labels`. The ref and native
+attributes target the list. An empty array renders nothing.
+
+Supply `onPause` for uploading files and `onResume` for paused files. Each receives one file ID.
+Omit both for transfers that cannot pause. Keep cancellation available in either state. Change
+the status once the service confirms the action and resume from the saved offset.
 
 Each optional batch action calls its handler once with matching IDs in list order.
 

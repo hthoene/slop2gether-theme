@@ -206,7 +206,8 @@ const cards = [
     id: 'example-file-upload',
     selector:
       'FileUpload FileInput FormField UploadList Stack attachments drop zone progress retry',
-    useWhen: 'Choose files to track their progress. Cancel an upload and retry it from the start.',
+    useWhen:
+      'Track file progress. Pause and resume an upload or cancel and retry it from the start.',
     icon: 'M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5',
     render: FileUpload,
   },

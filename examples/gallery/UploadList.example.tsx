@@ -4,6 +4,7 @@ import type { Example } from './gallery';
 
 const initial: UploadItem[] = [
   { id: 'cover', name: 'Spring cover.jpg', size: 2_400_000, status: 'uploading', progress: 68 },
+  { id: 'guide', name: 'Audio guide.mp3', size: 8_100_000, status: 'paused', progress: 35 },
   { id: 'notes', name: 'Studio notes.pdf', size: 840_000, status: 'completed' },
   {
     id: 'map',
@@ -29,15 +30,15 @@ function UploadListDemo() {
   const simulation = useRef<HTMLButtonElement>(null);
   const active = items.some((item) => item.status === 'uploading');
 
-  function update(ids: string[], status: 'canceled' | 'uploading') {
+  function update(ids: string[], status: 'canceled' | 'uploading' | 'paused') {
     const selected = new Set(ids);
     setItems((current) =>
       current.map((item): UploadItem => {
         const { id, name, size } = item;
         if (!selected.has(id)) return item;
-        return status === 'canceled'
-          ? { id, name, size, status }
-          : { id, name, size, status, progress: 0 };
+        if (status === 'canceled') return { id, name, size, status };
+        if (item.status === 'paused' || item.status === 'uploading') return { ...item, status };
+        return { id, name, size, status, progress: 0 };
       }),
     );
   }
@@ -53,6 +54,8 @@ function UploadListDemo() {
       <UploadList
         aria-label="Exhibition files"
         items={items}
+        onPause={(id) => update([id], 'paused')}
+        onResume={(id) => update([id], 'uploading')}
         onCancel={(id) => update([id], 'canceled')}
         onRetry={(id) => update([id], 'uploading')}
         onRetryFailed={(ids) => update(ids, 'uploading')}

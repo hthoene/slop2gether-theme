@@ -46,6 +46,29 @@
       }
     }
 
+    &[data-status]:has(> .s2g-button + .s2g-button) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s2g-space-2);
+
+      @container (inline-size < 12em) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      @container (inline-size < 26em) {
+        & > div {
+          grid-column: 1 / -1;
+        }
+      }
+
+      @container (inline-size >= 26em) {
+        grid-template-columns: minmax(0, 1fr) repeat(2, 6em);
+      }
+    }
+
+    &[data-status='paused'] .s2g-progress:indeterminate {
+      animation-play-state: paused;
+    }
+
     & + li {
       border-block-start: var(--s2g-border-width) solid var(--s2g-border);
     }
