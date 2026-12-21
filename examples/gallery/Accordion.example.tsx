@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Accordion,
+  Button,
   FormField,
   SegmentedControl,
   SettingRow,
@@ -17,7 +18,7 @@ const sections = [
   { id: 'contact', summary: 'Contact', label: 'Host', value: '' },
 ];
 
-function useWorkshopSections(showLocation: boolean, lockEvent: boolean) {
+function useWorkshopSections(showLocation: boolean, lockEvent: boolean, hideLocation: () => void) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   return sections.map(({ id, summary, label, value }) => {
@@ -32,13 +33,16 @@ function useWorkshopSections(showLocation: boolean, lockEvent: boolean) {
       hidden: id === 'location' && !showLocation,
       open: id === 'event',
       children: (
-        <FormField label={label} error={error} hint={error ? undefined : 'Shown on the invite.'}>
-          <TextField
-            required
-            value={draft}
-            onChange={(event) => setDrafts({ ...drafts, [id]: event.currentTarget.value })}
-          />
-        </FormField>
+        <Stack gap="small">
+          <FormField label={label} error={error} hint={error ? undefined : 'Shown on the invite.'}>
+            <TextField
+              required
+              value={draft}
+              onChange={(event) => setDrafts({ ...drafts, [id]: event.currentTarget.value })}
+            />
+          </FormField>
+          {id === 'location' && <Button onClick={hideLocation}>Hide location</Button>}
+        </Stack>
       ),
     };
   });
@@ -48,7 +52,7 @@ function AccordionDemo() {
   const [showLocation, setShowLocation] = useState(true);
   const [mode, setMode] = useState('multiple');
   const [lock, setLock] = useState('none');
-  const items = useWorkshopSections(showLocation, lock === 'event');
+  const items = useWorkshopSections(showLocation, lock === 'event', () => setShowLocation(false));
 
   return (
     <Stack>
@@ -67,7 +71,7 @@ function AccordionDemo() {
       </Typography>
       <SettingRow
         label="Show location"
-        description="Hidden sections keep their edits and skip Expand all and Collapse all."
+        description="Choose “Hide location” inside Location to focus Contact. Your edits are preserved."
       >
         <Switch
           checked={showLocation}

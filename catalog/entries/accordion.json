@@ -1,6 +1,6 @@
 {
   "name": "Accordion",
-  "useWhen": "Toggle sections one by one or all at once, navigate by keyboard and flag unsaved changes and errors. Lock individual headings or the whole group with aria-disabled.",
+  "useWhen": "Toggle sections one by one or all at once, navigate by keyboard and flag unsaved changes and errors. Lock headings with aria-disabled and keep keyboard focus when sections disappear.",
   "selector": ".s2g-accordion",
   "spec": "accordion.md"
 }
