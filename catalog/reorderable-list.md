@@ -116,6 +116,9 @@ In the move handler, reorder only movable entries and fill their original slots 
 Skip fixed rows when finding drag targets. Top and bottom buttons use the first and last
 movable positions. Number and announce positions in the full list.
 
+To lock the order, set `aria-disabled="true"` on the list and all move buttons. Cancel any active
+drag and guard both pointer and keyboard moves. Keep the buttons focusable.
+
 For pointer dragging, add an `aria-hidden="true"` SVG with class `.s2g-reorderable-list-grip`
 before the buttons in each movable group. Keep the buttons as the keyboard and single-tap alternative.
 Capture the primary pointer on the grip only so the rest of the row still scrolls. Mark the source `li` with
@@ -158,6 +161,9 @@ to the top and bottom. Localize those buttons with `boundaryLabel(item, boundary
 With any move button focused, press Alt+ArrowUp or Alt+ArrowDown to move to the next free
 position in that direction. Focus stays on the same button, even when its own action becomes
 unavailable. The shortcut in the opposite direction still works.
+
+Set `aria-disabled="true"` on `ReorderableList` to block all moves and cancel an active drag.
+Buttons stay focusable. Unlocking restores the available directions for each row.
 
 React adds a six-dot grip when there are at least two movable entries. Drag it past another movable row’s
 midpoint and release at the highlighted position. Hold near the visible top or bottom edge to

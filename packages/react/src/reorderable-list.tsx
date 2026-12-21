@@ -71,6 +71,7 @@ function useReorder(
   return { status, move };
 }
 
+type Move = ReturnType<typeof useReorder>['move'] | undefined;
 type Point = { clientX: number; clientY: number };
 type ScrollTarget = { element: Element; distance: number };
 
@@ -92,6 +93,7 @@ function scrollAreas(list: HTMLOListElement) {
 
 type DragSource = {
   pointerId: number;
+  grip: SVGSVGElement;
   from: number;
   items: ReorderableListProps['items'];
   list: HTMLOListElement;
@@ -181,10 +183,10 @@ function trackDrag(source: DragSource, setTarget: (index: number) => void) {
 
 type Drag = ReturnType<typeof trackDrag>;
 
-function useDragCancellation(drag: Drag | null, unchanged: boolean, setDrag: (drag: null) => void) {
+function useDragCancellation(drag: Drag | null, valid: boolean, setDrag: (drag: null) => void) {
   useFocusEffect(() => {
     if (!drag) return;
-    if (!unchanged) return setDrag(null);
+    if (!valid) return setDrag(null);
     const cancel = () => setDrag(null);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
@@ -196,16 +198,16 @@ function useDragCancellation(drag: Drag | null, unchanged: boolean, setDrag: (dr
     window.addEventListener('blur', cancel);
     return () => {
       drag.stop();
+      if (drag.grip.hasPointerCapture(drag.pointerId)) {
+        drag.grip.releasePointerCapture(drag.pointerId);
+      }
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('blur', cancel);
     };
-  }, [drag, unchanged, setDrag]);
+  }, [drag, valid, setDrag]);
 }
 
-function useListDrag(
-  items: ReorderableListProps['items'],
-  move: (from: number, to: number) => void,
-) {
+function useListDrag(items: ReorderableListProps['items'], move: Move) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [target, setTarget] = useState(0);
 
@@ -216,20 +218,21 @@ function useListDrag(
         const previous = drag.items[index];
         return previous.id === item.id && previous.fixed === item.fixed;
       }));
-  useDragCancellation(drag, unchanged, setDrag);
+  useDragCancellation(drag, !!move && unchanged, setDrag);
 
   function start(event: PointerEvent<SVGSVGElement>, from: number) {
-    if (drag || !event.isPrimary || event.button !== 0) return;
+    if (!move || drag || !event.isPrimary || event.button !== 0) return;
     event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const list = event.currentTarget.closest('ol')!;
-    const source = { pointerId: event.pointerId, from, items, list, areas: scrollAreas(list) };
+    const { currentTarget: grip, pointerId } = event;
+    grip.setPointerCapture(pointerId);
+    const list = grip.closest('ol')!;
+    const source = { grip, pointerId, from, items, list, areas: scrollAreas(list) };
     setDrag(trackDrag(source, setTarget));
     setTarget(from);
   }
 
   function update(event: PointerEvent<SVGSVGElement>) {
-    if (drag?.pointerId !== event.pointerId || !unchanged) return;
+    if (!move || drag?.pointerId !== event.pointerId || !unchanged) return;
     if (event.type === 'pointermove') return drag.track(event);
     drag.stop();
     const to = dragArea(drag, event) ? dropIndex(drag, event.clientY) : drag.from;
@@ -330,7 +333,7 @@ function MoveButtons({
   index: number;
   item: ReorderableListItem;
   targets: Targets;
-  move: ReturnType<typeof useReorder>['move'];
+  move: Move;
 }) {
   const directions = showBoundaryButtons
     ? (['top', 'up', 'down', 'bottom'] as const)
@@ -338,7 +341,7 @@ function MoveButtons({
 
   function onMove(action: Direction | Boundary, button: HTMLButtonElement) {
     const to = targets[action];
-    if (to !== undefined && to !== index) move(index, to, button);
+    if (to !== undefined && to !== index) move?.(index, to, button);
   }
 
   return directions.map((direction) => {
@@ -352,7 +355,7 @@ function MoveButtons({
         key={direction}
         direction={direction}
         label={label}
-        unavailable={to === index}
+        unavailable={!move || to === index}
         onMove={onMove}
       />
     );
@@ -374,7 +377,9 @@ export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps
     },
     ref,
   ) {
-    const { status, move } = useReorder(items, onReorder, moveMessage);
+    const { status, move: reorder } = useReorder(items, onReorder, moveMessage);
+    const disabled = props['aria-disabled'];
+    const move = disabled === true || disabled === 'true' ? undefined : reorder;
     const drag = useListDrag(items, move);
     if (!items.length) return null;
     const targets = moveTargets(items);
