@@ -232,7 +232,7 @@ const cards = [
     id: 'example-notification-inbox',
     selector:
       'NotificationInbox notifications unread SegmentedControl Avatar Badge Button EmptyState Stack',
-    useWhen: 'Mark one or all as read. In All, mark a message as unread to find it again later.',
+    useWhen: 'Mark all as read. Undo restores the last batch and keeps later individual changes.',
     icon: 'M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3z M9 20a4 4 0 0 0 6 0',
     render: NotificationInboxDemo,
   },
