@@ -27,6 +27,7 @@ export function FileInputDemo() {
           showTotalSize={locale !== 'hidden'}
           name="attachments"
           multiple
+          clearAllLabel="Clear all attachments"
           previewImages
           dropLabel="Drop files here or choose files"
           accept=".pdf,.png,application/pdf,image/png"
@@ -40,7 +41,7 @@ export function FileInputDemo() {
         />
       </FormField>
       <div>
-        <Button type="reset">Clear selections</Button>
+        <Button type="reset">Clear both file fields</Button>
       </div>
     </form>
   );
