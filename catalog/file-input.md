@@ -279,6 +279,7 @@ export function Attachments() {
         searchLabel="Search by file name"
         ignoreAccents
         invalidOnlyLabel="Invalid only"
+        largestFirstLabel="Largest first"
         firstErrorLabel="Go to first invalid file"
         removeInvalidLabel="Remove invalid files"
         clearAllLabel="Clear all attachments"
@@ -314,7 +315,7 @@ Enable `pasteFiles` for the focused picker with or without a drop zone. Mention 
 the hint or prompt. Your `onPaste` runs first and can call `event.preventDefault()` to cancel.
 
 With `multiple`, set `appendFiles` to add each new selection, drop or paste after the existing files.
-The list keeps duplicate names in order. Limits, removal, `onChange` and form submission use
+The selection retains files with duplicate names. Limits, removal, `onChange` and form submission use
 the combined selection. By default, each new selection replaces the previous one.
 
 With `multiple`, pass a localized `duplicateHint` to flag each possible duplicate or
@@ -342,12 +343,15 @@ Search and toggles keep the full selection, original removal indices, validation
 intact and hide the clear-all action. Removing the last visible row returns focus to the
 active toggle or search field, or to the picker if no files remain.
 
-With `multiple`, set `firstErrorLabel` to a localized button label to focus the first file that
+With `multiple`, pass a localized `largestFirstLabel` to offer a toggle when at least two files
+are selected. It sorts visible files by byte size, largest first. Equal sizes keep their selection
+order. Press it again to restore selection order. Sorting works with search and either filter.
+It preserves removal indices, validation, totals and the order of files submitted with the form.
+
+With `multiple`, set `firstErrorLabel` to a localized button label to focus the first visible file that
 fails `validateAccept`, `minFileSize` or `maxFileSize`. The focused row exposes its filename and
 messages to screen readers. The selection and order stay intact. Duplicate hints and limits on
-file count or total size alone do not show the button. During search the jump targets the
-first visible invalid file. Without a query the duplicate filter hides the jump if the first
-invalid file is hidden.
+file count or total size alone do not show the button. The jump follows the displayed order.
 
 With `multiple`, pass a localized `removeInvalidLabel` to offer a button when files fail
 `validateAccept`, `minFileSize` or `maxFileSize`. It removes only visible invalid files and fires

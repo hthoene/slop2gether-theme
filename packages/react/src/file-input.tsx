@@ -57,6 +57,7 @@ export type FileInputProps = FileValidation &
     clearAllLabel?: string;
     firstErrorLabel?: string;
     invalidOnlyLabel?: string;
+    largestFirstLabel?: string;
     searchLabel?: string;
     ignoreAccents?: boolean;
     clearSearchLabel?: string;
@@ -267,7 +268,7 @@ function useFileValidation(
   describedBy: string | undefined,
   filter: FileFilter | null,
   term: string,
-  rules: FileInputProps,
+  rules: FileInputProps & { largestFirst: boolean },
 ) {
   const baseId = useId();
   const formats = rules.validateAccept
@@ -295,6 +296,7 @@ function useFileValidation(
   let visible = matches;
   if (filter === 'invalid') visible = errors;
   if (filter === 'duplicates') visible = repeated;
+  if (rules.largestFirst) visible = [...visible].sort((a, b) => b.file.size - a.file.size);
   const hiddenError = first && !visible.includes(first) ? first : undefined;
   const total = selectionTotal(files, rules, `${baseId}-total`);
   const count = selectionCount(files.length, rules, `${baseId}-count`);
@@ -323,7 +325,7 @@ function useFileValidation(
     hiddenError,
     countStatus: count?.status,
     invalid: !!message,
-    firstErrorId: hiddenError && !matcher ? undefined : visible.find((row) => row.error)?.id,
+    firstErrorId: visible.find((row) => row.error)?.id,
     total,
     describedBy: descriptions.filter(Boolean).join(' ') || undefined,
   };
@@ -350,6 +352,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     clearAllLabel,
     firstErrorLabel,
     invalidOnlyLabel,
+    largestFirstLabel,
     searchLabel,
     ignoreAccents,
     clearSearchLabel,
@@ -380,6 +383,12 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   );
   const { input, append, sync } = selection;
   const [filter, setFilter] = useState<FileFilter | null>(null);
+  const [largestFirst, setLargestFirst] = useState(false);
+  const canSort = props.multiple && !!largestFirstLabel?.trim();
+  const showSort = canSort && selection.files.length > 1;
+  if (largestFirst && (!canSort || (!selection.files.length && !selection.undoRemoval))) {
+    setLargestFirst(false);
+  }
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
   const showSearch = props.multiple && !!searchLabel?.trim() && selection.files.length > 0;
@@ -388,6 +397,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   const list = useRef<HTMLUListElement>(null);
   const term = query.trim();
   const validation = useFileValidation(selection, inputProps['aria-describedby'], filter, term, {
+    largestFirst,
     ignoreAccents,
     accept: props.accept,
     duplicateHint: props.multiple ? duplicateHint : undefined,
@@ -504,6 +514,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
         </span>
       )}
       {(available.length > 0 ||
+        showSort ||
         jumpId ||
         showRemoveInvalid ||
         showClear ||
@@ -524,6 +535,16 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
               {label} ({count.toLocaleString(locale)})
             </Button>
           ))}
+          {showSort && (
+            <Button
+              disabled={props.disabled}
+              aria-pressed={largestFirst}
+              variant={largestFirst ? 'primary' : 'secondary'}
+              onClick={() => setLargestFirst(!largestFirst)}
+            >
+              {largestFirstLabel}
+            </Button>
+          )}
           {jumpId && (
             <Button disabled={props.disabled} onClick={() => errorTarget.current?.focus()}>
               {firstErrorLabel}
