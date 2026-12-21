@@ -157,6 +157,7 @@ export function Temperature() {
   return (
     <LineChart
       label="Outdoor temperature"
+      interactive
       highlightLatest
       highlightExtremes
       min={0}
@@ -181,6 +182,12 @@ export function Temperature() {
 - Supply unique numeric times per series with a consistent unit and localized labels.
   The chart ignores nonfinite times, sorts all timestamps together and preserves unequal
   intervals. The first label for each time wins. A single time sits in the middle.
+- Enable `interactive` to explore a time with the pointer, touch or keyboard. The cursor starts
+  at the last timestamp and snaps to the nearest timestamp by elapsed time, including gaps.
+  Arrow keys step through timestamps. Home and End select the first and last. The plot is a
+  slider named with `label` and `timeLabel`. Its accessible value and the summary below the
+  plot include the time and every series’ formatted reading or `missingLabel`. Keep the full
+  list or table available.
 - Enable `highlightLatest` to ring the finite reading with the greatest time in each series.
   Trailing gaps keep their space. The scale and marker shapes stay the same. Localize the
   matching label in the list or table with `latestLabel` (default `Latest`).
