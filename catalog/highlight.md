@@ -33,6 +33,16 @@ To filter many results, create `const pattern = highlightPattern(query)` once fo
 query. Import it from the same module and call `pattern.test(text)` on each candidate to
 check for a match before rendering. For an array, any matching term is enough.
 
+For accent-insensitive filtering and highlighting, import `createHighlightMatcher` from the
+same module. Reuse the matcher for each result. Both methods treat an empty query as no match.
+
+```js
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
+
+const matcher = createHighlightMatcher('cafe', { ignoreAccents: true });
+const results = ['Café', 'Tea', 'Cafe'].filter(matcher.test).map(matcher.split);
+```
+
 ## React
 
 ```tsx
@@ -50,11 +60,15 @@ export function SearchResult({
 ```
 
 Pass a string as the child. Native attributes and the ref target the inline `span`.
+Use `<Highlight query="cafe" ignoreAccents>Café</Highlight>` to mark the original spelling.
 
 ## Behavior
 
 - Pass a string like `"print studio"` to mark non-overlapping occurrences of the whole phrase.
   Both APIs ignore case, preserve the original spelling and treat spaces and punctuation literally.
+- Accents matter by default. Pass `{ ignoreAccents: true }` as the third argument to
+  `splitHighlights` or set the React `ignoreAccents` prop to ignore combining accents in both
+  text and query. The mark keeps each accent even when encoded separately from its letter.
 - Pass an array like `["print", "studio"]` to mark each term independently. Terms can include
   spaces. To search individual words from an input, pass `search.split(/\s+/)`.
 - Overlapping array matches share one mark, regardless of term order. For example,

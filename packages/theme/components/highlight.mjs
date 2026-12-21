@@ -10,26 +10,53 @@ export function highlightPattern(query) {
   return new RegExp(`(${terms.map(escapeTerm).join('|')})`, 'iu');
 }
 
-export function splitHighlights(text, query) {
-  if (!query) return [{ text, match: false }];
-
-  const pattern = highlightPattern(query);
-  if (typeof query === 'string') {
-    return text.split(pattern).map((part, index) => ({ text: part, match: index % 2 === 1 }));
+function foldAccents(text, offsets) {
+  let folded = '';
+  let index = 0;
+  for (const character of text) {
+    const base = character.normalize('NFD').replace(/(?=\p{M})\p{Diacritic}/gu, '');
+    // Keep multi-letter decompositions intact so matches never divide a source character.
+    folded += [...base].length > 1 ? character : base;
+    index += character.length;
+    // A separate accent extends the preceding character's original UTF-16 range.
+    if (offsets) offsets[folded.length] = index;
   }
+  return folded;
+}
 
-  // Look ahead at every position so a later term can extend the longest match at an earlier start.
-  const overlaps = new RegExp(`(?=${pattern.source})`, 'giu');
+export function createHighlightMatcher(query, { ignoreAccents = false } = {}) {
+  const prepare = (text) => (ignoreAccents ? foldAccents(text) : text);
+  const phrase = typeof query === 'string';
+  const terms = phrase ? prepare(query) : query.map(prepare);
+  const pattern = highlightPattern(terms || []);
+  // Look ahead for arrays so a later term can extend the longest match at an earlier start.
+  const matches = new RegExp(phrase ? pattern.source : `(?=${pattern.source})`, 'giu');
+
+  return {
+    test: (text) => pattern.test(prepare(text)),
+    split: (text) => splitMatches(text, matches, ignoreAccents),
+  };
+}
+
+export function splitHighlights(text, query, options) {
+  return createHighlightMatcher(query, options).split(text);
+}
+
+function splitMatches(text, matches, ignoreAccents) {
+  const offsets = ignoreAccents ? [0] : undefined;
+  const source = ignoreAccents ? foldAccents(text, offsets) : text;
   const parts = [];
   let start = 0;
   let end = 0;
-  for (const match of text.matchAll(overlaps)) {
-    if (match.index >= end) {
+  for (const match of source.matchAll(matches)) {
+    const index = offsets ? offsets[match.index] : match.index;
+    const limit = match.index + match[1].length;
+    if (index >= end) {
       if (end > start) parts.push({ text: text.slice(start, end), match: true });
-      parts.push({ text: text.slice(end, match.index), match: false });
-      start = match.index;
+      parts.push({ text: text.slice(end, index), match: false });
+      start = index;
     }
-    end = Math.max(end, match.index + match[1].length);
+    end = Math.max(end, offsets ? offsets[limit] : limit);
   }
   if (end > start) parts.push({ text: text.slice(start, end), match: true });
   parts.push({ text: text.slice(end), match: false });

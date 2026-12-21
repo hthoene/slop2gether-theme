@@ -4,12 +4,18 @@ import {
   Highlight,
   SearchField,
   SegmentedControl,
+  SettingRow,
+  Switch,
   Typography,
 } from '@slop2gether/react';
 import type { Example } from './gallery';
 
+const description =
+  'The café serves croissants and crème brûlée. Find Café Cre\u0300me by the river in Montréal.';
+
 function HighlightDemo() {
-  const [search, setSearch] = useState('print studio');
+  const [search, setSearch] = useState('cafe creme');
+  const [ignoreAccents, setIgnoreAccents] = useState(true);
   const [mode, setMode] = useState('words');
   const query = mode === 'words' ? search.split(/\s+/) : search;
 
@@ -19,7 +25,7 @@ function HighlightDemo() {
         <SearchField
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Try print studio"
+          placeholder="Try cafe creme"
         />
       </FormField>
       <SegmentedControl
@@ -31,12 +37,20 @@ function HighlightDemo() {
         value={mode}
         onValueChange={setMode}
       />
+      <SettingRow label="Ignore accents">
+        <Switch
+          checked={ignoreAccents}
+          onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+        />
+      </SettingRow>
       <Typography as="h3" variant="heading">
-        <Highlight query={query}>Printmaking at Studio No. 3</Highlight>
+        <Highlight query={query} ignoreAccents={ignoreAccents}>
+          Brunch at Café Crème
+        </Highlight>
       </Typography>
       <Typography>
-        <Highlight query={query}>
-          Print a two-color poster in our print studio. Take home your print and a set of postcards.
+        <Highlight query={query} ignoreAccents={ignoreAccents}>
+          {description}
         </Highlight>
       </Typography>
     </div>
