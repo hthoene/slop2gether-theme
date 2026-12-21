@@ -94,12 +94,12 @@
       color: var(--s2g-text);
     }
 
-    &:disabled {
+    &:is(:disabled, [aria-disabled='true']) {
       cursor: not-allowed;
       opacity: 0.6;
     }
 
-    &:enabled:hover {
+    &:enabled:not([aria-disabled='true']):hover {
       border-color: currentColor;
     }
 
@@ -108,7 +108,7 @@
       outline-offset: var(--s2g-focus-offset);
     }
 
-    &:enabled:active {
+    &:enabled:not([aria-disabled='true']):active {
       background: var(--s2g-accent-soft);
       color: var(--s2g-accent-text);
     }

@@ -25,6 +25,7 @@ export function useFilterDisclosure(
           <button
             type="button"
             ref={toggle}
+            aria-disabled="false"
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
           >
