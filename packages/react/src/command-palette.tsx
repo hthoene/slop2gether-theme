@@ -7,14 +7,13 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
-import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
 import { Highlight } from './highlight.js';
-import type { KeyboardShortcutProps } from './keyboard-shortcut.js';
+import { KeyboardShortcut, type KeyboardShortcutProps } from './keyboard-shortcut.js';
 import { SearchField } from './search-field.js';
-import { ShortcutHint, shortcutTerms, type Shortcut } from './shortcut-hint.js';
+import { createShortcutSearch, shortcutSteps, type Shortcut } from './shortcut-hint.js';
 
 export type CommandPaletteItem = {
   value: string;
@@ -48,11 +47,7 @@ export type CommandPaletteProps = Omit<
 type CommandSource = Pick<CommandPaletteProps, 'items' | 'recentValues' | 'shortcutLabels'>;
 
 function matchCommands({ items, recentValues, shortcutLabels }: CommandSource, query: string) {
-  const terms = query.match(/\S+/g) ?? [];
-  const patterns = terms.map((term) => ({
-    pattern: highlightPattern(term),
-    key: term.toLowerCase(),
-  }));
+  const { terms, matches: matchesCommand } = createShortcutSearch(query, shortcutLabels);
   const byGroup = new Map<string | null, CommandPaletteItem[]>();
   const recent = new Set(terms.length ? [] : recentValues);
   if (recent.size) {
@@ -71,16 +66,7 @@ function matchCommands({ items, recentValues, shortcutLabels }: CommandSource, q
     const actions = byGroup.get(name) ?? [];
     byGroup.set(name, actions);
     if (recent.has(item.value)) continue;
-    let keys: Set<string> | undefined;
-    const matched = patterns.every(({ pattern, key }) => {
-      if (pattern.test(name) || pattern.test(item.label) || pattern.test(item.keywords ?? '')) {
-        return true;
-      }
-      if (!item.shortcut) return false;
-      keys ??= shortcutTerms(item.shortcut, shortcutLabels, terms.length > 1);
-      return keys.has(key);
-    });
-    if (matched) actions.push(item);
+    if (matchesCommand(item.shortcut, name, item.label, item.keywords ?? '')) actions.push(item);
   }
 
   const matches: CommandPaletteItem[] = [];
@@ -211,7 +197,9 @@ function CommandResults({
             {reason || unavailableLabel}
           </small>
         ) : (
-          item.shortcut && <ShortcutHint shortcut={item.shortcut} labels={shortcutLabels} />
+          item.shortcut && (
+            <KeyboardShortcut sequence={shortcutSteps(item.shortcut)} labels={shortcutLabels} />
+          )
         )}
       </div>
     );

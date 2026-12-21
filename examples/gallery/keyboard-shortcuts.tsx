@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import {
   Button,
+  createShortcutSearch,
   Dialog,
   EmptyState,
   KeyboardShortcut,
@@ -8,9 +9,13 @@ import {
   Stack,
 } from '@slop2gether/react';
 
+const labels = { keyNames: { Ctrl: 'Control', '↑': 'Up arrow', '↓': 'Down arrow' } };
+
+type Binding = { keys: readonly string[] } | { sequence: readonly (readonly string[])[] };
+
 type ShortcutGroup = {
   name: string;
-  shortcuts: readonly { action: string; keys: readonly string[] }[];
+  shortcuts: readonly ({ action: string } & Binding)[];
 };
 
 function ShortcutSection({ name, shortcuts }: ShortcutGroup) {
@@ -28,10 +33,10 @@ function ShortcutSection({ name, shortcuts }: ShortcutGroup) {
         {name}
       </h3>
       <Stack role="list" aria-labelledby={title} gap="small">
-        {shortcuts.map(({ action, keys }) => (
+        {shortcuts.map(({ action, ...shortcut }) => (
           <Stack key={action} role="listitem" direction="row" justify="space-between" gap="small">
             <span>{action}</span>
-            <KeyboardShortcut keys={keys} />
+            <KeyboardShortcut {...shortcut} labels={labels} />
           </Stack>
         ))}
       </Stack>
@@ -43,11 +48,13 @@ export function KeyboardShortcuts({ groups }: { groups: readonly ShortcutGroup[]
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [query, setQuery] = useState('');
-  const term = query.trim().toLowerCase();
+  const search = createShortcutSearch(query, labels);
   const matches = groups
     .map(({ name, shortcuts }) => ({
       name,
-      shortcuts: shortcuts.filter(({ action }) => action.toLowerCase().includes(term)),
+      shortcuts: shortcuts.filter((shortcut) =>
+        search.matches('keys' in shortcut ? shortcut.keys : shortcut.sequence, shortcut.action),
+      ),
     }))
     .filter(({ shortcuts }) => shortcuts.length);
   const count = matches.reduce((sum, group) => sum + group.shortcuts.length, 0);
@@ -60,8 +67,8 @@ export function KeyboardShortcuts({ groups }: { groups: readonly ShortcutGroup[]
           Keyboard shortcuts
         </h2>
         <SearchField
-          aria-label="Search by action name"
-          placeholder="Search by action name"
+          aria-label="Search actions or keys"
+          placeholder="Search actions or keys"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -73,7 +80,7 @@ export function KeyboardShortcuts({ groups }: { groups: readonly ShortcutGroup[]
             <EmptyState
               headingAs="h3"
               heading="No matching shortcuts"
-              description="Try another action name or clear the search."
+              description="Try another action or key, or clear the search."
             />
           )}
         </div>
@@ -104,6 +111,22 @@ const editorShortcuts = [
     shortcuts: [
       { action: 'Select line', keys: ['Ctrl', 'L'] },
       { action: 'Delete line', keys: ['Ctrl', 'Shift', 'K'] },
+      { action: 'Move line up', keys: ['Alt', '↑'] },
+      { action: 'Move line down', keys: ['Alt', '↓'] },
+      {
+        action: 'Comment selection',
+        sequence: [
+          ['Ctrl', 'K'],
+          ['Ctrl', 'C'],
+        ],
+      },
+      {
+        action: 'Uncomment selection',
+        sequence: [
+          ['Ctrl', 'K'],
+          ['Ctrl', 'U'],
+        ],
+      },
       { action: 'Undo', keys: ['Ctrl', 'Z'] },
       { action: 'Redo', keys: ['Ctrl', 'Shift', 'Z'] },
     ],

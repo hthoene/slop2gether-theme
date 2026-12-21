@@ -78,3 +78,19 @@ Localize the spoken “plus” with `labels.plus` and the visible and spoken “
 The ref, class and style target the outer `kbd`. For [ActionMenu](action-menu.md) and
 [CommandPalette](command-palette.md), set each item’s `shortcut` to the same array as `keys` or `sequence`.
 Pass the same `labels` object as `shortcutLabels` on the menu or palette.
+
+## Search shortcuts
+
+Import `createShortcutSearch` from `@slop2gether/react/keyboard-shortcut`. Pass the same
+labels as the keycaps so the search recognizes both symbols and spoken names.
+
+```ts
+const search = createShortcutSearch(query, labels);
+const results = actions.filter(({ shortcut, name }) => search.matches(shortcut, name));
+```
+
+Pass a combination, a sequence or `undefined` followed by any searchable text fields.
+Each query word must match part of a field, a whole key, a word in its spoken name or a
+combination like `⌘+K` or `Command+K`. Order and case do not matter. For the sequence
+above, try `⌘+K ⌘+C` or `Command + K then Command + C`. The [CommandPalette](command-palette.md)
+uses the same search. Use `search.terms` with [Highlight](highlight.md) for matching text.

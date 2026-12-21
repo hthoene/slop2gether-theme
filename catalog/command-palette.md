@@ -172,7 +172,8 @@ localize spoken key names and the visible and spoken step separator in recent an
 
 Search by whole key symbols or words in `keyNames` to avoid partial matches such as “ct” for
 “Ctrl”. With `Ctrl` named “Control”, try “Ctrl+K R”, “Control + K then R” or “Control” to find
-the sequence above. Combine shortcut terms with text, such as “draft Alt+2”.
+the sequence above. Spaces around “+” are optional when matching a combination. Combine
+shortcut terms with text, such as “draft Alt+2”.
 
 Set `disabled: true` to keep an unavailable command searchable. Supply a short, localized
 `disabledReason` to replace its shortcut and describe the option to screen readers. A missing

@@ -1,6 +1,6 @@
 {
   "name": "KeyboardShortcut",
-  "useWhen": "Show keys, combinations or multi-step shortcuts with optional spoken names for symbols and abbreviations.",
+  "useWhen": "Show keys, combinations or multi-step shortcuts and search by symbol or spoken key name.",
   "selector": ".s2g-keyboard-shortcut",
   "spec": "keyboard-shortcut.md"
 }
