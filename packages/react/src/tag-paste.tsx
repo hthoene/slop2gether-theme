@@ -10,6 +10,7 @@ export type TagPasteResult = {
 export type TagPasteProps = {
   ignoreCase?: boolean;
   pasteLines?: boolean;
+  pasteSeparators?: string;
   pasteFeedback?: boolean | ((result: TagPasteResult) => ReactNode);
 };
 
@@ -76,7 +77,7 @@ function pasteSummary({ added, duplicates, tooLong, overLimit }: TagPasteResult)
 }
 
 export function useTagPaste(
-  { pasteLines, pasteFeedback, ignoreCase }: TagPasteProps,
+  { pasteLines, pasteSeparators = '', pasteFeedback, ignoreCase }: TagPasteProps,
   value: readonly string[],
   onValueChange: (value: string[]) => void,
   remaining: number,
@@ -86,7 +87,8 @@ export function useTagPaste(
   function onPaste(event: ClipboardEvent<HTMLInputElement>) {
     if (!pasteLines || event.defaultPrevented || event.currentTarget.disabled) return;
     if (remaining <= 0 && !report) return;
-    const text = event.clipboardData.getData('text/plain');
+    let text = event.clipboardData.getData('text/plain');
+    for (const separator of pasteSeparators) text = text.replaceAll(separator, '\n');
     if (!/[\r\n]/.test(text)) return;
     event.preventDefault();
     const next = tagsFromLines(

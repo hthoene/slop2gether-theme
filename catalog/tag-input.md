@@ -1,6 +1,6 @@
 # TagInput
 
-Add, edit and remove free-form tags or paste one per line. Use [MultiSelect](multi-select.md) for a fixed set of
+Add, edit and remove free-form tags or paste a list. Use [MultiSelect](multi-select.md) for a fixed set of
 choices. Load the full theme or `base.css` and `components/tag-input.css`, which includes the
 text field, button and active filter styles.
 
@@ -54,12 +54,13 @@ Wire the controls in your application.
   tag being edited from the comparison.
 - On Add or Enter, append the tag, clear the draft and focus the input. Prevent Enter from
   submitting the form. Leave Enter alone during input method composition.
-- To support lists, intercept paste only when the plain text contains a line break.
-  Trim each line and append new tags in order, skipping blank lines, duplicates and
-  tags longer than `maxLength`. Preserve the draft and let the browser handle single-line paste.
+- To support lists, intercept paste only when the plain text contains a line break or
+  an explicitly configured separator. Keep the draft and let the browser handle single tags.
+  Trim each entry and append new tags in order, skipping blanks, duplicates and tags longer
+  than `maxLength`.
 - For optional paste feedback, update a separate `role="status"` after the list. Report the
-  number added and group skipped tags by reason. Continue checking lines after the limit is
-  reached. Ignore empty lines and preserve the draft even when nothing fits.
+  number added and group skipped tags by reason. Continue checking entries after the limit is
+  reached. Ignore empty entries and preserve the draft even when nothing fits.
 - Stop adding at the tag limit, even during paste. Make only the new tag input read-only and
   disable Add. Announce the limit in a `role="status"` element after the list and append
   its ID to the input’s `aria-describedby` until space is available again.
@@ -137,16 +138,18 @@ copies when adding, editing or pasting tags. You can rename “Color” to “CO
 “color” alongside it. Tags and paste feedback keep the original spelling. An unchanged tag
 keeps Save disabled without a warning.
 
-Enable `pasteLines` to append a multiline list in one `onValueChange` call. Commas stay
-inside each tag. If no new tags remain, the callback does not run. By default, pasting
-edits the draft only.
+Enable `pasteLines` to split pasted text on line breaks while keeping commas inside tags.
+With `pasteLines`, each character in `pasteSeparators` also splits the list. For example,
+`pasteSeparators=",;"` accepts commas, semicolons and line breaks together. A list paste
+preserves the draft and calls `onValueChange` once if any new tags fit. Without a matching
+separator or with `pasteLines` off, pasting edits the draft only.
 
 With `pasteLines`, enable `pasteFeedback` for a summary below the tags. For custom wording,
 pass a function such as `pasteFeedback={({ added }) => added.length + ' added'}`. It receives
-a `TagPasteResult` with four arrays of trimmed strings in input order. Each nonblank line
+a `TagPasteResult` with four arrays of trimmed strings in input order. Each nonblank entry
 counts once. Check for matches with existing or newly added tags (`duplicates`), then
-`maxLength` (`tooLong`), then available slots (`overLimit`). All other lines go into `added`.
-The next multiline paste replaces the summary. Typing in the draft or adding, removing or
+`maxLength` (`tooLong`), then available slots (`overLimit`). All other entries go into `added`.
+The next list paste replaces the summary. Typing in the draft or adding, removing or
 renaming a tag clears it.
 
 Pass a nonnegative integer as `maxTags` to cap additions. Omit it for unlimited tags.

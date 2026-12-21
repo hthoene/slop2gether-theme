@@ -325,6 +325,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     cancelLabel,
     ignoreCase,
     pasteLines,
+    pasteSeparators,
     pasteFeedback,
     maxTags,
     maxVisible,
@@ -344,7 +345,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
   const limitId = useId();
   const remaining = (maxTags ?? Infinity) - value.length;
   const { onPaste, clearFeedback, feedback } = useTagPaste(
-    { pasteLines, pasteFeedback, ignoreCase },
+    { pasteLines, pasteSeparators, pasteFeedback, ignoreCase },
     value,
     onValueChange,
     remaining,

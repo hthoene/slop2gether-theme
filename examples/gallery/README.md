@@ -123,9 +123,10 @@ Copy [SignInForm](sign-in-form.tsx) from **Code examples** into a themed React a
 
 ## Team invitations template
 
-Open `#example-team-invitations` under **Templates**. Paste one email address per line or
-press Enter after each address. Select a typo to correct it in place, choose a shared role
-and select **Simulate invitations**. The demo sends no email.
+Open `#example-team-invitations` under **Templates**. Use **Copy sample list** and paste
+into **Email addresses** to try commas, semicolons and line breaks together. The form skips
+duplicates and keeps your draft. Press Enter to add one address. Select a typo to correct it
+in place, choose a shared role and select **Simulate invitations**. The demo sends no email.
 
 Copy [TeamInvitations](team-invitations.tsx) from **Code examples** into a themed React app.
 Omit `initialEmails` to start empty. Adapt the roles and address checks to your team.
