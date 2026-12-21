@@ -18,12 +18,20 @@ export type OneTimeCodeFieldProps = Omit<
   defaultValue?: string;
 };
 
+function normalizeDigits(text: string) {
+  // Arabic-Indic, Persian and full-width digits all start at a multiple of 16.
+  return text.replace(/[\u0660-\u0669\u06f0-\u06f9\uff10-\uff19]/g, (digit) =>
+    String(digit.charCodeAt(0) % 16),
+  );
+}
+
 function filterCode(input: HTMLInputElement, invalid: RegExp) {
   const { value, selectionStart } = input;
-  const code = value.replace(invalid, '');
+  const normalized = normalizeDigits(value);
+  const code = normalized.replace(invalid, '');
   if (code === value) return;
 
-  const caret = value.slice(0, selectionStart ?? value.length).replace(invalid, '').length;
+  const caret = normalized.slice(0, selectionStart ?? value.length).replace(invalid, '').length;
   input.value = code;
   input.setSelectionRange(caret, caret);
 }
@@ -61,7 +69,7 @@ export const OneTimeCodeField = forwardRef<HTMLInputElement, OneTimeCodeFieldPro
           if (event.defaultPrevented || input.readOnly || input.matches(':disabled')) return;
 
           const text = event.clipboardData.getData('text');
-          const code = text.replace(invalid, '');
+          const code = normalizeDigits(text).replace(invalid, '');
           const replace = code.length === size;
           if (code === text && (!replace || !input.value)) return;
 

@@ -1,6 +1,6 @@
 {
   "name": "OneTimeCodeField",
-  "useWhen": "Type, paste or autofill a numeric or alphanumeric one-time code. Keep leading zeros and letter case.",
+  "useWhen": "Type, paste or autofill a numeric or alphanumeric one-time code. Convert Arabic-Indic, Persian and full-width digits while preserving leading zeros and letter case.",
   "selector": ".s2g-one-time-code-field",
   "spec": "one-time-code-field.md"
 }
