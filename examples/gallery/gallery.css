@@ -149,7 +149,12 @@ h1 {
   gap: var(--s2g-space-4);
 
   &[data-width='auto']
-    > :is(#example-side-navigation, #example-responsive-grid, #example-resizable-panels) {
+    > :is(
+      #example-side-navigation,
+      #example-responsive-grid,
+      #example-resizable-panels,
+      #example-workspace-settings
+    ) {
     grid-column: 1 / -1;
   }
 
