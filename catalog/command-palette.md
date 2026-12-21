@@ -79,7 +79,12 @@ use the React component. Keep IDs unique across instances.
       <div role="status"></div>
     </div>
     <div class="s2g-command-footer">
-      <span id="keys" aria-live="polite">↑ ↓ to navigate · Enter to run</span>
+      <span>
+        <span aria-live="polite" aria-atomic="true">
+          <span class="s2g-command-count">1 of 2 available</span>
+        </span>
+        <span id="keys">↑ ↓ to navigate · Enter to run</span>
+      </span>
       <button class="s2g-button" type="button">Close</button>
     </div>
   </dialog>
@@ -162,6 +167,7 @@ export function Issues() {
           },
         ]}
         recentValues={recent}
+        formatResults={(total, available) => `${available} of ${total} available`}
         onAction={(value) => {
           setView(value);
           setRecent((previous) =>
@@ -189,6 +195,12 @@ Pass `recentValues` in display order to move those commands above even the ungro
 while the trimmed query is empty. The first occurrence wins. Unknown values are ignored and
 disabled commands stay visible. Localize the heading with `recentLabel` (default “Recently used”).
 The application controls history, including its length, persistence and updates from shortcuts.
+
+Pass `formatResults(total, available)` to show a localized count in the footer. Each matching
+command counts once, including recent commands. Group headings do not count. Only enabled
+commands contribute to `available`. When all matches are disabled, the same live region announces
+the count and `unavailableMessage` together. With no matches, only `emptyMessage` is announced.
+Omit the formatter to hide the count.
 
 Use `shortcut: ['Alt', '2']` for one combination or `shortcut: [['Ctrl', 'K'], ['R']]` for
 Ctrl + K followed by R. Show only existing application bindings. In HTML, place

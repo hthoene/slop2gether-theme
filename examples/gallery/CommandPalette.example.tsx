@@ -86,8 +86,11 @@ function CommandPaletteDemo() {
       <CommandPalette
         ref={dialog}
         label="Newsletter commands"
-        style={{ '--s2g-command-results-height': '19rem' }}
+        style={{ '--s2g-command-results-height': '22rem' }}
         items={commands}
+        formatResults={(total, available) =>
+          `${total} ${total === 1 ? 'command' : 'commands'} found · ${available} available`
+        }
         shortcutLabels={{ keyNames: { Alt: 'Alt key', Ctrl: 'Control' } }}
         recentValues={recent}
         onAction={run}
