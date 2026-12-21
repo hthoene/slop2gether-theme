@@ -68,7 +68,7 @@
     },
     {
       "name": "PasswordField",
-      "useWhen": "Show or hide a password while typing without losing your place.",
+      "useWhen": "Show or hide a password and optionally check requirements as you type.",
       "selector": ".s2g-password-field",
       "spec": "password-field.md"
     },
