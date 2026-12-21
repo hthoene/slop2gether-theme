@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Button, Meter } from '@slop2gether/react';
+import { Button, Meter, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const capacity = 128;
 const step = 16;
 
 function MeterDemo() {
+  const [showThreshold, setShowThreshold] = useState(true);
   const [used, setUsed] = useState(80);
 
   return (
@@ -14,6 +15,7 @@ function MeterDemo() {
         label="Storage used"
         value={used}
         max={capacity}
+        threshold={showThreshold ? { label: 'Warn at', value: 96 } : undefined}
         formatValue={(value) => `${value} GB`}
       />
       <div className="row">
@@ -24,6 +26,13 @@ function MeterDemo() {
           Add {step} GB
         </Button>
       </div>
+      <label className="row">
+        Show threshold
+        <Switch
+          checked={showThreshold}
+          onChange={(event) => setShowThreshold(event.currentTarget.checked)}
+        />
+      </label>
     </div>
   );
 }
