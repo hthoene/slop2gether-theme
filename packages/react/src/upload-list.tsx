@@ -39,6 +39,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   'aria-label': string;
   items: readonly UploadItem[];
   locale?: string;
+  binary?: boolean;
   progressLabel?: string;
   showSizeSummary?: boolean;
   formatProgress?: (completed: number, total: number) => string;
@@ -58,7 +59,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
 
 type RowProps = Pick<
   UploadListProps,
-  'locale' | 'onCancel' | 'onRetry' | 'onRemove' | 'onPause' | 'onResume'
+  'locale' | 'binary' | 'onCancel' | 'onRetry' | 'onRemove' | 'onPause' | 'onResume'
 > & {
   item: UploadItem;
   labels: typeof defaults;
@@ -115,6 +116,7 @@ function useUploadRowRef() {
 function UploadRow({
   item,
   locale,
+  binary,
   onCancel,
   onRetry,
   onRemove,
@@ -140,7 +142,7 @@ function UploadRow({
         <div role="status" aria-atomic="true">
           <bdi id={id}>{item.name}</bdi>
           {item.size !== undefined && item.size >= 0 && Number.isFinite(item.size) && (
-            <FileSize bytes={item.size} locale={locale} />
+            <FileSize bytes={item.size} locale={locale} binary={binary} />
           )}
           {item.status === 'failed' ? (
             <Notice variant="error" label={labels.failed}>
@@ -182,6 +184,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   {
     items,
     locale,
+    binary,
     progressLabel,
     showSizeSummary,
     formatProgress = (completed, total) =>
@@ -216,7 +219,11 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
       <div>
         {label}{' '}
         <strong>
-          {bytes === undefined ? text.unknownSize : <FileSize bytes={bytes} locale={locale} />}
+          {bytes === undefined ? (
+            text.unknownSize
+          ) : (
+            <FileSize bytes={bytes} locale={locale} binary={binary} />
+          )}
         </strong>
       </div>
     );
@@ -276,6 +283,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           key={item.id}
           item={item}
           locale={locale}
+          binary={binary}
           labels={text}
           onPause={onPause}
           onResume={onResume}
