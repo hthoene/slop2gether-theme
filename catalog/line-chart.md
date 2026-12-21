@@ -20,6 +20,8 @@ from assistive technology. Position points by elapsed time and distance down fro
 bound as percentages of the shared ranges. Connect adjacent readings only. Use matching
 `data-series` numbers on plot groups and legend samples. Keep row and column headers in a
 focusable scroll region so the values remain accessible on narrow screens.
+For two series, add `data-difference` to the table and append a column headed with the
+subtraction order. Keep the difference out of the plot and legend.
 
 To highlight each series’ latest available reading, draw a `circle` with `data-latest` and
 `r="9"` behind its marker at the same coordinates. Place a `bdi` with `data-latest` and a
@@ -158,6 +160,8 @@ export function Temperature() {
     <LineChart
       label="Outdoor temperature"
       interactive
+      showDifference
+      formatDifference={(value) => `${value > 0 ? '+' : ''}${value} °C`}
       highlightLatest
       highlightExtremes
       min={0}
@@ -188,6 +192,12 @@ export function Temperature() {
   slider named with `label` and `timeLabel`. Its accessible value and the summary below the
   plot include the time and every series’ formatted reading or `missingLabel`. Keep the full
   list or table available.
+- With exactly two series, enable `showDifference` to include the second reading minus the
+  first in the table, interactive summary and slider's `aria-valuetext`. The scale stays
+  unchanged. Only compare readings at the same numeric time. Gaps and nonfinite results
+  show `missingLabel`. Equal readings give `0`. Positive values have a leading `+`.
+  Use `differenceLabel` to translate the default heading (e.g. `Yesterday minus Today`)
+  and `formatDifference` to format the signed result independently of `formatValue`.
 - Enable `highlightLatest` to ring the finite reading with the greatest time in each series.
   Trailing gaps keep their space. The scale and marker shapes stay the same. Localize the
   matching label in the list or table with `latestLabel` (default `Latest`).

@@ -25,6 +25,9 @@ export type LineChartProps = Omit<ControlProps<'figure'>, 'children'> & {
   label: string;
   timeLabel?: string;
   interactive?: boolean;
+  showDifference?: boolean;
+  differenceLabel?: string;
+  formatDifference?: (difference: number) => string;
   missingLabel?: string;
   target?: { label: string; value: number };
   targetRange?: TargetRange;
@@ -46,11 +49,23 @@ function position(value: number, start: number, end: number) {
   return start === end ? '50%' : `${((value - start) / (end - start)) * 100}%`;
 }
 
+function signedDifference(value: number) {
+  return value > 0 ? `+${value}` : String(value);
+}
+
+type ChartOptions = Pick<
+  LineChartProps,
+  'highlightLatest' | 'highlightExtremes' | 'showDifference' | 'differenceLabel'
+> & {
+  formatDifference: (difference: number) => string;
+  missingLabel: string;
+};
+
 function chartData(
   series: readonly LineChartSeries[],
   min: number,
   max: number,
-  options: Pick<LineChartProps, 'highlightLatest' | 'highlightExtremes'>,
+  options: ChartOptions,
   targetValue?: number,
   targetRange?: TargetRange,
 ) {
@@ -86,14 +101,27 @@ function chartData(
     }
     return { label, readings, latestTime, lowest, highest };
   });
+  const differenceLabel =
+    options.showDifference && lines.length === 2
+      ? (options.differenceLabel ?? `${lines[1].label} minus ${lines[0].label}`)
+      : undefined;
+  function differenceAt(time: number) {
+    if (differenceLabel === undefined) return;
+    const first = lines[0].readings.get(time);
+    const second = lines[1].readings.get(time);
+    const value = first === undefined || second === undefined ? NaN : second - first;
+    return Number.isFinite(value) ? options.formatDifference(value) : options.missingLabel;
+  }
+
   const rows = [...times].sort(([a], [b]) => a - b);
   const points = rows.map(([time, label]) => ({
     time,
     label,
     x: position(time, rows[0][0], rows[rows.length - 1][0]),
+    difference: differenceAt(time),
   }));
   const targetY = targetValue === undefined ? undefined : position(targetValue, upper, lower);
-  return { lines, points, lower, upper, targetY, targetRange };
+  return { lines, points, lower, upper, targetY, targetRange, differenceLabel };
 }
 
 type ChartData = ReturnType<typeof chartData>;
@@ -191,6 +219,7 @@ function cursorIndex(event: KeyboardEvent<HTMLDivElement>, index: number, last: 
 function useTimeCursor({
   points,
   lines,
+  differenceLabel,
   interactive,
   label,
   timeLabel,
@@ -208,6 +237,9 @@ function useTimeCursor({
     const value = readings.get(point.time);
     return { label, text: value === undefined ? missingLabel : formatValue(value) };
   });
+  if (differenceLabel !== undefined && point.difference !== undefined) {
+    values.push({ label: differenceLabel, text: point.difference });
+  }
 
   const text = values.map(({ label, text }) => `${label} ${text}`);
   return {
@@ -297,8 +329,8 @@ function Plot(props: ChartData & CursorOptions & { zeroLine?: boolean }) {
         <p data-readings="">
           <bdi>{cursor.point.label}</bdi>
           {cursor.values.map(({ label, text }, index) => (
-            <span key={label}>
-              <LegendSample index={index} />
+            <span key={index}>
+              {index < lines.length && <LegendSample index={index} />}
               <bdi>{label}</bdi>
               <strong>
                 <bdi>{text}</bdi>
@@ -311,16 +343,16 @@ function Plot(props: ChartData & CursorOptions & { zeroLine?: boolean }) {
   );
 }
 
-type ReadingsProps = Pick<ChartData, 'lines' | 'points'> & {
+type ReadingsProps = Pick<ChartData, 'lines' | 'points' | 'differenceLabel'> & {
   label: string;
   timeLabel: string;
   display: (line: ChartLine, time: number) => ReactNode;
 };
 
-function Comparison({ lines, points, label, timeLabel, display }: ReadingsProps) {
+function Comparison({ lines, points, label, timeLabel, display, differenceLabel }: ReadingsProps) {
   return (
     <section aria-label={label} tabIndex={0}>
-      <table>
+      <table data-difference={differenceLabel !== undefined ? '' : undefined}>
         <thead>
           <tr>
             <th scope="col">{timeLabel}</th>
@@ -330,10 +362,15 @@ function Comparison({ lines, points, label, timeLabel, display }: ReadingsProps)
                 <bdi>{label}</bdi>
               </th>
             ))}
+            {differenceLabel !== undefined && (
+              <th scope="col">
+                <bdi>{differenceLabel}</bdi>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
-          {points.map(({ time, label }) => (
+          {points.map(({ time, label, difference }) => (
             <tr key={time}>
               <th scope="row">
                 <bdi>{label}</bdi>
@@ -341,6 +378,11 @@ function Comparison({ lines, points, label, timeLabel, display }: ReadingsProps)
               {lines.map((line) => (
                 <td key={line.label}>{display(line, time)}</td>
               ))}
+              {difference !== undefined && (
+                <td>
+                  <bdi>{difference}</bdi>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
@@ -368,6 +410,9 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     missingLabel = 'No data',
     timeLabel = 'Time',
     interactive,
+    showDifference,
+    differenceLabel,
+    formatDifference = signedDifference,
     className,
     ...props
   },
@@ -385,7 +430,14 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     items ? [{ label, items }] : series,
     min,
     max,
-    { highlightLatest, highlightExtremes },
+    {
+      highlightLatest,
+      highlightExtremes,
+      showDifference,
+      differenceLabel,
+      formatDifference,
+      missingLabel,
+    },
     validTarget?.value,
     range,
   );
