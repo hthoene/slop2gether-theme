@@ -1,0 +1,6 @@
+{
+  "name": "FeatureSection",
+  "useWhen": "Present services or product features on a website with descriptions and optional illustrations.",
+  "selector": ".s2g-feature-section",
+  "spec": "feature-section.md"
+}
