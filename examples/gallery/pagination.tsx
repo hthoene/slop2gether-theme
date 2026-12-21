@@ -31,6 +31,7 @@ export function PaginationDemo() {
   const pageCount = Math.ceil(issues.length / size);
   const [page, setPage] = useState(() => initialPage(pageCount));
   const [numbered, setNumbered] = useState(true);
+  const [locked, setLocked] = useState(false);
   const [links, setLinks] = useState(true);
   const start = (page - 1) * size;
   const items = issues.slice(start, start + size);
@@ -50,7 +51,12 @@ export function PaginationDemo() {
         Use page links
         <Switch checked={links} onChange={(event) => setLinks(event.currentTarget.checked)} />
       </label>
+      <label className="row">
+        Disable but keep focusable
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <Pagination
+        aria-disabled={locked}
         aria-label="Issue archive"
         showPageNumbers={numbered}
         page={page}
@@ -68,8 +74,11 @@ export function PaginationDemo() {
           <li key={month}>{month}</li>
         ))}
       </ol>
-      {links && <p>Right-click a page or arrow to copy its link or open it in a new tab.</p>}
-      {!numbered && <p>Type a page and press Enter. Try 0 to see the valid range.</p>}
+      {locked && <p>Tab through the controls. The page and page size stay locked.</p>}
+      {!locked && links && (
+        <p>Right-click a page or arrow to copy its link or open it in a new tab.</p>
+      )}
+      {!locked && !numbered && <p>Type a page and press Enter. Try 0 to see the valid range.</p>}
     </div>
   );
 }
