@@ -251,6 +251,7 @@ export function Attachments() {
         multiple
         appendFiles
         duplicateHint="Possible duplicate"
+        removeInvalidLabel="Remove invalid files"
         clearAllLabel="Clear all attachments"
         previewImages
         showFileSize
@@ -281,6 +282,11 @@ the combined selection. By default, each new selection replaces the previous one
 
 Pass a localized `duplicateHint` with `multiple` to flag possible duplicates. Omit it to
 disable the check. Hints update when files are added or removed, including with `appendFiles`.
+
+With `multiple`, pass a localized `removeInvalidLabel` to offer a button when files fail
+`validateAccept` or `maxFileSize`. Activating it removes only those files, returns focus to the
+picker and fires `input` and `change` once each. The remaining files keep their order, including
+possible duplicates. Count and total size limits are checked again and never trigger removal.
 
 Pass a localized `clearAllLabel` to offer a single action for clearing all files in this field.
 The button appears only with `multiple` and a nonempty selection. Other form fields keep their
