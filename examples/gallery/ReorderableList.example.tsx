@@ -10,6 +10,14 @@ function ReorderableListDemo() {
     { id: 'events', label: 'Workshops and events', fixed: true },
     { id: 'interview', label: 'Artist interview' },
     { id: 'links', label: 'Recommended reading' },
+    { id: 'exhibitions', label: 'Exhibition guide' },
+    { id: 'process', label: 'Behind the scenes' },
+    { id: 'members', label: 'Member spotlight' },
+    { id: 'residencies', label: 'Open calls' },
+    { id: 'archive', label: 'From the archive' },
+    { id: 'letters', label: 'Reader letters' },
+    { id: 'resources', label: 'Tools and materials' },
+    { id: 'preview', label: 'Next issue' },
   ]);
 
   return (
@@ -23,14 +31,14 @@ function ReorderableListDemo() {
       </label>
       <ReorderableList
         aria-label="Newsletter sections"
+        style={{ maxBlockSize: 'min(24rem, 60svh)', overflowY: 'auto' }}
         items={sections}
         onReorder={setSections}
         showBoundaryButtons={showBoundaryButtons}
       />
       <Typography variant="caption">
-        Drag the six dots or use the arrows to move Studio news past Workshops and events. The
-        events section stays in second place. Press Escape or release outside the list to cancel a
-        drag.
+        Drag the six dots and hold near the top or bottom edge to scroll. Release to move or press
+        Escape to cancel. The events section stays in second place.
       </Typography>
     </div>
   );

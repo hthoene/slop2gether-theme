@@ -1,6 +1,6 @@
 {
   "name": "ReorderableList",
-  "useWhen": "Drag items with a mouse or touch, or use arrow buttons to move them one step or straight to the top or bottom. Keep selected items in fixed positions.",
+  "useWhen": "Drag items by mouse or touch with automatic scrolling at the edges. Use arrows to move one step or jump to either end. Keep fixed rows in place.",
   "selector": ".s2g-reorderable-list",
   "spec": "reorderable-list.md"
 }
