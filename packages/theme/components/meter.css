@@ -23,7 +23,7 @@
     }
   }
 
-  & > [data-threshold] {
+  & > :is([data-threshold], [data-target-range]) {
     display: flex;
     grid-column: 1 / -1;
     align-items: center;
@@ -51,13 +51,43 @@
     }
   }
 
+  & > [data-target-range]::before {
+    inline-size: 2em;
+  }
+
+  & > [data-band],
+  & > [data-target-range]::before {
+    box-sizing: border-box;
+    border: var(--s2g-border-width) solid currentColor;
+    border-radius: var(--s2g-radius-xs);
+    color: var(--s2g-meter-target-range, var(--s2g-text-secondary));
+    background: color-mix(in srgb, currentColor 18%, transparent);
+    outline: var(--s2g-border-width) solid var(--s2g-surface);
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      color: CanvasText;
+      outline-color: Canvas;
+    }
+  }
+
+  & > :is([data-marker], [data-band]) {
+    grid-area: 2 / 1 / 3 / -1;
+    align-self: stretch;
+    pointer-events: none;
+  }
+
+  & > [data-band] {
+    z-index: 0;
+    margin-block: -2px;
+    margin-inline: var(--s2g-meter-target-lower) calc(100% - var(--s2g-meter-target-upper));
+  }
+
   & > [data-marker] {
     z-index: 1;
-    grid-area: 2 / 1 / 3 / -1;
-    place-self: stretch start;
+    justify-self: start;
     margin-block: calc(-1 * var(--s2g-space-1));
     margin-inline-start: clamp(0px, var(--s2g-meter-position) - 1.5px, 100% - 3px);
-    pointer-events: none;
   }
 
   & > meter {

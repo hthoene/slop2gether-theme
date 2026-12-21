@@ -12,16 +12,33 @@ on the reading and both ends of the scale so the numbers make sense without colo
 <div data-s2g-theme="daylight">
   <label class="s2g-meter">
     <span>Storage used</span>
-    <strong aria-hidden="true">80 GB</strong>
-    <meter min="0" max="128" value="80" aria-valuetext="80 GB (0 GB – 128 GB)"></meter>
-    <small aria-hidden="true">0 GB</small>
-    <small aria-hidden="true">128 GB</small>
+    <strong aria-hidden="true"><bdi>80 GB</bdi></strong>
+    <meter
+      min="0"
+      max="128"
+      value="80"
+      aria-valuetext="80 GB (0 GB – 128 GB)"
+      aria-describedby="storage-target"
+    ></meter>
+    <small aria-hidden="true"><bdi>0 GB</bdi></small>
+    <small aria-hidden="true"><bdi>128 GB</bdi></small>
+    <span
+      data-band
+      aria-hidden="true"
+      style="--s2g-meter-target-lower: 37.5%; --s2g-meter-target-upper: 68.75%"
+    ></span>
+    <span data-target-range id="storage-target" aria-hidden="true">
+      <bdi>Target range <bdi>48 GB</bdi> – <bdi>88 GB</bdi></bdi>
+    </span>
   </label>
 </div>
 ```
 
 Update the visible numbers, native attributes and `aria-valuetext` together. The visible numbers
 are hidden from assistive technology to avoid repeating the value in the accessible name.
+
+For an optional target band, set each boundary to its percentage along the scale from `min`
+to `max`. Include the range label's ID in `aria-describedby` alongside any other descriptions.
 
 ## React
 
@@ -35,6 +52,7 @@ export function Storage({ used }: { used: number }) {
       value={used}
       max={128}
       threshold={{ label: 'Warn at', value: 96 }}
+      targetRange={{ label: 'Target range', lower: 48, upper: 88 }}
       formatValue={(n) => `${n} GB`}
     />
   );
@@ -45,6 +63,10 @@ export function Storage({ used }: { used: number }) {
   the range. Show a separate message if exceeding a limit needs attention.
 - Pass `threshold` to mark a point on the scale. Its label and formatted value also describe
   the meter to assistive technology. Values outside the scale are ignored.
+- Pass `targetRange` alone or with `threshold` to highlight a band. The label and both formatted
+  limits also describe the meter. The band and label appear only if
+  `min <= lower < upper <= max`. Set `--s2g-meter-target-range` (default `--s2g-text-secondary`)
+  on the label or an ancestor to change the band and legend color.
 - Use `formatValue` to localize all numbers and include units. Override `aria-valuetext`
   for a spoken description. Native attributes and the ref target the read-only `meter`, which
   has no tab stop.

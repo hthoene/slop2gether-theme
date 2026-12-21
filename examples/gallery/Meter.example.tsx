@@ -7,6 +7,7 @@ const step = 16;
 
 function MeterDemo() {
   const [showThreshold, setShowThreshold] = useState(true);
+  const [showRange, setShowRange] = useState(true);
   const [used, setUsed] = useState(80);
 
   return (
@@ -16,6 +17,7 @@ function MeterDemo() {
         value={used}
         max={capacity}
         threshold={showThreshold ? { label: 'Warn at', value: 96 } : undefined}
+        targetRange={showRange ? { label: 'Target range', lower: 48, upper: 88 } : undefined}
         formatValue={(value) => `${value} GB`}
       />
       <div className="row">
@@ -26,13 +28,22 @@ function MeterDemo() {
           Add {step} GB
         </Button>
       </div>
-      <label className="row">
-        Show threshold
-        <Switch
-          checked={showThreshold}
-          onChange={(event) => setShowThreshold(event.currentTarget.checked)}
-        />
-      </label>
+      <div className="row">
+        <label className="row">
+          Show threshold
+          <Switch
+            checked={showThreshold}
+            onChange={(event) => setShowThreshold(event.currentTarget.checked)}
+          />
+        </label>
+        <label className="row">
+          Show range
+          <Switch
+            checked={showRange}
+            onChange={(event) => setShowRange(event.currentTarget.checked)}
+          />
+        </label>
+      </div>
     </div>
   );
 }
