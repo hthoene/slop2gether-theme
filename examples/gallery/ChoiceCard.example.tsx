@@ -4,8 +4,8 @@ import type { Example } from './gallery';
 
 function ChoiceCardDemo() {
   return (
-    <ChoiceForm label="Choice card mode">
-      {(readOnly) => (
+    <ChoiceForm label="Choice card mode" showAriaDisabled>
+      {(readOnly, ariaDisabled) => (
         <>
           <fieldset className="s2g-choice-group">
             <legend>Report format{readOnly && ' (read only)'}</legend>
@@ -14,6 +14,8 @@ function ChoiceCardDemo() {
               type="radio"
               name="report-format"
               value="pdf"
+              aria-disabled={ariaDisabled}
+              disabledReason="The report owner sets the format."
               label="PDF document"
               description="Keep charts and page breaks exactly as they appear in the preview."
               defaultChecked
@@ -23,6 +25,8 @@ function ChoiceCardDemo() {
               type="radio"
               name="report-format"
               value="xlsx"
+              aria-disabled={ariaDisabled}
+              disabledReason="The report owner sets the format."
               label="Spreadsheet"
               description="Explore the data, change formulas and filter rows in your spreadsheet app."
             />
@@ -44,6 +48,8 @@ function ChoiceCardDemo() {
               type="checkbox"
               name="extras"
               value="charts"
+              aria-disabled={ariaDisabled}
+              disabledReason="Only editors can change the attachments."
               label="Chart images"
               description="Save each chart as a separate PNG for presentations."
               defaultChecked
@@ -53,6 +59,8 @@ function ChoiceCardDemo() {
               type="checkbox"
               name="extras"
               value="notes"
+              aria-disabled={ariaDisabled}
+              disabledReason="Only editors can change the attachments."
               label="Reviewer notes"
             />
             <ChoiceCard

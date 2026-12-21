@@ -55,7 +55,7 @@ to include both input styles.
   and buttons outside the label so the entire card activates a single input.
 - **Interaction** — Tab visits enabled checkboxes and enters or leaves a radio group. Arrow keys
   change the selected radio. Space selects a radio or toggles a checkbox. The outer outline
-  marks keyboard focus. The input mark and tinted card show selection. Disabled choices are
+  marks keyboard focus. The input mark and tinted card show selection. Choices with `disabled` are
   skipped and excluded from form submission.
 
 ## React
@@ -91,8 +91,10 @@ and preserves extra `aria-describedby` IDs. The ref, class, style and native pro
 For controlled choices, pass `checked` and `onChange`. Adjust `--s2g-space-3` on the fieldset to
 change card padding and the gap beside the input.
 
-Pass `disabledReason` to explain why a card is unavailable. Only `disabled` cards show the reason.
-It follows the optional description in `aria-describedby`, before any extra IDs you provide.
+Pass `disabledReason` with `disabled` or `aria-disabled="true"` to explain why a card is unavailable.
+The reason follows the optional description in `aria-describedby`, before any extra IDs you provide.
+Use `aria-disabled="true"` to keep focus and submit checked values while preventing changes.
+Apply it to every available radio in the group to preserve the selection.
 
 Pass `readOnly` to preserve a card's selection, focusability and form value. For a single choice,
 apply it to every [Radio](radio.md) card in the group and mark the legend as read only.
