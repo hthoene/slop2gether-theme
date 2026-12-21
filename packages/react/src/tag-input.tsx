@@ -12,6 +12,7 @@ type DraftFieldProps = Pick<
   ControlProps<'input'>,
   | 'id'
   | 'disabled'
+  | 'readOnly'
   | 'form'
   | 'placeholder'
   | 'maxLength'
@@ -38,6 +39,7 @@ type EditorProps = DraftFieldProps &
 
 type TagLabels = {
   tagsLabel?: string;
+  readOnlyLabel?: string;
   removeLabel?: (tag: string) => string;
   editLabel?: (tag: string) => string;
   saveLabel?: string;
@@ -76,6 +78,7 @@ function TagEditor({
   duplicateMessage,
   ignoreCase,
   remaining,
+  readOnly,
   ...field
 }: EditorProps &
   Pick<ControlProps<'input'>, 'onPaste' | 'onInput'> & {
@@ -84,7 +87,8 @@ function TagEditor({
   }) {
   const [draft, setDraft] = useState('');
   const duplicateId = useId();
-  const tag = draft.trim();
+  const text = readOnly ? '' : draft;
+  const tag = text.trim();
   const { duplicate, canCommit } = validateTag(tag, {
     value,
     ignoreCase,
@@ -108,9 +112,9 @@ function TagEditor({
         aria-invalid={duplicate || field['aria-invalid']}
         aria-describedby={descriptions.filter(Boolean).join(' ') || undefined}
         autoComplete="off"
-        readOnly={remaining <= 0}
-        value={draft}
-        onChange={(event) => setDraft(event.currentTarget.value)}
+        readOnly={readOnly || remaining <= 0}
+        value={text}
+        onChange={readOnly ? undefined : (event) => setDraft(event.currentTarget.value)}
         onKeyDown={(event) => {
           field.onKeyDown?.(event);
           if (event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing) {
@@ -120,9 +124,11 @@ function TagEditor({
           addTag();
         }}
       />
-      <Button disabled={!canAdd} onClick={addTag}>
-        {addLabel}
-      </Button>
+      {!readOnly && (
+        <Button disabled={!canAdd} onClick={addTag}>
+          {addLabel}
+        </Button>
+      )}
       <div id={duplicateId} role="status" dir="auto">
         {duplicate && duplicateMessage}
       </div>
@@ -133,7 +139,7 @@ function TagEditor({
 type TagListProps = TagLabels &
   Partial<FilterDisclosureOptions> &
   TagRules &
-  Pick<EditorProps, 'onValueChange' | 'duplicateMessage'> & {
+  Pick<EditorProps, 'onValueChange' | 'duplicateMessage' | 'readOnly'> & {
     input: RefObject<HTMLInputElement | null>;
     editable?: boolean;
   };
@@ -177,6 +183,15 @@ function EditableTag(props: EditableTagProps) {
   const duplicateId = useId();
 
   if (props.hidden) return null;
+  if (props.readOnly) {
+    return (
+      <li>
+        <span data-readonly="" dir="auto">
+          {tag}
+        </span>
+      </li>
+    );
+  }
 
   function focusItem(item: HTMLLIElement | null) {
     const target = props.focusTag.current;
@@ -306,6 +321,7 @@ function TagList({
     <ActiveFilters
       {...disclosure}
       aria-label={tagsLabel}
+      readOnly={props.readOnly}
       filters={value.map((label) => ({ id: label, label }))}
       emptyFocusRef={input}
       removeLabel={({ label }) => removeLabel(label)}
@@ -319,6 +335,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     value,
     onValueChange,
     tagsLabel,
+    readOnlyLabel = 'Read only',
     removeLabel,
     editable,
     editLabel,
@@ -358,9 +375,14 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     onValueChange(tags);
   }
 
-  const atLimit = remaining <= 0;
+  const showLimit = !field.readOnly && remaining <= 0;
+  const placeholder = field.readOnly
+    ? readOnlyLabel
+    : showLimit
+      ? `${value.length} / ${maxTags}`
+      : field.placeholder;
   const showCount = tagCount && maxTags !== undefined;
-  const descriptions = [field['aria-describedby'], showCount && countId, atLimit && limitId];
+  const descriptions = [field['aria-describedby'], showCount && countId, showLimit && limitId];
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
   return (
@@ -375,9 +397,9 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         remaining={remaining}
         ignoreCase={ignoreCase}
         duplicateMessage={duplicateMessage}
-        onPaste={onPaste}
+        onPaste={field.readOnly ? undefined : onPaste}
         onInput={clearFeedback}
-        placeholder={atLimit ? `${value.length} / ${maxTags}` : field.placeholder}
+        placeholder={placeholder}
         aria-describedby={descriptions.filter(Boolean).join(' ') || undefined}
         value={value}
         onValueChange={updateTags}
@@ -398,6 +420,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
           onValueChange={updateTags}
           maxLength={field.maxLength}
           editable={editable}
+          readOnly={field.readOnly}
           maxVisible={maxVisible}
           moreLabel={moreLabel}
           collapseLabel={collapseLabel}
@@ -410,10 +433,10 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
           cancelLabel={cancelLabel}
         />
       </div>
-      {feedback}
+      {!field.readOnly && feedback}
       {maxTags !== undefined && (
         <div id={limitId} role="status" dir="auto">
-          {atLimit && limitMessage}
+          {showLimit && limitMessage}
         </div>
       )}
       {name &&

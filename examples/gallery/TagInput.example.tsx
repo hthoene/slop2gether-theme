@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, CopyButton, FormField, TagInput } from '@slop2gether/react';
+import { Button, Checkbox, CopyButton, FormField, Switch, TagInput } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const sample = [
@@ -14,11 +14,27 @@ const sample = [
 
 function TagInputDemo() {
   const [tags, setTags] = useState(['Typography', 'Color', 'Icons', 'Spacing', 'Motion']);
+  const [readOnly, setReadOnly] = useState(false);
+  const [submitted, setSubmitted] = useState<string[]>();
   const [ignoreCase, setIgnoreCase] = useState(true);
   return (
-    <div className="field-demo">
+    <form
+      className="field-demo"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSubmitted(new FormData(event.currentTarget).getAll('tags').map(String));
+      }}
+    >
+      <label className="row">
+        Read only
+        <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
+      </label>
       <label className="s2g-choice">
-        <Checkbox checked={ignoreCase} onChange={(event) => setIgnoreCase(event.target.checked)} />
+        <Checkbox
+          disabled={readOnly}
+          checked={ignoreCase}
+          onChange={(event) => setIgnoreCase(event.target.checked)}
+        />
         Ignore case when checking for duplicates
       </label>
       <CopyButton text={sample} successMessage="List copied" errorMessage="Copy failed.">
@@ -26,10 +42,15 @@ function TagInputDemo() {
       </CopyButton>
       <FormField
         label="Article tags"
-        hint="Select a tag to rename it. Folding the list keeps edits. Up to 40 characters per tag."
+        hint={
+          readOnly
+            ? 'Only saved tags are shown. Turn off read-only mode to resume your drafts.'
+            : 'Select a tag to rename it. Folding the list keeps edits. Up to 40 characters per tag.'
+        }
       >
         <TagInput
           editable
+          readOnly={readOnly}
           ignoreCase={ignoreCase}
           duplicateMessage="This article already has that tag."
           pasteLines
@@ -45,7 +66,15 @@ function TagInputDemo() {
           tagsLabel="Article tags"
         />
       </FormField>
-    </div>
+      <Button type="submit">Show form values</Button>
+      {submitted && (
+        <output>
+          <strong>Last submission</strong>
+          <br />
+          {submitted.length ? submitted.map((tag) => `tags=${tag}`).join(', ') : 'No tags'}
+        </output>
+      )}
+    </form>
   );
 }
 
