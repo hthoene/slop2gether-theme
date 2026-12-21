@@ -8,7 +8,8 @@
   padding: 0;
   border: 0;
 
-  & > div:first-child {
+  & > div:first-child,
+  & li[data-editing] {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s2g-tag-input-gap, var(--s2g-space-2));
@@ -17,12 +18,55 @@
       flex: 1 1 9em;
     }
 
-    & > .s2g-button {
+    & > button {
       min-inline-size: 0;
     }
   }
 
   & .s2g-active-filters {
     margin-block-start: var(--s2g-tag-input-gap, var(--s2g-space-2));
+  }
+
+  & .s2g-active-filters[data-editable] {
+    & > li[data-editing] {
+      flex: 1 1 20em;
+
+      & > button {
+        justify-content: center;
+        padding-inline: var(--s2g-space-3);
+      }
+
+      & > button:last-child {
+        background: var(--s2g-surface-raised);
+        color: var(--s2g-text);
+
+        &:enabled:not(:hover) {
+          border-color: var(--s2g-border-control);
+        }
+      }
+    }
+
+    & > li:not([data-editing]) {
+      display: flex;
+
+      & > button:first-child {
+        min-inline-size: 0;
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+      }
+
+      & > button:last-child {
+        flex: none;
+        justify-content: center;
+        min-inline-size: var(--s2g-control-height);
+        padding-inline: var(--s2g-space-1);
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+
+        &:enabled:not(:hover) {
+          border-inline-start-color: var(--s2g-border-control);
+        }
+      }
+    }
   }
 }
