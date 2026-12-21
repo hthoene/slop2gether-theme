@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { Checkbox, CodeBlock, FormField, NumberField, SearchField } from '@slop2gether/react';
+import {
+  Checkbox,
+  CodeBlock,
+  FormField,
+  NumberField,
+  ResponsiveGrid,
+  SearchField,
+} from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const styles = `.workshop-list {
@@ -15,6 +22,7 @@ function CodeBlockDemo() {
   const [firstLine, setFirstLine] = useState(98);
   const valid = Number.isSafeInteger(firstLine) && firstLine > 0 && firstLine <= maxStart;
   const startLine = valid ? firstLine : 1;
+  const [previewLines, setPreviewLines] = useState(3);
   const [lineNumbers, setLineNumbers] = useState(true);
   const [highlight, setHighlight] = useState(true);
   const [search, setSearch] = useState('grid s2g');
@@ -22,17 +30,26 @@ function CodeBlockDemo() {
 
   return (
     <div className="field-demo">
-      <FormField
-        label="First line number"
-        error={valid ? null : 'Enter a positive whole number that fits the excerpt.'}
-      >
-        <NumberField
-          min={1}
-          max={maxStart}
-          defaultValue={98}
-          onChange={(event) => setFirstLine(event.currentTarget.valueAsNumber)}
-        />
-      </FormField>
+      <ResponsiveGrid>
+        <FormField
+          label="First line number"
+          error={valid ? null : 'Enter a positive whole number that fits the excerpt.'}
+        >
+          <NumberField
+            min={1}
+            max={maxStart}
+            defaultValue={98}
+            onChange={(event) => setFirstLine(event.currentTarget.valueAsNumber)}
+          />
+        </FormField>
+        <FormField label="Preview lines">
+          <NumberField
+            min={1}
+            defaultValue={3}
+            onChange={(event) => setPreviewLines(event.currentTarget.valueAsNumber)}
+          />
+        </FormField>
+      </ResponsiveGrid>
       <div className="row">
         <label className="s2g-choice">
           <Checkbox
@@ -55,6 +72,7 @@ function CodeBlockDemo() {
         lineNumbers={lineNumbers}
         startLine={startLine}
         highlightLines={highlight ? [[startLine + 1, startLine + 2], startLine + 4] : []}
+        previewLines={previewLines}
         highlightQuery={terms}
         defaultWrap
         copyButtonProps={{ children: 'Copy CSS' }}
@@ -62,6 +80,7 @@ function CodeBlockDemo() {
       <CodeBlock
         label="Terminal"
         text="npm exec --offline -- s2g-find-component --example react CodeBlock --json"
+        previewLines={previewLines}
         highlightQuery={terms}
         defaultWrap
         copyButtonProps={{ children: 'Copy command' }}
