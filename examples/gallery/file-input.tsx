@@ -18,9 +18,13 @@ export function FileInputDemo() {
       <FormField label="Cover image" hint="Choose an image to preview it here.">
         <FileInput accept="image/*" previewImages {...sizeProps} />
       </FormField>
-      <FormField label="Attachments" hint="PDF or PNG, up to 2 MB each. Files stay on your device.">
+      <FormField
+        label="Attachments"
+        hint="PDF or PNG, up to 2 MB each and 3 MB total. Files stay on your device."
+      >
         <FileInput
           {...sizeProps}
+          showTotalSize={locale !== 'hidden'}
           name="attachments"
           multiple
           previewImages
@@ -28,8 +32,10 @@ export function FileInputDemo() {
           accept=".pdf,.png,application/pdf,image/png"
           validateAccept
           maxFileSize={2_000_000}
+          maxTotalSize={3_000_000}
           formatError="Choose a PDF or PNG file."
           sizeError="File exceeds the 2 MB limit."
+          totalSizeError="Remove files to stay within the 3 MB total limit."
         />
       </FormField>
       <div>
