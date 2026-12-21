@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 
-export type ComboboxOption = { value: string; label: string; group?: string; disabled?: boolean };
+export type ComboboxOption = {
+  value: string;
+  label: string;
+  keywords?: string;
+  group?: string;
+  disabled?: boolean;
+};
 export type ComboboxSource = {
   options: readonly ComboboxOption[];
   minQueryLength?: number;
@@ -24,7 +30,13 @@ function groupSuggestions(options: readonly ComboboxOption[], term?: string): Su
     const name = option.group?.trim() ?? '';
     const items = byGroup.get(name) ?? [];
     byGroup.set(name, items);
-    if (!term || option.label.toLocaleLowerCase().includes(term)) items.push(option);
+    if (
+      !term ||
+      option.label.toLocaleLowerCase().includes(term) ||
+      option.keywords?.toLocaleLowerCase().includes(term)
+    ) {
+      items.push(option);
+    }
   }
 
   const matches: ComboboxOption[] = [];

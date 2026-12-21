@@ -13,8 +13,13 @@ const destinations = [
   { value: 'LGW', label: 'London Gatwick', group: 'Northern Europe', disabled: true },
   { value: 'LHR', label: 'London Heathrow', group: 'Northern Europe' },
   { value: 'MAD', label: 'Madrid–Barajas', group: 'Southern Europe' },
-  { value: 'JFK', label: 'New York John F. Kennedy International', group: 'North America' },
-  { value: 'LGA', label: 'New York LaGuardia', group: 'North America' },
+  {
+    value: 'JFK',
+    label: 'New York John F. Kennedy International',
+    keywords: 'NYC',
+    group: 'North America',
+  },
+  { value: 'LGA', label: 'New York LaGuardia', keywords: 'NYC', group: 'North America' },
   { value: 'CDG', label: 'Paris Charles de Gaulle', group: 'Western Europe' },
   { value: 'ORY', label: 'Paris Orly', group: 'Western Europe' },
   { value: 'SFO', label: 'San Francisco International', group: 'North America' },
@@ -38,10 +43,11 @@ function ComboboxDemo() {
     <div className="field-demo">
       <FormField
         label="Departure airport"
-        hint="Try “London”. ↑ and ↓ skip unavailable airports. Enter selects and Escape cancels."
+        hint="Try “NYC” or “London”. ↓ skips unavailable airports. Enter selects and Escape cancels."
       >
         <Combobox
           options={destinations}
+          name="departure"
           value={departure}
           onValueChange={setDeparture}
           listLabel="Departure airports"

@@ -22,12 +22,20 @@ const topics = [
     'Prototyping',
     'Responsive layouts',
   ]),
-  ...topicGroup('Information', [
-    'Content design',
-    'Data visualization',
-    'Information architecture',
-    'Internationalization',
-  ]),
+  { value: 'Content design', label: 'Content design', group: 'Information' },
+  {
+    value: 'Data visualization',
+    label: 'Data visualization',
+    keywords: 'charts graphs',
+    group: 'Information',
+  },
+  { value: 'Information architecture', label: 'Information architecture', group: 'Information' },
+  {
+    value: 'Internationalization',
+    label: 'Internationalization',
+    keywords: 'i18n',
+    group: 'Information',
+  },
   ...topicGroup('Research', ['Field research', 'Usability testing', 'User research']),
   { value: 'Design systems', label: 'Design systems', disabled: true },
   { value: 'Accessibility', label: 'Accessibility' },
@@ -61,7 +69,7 @@ function MultiSelectDemo() {
         label={`Topics (up to ${topicLimit})`}
         hint={
           selected.length < topicLimit
-            ? 'Try “design”. ↓ skips full workshops. Tab to a topic and press Space to remove it.'
+            ? 'Try “charts” or “design”. ↓ skips full workshops. Tab to a topic and press Space to remove it.'
             : undefined
         }
       >

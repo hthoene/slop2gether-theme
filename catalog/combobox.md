@@ -57,8 +57,8 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
 ```
 
 - Open on input, click, tap or Up/Down. Keep both `aria-expanded` values synchronized.
-  For static options, match typed text anywhere in the label, ignoring case. Highlight the
-  first enabled match.
+  For static options, match the trimmed query anywhere in a label or its optional keywords,
+  ignoring case. Highlight the first enabled match.
 - Keep unavailable matches visible with `aria-disabled="true"` and a visible label. Skip them
   on arrow navigation and ignore Enter, click and tap on them. If all matches are disabled,
   leave the list open with no highlight or `aria-activedescendant`.
@@ -94,7 +94,12 @@ export function Destination() {
           { value: 'LCY', label: 'London City', group: 'London' },
           { value: 'LGW', label: 'London Gatwick', group: 'London', disabled: true },
           { value: 'LHR', label: 'London Heathrow', group: 'London' },
-          { value: 'JFK', label: 'New York John F. Kennedy International', group: 'New York' },
+          {
+            value: 'JFK',
+            label: 'New York John F. Kennedy International',
+            keywords: 'NYC',
+            group: 'New York',
+          },
         ]}
       />
     </FormField>
@@ -114,12 +119,19 @@ Set `disabled: true` on an individual option in `options` or `loadOptions` resul
 selection. Localize the visible “Unavailable” text with `unavailableLabel`. Disabling an
 option does not clear a previously confirmed value.
 
+### Search local options
+
+Set `keywords` to a string of abbreviations or synonyms separated by spaces. For example,
+“nyc” finds the New York airport above. Selecting it displays its label and submits `JFK`.
+Values and group headings are excluded from matching. With `loadOptions`, the data source
+handles the search and results are never filtered by keywords.
+
 ### Group suggestions
 
 Set `group` on each related option to the same localized heading. Omit it for a flat list.
 Ungrouped options (including blank headings) appear first, followed by groups in order of
-first appearance. Options keep their order within each group. Local search matches option
-labels only. Groups disappear when none of their options match.
+first appearance. Options keep their order within each group. Groups disappear when none of their
+options match.
 
 ### Load suggestions as you type
 
