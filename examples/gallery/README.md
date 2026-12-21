@@ -85,6 +85,16 @@ Copy [MultiStepForm](multi-step-form.tsx) from **Code examples** into a themed R
 Replace the sample sessions and submit `draft` in the review branch of `advance`. Set
 `submitted` only after a successful response and keep the draft available on failure.
 
+## Sign-in form template
+
+Open `#example-sign-in-form` under **Templates**. Change the sample password to see an error,
+then retry with `Studio-42`. Use fictional details only. The demo checks the values locally
+without sending, logging or saving them.
+
+Copy [SignInForm](sign-in-form.tsx) from **Code examples** into a themed React app. Omit
+`sample` and pass an async `onSignIn(email, password)`. Resolve with `true` for success or
+`false` for invalid credentials. Reject when the service is unavailable.
+
 ## Keyboard shortcuts template
 
 Choose **Templates** or open `#example-keyboard-shortcuts`. Select **Show keyboard shortcuts**

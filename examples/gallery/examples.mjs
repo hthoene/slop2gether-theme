@@ -38,6 +38,7 @@ if (import.meta.main) {
     'Metrics dashboard': 'metrics-dashboard.tsx',
     'Multi-step form': 'multi-step-form.tsx',
     'Searchable list': 'searchable-list.tsx',
+    'Sign-in form': 'sign-in-form.tsx',
   };
   for (const [name, file] of Object.entries(templates)) {
     examples[name] = {
