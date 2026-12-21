@@ -8,6 +8,12 @@ need to type an exact value.
   <label class="s2g-slider">
     <span>Volume</span>
     <span aria-hidden="true" id="volume-value">70%</span>
+    <span data-marks aria-hidden="true">
+      <span style="inline-size: 70%"></span>
+      <i style="inset-inline-start: 25%"></i>
+      <i style="inset-inline-start: 50%"></i>
+      <i style="inset-inline-start: 75%"></i>
+    </span>
     <input type="range" name="volume" min="0" max="100" step="5" value="70" aria-valuetext="70%" />
     <span data-bounds aria-hidden="true"><bdi>0%</bdi><bdi>100%</bdi></span>
   </label>
@@ -16,6 +22,8 @@ need to type an exact value.
   const display = document.getElementById('volume-value');
   const volume = display.parentElement.querySelector('input');
   function showVolume() {
+    display.parentElement.querySelector('[data-marks] > span').style.inlineSize =
+      volume.value + '%';
     display.textContent = volume.value + '%';
     volume.setAttribute('aria-valuetext', display.textContent);
   }
@@ -26,6 +34,10 @@ need to type an exact value.
 
 - Keep the label stable. Hide the changing visual value from assistive technology and use
   `aria-valuetext` for units. For plain numbers, the native value is enough.
+- To mark reference values, place `data-marks` just before the input. Set the fill span’s
+  `inline-size` and each tick’s `inset-inline-start` to `(point - min) / (max - min) * 100%`.
+  Update the fill with the value. Set direction on the label so marks follow the thumb in RTL.
+  Marks are visual only. Explain meaningful values in text too.
 - Optionally add `data-bounds` below the track. List the minimum first and the maximum second
   in the same units as the current value. The input already exposes both limits to assistive
   technology. Set the direction on the whole label so the limits follow the track in RTL.
@@ -48,6 +60,7 @@ export function Volume() {
       label="Volume"
       name="volume"
       step={5}
+      marks={[25, 50, 75]}
       showBounds
       value={volume}
       formatValue={(value) => `${value}%`}
@@ -58,6 +71,8 @@ export function Volume() {
 ```
 
 The controlled `Slider` takes a numeric `value`. Update it synchronously in `onChange`.
+Pass `marks` in the same units as `value`. Duplicate and out-of-range marks are ignored.
+Marks can fall between steps without changing the step size or snapping the thumb.
 `showBounds` displays `min` and `max` below the track (0 and 100 by default).
 `formatValue` formats the current value, its `aria-valuetext` and both visible limits. Pass an explicit
 `aria-valuetext` when a symbol needs a spoken equivalent. Native props and the ref target the input.
