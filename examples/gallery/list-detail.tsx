@@ -68,6 +68,7 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
   const { container, compact } = useCompactLayout();
   const [query, setQuery] = useState('');
   const [ignoreAccents, setIgnoreAccents] = useState(false);
+  const [hideFullyBooked, setHideFullyBooked] = useState(false);
   const [selectedId, setSelectedId] = useState(workshops[0]?.id);
   const [open, setOpen] = useState(false);
   const current = useRef<HTMLButtonElement>(null);
@@ -76,10 +77,12 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
   const terms = query.match(/\S+/g) ?? [];
   const matchers = terms.map((term) => createHighlightMatcher(term, { ignoreAccents }));
   const marking = { query: terms, ignoreAccents };
-  const matches = workshops.filter(({ title, location, host }) =>
-    matchers.every(
-      (matcher) => matcher.test(title) || matcher.test(location) || matcher.test(host),
-    ),
+  const matches = workshops.filter(
+    ({ title, location, host, seats }) =>
+      (!hideFullyBooked || seats > 0) &&
+      matchers.every(
+        (matcher) => matcher.test(title) || matcher.test(location) || matcher.test(host),
+      ),
   );
   const selected = matches.find(({ id }) => id === selectedId) ?? matches[0];
   const showDetail = compact && open && !!selected;
@@ -108,6 +111,15 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
             checked={ignoreAccents}
             onChange={(event) => {
               setIgnoreAccents(event.currentTarget.checked);
+              setOpen(false);
+            }}
+          />
+        </SettingRow>
+        <SettingRow label="Hide fully booked">
+          <Switch
+            checked={hideFullyBooked}
+            onChange={(event) => {
+              setHideFullyBooked(event.currentTarget.checked);
               setOpen(false);
             }}
           />
