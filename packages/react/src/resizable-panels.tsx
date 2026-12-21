@@ -75,10 +75,12 @@ type SeparatorProps = {
   resetLabel?: string;
   resetSize: number;
   collapsed: boolean;
+  disabled: boolean;
   toggle?: ReactNode;
 };
 
 type Drag = {
+  handle: HTMLElement;
   id: number;
   stacked: boolean;
   start: number;
@@ -86,8 +88,22 @@ type Drag = {
   scale: number;
 };
 
-function usePanelControls(stacked: boolean, { size, minimum, maximum, change }: SeparatorProps) {
+function usePanelDrag(disabled: boolean) {
   const drag = useRef<Drag | null>(null);
+
+  useLayoutEffect(() => {
+    if (!disabled || !drag.current) return;
+    const { handle, id } = drag.current;
+    drag.current = null;
+    if (handle.hasPointerCapture(id)) handle.releasePointerCapture(id);
+  }, [disabled]);
+
+  return drag;
+}
+
+function usePanelControls(stacked: boolean, props: SeparatorProps) {
+  const { size, minimum, maximum, change, disabled } = props;
+  const drag = usePanelDrag(disabled);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const [back, forward] = stacked ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
@@ -110,14 +126,15 @@ function usePanelControls(stacked: boolean, { size, minimum, maximum, change }: 
       divider.nextElementSibling!.getBoundingClientRect()[axis];
     if (!available) return;
     handle.setPointerCapture(event.pointerId);
-    handle.focus({ preventScroll: true });
     drag.current = {
+      handle,
       id: event.pointerId,
       stacked,
       start: stacked ? event.clientY : event.clientX,
       size,
       scale: (direction(handle, stacked) * 100) / available,
     };
+    handle.focus({ preventScroll: true });
   }
 
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
@@ -131,6 +148,7 @@ function usePanelControls(stacked: boolean, { size, minimum, maximum, change }: 
     if (drag.current?.id === event.pointerId) drag.current = null;
   }
 
+  if (disabled) return { 'aria-disabled': true };
   return { onKeyDown, onPointerDown, onPointerMove, onLostPointerCapture };
 }
 
@@ -167,7 +185,7 @@ function Separator(props: SeparatorProps) {
           aria-label={resetLabel}
           title={resetLabel}
           aria-controls={firstId}
-          aria-disabled={size === resetSize || undefined}
+          aria-disabled={props.disabled || size === resetSize || undefined}
           onClick={() => change(resetSize)}
         >
           <svg
@@ -202,6 +220,7 @@ function usePanelToggle(
   firstId: string,
   secondId: string,
   change: (size: number) => void,
+  disabled: boolean,
 ) {
   const [collapsedPanel, setCollapsedPanel] = useState<'first' | 'second'>();
   const restore = usePanelRestore(size, change);
@@ -234,6 +253,7 @@ function usePanelToggle(
       title={description ? `${label} — ${description}` : label}
       aria-controls={panel === 'first' ? firstId : secondId}
       aria-expanded={!collapsed}
+      aria-disabled={disabled || undefined}
       onClick={() => setCollapsedPanel(collapsed ? undefined : panel)}
     >
       <svg
@@ -259,8 +279,10 @@ function usePanelToggle(
 
 export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
   function ResizablePanels({ children, firstLabel, secondLabel, stackBelow = 480, ...rest }, ref) {
-    const { minSize, maxSize, resetLabel, collapsible, ...attributes } = rest;
-    const { size, defaultSize = 50, onSizeChange, className, style, ...props } = attributes;
+    const { 'aria-disabled': ariaDisabled, minSize, maxSize, ...attributes } = rest;
+    const { resetLabel, collapsible, size, defaultSize = 50, onSizeChange, ...root } = attributes;
+    const { className, style, ...props } = root;
+    const disabled = ariaDisabled === true || ariaDisabled === 'true';
     const minimum = percentage(minSize, 25);
     const maximum = Math.max(minimum, percentage(maxSize, 75));
     const clamp = (value: number) => Math.max(minimum, Math.min(maximum, percentage(value, 50)));
@@ -283,6 +305,7 @@ export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
       firstId,
       secondId,
       change,
+      disabled,
     );
     const layout: ControlProps<'div'>['style'] = { ...style, '--s2g-panel-size': current };
 
@@ -304,6 +327,7 @@ export const ResizablePanels = forwardRef<HTMLDivElement, ResizablePanelsProps>(
           maximum={maximum}
           change={change}
           collapsed={collapsed}
+          disabled={disabled}
           toggle={toggle}
           resetLabel={resetLabel}
           resetSize={clamp(initialSize)}
