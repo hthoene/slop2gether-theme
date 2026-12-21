@@ -33,14 +33,14 @@ export function FileUpload() {
     setItems((current) => [...current, ...additions]);
   }
 
-  function update(id: string, status: 'canceled' | 'uploading') {
+  function update(id: string, status: 'canceled' | 'uploading' | 'paused') {
     setItems((current) =>
       current.map((item): UploadItem => {
         if (item.id !== id) return item;
         const { name, size } = item;
-        return status === 'canceled'
-          ? { id, name, size, status }
-          : { id, name, size, status, progress: 0 };
+        if (status === 'canceled') return { id, name, size, status };
+        if (item.status === 'paused' || item.status === 'uploading') return { ...item, status };
+        return { id, name, size, status, progress: 0 };
       }),
     );
   }
@@ -54,6 +54,8 @@ export function FileUpload() {
         aria-label="Simulated uploads"
         items={items}
         labels={{ uploading: 'Simulating upload', completed: 'Simulation complete' }}
+        onPause={(id) => update(id, 'paused')}
+        onResume={(id) => update(id, 'uploading')}
         onCancel={(id) => update(id, 'canceled')}
         onRetry={(id) => update(id, 'uploading')}
       />

@@ -28,11 +28,12 @@ values with your data and update the saved snapshot only after a successful save
 ## File upload template
 
 Choose **Templates** or open `#example-file-upload`. Pick or drop files to start a local simulation.
-Choose **Cancel** on one file, then **Retry** to restart it while the others continue.
+Choose **Pause** on one file while the others continue. **Resume** continues from the same
+percentage. **Cancel** followed by **Retry** restarts the file from zero.
 
 Copy [FileUpload](file-upload.tsx) from **Code examples** into a themed React app. The simulation
-keeps only file names. For real uploads, keep each file by ID before clearing the input and
-replace the timer with progress, cancellation and completion events from your upload service.
+keeps only file names and sizes. For real uploads, keep each file by ID before clearing the input and
+connect the controls and progress updates to your upload service.
 
 ## Searchable list template
 

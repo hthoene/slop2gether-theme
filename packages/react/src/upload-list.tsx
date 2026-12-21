@@ -7,25 +7,31 @@ import { Progress } from './progress.js';
 
 export type UploadItem = { id: string; name: string; size?: number } & (
   | { status: 'uploading'; progress?: number }
+  | { status: 'paused'; progress?: number }
   | { status: 'failed'; error: string }
   | { status: 'canceled' | 'completed' }
 );
 
 const defaults = {
   uploading: 'Uploading',
+  paused: 'Paused',
   failed: 'Upload failed',
   canceled: 'Canceled',
   completed: 'Uploaded',
+  pause: 'Pause',
+  resume: 'Resume',
   cancel: 'Cancel',
   retry: 'Retry',
   retryFailed: 'Retry failed uploads',
   clearCompleted: 'Clear completed uploads',
 };
 
-export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel'> & {
+export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' | 'onPause'> & {
   'aria-label': string;
   items: readonly UploadItem[];
   locale?: string;
+  onPause?: (id: string) => void;
+  onResume?: (id: string) => void;
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
   onRetryFailed?: (ids: string[]) => void;
@@ -33,12 +39,21 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel'> 
   labels?: Partial<typeof defaults>;
 };
 
-type RowProps = Pick<UploadListProps, 'locale' | 'onCancel' | 'onRetry'> & {
+type RowProps = Pick<
+  UploadListProps,
+  'locale' | 'onCancel' | 'onRetry' | 'onPause' | 'onResume'
+> & {
   item: UploadItem;
   labels: typeof defaults;
 };
 
-function UploadRow({ item, locale, onCancel, onRetry, labels }: RowProps) {
+type ActionProps = {
+  filenameId: string;
+  label: string;
+  onClick: () => void;
+};
+
+function UploadAction({ filenameId, label, onClick }: ActionProps) {
   const id = useId();
   const action = useRef<HTMLButtonElement | null>(null);
   const actionRef = useCallback((button: HTMLButtonElement | null) => {
@@ -47,8 +62,19 @@ function UploadRow({ item, locale, onCancel, onRetry, labels }: RowProps) {
       previous.parentElement?.focus({ preventScroll: true });
     action.current = button;
   }, []);
-  const uploading = item.status === 'uploading';
-  const percent = uploading ? item.progress : undefined;
+  return (
+    <Button ref={actionRef} id={id} aria-labelledby={`${id} ${filenameId}`} onClick={onClick}>
+      {label}
+    </Button>
+  );
+}
+
+function UploadRow({ item, locale, onCancel, onRetry, onPause, onResume, labels }: RowProps) {
+  const id = useId();
+  const paused = item.status === 'paused';
+  const pending = item.status === 'uploading' || paused;
+  const toggle = paused ? onResume : onPause;
+  const percent = pending ? item.progress : undefined;
   const progress =
     percent === undefined || !Number.isFinite(percent)
       ? undefined
@@ -72,22 +98,26 @@ function UploadRow({ item, locale, onCancel, onRetry, labels }: RowProps) {
             <span>{labels[item.status]}</span>
           )}
         </div>
-        {uploading && (
+        {pending && (
           <div className="s2g-upload-progress">
             <Progress aria-labelledby={id} max={100} value={progress} />
             {progress !== undefined && <span aria-hidden="true">{progress}%</span>}
           </div>
         )}
       </div>
+      {pending && toggle && (
+        <UploadAction
+          filenameId={id}
+          label={paused ? labels.resume : labels.pause}
+          onClick={() => toggle(item.id)}
+        />
+      )}
       {item.status !== 'completed' && (
-        <Button
-          ref={actionRef}
-          id={`${id}-action`}
-          aria-labelledby={`${id}-action ${id}`}
-          onClick={() => (uploading ? onCancel : onRetry)(item.id)}
-        >
-          {uploading ? labels.cancel : labels.retry}
-        </Button>
+        <UploadAction
+          filenameId={id}
+          label={pending ? labels.cancel : labels.retry}
+          onClick={() => (pending ? onCancel : onRetry)(item.id)}
+        />
       )}
     </li>
   );
@@ -97,6 +127,8 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   {
     items,
     locale,
+    onPause,
+    onResume,
     onCancel,
     onRetry,
     onRetryFailed,
@@ -142,6 +174,8 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           item={item}
           locale={locale}
           labels={text}
+          onPause={onPause}
+          onResume={onResume}
           onCancel={onCancel}
           onRetry={onRetry}
         />
