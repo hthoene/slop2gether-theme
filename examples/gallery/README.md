@@ -74,10 +74,11 @@ Choose **Templates** or open `#example-notification-inbox`. Search for `notes Ma
 words across the sender and message in any order. Try `theo cafe` and turn on **Ignore accents**
 to highlight **Théo** and **Café** in the invitation and the review request. Switching between
 **All**, **Unread** and **Read** keeps the search and accent setting.
-**Mark matches as read** affects only visible unread matches and is
-disabled in **Read**. Clear the search in **All** or **Unread** to mark all unread notifications
-as read. **Undo** restores the last batch even if you change the search or view. Later changes to
-individual notifications are kept.
+Search for `Studio notes` to see one read and one unread notification. **Mark matches as unread**
+changes only the visible read notification. **Mark matches as read** changes only visible unread
+notifications. Clear the search to apply either action to the entire current view. An action is
+disabled when no visible notifications would change. **Undo** restores the last batch even if
+you change the search or view. Later changes to individual notifications are kept.
 
 Copy [NotificationInbox](notification-inbox.tsx) from **Code examples** into a themed React app.
 Pass `notifications` with unique IDs, sender names, messages and read flags in display order.

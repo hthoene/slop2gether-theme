@@ -62,19 +62,22 @@ function NotificationRow({
 function InboxActions({
   searching,
   focusSearch,
-  canMarkAll,
-  canUndo,
+  canMarkRead,
+  canMarkUnread,
+  undoStatus,
   onMarkAll,
   onUndo,
 }: {
   searching: boolean;
   focusSearch: () => void;
-  canMarkAll: boolean;
-  canUndo: boolean;
-  onMarkAll: () => void;
+  canMarkRead: boolean;
+  canMarkUnread: boolean;
+  undoStatus?: 'read' | 'unread';
+  onMarkAll: (read: boolean) => void;
   onUndo: () => void;
 }) {
-  const markAll = useRef<HTMLButtonElement>(null);
+  const markRead = useRef<HTMLButtonElement>(null);
+  const markUnread = useRef<HTMLButtonElement>(null);
   const undo = useRef<HTMLButtonElement>(null);
   const pendingFocus = useRef<HTMLButtonElement | null>(null);
 
@@ -84,25 +87,32 @@ function InboxActions({
     pendingFocus.current = null;
   });
 
+  function markAll(read: boolean) {
+    pendingFocus.current = undo.current;
+    onMarkAll(read);
+  }
+
   return (
     <Stack direction="row" gap="small">
       <Button
-        ref={markAll}
+        ref={markRead}
         variant="primary"
-        disabled={!canMarkAll}
-        onClick={() => {
-          pendingFocus.current = undo.current;
-          onMarkAll();
-        }}
+        disabled={!canMarkRead}
+        onClick={() => markAll(true)}
       >
         {searching ? 'Mark matches as read' : 'Mark all as read'}
       </Button>
+      <Button ref={markUnread} disabled={!canMarkUnread} onClick={() => markAll(false)}>
+        {searching ? 'Mark matches as unread' : 'Mark all as unread'}
+      </Button>
       <Button
         ref={undo}
-        aria-label="Undo last batch of notifications marked as read"
-        disabled={!canUndo}
+        aria-label={
+          undoStatus ? `Undo last batch of notifications marked as ${undoStatus}` : undefined
+        }
+        disabled={!undoStatus}
         onClick={() => {
-          pendingFocus.current = markAll.current;
+          pendingFocus.current = undoStatus === 'read' ? markRead.current : markUnread.current;
           onUndo();
         }}
       >
@@ -157,7 +167,7 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
   const [ignoreAccents, setIgnoreAccents] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const [view, setView] = useState('all');
-  const [lastBatch, setLastBatch] = useState<string[]>([]);
+  const [lastBatch, setLastBatch] = useState<{ read: boolean; ids: Set<string> } | null>(null);
   const filter = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const terms = query.match(/\S+/g) ?? [];
@@ -169,8 +179,9 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
   const showingRead = view === 'read';
   const visible = view === 'all' ? matches : matches.filter((item) => item.read === showingRead);
   const unread = visible.filter((item) => !item.read);
-  const readIds = new Set(notifications.filter((item) => item.read).map((item) => item.id));
-  const restorable = lastBatch.filter((id) => readIds.has(id));
+  const restorable = notifications.filter(
+    (item) => lastBatch?.read === item.read && lastBatch.ids.has(item.id),
+  );
 
   function toggle(item: Notification) {
     if (view !== 'all') {
@@ -179,20 +190,27 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
       const next = buttons?.[index + 1] ?? buttons?.[index - 1];
       (next ?? filter.current?.querySelector<HTMLInputElement>('input:checked'))?.focus();
     }
-    setLastBatch((ids) => ids.filter((id) => id !== item.id));
+    if (lastBatch?.ids.has(item.id)) {
+      const ids = new Set(lastBatch.ids);
+      ids.delete(item.id);
+      setLastBatch({ ...lastBatch, ids });
+    }
     if (item.read) onMarkUnread([item.id]);
     else onMarkRead([item.id]);
   }
 
-  function markAll() {
-    const ids = unread.map(({ id }) => id);
-    setLastBatch(ids);
-    onMarkRead(ids);
+  function markAll(read: boolean) {
+    const ids = visible.filter((item) => item.read !== read).map((item) => item.id);
+    setLastBatch({ read, ids: new Set(ids) });
+    if (read) onMarkRead(ids);
+    else onMarkUnread(ids);
   }
 
   function undo() {
-    setLastBatch([]);
-    onMarkUnread(restorable);
+    const ids = restorable.map((item) => item.id);
+    setLastBatch(null);
+    if (lastBatch?.read) onMarkUnread(ids);
+    else onMarkRead(ids);
   }
 
   return (
@@ -239,8 +257,9 @@ export function NotificationInbox({ notifications, onMarkRead, onMarkUnread }: I
         <InboxActions
           searching={searching}
           focusSearch={() => search.current?.focus()}
-          canMarkAll={unread.length > 0}
-          canUndo={restorable.length > 0}
+          canMarkRead={unread.length > 0}
+          canMarkUnread={visible.length > unread.length}
+          undoStatus={restorable.length ? (lastBatch?.read ? 'read' : 'unread') : undefined}
           onMarkAll={markAll}
           onUndo={undo}
         />
