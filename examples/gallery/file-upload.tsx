@@ -9,8 +9,9 @@ function advance(item: UploadItem): UploadItem {
   return { ...item, progress };
 }
 
-export function FileUpload() {
+function useSimulatedUploads() {
   const [items, setItems] = useState<UploadItem[]>([]);
+  const input = useRef<HTMLInputElement>(null);
   const nextId = useRef(0);
   const active = items.some((item) => item.status === 'uploading');
 
@@ -33,11 +34,12 @@ export function FileUpload() {
     setItems((current) => [...current, ...additions]);
   }
 
-  function update(id: string, status: 'canceled' | 'uploading' | 'paused') {
+  function update(ids: string[], status: 'canceled' | 'uploading' | 'paused') {
+    const selected = new Set(ids);
     setItems((current) =>
       current.map((item): UploadItem => {
-        if (item.id !== id) return item;
-        const { name, size } = item;
+        const { id, name, size } = item;
+        if (!selected.has(id) || item.status === 'completed') return item;
         if (status === 'canceled') return { id, name, size, status };
         if (item.status === 'paused' || item.status === 'uploading') return { ...item, status };
         return { id, name, size, status, progress: 0 };
@@ -45,19 +47,40 @@ export function FileUpload() {
     );
   }
 
+  function clearCompleted(ids: string[]) {
+    const cleared = new Set(ids);
+    if (cleared.size === items.length) input.current?.focus();
+    setItems((current) => current.filter((item) => !cleared.has(item.id)));
+  }
+
+  return { input, items, addFiles, update, clearCompleted };
+}
+
+export function FileUpload() {
+  const { input, items, addFiles, update, clearCompleted } = useSimulatedUploads();
+
   return (
     <Stack>
       <FormField label="Attachments" hint="Local simulation only. Files stay on your device.">
-        <FileInput multiple dropLabel="Drop files here or choose files" onChange={addFiles} />
+        <FileInput
+          ref={input}
+          multiple
+          dropLabel="Drop files here or choose files"
+          onChange={addFiles}
+        />
       </FormField>
       <UploadList
         aria-label="Simulated uploads"
+        progressLabel="Files completed"
         items={items}
         labels={{ uploading: 'Simulating upload', completed: 'Simulation complete' }}
-        onPause={(id) => update(id, 'paused')}
-        onResume={(id) => update(id, 'uploading')}
-        onCancel={(id) => update(id, 'canceled')}
-        onRetry={(id) => update(id, 'uploading')}
+        onPause={(id) => update([id], 'paused')}
+        onResume={(id) => update([id], 'uploading')}
+        onCancel={(id) => update([id], 'canceled')}
+        onRetry={(id) => update([id], 'uploading')}
+        onPauseAll={(ids) => update(ids, 'paused')}
+        onResumeAll={(ids) => update(ids, 'uploading')}
+        onClearCompleted={clearCompleted}
       />
     </Stack>
   );
