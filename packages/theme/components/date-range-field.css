@@ -1,7 +1,17 @@
+@import './button.css';
 @import './date-field.css';
 @import './form-group.css';
+@import './stack.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-date-range-field {
+  & > .s2g-date-range-presets {
+    margin-block: var(--s2g-space-1) var(--s2g-space-2);
+
+    & > .s2g-button {
+      font-weight: var(--s2g-weight-medium);
+    }
+  }
+
   & > .s2g-date-range-inputs {
     display: flex;
     flex-wrap: wrap;

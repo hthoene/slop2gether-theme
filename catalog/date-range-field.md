@@ -1,7 +1,7 @@
 # DateRangeField
 
 Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load the base and
-`components/date-range-field.css`, which includes DateField, FormGroup and FormField styles.
+`components/date-range-field.css`, which includes DateField, FormGroup, FormField, Stack and Button styles.
 
 ```html
 <div data-s2g-theme="daylight">
@@ -82,6 +82,10 @@ export function ReportingPeriod() {
   return (
     <DateRangeField
       legend="Reporting period"
+      presets={[
+        { label: 'First week', start: '2027-06-01', end: '2027-06-07' },
+        { label: 'Full month', start: '2027-06-01', end: '2027-06-30' },
+      ]}
       startName="from"
       endName="to"
       value={range}
@@ -96,3 +100,9 @@ the order check and blocks native form submission while reversed. Set `startLabe
 and `orderError` to localize the text. Use `required` for both dates and indicate it in the legend.
 Pass `min` and `max` to limit both calendars. Equal dates are valid.
 The ref, `disabled` and group attributes target the fieldset. The `form` ID also reaches both inputs.
+
+Pass optional `presets` as a list of `DateRangePreset` objects with unique labels and inclusive
+`YYYY-MM-DD` dates. Compute relative periods such as “Last 7 days” in the application's time zone.
+Invalid, reversed or out-of-bounds periods are disabled. Each shortcut calls `onValueChange` once
+with both dates and leaves both fields editable. The first matching shortcut is marked current,
+including after manual edits. Omit `presets` or pass an empty list to show only the fields.
