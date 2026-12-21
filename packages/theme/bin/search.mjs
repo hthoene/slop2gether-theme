@@ -13,12 +13,34 @@ function printUsage(print, command, usage, example, allowExamples) {
   if (allowExamples) {
     print(`Usage: ${command} [--json] --token <variable>`);
     print(`Example: ${command} --token --s2g-surface`);
+    print(`Usage: ${command} [--json] --spec <ComponentName>`);
+    print(`Example: ${command} --spec Button`);
     print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
     print(`Example: ${command} --example react Button`);
   } else {
     print(`Usage: ${command} [--json] --component <ComponentName>`);
     print(`Example: ${command} --component Card`);
   }
+}
+
+function readCatalogFormat(args) {
+  const spec = args.indexOf('--spec');
+  if (spec !== -1) {
+    args.splice(spec, 1);
+    if (args.some((arg) => arg.startsWith('--') && arg !== '--json' && arg !== '--help')) {
+      console.error('Use --spec once with a single catalog name and optional --json.');
+      process.exit(2);
+    }
+    return 'markdown';
+  }
+  const index = args.indexOf('--example');
+  if (index === -1) return;
+  const format = args.splice(index, 2)[1];
+  if (!['html', 'react'].includes(format) || args.includes('--example')) {
+    console.error('Use --example once with html or react and a component name.');
+    process.exit(2);
+  }
+  return format;
 }
 
 function readQuery(command, usage, example, allowExamples = false) {
@@ -41,15 +63,7 @@ function readQuery(command, usage, example, allowExamples = false) {
     const token = tokenName(names[0]);
     return { token, json };
   }
-  const index = allowExamples ? args.indexOf('--example') : -1;
-  let format;
-  if (index !== -1) {
-    format = args.splice(index, 2)[1];
-    if (!['html', 'react'].includes(format) || args.includes('--example')) {
-      console.error('Use --example once with html or react and a component name.');
-      process.exit(2);
-    }
-  }
+  const format = allowExamples ? readCatalogFormat(args) : undefined;
   const byComponent = !allowExamples && args.includes('--component');
   if (byComponent) {
     args.splice(args.indexOf('--component'), 1);
@@ -84,7 +98,10 @@ function printMatches(matches, json, noMatches, format) {
 }
 
 export function readExamples(path) {
-  const source = readFileSync(path, 'utf8');
+  return extractExamples(readFileSync(path, 'utf8'));
+}
+
+function extractExamples(source) {
   const examples = { html: [], react: [] };
   for (const [, tag, code] of source.matchAll(/^```(\w+)\r?\n([\s\S]*?)^```\r?$/gm)) {
     if (!code.trim()) continue;
@@ -94,16 +111,22 @@ export function readExamples(path) {
   return examples;
 }
 
-function printExamples(component, format, json, root) {
+function printCatalogEntry(component, format, json, root) {
   const { name, spec } = component;
-  let examples;
+  let markdown;
   try {
-    examples = readExamples(join(root, spec))[format];
+    markdown = readFileSync(join(root, spec), 'utf8');
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     printMatches([], json, `Missing catalog file for ${name}: ${spec}`);
     return;
   }
+  if (format === 'markdown') {
+    if (json) console.log(JSON.stringify([{ ...component, markdown }]));
+    else process.stdout.write(markdown);
+    return;
+  }
+  const examples = extractExamples(markdown)[format];
   const label = format === 'html' ? 'HTML' : 'React';
   printMatches(
     examples.length ? [{ ...component, examples }] : [],
@@ -173,7 +196,7 @@ export function findComponent(command, components, catalog, root = '.') {
 
   if (format) {
     const component = resolveComponent(components, query, json, 'Button');
-    if (component) printExamples(describe(component), format, json, root);
+    if (component) printCatalogEntry(describe(component), format, json, root);
     return;
   }
 
