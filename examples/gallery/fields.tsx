@@ -66,7 +66,8 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
         label={label}
         hint={
           type === 'PasswordField'
-            ? 'Use fictional data only. Try typing with Caps Lock on.'
+            ? 'Use fictional data only. Show the password, then press Tab twice to hide it again. ' +
+              'Try typing with Caps Lock on.'
             : undefined
         }
         error={state === 'Error' ? error : null}
@@ -82,6 +83,7 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
           <PasswordField
             {...props}
             autoComplete="new-password"
+            hideOnBlur
             capsLockHint="Caps Lock is on"
             defaultValue="Studio-42"
             requirements={[
