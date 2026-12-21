@@ -2,16 +2,24 @@ import { forwardRef } from 'react';
 import { useCharacterCount, type CharacterCountProps } from './character-count.js';
 import { classes, type ControlProps } from './control.js';
 
-export type TextareaProps = Omit<ControlProps<'textarea'>, 'children'> & CharacterCountProps;
+export type TextareaProps = Omit<ControlProps<'textarea'>, 'children'> &
+  CharacterCountProps & {
+    autoGrow?: boolean;
+  };
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { className, characterCount, ...props },
+  { className, characterCount, autoGrow, ...props },
   ref,
 ) {
   const { attributes, counter } = useCharacterCount(ref, characterCount, props);
   return (
     <>
-      <textarea {...props} {...attributes} className={classes('s2g-textarea', className)} />
+      <textarea
+        {...props}
+        {...attributes}
+        className={classes('s2g-textarea', className)}
+        data-auto-grow={autoGrow || undefined}
+      />
       {counter}
     </>
   );

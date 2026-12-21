@@ -8,8 +8,29 @@ const fields = {
   Select: { label: 'Visibility', error: 'Choose a different audience.' },
 };
 
+type StateSelectProps = {
+  type: keyof typeof fields;
+  state: string;
+  setState: (state: string) => void;
+};
+
+function StateSelect({ type, state, setState }: StateSelectProps) {
+  return (
+    <label className="row">
+      State
+      <Select aria-label={type + ' state'} value={state} onChange={(e) => setState(e.target.value)}>
+        <option>Editable</option>
+        <option>Error</option>
+        {type !== 'Select' && <option>Read only</option>}
+        <option>Disabled</option>
+      </Select>
+    </label>
+  );
+}
+
 export function FieldDemo({ type }: { type: keyof typeof fields }) {
   const [state, setState] = useState('Editable');
+  const [maxHeight, setMaxHeight] = useState('8rem');
   const { label, error } = fields[type];
   const props = {
     disabled: state === 'Disabled',
@@ -18,19 +39,16 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
   const textProps = { ...props, readOnly: state === 'Read only' };
   return (
     <div className="field-demo">
-      <label className="row">
-        State
-        <Select
-          aria-label={type + ' state'}
-          value={state}
-          onChange={(e) => setState(e.target.value)}
-        >
-          <option>Editable</option>
-          <option>Error</option>
-          {type !== 'Select' && <option>Read only</option>}
-          <option>Disabled</option>
-        </Select>
-      </label>
+      <StateSelect type={type} state={state} setState={setState} />
+      {type === 'Textarea' && (
+        <label className="row">
+          Max height
+          <Select value={maxHeight} onChange={(event) => setMaxHeight(event.target.value)}>
+            <option value="8rem">8 rem</option>
+            <option value="16rem">16 rem</option>
+          </Select>
+        </label>
+      )}
       <FormField
         label={label}
         hint={type === 'PasswordField' ? 'Use fictional data only.' : undefined}
@@ -41,7 +59,14 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
         ) : type === 'PasswordField' ? (
           <PasswordField {...textProps} autoComplete="new-password" defaultValue="Studio-42" />
         ) : type === 'Textarea' ? (
-          <Textarea {...textProps} defaultValue="Weekly sketches." maxLength={40} characterCount />
+          <Textarea
+            {...textProps}
+            autoGrow
+            style={{ '--s2g-textarea-max-height': maxHeight }}
+            defaultValue="Weekly sketches."
+            maxLength={500}
+            characterCount
+          />
         ) : (
           <Select {...props} defaultValue="Team only">
             <option>Only me</option>

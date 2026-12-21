@@ -35,6 +35,23 @@ Update the guide.</textarea>
 - **Layout** — Let the label and messages wrap. Keep the hint outside the control so it stays
   visible while typing. The control fills its container and resizes along the block axis.
 
+## Grow with the text
+
+Set `data-auto-grow="true"` to fit the content as lines wrap, are added or are removed.
+The field scrolls internally at 16rem by default. Override `--s2g-textarea-max-height`
+on the field or a parent to change the limit.
+
+```html
+<div data-s2g-theme="daylight" style="--s2g-textarea-max-height: 8rem">
+  <label for="notes">Notes</label>
+  <textarea class="s2g-textarea" id="notes" data-auto-grow="true" rows="3"></textarea>
+</div>
+```
+
+In browsers with `field-sizing: content`, automatic sizing replaces `rows` and the resize handle.
+Use `min-block-size` to reserve more than the minimum control height. Without browser support
+or with auto-grow off, `rows` and manual resizing still work.
+
 ## Optional character count
 
 Set `maxlength` and append a counter ID to `aria-describedby`. Use the same
@@ -54,6 +71,12 @@ import { FormField, Textarea } from '@slop2gether/react';
 
 Pass initial text with `defaultValue` or use `value` with `onChange` for controlled editing.
 Use `readOnly` for a read-only draft. Pass a validation message to FormField via `error`.
+
+Pass `autoGrow` to size the field automatically, with an optional local height limit.
+
+```tsx
+<Textarea aria-label="Notes" autoGrow style={{ '--s2g-textarea-max-height': '8rem' }} />
+```
 
 Enable `characterCount` with a nonnegative integer `maxLength`. Omit `characterCount` to keep
 the native limit alone. To localize the message, pass a function as `characterCount` receiving

@@ -86,7 +86,7 @@
     },
     {
       "name": "Textarea",
-      "useWhen": "Write multiple lines of text with an optional character count.",
+      "useWhen": "Write multiple lines of text with optional auto-grow and character count.",
       "selector": ".s2g-textarea",
       "spec": "textarea.md"
     },
