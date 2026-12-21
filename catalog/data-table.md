@@ -6,7 +6,7 @@ mark column headings with `scope="col"` and use `scope="row"` for the label that
 ```html
 <div data-s2g-theme="daylight">
   <div class="s2g-table-scroll" role="region" aria-labelledby="exports" tabindex="0">
-    <table class="s2g-data-table" data-sticky-row-headers>
+    <table class="s2g-data-table" data-sticky-column-headers data-sticky-row-headers>
       <caption id="exports">
         Recent exports
       </caption>
@@ -42,7 +42,12 @@ mark column headings with `scope="col"` and use `scope="row"` for the label that
 ```tsx
 import { DataTable } from '@slop2gether/react/data-table';
 
-<DataTable caption="Recent exports" stickyRowHeaders style={{ '--s2g-table-column-min': '12ch' }}>
+<DataTable
+  caption="Recent exports"
+  stickyColumnHeaders
+  stickyRowHeaders
+  style={{ '--s2g-table-column-min': '12ch' }}
+>
   <thead>
     <tr>
       <th scope="col">Report</th>
@@ -63,6 +68,26 @@ import { DataTable } from '@slop2gether/react/data-table';
 The component connects the scroll region to the generated caption. Native attributes and the
 ref target the table. Supply the table sections as children. For standalone styles, load
 `@slop2gether/theme/base.css` and `@slop2gether/theme/components/data-table.css`.
+
+## Sticky column headers
+
+Add `data-sticky-column-headers` to the table or pass `stickyColumnHeaders` in React. The
+`thead` stays at the top as the caption and rows scroll inside the focusable region. Combine
+it with sticky row headers to keep both axes in view. Omit it for the default uncapped height.
+Set `--s2g-table-max-height` on the scroll region, an ancestor or the React component to
+override `min(20rem, 60svh)`. Short tables still fit their content.
+
+In plain HTML, connect the table after rendering the header. React handles this automatically.
+The helper reserves space for keyboard focus as headings wrap and lets the header scroll away
+when it takes up more than half the region. Call the returned function before removing the table.
+
+```js
+import { connectStickyColumnHeaders } from '@slop2gether/theme/components/data-table.mjs';
+
+const disconnect = connectStickyColumnHeaders(
+  document.querySelector('[data-sticky-column-headers]'),
+);
+```
 
 ## Sticky row headers
 

@@ -161,6 +161,7 @@ function ReportHeaders({
 }
 
 type ReportTableProps = ReportHeadersProps & {
+  stickyColumnHeaders: boolean;
   items: typeof reports;
   expansion: {
     expandedIds: Set<string>;
@@ -172,6 +173,7 @@ type ReportTableProps = ReportHeadersProps & {
 
 function ReportTable({
   items,
+  stickyColumnHeaders,
   selectedIds,
   onSelectionChange,
   expansion,
@@ -181,8 +183,13 @@ function ReportTable({
   return (
     <DataTable
       caption="Recent exports"
+      stickyColumnHeaders={stickyColumnHeaders}
       stickyRowHeaders={headers.stickyRowHeaders}
-      style={{ '--s2g-table-column-min': '14ch', '--s2g-table-inset': 'var(--s2g-space-2)' }}
+      style={{
+        '--s2g-table-max-height': '16rem',
+        '--s2g-table-column-min': '14ch',
+        '--s2g-table-inset': 'var(--s2g-space-2)',
+      }}
     >
       <thead>
         <tr>
@@ -229,7 +236,7 @@ function useReports() {
   const search = useRef<HTMLInputElement>(null);
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(3);
+  const [pageSize, setPageSize] = useState(5);
   const [visible, setVisible] = useState(new Set<Column['id']>(['file', 'rows', 'size']));
   const [expandedIds, setExpandedIds] = useState(new Set<string>());
   const [selectedIds, setSelectedIds] = useState(new Set<string>());
@@ -280,7 +287,8 @@ function useReports() {
 
 export function DataTableDemo() {
   const { controls, picker, table, paging, pageSize, changePageSize, count, start } = useReports();
-  const [sticky, setSticky] = useState(true);
+  const [stickyHeadings, setStickyHeadings] = useState(true);
+  const [stickyNames, setStickyNames] = useState(true);
   const [widths, setWidths] = useState(initialWidths);
 
   const end = start + table.items.length;
@@ -298,8 +306,18 @@ export function DataTableDemo() {
       <TableColumnPicker label="Optional columns" {...picker} />
       <div className="settings">
         <label>
+          Keep column headings in view
+          <Switch
+            checked={stickyHeadings}
+            onChange={(event) => setStickyHeadings(event.currentTarget.checked)}
+          />
+        </label>
+        <label>
           Keep report names in view
-          <Switch checked={sticky} onChange={(event) => setSticky(event.currentTarget.checked)} />
+          <Switch
+            checked={stickyNames}
+            onChange={(event) => setStickyNames(event.currentTarget.checked)}
+          />
         </label>
       </div>
       <div className="bar">
@@ -320,7 +338,8 @@ export function DataTableDemo() {
       {count ? (
         <ReportTable
           {...table}
-          stickyRowHeaders={sticky}
+          stickyColumnHeaders={stickyHeadings}
+          stickyRowHeaders={stickyNames}
           widths={widths}
           onResize={(column, width) => setWidths((previous) => ({ ...previous, [column]: width }))}
         />

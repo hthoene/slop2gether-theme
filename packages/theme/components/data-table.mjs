@@ -57,3 +57,41 @@ export function connectColumnResize(handle, onWidthChange = (width) => applyWidt
   handle.addEventListener('lostpointercapture', stop, { signal });
   return () => controller.abort();
 }
+
+export function connectStickyColumnHeaders(table) {
+  const region = table.parentElement;
+  const head = table.tHead;
+  if (!region || !head) return () => {};
+
+  function update() {
+    const height = head.offsetHeight;
+    const fits = height <= region.clientHeight / 2;
+    region.style.setProperty('--_s2g-head-height', fits ? height + 'px' : '0px');
+    region.style.setProperty('--_s2g-head-inset', fits ? '0px' : 'auto');
+  }
+
+  function revealFocus({ target }) {
+    if (target === region) return;
+    if (head.contains(target)) {
+      if (target.matches(':focus-visible') && region.scrollWidth > region.clientWidth) {
+        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+      return;
+    }
+    const top = target.getBoundingClientRect().top;
+    const edge = head.getBoundingClientRect().bottom;
+    if (top < edge) region.scrollTop -= edge - top;
+  }
+
+  const observer = new table.ownerDocument.defaultView.ResizeObserver(update);
+  observer.observe(head);
+  observer.observe(region);
+  region.addEventListener('focusin', revealFocus);
+  update();
+  return () => {
+    observer.disconnect();
+    region.removeEventListener('focusin', revealFocus);
+    region.style.removeProperty('--_s2g-head-height');
+    region.style.removeProperty('--_s2g-head-inset');
+  };
+}

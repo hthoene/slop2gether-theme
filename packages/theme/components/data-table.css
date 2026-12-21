@@ -9,6 +9,15 @@
   border-radius: var(--s2g-radius-md);
   background: var(--s2g-surface);
 
+  &:has(> .s2g-data-table[data-sticky-column-headers]) {
+    max-block-size: var(--s2g-table-max-height, min(20rem, 60svh));
+    overflow-y: auto;
+    isolation: isolate;
+    &:not(:has(> .s2g-data-table > thead :focus)) {
+      scroll-padding-block-start: var(--_s2g-head-height, 40%);
+    }
+  }
+
   &:has(> .s2g-data-table[data-sticky-row-headers]) {
     container-type: inline-size;
     scroll-padding-inline-start: min(45%, 10rem);
@@ -62,6 +71,13 @@
       text-align: end;
       font-variant-numeric: tabular-nums;
     }
+  }
+
+  &[data-sticky-column-headers] > thead {
+    position: sticky;
+    inset-block-start: var(--_s2g-head-inset, 0);
+    z-index: 3;
+    background: var(--s2g-surface-sunken);
   }
 
   & > thead > tr > th {
