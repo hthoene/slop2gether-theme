@@ -5,7 +5,7 @@ import type { Example } from './gallery';
 const channels = [
   { id: 'search', label: 'Organic search', april: 840, may: 620 },
   { id: 'newsletter', label: 'Email newsletter', april: -320, may: 950 },
-  { id: 'links', label: 'Partner referrals', april: -180, may: null },
+  { id: 'links', label: 'Partner referrals', april: -320, may: null },
   { id: 'social', label: 'Social media', april: 180, may: 0 },
 ];
 
@@ -33,6 +33,7 @@ function BarChartDemo() {
   const [showTarget, setShowTarget] = useState(true);
   const [showRange, setShowRange] = useState(true);
   const [showZero, setShowZero] = useState(true);
+  const [highlightExtremes, setHighlightExtremes] = useState(true);
   const [target, setTarget] = useState(500);
 
   return (
@@ -69,6 +70,13 @@ function BarChartDemo() {
             onChange={(event) => setShowZero(event.currentTarget.checked)}
           />
         </label>
+        <label className="row">
+          Highlight lows and highs
+          <Switch
+            checked={highlightExtremes}
+            onChange={(event) => setHighlightExtremes(event.currentTarget.checked)}
+          />
+        </label>
       </div>
       <Slider
         label="Monthly goal"
@@ -86,6 +94,7 @@ function BarChartDemo() {
         min={-400}
         max={1000}
         zeroLine={showZero}
+        highlightExtremes={highlightExtremes}
         target={showTarget ? { label: 'Target', value: target } : undefined}
         targetRange={
           showRange
