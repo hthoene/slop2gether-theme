@@ -2,7 +2,7 @@
 
 Use a tooltip for a short, optional description of a focusable control. Keep the control's
 accessible name separate. Show essential instructions and errors inline so touch users can read
-them too. Use [Disclosure](disclosure.md) for longer content or interactive elements.
+them too. Use [Popover](popover.md) for links or fields and [Disclosure](disclosure.md) for longer content.
 
 ## HTML
 

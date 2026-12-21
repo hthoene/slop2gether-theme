@@ -1,0 +1,6 @@
+{
+  "name": "Popover",
+  "useWhen": "Open a short form or links beside a button while keeping the page interactive.",
+  "selector": ".s2g-popover",
+  "spec": "popover.md"
+}
