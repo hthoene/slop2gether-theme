@@ -1,11 +1,11 @@
-import { forwardRef } from 'react';
+import { forwardRef, type ReactElement } from 'react';
 import { classes, type ControlProps } from './control.js';
 
 const symbols = { up: '↑', down: '↓', unchanged: '=' };
 
 export type MetricProps = Omit<ControlProps<'dl'>, 'children'> & {
   label: string;
-  value: string | number;
+  value: string | number | ReactElement;
   comparison?: {
     text: string;
     direction?: keyof typeof symbols;

@@ -1,0 +1,61 @@
+# FormattedNumber
+
+Display one localized number in a [Metric](metric.md), a [DataTable](data-table.md) or
+running text. Use [NumberField](number-field.md) for editable values.
+
+## HTML
+
+Load `base.css` and `components/formatted-number.css`. Render the full formatted string
+inside one `bdi` so surrounding text cannot reorder the sign, digits or currency symbol.
+
+```html
+<div data-s2g-theme="daylight" dir="rtl" lang="ar">
+  التغيير
+  <bdi class="s2g-formatted-number" id="change" dir="auto" lang="en-US">-12.5%</bdi>
+</div>
+<script type="module">
+  import { formatNumber } from '@slop2gether/theme/components/formatted-number.mjs';
+
+  const change = document.querySelector('#change');
+  change.textContent = formatNumber(-0.125, change.lang, {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  });
+</script>
+```
+
+## React
+
+Load `components/metric.css` as well for this example.
+
+```tsx
+import { FormattedNumber, Metric } from '@slop2gether/react';
+
+export function Revenue() {
+  return (
+    <Metric
+      label="Revenue"
+      value={
+        <FormattedNumber
+          value={12840.5}
+          locale="de-DE"
+          options={{ style: 'currency', currency: 'EUR' }}
+        />
+      }
+    />
+  );
+}
+```
+
+## Behavior
+
+- Pass a number or bigint. Omit `options` for decimal formatting. Both APIs use
+  `Intl.NumberFormat` and default to the runtime locale. Set the same explicit `locale`
+  on server and client for hydration. React sets `lang` from it and forwards attributes
+  and the ref to the read-only `bdi`.
+- Currency requires a currency code. Pass major units. Percentages take a ratio, so
+  `0.125` becomes 12.5% in English with `maximumFractionDigits: 1`.
+- Keep the formatter's spacing and directional marks intact. In tables put `data-numeric`
+  on the header and cells for alignment. Sort by the original numeric value.
+
+Try the [interactive example](../examples/gallery/FormattedNumber.example.tsx).
