@@ -18,7 +18,13 @@ type CSSVariable = {
 
 declare const catalogExamples: Record<
   string,
-  { html: string[]; react: string[]; variables: CSSVariable[]; imports?: string[] }
+  {
+    html: string[];
+    react: string[];
+    variables: CSSVariable[];
+    imports?: string[];
+    stylesheets?: { stylesheet: string; direct: string[]; indirect: string[] };
+  }
 >;
 
 export function exampleData(name: string) {
@@ -157,21 +163,16 @@ type CodeExamplesProps = {
   codeMatches: { HTML: string[]; React: string[] };
 };
 
-type ExampleLinksProps = {
-  name: string;
-  links: { name: string; id: string }[];
+type LinkRowProps = {
+  links: { name: string; id?: string }[];
   onVisit: (id: string) => void;
 };
 
-export function ExampleLinks({ name, links, onVisit }: ExampleLinksProps) {
-  if (!links.length) return null;
-  const isTemplate = !!catalogExamples[name].imports;
-  const label = isTemplate ? `Components used in ${name}` : `Templates using ${name}`;
+function LinkRow({ links, onVisit }: LinkRowProps) {
   return (
-    <nav className="template-components" aria-label={label}>
-      <strong>{isTemplate ? 'Components used' : 'Used in templates'}</strong>
-      <div className="row">
-        {links.map(({ name, id }) => (
+    <div className="row">
+      {links.map(({ name, id }) =>
+        id ? (
           <a
             key={id}
             href={'#' + id}
@@ -181,10 +182,54 @@ export function ExampleLinks({ name, links, onVisit }: ExampleLinksProps) {
           >
             {name}
           </a>
-        ))}
-      </div>
+        ) : (
+          <span key={name}>{name}</span>
+        ),
+      )}
+    </div>
+  );
+}
+
+export function ExampleLinks({ name, links, onVisit }: LinkRowProps & { name: string }) {
+  if (!links.length) return null;
+  const isTemplate = !!catalogExamples[name].imports;
+  const label = isTemplate ? `Components used in ${name}` : `Templates using ${name}`;
+  return (
+    <nav className="template-components" aria-label={label}>
+      <strong>{isTemplate ? 'Components used' : 'Used in templates'}</strong>
+      <LinkRow links={links} onVisit={onVisit} />
     </nav>
   );
+}
+
+type StylesheetProps = {
+  name: string;
+  stylesheetIds: Map<string, string>;
+  onVisit: (id: string) => void;
+};
+
+function IncludedStylesheets({ name, stylesheetIds, onVisit }: StylesheetProps) {
+  const stylesheets = exampleData(name).stylesheets;
+  if (!stylesheets?.direct.length) return null;
+  return (['direct', 'indirect'] as const).map((kind) => {
+    const links = stylesheets[kind].map((path) => ({
+      name: path.replace(/^components\//, ''),
+      id: stylesheetIds.get(path),
+    }));
+    if (!links.length) return null;
+    const label = kind === 'direct' ? 'Direct CSS imports' : 'Indirect CSS imports';
+    return (
+      <div
+        key={kind}
+        className="stylesheet-imports"
+        role="group"
+        aria-label={`${label} for ${name}`}
+      >
+        <strong>{label}</strong>
+        <LinkRow links={links} onVisit={onVisit} />
+      </div>
+    );
+  });
 }
 
 export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
@@ -326,7 +371,9 @@ export function ComponentImports({
   name,
   spec,
   codeMatches,
-}: CodeExamplesProps & { spec: string }) {
+  stylesheetIds,
+  onVisit,
+}: CodeExamplesProps & StylesheetProps & { spec: string }) {
   const { css, react, baseOption } = useComponentImports([{ name, spec }], name);
 
   return (
@@ -349,6 +396,7 @@ export function ComponentImports({
         >
           Copy React
         </CopyButton>
+        <IncludedStylesheets name={name} stylesheetIds={stylesheetIds} onVisit={onVisit} />
       </Disclosure>
       <CodeExamples name={name} codeMatches={codeMatches} />
       <ComponentVariables name={name} />

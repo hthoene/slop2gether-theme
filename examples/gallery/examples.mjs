@@ -2,6 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { readExamples } from '../../packages/theme/bin/search.mjs';
+import { stylesheetImports } from '../../packages/theme/bin/stylesheet-imports.mjs';
 import { componentTokens } from '../../packages/theme/bin/tokens.mjs';
 import { components } from '../../tools/components.mjs';
 
@@ -57,6 +58,7 @@ if (import.meta.main) {
       component.name,
       {
         ...readExamples(join(catalog, component.spec)),
+        stylesheets: stylesheetImports(component),
         variables: componentTokens(component, catalog),
       },
     ]),

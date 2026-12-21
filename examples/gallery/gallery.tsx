@@ -185,6 +185,11 @@ const componentCards = Object.entries(examples).flatMap(([name, example]) => {
   return component ? [{ ...component, ...example, id }] : [];
 });
 const componentsByName = new Map(componentCards.map((card) => [card.name, card]));
+const stylesheetIds = new Map<string, string>();
+for (const { name, id } of componentCards) {
+  const stylesheets = exampleData(name).stylesheets;
+  if (stylesheets) stylesheetIds.set(stylesheets.stylesheet, id);
+}
 const templateCards = [
   {
     name: 'Workspace settings',
@@ -481,6 +486,7 @@ function useVariableExamples() {
 }
 
 type ExampleVisit = {
+  previous?: ExampleVisit;
   source: Card;
   destinationId: string;
   variable?: string;
@@ -516,14 +522,26 @@ function useGalleryFilters() {
   function visitExample(source: Card, destinationId: string) {
     if (visit?.destinationId === source.id && visit.source.id === destinationId) return;
     history.replaceState(history.state, '', '#' + source.id);
-    setVisit({ source, destinationId, filter, query, codeSearch, only, variable: usage.variable });
+    const previous = visit?.destinationId === source.id ? visit : undefined;
+    setVisit({
+      source,
+      destinationId,
+      filter,
+      query,
+      codeSearch,
+      only,
+      variable: usage.variable,
+      previous,
+    });
   }
 
   useLayoutEffect(() => {
     function followLink() {
       const card = linkedCard();
       setTarget(card);
-      if (card?.id !== visit?.destinationId) setVisit(undefined);
+      if (card?.id !== visit?.destinationId) {
+        setVisit(card === visit?.source ? visit?.previous : undefined);
+      }
       if (!card || direct?.has(card)) return;
       if (card === visit?.source) {
         setVariable(visit.variable);
@@ -582,6 +600,7 @@ type ExampleCardProps = {
 
 function ExampleCard({ card, filters, direction }: ExampleCardProps) {
   const { favorites, target, matches, visit, visitExample } = filters;
+  const onVisit = (id: string) => visitExample(card, id);
   const current = target === card;
   const terms = matches.has(card) ? filters.codeTerms : [];
   const code = searchableCode(card, filters.codeSearch);
@@ -627,12 +646,18 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
       <div dir={direction}>
         <card.render key={reset} />
       </div>
-      <ExampleLinks name={card.name} links={card.links} onVisit={(id) => visitExample(card, id)} />
+      <ExampleLinks name={card.name} links={card.links} onVisit={onVisit} />
       {card.imports && card.imports.length > 0 && (
         <TemplateImports name={card.name} components={card.imports} />
       )}
       {'spec' in card ? (
-        <ComponentImports name={card.name} spec={card.spec} codeMatches={codeMatches} />
+        <ComponentImports
+          name={card.name}
+          spec={card.spec}
+          codeMatches={codeMatches}
+          stylesheetIds={stylesheetIds}
+          onVisit={onVisit}
+        />
       ) : (
         <CodeExamples name={card.name} codeMatches={codeMatches} />
       )}
