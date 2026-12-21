@@ -245,7 +245,7 @@ import { FileInput, FormField } from '@slop2gether/react';
 
 export function Attachments() {
   return (
-    <FormField label="Attachments" hint="Up to 3 PDF or PNG files, 2 MB each and 3 MB total.">
+    <FormField label="Attachments" hint="PDF or PNG files, 2 MB each and 3 MB total.">
       <FileInput
         name="attachments"
         multiple
@@ -259,6 +259,7 @@ export function Attachments() {
         locale="en-US"
         accept=".pdf,.png,application/pdf,image/png"
         validateAccept
+        fileCount
         maxFiles={3}
         maxFileSize={2_000_000}
         maxTotalSize={3_000_000}
@@ -304,6 +305,13 @@ The default errors for `maxFileSize` and `maxTotalSize` use `formatFileSize` wit
 Set `maxFiles` to a positive integer with `multiple` to limit the number of files. Omit it for
 unlimited selections. Use `fileCountError` to customize the instruction. All selected files
 count, including invalid files and duplicate names. Users can remove any files to meet the limit.
+
+Enable `fileCount` with `multiple` and `maxFiles` to show the current count above the list,
+including empty and over-limit selections. For a localized label, pass a function to
+`fileCount` that accepts the current count and limit and returns the complete text.
+The counter and limit error share one status region. When the default error announces both
+numbers, the counter stays visible without repeating them to screen readers. Keep custom
+errors focused on the action to take.
 
 Set `maxTotalSize` in bytes to enforce an inclusive limit even when sizes are hidden. Use
 `totalSizeError` to customize the selection error. It updates on removal alongside the total.
