@@ -7,6 +7,8 @@ import {
   type MetricProps,
   ResponsiveGrid,
   SegmentedControl,
+  SortableHeader,
+  type SortDirection,
   Stack,
 } from '@slop2gether/react';
 
@@ -74,34 +76,69 @@ function PeriodMetrics({ period, previous }: { period: Period; previous?: Period
   );
 }
 
-function ChannelTable({ label, channels }: Period) {
+const columns = [
+  { id: 'source', label: 'Source' },
+  { id: 'visits', label: 'Visits' },
+  { id: 'orders', label: 'Orders' },
+  { id: 'conversion', label: 'Conversion' },
+] as const;
+
+type Sort = { column: (typeof columns)[number]['id']; direction: SortDirection };
+type ChannelRow = Channel & { conversion: number | null };
+
+function channelRows(channels: Channel[], sort?: Sort): ChannelRow[] {
+  const rows = channels.map((channel) => ({
+    ...channel,
+    conversion: channel.visits ? channel.orders / channel.visits : null,
+  }));
+  if (!sort) return rows;
+  const { column, direction } = sort;
+  const sign = direction === 'ascending' ? 1 : -1;
+  return rows.sort((a, b) => {
+    if (column === 'source') return sign * a.source.localeCompare(b.source, 'en');
+    const left = a[column];
+    const right = b[column];
+    if (left === null) return right === null ? 0 : 1;
+    if (right === null) return -1;
+    return sign * (left - right);
+  });
+}
+
+type ChannelTableProps = {
+  label: string;
+  rows: ChannelRow[];
+  sort?: Sort;
+  onSort: (sort: Sort) => void;
+};
+
+function ChannelTable({ label, rows, sort, onSort }: ChannelTableProps) {
   return (
     <DataTable
       caption={`Store traffic · ${label}`}
       stickyRowHeaders
-      style={{ minInlineSize: '27rem' }}
+      style={{ minInlineSize: '27rem', '--s2g-table-inset': 'var(--s2g-space-2)' }}
     >
       <thead>
         <tr>
-          <th scope="col">Source</th>
-          <th scope="col" data-numeric>
-            Visits
-          </th>
-          <th scope="col" data-numeric>
-            Orders
-          </th>
-          <th scope="col" data-numeric>
-            Conversion
-          </th>
+          {columns.map(({ id, label }) => (
+            <SortableHeader
+              key={id}
+              data-numeric={id !== 'source' || undefined}
+              direction={sort?.column === id ? sort.direction : undefined}
+              onSortChange={(direction) => onSort({ column: id, direction })}
+            >
+              {label}
+            </SortableHeader>
+          ))}
         </tr>
       </thead>
       <tbody>
-        {channels.map(({ source, visits, orders }) => (
+        {rows.map(({ source, visits, orders, conversion }) => (
           <tr key={source}>
             <th scope="row">{source}</th>
             <td data-numeric>{count.format(visits)}</td>
             <td data-numeric>{count.format(orders)}</td>
-            <td data-numeric>{visits ? percent.format(orders / visits) : '—'}</td>
+            <td data-numeric>{conversion === null ? '—' : percent.format(conversion)}</td>
           </tr>
         ))}
       </tbody>
@@ -111,6 +148,7 @@ function ChannelTable({ label, channels }: Period) {
 
 export function MetricsDashboard({ periods }: { periods: Period[] }) {
   const [selected, setSelected] = useState(periods.at(-1)?.label);
+  const [sort, setSort] = useState<Sort>();
   const index = Math.max(
     0,
     periods.findIndex(({ label }) => label === selected),
@@ -118,6 +156,7 @@ export function MetricsDashboard({ periods }: { periods: Period[] }) {
   const period = periods[index];
   if (!period) return null;
 
+  const rows = channelRows(period.channels, sort);
   const maxOrders = Math.max(
     0,
     ...periods.flatMap(({ channels }) => channels.map((channel) => channel.orders)),
@@ -141,14 +180,14 @@ export function MetricsDashboard({ periods }: { periods: Period[] }) {
             aria-label={`Orders by source · ${period.label}`}
             max={maxOrders}
             formatValue={count.format}
-            items={period.channels.map(({ source, orders }) => ({
+            items={rows.map(({ source, orders }) => ({
               id: source,
               label: source,
               value: orders,
             }))}
           />
         </Card>
-        <ChannelTable {...period} />
+        <ChannelTable label={period.label} rows={rows} sort={sort} onSort={setSort} />
       </ResponsiveGrid>
     </Stack>
   );
