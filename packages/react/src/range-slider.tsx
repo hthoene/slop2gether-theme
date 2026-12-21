@@ -7,7 +7,7 @@ import { Slider, type SliderProps } from './slider.js';
 export type SliderRange = { lower: number; upper: number };
 
 export type RangeSliderProps = Omit<FormGroupProps, 'children'> &
-  Pick<SliderProps, 'min' | 'max' | 'step' | 'formatValue'> & {
+  Pick<SliderProps, 'min' | 'max' | 'step' | 'showBounds' | 'formatValue'> & {
     value: SliderRange;
     minSpan?: number;
     maxSpan?: number;
@@ -27,6 +27,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
     min = 0,
     max = 100,
     step,
+    showBounds,
     formatValue,
     lowerLabel = 'Minimum',
     upperLabel = 'Maximum',
@@ -84,6 +85,12 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
           onChange={(event) => onValueChange({ lower, upper: event.currentTarget.valueAsNumber })}
         />
       </div>
+      {showBounds && (
+        <span data-bounds="">
+          <bdi>{formatValue?.(min) ?? min}</bdi>
+          <bdi>{formatValue?.(max) ?? max}</bdi>
+        </span>
+      )}
     </FormGroup>
   );
 });

@@ -29,6 +29,7 @@ Load the base and `components/range-slider.css`, which includes Slider and FormG
         <input type="range" name="maxPrice" min="100" max="200" step="5" value="180" />
       </label>
     </div>
+    <span data-bounds><bdi>$0</bdi><bdi>$250</bdi></span>
   </fieldset>
 </div>
 <script type="module">
@@ -77,6 +78,8 @@ Load the base and `components/range-slider.css`, which includes Slider and FormG
 - Give the group a legend and each limit a distinct label. Tab visits the lower limit first.
   Use arrows for one step or Home and End for the current limits. By default the values can
   meet. Even then, the two touch targets sit side by side in the same order.
+- Optionally place one `data-bounds` row after `.s2g-range-scale`. Show the full minimum
+  first and maximum second. Set the direction on the fieldset so the row follows the track.
 - Set `minSpan` in value units to keep the limits apart. A span of 48 with a step of 5
   requires at least 50. Use `step: 'any'` for an exact minimum without rounding. The span
   cannot exceed the largest reachable interval. Omit it or use zero to allow equal values.
@@ -107,6 +110,7 @@ export function PriceFilter() {
       upperName="maxPrice"
       max={250}
       step={5}
+      showBounds
       minSpan={50}
       maxSpan={150}
       value={range}
@@ -124,4 +128,6 @@ If the pair exceeds `maxSpan`, the slider lowers the upper value to fit.
 Update the controlled pair synchronously in `onValueChange`. Customize “Minimum” and “Maximum”
 with `lowerLabel` and `upperLabel`.
 `formatValue` supplies the visible text and the accessible value for both sliders.
+With `showBounds`, it also formats the fixed `min` and `max` below the track, even when
+`minSpan` or `maxSpan` restricts either slider.
 The ref and group attributes target the fieldset.

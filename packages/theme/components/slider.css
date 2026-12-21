@@ -18,16 +18,6 @@
     text-align: center;
   }
 
-  & > [data-bounds] {
-    grid-column: 1 / -1;
-    display: flex;
-    justify-content: space-between;
-    gap: var(--s2g-space-2);
-    color: var(--s2g-text-muted);
-    font-size: var(--s2g-font-size-sm);
-    font-variant-numeric: tabular-nums;
-  }
-
   & > input {
     grid-column: 1 / -1;
     box-sizing: border-box;
@@ -52,4 +42,16 @@
       cursor: not-allowed;
     }
   }
+}
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight'])
+  :is(.s2g-slider, .s2g-range-slider)
+  > [data-bounds] {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s2g-space-2);
+  color: var(--s2g-text-muted);
+  font-size: var(--s2g-font-size-sm);
+  font-variant-numeric: tabular-nums;
 }
