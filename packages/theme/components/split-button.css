@@ -3,7 +3,7 @@
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-split-button {
   display: inline-flex;
   max-inline-size: 100%;
-  gap: calc(2 * var(--s2g-border-width));
+  gap: var(--s2g-border-width);
 
   & > .s2g-button:not(:only-child) {
     min-inline-size: 0;
