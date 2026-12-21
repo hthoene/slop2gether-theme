@@ -93,22 +93,31 @@
         overflow-wrap: anywhere;
 
         &:checked {
-          background: var(--s2g-accent-soft);
-          color: var(--s2g-accent-text);
+          background: var(--s2g-primary-hover);
+          color: var(--s2g-on-primary);
           font-weight: var(--s2g-weight-semibold);
         }
 
-        &:enabled:hover {
+        &:enabled:not(:checked):hover {
           background: color-mix(in srgb, currentColor 12%, var(--s2g-surface-raised));
         }
 
         &:focus-visible {
           outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
           outline-offset: calc(-1 * var(--s2g-focus-width));
+
+          &:checked {
+            outline-color: currentColor;
+            outline-offset: calc(-1 * var(--s2g-focus-width) - var(--s2g-focus-offset));
+          }
         }
 
-        &:disabled {
+        &:disabled:not(:checked) {
           color: var(--s2g-text-muted);
+        }
+
+        &:disabled:checked {
+          opacity: 0.6;
         }
       }
     }
