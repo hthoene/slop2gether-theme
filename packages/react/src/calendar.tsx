@@ -1,4 +1,12 @@
-import { forwardRef, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import {
   calendarMonth,
   calendarRangePart,
@@ -7,6 +15,7 @@ import {
   type CalendarOptions,
   type CalendarRange,
 } from '@slop2gether/theme/components/calendar.mjs';
+import { connectCalendarNavigation } from '@slop2gether/theme/components/calendar-navigation.mjs';
 import { classes, type ControlProps } from './control.js';
 
 type Selection<T> = {
@@ -23,15 +32,13 @@ export type CalendarProps = Omit<ControlProps<'div'>, 'children' | 'defaultValue
   } & (({ mode?: 'single' } & Selection<string>) | ({ mode: 'range' } & Selection<CalendarRange>));
 
 function CalendarHeader({ month, browse }: Pick<GridProps, 'month' | 'browse'>) {
+  const header = useRef<HTMLDivElement>(null);
+  useEffect(() => connectCalendarNavigation(header.current!, month, browse), [month, browse]);
+
   function button(step: 'previous' | 'next') {
     const target = month[step];
     return (
-      <button
-        type="button"
-        aria-label={target.label}
-        aria-disabled={target.disabled}
-        onClick={() => !target.disabled && browse(target.date)}
-      >
+      <button type="button" aria-label={target.label} aria-disabled={target.disabled}>
         <svg
           viewBox="0 0 16 16"
           fill="none"
@@ -46,11 +53,13 @@ function CalendarHeader({ month, browse }: Pick<GridProps, 'month' | 'browse'>) 
   }
 
   return (
-    <div>
+    <div ref={header}>
       {button('previous')}
-      <strong aria-live="polite" aria-atomic="true">
-        {month.label}
-      </strong>
+      <button type="button" aria-expanded="false">
+        <strong aria-live="polite" aria-atomic="true">
+          {month.label}
+        </strong>
+      </button>
       {button('next')}
     </div>
   );
@@ -69,9 +78,13 @@ function useCalendar(
   );
   const focusPending = useRef(false);
 
-  function browse(cursor: string) {
-    setView({ selected, cursor });
-  }
+  const browse = useCallback(
+    (cursor: string, focus = false) => {
+      focusPending.current = focus;
+      setView({ selected, cursor });
+    },
+    [selected],
+  );
 
   function navigate(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -80,8 +93,7 @@ function useCalendar(
     if (!date) return;
     event.preventDefault();
     if (date === month.active) return;
-    focusPending.current = true;
-    browse(date);
+    browse(date, true);
   }
 
   function focusDay(button: HTMLButtonElement | null) {

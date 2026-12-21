@@ -33,8 +33,10 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
 
 - Type `YYYY-MM-DD` or activate the calendar button by click, tap, Enter or Space.
   Alt+Down opens it from the input. Focus starts on the selected day or today, clamped
-  to the limits. Use arrows for days and weeks, Page Up/Down for months, Shift with
-  Page Up/Down for years and Home/End for week edges. Click, tap, Enter or Space selects.
+  to the limits. Activate the heading to pick a year and month without changing the input.
+  Escape closes this chooser first. In the day grid, use arrows for days and weeks,
+  Page Up/Down for months, Shift with Page Up/Down for years and Home/End for week edges.
+  Click, tap, Enter or Space selects.
   Use Close calendar, Escape, Tab out or tap outside to keep even a partial draft.
 - Use real Gregorian dates from `0001-01-01` to `9999-12-31`. Optional `min` and `max`
   include both endpoints. Keep `min` at or before `max`. Use `step` for intervals in days.
