@@ -1,7 +1,7 @@
 # Dialog
 
-Use a centered dialog for a decision or a side panel to inspect and edit a record. Both are
-modal. Keep longer workflows on a page. Load the theme or combine the base and dialog styles
+Use a centered dialog for a decision, a side panel to inspect a record or a bottom sheet for
+quick edits. All three are modal. Keep longer workflows on a page. Combine the base and dialog styles
 with the [Button](button.md) and [TextField](text-field.md) styles used below.
 
 ## Confirm an action
@@ -68,6 +68,13 @@ On narrow screens the panel shrinks to leave a strip of backdrop for dismissal. 
 read-only details, focus the heading with `tabindex="-1"` and `autofocus` on opening so the
 first button does not scroll the beginning out of view.
 
+## Open a bottom sheet
+
+Set `data-placement="bottom"` on the dialog or pass `placement="bottom"` in React. The sheet
+sits at the bottom of the viewport in both text directions. It grows with its content and
+leaves a strip of backdrop above it for dismissal. On narrow screens it fills the available
+width up to `--s2g-dialog-width`. Wider screens center it horizontally.
+
 ## Keep actions visible while scrolling
 
 Set `data-sticky-actions="true"` on the dialog or pass `stickyActions` in React. Group the
@@ -79,7 +86,7 @@ In every placement the body scrolls in its own space above the actions. Buttons 
 covering focused fields. Below `20rem` of viewport height the entire dialog scrolls together
 so fields and actions stay reachable. Omit the option for the default single scroll area.
 
-## Edit a draft in a React side panel
+## Edit a draft in a React bottom sheet
 
 ```tsx
 import { useId, useRef, useState } from 'react';
@@ -98,7 +105,7 @@ export function EditSender() {
       <p>Sender name: {sender}</p>
       <Button onClick={() => dialog.current?.showModal()}>Edit sender</Button>
       <Dialog
-        placement="end"
+        placement="bottom"
         stickyActions
         ref={dialog}
         aria-labelledby={title}
