@@ -1,0 +1,6 @@
+{
+  "name": "InlineEdit",
+  "useWhen": "Edit a single text value in place and save or cancel the change.",
+  "selector": ".s2g-inline-edit",
+  "spec": "inline-edit.md"
+}

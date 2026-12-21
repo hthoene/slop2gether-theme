@@ -1,0 +1,37 @@
+@import './button.css';
+@import './form-field.css';
+@import './text-field.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-inline-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2g-inline-edit-gap, var(--s2g-space-2));
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  & > div:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: inherit;
+
+    & > span {
+      flex: 1 1 7rem;
+      min-inline-size: 0;
+      white-space: pre-wrap;
+    }
+
+    & > .s2g-button {
+      min-inline-size: 0;
+    }
+  }
+
+  &:has(> strong) {
+    row-gap: var(--s2g-space-1);
+  }
+
+  & > strong {
+    font-weight: var(--s2g-weight-semibold);
+  }
+}
