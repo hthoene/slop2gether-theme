@@ -87,9 +87,7 @@ export function TableSelectionCell<Id extends string | number>({
           aria-label={label}
           checked={checked}
           disabled={!ids.length}
-          ref={(input) => {
-            if (input) input.indeterminate = mixed;
-          }}
+          indeterminate={mixed}
           onChange={(event) => toggle(event.currentTarget.checked)}
         />
       </label>

@@ -49,4 +49,51 @@ import { Checkbox } from '@slop2gether/react/checkbox';
 ```
 
 For controlled state, pass `checked` and update it from `event.currentTarget.checked` in
-`onChange`. The forwarded ref points to the native input for setting `indeterminate`.
+`onChange`. The forwarded ref still points to the native input.
+
+For **Select all**, derive both `checked` and `indeterminate` from the selected options.
+Set `indeterminate` to true only for a partial selection. Activating the mixed checkbox selects
+everything. Activating it again clears the group. Give only the individual options a form name.
+
+```tsx
+import { useState } from 'react';
+import { Checkbox } from '@slop2gether/react/checkbox';
+
+const options = ['Notes', 'Tasks', 'Attachments'];
+
+function ExportOptions() {
+  const [selected, setSelected] = useState(['Notes']);
+  const all = selected.length === options.length;
+
+  return (
+    <fieldset className="s2g-choice-group">
+      <legend>Include in export</legend>
+      <label className="s2g-choice">
+        <Checkbox
+          checked={all}
+          indeterminate={selected.length > 0 && !all}
+          onChange={(event) => setSelected(event.currentTarget.checked ? options : [])}
+        />
+        Select all
+      </label>
+      {options.map((option) => (
+        <label key={option} className="s2g-choice">
+          <Checkbox
+            name="include"
+            value={option}
+            checked={selected.includes(option)}
+            onChange={(event) =>
+              setSelected(
+                event.currentTarget.checked
+                  ? [...selected, option]
+                  : selected.filter((item) => item !== option),
+              )
+            }
+          />
+          {option}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+```

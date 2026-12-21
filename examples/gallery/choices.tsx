@@ -18,29 +18,31 @@ export function SwitchDemo() {
 }
 
 export function CheckboxDemo() {
-  const options = ['Notes', 'Attachments'];
+  const options = ['Notes', 'Tasks', 'Attachments'];
   const [selected, setSelected] = useState([options[0]]);
   const all = selected.length === options.length;
   return (
     <fieldset className="s2g-choice-group">
-      <legend>Include in export</legend>
+      <legend>
+        Include in export ({selected.length} of {options.length})
+      </legend>
       <label className="s2g-choice">
         <Checkbox
           checked={all}
-          ref={(input) => {
-            if (input) input.indeterminate = !all && selected.length > 0;
-          }}
-          onChange={() => setSelected(all ? [] : options)}
+          indeterminate={selected.length > 0 && !all}
+          onChange={(event) => setSelected(event.currentTarget.checked ? options : [])}
         />
         Select all
       </label>
       {options.map((option) => (
         <label key={option} className="s2g-choice">
           <Checkbox
+            name="include"
+            value={option}
             checked={selected.includes(option)}
             onChange={(event) =>
               setSelected(
-                event.target.checked
+                event.currentTarget.checked
                   ? [...selected, option]
                   : selected.filter((item) => item !== option),
               )

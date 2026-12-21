@@ -140,7 +140,7 @@
     },
     {
       "name": "Checkbox",
-      "useWhen": "Confirm a choice or select any number of options in a form.",
+      "useWhen": "Confirm a choice, select all options or show a partial selection in a form.",
       "selector": ".s2g-checkbox",
       "spec": "checkbox.md"
     },
