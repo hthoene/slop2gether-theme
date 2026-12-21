@@ -52,8 +52,9 @@ with the [Button](button.md) and [TextField](text-field.md) styles used below.
   or dragging out from the content keeps it open. Include a visible button using `requestClose()`.
   Run the action only from its own button or form submission. The `close` event also fires after
   cancellation.
-- **Layout** — The dialog scrolls as a unit, actions wrap in reading order and there is no
-  motion. Set `--s2g-dialog-width` (default `28rem`), `--s2g-radius-xl` or `--s2g-dialog-backdrop`
+- **Layout** — The dialog scrolls as a unit and actions wrap in reading order. Where supported,
+  the dialog and backdrop fade without moving or delaying focus. Reduced motion skips the fade.
+  Set `--s2g-dialog-width` (default `28rem`), `--s2g-radius-xl` or `--s2g-dialog-backdrop`
   locally. Keep enough contrast between the dialog and its surroundings.
 
 ## Open a side panel

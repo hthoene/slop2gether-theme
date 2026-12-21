@@ -37,6 +37,7 @@ export type ComboboxProps = Pick<
 };
 
 function trackPopup(input: HTMLInputElement, popup: HTMLDivElement) {
+  popup.style.removeProperty('--_s2g-available');
   popup.showPopover();
   const viewport = window.visualViewport;
   const style = getComputedStyle(popup);
@@ -73,13 +74,15 @@ function trackPopup(input: HTMLInputElement, popup: HTMLDivElement) {
     viewport?.removeEventListener('resize', place);
     viewport?.removeEventListener('scroll', place);
     popup.hidePopover();
-    popup.style.removeProperty('--_s2g-available');
   };
 }
+
+type ResultsSnapshot = { matches: readonly ComboboxOption[]; active: number };
 
 function usePopup(open: boolean, active: number, query?: string) {
   const input = useRef<HTMLInputElement>(null);
   const popup = useRef<HTMLDivElement>(null);
+  const [leaving, setLeaving] = useState<ResultsSnapshot>();
   const listId = useId();
   const activeId = active >= 0 ? listId + '-' + active : undefined;
 
@@ -95,12 +98,21 @@ function usePopup(open: boolean, active: number, query?: string) {
     }
   }, [activeId, query]);
 
-  return { input, popup, listId, activeId };
+  useLayoutEffect(() => {
+    if (!leaving) return;
+    const transitions = popup.current?.getAnimations() ?? [];
+    if (open || !transitions.length) return setLeaving(undefined);
+    void Promise.allSettled(transitions.map((animation) => animation.finished)).then(() => {
+      setLeaving((current) => (current === leaving ? undefined : current));
+    });
+  }, [leaving, open]);
+
+  return { input, popup, listId, activeId, leaving, setLeaving };
 }
 
 function useCombobox({ options, value, disabled, onValueChange }: ComboboxProps) {
   const [search, setSearch] = useState<{ query?: string; active: number }>();
-  const open = !!search && !disabled;
+  const open = !!search;
   const query = search?.query;
   const selected = options.findIndex((option) => option.value === value);
   const term = query?.trim().toLocaleLowerCase();
@@ -108,9 +120,10 @@ function useCombobox({ options, value, disabled, onValueChange }: ComboboxProps)
     ? options.filter(({ label }) => label.toLocaleLowerCase().includes(term))
     : options;
   const active = open && matches[search.active] ? search.active : -1;
-  const refs = usePopup(open, active, query);
+  const { leaving, setLeaving, ...refs } = usePopup(open, active, query);
 
   function close() {
+    if (open) setLeaving({ matches, active });
     setSearch(undefined);
   }
 
@@ -131,6 +144,7 @@ function useCombobox({ options, value, disabled, onValueChange }: ComboboxProps)
 
   return {
     ...refs,
+    results: open ? { matches, active } : leaving,
     open,
     active,
     matches,
@@ -177,24 +191,23 @@ function Results({
   listLabel = 'Options',
   emptyMessage = 'No matches. Try a different search.',
 }: Pick<ComboboxProps, 'listLabel' | 'emptyMessage'> & { controls: Controls }) {
-  const { popup, listId, matches, active, choose, open } = controls;
+  const { popup, listId, choose, results } = controls;
   return (
     <div ref={popup} popover="manual" tabIndex={-1} onMouseDown={(event) => event.preventDefault()}>
       <div role="listbox" id={listId} aria-label={listLabel}>
-        {open &&
-          matches.map((option, index) => (
-            <div
-              role="option"
-              key={option.value}
-              id={listId + '-' + index}
-              aria-selected={index === active}
-              onClick={() => choose(option)}
-            >
-              {option.label}
-            </div>
-          ))}
+        {results?.matches.map((option, index) => (
+          <div
+            role="option"
+            key={option.value}
+            id={listId + '-' + index}
+            aria-selected={index === results.active}
+            onClick={() => choose(option)}
+          >
+            {option.label}
+          </div>
+        ))}
       </div>
-      <div role="status">{open && !matches.length && emptyMessage}</div>
+      <div role="status">{results && !results.matches.length && emptyMessage}</div>
     </div>
   );
 }

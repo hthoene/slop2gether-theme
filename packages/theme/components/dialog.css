@@ -39,9 +39,47 @@
     background: var(--s2g-dialog-backdrop);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (overlay: auto) and (interactivity: inert) {
+      &,
+      &::backdrop {
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--s2g-motion-duration-fast, 120ms);
+        transition-timing-function: var(--s2g-motion-easing, ease-out);
+        transition-behavior: allow-discrete;
+      }
+
+      &:not([open]) {
+        position: fixed;
+        inset: 0;
+        interactivity: inert;
+      }
+
+      &:not([open]),
+      &:not([open])::backdrop {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      @starting-style {
+        &[open] {
+          opacity: 0.8;
+        }
+
+        &[open]::backdrop {
+          opacity: 0;
+        }
+      }
+    }
+  }
+
   &[open],
   & .s2g-dialog-form {
     display: grid;
+  }
+
+  &,
+  & .s2g-dialog-form {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s2g-space-4);
   }

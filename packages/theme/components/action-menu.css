@@ -28,6 +28,26 @@
     color: var(--s2g-text);
     box-shadow: 0 var(--s2g-space-2) var(--s2g-space-5)
       color-mix(in srgb, var(--s2g-dialog-backdrop) 45%, transparent);
+
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (overlay: auto) and (interactivity: inert) {
+        transition-property: opacity, display, overlay;
+        transition-duration: var(--s2g-motion-duration-fast, 120ms);
+        transition-timing-function: var(--s2g-motion-easing, ease-out);
+        transition-behavior: allow-discrete;
+
+        &[popover]:not(:popover-open) {
+          opacity: 0;
+          interactivity: inert;
+        }
+
+        @starting-style {
+          &:popover-open {
+            opacity: 0.8;
+          }
+        }
+      }
+    }
   }
 
   & [role='menuitem'] {

@@ -27,7 +27,7 @@ function ComboboxDemo() {
     <div>
       <FormField
         label="Destination airport"
-        hint="Try London or New York. Use ↑ and ↓, then Enter."
+        hint="Try London or New York. Use ↑ and ↓, then Enter to choose or Escape to cancel."
       >
         <Combobox
           options={destinations}
