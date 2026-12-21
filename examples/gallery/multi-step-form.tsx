@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import {
   Button,
   Card,
   DescriptionList,
+  ErrorSummary,
   FormField,
   FormSteps,
   ResponsiveGrid,
@@ -10,6 +11,7 @@ import {
   Stack,
   Textarea,
   TextField,
+  type FieldError,
 } from '@slop2gether/react';
 
 const headingStyle = { margin: 0, outlineOffset: 'var(--s2g-focus-offset)' };
@@ -19,37 +21,88 @@ const emptyRegistration = { name: '', email: '', session: sessions[0], notes: ''
 type Registration = typeof emptyRegistration;
 
 type FieldsProps = {
-  step: number;
   draft: Registration;
   edit: (changes: Partial<Registration>) => void;
 };
 
-function RegistrationFields({ step, draft, edit }: FieldsProps) {
-  if (step === 1) {
-    return (
-      <ResponsiveGrid>
-        <FormField label="Full name">
-          <TextField
-            required
-            pattern=".*\S.*"
-            autoComplete="name"
-            value={draft.name}
-            onChange={(event) => edit({ name: event.target.value })}
-          />
-        </FormField>
-        <FormField label="Email">
-          <TextField
-            required
-            type="email"
-            autoComplete="email"
-            value={draft.email}
-            onChange={(event) => edit({ email: event.target.value })}
-          />
-        </FormField>
-      </ResponsiveGrid>
-    );
+function attendeeErrors(form: HTMLFormElement) {
+  const errors: FieldError[] = [];
+  const name = form.elements.namedItem('fullName');
+  const email = form.elements.namedItem('email');
+  if (name instanceof HTMLInputElement && !name.validity.valid) {
+    errors.push({
+      fieldId: name.id,
+      fieldLabel: 'Full name',
+      message: 'Enter your full name.',
+    });
+  }
+  if (email instanceof HTMLInputElement && !email.validity.valid) {
+    errors.push({
+      fieldId: email.id,
+      fieldLabel: 'Email',
+      message: email.validity.valueMissing
+        ? 'Enter your email address.'
+        : 'Use a format like name@example.com.',
+    });
+  }
+  return errors;
+}
+
+function useAttendeeValidation() {
+  const summary = useRef<HTMLDivElement>(null);
+  const [errors, setErrors] = useState<FieldError[]>([]);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => summary.current?.focus(), [attempt]);
+
+  function check(form: HTMLFormElement) {
+    const issues = attendeeErrors(form);
+    setErrors(issues);
+    setAttempt(issues.length ? attempt + 1 : 0);
+    return !issues.length;
   }
 
+  function recheck(event: FormEvent<HTMLFormElement>) {
+    if (attempt) setErrors(attendeeErrors(event.currentTarget));
+  }
+
+  return { summary, errors, check, recheck };
+}
+
+function AttendeeFields({ draft, edit, errors }: FieldsProps & { errors: FieldError[] }) {
+  const nameId = useId();
+  const emailId = useId();
+  const errorFor = (id: string) => errors.find((error) => error.fieldId === id)?.message;
+
+  return (
+    <ResponsiveGrid style={{ alignItems: 'start' }}>
+      <FormField label="Full name" error={errorFor(nameId)}>
+        <TextField
+          id={nameId}
+          name="fullName"
+          required
+          pattern=".*\S.*"
+          autoComplete="name"
+          value={draft.name}
+          onChange={(event) => edit({ name: event.target.value })}
+        />
+      </FormField>
+      <FormField label="Email" error={errorFor(emailId)}>
+        <TextField
+          id={emailId}
+          name="email"
+          required
+          type="email"
+          autoComplete="email"
+          value={draft.email}
+          onChange={(event) => edit({ email: event.target.value })}
+        />
+      </FormField>
+    </ResponsiveGrid>
+  );
+}
+
+function WorkshopFields({ draft, edit }: FieldsProps) {
   return (
     <ResponsiveGrid style={{ alignItems: 'start' }}>
       <FormField label="Session">
@@ -108,22 +161,30 @@ function Summary({ draft, onEdit }: { draft: Registration; onEdit?: (step: numbe
   );
 }
 
+function useStepHeading(step: number) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previous = useRef(step);
+
+  useEffect(() => {
+    if (previous.current !== step) heading.current?.focus();
+    previous.current = step;
+  }, [step]);
+
+  return heading;
+}
+
 function useRegistration() {
   const [draft, setDraft] = useState(emptyRegistration);
   const [step, setStep] = useState(1);
   const [reviewed, setReviewed] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const previous = useRef(step);
+  const validation = useAttendeeValidation();
+  const heading = useStepHeading(step);
   const reviewing = step === steps.length;
-
-  useEffect(() => {
-    if (previous.current !== step || submitted) heading.current?.focus();
-    previous.current = step;
-  }, [step, submitted]);
 
   function advance(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (step === 1 && !validation.check(event.currentTarget)) return;
     if (reviewing) {
       setSubmitted(true);
     } else if (reviewed || step === steps.length - 1) {
@@ -145,43 +206,73 @@ function useRegistration() {
     setDraft((current) => ({ ...current, ...changes }));
   }
 
-  return { draft, edit, step, setStep, heading, reviewed, reviewing, submitted, advance, restart };
+  return {
+    draft,
+    edit,
+    step,
+    setStep,
+    heading,
+    reviewed,
+    reviewing,
+    submitted,
+    advance,
+    restart,
+    validation,
+  };
+}
+
+function Confirmation({ draft, restart }: { draft: Registration; restart: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+  return (
+    <Stack>
+      <h3 ref={heading} tabIndex={-1} style={headingStyle}>
+        Registration submitted in this demo
+      </h3>
+      <Summary draft={draft} />
+      <Stack direction="row">
+        <Button onClick={restart}>New registration</Button>
+      </Stack>
+    </Stack>
+  );
 }
 
 export function MultiStepForm() {
-  const { draft, edit, step, setStep, heading, reviewed, reviewing, submitted, advance, restart } =
-    useRegistration();
+  const form = useRegistration();
+  const { draft, edit, step, setStep, reviewed, reviewing, validation } = form;
 
-  if (submitted) {
-    return (
-      <Stack>
-        <h3 ref={heading} tabIndex={-1} style={headingStyle}>
-          Registration submitted in this demo
-        </h3>
-        <Summary draft={draft} />
-        <Stack direction="row">
-          <Button onClick={restart}>New registration</Button>
-        </Stack>
-      </Stack>
-    );
-  }
+  if (form.submitted) return <Confirmation draft={draft} restart={form.restart} />;
 
   return (
-    <form aria-label="Workshop registration" onSubmit={advance}>
+    <form
+      aria-label="Workshop registration"
+      noValidate
+      onSubmit={form.advance}
+      onChange={validation.recheck}
+    >
       <Stack>
         <FormSteps
           aria-label="Registration progress"
           steps={steps}
           current={step}
+          errorSteps={validation.errors.length ? [1] : []}
           onStepChange={setStep}
         />
-        <h3 ref={heading} tabIndex={-1} style={headingStyle}>
+        <h3 ref={form.heading} tabIndex={-1} style={headingStyle}>
           Step {step} of {steps.length} · {reviewing ? 'Review your registration' : steps[step - 1]}
         </h3>
+        <ErrorSummary
+          ref={validation.summary}
+          heading="Check your attendee details"
+          headingAs="h4"
+          errors={validation.errors}
+        />
         {reviewing ? (
           <Summary draft={draft} onEdit={setStep} />
+        ) : step === 1 ? (
+          <AttendeeFields draft={draft} edit={edit} errors={validation.errors} />
         ) : (
-          <RegistrationFields step={step} draft={draft} edit={edit} />
+          <WorkshopFields draft={draft} edit={edit} />
         )}
         <Stack direction="row" justify="end" gap="small">
           {step > 1 && <Button onClick={() => setStep(step - 1)}>Back</Button>}

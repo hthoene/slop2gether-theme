@@ -262,9 +262,10 @@ const cards = [
     group: 'Templates',
     id: 'example-multi-step-form',
     selector:
-      'MultiStepForm FormSteps ResponsiveGrid FormField TextField Select Textarea Card DescriptionList summary wizard',
+      'MultiStepForm FormSteps ErrorSummary ResponsiveGrid FormField TextField Select Textarea ' +
+      'Card DescriptionList wizard',
     useWhen:
-      'Register for a workshop with sample details. Review and edit your answers before submitting locally.',
+      'Try Next with empty fields to see errors. Review and edit your workshop registration before submitting locally.',
     icon: 'M6 3h12v18H6z M9 7h6 M9 11h6 M9 15l2 2 4-4',
     render: MultiStepForm,
   },
