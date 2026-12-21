@@ -151,6 +151,7 @@ h1 {
   &[data-width='auto']
     > :is(
       #example-side-navigation,
+      #example-tabs,
       #example-responsive-grid,
       #example-resizable-panels,
       #example-page-header,

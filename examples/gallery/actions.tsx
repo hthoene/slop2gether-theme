@@ -85,12 +85,20 @@ export function SidebarDemo() {
 }
 
 export function TabsDemo() {
+  const [vertical, setVertical] = useState(false);
   const [manual, setManual] = useState(false);
   const [french, setFrench] = useState(false);
   const [counts, setCounts] = useState(true);
   return (
     <div className="field-demo">
       <div className="settings">
+        <label>
+          Vertical tabs
+          <Switch
+            checked={vertical}
+            onChange={(event) => setVertical(event.currentTarget.checked)}
+          />
+        </label>
         <label>
           Wait for Enter or Space
           <Switch checked={manual} onChange={(event) => setManual(event.currentTarget.checked)} />
@@ -106,6 +114,7 @@ export function TabsDemo() {
       </div>
       <Tabs
         label="Draft language"
+        orientation={vertical ? 'vertical' : 'horizontal'}
         activationMode={manual ? 'manual' : 'automatic'}
         items={['English', 'French', 'Spanish'].map((language, index) => ({
           value: language,
