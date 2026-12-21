@@ -16,9 +16,10 @@ function FaqSectionDemo() {
         },
         {
           id: 'layout',
-          summary: 'Do I need to arrange all eight pages in the right order before the workshop?',
+          summary: 'Should I put my pages in order?',
           children:
-            'No. We’ll fold a blank sheet and number each page before we unfold it to make a template.',
+            'You don’t need to arrange the eight pages before the workshop. ' +
+            'We’ll fold a blank sheet, number each page and unfold it to make a template.',
         },
         {
           id: 'colour',

@@ -17,12 +17,10 @@ in a [Disclosure](disclosure.md) summary and any links in its answer.
           <div>Bring a short poem or a few sketches. We supply A4 paper, pens and scissors.</div>
         </details>
         <details class="s2g-disclosure">
-          <summary>
-            Do I need to arrange all eight pages in the right order before the workshop?
-          </summary>
+          <summary>Should I put my pages in order?</summary>
           <div>
-            No. We’ll fold a blank sheet and number each page before we unfold it to make a
-            template.
+            You don’t need to arrange the eight pages before the workshop. We’ll fold a blank sheet,
+            number each page and unfold it to make a template.
           </div>
         </details>
       </div>
@@ -57,9 +55,10 @@ import { FaqSection } from '@slop2gether/react/faq-section';
     },
     {
       id: 'layout',
-      summary: 'Do I need to arrange all eight pages in the right order before the workshop?',
+      summary: 'Should I put my pages in order?',
       children:
-        'No. We’ll fold a blank sheet and number each page before we unfold it to make a template.',
+        'You don’t need to arrange the eight pages before the workshop. ' +
+        'We’ll fold a blank sheet, number each page and unfold it to make a template.',
     },
   ]}
 />;
