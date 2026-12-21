@@ -457,6 +457,10 @@ article {
   gap: var(--s2g-space-3);
   cursor: pointer;
 
+  &:has(> .s2g-switch[aria-readonly='true']) {
+    cursor: default;
+  }
+
   &:has(:disabled) {
     cursor: not-allowed;
     color: var(--s2g-text-muted);

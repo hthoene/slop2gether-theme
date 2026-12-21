@@ -51,6 +51,10 @@ import { Checkbox } from '@slop2gether/react/checkbox';
 For controlled state, pass `checked` and update it from `event.currentTarget.checked` in
 `onChange`. The forwarded ref still points to the native input.
 
+Pass `readOnly` to keep the checkbox focusable and preserve its checked and mixed states without
+firing `onChange`. Checked values still submit. Apply it to both the parent and its options to
+lock a group. The HTML `readonly` attribute alone does not prevent checkbox activation.
+
 For **Select all**, derive both `checked` and `indeterminate` from the selected options.
 Set `indeterminate` to true only for a partial selection. Activating the mixed checkbox selects
 everything. Activating it again clears the group. Give only the individual options a form name.
