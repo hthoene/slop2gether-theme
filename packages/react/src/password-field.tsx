@@ -140,8 +140,10 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
     },
     ref,
   ) {
-    const { input, visible, toggle, hide } = usePasswordVisibility(props.disabled);
-    const hint = useCapsLockHint(input, capsLockHint, !props.disabled && !props.readOnly);
+    const ariaDisabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+    const locked = props.disabled || ariaDisabled;
+    const { input, visible, toggle, hide } = usePasswordVisibility(locked);
+    const hint = useCapsLockHint(input, capsLockHint, !locked && !props.readOnly);
     const { inputProps, list } = usePasswordRequirements(input, props);
     const label = visible ? hideLabel : showLabel;
     useImperativeHandle(ref, () => input.current!, []);
@@ -165,7 +167,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           aria-label={label}
           title={label}
           aria-controls={props.id}
-          disabled={props.disabled}
+          disabled={locked}
           onMouseDown={(event) => {
             if (input.current === event.currentTarget.ownerDocument.activeElement) {
               event.preventDefault();

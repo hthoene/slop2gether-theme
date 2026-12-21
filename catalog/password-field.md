@@ -145,6 +145,10 @@ The ref, native attributes and handlers target the input. Supply `value` with `o
 controlled editing. Changing visibility leaves the value untouched. The button labels default
 to “Show password” and “Hide password”.
 
+Set `aria-disabled="true"` to mask the password and disable the reveal button. The input
+stays focusable and submits its value. Unlocking leaves the password masked until the user
+reveals it again. Use `readOnly` to allow revealing without editing.
+
 By default, a revealed password stays visible when focus leaves. Set `hideOnBlur` to mask
 it automatically when focus leaves both the input and the button. Tabbing between them
 keeps the current visibility. Automatic masking leaves focus on the new target.
