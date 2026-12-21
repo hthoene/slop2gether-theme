@@ -1,6 +1,6 @@
 # OneTimeCodeField
 
-Use one labeled text input for a fixed number of digits. Keep the code as a string so
+Use one labeled text input for a fixed-length verification code. Keep the code as a string so
 leading zeros survive entry and submission. Use [NumberField](number-field.md) for quantities.
 
 ```html
@@ -26,13 +26,15 @@ leading zeros survive entry and submission. Use [NumberField](number-field.md) f
 ```
 
 Include [FormField](form-field.md) styles for the label and hint. The code stylesheet imports
-TextField. Adjust `--s2g-one-time-code-spacing` locally to change the gap between digits.
+TextField. Adjust `--s2g-one-time-code-spacing` locally to change the gap between characters.
 
-- Keep `maxlength`, the digit count in `pattern` and the hint in sync. The pattern validates
+- Keep `maxlength`, the character count in `pattern` and the hint in sync. The pattern validates
   a nonempty value on submission. Add `required` to reject an empty value too.
-- `inputmode` requests a numeric keyboard. Supported browsers may suggest a code through
-  `autocomplete`. Keep one focus stop, native selection, paste and correction. Let the user
-  submit explicitly. Keep the draft and describe any error with FormField.
+- For letters and digits, use `inputmode="text"`, `pattern="[A-Za-z0-9]{6}"`, `autocapitalize="none"`
+  and `autocorrect="off"`. The numeric example requests a digit keyboard.
+- Supported browsers may suggest a code through `autocomplete`. Keep one focus stop,
+  native selection, paste and correction. Let the user submit explicitly. Keep the draft and
+  describe any error with FormField.
 - Plain HTML validates the format without filtering input. If accepting grouped codes, remove
   separators on paste before the browser applies the length limit.
 
@@ -47,7 +49,10 @@ import { FormField, OneTimeCodeField } from '@slop2gether/react';
 ```
 
 Pass a positive integer as `length` (default 6). Use `defaultValue` for an initial string or
-control the field with `value` and `onChange`. The ref points to the input. Editing keeps
-digits 0–9. Pasting a complete code replaces an existing draft, even with spaces or hyphens
-in the pasted code. Partial pastes edit the current selection up to the length limit.
+control the field with `value` and `onChange`. The ref points to the input.
+
+By default, `format="numeric"` keeps digits 0–9. Use `format="alphanumeric"` to also accept
+A–Z and a–z without changing case. Both formats filter typing and paste. Pasting a complete
+code replaces an existing draft, even with spaces or hyphens in the pasted code. Partial
+pastes edit the current selection up to the length limit.
 Use `readOnly` to allow copying or `disabled` to exclude the field from submission.

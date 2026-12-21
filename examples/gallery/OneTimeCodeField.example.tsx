@@ -2,18 +2,24 @@ import { useRef, useState } from 'react';
 import { Button, FormField, OneTimeCodeField, SegmentedControl } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-const samples = ['024681', '0315'];
+const mixedCode = 'A7b2K9';
+const samples = [
+  { value: '024681', label: '6 digits' },
+  { value: '0315', label: '4 digits' },
+  { value: mixedCode, label: 'Letters & digits' },
+];
 
 function OneTimeCodeFieldDemo() {
   const input = useRef<HTMLInputElement>(null);
-  const [sample, setSample] = useState(samples[0]);
+  const [sample, setSample] = useState(samples[0].value);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState(false);
   const value = drafts[sample] ?? '';
+  const mixed = sample === mixedCode;
   const matches = value === sample;
   const error =
     value.length < sample.length
-      ? `Enter all ${sample.length} digits.`
+      ? `Enter all ${sample.length} ${mixed ? 'characters' : 'digits'}.`
       : 'The code does not match the example.';
 
   return (
@@ -27,8 +33,8 @@ function OneTimeCodeFieldDemo() {
       }}
     >
       <SegmentedControl
-        label="Code length"
-        items={samples.map((code) => ({ value: code, label: `${code.length} digits` }))}
+        label="Code format"
+        items={samples}
         value={sample}
         onValueChange={(code) => {
           setSample(code);
@@ -44,6 +50,7 @@ function OneTimeCodeFieldDemo() {
           ref={input}
           name="code"
           required
+          format={mixed ? 'alphanumeric' : undefined}
           length={sample.length}
           value={value}
           onChange={(event) => {

@@ -12,38 +12,47 @@ export type OneTimeCodeFieldProps = Omit<
   | 'value'
   | 'defaultValue'
 > & {
+  format?: 'numeric' | 'alphanumeric';
   length?: number;
   value?: string;
   defaultValue?: string;
 };
 
-function filterDigits(input: HTMLInputElement) {
+function filterCode(input: HTMLInputElement, invalid: RegExp) {
   const { value, selectionStart } = input;
-  if (!/\D/.test(value)) return;
+  const code = value.replace(invalid, '');
+  if (code === value) return;
 
-  const caret = value.slice(0, selectionStart ?? value.length).replace(/\D/g, '').length;
-  input.value = value.replace(/\D/g, '');
+  const caret = value.slice(0, selectionStart ?? value.length).replace(invalid, '').length;
+  input.value = code;
   input.setSelectionRange(caret, caret);
 }
 
 export const OneTimeCodeField = forwardRef<HTMLInputElement, OneTimeCodeFieldProps>(
-  function OneTimeCodeField({ length = 6, className, onChange, onPaste, ...props }, ref) {
+  function OneTimeCodeField(
+    { format = 'numeric', length = 6, className, onChange, onPaste, ...props },
+    ref,
+  ) {
     const size = Number.isSafeInteger(length) && length > 0 ? length : 6;
+    const alphanumeric = format === 'alphanumeric';
+    const invalid = alphanumeric ? /[^A-Za-z0-9]/g : /\D/g;
 
     return (
       <input
         dir="ltr"
         autoComplete="one-time-code"
+        autoCapitalize="none"
+        autoCorrect="off"
         spellCheck={false}
         {...props}
         ref={ref}
         type="text"
-        inputMode="numeric"
-        pattern={`[0-9]{${size}}`}
+        inputMode={alphanumeric ? 'text' : 'numeric'}
+        pattern={`${alphanumeric ? '[A-Za-z0-9]' : '[0-9]'}{${size}}`}
         maxLength={size}
         className={classes('s2g-text-field s2g-one-time-code-field', className)}
         onChange={(event) => {
-          filterDigits(event.currentTarget);
+          filterCode(event.currentTarget, invalid);
           onChange?.(event);
         }}
         onPaste={(event) => {
@@ -52,16 +61,16 @@ export const OneTimeCodeField = forwardRef<HTMLInputElement, OneTimeCodeFieldPro
           if (event.defaultPrevented || input.readOnly || input.matches(':disabled')) return;
 
           const text = event.clipboardData.getData('text');
-          const digits = text.replace(/\D/g, '');
-          const replace = digits.length === size;
-          if (digits === text && (!replace || !input.value)) return;
+          const code = text.replace(invalid, '');
+          const replace = code.length === size;
+          if (code === text && (!replace || !input.value)) return;
 
           event.preventDefault();
           const start = replace ? 0 : input.selectionStart!;
           const end = replace ? input.value.length : input.selectionEnd!;
           const space = size - input.value.length + end - start;
-          if (!digits || space <= 0) return;
-          input.setRangeText(digits.slice(0, space), start, end, 'end');
+          if (!code || space <= 0) return;
+          input.setRangeText(code.slice(0, space), start, end, 'end');
           input.dispatchEvent(new Event('input', { bubbles: true }));
         }}
       />
