@@ -79,7 +79,7 @@ import { Breadcrumbs } from '@slop2gether/react/breadcrumbs';
     { label: 'Field recordings', href: '/library/projects/audio/recordings' },
   ]}
   fitToWidth
-  moreLabel="More parent folders"
+  moreLabel={(count) => (count === 1 ? 'Show 1 more folder' : `Show ${count} more folders`)}
   current="North Atlantic"
   style={{ '--s2g-space-2': '0.625rem' }}
 />;
@@ -93,7 +93,11 @@ the button. If the button disappears while focused, focus moves to the first res
 Set `maxVisibleParents` alone or alongside `fitToWidth` to cap the number of inline parents.
 A limit of two keeps the root and nearest parent inline. Higher limits keep additional parents
 closest to the current page. The current page never counts toward the limit. Integers below
-two use two. Set `moreLabel` to localize “More parent pages”.
+two use two.
+
+The button's accessible name defaults to “More parent pages”. Pass a string to `moreLabel`
+for a fixed translation or a function to include the number of links in the popover. The count
+updates as the width, parent limit or path changes.
 
 Each `BreadcrumbLink` takes a label, a unique `href` and native link attributes or handlers.
 Use `parents={[]}` at the root to show only the current page. The ref and other navigation

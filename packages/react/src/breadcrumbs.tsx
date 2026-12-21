@@ -13,7 +13,7 @@ export type BreadcrumbsProps = Omit<ControlProps<'nav'>, 'children'> & {
   current: string;
   maxVisibleParents?: number;
   fitToWidth?: boolean;
-  moreLabel?: string;
+  moreLabel?: string | ((count: number) => string);
 };
 
 function parentLink({ label, ...link }: BreadcrumbLink) {
@@ -148,7 +148,10 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(function Br
         {middle.length > 0 && (
           <li>
             <Popover
-              triggerProps={{ 'aria-label': moreLabel }}
+              triggerProps={{
+                'aria-label':
+                  typeof moreLabel === 'function' ? moreLabel(middle.length) : moreLabel,
+              }}
               label={<MoreIcon />}
               onClick={(event) => {
                 if (event.target instanceof Element && event.target.closest('a')) {

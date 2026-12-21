@@ -158,7 +158,7 @@
     },
     {
       "name": "Breadcrumbs",
-      "useWhen": "Show the current page in a hierarchy and link to each parent. Collapse middle levels to fit the available width or a fixed parent limit.",
+      "useWhen": "Show the current page in a hierarchy and link to each parent. Collapse middle levels to fit the available width or a fixed parent limit and optionally announce the hidden link count.",
       "selector": ".s2g-breadcrumbs",
       "spec": "breadcrumbs.md"
     },
