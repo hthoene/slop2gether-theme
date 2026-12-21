@@ -1,6 +1,6 @@
 {
   "name": "FormattedNumber",
-  "useWhen": "Display localized numbers, currency amounts, prices and percentages in metrics and tables.",
+  "useWhen": "Display localized numbers, currency amounts, prices, percentages and ranges in metrics and tables.",
   "selector": ".s2g-formatted-number",
   "spec": "formatted-number.md"
 }

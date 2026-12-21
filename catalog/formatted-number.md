@@ -1,7 +1,7 @@
 # FormattedNumber
 
-Display one localized number in a [Metric](metric.md), a [DataTable](data-table.md) or
-running text. Use [NumberField](number-field.md) for editable values.
+Display a localized number or range in a [Metric](metric.md), a [DataTable](data-table.md)
+or running text. Use [NumberField](number-field.md) for editable values.
 
 ## HTML
 
@@ -31,13 +31,13 @@ Load `components/metric.css` as well for this example.
 ```tsx
 import { FormattedNumber, Metric } from '@slop2gether/react';
 
-export function Revenue() {
+export function UnitPrice() {
   return (
     <Metric
-      label="Revenue"
+      label="Unit price"
       value={
         <FormattedNumber
-          value={12840.5}
+          value={[4.5, 18]}
           locale="de-DE"
           options={{ style: 'currency', currency: 'EUR' }}
         />
@@ -53,6 +53,10 @@ export function Revenue() {
   `Intl.NumberFormat` and default to the runtime locale. Set the same explicit `locale`
   on server and client for hydration. React sets `lang` from it and forwards attributes
   and the ref to the read-only `bdi`.
+- For a range, pass a pair of numbers or bigints in display order, such as
+  `formatNumber([4.5, 18], 'de-DE')`. Both APIs use `Intl.NumberFormat.formatRange`
+  for locale-specific separators, shared symbols and rounding. Keep the entire range
+  inside one `bdi`, including when the surrounding text reads in the opposite direction.
 - Currency requires a currency code. Pass major units. Percentages take a ratio, so
   `0.125` becomes 12.5% in English with `maximumFractionDigits: 1`.
 - Keep the formatter's spacing and directional marks intact. In tables put `data-numeric`
