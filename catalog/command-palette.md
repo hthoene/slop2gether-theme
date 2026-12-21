@@ -3,7 +3,7 @@
 Use this modal for searchable application actions. For a short contextual list use
 [ActionMenu](action-menu.md). For choosing a field value use [Combobox](combobox.md).
 Load the full theme or combine `base.css` with `components/command-palette.css`, which
-includes Dialog, SearchField, Button, KeyboardShortcut and Highlight styles.
+includes Dialog, SearchField, Button, IconButton, KeyboardShortcut and Highlight styles.
 
 ## HTML
 
@@ -110,6 +110,10 @@ use the React component. Keep IDs unique across instances.
   filtering. While the recent group is visible, you can offer a “Clear history” button in the
   footer outside the listbox. Keep pinned commands in place and focus search without closing
   the dialog or running a command.
+- For editable pins, put one [IconButton](icon-button.md) per match after the listbox,
+  outside the options and groups. Use `s2g-command-pin`, `data-pinned` and an accessible name
+  that includes the command. Align buttons using one-based grid rows, counting each heading
+  and option. Span each group across its heading and options and the listbox across all rows.
 - With focus in search, Up and Down wrap through enabled actions across groups.
   Keep `aria-activedescendant` and `aria-selected` in sync and scroll the active option into view.
   Preserve IME composition.
@@ -134,6 +138,7 @@ import { Button, CommandPalette } from '@slop2gether/react';
 export function Issues() {
   const palette = useRef<HTMLDialogElement>(null);
   const [view, setView] = useState('Sent');
+  const [pinned, setPinned] = useState(['Calendar']);
   const [recent, setRecent] = useState(['Sent']);
   return (
     <div data-s2g-theme="daylight">
@@ -169,7 +174,8 @@ export function Issues() {
             disabled: view === 'Drafts',
           },
         ]}
-        pinnedValues={['Calendar']}
+        pinnedValues={pinned}
+        onPinnedValuesChange={setPinned}
         recentValues={recent}
         onClearRecent={() => setRecent([])}
         formatResults={(total, available) => `${available} of ${total} available`}
@@ -203,6 +209,13 @@ commands stay visible. Localize the headings with `pinnedLabel` (default “Pinn
 `recentLabel` (default “Recently used”). Search uses the original groups and their headings.
 
 The application controls pins and history, including persistence and updates from shortcuts.
+Pass `onPinnedValuesChange` to let users pin and unpin any result, including disabled commands.
+Click or tap its pin button, or Tab to it and press Enter or Space. The callback receives a
+new array with the command added at the end or removed. Focus returns to search. The palette
+keeps the query, active command and history without running an action. Use
+`formatPinLabel(label, pinned)` to translate the button name and tooltip (by default “Pin”
+or “Unpin” followed by the command label). Omit the callback to hide the buttons.
+
 Pass `onClearRecent` to offer a button only when the recent group is visible. Clear
 `recentValues` in the callback and keep `pinnedValues` and `items` intact.
 Localize the button with `clearRecentLabel` (default “Clear history”).
