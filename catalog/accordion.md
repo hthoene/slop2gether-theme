@@ -30,8 +30,14 @@ optional section.
   Keep controls inside the content `div`. Collapsing skips them in the tab order but preserves
   their values and keeps them in form submission and validation.
 - Load `@slop2gether/theme/base.css` and `@slop2gether/theme/components/accordion.css`.
-  The latter includes Disclosure styles. Set `--s2g-disclosure-inset` on the group to adjust
+  The latter includes Button and Disclosure styles. Set `--s2g-disclosure-inset` on the group to adjust
   horizontal padding throughout.
+
+For optional **Expand all** and **Collapse all** actions, omit the shared name and put two
+`type="button"` [buttons](button.md) in a `.s2g-accordion-actions` div before the first
+section. Set `open` on each direct `details` child without replacing its content. Leave
+nested groups alone. Keep focus on the button and use `aria-disabled` to indicate when
+its action would have no effect.
 
 ## React
 
@@ -40,6 +46,8 @@ import { Accordion } from '@slop2gether/react/accordion';
 
 <Accordion
   label="Workshop details"
+  multiple
+  expansionControls
   items={[
     {
       id: 'event',
@@ -68,3 +76,6 @@ The component generates a shared name by default. Pass `multiple` to remove it. 
 modes keeps the sections mounted. Use stable item IDs unique within the group as React keys.
 Other item props go to Disclosure, including `open` for the initial state and `onToggle` to
 observe changes. The ref and native attributes on Accordion target the group.
+
+Set `expansionControls` to show both actions when `multiple` is enabled and there are at
+least two sections. Use `expandAllLabel` and `collapseAllLabel` to translate the buttons.

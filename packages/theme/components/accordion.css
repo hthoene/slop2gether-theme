@@ -1,3 +1,4 @@
+@import './button.css';
 @import './disclosure.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-accordion {
@@ -5,6 +6,26 @@
   border: var(--s2g-border-width) solid var(--s2g-border);
   border-radius: var(--s2g-radius-md);
   background: var(--s2g-surface);
+
+  & > .s2g-accordion-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2g-space-2);
+    padding-block: var(--s2g-space-2);
+    padding-inline: var(--s2g-disclosure-inset, var(--s2g-space-4));
+    border-block-end: var(--s2g-border-width) solid var(--s2g-border);
+
+    & > .s2g-button {
+      min-inline-size: 0;
+      font-size: var(--s2g-font-size-sm);
+
+      &[aria-disabled='true'] {
+        opacity: 0.6;
+        cursor: not-allowed;
+        background: var(--s2g-surface-raised);
+      }
+    }
+  }
 
   & > .s2g-disclosure {
     border: 0;
