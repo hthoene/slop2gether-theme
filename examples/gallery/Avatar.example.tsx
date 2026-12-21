@@ -1,16 +1,22 @@
 import { useState } from 'react';
-import { Avatar, SegmentedControl } from '@slop2gether/react';
+import { Avatar, SegmentedControl, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 import { portrait } from './portrait';
 
 const people = [
-  { name: 'Maya Chen', src: portrait, status: 'Profile picture' },
-  { name: 'Sam Rivera', status: 'No picture' },
-  { name: 'Leila Noor', src: 'data:image/png,invalid', status: 'Load error' },
-];
+  { name: 'Maya Chen', src: portrait, picture: 'Profile picture', availability: 'available' },
+  { name: 'Sam Rivera', src: undefined, picture: 'No picture', availability: 'away' },
+  {
+    name: 'Leila Noor',
+    src: 'data:image/png,invalid',
+    picture: 'Load error',
+    availability: 'busy',
+  },
+] as const;
 
 function AvatarDemo() {
   const [size, setSize] = useState('var(--s2g-space-10)');
+  const [showAvailability, setShowAvailability] = useState(true);
   return (
     <>
       <SegmentedControl
@@ -23,12 +29,27 @@ function AvatarDemo() {
           { value: 'var(--s2g-space-12)', label: 'Large' },
         ]}
       />
-      {people.map(({ name, src, status }) => (
+      <label className="row" style={{ marginBlockStart: 'var(--s2g-space-4)' }}>
+        <Switch
+          checked={showAvailability}
+          onChange={(event) => setShowAvailability(event.currentTarget.checked)}
+        />
+        Show availability
+      </label>
+      {people.map(({ name, src, picture, availability }) => (
         <div className="row" key={name} style={{ marginBlockStart: 'var(--s2g-space-4)' }}>
-          <Avatar aria-hidden="true" name={name} src={src} style={{ '--s2g-avatar-size': size }} />
+          <Avatar
+            availability={showAvailability ? availability : undefined}
+            aria-hidden="true"
+            name={name}
+            src={src}
+            style={{ '--s2g-avatar-size': size }}
+          />
           <div>
             <strong>{name}</strong>
-            <p style={{ color: 'var(--s2g-text-muted)' }}>{status}</p>
+            <p style={{ color: 'var(--s2g-text-muted)', textTransform: 'capitalize' }}>
+              {showAvailability ? availability : picture}
+            </p>
           </div>
         </div>
       ))}

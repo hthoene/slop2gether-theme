@@ -5,6 +5,7 @@ export type AvatarProps = Omit<ControlProps<'span'>, 'children' | 'role'> & {
   name: string;
   src?: string;
   initials?: string;
+  availability?: 'available' | 'away' | 'busy';
 };
 
 const graphemes = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : undefined;
@@ -35,14 +36,15 @@ function AvatarImage({ src, fallback }: { src: string; fallback: string }) {
 }
 
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
-  { name, src, initials, className, ...props },
+  { name, src, initials, availability, className, ...props },
   ref,
 ) {
   const fallback = initials?.trim() || initialsFor(name);
   return (
     <span
       role="img"
-      aria-label={name}
+      aria-label={availability ? `${name}, ${availability}` : name}
+      data-availability={availability}
       {...props}
       ref={ref}
       className={classes('s2g-avatar', className)}
