@@ -102,3 +102,8 @@ least two sections. Use `expandAllLabel` and `collapseAllLabel` to translate the
 Heading navigation and both actions skip `hidden` and `inert` items. To temporarily hide a
 section, set `hidden` and keep its ID stable. Expanding or collapsing all other sections
 preserves the hidden section’s open state and input values.
+
+When you hide, make inert or remove a focused item, focus moves from its heading or content
+to the next available heading in the same group, or the previous one at the end. This leaves
+other sections and focus outside the item unchanged. Store drafts by ID outside the item
+if you remove it and plan to add it back.

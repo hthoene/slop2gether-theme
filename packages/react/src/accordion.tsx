@@ -50,6 +50,62 @@ function navigateHeadings(event: KeyboardEvent<HTMLDivElement>) {
   else headings[(index + step + headings.length) % headings.length].focus();
 }
 
+function directSections(group: HTMLDivElement) {
+  return Array.from(group.querySelectorAll<HTMLDetailsElement>(':scope > details'));
+}
+
+function useSectionFocus(
+  root: React.RefObject<HTMLDivElement | null>,
+  { onFocusCapture, onBlurCapture }: ControlProps<'div'>,
+) {
+  const focused = useRef<{ section: HTMLDetailsElement; order: HTMLDetailsElement[] } | null>(null);
+
+  useLayoutEffect(() => {
+    const group = root.current;
+    const previous = focused.current;
+    if (!group || !previous) {
+      focused.current = null;
+      return;
+    }
+    const { section } = previous;
+    const sections = directSections(group);
+    if (section.parentElement === group && !section.matches('[hidden], [inert]')) {
+      previous.order = sections;
+      return;
+    }
+
+    focused.current = null;
+    const { activeElement, body } = group.ownerDocument;
+    if (activeElement !== body && !section.contains(activeElement)) return;
+
+    // If the section was removed, start after the nearest surviving predecessor.
+    const { order } = previous;
+    let index = order.indexOf(section);
+    while (index >= 0 && order[index].parentElement !== group) index--;
+    const start = index < 0 ? 0 : sections.indexOf(order[index]) + 1;
+    const candidates = [...sections.slice(start), ...sections.slice(0, start).reverse()];
+    for (const candidate of candidates) {
+      if (candidate.matches('[hidden], [inert]')) continue;
+      const heading = candidate.querySelector<HTMLElement>(':scope > summary')!;
+      heading.focus();
+      if (group.ownerDocument.activeElement !== activeElement) return;
+    }
+  });
+
+  return {
+    onFocusCapture(event: React.FocusEvent<HTMLDivElement>) {
+      const order = directSections(event.currentTarget);
+      const section = order.find((item) => item.contains(event.target));
+      focused.current = section ? { section, order } : null;
+      onFocusCapture?.(event);
+    },
+    onBlurCapture(event: React.FocusEvent<HTMLDivElement>) {
+      focused.current = null;
+      onBlurCapture?.(event);
+    },
+  };
+}
+
 function ExpansionControls({
   expandAllLabel = 'Expand all',
   collapseAllLabel = 'Collapse all',
@@ -142,11 +198,13 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(function Acc
 ) {
   const group = useId();
   const { root, blocked } = useLockedSection(ref, multiple, !items.length);
+  const focusHandlers = useSectionFocus(root, props);
   if (!items.length) return null;
 
   return (
     <div
       {...props}
+      {...focusHandlers}
       ref={root}
       className={classes('s2g-accordion', className)}
       role="group"
