@@ -17,7 +17,6 @@ import {
 } from '@slop2gether/react';
 import { reports } from './reports';
 
-const pageSize = 3;
 const ranges = [
   { id: 'small', label: 'Under 1,000 rows', matches: (rows: number) => rows < 1000 },
   { id: 'large', label: '1,000+ rows', matches: (rows: number) => rows >= 1000 },
@@ -201,6 +200,7 @@ function useReports() {
   const search = useRef<HTMLInputElement>(null);
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(3);
   const [visible, setVisible] = useState(new Set<Column['id']>(['file', 'rows', 'size']));
   const [expandedIds, setExpandedIds] = useState(new Set<string>());
   const [selectedIds, setSelectedIds] = useState(new Set<string>());
@@ -208,6 +208,11 @@ function useReports() {
   const matches = findReports(filters, sort);
   const start = (page - 1) * pageSize;
   const items = matches.slice(start, start + pageSize);
+
+  function changePageSize(size: number) {
+    setPageSize(size);
+    setPage(Math.floor(start / size) + 1);
+  }
 
   function changeFilters(next: typeof initialFilters) {
     setFilters(next);
@@ -237,13 +242,15 @@ function useReports() {
       onSort: changeSort,
     },
     paging: { page, pageCount: Math.ceil(matches.length / pageSize), onPageChange: setPage },
+    pageSize,
+    changePageSize,
     count: matches.length,
     start,
   };
 }
 
 export function DataTableDemo() {
-  const { controls, picker, table, paging, count, start } = useReports();
+  const { controls, picker, table, paging, pageSize, changePageSize, count, start } = useReports();
   const [sticky, setSticky] = useState(true);
 
   const end = start + table.items.length;
@@ -266,6 +273,13 @@ export function DataTableDemo() {
         </label>
       </div>
       <div className="bar">
+        <FormField label="Rows per page">
+          <Select value={pageSize} onChange={(event) => changePageSize(Number(event.target.value))}>
+            {[2, 3, 5, 10].map((size) => (
+              <option key={size}>{size}</option>
+            ))}
+          </Select>
+        </FormField>
         <p role="status" style={{ marginBlockStart: 0 }}>
           <bdi>{count > 1 ? `${position} of ${total}` : total}</bdi>
           <br />
