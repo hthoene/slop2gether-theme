@@ -37,6 +37,9 @@ export function Visit() {
 - Start empty with `value=""` or use `defaultValue` for uncontrolled selection. Browsing
   leaves the selection unchanged. Keep it valid if the application changes availability.
   The ref and native attributes target the group. The optional hidden input submits the date.
+- Set `readOnly` to keep a single date or range fixed, including a pending start. Users can
+  still browse months, focus days and inspect event markers. Activating a day leaves the
+  selection unchanged and never calls `onValueChange`. The grid exposes `aria-readonly="true"`.
 - Pass a localized group `label` and BCP 47 `locale`. Dates, weekday names and month buttons
   use that locale or the runtime default. The week starts on the locale's first day when
   available, otherwise Monday. Override with `weekStartsOn` (0 Sunday through 6 Saturday).
@@ -165,6 +168,9 @@ Render `month.label`, `month.weekdays` and `month.weeks` using each item's `text
 Also set `disabled` on days with `outside: true` to enforce the bounds.
 For marked days, set `aria-description` on the day button to the event description.
 Remove the attribute for unmarked days. Keep the date in `aria-label`.
+
+For a read-only selection, set `aria-readonly="true"` on the grid and skip selection updates
+on day activation. Keep day focus, availability, markers and navigation intact.
 
 Call `connectCalendarNavigation(header, month, browse)` on the div containing the three buttons.
 It handles both arrows and the month and year chooser. To enable the optional Today action,

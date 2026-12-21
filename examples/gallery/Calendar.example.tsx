@@ -7,6 +7,7 @@ function CalendarDemo() {
   const [mode, setMode] = useState('range');
   const [locale, setLocale] = useState('en-US');
   const [showWeekNumbers, setShowWeekNumbers] = useState(false);
+  const [readOnly, setReadOnly] = useState(false);
   return (
     <div className="field-demo">
       <SegmentedControl
@@ -35,8 +36,13 @@ function CalendarDemo() {
           onChange={(event) => setShowWeekNumbers(event.currentTarget.checked)}
         />
       </label>
+      <label className="row">
+        Read-only selection
+        <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
+      </label>
       <VisitCalendar
         mode={mode}
+        readOnly={readOnly}
         todayLabel={locale === 'ar-EG' ? 'اليوم' : locale === 'de-DE' ? 'Heute' : 'Today'}
         locale={locale}
         dir={locale === 'ar-EG' ? 'rtl' : 'ltr'}
@@ -49,7 +55,7 @@ function CalendarDemo() {
 
 type VisitProps = Pick<
   CalendarProps,
-  'locale' | 'dir' | 'weekStartsOn' | 'showWeekNumbers' | 'todayLabel'
+  'locale' | 'dir' | 'weekStartsOn' | 'showWeekNumbers' | 'todayLabel' | 'readOnly'
 > & {
   mode: string;
 };

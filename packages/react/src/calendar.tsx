@@ -28,6 +28,7 @@ export type CalendarProps = Omit<ControlProps<'div'>, 'children' | 'defaultValue
   CalendarOptions & {
     label: string;
     todayLabel?: string;
+    readOnly?: boolean;
     dayMarker?: (date: string) => string | undefined;
     isDateDisabled?: (date: string) => boolean;
   } & (({ mode?: 'single' } & Selection<string>) | ({ mode: 'range' } & Selection<CalendarRange>));
@@ -126,6 +127,7 @@ function useCalendar(
 
 type GridProps = ReturnType<typeof useCalendar> & {
   range?: CalendarRange;
+  readOnly?: boolean;
   select: (date: string) => void;
   isDateDisabled: CalendarProps['isDateDisabled'];
   dayMarker: CalendarProps['dayMarker'];
@@ -165,7 +167,12 @@ function WeekNumber({ month, row }: { month: GridProps['month']; row: number }) 
 function CalendarGrid(props: GridProps) {
   const { month, navigate, focusDay, selected, select, range, browse } = props;
   return (
-    <table role="grid" aria-label={month.label} aria-multiselectable={range ? true : undefined}>
+    <table
+      role="grid"
+      aria-label={month.label}
+      aria-readonly={props.readOnly}
+      aria-multiselectable={range ? true : undefined}
+    >
       <Weekdays month={month} />
       <tbody>
         {month.weeks.map((week, row) => (
@@ -239,6 +246,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     label,
     today = localCalendarDate(),
     todayLabel,
+    readOnly,
     dayMarker,
     locale,
     weekStartsOn,
@@ -252,7 +260,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
 
   function choose(date: string) {
     grid.browse(date);
-    select(date);
+    if (!readOnly) select(date);
   }
 
   return (
@@ -267,6 +275,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
       <CalendarView
         {...grid}
         todayLabel={todayLabel}
+        readOnly={readOnly}
         dayMarker={dayMarker}
         range={range}
         select={choose}
