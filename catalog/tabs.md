@@ -81,6 +81,7 @@ the accent line marks the open tab.
 
   const list = draft.parentElement;
   const tabs = list.querySelectorAll('[role="tab"]');
+  const locked = () => list.getAttribute('aria-disabled') === 'true';
 
   function setTabStop(target) {
     for (const tab of tabs) tab.tabIndex = tab === target ? 0 : -1;
@@ -91,10 +92,14 @@ the accent line marks the open tab.
       const target = tabNavigationTarget(tab, event);
       if (!target) return;
       event.preventDefault();
-      target.focus();
+      if (!locked()) target.focus();
     };
     tab.onfocus = () => setTabStop(tab);
+    tab.onmousedown = (event) => {
+      if (locked()) event.preventDefault();
+    };
     tab.onclick = () => {
+      if (locked()) return;
       tab.focus();
       for (const item of tabs) {
         item.setAttribute('aria-selected', String(item === tab));
@@ -132,6 +137,8 @@ Use unique IDs for every instance and a distinct accessible name for each list.
   in visual order, wrapping at both ends. Home and End target the first and last enabled
   buttons. Leave keys on the other axis alone so the page can scroll.
 - For automatic activation in HTML, replace `target.focus()` with `target.click()`.
+- To lock navigation, set `aria-disabled="true"` on the tablist alone. Ignore clicks and
+  navigation keys while keeping the current tab focusable and the visible panel editable.
 - Use `disabled` for temporarily unavailable tabs. Skip them with arrows, Home and End. If the
   selection becomes unavailable, select the first enabled tab. Move focus there only if it was
   in the list or the panel being hidden. If all tabs are disabled, hide all panels and use the
@@ -198,9 +205,14 @@ export function MessageSettings({ savedSubject = 'June newsletter' }) {
 
 React defaults to `orientation="horizontal"` and `activationMode="automatic"`. The matching
 arrow keys, Home and End open the target tab immediately. With `activationMode="manual"`, these
-keys only move focus. Press Enter or Space to open the tab. Clicking or tapping always opens it
+keys only move focus. Press Enter or Space to open the tab. Clicking or tapping opens it
 immediately. Start expensive work on selection changes via `onValueChange`. All panels mount
 initially, including hidden ones.
+
+Set `aria-disabled` on Tabs to `true` or `"true"` to lock the tablist. Clicks and navigation
+keys leave focus and selection in place without calling `onValueChange`. The open panel stays
+interactive. A controlled `value` can still change, and [ErrorSummary](error-summary.md) links
+can still request a panel through `onValueChange` to focus an invalid field.
 
 Pass a boolean `dirty` per editable item. Compare the panel's current values with its last
 saved values, even when another tab is open. Set `unsavedLabel` on Tabs to translate the

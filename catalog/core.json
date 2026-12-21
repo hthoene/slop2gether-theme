@@ -176,7 +176,7 @@
     },
     {
       "name": "Tabs",
-      "useWhen": "Switch related views with horizontal or vertical tabs. Mark form errors and unsaved changes, show counts, explain disabled tabs or activate slow panels manually.",
+      "useWhen": "Switch related views with horizontal or vertical tabs. Lock tab navigation while editing, mark form errors and unsaved changes, show counts, explain disabled tabs or activate slow panels manually.",
       "selector": ".s2g-tabs",
       "spec": "tabs.md"
     },

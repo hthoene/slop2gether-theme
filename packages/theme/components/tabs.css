@@ -131,11 +131,6 @@
         }
       }
 
-      &[aria-selected='false']:enabled:hover {
-        background: var(--s2g-surface-sunken);
-        color: var(--s2g-text);
-      }
-
       &[aria-selected='true'] {
         position: relative;
         color: var(--s2g-accent-text);
@@ -150,6 +145,19 @@
           border-block-end: var(--s2g-focus-width) solid var(--s2g-accent-text);
         }
       }
+    }
+
+    &[aria-disabled='true'] > [role='tab'] {
+      cursor: not-allowed;
+
+      &[aria-selected='false'] {
+        color: var(--s2g-text-muted);
+      }
+    }
+
+    &:not([aria-disabled='true']) > [role='tab'][aria-selected='false']:enabled:hover {
+      background: var(--s2g-surface-sunken);
+      color: var(--s2g-text);
     }
   }
 

@@ -42,7 +42,7 @@ const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffe
 
 type TabListProps = Pick<
   TabsProps,
-  'label' | 'items' | 'unsavedLabel' | 'orientation' | 'activationMode'
+  'label' | 'items' | 'unsavedLabel' | 'orientation' | 'activationMode' | 'aria-disabled'
 > & {
   prefix: string;
   selected: string | undefined;
@@ -84,14 +84,51 @@ function useTabFocus(items: readonly TabItem[], selected: string | undefined, ma
   return { listProps, tabStop, setCursor };
 }
 
+function tabHandlers(
+  props: TabListProps,
+  setCursor: (value: string) => void,
+): ControlProps<'button'> {
+  const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+  const manual = props.activationMode === 'manual';
+
+  return {
+    onFocus(event) {
+      if (manual) setCursor(event.currentTarget.value);
+    },
+    onMouseDown(event) {
+      if (locked) event.preventDefault();
+    },
+    onClick(event) {
+      if (locked) return;
+      event.currentTarget.focus();
+      props.select(event.currentTarget.value);
+    },
+    onKeyDown(event) {
+      const target = tabNavigationTarget(event.currentTarget, event);
+      if (!target) return;
+      event.preventDefault();
+      if (locked) return;
+      if (manual) target.focus();
+      else props.select(target.value);
+    },
+  };
+}
+
 function TabList(props: TabListProps) {
-  const { items, prefix, selected, select, activationMode } = props;
+  const { items, prefix, selected, activationMode } = props;
   const { label, orientation = 'horizontal', unsavedLabel = 'Unsaved changes' } = props;
   const manual = activationMode === 'manual';
   const { listProps, tabStop, setCursor } = useTabFocus(items, selected, manual);
+  const handlers = tabHandlers(props, setCursor);
 
   return (
-    <div role="tablist" aria-label={label} aria-orientation={orientation} {...listProps}>
+    <div
+      role="tablist"
+      aria-label={label}
+      aria-orientation={orientation}
+      aria-disabled={props['aria-disabled']}
+      {...listProps}
+    >
       {items.map(({ value, label, count, dirty, error, disabled, disabledReason }, index) => {
         const reason = disabled ? disabledReason?.trim() : undefined;
         const message = error?.trim();
@@ -110,20 +147,7 @@ function TabList(props: TabListProps) {
             aria-selected={value === selected}
             tabIndex={value === tabStop ? 0 : -1}
             value={value}
-            onFocus={() => {
-              if (manual) setCursor(value);
-            }}
-            onClick={(event) => {
-              event.currentTarget.focus();
-              select(value);
-            }}
-            onKeyDown={(event) => {
-              const target = tabNavigationTarget(event.currentTarget, event);
-              if (!target) return;
-              event.preventDefault();
-              if (manual) target.focus();
-              else select(target.value);
-            }}
+            {...handlers}
           >
             {label}
             {count != null && <span className="s2g-tab-count">{count}</span>}
@@ -170,6 +194,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
     unsavedLabel,
     orientation,
     activationMode,
+    'aria-disabled': ariaDisabled,
     value,
     defaultValue,
     onValueChange,
@@ -195,6 +220,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   return (
     <div {...props} className={classes('s2g-tabs', className)} ref={ref}>
       <TabList
+        aria-disabled={ariaDisabled}
         unsavedLabel={unsavedLabel}
         orientation={orientation}
         activationMode={activationMode}

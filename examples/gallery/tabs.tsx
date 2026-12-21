@@ -95,6 +95,7 @@ export function TabsDemo() {
   const [manual, setManual] = useState(false);
   const [french, setFrench] = useState(false);
   const [counts, setCounts] = useState(true);
+  const [locked, setLocked] = useState(false);
   const items = useDraftTabs(french, counts);
 
   return (
@@ -119,9 +120,14 @@ export function TabsDemo() {
           Show recipient counts
           <Switch checked={counts} onChange={(event) => setCounts(event.currentTarget.checked)} />
         </label>
+        <label>
+          Lock tab navigation
+          <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+        </label>
       </div>
       <Tabs
         label="Draft language"
+        aria-disabled={locked}
         orientation={vertical ? 'vertical' : 'horizontal'}
         activationMode={manual ? 'manual' : 'automatic'}
         items={items}
