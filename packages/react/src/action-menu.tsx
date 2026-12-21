@@ -1,4 +1,12 @@
-import { forwardRef, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { KeyboardShortcut } from './keyboard-shortcut.js';
@@ -7,6 +15,8 @@ export type ActionMenuItem = {
   value: string;
   label: string;
   shortcut?: readonly string[];
+  children?: readonly ActionMenuItem[];
+  backLabel?: string;
   disabled?: boolean;
 };
 
@@ -56,10 +66,50 @@ function trackMenu(trigger: HTMLButtonElement, panel: HTMLDivElement) {
   };
 }
 
-function useMenu(disabled: boolean) {
+type MenuLevel = { path: string[]; restore?: string; last?: boolean };
+
+function useLevel(items: readonly ActionMenuItem[]) {
+  const [level, setLevel] = useState<MenuLevel>({ path: [] });
+  let parent: ActionMenuItem | undefined;
+  const path: string[] = [];
+  for (const value of level.path) {
+    const group = items.find((item) => item.value === value);
+    if (!group?.children?.length || group.disabled) break;
+    path.push(value);
+    parent = group;
+    items = group.children;
+  }
+  const reset = (last: boolean) => setLevel({ path: [], last });
+  const enter = (value: string) => setLevel({ path: [...path, value] });
+  const back = parent
+    ? () => setLevel({ path: path.slice(0, -1), restore: parent.value })
+    : undefined;
+
+  return { level, parent, commands: items, enter, back, reset };
+}
+
+function focusLevel(button: HTMLButtonElement, panel: HTMLDivElement, level: MenuLevel) {
+  placeMenu(button, panel);
+  panel.scrollTop = 0;
+  const commands = Array.from(panel.querySelectorAll<HTMLButtonElement>('button[value]'));
+  const target = level.last
+    ? commands.at(-1)
+    : commands.find((item) => item.value === level.restore);
+  (target ?? commands[0])?.focus();
+}
+
+const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+function useMenu(disabled: boolean, items: readonly ActionMenuItem[]) {
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const navigation = useLevel(items);
+  const { level, parent } = navigation;
+
+  useFocusEffect(() => {
+    if (open && button.current && menu.current) focusLevel(button.current, menu.current, level);
+  }, [open, level, parent?.value]);
 
   useEffect(() => {
     const trigger = button.current;
@@ -92,25 +142,32 @@ function useMenu(disabled: boolean) {
   }
 
   function show(last = false) {
-    const trigger = button.current!;
-    const panel = menu.current!;
-    trigger.focus({ preventScroll: true });
-    panel.showPopover();
-    placeMenu(trigger, panel);
-    panel.querySelector<HTMLButtonElement>(last ? 'button:last-child' : 'button')?.focus();
+    button.current?.focus({ preventScroll: true });
+    menu.current?.showPopover();
+    navigation.reset(last);
   }
 
-  return { button, menu, open, close, show };
+  return { button, menu, open, close, show, ...navigation };
 }
 
-function navigate(event: KeyboardEvent<HTMLDivElement>, close: () => void) {
+function navigate(
+  event: KeyboardEvent<HTMLDivElement>,
+  { close, back, enter }: ReturnType<typeof useMenu>,
+) {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.key === 'Tab' || event.key === 'Escape') {
-    if (event.key === 'Escape') {
+  if (event.key === 'Tab') return close();
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+  if (event.key === 'Escape' || (back && event.key === (rtl ? 'ArrowRight' : 'ArrowLeft'))) {
+    event.preventDefault();
+    event.stopPropagation();
+    return (back ?? close)();
+  }
+  if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
+    const item = event.target as HTMLButtonElement;
+    if (item.getAttribute('aria-haspopup') === 'menu') {
       event.preventDefault();
-      event.stopPropagation();
+      if (item.getAttribute('aria-disabled') !== 'true') enter(item.value);
     }
-    close();
     return;
   }
   const items = Array.from(event.currentTarget.querySelectorAll('button'));
@@ -175,31 +232,55 @@ function MenuTrigger({ id, label, iconOnly, disabled, controls }: MenuTriggerPro
   );
 }
 
+function renderCommand(
+  { value, label, shortcut, disabled, children }: ActionMenuItem,
+  { close, enter }: ReturnType<typeof useMenu>,
+  onAction: ActionMenuProps['onAction'],
+) {
+  const unavailable = children?.length === 0 || disabled;
+  return (
+    <button
+      key={value}
+      value={value}
+      type="button"
+      role="menuitem"
+      aria-disabled={unavailable}
+      aria-haspopup={children ? 'menu' : undefined}
+      aria-expanded={children ? false : undefined}
+      tabIndex={-1}
+      onClick={() => {
+        if (unavailable) return;
+        if (children) return enter(value);
+        close();
+        onAction(value);
+      }}
+    >
+      {label}
+      {!children && shortcut && <KeyboardShortcut keys={shortcut} />}
+    </button>
+  );
+}
+
 export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function ActionMenu(
   { label, iconOnly, items, onAction, disabled = false, className, ...props },
   ref,
 ) {
   const id = useId();
-  const controls = useMenu(disabled || !items.length);
-  const { button, menu, close } = controls;
+  const controls = useMenu(disabled || !items.length, items);
+  const { button, menu, parent, commands, back } = controls;
   if (!items.length) return null;
 
   return (
     <div {...props} className={classes('s2g-action-menu', className)} ref={ref}>
-      <MenuTrigger
-        id={id}
-        label={label}
-        iconOnly={iconOnly}
-        disabled={disabled}
-        controls={controls}
-      />
+      <MenuTrigger {...{ id, label, iconOnly, disabled, controls }} />
       <div
         id={id + '-menu'}
         ref={menu}
         popover="auto"
         role="menu"
-        aria-labelledby={id}
-        onKeyDown={(event) => navigate(event, close)}
+        aria-labelledby={parent ? undefined : id}
+        aria-label={parent?.label}
+        onKeyDown={(event) => navigate(event, controls)}
         onBlur={(event) => {
           const target = event.relatedTarget;
           if (target && target !== button.current && !event.currentTarget.contains(target)) {
@@ -207,23 +288,12 @@ export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function A
           }
         }}
       >
-        {items.map(({ value, label, shortcut, disabled }) => (
-          <button
-            key={value}
-            type="button"
-            role="menuitem"
-            aria-disabled={disabled}
-            tabIndex={-1}
-            onClick={() => {
-              if (disabled) return;
-              close();
-              onAction(value);
-            }}
-          >
-            {label}
-            {shortcut && <KeyboardShortcut keys={shortcut} />}
+        {parent && (
+          <button type="button" role="menuitem" data-back="" tabIndex={-1} onClick={back}>
+            {parent.backLabel ?? 'Back'}
           </button>
-        ))}
+        )}
+        {commands.map((item) => renderCommand(item, controls, onAction))}
       </div>
     </div>
   );
