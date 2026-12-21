@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { FormField, MultiSelect } from '@slop2gether/react';
 import type { Example } from './gallery';
 
@@ -63,6 +63,12 @@ const speakerLimit = 2;
 function MultiSelectDemo() {
   const [selected, setSelected] = useState(['Typography', 'Accessibility']);
   const [guests, setGuests] = useState(['nk']);
+  const [lastQuery, setLastQuery] = useState('');
+  const loadSpeakers = useCallback((query: string) => {
+    setLastQuery(query);
+    return searchSpeakers(query);
+  }, []);
+
   return (
     <div className="field-demo">
       <FormField
@@ -85,19 +91,21 @@ function MultiSelectDemo() {
           selectedLabel="Selected topics"
         />
       </FormField>
+      <p>Last speaker request: {lastQuery || 'None'}</p>
       <FormField
         label={`Guest speakers (up to ${speakerLimit})`}
         hint={
           guests.length < speakerLimit
-            ? 'Try “Le”, then “Lee”. Use “zzz” for no matches or “error” for a failed search.'
+            ? 'Type “Maya” and pause for 300 ms. Try “zzz” for no matches or “error” for a failure.'
             : undefined
         }
       >
         <MultiSelect
           options={speakers.slice(0, 3)}
           maxSelections={speakerLimit}
-          loadOptions={searchSpeakers}
+          loadOptions={loadSpeakers}
           minQueryLength={3}
+          debounceMs={300}
           loadingMessage="Searching speakers…"
           emptyMessage="No more matches. Try another name."
           errorMessage="Speaker search failed. Try another name."

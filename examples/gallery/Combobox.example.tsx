@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Combobox, FormField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
@@ -39,6 +39,12 @@ async function searchAirports(query: string) {
 function ComboboxDemo() {
   const [departure, setDeparture] = useState('BER');
   const [destination, setDestination] = useState('');
+  const [lastQuery, setLastQuery] = useState('');
+  const loadAirports = useCallback((query: string) => {
+    setLastQuery(query);
+    return searchAirports(query);
+  }, []);
+
   return (
     <div className="field-demo">
       <FormField
@@ -54,13 +60,16 @@ function ComboboxDemo() {
         />
       </FormField>
       <p>
-        Try “L”, then “London” or “JFK”. Use “zzz” for no matches or “error” for a failed search.
+        Type “London” or “JFK”. Search starts after a 300 ms pause. Try “zzz” for no matches or
+        “error” for a failed search.
       </p>
+      <p>Last airport request: {lastQuery || 'None'}</p>
       <FormField label="Destination airport">
         <Combobox
           options={destinations.slice(0, 3)}
-          loadOptions={searchAirports}
+          loadOptions={loadAirports}
           minQueryLength={2}
+          debounceMs={300}
           loadingMessage="Searching airports…"
           errorMessage="Airport search failed. Try another city or code."
           value={destination}

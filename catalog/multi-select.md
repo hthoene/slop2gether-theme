@@ -159,6 +159,7 @@ the abort signal to your data source. Only the current search can update the sug
   options={popularTopics}
   loadOptions={searchTopics}
   minQueryLength={3}
+  debounceMs={300}
   value={selected}
   onValueChange={setSelected}
   loadingMessage="Searching topics…"
@@ -170,9 +171,11 @@ the abort signal to your data source. Only the current search can update the sug
 - Supply initial suggestions and labels for preselected IDs in `options`. A blank query shows
   the remaining initial suggestions. Use `[]` to start without suggestions.
 - Set `minQueryLength` to wait for a minimum number of characters after trimming (default `1`).
-  In this example, typing “de” shows a hint and “des” starts the search. Deleting back to “de”
-  cancels the request and clears suggestions while keeping selections. Customize the hint with
-  `minQueryMessage`. This setting has no effect on local filtering.
+  Typing “de” shows a hint. Customize it with `minQueryMessage`.
+- Set `debounceMs` to delay external requests (default `0`). Here, typing “design” without
+  pausing sends a single request after 300 ms of inactivity. Deleting back to “de” cancels
+  the timer or request and clears suggestions while keeping selections. Local filtering
+  ignores both settings.
 - MultiSelect hides selected IDs from both lists and keeps their labels and submitted values
   through loading, new results, empty searches and errors. Removing a choice makes it eligible again.
 - Use `emptyMessage` when no unselected matches remain. Reserve `allSelectedMessage` for a

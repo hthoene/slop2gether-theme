@@ -148,6 +148,7 @@ loaded results, even if it is missing from the initial list.
   onValueChange={setAirport}
   loadOptions={searchAirports}
   minQueryLength={2}
+  debounceMs={300}
   loadingMessage="Searching airports…"
   emptyMessage="No airports found."
   errorMessage="Airport search failed. Try another city or code."
@@ -163,8 +164,11 @@ loaded results, even if it is missing from the initial list.
   `data-state="too-short"`. Customize the hint with `minQueryMessage`. A blank query still
   offers initial options. For shorter nonempty queries, remove all options and
   `aria-activedescendant` immediately. Keep `aria-busy="false"` until the search starts.
+- Set `debounceMs` to wait for a typing pause before calling `loadOptions` (default `0` for
+  immediate requests). Once the minimum is met, each edit restarts the delay. The list shows
+  the loading state during the wait. Local filtering stays immediate.
 - Pass the `AbortSignal` to your data source. Changing the query or loader, closing the popup
-  or unmounting cancels the request. Late results and errors are ignored even if the data
+  or unmounting cancels the timer or request. Late results and errors are ignored even if the data
   source cannot cancel. See the [local simulation](../examples/gallery/Combobox.example.tsx).
 - While loading, clear the options and active descendant and set `aria-busy="true"` on the
   listbox. Use the adjacent `role="status"` for loading, empty and error messages. Set
