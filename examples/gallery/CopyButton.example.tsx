@@ -1,20 +1,30 @@
 import { useState } from 'react';
-import { CopyButton, FormField, TextField } from '@slop2gether/react';
+import { CopyButton, FormField, Slider, TextField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const icon = 'M9 9h12v12H9z M5 15H3V3h12v2';
 
 function CopyButtonDemo() {
   const [code, setCode] = useState('STUDIO-4826');
+  const [seconds, setSeconds] = useState(3);
 
   return (
     <div className="field-demo">
       <FormField label="Invite code">
         <TextField value={code} onChange={(event) => setCode(event.target.value)} />
       </FormField>
+      <Slider
+        label="Copy confirmation"
+        min={0}
+        max={10}
+        value={seconds}
+        formatValue={(value) => (value ? `${value} s` : 'Keep visible')}
+        onChange={(event) => setSeconds(event.currentTarget.valueAsNumber)}
+      />
       <CopyButton
         text={code}
         disabled={!code}
+        successDurationMs={seconds ? seconds * 1000 : undefined}
         successMessage="Code copied"
         errorMessage="Copy failed. Select and copy the code manually."
       >
