@@ -4,8 +4,10 @@
 
 1. From the repository root, run `node tools/find-component.mjs choose several`. Replace
    `choose several` with a component name or words describing its purpose. The search matches
-   all words regardless of case across names, selectors and `useWhen`. Read only the returned
-   `catalog/*.md` files you need for HTML, supported states and keyboard behavior.
+   all words regardless of case across names, [aliases](packages/theme/bin/component-aliases.json),
+   selectors and `useWhen`. Try `modal` for Dialog or `color picker` for ColorField in the CLI
+   or gallery. Read only the returned `catalog/*.md` files you need for HTML, supported states
+   and keyboard behavior.
    For code alone, run `node tools/find-component.mjs --example html Button` or
    `node tools/find-component.mjs --example react Button` with a single catalog name.
    Run `node tools/find-component.mjs --list` to see every component and its purpose
