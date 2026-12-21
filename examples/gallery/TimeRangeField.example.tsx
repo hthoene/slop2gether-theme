@@ -75,8 +75,8 @@ function TimeRangeFieldDemo() {
       </label>
       {picker.control}
       <span>
-        Turn on “Check the entire shift” and choose 02:00 in the end picker. Preview the first
-        conflict before confirming. Try a start of 22:45 and an end of 03:00 for the night break.
+        Try ending at 01:45 or 06:15 to preview the shift limits, even with duration hidden. Turn on
+        “Check the entire shift” and try 02:00 to see the first conflict.
       </span>
       <ChoiceForm label="Time range mode">
         {(readOnly) => (
@@ -106,6 +106,7 @@ function TimeRangeFieldDemo() {
             startName="from"
             endName="to"
             allowOvernight={overnight}
+            previewMinuteLimits
             minMinutes={minimum ? 240 : undefined}
             minMinutesError="Choose a shift of at least 4 hours."
             maxMinutes={maximum ? 480 : undefined}
