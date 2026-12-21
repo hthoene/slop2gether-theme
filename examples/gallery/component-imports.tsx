@@ -70,10 +70,15 @@ function filterVariables(
   component: string,
   scope: string,
   terms: string[],
+  differencesOnly: boolean,
 ) {
-  if (scope === 'all' && !terms.length) return variables;
+  if (scope === 'all' && !differencesOnly && !terms.length) return variables;
   return variables.filter(({ name, values }) => {
-    if (scope !== 'all') {
+    if (differencesOnly) {
+      const keynote = values.find((entry) => entry.scope === 'Keynote');
+      const daylight = values.find((entry) => entry.scope === 'Daylight');
+      if (!keynote || !daylight || keynote.value === daylight.value) return false;
+    } else if (scope !== 'all') {
       const own = !values.length || values.some((entry) => entry.scope === component);
       if (scope !== (own ? 'component' : 'theme')) return false;
     }
@@ -87,9 +92,13 @@ function ComponentVariables({ name }: { name: string }) {
   const { variables } = exampleData(name);
   const [open, setOpen] = useState(false);
   const [scope, setScope] = useState('all');
+  const [differencesOnly, setDifferencesOnly] = useState(false);
   const [query, setQuery] = useState('');
   const terms = query.toLowerCase().match(/\S+/g) ?? [];
-  const matches = filterVariables(variables, name, scope, terms);
+  const matches = filterVariables(variables, name, scope, terms, differencesOnly);
+  const emptyMessage = differencesOnly
+    ? 'No matching differences. Try another search or turn off “Differences only”.'
+    : 'No matches. Try another scope, name or value.';
 
   return (
     <Disclosure
@@ -104,7 +113,10 @@ function ComponentVariables({ name }: { name: string }) {
             label={`CSS variable scope for ${name}`}
             items={variableScopes}
             value={scope}
-            onValueChange={setScope}
+            onValueChange={(value) => {
+              setScope(value);
+              if (value === 'component') setDifferencesOnly(false);
+            }}
           />
           <div className="row">
             <SearchField
@@ -114,12 +126,21 @@ function ComponentVariables({ name }: { name: string }) {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
-            <p role="status">
+            <label className="s2g-choice">
+              <Checkbox
+                aria-label={`Differences only for ${name} between Keynote and Daylight`}
+                disabled={scope === 'component'}
+                checked={differencesOnly}
+                onChange={(event) => setDifferencesOnly(event.currentTarget.checked)}
+              />
+              Differences only
+            </label>
+            <p role="status" style={{ marginBlockStart: 0 }}>
               {matches.length} of {variables.length}{' '}
               {variables.length === 1 ? 'variable' : 'variables'}
             </p>
           </div>
-          {!matches.length && <p>No matches. Try another scope, name or value.</p>}
+          {!matches.length && <p>{emptyMessage}</p>}
           <ul aria-label={`CSS variables for ${name}`}>
             {matches.map((variable) => (
               <VariableRow key={variable.name} component={name} variable={variable} terms={terms} />
