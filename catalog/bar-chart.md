@@ -24,13 +24,21 @@ above the minimum. Set each row's numeric value and repeat it as visible text wi
       <dt><bdi>Organic search</bdi></dt>
       <dd><bdi>840 visits</bdi></dd>
     </div>
-    <div style="--s2g-bar-chart-value: 560">
+    <div data-missing>
       <dt><bdi>Email newsletter</bdi></dt>
-      <dd><bdi>560 visits</bdi></dd>
+      <dd><bdi>Not tracked</bdi></dd>
+    </div>
+    <div style="--s2g-bar-chart-value: 0">
+      <dt><bdi>Social media</bdi></dt>
+      <dd><bdi>0 visits</bdi></dd>
     </div>
   </dl>
 </div>
 ```
+
+For a missing reading, replace the numeric style with `data-missing` on the row (on the `dd`
+for grouped bars). Provide a visible label. A dashed line replaces the track and target marker.
+Keep measured zeros numeric so they retain the empty track and any target marker.
 
 For a shared goal, set `--s2g-bar-chart-target-value` on the list and include it in the scale.
 Use a leading `div[data-target]` for the label and formatted value so screen readers announce
@@ -79,10 +87,12 @@ export function Traffic() {
     <BarChart
       aria-label="Visits by source"
       max={1000}
+      missingLabel="Not tracked"
       target={{ label: 'Target', value: 700 }}
       items={[
         { id: 'search', label: 'Organic search', value: 840 },
-        { id: 'newsletter', label: 'Email newsletter', value: 560 },
+        { id: 'newsletter', label: 'Email newsletter', value: null },
+        { id: 'social', label: 'Social media', value: 0 },
       ]}
       formatValue={(value) => `${value} visits`}
     />
@@ -92,7 +102,7 @@ export function Traffic() {
 
 For grouped bars, pass `series` instead of `items`. Give each series a distinct label. Match
 categories by ID across series, even when the order differs. The first occurrence of each ID
-sets its label and position. Missing readings display an em dash.
+sets its label and position.
 
 ```tsx
 import { BarChart } from '@slop2gether/react/bar-chart';
@@ -128,8 +138,9 @@ export function TrafficChange() {
 - Pass `target={{ label, value }}` with either data format. A finite target extends the scale
   when needed and uses the same `formatValue` as readings. Nonfinite targets are ignored.
   Set `--s2g-bar-chart-target` to change the color of the markers and the sample beside the label.
-- An empty array renders nothing. Zero has an empty bar. Nonfinite readings display an em dash
-  and do not affect the scale. Use `formatValue` to localize finite readings.
+- Pass `null` for a missing reading. Nonfinite values and categories absent from a series
+  also display `missingLabel` (default `No data`). These readings do not affect the scale.
+  Only finite values, including zero, go through `formatValue`. An empty array renders nothing.
 - Native attributes and the ref target the `dl`. Set `aria-labelledby` to a visible heading's ID
   or provide an `aria-label`. Customize `--s2g-bar-chart-height`, `--s2g-bar-chart-track` and
   `--s2g-bar-chart-fill` on the chart or an ancestor. Use `[data-series="2"]` to set the fill of the
