@@ -8,6 +8,10 @@ export type SparklineProps = Omit<ControlProps<'span'>, 'children'> & {
   targetDifferenceLabel?: string;
   formatTargetDifference?: (difference: number) => string;
   targetRange?: { label: string; lower: number; upper: number };
+  showTargetRangeStatus?: boolean;
+  belowRangeLabel?: string;
+  withinRangeLabel?: string;
+  aboveRangeLabel?: string;
   zeroLine?: boolean;
   highlightLatest?: boolean;
   highlightExtremes?: boolean;
@@ -82,6 +86,10 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
     targetDifferenceLabel,
     formatTargetDifference = signedDifference,
     targetRange,
+    showTargetRangeStatus,
+    belowRangeLabel = 'Below range',
+    withinRangeLabel = 'Within range',
+    aboveRangeLabel = 'Above range',
     zeroLine,
     highlightLatest,
     highlightExtremes,
@@ -110,10 +118,17 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
       text: formatTargetDifference(delta),
     };
   const details = [];
+  let rangeStatus: string | undefined;
   if (validTarget) details.push(`${validTarget.label} ${formatValue(validTarget.value)}`);
   if (difference) details.push(`${difference.label} ${difference.text}`);
   if (band) {
     details.push(`${band.label} ${formatValue(band.lower)} – ${formatValue(band.upper)}`);
+    if (showTargetRangeStatus && lastReading) {
+      if (lastReading.value < band.lower) rangeStatus = belowRangeLabel;
+      else if (lastReading.value > band.upper) rangeStatus = aboveRangeLabel;
+      else rangeStatus = withinRangeLabel;
+      details.push(rangeStatus);
+    }
   }
   if (highlightExtremes) {
     details.push(
@@ -160,6 +175,11 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
       {difference && (
         <span data-target-difference="">
           <bdi>{difference.label}</bdi> <bdi>{difference.text}</bdi>
+        </span>
+      )}
+      {rangeStatus && (
+        <span data-range-status="">
+          <bdi>{rangeStatus}</bdi>
         </span>
       )}
     </span>
