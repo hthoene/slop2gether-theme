@@ -92,7 +92,7 @@ function HistoryResults({
 
   return (
     <>
-      <div role="status" style={{ margin: 0, color: 'var(--s2g-text-secondary)' }}>
+      <div role="status" style={{ color: 'var(--s2g-text-secondary)' }}>
         {invalid ? (
           'Enter a valid date in YYYY-MM-DD format or clear the date filter.'
         ) : reversed ? (

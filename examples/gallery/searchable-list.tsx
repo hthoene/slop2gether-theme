@@ -155,7 +155,7 @@ export function SearchableList({
         />
       </SettingRow>
       <Stack style={{ minBlockSize: 'calc(7lh + 3 * var(--s2g-space-4))' }}>
-        <div role="status" style={{ margin: 0, color: 'var(--s2g-text-secondary)' }}>
+        <div role="status" style={{ color: 'var(--s2g-text-secondary)' }}>
           {matches === 'loading' && 'Loading team members…'}
           {Array.isArray(matches) &&
             matches.length > 0 &&

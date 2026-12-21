@@ -2,7 +2,7 @@
 
 Use a card for one topic with a heading, body and optional actions. Let the parent grid or
 stack set the width. Load the theme or combine `base.css` and `components/card.css` with the
-styles for any controls inside.
+styles for any controls inside, such as [TextLink](text-link.md).
 
 ## HTML
 
@@ -17,9 +17,7 @@ item or a `div` for a visual group. Omit the actions wrapper when there are no a
       <p>Meet at the observatory on Friday at 8 pm. Bring a tripod.</p>
     </div>
     <div class="s2g-card-actions">
-      <a href="/workshops/night-photography" style="color: var(--s2g-accent-text)">
-        View workshop details
-      </a>
+      <a class="s2g-text-link" href="/workshops/night-photography">View workshop details</a>
     </div>
   </article>
 </div>

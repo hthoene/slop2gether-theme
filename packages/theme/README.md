@@ -1,5 +1,30 @@
 # Search the installed Slop2gether theme
 
+## Use Studio
+
+Import `@slop2gether/theme` or load `@slop2gether/theme/base.css` and individual component
+styles. Keep `fonts/` next to `base.css` when serving the files directly. The base loads
+Mona Sans with tabular figures.
+
+Set `data-s2g-theme="keynote"` for dark surfaces or `data-s2g-theme="daylight"` for paper
+white. Both use Graphite by default. To use Bordeaux in a section, put the class and theme
+attribute on the same container.
+
+```css
+.reports[data-s2g-theme='keynote'] {
+  --s2g-accent: #f3a5b5;
+}
+
+.reports[data-s2g-theme='daylight'] {
+  --s2g-accent: #8e3044;
+}
+```
+
+This changes primary actions, selections and focus together. Check primary text on hover
+as well as at rest in each mode. Status colors have separate tokens.
+
+## Search components and tokens
+
 Run these commands from the project that installed `@slop2gether/theme`. Both searches use
 only the local package and match all query words regardless of case.
 
@@ -10,7 +35,8 @@ npm exec --offline -- s2g-find-component --full-text --lines maxVisible
 npm exec --offline -- s2g-find-component --code html --lines s2g-tag-input data-editing
 npm exec --offline -- s2g-find-component --code react --lines ArticleTags maxVisible --json
 npm exec --offline -- s2g-find-token --list
-npm exec --offline -- s2g-find-token border control
+npm exec --offline -- s2g-find-token --differences accent
+npm exec --offline -- s2g-find-token --values "var(--s2g-accent)"
 ```
 
 - Use `s2g-find-component --list` to see every component and its purpose in catalog order.
@@ -63,7 +89,9 @@ npm exec --offline -- s2g-find-component --token divider-color --include-imports
 
 Results follow catalog order and match the full name of a theme token or documented component
 variable. By default, only declarations and `var()` references in each component's own stylesheet
-count, including nested fallbacks. The search does not follow indirect token dependencies.
+count, including nested fallbacks. To trace an indirect dependency such
+as Button’s `--s2g-primary`, first find references to the accent with
+`s2g-find-token --values "var(--s2g-accent)"`, then search for `--token --s2g-primary`.
 
 Add `--include-imports` to include components that load a matching stylesheet. Each result appears
 once. The last column lists every matching source, also available in JSON as `sources` with
@@ -78,22 +106,22 @@ Pass one catalog name to list the public variables used in that component's own 
 npm exec --offline -- s2g-find-token --component Card
 npm exec --offline -- s2g-find-token --component Card --s2g-card-background
 npm exec --offline -- s2g-find-token --json --component Card --local padding space
-npm exec --offline -- s2g-find-token --component Card --theme surface "#fff"
+npm exec --offline -- s2g-find-token --component Card --theme surface raised
 npm exec --offline -- s2g-find-token --component Card --differences --json
 npm exec --offline -- s2g-find-token --component PageHeader --include-imports --local
 ```
 
 Add words after the component name to filter by variable name or CSS default, as in the
 gallery. Every word must match somewhere in the same variable's name or values. For example,
-`padding space` finds `--s2g-card-padding` because its default is `var(--s2g-space-5)`.
+`padding space` finds `--s2g-card-padding` because its default is `var(--s2g-space-4)`.
 Each match keeps all its defaults and its position in the original order.
 
 By default, the command lists both groups in this order. Choose one flag to narrow the results.
 
 - `--local` lists documented component variables, including inputs without a CSS default.
-  For example, `--s2g-card-background` defaults to `var(--s2g-surface)`.
+  For example, `--s2g-card-background` defaults to `var(--s2g-surface-raised)`.
 - `--theme` lists shared and mode-specific tokens referenced in the component's stylesheet.
-  The `--s2g-surface` result gives the color in each mode.
+  The `--s2g-surface-raised` result gives the color in each mode.
 
 Add `--include-imports` to search the selected component and all components its CSS imports.
 Each variable appears once, with all contributing components in the last column. JSON adds a

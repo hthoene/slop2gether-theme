@@ -32,11 +32,7 @@ function WorkshopAvailability({ seats }: { seats: number }) {
 
 function WorkshopDetails({ workshop }: { workshop: Workshop }) {
   return (
-    <Card
-      headingAs="h3"
-      heading={workshop.title}
-      style={{ '--s2g-card-background': 'var(--s2g-surface-raised)' }}
-    >
+    <Card headingAs="h3" heading={workshop.title}>
       <Stack>
         <div>
           <WorkshopAvailability seats={workshop.seats} />
@@ -166,7 +162,6 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
                 alignItems: 'stretch',
                 gap: 'var(--s2g-space-1)',
                 paddingBlock: 'var(--s2g-space-2)',
-                borderRadius: 'var(--s2g-radius-md)',
                 textAlign: 'start',
               }}
               onClick={() => {

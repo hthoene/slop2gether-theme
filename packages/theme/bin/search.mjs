@@ -69,7 +69,7 @@ function printTokenUsage(print, command) {
   print(`Usage: ${command} [--json] --differences [search terms...]`);
   print('List only variables whose declared CSS values differ between Keynote and Daylight.');
   print('Narrow the list by name or add --values to search names and values.');
-  print(`Example: ${command} --differences --values surface "#fff"`);
+  print(`Example: ${command} --differences --values accent "#303030"`);
   print(
     `Usage: ${command} [--json] --component <ComponentName> [--include-imports] ` +
       '[--local|--theme] [search terms...]',
@@ -78,7 +78,7 @@ function printTokenUsage(print, command) {
   print('Filter by variable name or CSS default. All terms must match, ignoring case.');
   print(`Example: ${command} --component Card --local padding space`);
   print(`Example: ${command} --component PageHeader --include-imports --local`);
-  print(`Example: ${command} --component Card --differences surface "#fff"`);
+  print(`Example: ${command} --component Card --differences surface raised`);
   print(`Usage: ${command} [--json] --shared <Component> <Component> ... [--include-imports]`);
   print('List theme tokens used by all selected components. Pass at least two distinct names.');
   print(`Example: ${command} --shared Button TextField`);

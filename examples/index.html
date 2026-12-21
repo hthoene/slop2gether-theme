@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Studio · Slop2gether</title>
+    <link rel="stylesheet" href="../packages/theme/base.css" />
+    <link rel="stylesheet" href="../packages/theme/components/typography.css" />
+    <link rel="stylesheet" href="../packages/theme/components/stack.css" />
+    <link rel="stylesheet" href="../packages/theme/components/responsive-grid.css" />
+    <link rel="stylesheet" href="../packages/theme/components/segmented-control.css" />
+    <link rel="stylesheet" href="../packages/theme/components/card.css" />
+    <link rel="stylesheet" href="../packages/theme/components/badge.css" />
+    <link rel="stylesheet" href="../packages/theme/components/checkbox.css" />
+    <link rel="stylesheet" href="../packages/theme/components/button.css" />
+    <style>
+      body {
+        margin: 0;
+      }
+
+      main {
+        margin-inline: auto;
+        max-inline-size: 56rem;
+        padding: clamp(var(--s2g-space-3), 4vw, var(--s2g-space-8));
+      }
+
+      form {
+        padding: var(--s2g-space-4);
+        border: var(--s2g-border-width) solid var(--s2g-border);
+        border-radius: var(--s2g-radius-lg);
+      }
+
+      form[data-s2g-theme='keynote']:has([value='bordeaux']:checked) {
+        --s2g-accent: #f3a5b5;
+      }
+
+      form[data-s2g-theme='daylight']:has([value='bordeaux']:checked) {
+        --s2g-accent: #8e3044;
+      }
+    </style>
+  </head>
+  <body data-s2g-theme="keynote">
+    <main class="s2g-stack" data-gap="large">
+      <header class="s2g-stack" data-gap="small">
+        <h1 class="s2g-typography" data-variant="title">Studio</h1>
+        <p class="s2g-typography">
+          Try an accent in each mode. Actions and selections change together. Status colors stay
+          fixed.
+        </p>
+      </header>
+      <div class="s2g-responsive-grid" style="--s2g-grid-min-width: 20rem">
+        <form data-s2g-theme="keynote" class="s2g-stack" aria-labelledby="keynote">
+          <div class="s2g-stack" data-direction="row" data-justify="space-between">
+            <h2 class="s2g-typography" data-variant="heading" id="keynote">Keynote</h2>
+            <span class="s2g-typography" data-variant="caption">Dark</span>
+          </div>
+          <div class="s2g-segmented-control" role="radiogroup" aria-label="Keynote accent">
+            <label><input type="radio" name="accent" value="graphite" checked />Graphite</label>
+            <label><input type="radio" name="accent" value="bordeaux" />Bordeaux</label>
+          </div>
+          <div class="s2g-card">
+            <div class="s2g-stack" data-direction="row" data-justify="space-between">
+              <strong>Weekly report</strong>
+              <span class="s2g-badge" data-variant="success">Scheduled</span>
+            </div>
+            <div class="s2g-card-body">
+              Monday at 09:00 · 24 recipients
+              <label class="s2g-choice">
+                <input class="s2g-checkbox" type="checkbox" checked /> Include a summary
+              </label>
+            </div>
+            <div class="s2g-card-actions">
+              <button type="reset" class="s2g-button" data-variant="primary">Reset preview</button>
+            </div>
+          </div>
+        </form>
+        <form data-s2g-theme="daylight" class="s2g-stack" aria-labelledby="daylight">
+          <div class="s2g-stack" data-direction="row" data-justify="space-between">
+            <h2 class="s2g-typography" data-variant="heading" id="daylight">Daylight</h2>
+            <span class="s2g-typography" data-variant="caption">Paper white</span>
+          </div>
+          <div class="s2g-segmented-control" role="radiogroup" aria-label="Daylight accent">
+            <label><input type="radio" name="accent" value="graphite" checked />Graphite</label>
+            <label><input type="radio" name="accent" value="bordeaux" />Bordeaux</label>
+          </div>
+          <div class="s2g-card">
+            <div class="s2g-stack" data-direction="row" data-justify="space-between">
+              <strong>Weekly report</strong>
+              <span class="s2g-badge" data-variant="success">Scheduled</span>
+            </div>
+            <div class="s2g-card-body">
+              Monday at 09:00 · 24 recipients
+              <label class="s2g-choice">
+                <input class="s2g-checkbox" type="checkbox" checked /> Include a summary
+              </label>
+            </div>
+            <div class="s2g-card-actions">
+              <button type="reset" class="s2g-button" data-variant="primary">Reset preview</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,6 +1,8 @@
 # Button
 
-Use a button for a command. Use a link when the user can navigate to a URL.
+Use a button for a command. Use a [TextLink](text-link.md) to navigate to a URL.
+Studio buttons use compact corners and grow on touch screens and narrow viewports.
+See the [HTML overview](../examples/index.html) to try Graphite and Bordeaux in both modes.
 
 ```html
 <div data-s2g-theme="keynote">

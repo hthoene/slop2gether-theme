@@ -345,7 +345,7 @@ article {
     color: var(--s2g-text-muted);
   }
 
-  & [role='status'] {
+  & :where(p[role='status']:not(.s2g-typography)) {
     margin-block-start: var(--s2g-space-3);
     color: var(--s2g-text-secondary);
     font-variant-numeric: tabular-nums;

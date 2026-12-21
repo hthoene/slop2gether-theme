@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react';
+import { createContext, useState, type ReactElement } from 'react';
 import { Button, ColorField, IconButton } from '@slop2gether/react';
 
 const presets = [
@@ -9,6 +9,13 @@ const presets = [
 ];
 
 export type GalleryTheme = 'keynote' | 'daylight';
+export type Accents = Partial<Record<GalleryTheme, string>>;
+
+export const AccentContext = createContext<Accents>({});
+
+export function accentStyle(color?: string) {
+  return { '--s2g-accent': color } as React.CSSProperties;
+}
 
 type AccentProps = {
   theme: GalleryTheme;

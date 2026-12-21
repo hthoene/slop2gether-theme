@@ -1,6 +1,6 @@
 {
   "name": "Typography",
-  "useWhen": "Style headings, paragraphs and supporting text.",
+  "useWhen": "Style headings, paragraphs and supporting text with Studio’s Mona Sans and tabular figures.",
   "selector": ".s2g-typography",
   "spec": "typography.md"
 }

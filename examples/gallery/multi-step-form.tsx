@@ -11,10 +11,11 @@ import {
   Stack,
   Textarea,
   TextField,
+  Typography,
   type FieldError,
 } from '@slop2gether/react';
 
-const headingStyle = { margin: 0, outlineOffset: 'var(--s2g-focus-offset)' };
+const headingStyle = { outlineOffset: 'var(--s2g-focus-offset)' };
 const steps = ['Attendee', 'Workshop', 'Review'];
 const sessions = ['Bookbinding', 'Screen printing', 'Wood carving'];
 const emptyRegistration = { name: '', email: '', session: sessions[0], notes: '' };
@@ -226,9 +227,9 @@ function Confirmation({ draft, restart }: { draft: Registration; restart: () => 
   useEffect(() => heading.current?.focus(), []);
   return (
     <Stack>
-      <h3 ref={heading} tabIndex={-1} style={headingStyle}>
+      <Typography as="h3" variant="heading" ref={heading} tabIndex={-1} style={headingStyle}>
         Registration submitted in this demo
-      </h3>
+      </Typography>
       <Summary draft={draft} />
       <Stack direction="row">
         <Button onClick={restart}>New registration</Button>
@@ -258,9 +259,9 @@ export function MultiStepForm() {
           errorSteps={validation.errors.length ? [1] : []}
           onStepChange={setStep}
         />
-        <h3 ref={form.heading} tabIndex={-1} style={headingStyle}>
+        <Typography as="h3" variant="heading" ref={form.heading} tabIndex={-1} style={headingStyle}>
           Step {step} of {steps.length} · {reviewing ? 'Review your registration' : steps[step - 1]}
-        </h3>
+        </Typography>
         <ErrorSummary
           ref={validation.summary}
           heading="Check your attendee details"

@@ -59,8 +59,8 @@ Place a named navigation region next to a list or table with a known page count.
   ```
 
 - **Layout** — Below 18rem of available width, the first and last arrows disappear. The field
-  still reaches any page. Set its width for the longest page number. Override `--s2g-primary`
-  and `--s2g-on-primary` together on the navigation to change the current page treatment locally.
+  still reaches any page. Set its width for the longest page number. The current page follows
+  `--s2g-accent` on the theme container, along with primary actions and other selections.
 
 ## Items per page
 

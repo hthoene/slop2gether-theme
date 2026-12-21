@@ -53,7 +53,13 @@ import { NoticeDemo } from './notice';
 import { PaginationDemo } from './pagination';
 import { SearchFieldDemo } from './search-field';
 import { TeamInvitationsDemo } from './team-invitations';
-import { GalleryAccent, type GalleryTheme } from './gallery-accent';
+import {
+  AccentContext,
+  accentStyle,
+  GalleryAccent,
+  type Accents,
+  type GalleryTheme,
+} from './gallery-accent';
 import { ThemePreview } from './theme-preview';
 import { ThemeVariables, type VariableFilter } from './theme-variables';
 
@@ -907,16 +913,15 @@ const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: Galler
 function Gallery() {
   const [mode, setMode] = useState('keynote');
   const [systemTheme, setSystemTheme] = useState<GalleryTheme>('keynote');
-  const [accents, setAccents] = useState<Partial<Record<GalleryTheme, string>>>({});
+  const [accents, setAccents] = useState<Accents>({});
   const theme = mode === 'keynote' || mode === 'daylight' ? mode : systemTheme;
-  const style = { '--s2g-accent': accents[theme] } as React.CSSProperties;
 
   useLayoutEffect(() => {
     if (mode === 'system') return watchSystemTheme(setSystemTheme);
   }, [mode]);
 
   return (
-    <div data-s2g-theme={theme} style={style}>
+    <div data-s2g-theme={theme} style={accentStyle(accents[theme])}>
       <SkipLink href="#gallery-results">Skip to examples</SkipLink>
       <div className="gallery-layout">
         <Header mode={mode} change={setMode} />
@@ -930,7 +935,9 @@ function Gallery() {
             />
           </div>
         ))}
-        <GalleryExamples theme={theme} />
+        <AccentContext.Provider value={accents}>
+          <GalleryExamples theme={theme} />
+        </AccentContext.Provider>
       </div>
     </div>
   );
