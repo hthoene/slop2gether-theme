@@ -1,6 +1,6 @@
 {
   "name": "TagInput",
-  "useWhen": "Add, edit or remove tags with collapsible lists, case-insensitive duplicate checks, limits, an optional tag counter, paste separators and feedback.",
+  "useWhen": "Add, edit or remove tags with collapsible lists, read-only mode, case-insensitive duplicate checks, limits, an optional tag counter, paste separators and feedback.",
   "selector": ".s2g-tag-input",
   "spec": "tag-input.md"
 }

@@ -83,6 +83,9 @@ Wire the controls in your application.
   initial tags. Keep drafts keyed by tag when hiding editors. Leave focus on the toggle so
   Tab reaches the first revealed tag. After removal, include the newly revealed tag when
   choosing the next focus target.
+- For read-only review, keep the new tag input focusable with `readonly`. Hide drafts, omit
+  editing buttons and skip paste handling. Display each saved tag in a
+  `<span data-readonly dir="auto">` inside its list item and keep the list toggle available.
 - Submit one hidden input per tag under the same name. Leave the draft unnamed.
   Disable the fieldset to prevent changes and exclude all tags from submission.
 
@@ -135,6 +138,11 @@ Enable `editable` for separate edit and remove buttons. By default the entire ta
 as in [ActiveFilters](active-filters.md). Only saving a valid change calls `onValueChange`
 during editing. Moving focus leaves edits open. Localize `editLabel={(tag) => ...}`,
 `saveLabel` and `cancelLabel`.
+
+Set `readOnly` to show only committed tags and keep the input focusable, the list expandable
+and the tags included in form submissions. Translate the “Read only” placeholder with
+`readOnlyLabel`. Switching back restores the new tag draft and any unfinished renames.
+Use `disabled` to block focus and exclude all tags from submission.
 
 Set `maxVisible` to a positive integer to show the first few tags. Omit it to show all tags.
 When more tags exist, translate the toggle with `moreLabel(count)` and `collapseLabel`
