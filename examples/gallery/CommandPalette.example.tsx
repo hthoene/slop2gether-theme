@@ -42,6 +42,8 @@ function CommandPaletteDemo() {
   if (reverse) visible.reverse();
   const commands = actions.map((action) => ({
     ...action,
+    disabledReason:
+      action.value === 'reverse' ? 'Needs at least two issues' : 'Filter already active',
     disabled: action.value === 'reverse' ? visible.length < 2 : action.value === filter,
   }));
 
@@ -54,8 +56,8 @@ function CommandPaletteDemo() {
   return (
     <>
       <p>
-        Try “status” to see the whole group. Add “issues” and the keyword “published” in any order
-        to find only sent issues.
+        Choose “Show drafts” and reopen the palette to see why two commands are unavailable. Search
+        for “status issues published” to find only sent issues.
       </p>
       <Button
         aria-haspopup="dialog"

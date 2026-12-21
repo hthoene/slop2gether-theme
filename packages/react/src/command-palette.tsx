@@ -22,6 +22,7 @@ export type CommandPaletteItem = {
   group?: string;
   shortcut?: readonly string[];
   disabled?: boolean;
+  disabledReason?: string;
 };
 
 export type CommandPaletteProps = Omit<
@@ -182,6 +183,8 @@ function CommandResults({
   }
 
   function option(item: CommandPaletteItem, index: number) {
+    const reason = item.disabled ? item.disabledReason?.trim() : undefined;
+    const reasonId = reason ? id + '-reason-' + index : undefined;
     return (
       <div
         key={item.value}
@@ -190,12 +193,16 @@ function CommandResults({
         role="option"
         aria-selected={index === active}
         aria-disabled={item.disabled}
+        aria-label={reason ? item.label : undefined}
+        aria-describedby={reasonId}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => run(item)}
       >
         {highlight(item.label)}
         {item.disabled ? (
-          <small aria-hidden="true">{unavailableLabel}</small>
+          <small id={reasonId} aria-hidden={!reason}>
+            {reason || unavailableLabel}
+          </small>
         ) : (
           item.shortcut && <KeyboardShortcut keys={item.shortcut} />
         )}

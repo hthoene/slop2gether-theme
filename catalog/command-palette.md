@@ -40,9 +40,16 @@ use the React component. Keep IDs unique across instances.
           <h3 id="status-filter">
             <span class="s2g-highlight">Filter by <mark>status</mark></span>
           </h3>
-          <div role="option" aria-selected="false" aria-disabled="true" id="sent">
+          <div
+            role="option"
+            aria-selected="false"
+            aria-disabled="true"
+            aria-label="Show sent issues"
+            aria-describedby="sent-reason"
+            id="sent"
+          >
             <span class="s2g-highlight"><mark>Show</mark> sent <mark>issues</mark></span>
-            <small aria-hidden="true">Unavailable</small>
+            <small id="sent-reason">Filter already active</small>
           </div>
           <div role="option" aria-selected="true" id="drafts">
             <span class="s2g-highlight"><mark>Show</mark> draft <mark>issues</mark></span>
@@ -121,6 +128,7 @@ export function Issues() {
             group: 'Filter by status',
             keywords: 'published',
             disabled: view === 'Sent',
+            disabledReason: 'Filter already active',
           },
           {
             value: 'Drafts',
@@ -159,8 +167,10 @@ Set `shortcut` to the keys of an existing application binding in display order. 
 the [KeyboardShortcut](keyboard-shortcut.md) after the label inside the option. The hint wraps
 below the label when space is tight. The palette registers no shortcuts or extra focus stops.
 
-Set `disabled: true` to keep an unavailable command searchable. The visible `unavailableLabel`
-(default “Unavailable”) replaces its shortcut. Apply the same guard to application shortcuts.
+Set `disabled: true` to keep an unavailable command searchable. Supply a short, localized
+`disabledReason` to replace its shortcut and describe the option to screen readers. A missing
+or blank reason falls back to `unavailableLabel` (default “Unavailable”). Enabled commands
+ignore the reason. Apply the same disabled guard to application shortcuts.
 Use unique, stable string values. The application owns permissions and confirmation for destructive
 commands. The ref targets the native dialog. Keeping it mounted retains the query between uses.
 Localize `label`, `searchLabel`, `clearLabel`, `closeLabel`, `emptyMessage`, `unavailableLabel`,
