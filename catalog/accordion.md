@@ -77,5 +77,9 @@ modes keeps the sections mounted. Use stable item IDs unique within the group as
 Other item props go to Disclosure, including `open` for the initial state and `onToggle` to
 observe changes. The ref and native attributes on Accordion target the group.
 
+With focus on a heading, Up and Down move to the previous or next heading in the same group,
+wrapping at either end. Home and End focus the first and last headings. These keys leave open
+sections unchanged and keep their usual behavior inside section content.
+
 Set `expansionControls` to show both actions when `multiple` is enabled and there are at
 least two sections. Use `expandAllLabel` and `collapseAllLabel` to translate the buttons.

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Accordion, FormField, SegmentedControl, TextField } from '@slop2gether/react';
+import { Accordion, FormField, SegmentedControl, TextField, Typography } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const sections = [
@@ -22,6 +22,10 @@ function AccordionDemo() {
         value={mode}
         onValueChange={setMode}
       />
+      <Typography variant="caption">
+        Focus a heading and use ↑ or ↓ to move between headings. Home jumps to the first and End to
+        the last. Press Enter or Space to toggle a section.
+      </Typography>
       <Accordion
         label="Workshop details"
         expansionControls
