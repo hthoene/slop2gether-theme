@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Button, DateRangeField, Switch } from '@slop2gether/react';
 import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
 import { useDatePickerLanguage } from './date-picker-language';
@@ -50,20 +50,18 @@ function DateRangeFieldDemo() {
   const [checkInterior, setCheckInterior] = useState(false);
   const [minimum, setMinimum] = useState(true);
   const [limited, setLimited] = useState(true);
-  const errorId = useId();
   const max = '2027-06-30';
   const weekend = german ? 'Mit Wochenende' : 'Includes a weekend';
   const maxDaysReason = german ? 'Höchstens 7 Tage' : 'Maximum 7 days';
   const isDateDisabled = weekdaysOnly ? isWeekend : undefined;
-  const { error } = getDateLimits({ max }, isDateDisabled, options.validationMessages);
-  const startError = error(range.start);
-  const endError = error(range.end);
+  const { error } = getDateLimits({ max }, isDateDisabled);
 
   const labels = german ? germanRange : englishRange;
   const emptyHint = german
     ? 'Zeige im Kalender des leeren Felds mit Maus oder Pfeiltasten die Anzahl der Kalendertage an.'
     : 'Hover or use arrow keys in the empty field’s calendar to count days. Try Swap dates.';
-  const hasOneDate = !startError && !endError && Boolean(range.start) !== Boolean(range.end);
+  const hasOneDate =
+    Boolean(range.start) !== Boolean(range.end) && !error(range.start || range.end);
 
   const presets = [
     {
@@ -143,6 +141,13 @@ function DateRangeFieldDemo() {
           <Switch checked={limited} onChange={(event) => setLimited(event.currentTarget.checked)} />
         </label>
       </div>
+      {weekdaysOnly && (
+        <span lang={options.lang}>
+          {german
+            ? 'Gib 2027-06-12 in eines der Felder ein, um den Sperrgrund zu sehen.'
+            : 'Type 2027-06-12 in either field to see why it is unavailable.'}
+        </span>
+      )}
       <ChoiceForm label="Date range mode">
         {(readOnly) => (
           <>
@@ -154,7 +159,6 @@ function DateRangeFieldDemo() {
               hint={hasOneDate ? emptyHint : labels.hint}
               showEventList
               max={max}
-              aria-describedby={startError || endError ? errorId : undefined}
               minDays={minimum ? 3 : undefined}
               maxDays={limited ? 7 : undefined}
               isDateDisabled={isDateDisabled}
@@ -165,20 +169,6 @@ function DateRangeFieldDemo() {
               value={range}
               onValueChange={setRange}
             />
-            {startError || endError ? (
-              <div id={errorId} lang={options.lang} className="s2g-form-field">
-                {startError && (
-                  <div className="s2g-form-field-error">
-                    {german ? germanRange.startLabel : 'Start date'}: {startError}
-                  </div>
-                )}
-                {endError && (
-                  <div className="s2g-form-field-error">
-                    {german ? germanRange.endLabel : 'End date'}: {endError}
-                  </div>
-                )}
-              </div>
-            ) : null}
             <Button
               disabled={readOnly}
               onClick={() => setRange({ start: range.end, end: range.start })}

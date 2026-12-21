@@ -1,6 +1,6 @@
 {
   "name": "DateField",
-  "useWhen": "Choose a preset date, type your own, clear the field or open a themed calendar. Set the initial focus for an empty field, preview a range with its day count, highlight a date range, jump to today, mark and list events, show ISO week numbers or limit available dates. Explain unavailable days and presets. Translate calendar controls and date validation messages.",
+  "useWhen": "Choose a preset date, type your own, clear the field or open a themed calendar. Set the initial focus for an empty field, preview a range with its day count, highlight a date range, jump to today, mark and list events, show ISO week numbers or limit available dates. Explain unavailable dates in the calendar and during text entry, and label disabled presets. Translate calendar controls and date validation messages.",
   "selector": ".s2g-date-field",
   "spec": "date-field.md"
 }

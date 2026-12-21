@@ -28,6 +28,7 @@ export function getDateLimits(
   input: { min?: string; max?: string; defaultValue?: string; step?: number | string },
   isDateDisabled?: (date: string) => boolean,
   messages?: DateValidationMessages,
+  disabledReason?: DateFieldCalendarOptions['disabledReason'],
 ): { min?: string; max?: string; error: (date: string) => string };
 export function selectDate(input: HTMLInputElement, date: string, panel?: HTMLElement): void;
 export function validateDateField(input: HTMLInputElement, error?: string): void;
