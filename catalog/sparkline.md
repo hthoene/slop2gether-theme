@@ -21,7 +21,7 @@ top of the scale. Connect neighbors only. Draw isolated readings with
         <span
           class="s2g-sparkline"
           role="img"
-          aria-label="Orders rose from 4 to 9 over six days. Day three is missing. Target 7. Range 6–8"
+          aria-label="Orders rose from 4 to 9 over six days. Day three is missing. Target 7. Range 6–8. Lowest 4. Highest 9"
         >
           <svg aria-hidden="true">
             <rect data-target-range="" width="100%" y="20%" height="40%"></rect>
@@ -29,6 +29,12 @@ top of the scale. Connect neighbors only. Draw isolated readings with
             <line x1="0%" y1="100%" x2="20%" y2="60%"></line>
             <line x1="60%" y1="20%" x2="80%" y2="40%"></line>
             <line x1="80%" y1="40%" x2="100%" y2="0%"></line>
+            <svg x="0%" y="100%" width="1" height="1" overflow="visible">
+              <path data-lowest="" d="M-3.5 5H3.5L0 9Z" />
+            </svg>
+            <svg x="100%" y="0%" width="1" height="1" overflow="visible">
+              <path data-highest="" d="M-3.5 -5H3.5L0 -9Z" />
+            </svg>
             <circle data-latest="" cx="100%" cy="0%" r="3"></circle>
           </svg>
         </span>
@@ -56,6 +62,7 @@ export function OrdersToday() {
           <Sparkline
             values={[4, 6, null, 8, 7, 9]}
             highlightLatest
+            highlightExtremes
             targetRange={{ label: 'Range', lower: 6, upper: 8 }}
             target={{ label: 'Target', value: 7 }}
             label="Orders rose from 4 to 9 over six days. Day three is missing."
@@ -77,6 +84,12 @@ export function OrdersToday() {
   the image label. In HTML, draw the `data-latest` circle last, replacing the regular dot
   for an isolated reading. Override `--s2g-sparkline-latest` to change the ring color
   (defaults to the trend color).
+- Enable `highlightExtremes` to mark every lowest and highest finite reading, including ties.
+  Targets, ranges and scale bounds do not count. A flat trend shows both marks at each reading.
+  React adds both values to the image name using `formatValue`. Translate “Lowest” and “Highest”
+  with `lowestLabel` and `highestLabel`. In HTML, include both values in `aria-label` and position
+  a nested SVG at each matching point. Draw `data-lowest` below the point and `data-highest`
+  above it. Keep the latest ring when the final reading is also a low or high.
 - By default each line spans its own minimum and maximum. A flat series sits at mid-height
   when the bounds coincide. A single slot is centered horizontally.
 - Set the same `min` and `max` on related trends to compare changes in the same units.

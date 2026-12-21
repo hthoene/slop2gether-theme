@@ -9,12 +9,26 @@
   vertical-align: middle;
   color: var(--s2g-sparkline-color, var(--s2g-accent-text));
 
+  &:has([data-lowest], [data-highest]) {
+    padding-block: var(--s2g-space-2);
+  }
+
   & > svg {
     display: block;
     inline-size: 100%;
     block-size: 100%;
     overflow: visible;
     fill: currentColor;
+
+    & :is([data-lowest], [data-highest]) {
+      stroke: var(--s2g-surface);
+      stroke-width: 2px;
+      paint-order: stroke;
+
+      @media (forced-colors: active) {
+        stroke: Canvas;
+      }
+    }
 
     & > circle[data-latest] {
       fill: var(--s2g-surface);
