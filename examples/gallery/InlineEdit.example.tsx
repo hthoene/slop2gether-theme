@@ -21,7 +21,7 @@ function TeamField({ multiline = false }: { multiline?: boolean }) {
       draft={draft}
       hint={
         multiline
-          ? 'Press Enter for a new line. Use at least three characters.'
+          ? 'Use at least three characters. Enter starts a new line. Save with Ctrl+Enter or Cmd+Enter.'
           : 'Use at least three characters.'
       }
       error={error}
