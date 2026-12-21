@@ -1,0 +1,6 @@
+{
+  "name": "KeyboardShortcut",
+  "useWhen": "Show individual keys or keyboard shortcuts in menus and help text.",
+  "selector": ".s2g-keyboard-shortcut",
+  "spec": "keyboard-shortcut.md"
+}
