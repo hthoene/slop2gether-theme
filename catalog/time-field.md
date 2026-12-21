@@ -118,6 +118,22 @@ focus when the field becomes empty and is unavailable while empty, read-only or 
 The first available match is marked current after typing, picking a time or resetting
 the form. Equivalent times such as `09:00` and `09:00:00` match. Partial edits stay visible.
 
+## Picker language
+
+Pass a partial `TimePickerLabels` object as `pickerLabels` in React or as the fifth argument
+to `connectTimeField(input, trigger, panel, onEdit, pickerLabels)`. Use `undefined` for
+`onEdit` if unused. Name the trigger separately with `pickerLabel` or `aria-label`.
+
+- `hours`, `minutes`, `seconds` and `milliseconds` label both the visible headings and their
+  accessible groups. Keep them short for narrow screens.
+- `confirm(time)` returns the full button text each time the selection changes. For example,
+  `pickerLabels={{ confirm: (time) => t('setTime', { time }) }}` lets the translation place
+  the time anywhere. The argument is the exact 24-hour string the button will apply.
+- `empty` replaces “No times available.” when every option is blocked. Omitted or blank
+  labels keep their English defaults. Labels do not change input formatting or validation.
+- When the picker language differs from the surrounding form, include `lang` and `dir`
+  in React's `pickerLabels` or set them directly on the HTML trigger and panel.
+
 ## Interaction and validation
 
 - Type `09:30` or `09:30:15` for seconds. Arrow Up and Down step through valid times.

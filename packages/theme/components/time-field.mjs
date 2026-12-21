@@ -243,11 +243,16 @@ function centerSelection(list) {
   list.scrollTop = button.offsetTop - (list.clientHeight - button.offsetHeight) / 2;
 }
 
-function createPicker(panel, last) {
+function createPicker(panel, last, labels) {
   const doc = panel.ownerDocument;
   const columns = doc.createElement('div');
-  const labels = ['Hours', 'Minutes', 'Seconds', 'ms'];
-  const lists = labels.slice(0, units.indexOf(last) + 1).map((label) => {
+  const headings = [
+    labels.hours?.trim() || 'Hours',
+    labels.minutes?.trim() || 'Minutes',
+    labels.seconds?.trim() || 'Seconds',
+    labels.milliseconds?.trim() || 'ms',
+  ];
+  const lists = headings.slice(0, units.indexOf(last) + 1).map((label) => {
     const column = createColumn(doc, label);
     columns.append(column);
     return column.lastElementChild;
@@ -260,16 +265,16 @@ function createPicker(panel, last) {
   return { lists, apply };
 }
 
-function showPicker(input, panel) {
+function showPicker(input, panel, labels = {}) {
   const limits = constraints(input);
   const { min, nearest, stride } = limits;
   let time = nearest(parse(input.value) ?? min);
   if (time === null) {
-    panel.textContent = 'No times available.';
+    panel.textContent = labels.empty?.trim() || 'No times available.';
     return;
   }
   const last = precision(input, time, stride);
-  const { lists, apply } = createPicker(panel, last);
+  const { lists, apply } = createPicker(panel, last, labels);
   const selectedTime = () => format(time, Math.min(last, precision(input, time, stride)));
 
   function choose(start, changed) {
@@ -286,7 +291,8 @@ function showPicker(input, panel) {
       mark(list, Math.floor((time % cycle) / units[index]));
       if (index > changed && changed >= 0) centerSelection(list);
     });
-    apply.textContent = 'Set ' + selectedTime();
+    const value = selectedTime();
+    apply.textContent = labels.confirm?.(value).trim() || 'Set ' + value;
   }
   apply.onclick = () => {
     panel.hidePopover();
@@ -321,12 +327,12 @@ function stepTime(input, event) {
   if (next !== null) commitTime(input, format(next, precision(input, next, stride)));
 }
 
-export function connectTimeField(input, trigger, panel, onEdit) {
+export function connectTimeField(input, trigger, panel, onEdit, pickerLabels) {
   const disconnect = connectPopover(trigger, panel);
   function open(event) {
     if (event.newState !== 'open') return;
     if (input.readOnly || input.matches(':disabled')) return event.preventDefault();
-    showPicker(input, panel);
+    showPicker(input, panel, pickerLabels);
   }
   const step = (event) => stepTime(input, event);
   function update() {
