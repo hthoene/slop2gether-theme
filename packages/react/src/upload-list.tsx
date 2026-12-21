@@ -9,10 +9,11 @@ export type UploadItem = { id: string; name: string; size?: number } & (
   | { status: 'uploading'; progress?: number }
   | { status: 'paused'; progress?: number }
   | { status: 'failed'; error: string }
-  | { status: 'canceled' | 'completed' }
+  | { status: 'queued' | 'canceled' | 'completed' }
 );
 
 const defaults = {
+  queued: 'Queued',
   uploading: 'Uploading',
   paused: 'Paused',
   failed: 'Upload failed',
@@ -72,9 +73,10 @@ function UploadAction({ filenameId, label, onClick }: ActionProps) {
 function UploadRow({ item, locale, onCancel, onRetry, onPause, onResume, labels }: RowProps) {
   const id = useId();
   const paused = item.status === 'paused';
-  const pending = item.status === 'uploading' || paused;
+  const started = item.status === 'uploading' || paused;
+  const cancelable = started || item.status === 'queued';
   const toggle = paused ? onResume : onPause;
-  const percent = pending ? item.progress : undefined;
+  const percent = started ? item.progress : undefined;
   const progress =
     percent === undefined || !Number.isFinite(percent)
       ? undefined
@@ -98,14 +100,14 @@ function UploadRow({ item, locale, onCancel, onRetry, onPause, onResume, labels 
             <span>{labels[item.status]}</span>
           )}
         </div>
-        {pending && (
+        {started && (
           <div className="s2g-upload-progress">
             <Progress aria-labelledby={id} max={100} value={progress} />
             {progress !== undefined && <span aria-hidden="true">{progress}%</span>}
           </div>
         )}
       </div>
-      {pending && toggle && (
+      {started && toggle && (
         <UploadAction
           filenameId={id}
           label={paused ? labels.resume : labels.pause}
@@ -115,8 +117,8 @@ function UploadRow({ item, locale, onCancel, onRetry, onPause, onResume, labels 
       {item.status !== 'completed' && (
         <UploadAction
           filenameId={id}
-          label={pending ? labels.cancel : labels.retry}
-          onClick={() => (pending ? onCancel : onRetry)(item.id)}
+          label={cancelable ? labels.cancel : labels.retry}
+          onClick={() => (cancelable ? onCancel : onRetry)(item.id)}
         />
       )}
     </li>
