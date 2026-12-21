@@ -4,7 +4,8 @@ import { FileInput, FormField, Stack, UploadList, type UploadItem } from '@slop2
 function advance(item: UploadItem): UploadItem {
   if (item.status !== 'uploading') return item;
   const progress = (item.progress ?? 0) + 5;
-  if (progress >= 100) return { id: item.id, name: item.name, status: 'completed' };
+  if (progress >= 100)
+    return { id: item.id, name: item.name, size: item.size, status: 'completed' };
   return { ...item, progress };
 }
 
@@ -21,9 +22,10 @@ export function FileUpload() {
 
   function addFiles(event: ChangeEvent<HTMLInputElement>) {
     const field = event.currentTarget;
-    const additions = Array.from(field.files ?? [], ({ name }): UploadItem => ({
+    const additions = Array.from(field.files ?? [], ({ name, size }): UploadItem => ({
       id: String(nextId.current++),
       name,
+      size,
       status: 'uploading',
       progress: 0,
     }));
@@ -35,8 +37,10 @@ export function FileUpload() {
     setItems((current) =>
       current.map((item): UploadItem => {
         if (item.id !== id) return item;
-        const { name } = item;
-        return status === 'canceled' ? { id, name, status } : { id, name, status, progress: 0 };
+        const { name, size } = item;
+        return status === 'canceled'
+          ? { id, name, size, status }
+          : { id, name, size, status, progress: 0 };
       }),
     );
   }

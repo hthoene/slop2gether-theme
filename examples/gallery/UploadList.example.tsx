@@ -3,17 +3,24 @@ import { Button, UploadList, type UploadItem } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const initial: UploadItem[] = [
-  { id: 'cover', name: 'Spring cover.jpg', status: 'uploading', progress: 68 },
-  { id: 'notes', name: 'Studio notes.pdf', status: 'completed' },
-  { id: 'map', name: 'Workshop map.svg', status: 'failed', error: 'Connection lost. Try again.' },
-  { id: 'photos', name: 'Exhibition-photographs.zip', status: 'canceled' },
+  { id: 'cover', name: 'Spring cover.jpg', size: 2_400_000, status: 'uploading', progress: 68 },
+  { id: 'notes', name: 'Studio notes.pdf', size: 840_000, status: 'completed' },
+  {
+    id: 'map',
+    name: 'Workshop map.svg',
+    size: 18_500,
+    status: 'failed',
+    error: 'Connection lost. Try again.',
+  },
+  { id: 'photos', name: 'Exhibition-photographs.zip', size: 32_000_000, status: 'canceled' },
   { id: 'poster', name: 'Poster.pdf', status: 'failed', error: 'Server timed out. Try again.' },
 ];
 
 function advance(item: UploadItem): UploadItem {
   if (item.status !== 'uploading') return item;
   const progress = (item.progress ?? 0) + 25;
-  if (progress >= 100) return { id: item.id, name: item.name, status: 'completed' };
+  if (progress >= 100)
+    return { id: item.id, name: item.name, size: item.size, status: 'completed' };
   return { ...item, progress };
 }
 
@@ -26,9 +33,11 @@ function UploadListDemo() {
     const selected = new Set(ids);
     setItems((current) =>
       current.map((item): UploadItem => {
-        const { id, name } = item;
+        const { id, name, size } = item;
         if (!selected.has(id)) return item;
-        return status === 'canceled' ? { id, name, status } : { id, name, status, progress: 0 };
+        return status === 'canceled'
+          ? { id, name, size, status }
+          : { id, name, size, status, progress: 0 };
       }),
     );
   }

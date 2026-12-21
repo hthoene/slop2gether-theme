@@ -1,10 +1,11 @@
 import { forwardRef, useCallback, useId, useRef } from 'react';
+import { formatFileSize } from '@slop2gether/theme/components/file-input.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Notice } from './notice.js';
 import { Progress } from './progress.js';
 
-export type UploadItem = { id: string; name: string } & (
+export type UploadItem = { id: string; name: string; size?: number } & (
   | { status: 'uploading'; progress?: number }
   | { status: 'failed'; error: string }
   | { status: 'canceled' | 'completed' }
@@ -24,6 +25,7 @@ const defaults = {
 export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel'> & {
   'aria-label': string;
   items: readonly UploadItem[];
+  locale?: string;
   onCancel: (id: string) => void;
   onRetry: (id: string) => void;
   onRetryFailed?: (ids: string[]) => void;
@@ -31,12 +33,12 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel'> 
   labels?: Partial<typeof defaults>;
 };
 
-type RowProps = Pick<UploadListProps, 'onCancel' | 'onRetry'> & {
+type RowProps = Pick<UploadListProps, 'locale' | 'onCancel' | 'onRetry'> & {
   item: UploadItem;
   labels: typeof defaults;
 };
 
-function UploadRow({ item, onCancel, onRetry, labels }: RowProps) {
+function UploadRow({ item, locale, onCancel, onRetry, labels }: RowProps) {
   const id = useId();
   const action = useRef<HTMLButtonElement | null>(null);
   const actionRef = useCallback((button: HTMLButtonElement | null) => {
@@ -57,6 +59,11 @@ function UploadRow({ item, onCancel, onRetry, labels }: RowProps) {
       <div>
         <div role="status" aria-atomic="true">
           <bdi id={id}>{item.name}</bdi>
+          {item.size !== undefined && item.size >= 0 && Number.isFinite(item.size) && (
+            <bdi className="s2g-file-size" lang={locale}>
+              {formatFileSize(item.size, locale)}
+            </bdi>
+          )}
           {item.status === 'failed' ? (
             <Notice variant="error" label={labels.failed}>
               {item.error}
@@ -87,7 +94,17 @@ function UploadRow({ item, onCancel, onRetry, labels }: RowProps) {
 }
 
 export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function UploadList(
-  { items, onCancel, onRetry, onRetryFailed, onClearCompleted, labels, className, ...props },
+  {
+    items,
+    locale,
+    onCancel,
+    onRetry,
+    onRetryFailed,
+    onClearCompleted,
+    labels,
+    className,
+    ...props
+  },
   ref,
 ) {
   if (!items.length) return null;
@@ -120,7 +137,14 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
         </li>
       )}
       {items.map((item) => (
-        <UploadRow key={item.id} item={item} labels={text} onCancel={onCancel} onRetry={onRetry} />
+        <UploadRow
+          key={item.id}
+          item={item}
+          locale={locale}
+          labels={text}
+          onCancel={onCancel}
+          onRetry={onRetry}
+        />
       ))}
     </ul>
   );

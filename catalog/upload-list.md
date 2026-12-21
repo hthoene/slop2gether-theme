@@ -19,6 +19,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
       <div>
         <div role="status" aria-atomic="true">
           <bdi id="cover">Spring cover.jpg</bdi>
+          <bdi class="s2g-file-size" lang="en">2.4 MB</bdi>
           <span>Uploading</span>
         </div>
         <div class="s2g-upload-progress">
@@ -57,6 +58,8 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
 - Keep the filename and state together in a persistent status region. Update the progress value
   and percentage outside it so each tick stays quiet. For unknown progress omit both the value
   attribute and the percentage span. Wait for confirmation before marking a transfer completed.
+- Place the optional size after the filename in a separate `bdi` so it can wrap independently.
+  Use `formatFileSize(file.size, locale)` from `@slop2gether/theme/components/file-input.mjs`.
 - Put either or both optional batch buttons in a presentational list item before the files.
   Count only matching rows. At zero, set `aria-disabled="true"` and ignore activation to keep
   focus in place. Clearing removes only `data-status="completed"` rows from the view. Keep the
@@ -95,7 +98,10 @@ export function ExhibitionUploads({
 ```
 
 Pass a stable, unique `id` and display `name` for every `UploadItem`. Disambiguate duplicate names
-in the display text. Use `status: 'uploading'` with optional numeric `progress` from 0 to 100,
+in the display text. Set `size` to the file size in bytes and keep it through status changes.
+Omit it for unknown sizes. Pass `locale` to the list to format sizes like FileInput.
+
+Use `status: 'uploading'` with optional numeric `progress` from 0 to 100,
 `'failed'` with an `error` message, `'canceled'` or `'completed'`. Override any status label,
 `cancel`, `retry`, `retryFailed` or `clearCompleted` through `labels`. The ref and native attributes
 target the list. An empty array renders nothing.
