@@ -18,6 +18,15 @@
     overscroll-behavior: contain;
   }
 
+  & [role='status'] {
+    margin: 0;
+  }
+
+  & [role='status'],
+  & .s2g-command-footer {
+    color: var(--s2g-text-secondary);
+  }
+
   & [role='option'],
   & [role='status']:not(:empty) {
     display: grid;
@@ -45,15 +54,6 @@
       outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
       outline-offset: calc(-1 * var(--s2g-focus-width));
     }
-  }
-
-  & [role='status'] {
-    margin: 0;
-  }
-
-  & [role='status'],
-  & .s2g-command-footer {
-    color: var(--s2g-text-secondary);
   }
 
   & .s2g-command-footer {

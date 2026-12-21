@@ -28,17 +28,21 @@ export type CommandPaletteProps = Omit<
   hint?: string;
 };
 
+function matchCommands(items: readonly CommandPaletteItem[], query: string) {
+  const term = query.trim().toLocaleLowerCase();
+  return term
+    ? items.filter(({ label, keywords = '' }) =>
+        [label, keywords].some((text) => text.toLocaleLowerCase().includes(term)),
+      )
+    : items;
+}
+
 function useCommands(items: readonly CommandPaletteItem[], onAction: (value: string) => void) {
   const dialog = useRef<HTMLDialogElement>(null);
   const selected = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [value, setValue] = useState<string>();
-  const term = query.trim().toLocaleLowerCase();
-  const matches = term
-    ? items.filter(({ label, keywords = '' }) =>
-        [label, keywords].some((text) => text.toLocaleLowerCase().includes(term)),
-      )
-    : items;
+  const matches = matchCommands(items, query);
   const active = Math.max(
     0,
     matches.findIndex((item) => item.value === value),
@@ -81,15 +85,41 @@ function useCommands(items: readonly CommandPaletteItem[], onAction: (value: str
   return { dialog, selected, matches, active, query, filter, navigate, run };
 }
 
+type CommandControls = { id: string; commands: ReturnType<typeof useCommands> };
+
+function CommandSearch({
+  id,
+  commands,
+  searchLabel,
+  clearLabel,
+}: CommandControls & Pick<CommandPaletteProps, 'searchLabel' | 'clearLabel'>) {
+  const { selected, matches, active, query, filter, navigate } = commands;
+  return (
+    <SearchField
+      aria-label={searchLabel}
+      placeholder={searchLabel}
+      clearLabel={clearLabel}
+      autoComplete="off"
+      aria-autocomplete="list"
+      aria-controls={id + '-list'}
+      aria-activedescendant={matches.length ? id + '-' + active : undefined}
+      aria-describedby={id + '-hint'}
+      value={query}
+      onFocus={(event) => {
+        event.currentTarget.select();
+        selected.current?.scrollIntoView({ block: 'nearest' });
+      }}
+      onChange={(event) => filter(event.currentTarget.value)}
+      onKeyDown={navigate}
+    />
+  );
+}
+
 function CommandResults({
   id,
   commands,
   emptyMessage,
-}: {
-  id: string;
-  commands: ReturnType<typeof useCommands>;
-  emptyMessage: string;
-}) {
+}: CommandControls & { emptyMessage: string }) {
   const { active, selected, matches, run } = commands;
   return (
     <div className="s2g-command-results" tabIndex={-1}>
@@ -131,7 +161,7 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
   ) {
     const id = useId();
     const commands = useCommands(items, onAction);
-    const { dialog, selected, matches, active, query, filter, navigate } = commands;
+    const { dialog } = commands;
     useImperativeHandle(ref, () => dialog.current!, []);
 
     return (
@@ -144,22 +174,11 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
         <h2 className="s2g-dialog-title" id={id}>
           {label}
         </h2>
-        <SearchField
-          aria-label={searchLabel}
-          placeholder={searchLabel}
+        <CommandSearch
+          id={id}
+          commands={commands}
+          searchLabel={searchLabel}
           clearLabel={clearLabel}
-          autoComplete="off"
-          aria-autocomplete="list"
-          aria-controls={id + '-list'}
-          aria-activedescendant={matches.length ? id + '-' + active : undefined}
-          aria-describedby={id + '-hint'}
-          value={query}
-          onFocus={(event) => {
-            event.currentTarget.select();
-            selected.current?.scrollIntoView({ block: 'nearest' });
-          }}
-          onChange={(event) => filter(event.currentTarget.value)}
-          onKeyDown={navigate}
         />
         <CommandResults id={id} commands={commands} emptyMessage={emptyMessage} />
         <div className="s2g-command-footer">
