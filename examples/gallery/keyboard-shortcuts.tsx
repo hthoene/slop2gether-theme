@@ -53,7 +53,11 @@ export function KeyboardShortcuts({ groups }: { groups: readonly ShortcutGroup[]
     .map(({ name, shortcuts }) => ({
       name,
       shortcuts: shortcuts.filter((shortcut) =>
-        search.matches('keys' in shortcut ? shortcut.keys : shortcut.sequence, shortcut.action),
+        search.matches(
+          'keys' in shortcut ? shortcut.keys : shortcut.sequence,
+          shortcut.action,
+          name,
+        ),
       ),
     }))
     .filter(({ shortcuts }) => shortcuts.length);
@@ -67,8 +71,8 @@ export function KeyboardShortcuts({ groups }: { groups: readonly ShortcutGroup[]
           Keyboard shortcuts
         </h2>
         <SearchField
-          aria-label="Search actions or keys"
-          placeholder="Search actions or keys"
+          aria-label="Search groups, actions, or keys"
+          placeholder="Search groups, actions, or keys"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -80,7 +84,7 @@ export function KeyboardShortcuts({ groups }: { groups: readonly ShortcutGroup[]
             <EmptyState
               headingAs="h3"
               heading="No matching shortcuts"
-              description="Try another action or key, or clear the search."
+              description="Try another group, action, or key. You can also clear the search."
             />
           )}
         </div>
