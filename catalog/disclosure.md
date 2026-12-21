@@ -7,9 +7,16 @@ Use [Tabs](tabs.md) when only one view should be visible at a time.
 ```html
 <div data-s2g-theme="daylight">
   <details class="s2g-disclosure" open>
-    <summary>Sender details</summary>
+    <summary aria-description="Enter a display name.">
+      Sender details
+      <span class="s2g-disclosure-error" aria-hidden="true">!</span>
+    </summary>
     <div>
-      <label>Display name <input name="sender" /></label>
+      <label>
+        Display name
+        <input name="sender" required aria-invalid="true" aria-describedby="sender-error" />
+      </label>
+      <div id="sender-error">Enter a display name.</div>
     </div>
   </details>
 </div>
@@ -22,18 +29,38 @@ Use [Tabs](tabs.md) when only one view should be visible at a time.
   semantics and avoid extra key handlers.
 - Omit `open` to start collapsed. Leave `name` unset for independent sections. Keep content
   mounted so drafts survive. Collapsed fields still participate in submission and validation.
+- For invalid fields, put a circled exclamation mark in the summary as shown above. Describe
+  the error with localized text in `aria-description` and explain the correction at the field.
+  When valid, clear the span's contents to reserve space and remove the error description.
 
 ## React
 
 ```tsx
-import { Disclosure } from '@slop2gether/react/disclosure';
+import { useState } from 'react';
+import { Disclosure, FormField, TextField } from '@slop2gether/react';
 
-<Disclosure summary="Sender details" open style={{ '--s2g-disclosure-inset': '1.25rem' }}>
-  <label>
-    Display name <input name="sender" />
-  </label>
-</Disclosure>;
+export function SenderDetails() {
+  const [name, setName] = useState('');
+  const error = name.trim() ? null : 'Enter a display name.';
+
+  return (
+    <Disclosure summary="Sender details" error={error} open>
+      <FormField label="Display name" error={error}>
+        <TextField
+          name="sender"
+          required
+          value={name}
+          onChange={(event) => setName(event.currentTarget.value)}
+        />
+      </FormField>
+    </Disclosure>
+  );
+}
 ```
+
+Pass a localized `error` string to mark the summary and describe the problem even when
+collapsed. The summary keeps its accessible name. Pass `null` to reserve the marker's space
+while valid, or omit `error` for sections without validation.
 
 The ref and native attributes target `details`. Read `event.currentTarget.open` in `onToggle`
 to track changes. Set `--s2g-disclosure-inset` locally to adjust the inline padding of both

@@ -74,10 +74,22 @@ export function SidebarDemo() {
 }
 
 export function DisclosureDemo() {
+  const [name, setName] = useState('');
+  const error = name.trim() ? null : 'Enter a display name.';
+
   return (
-    <Disclosure summary="Sender details">
-      <FormField label="Display name">
-        <TextField defaultValue="Studio notes" />
+    <Disclosure summary="Sender details" error={error}>
+      <FormField
+        label="Display name"
+        error={error}
+        hint={error ? undefined : 'Shown in the inbox.'}
+      >
+        <TextField
+          required
+          placeholder="Studio notes"
+          value={name}
+          onChange={(event) => setName(event.currentTarget.value)}
+        />
       </FormField>
     </Disclosure>
   );

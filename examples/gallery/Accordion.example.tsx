@@ -13,12 +13,38 @@ import type { Example } from './gallery';
 const sections = [
   { id: 'event', summary: 'Event', label: 'Title', value: 'Bookbinding workshop' },
   { id: 'location', summary: 'Location', label: 'Venue', value: 'Riverside Studio' },
-  { id: 'contact', summary: 'Contact', label: 'Host', value: 'Alex Morgan' },
+  { id: 'contact', summary: 'Contact', label: 'Host', value: '' },
 ];
+
+function useWorkshopSections(showLocation: boolean) {
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+  return sections.map(({ id, summary, label, value }) => {
+    const draft = drafts[id] ?? value;
+    const error = draft.trim() ? null : `${label} is required.`;
+    return {
+      id,
+      summary,
+      error,
+      hidden: id === 'location' && !showLocation,
+      open: id === 'event',
+      children: (
+        <FormField label={label} error={error} hint={error ? undefined : 'Shown on the invite.'}>
+          <TextField
+            required
+            value={draft}
+            onChange={(event) => setDrafts({ ...drafts, [id]: event.currentTarget.value })}
+          />
+        </FormField>
+      ),
+    };
+  });
+}
 
 function AccordionDemo() {
   const [showLocation, setShowLocation] = useState(true);
   const [mode, setMode] = useState('multiple');
+  const items = useWorkshopSections(showLocation);
 
   return (
     <div className="field-demo">
@@ -48,17 +74,7 @@ function AccordionDemo() {
         label="Workshop details"
         expansionControls
         multiple={mode === 'multiple'}
-        items={sections.map(({ id, summary, label, value }) => ({
-          id,
-          summary,
-          hidden: id === 'location' && !showLocation,
-          open: id === 'event',
-          children: (
-            <FormField label={label}>
-              <TextField defaultValue={value} />
-            </FormField>
-          ),
-        }))}
+        items={items}
       />
     </div>
   );

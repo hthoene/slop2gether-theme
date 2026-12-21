@@ -1,6 +1,6 @@
 {
   "name": "Disclosure",
-  "useWhen": "Expand or collapse a section independently while keeping unfinished input.",
+  "useWhen": "Expand or collapse a section independently while keeping drafts and flagging form errors.",
   "selector": ".s2g-disclosure",
   "spec": "disclosure.md"
 }
