@@ -14,7 +14,7 @@ export type DateRange = { start: string; end: string };
 export type DateRangePreset = DateRange & { label: string; disabledReason?: string };
 
 export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
-  Omit<DateFieldCalendarOptions, 'getEmptyFocusDate' | 'getRange'> & {
+  Omit<DateFieldCalendarOptions, 'getEmptyFocusDate' | 'getRange' | 'getRangePreview'> & {
     value: DateRange;
     onValueChange: (range: DateRange) => void;
     presets?: readonly DateRangePreset[];
@@ -123,6 +123,11 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
     const { issue, days } = getRangeDetails(value, rules);
     const fieldProps = {
       getRange: () => (issue ? undefined : value),
+      getRangePreview(date: string) {
+        if (Boolean(value.start) === Boolean(value.end)) return;
+        const range = { start: value.start || date, end: value.end || date };
+        if (!getRangeDetails(range, rules).issue) return range;
+      },
       form: group.form,
       lang: group.lang,
       min,

@@ -82,11 +82,11 @@ function addEvent(list, day, description) {
   list.append(entry);
 }
 
-function selectedRange(input, range, error) {
+function validRange(date, range, error) {
   if (!range) return;
   const { start, end } = range;
   if (!start || !end || start > end || error(start) || error(end)) return;
-  if (input.value === start || input.value === end) return range;
+  if (date === start || date === end) return range;
 }
 
 function rangeSummary(input, { start, end }) {
@@ -100,7 +100,36 @@ function rangeSummary(input, { start, end }) {
   return summary;
 }
 
-function dayGrid(input, panel, month, browse, error, { dayMarker, showEventList }, range) {
+function connectRangePreview(cells, getRangePreview, error) {
+  let hovered;
+  function show(date) {
+    const range = date && validRange(date, getRangePreview(date), error);
+    for (const [cell, day] of cells) {
+      const part = range && calendarRangePart(range, day);
+      if (part) cell.dataset.preview = part;
+      else delete cell.dataset.preview;
+    }
+  }
+  for (const [cell, date] of cells) {
+    const button = cell.firstElementChild;
+    button.onfocus = () => show(date);
+    button.onblur = () => show();
+    cell.onpointermove = (event) => {
+      if (event.pointerType === 'touch' || hovered === date) return;
+      hovered = date;
+      show(date);
+    };
+    cell.onpointerleave = () => {
+      if (hovered !== date) return;
+      hovered = undefined;
+      show();
+    };
+  }
+}
+
+function dayGrid(input, panel, month, browse, error, options, range) {
+  const { dayMarker, showEventList, getRangePreview } = options;
+  const cells = !input.value && getRangePreview ? new Map() : null;
   const events = showEventList && dayMarker ? input.ownerDocument.createElement('dl') : null;
   const table = input.ownerDocument.createElement('table');
   table.role = 'grid';
@@ -149,8 +178,10 @@ function dayGrid(input, panel, month, browse, error, { dayMarker, showEventList 
         browse(date, true);
       };
       cell.append(button);
+      cells?.set(cell, day.date);
     }
   }
+  if (cells) connectRangePreview(cells, getRangePreview, error);
   return { table, events };
 }
 
@@ -182,7 +213,7 @@ function renderCalendar(input, panel, calendarOptions = {}) {
   }
   let disconnect;
   const { min, max, error } = getDateLimits(input);
-  const range = selectedRange(input, calendarOptions.getRange?.(), error);
+  const range = validRange(input.value, calendarOptions.getRange?.(), error);
   if (range) calendar.prepend(rangeSummary(input, range));
   const options = { min, max, locale: input.lang || undefined, weekStartsOn, showWeekNumbers };
   calendar.lang = input.lang || new Intl.DateTimeFormat().resolvedOptions().locale;

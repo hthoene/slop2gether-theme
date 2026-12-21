@@ -81,6 +81,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       validationError,
       getEmptyFocusDate,
       getRange,
+      getRangePreview,
       validationMessages,
       presets,
       clearLabel,
@@ -93,13 +94,17 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       ...props
     } = field;
     const input = useRef<HTMLInputElement>(null);
-    const calendar = useRef({ getEmptyFocusDate, getRange });
+    const previewEnabled = !!getRangePreview;
+    const calendar = useRef({ getEmptyFocusDate, getRange, getRangePreview });
     useImperativeHandle(ref, () => input.current!, []);
     useEffect(
       () =>
         connectDateField(input.current!, pickerLabel, isDateDisabled, {
           getEmptyFocusDate: () => calendar.current.getEmptyFocusDate?.(),
           getRange: () => calendar.current.getRange?.(),
+          getRangePreview: previewEnabled
+            ? (date) => calendar.current.getRangePreview?.(date)
+            : undefined,
           validationMessages,
           closeLabel,
           todayLabel,
@@ -110,6 +115,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
         }),
       [
         pickerLabel,
+        previewEnabled,
         closeLabel,
         validationMessages,
         props.lang,
@@ -123,7 +129,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       ],
     );
     useEffect(() => {
-      calendar.current = { getEmptyFocusDate, getRange };
+      calendar.current = { getEmptyFocusDate, getRange, getRangePreview };
       validateDateField(input.current!);
     });
 

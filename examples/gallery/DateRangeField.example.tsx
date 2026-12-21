@@ -58,8 +58,8 @@ function DateRangeFieldDemo() {
 
   const labels = german ? germanRange : englishRange;
   const emptyHint = german
-    ? 'Öffne den Kalender des leeren Felds. Der Fokus liegt auf dem anderen Datum.'
-    : 'Open the empty field’s calendar to focus the other date. Swap dates to try both directions.';
+    ? 'Zeige im Kalender des leeren Felds mit Maus oder Pfeiltasten eine Vorschau gültiger Zeiträume.'
+    : 'Preview valid ranges with the mouse or arrow keys in the empty field’s calendar. Try Swap dates.';
   const hasOneDate = !startError && !endError && Boolean(range.start) !== Boolean(range.end);
 
   const presets = [
