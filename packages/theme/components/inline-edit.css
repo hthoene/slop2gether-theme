@@ -20,6 +20,10 @@
       flex: 1 1 7rem;
       min-inline-size: 0;
       white-space: pre-wrap;
+
+      &[data-empty='true'] {
+        color: var(--s2g-text-muted);
+      }
     }
 
     & > .s2g-button {

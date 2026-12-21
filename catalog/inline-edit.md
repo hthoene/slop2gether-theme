@@ -19,6 +19,10 @@ for action spacing.
 </div>
 ```
 
+For an empty saved string, you can show a localized message in the same span and set
+`data-empty="true"` on it. Keep the span as the description of Edit. Remove the attribute
+when showing a value and always start editing from the saved string.
+
 ## Editing
 
 On Edit, replace the contents of the group, copy the saved value into the input and focus it.
@@ -113,9 +117,8 @@ import { useState } from 'react';
 import { InlineEdit } from '@slop2gether/react/inline-edit';
 
 export function Description() {
-  const [value, setValue] = useState('We grow herbs.\n\nJoin us on Saturdays.');
+  const [value, setValue] = useState('');
   const [draft, setDraft] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   return (
     <InlineEdit
@@ -123,16 +126,12 @@ export function Description() {
       maxLength={120}
       characterCount
       label="Description"
+      emptyLabel="No description"
       hint="Press Enter for a new line. Save with Ctrl+Enter or Cmd+Enter."
       value={value}
       draft={draft}
-      error={error}
-      onDraftChange={(next) => {
-        setDraft(next);
-        setError(null);
-      }}
+      onDraftChange={setDraft}
       onSave={(next) => {
-        if (!next.trim()) return setError('Enter a description.');
         setValue(next);
         setDraft(null);
       }}
@@ -147,6 +146,9 @@ remaining UTF-16 code units. A negative count indicates an overlong draft. Valid
 drafts on save because setting a limit preserves existing text.
 
 `draft={null}` shows the saved value. Every string, including an empty one, keeps the editor open.
+Pass a localized `emptyLabel` to display and describe Edit when the saved value is `''`.
+The label never enters the draft or callbacks. Whitespace in a saved value is preserved.
+
 Toggle `readOnly` without changing `draft` to pause editing and resume with the same text.
 `onDraftChange` receives the saved value on Edit, each input change and `null` on cancellation.
 Keep this state above views that unmount. For remote saves, set `saving` while pending to lock
