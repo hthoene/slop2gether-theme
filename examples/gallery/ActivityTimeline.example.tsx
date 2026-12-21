@@ -23,6 +23,7 @@ const history = [
 ];
 
 function ActivityTimelineDemo() {
+  const [highlightNew, setHighlightNew] = useState(true);
   const [newestFirst, setNewestFirst] = useState(true);
   const [groupByDay, setGroupByDay] = useState(true);
   const [timeZone, setTimeZone] = useState('UTC');
@@ -33,7 +34,11 @@ function ActivityTimelineDemo() {
     hour: '2-digit',
     minute: '2-digit',
   });
-  const items = history.map((item) => ({ ...item, time: format.format(new Date(item.dateTime)) }));
+  const items = history.map((item) => ({
+    ...item,
+    isNew: highlightNew && item.id === 'sent',
+    time: format.format(new Date(item.dateTime)),
+  }));
 
   return (
     <div className="field-demo">
@@ -54,6 +59,12 @@ function ActivityTimelineDemo() {
         <Switch
           checked={newestFirst}
           onChange={(event) => setNewestFirst(event.currentTarget.checked)}
+        />
+      </SettingRow>
+      <SettingRow label="Highlight new activity">
+        <Switch
+          checked={highlightNew}
+          onChange={(event) => setHighlightNew(event.currentTarget.checked)}
         />
       </SettingRow>
       <ActivityTimeline

@@ -13,7 +13,7 @@ reverse chronological order in the DOM so assistive technology follows the same 
     <li>
       <time datetime="2026-03-06T09:00:00Z">6 Mar, 09:00 UTC</time>
       <div>
-        <strong>Studio notes sent</strong>
+        <strong>Studio notes sent <bdi data-new>New</bdi></strong>
         Delivered to 1,284 subscribers.
       </div>
     </li>
@@ -25,6 +25,9 @@ reverse chronological order in the DOM so assistive technology follows the same 
   with an offset and a visible label formatted for the reader. Include the time zone when relevant.
 - Keep `role="list"` so browsers that suppress list semantics when markers are hidden still
   announce the list. The timeline adds no tab stops. Links in details retain native keyboard behavior.
+- To flag a new event, put a short, visible `<bdi data-new>New</bdi>` after its title inside
+  `strong`. This text lets screen readers announce the label alongside the event without
+  relying on color or adding a separate live region.
 - Below a list width of 26em the time moves above the event. Long labels and details wrap in both
   layouts. The dots and connecting lines are decorative.
 
@@ -48,6 +51,7 @@ import { ActivityTimeline } from '@slop2gether/react/activity-timeline';
       dateTime: '2026-03-06T09:00:00Z',
       time: '6 Mar, 09:00 UTC',
       event: 'Studio notes sent',
+      isNew: true,
       details: 'Delivered to 1,284 subscribers.',
     },
   ]}
@@ -58,6 +62,10 @@ import { ActivityTimeline } from '@slop2gether/react/activity-timeline';
 Supply a unique, stable `id` per event. The component preserves the supplied order, accepts React
 nodes for `details` and renders nothing for an empty array. Native attributes and the ref target
 the outer `ol`.
+
+Set `isNew: true` on individual items in either layout. Pass `newLabel` to the timeline to
+translate the label (default `New`). The application decides which items are new and when to
+clear their flags.
 
 By default each event displays its `time` label verbatim. With `groupByDay`, the component
 groups consecutive events under a date heading and replaces those labels with clock times.
