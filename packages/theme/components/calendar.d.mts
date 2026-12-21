@@ -59,7 +59,7 @@ export function calendarRangeDetails(
   date: string,
   isDateDisabled?: (date: string) => boolean,
   limits?: CalendarRangeLimits,
-): { range: CalendarRange; disabledDate?: string };
+): { range: CalendarRange; limit?: 'tooShort' | 'tooLong'; disabledDate?: string };
 export function calendarRangePart(
   range: CalendarRange,
   date: string,

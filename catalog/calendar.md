@@ -113,6 +113,9 @@ export function Stay() {
         mode="range"
         label="Stay"
         dayCount
+        minDays={3}
+        maxDays={14}
+        previewDayLimits
         clearLabel="Clear dates"
         value={dates}
         onValueChange={setDates}
@@ -132,6 +135,9 @@ export function Stay() {
   including across months. For example, February 28 through March 1, 2028 meets `minDays={3}`.
   If a range is too short or too long, it has no preview and the second date becomes the
   new start. Changing limits leaves existing values intact.
+- Enable `previewDayLimits` to explain a rejected length on hover or focus, even without
+  `dayCount`. Localize `minDaysError` and `maxDaysError` with the applicable number of days.
+  The message appears below the grid and in the end date's accessible description.
 - With a start pending, hover over a day or move keyboard focus to preview the range.
   Dashed edges distinguish the preview from the selection. Only activation changes the
   value or calls `onValueChange`. Read-only calendars omit the preview.
@@ -256,7 +262,8 @@ saving the result. If it has an end, use `calendarRangePart` on that result for 
 `data-preview` when the preview ends.
 
 For a conflict message, call `calendarRangeDetails` instead with the same arguments.
-Its `range` is the same result and `disabledDate` identifies the first intervening block
+Its `range` is the same result. When `limit` is `tooShort` or `tooLong`, explain the minimum
+or maximum day count. Otherwise, `disabledDate` identifies the first intervening block
 when present. Show the formatted date and optional reason in the status output. Add
 `data-range-conflict` to that output to reserve two lines.
 

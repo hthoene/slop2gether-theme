@@ -80,6 +80,18 @@ function localizedDayCount(locale?: string) {
     preview ? `${label} · ${format.format(days)}` : format.format(days);
 }
 
+function dayLimitMessages(locale?: string) {
+  if (locale === 'de-DE') {
+    return {
+      minDaysError: 'Wähle mindestens 3 Kalendertage.',
+      maxDaysError: 'Wähle höchstens 7 Kalendertage.',
+    };
+  }
+  if (locale === 'ar-EG') {
+    return { minDaysError: 'اختر ٣ أيام على الأقل.', maxDaysError: 'اختر ٧ أيام على الأكثر.' };
+  }
+}
+
 function VisitCalendar({ mode, ...calendar }: VisitProps) {
   const { locale, dir } = calendar;
   const today = localCalendarDate();
@@ -148,12 +160,18 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
               onChange={(event) => setLimited(event.currentTarget.checked)}
             />
           </SettingRow>
-          <span>Hover over or focus an end date beyond June 22 or 26 to check availability.</span>
+          <span>
+            {limited
+              ? 'Hover over or focus an end date to check the length before selecting it.'
+              : 'Hover over or focus an end date beyond June 22 or 26 to check availability.'}
+          </span>
           <Calendar
             mode="range"
             label={period}
             {...calendar}
             dayCount={localizedDayCount(locale)}
+            previewDayLimits
+            {...dayLimitMessages(locale)}
             minDays={limited ? 3 : undefined}
             maxDays={limited ? 7 : undefined}
             showEventList
