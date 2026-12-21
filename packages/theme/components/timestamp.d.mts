@@ -1,6 +1,7 @@
 export type TimestampOptions = {
   locale?: string;
   timeZone?: string;
+  compact?: boolean;
   relative?: boolean;
   now?: number;
 };

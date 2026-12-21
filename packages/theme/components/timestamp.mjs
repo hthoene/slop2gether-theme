@@ -6,7 +6,10 @@ const units = [
   ['second', 1000, 500],
 ];
 
-export function formatTimestamp(value, { locale, timeZone, relative, now = Date.now() } = {}) {
+export function formatTimestamp(
+  value,
+  { locale, timeZone, compact, relative, now = Date.now() } = {},
+) {
   const date = new Date(value);
   const dateTime = date.toISOString();
   const absolute = new Intl.DateTimeFormat(locale, {
@@ -14,7 +17,15 @@ export function formatTimestamp(value, { locale, timeZone, relative, now = Date.
     dateStyle: 'medium',
     timeStyle: 'long',
   }).format(date);
-  if (!relative) return { dateTime, absolute };
+  if (!relative) {
+    if (!compact) return { dateTime, absolute };
+    const label = new Intl.DateTimeFormat(locale, {
+      timeZone,
+      dateStyle: 'short',
+      timeStyle: 'short',
+    }).format(date);
+    return { dateTime, absolute, label };
+  }
 
   const delta = date.getTime() - now;
   const [unit, duration, threshold] =
