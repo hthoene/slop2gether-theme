@@ -450,7 +450,8 @@ Keep selection and other actions outside the button.
 - Keep expanded IDs separate from selected IDs. Use stable record IDs for both sets so that
   sorting, filtering or changing pages preserves each record's state.
 
-In React, render one `ExpandableTableRow` per record. Pass an optional `TableSelectionCell` as
+In React, render one `ExpandableTableRow` per record. Use text or non-interactive inline content
+such as [Highlight](highlight.md) for the button's `label`. Pass an optional `TableSelectionCell` as
 `selectionCell` and the cells after the row label as children. The component links both rows
 and calls `onExpansionChange` with a new set. Native row attributes apply to the main row.
 
