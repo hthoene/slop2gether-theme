@@ -92,6 +92,7 @@ function ReportFilters({ search, filters, onChange }: ReportFiltersProps) {
         aria-label="Active export filters"
         filters={active}
         onRemove={(id) => onChange({ ...filters, [id]: '' })}
+        onClearAll={() => onChange(initialFilters)}
         emptyFocusRef={search}
       />
     </>

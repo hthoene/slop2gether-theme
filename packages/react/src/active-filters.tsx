@@ -10,27 +10,41 @@ export type ActiveFiltersProps = Omit<ControlProps<'ul'>, 'children'> & {
   'aria-label': string;
   filters: readonly ActiveFilter[];
   onRemove: (id: string) => void;
+  onClearAll?: () => void;
+  clearAllLabel?: string;
   emptyFocusRef: RefObject<HTMLElement | null>;
   removeLabel?: (filter: ActiveFilter) => string;
 };
 
 export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
   function ActiveFilters(
-    { filters, onRemove, emptyFocusRef, removeLabel, className, ...props },
+    {
+      filters,
+      onRemove,
+      onClearAll,
+      clearAllLabel = 'Clear all filters',
+      emptyFocusRef,
+      removeLabel,
+      className,
+      ...props
+    },
     ref,
   ) {
     if (!filters.length) return null;
 
     return (
       <ul {...props} className={classes('s2g-active-filters', className)} role="list" ref={ref}>
-        {filters.map((filter) => (
+        {filters.map((filter, index) => (
           <li key={filter.id}>
             <button
               type="button"
               aria-label={removeLabel?.(filter) ?? `Remove filter: ${filter.label}`}
               onClick={(event) => {
                 const item = event.currentTarget.parentElement!;
-                const neighbor = item.nextElementSibling ?? item.previousElementSibling;
+                const neighbor =
+                  index + 1 < filters.length
+                    ? item.nextElementSibling
+                    : item.previousElementSibling;
                 const target = neighbor?.querySelector('button') ?? emptyFocusRef.current;
                 target?.focus();
                 onRemove(filter.id);
@@ -43,6 +57,20 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
             </button>
           </li>
         ))}
+        {onClearAll && (
+          <li role="none">
+            <button
+              type="button"
+              data-clear-all=""
+              onClick={() => {
+                emptyFocusRef.current?.focus();
+                onClearAll();
+              }}
+            >
+              {clearAllLabel}
+            </button>
+          </li>
+        )}
       </ul>
     );
   },
