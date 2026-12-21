@@ -22,6 +22,14 @@ type Workshop = {
   seats: number;
 };
 
+function WorkshopAvailability({ seats }: { seats: number }) {
+  return (
+    <Badge variant={seats ? 'success' : 'neutral'}>
+      {seats ? `${seats} ${seats === 1 ? 'seat' : 'seats'} left` : 'Fully booked'}
+    </Badge>
+  );
+}
+
 function WorkshopDetails({ workshop }: { workshop: Workshop }) {
   return (
     <Card
@@ -31,11 +39,7 @@ function WorkshopDetails({ workshop }: { workshop: Workshop }) {
     >
       <Stack>
         <div>
-          <Badge variant={workshop.seats ? 'success' : 'neutral'}>
-            {workshop.seats
-              ? `${workshop.seats} ${workshop.seats === 1 ? 'seat' : 'seats'} left`
-              : 'Fully booked'}
-          </Badge>
+          <WorkshopAvailability seats={workshop.seats} />
         </div>
         <DescriptionList
           items={[
@@ -128,7 +132,7 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
           gap="small"
           role="group"
           aria-label="Workshops"
-          style={{ blockSize: '14rem', overflowY: 'auto', padding: 'var(--s2g-space-1)' }}
+          style={{ blockSize: '19rem', overflowY: 'auto', padding: 'var(--s2g-space-1)' }}
         >
           {!matches.length && <div role="status">No workshops found.</div>}
           {matches.map((workshop) => (
@@ -162,6 +166,7 @@ export function ListDetail({ workshops }: { workshops: Workshop[] }) {
                 {' · '}
                 <Highlight {...marking}>{workshop.host}</Highlight>
               </span>
+              <WorkshopAvailability seats={workshop.seats} />
             </Button>
           ))}
         </Stack>
@@ -195,7 +200,7 @@ const workshops = [
     location: 'Café terrace',
     time: 'Sat, 9:30 am',
     host: 'Inés Ruiz',
-    seats: 2,
+    seats: 1,
   },
   {
     id: 'ink',
