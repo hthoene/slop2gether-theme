@@ -8,7 +8,10 @@ import { Slider, type SliderProps } from './slider.js';
 export type SliderRange = { lower: number; upper: number };
 
 export type RangeSliderProps = Omit<FormGroupProps, 'children'> &
-  Pick<SliderProps, 'min' | 'max' | 'step' | 'marks' | 'showBounds' | 'formatValue'> & {
+  Pick<
+    SliderProps,
+    'min' | 'max' | 'step' | 'readOnly' | 'marks' | 'showBounds' | 'formatValue'
+  > & {
     value: SliderRange;
     minSpan?: number;
     maxSpan?: number;
@@ -28,6 +31,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
     min = 0,
     max = 100,
     step,
+    readOnly,
     marks,
     showBounds,
     formatValue,
@@ -63,7 +67,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
     '--s2g-range-lower': (lower - min) / (max - min),
     '--s2g-range-upper': (upper - min) / (max - min),
   };
-  const shared = { form: group.form, step, formatValue };
+  const shared = { form: group.form, step, readOnly, formatValue };
 
   return (
     <FormGroup {...group} className={classes('s2g-range-slider', className)} ref={ref}>

@@ -134,7 +134,7 @@
     },
     {
       "name": "Slider",
-      "useWhen": "Adjust a numeric setting and see its current value with optional tick marks and limit labels.",
+      "useWhen": "Adjust a numeric setting and see its current value with optional tick marks and limit labels. A read-only slider stays focusable and submits its value.",
       "selector": ".s2g-slider",
       "spec": "slider.md"
     },

@@ -5,6 +5,7 @@ import type { Example } from './gallery';
 const initialRange = { lower: 50, upper: 180 };
 
 function RangeSliderDemo() {
+  const [readOnly, setReadOnly] = useState(false);
   const [showBounds, setShowBounds] = useState(true);
   const [showMarks, setShowMarks] = useState(true);
   const [range, setRange] = useState(initialRange);
@@ -19,6 +20,7 @@ function RangeSliderDemo() {
         upperLabel="End"
         max={60}
         step={5}
+        readOnly={readOnly}
         showBounds={showBounds}
         marks={showMarks ? [15, 30, 45] : undefined}
         minSpan={15}
@@ -34,12 +36,17 @@ function RangeSliderDemo() {
         min={25}
         max={250}
         step={5}
+        readOnly={readOnly}
         showBounds={showBounds}
         marks={showMarks ? [125] : undefined}
         value={range}
         formatValue={(price) => `$${price}`}
         onValueChange={setRange}
       />
+      <label className="row">
+        Read only
+        <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
+      </label>
       <label className="row">
         Show limits
         <Switch
@@ -55,7 +62,9 @@ function RangeSliderDemo() {
         />
       </label>
       <div className="row">
-        <Button onClick={() => setRange({ lower: 125, upper: 125 })}>Set both to $125</Button>
+        <Button disabled={readOnly} onClick={() => setRange({ lower: 125, upper: 125 })}>
+          Set both to $125
+        </Button>
       </div>
     </div>
   );
