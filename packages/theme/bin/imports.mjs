@@ -1,6 +1,11 @@
 import console from 'node:console';
 import process from 'node:process';
-import { normalizeComponentName, suggestComponentNames } from './component-names.mjs';
+import {
+  componentNameHelp,
+  lookupComponent,
+  normalizeComponentName,
+  suggestComponentNames,
+} from './component-names.mjs';
 import { formatComponentImports } from './format-imports.mjs';
 
 export function printComponentImports(command, components) {
@@ -17,18 +22,18 @@ export function printComponentImports(command, components) {
     );
     print('Choose --css or --react for a single block. Omit both to print both blocks.');
     print('Use --no-base if your project already loads base.css.');
+    print(componentNameHelp);
     print(`Example: ${command} Button TextField`);
     process.exitCode = help ? 0 : 2;
     return;
   }
 
-  const names = new Set(components.map(({ name }) => name.toLowerCase()));
   const requested = new Set();
   const unknownNames = [];
   for (const input of remaining) {
-    const target = normalizeComponentName(input);
-    if (input.startsWith('-') || !names.has(target)) unknownNames.push(input);
-    else requested.add(target);
+    const component = !input.startsWith('-') && lookupComponent(components, input);
+    if (component) requested.add(component);
+    else unknownNames.push(input);
   }
 
   if (unknownNames.length) {
@@ -41,7 +46,7 @@ export function printComponentImports(command, components) {
     return;
   }
 
-  const selected = components.filter(({ name }) => requested.has(name.toLowerCase()));
+  const selected = components.filter((component) => requested.has(component));
   const { css, react } = formatComponentImports(selected, includeBase);
   const blocks = cssOnly ? { css } : reactOnly ? { react } : { css, react };
   console.log(json ? JSON.stringify(blocks) : Object.values(blocks).join('\n\n'));

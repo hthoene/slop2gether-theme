@@ -1,5 +1,19 @@
+export const componentNameHelp =
+  'Use a catalog name or its CSS class, such as TextField, s2g-text-field or .s2g-text-field.';
+
 export function normalizeComponentName(query) {
   return query.toLowerCase().replace(/[\s-]+/g, '');
+}
+
+export function lookupComponent(components, query) {
+  const target = normalizeComponentName(query);
+  const named = components.find(({ name }) => name.toLowerCase() === target);
+  if (named) return named;
+
+  const input = query.trim().toLowerCase();
+  const selector = input.startsWith('.') ? input : `.${input}`;
+  const matches = components.filter((component) => component.selector.toLowerCase() === selector);
+  if (matches.length === 1) return matches[0];
 }
 
 function isOneEditAway(input, name) {

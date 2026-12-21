@@ -3,7 +3,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 import aliases from './component-aliases.json' with { type: 'json' };
-import { normalizeComponentName, suggestComponentNames } from './component-names.mjs';
+import {
+  componentNameHelp,
+  lookupComponent,
+  normalizeComponentName,
+  suggestComponentNames,
+} from './component-names.mjs';
 import { componentTokens, themeTokens } from './tokens.mjs';
 
 function printUsage(print, command, usage, example, allowExamples) {
@@ -43,6 +48,7 @@ function printUsage(print, command, usage, example, allowExamples) {
     print(`Example: ${command} --component Card --local padding space`);
     print(`Example: ${command} --component Card --differences surface "#fff"`);
   }
+  print(componentNameHelp);
 }
 
 function readCatalogFormat(args) {
@@ -238,11 +244,11 @@ function printCatalogEntry(component, format, json, root) {
 }
 
 function resolveComponent(components, query, json, example) {
-  const target = normalizeComponentName(query);
-  const component = components.find(({ name }) => name.toLowerCase() === target);
+  const component = lookupComponent(components, query);
   if (!component) {
     const hint =
-      suggestComponentNames(target, components) ?? `Use a single catalog name such as ${example}.`;
+      suggestComponentNames(normalizeComponentName(query), components) ??
+      `Use a single catalog name such as ${example}.`;
     printMatches([], json, `Unknown component. ${hint}`);
   }
   return component;
