@@ -1,0 +1,33 @@
+import { useState } from 'react';
+import { Button, RangeSlider } from '@slop2gether/react';
+import type { Example } from './gallery';
+
+const initialRange = { lower: 50, upper: 180 };
+
+function RangeSliderDemo() {
+  const [range, setRange] = useState(initialRange);
+
+  return (
+    <div className="field-demo">
+      <RangeSlider
+        legend="Nightly price"
+        lowerName="minPrice"
+        upperName="maxPrice"
+        max={250}
+        step={5}
+        value={range}
+        formatValue={(price) => `$${price}`}
+        onValueChange={setRange}
+      />
+      <div className="row">
+        <Button onClick={() => setRange({ lower: 125, upper: 125 })}>Set both to $125</Button>
+      </div>
+    </div>
+  );
+}
+
+export default {
+  group: 'Choices',
+  render: RangeSliderDemo,
+  icon: 'M2 12h2 M10 12h4 M20 12h2 M4 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M14 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+} satisfies Example;
