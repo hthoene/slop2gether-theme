@@ -1,11 +1,38 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button, FileInput, FormField, SegmentedControl, Select } from '@slop2gether/react';
 import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
+import { portrait } from './portrait';
 
 const maxFileSize = 2_500_000;
 const maxTotalSize = 3_000_000;
 
+function addSamples(field: HTMLInputElement | null) {
+  if (!field) return;
+  const image = new Image();
+  image.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 96;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => {
+      if (!blob || !field.isConnected) return;
+      const photo = new File([blob], 'Portrait.png', { type: blob.type });
+      const samples = new DataTransfer();
+      samples.items.add(photo);
+      samples.items.add(photo);
+      samples.items.add(new File(['Sample notes'], 'Notes.txt', { type: 'text/plain' }));
+      field.files = samples.files;
+      field.focus();
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  };
+  image.src = portrait;
+}
+
 export function FileInputDemo() {
+  const attachments = useRef<HTMLInputElement>(null);
   const [locale, setLocale] = useState('en-US');
   const [units, setUnits] = useState('decimal');
   const showFileSize = locale !== 'hidden';
@@ -52,10 +79,11 @@ export function FileInputDemo() {
         label="Attachments"
         hint={
           `Nonempty PDF or PNG files, up to ${perFile} each and ${total} total. ` +
-          'Add a file twice to try the duplicate filter. Files stay on your device.'
+          'The samples include two copies of a PNG and an invalid text file. Files stay on your device.'
         }
       >
         <FileInput
+          ref={attachments}
           {...sizeProps}
           showTotalSize={showFileSize}
           showRemainingSize={showFileSize}
@@ -82,7 +110,8 @@ export function FileInputDemo() {
           formatError="Choose a PDF or PNG file."
         />
       </FormField>
-      <div>
+      <div className="row">
+        <Button onClick={() => addSamples(attachments.current)}>Add 3 sample files</Button>
         <Button type="reset">Clear both file fields</Button>
       </div>
     </form>
