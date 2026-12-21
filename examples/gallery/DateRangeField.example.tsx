@@ -9,21 +9,24 @@ function isWeekend(date: string) {
 function DateRangeFieldDemo() {
   const [range, setRange] = useState({ start: '2027-06-11', end: '2027-06-14' });
   const [weekdaysOnly, setWeekdaysOnly] = useState(true);
+  const [limited, setLimited] = useState(true);
 
   return (
     <div className="field-demo">
       <DateRangeField
         legend="Reporting period through June 30, 2027"
         hint={
-          weekdaysOnly
-            ? 'Start and end on weekdays. The period can include weekends.'
+          limited
+            ? 'Both dates and any weekends count toward the 7-day limit.'
             : 'Choose a period or edit either date.'
         }
         max="2027-06-30"
+        maxDays={limited ? 7 : undefined}
         isDateDisabled={weekdaysOnly ? isWeekend : undefined}
         presets={[
           { label: 'Fri–Mon', start: '2027-06-11', end: '2027-06-14' },
           { label: 'Sat–Mon', start: '2027-06-12', end: '2027-06-14' },
+          { label: 'Fri–Thu', start: '2027-06-11', end: '2027-06-17' },
           { label: 'Mon–Sun', start: '2027-06-14', end: '2027-06-20' },
           { label: 'Full month', start: '2027-06-01', end: '2027-06-30' },
         ]}
@@ -39,6 +42,10 @@ function DateRangeFieldDemo() {
             checked={weekdaysOnly}
             onChange={(event) => setWeekdaysOnly(event.currentTarget.checked)}
           />
+        </label>
+        <label className="row">
+          Limit to 7 days
+          <Switch checked={limited} onChange={(event) => setLimited(event.currentTarget.checked)} />
         </label>
         <Button onClick={() => setRange({ start: range.end, end: range.start })}>Swap dates</Button>
       </div>
