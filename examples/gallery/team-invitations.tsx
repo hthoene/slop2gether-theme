@@ -47,17 +47,14 @@ function useInvitations(initialEmails: string[]) {
     if (!draft) return;
     const editor = event.currentTarget.querySelector<HTMLInputElement>('li input');
     if (editor) {
-      setPending('Save or cancel the open edit first.');
+      setPending('Finish or cancel the open edit first.');
       editor.focus();
       return;
     }
-    const text = draft.value.trim();
+    const text = draft.value.trim().toLowerCase();
     if (text) {
-      setPending(
-        emails.includes(text)
-          ? 'Already added. Clear the entry to continue.'
-          : 'Add or clear the address first.',
-      );
+      const duplicate = emails.some((email) => email.toLowerCase() === text);
+      setPending(duplicate ? null : 'Add or clear the address first.');
       draft.focus();
       return;
     }
@@ -93,10 +90,12 @@ function RecipientField({
       <TagInput
         ref={input}
         editable
+        ignoreCase
+        duplicateMessage="This address is already listed."
         pasteLines
         pasteFeedback={({ added, duplicates }) =>
           duplicates.length
-            ? `${added.length} added. Already listed: ${duplicates.join(', ')}`
+            ? `${added.length} added. Skipped duplicates: ${duplicates.join(', ')}`
             : `${added.length} added`
         }
         tagsLabel="Recipients"
