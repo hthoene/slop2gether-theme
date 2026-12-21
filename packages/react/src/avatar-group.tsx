@@ -1,5 +1,5 @@
 import { forwardRef, useId, useLayoutEffect, useRef, useState } from 'react';
-import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 import { Avatar, type AvatarProps } from './avatar.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
@@ -17,6 +17,7 @@ export type AvatarGroupProps = Omit<ControlProps<'div'>, 'children' | 'role'> & 
   availabilityLabels?: AvatarProps['availabilityLabels'];
   maxVisible?: number;
   searchLabel?: string;
+  ignoreAccents?: boolean;
   clearLabel?: string;
   formatResults?: (count: number) => string;
   moreLabel?: (count: number) => string;
@@ -68,11 +69,20 @@ function defaultLabel(count: number) {
   return `+${count} more ${count === 1 ? 'person' : 'people'}`;
 }
 
-type PeopleRowsProps = Pick<AvatarGroupProps, 'people' | 'availabilityLabels'> & {
+type PeopleRowsProps = Pick<AvatarGroupProps, 'people' | 'availabilityLabels' | 'ignoreAccents'> & {
   query?: string;
 };
 
-function PeopleRows({ people, query, availabilityLabels }: PeopleRowsProps) {
+function PeopleRows({ people, query, ignoreAccents, availabilityLabels }: PeopleRowsProps) {
+  function highlight(text: string) {
+    if (!query) return text;
+    return (
+      <Highlight query={query} ignoreAccents={ignoreAccents}>
+        {text}
+      </Highlight>
+    );
+  }
+
   return people.map(({ id, name, detail, src, initials, availability }) => (
     <li key={id}>
       <Avatar
@@ -84,10 +94,8 @@ function PeopleRows({ people, query, availabilityLabels }: PeopleRowsProps) {
         aria-hidden="true"
       />
       <span>
-        <bdi>{query ? <Highlight query={query}>{name}</Highlight> : name}</bdi>
-        {detail && (
-          <bdi data-detail="">{query ? <Highlight query={query}>{detail}</Highlight> : detail}</bdi>
-        )}
+        <bdi>{highlight(name)}</bdi>
+        {detail && <bdi data-detail="">{highlight(detail)}</bdi>}
         {availability && (
           <small data-custom-label={availabilityLabels?.[availability] != null || undefined}>
             {availabilityLabels?.[availability] ?? availability}
@@ -105,7 +113,7 @@ function resultMessage(count: number) {
 
 type PeopleSearchProps = Pick<
   AvatarGroupProps,
-  'label' | 'people' | 'availabilityLabels' | 'clearLabel' | 'formatResults'
+  'label' | 'people' | 'availabilityLabels' | 'clearLabel' | 'formatResults' | 'ignoreAccents'
 > & {
   id: string;
   searchLabel: string;
@@ -117,15 +125,16 @@ function PeopleSearch({
   availabilityLabels,
   label,
   searchLabel,
+  ignoreAccents,
   clearLabel,
   formatResults = resultMessage,
 }: PeopleSearchProps) {
   const [value, setValue] = useState('');
   const list = useRef<HTMLUListElement>(null);
   const query = value.trim();
-  const pattern = query && highlightPattern(query);
-  const results = pattern
-    ? people.filter(({ name, detail }) => pattern.test(name) || pattern.test(detail ?? ''))
+  const matcher = query && createHighlightMatcher(query, { ignoreAccents });
+  const results = matcher
+    ? people.filter(({ name, detail }) => matcher.test(name) || matcher.test(detail ?? ''))
     : people;
 
   return (
@@ -149,7 +158,12 @@ function PeopleSearch({
       <div role="status">{query && formatResults(results.length)}</div>
       {results.length > 0 && (
         <ul ref={list} tabIndex={0} aria-label={label}>
-          <PeopleRows people={results} query={query} availabilityLabels={availabilityLabels} />
+          <PeopleRows
+            people={results}
+            query={query}
+            ignoreAccents={ignoreAccents}
+            availabilityLabels={availabilityLabels}
+          />
         </ul>
       )}
     </div>
@@ -164,6 +178,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
     maxVisible = 5,
     moreLabel = defaultLabel,
     searchLabel,
+    ignoreAccents,
     clearLabel,
     formatResults,
     className,
@@ -209,6 +224,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
               availabilityLabels={availabilityLabels}
               label={label}
               searchLabel={searchLabel}
+              ignoreAccents={ignoreAccents}
               clearLabel={clearLabel}
               formatResults={formatResults}
             />

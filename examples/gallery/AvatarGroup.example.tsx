@@ -19,14 +19,15 @@ const people = [
     detail: 'Customer Support',
     availability: 'available',
   },
-  { id: 'elliot', name: 'Elliot Reyes' },
-  { id: 'noor', name: 'Noor Saleh', availability: 'available' },
+  { id: 'jose', name: 'José Reyes', detail: 'Montréal Design' },
+  { id: 'noor', name: 'Noor Saleh', detail: 'San José Support', availability: 'available' },
   { id: 'morgan', name: 'Morgan Lee', availability: 'away' },
-  { id: 'lucas', name: 'Lucas Kim' },
+  { id: 'lucas', name: 'Lucas Kim', detail: 'Montréal Support' },
 ] as const;
 
 function AvatarGroupDemo() {
   const [customLabels, setCustomLabels] = useState(true);
+  const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [limit, setLimit] = useState('7');
   return (
     <>
@@ -49,11 +50,20 @@ function AvatarGroupDemo() {
         />
         Custom availability labels
       </label>
+      <label className="row" style={{ marginBlockStart: 'var(--s2g-space-2)' }}>
+        <Switch
+          checked={ignoreAccents}
+          onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+        />
+        Ignore accents
+      </label>
+      <p>Open the count and search for “Jose” or “Montreal”.</p>
       <div style={{ marginBlockStart: 'var(--s2g-space-4)' }}>
         <strong>Contributors</strong>
         <AvatarGroup
           label="Contributors"
           searchLabel="Name or team"
+          ignoreAccents={ignoreAccents}
           people={people}
           availabilityLabels={customLabels ? availabilityLabels : undefined}
           maxVisible={Number(limit)}
