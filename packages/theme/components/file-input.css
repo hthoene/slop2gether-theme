@@ -24,6 +24,10 @@
       white-space: normal;
       overflow-wrap: anywhere;
       cursor: inherit;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: border-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
     }
 
     &:has(+ ul)::file-selector-button {

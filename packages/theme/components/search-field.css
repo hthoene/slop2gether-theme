@@ -24,6 +24,10 @@
       block-size: var(--s2g-icon-size);
       padding: var(--s2g-space-1);
       border-radius: var(--s2g-radius-pill);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
     }
 
     &:is(:hover, :focus-visible) > svg {

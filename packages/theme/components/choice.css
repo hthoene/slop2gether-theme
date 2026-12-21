@@ -49,6 +49,10 @@
     font: inherit;
     cursor: pointer;
 
+    @media (prefers-reduced-motion: no-preference) {
+      transition: border-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+
     &:enabled:hover {
       border-color: var(--s2g-text-secondary);
     }
