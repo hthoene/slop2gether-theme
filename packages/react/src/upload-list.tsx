@@ -59,6 +59,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   formatByteProgress?: (uploaded: string, total: string) => string;
   firstErrorLabel?: string;
   failedOnlyLabel?: string;
+  largestFirstLabel?: string;
   searchLabel?: string;
   ignoreAccents?: boolean;
   clearLabel?: string;
@@ -120,11 +121,16 @@ function UploadAction({ filenameId, label, onClick }: ActionProps) {
   );
 }
 
+function byteSize({ size }: UploadItem) {
+  return size !== undefined && size >= 0 && Number.isSafeInteger(size) ? size : undefined;
+}
+
 function sumSizes(items: readonly UploadItem[], uploadedOnly = false) {
   let total = 0;
   for (const item of items) {
-    const { size, status } = item;
-    if (size === undefined || size < 0 || !Number.isSafeInteger(size)) return undefined;
+    const { status } = item;
+    const size = byteSize(item);
+    if (size === undefined) return undefined;
     if (!uploadedOnly || status === 'completed') {
       total += size;
     } else if (status === 'uploading' || status === 'paused') {
@@ -285,6 +291,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     formatByteProgress = (uploaded, total) => `${uploaded} of ${total}`,
     firstErrorLabel,
     failedOnlyLabel,
+    largestFirstLabel,
     searchLabel,
     ignoreAccents,
     clearLabel,
@@ -310,12 +317,19 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   },
   ref,
 ) {
+  const [largestFirst, setLargestFirst] = useState(false);
+  const showSort = !!largestFirstLabel?.trim();
+  if (largestFirst && !showSort) setLargestFirst(false);
+  const ordered = largestFirst
+    ? [...items].sort((a, b) => (byteSize(b) ?? -1) - (byteSize(a) ?? -1))
+    : items;
+
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
   const showSearch = !!searchLabel?.trim();
   const term = showSearch ? query.trim() : '';
   const matcher = term && createHighlightMatcher(term, { ignoreAccents });
-  const matches = matcher ? items.filter((item) => matcher.test(item.name)) : items;
+  const matches = matcher ? ordered.filter((item) => matcher.test(item.name)) : ordered;
 
   const [failedOnly, setFailedOnly] = useState(false);
   const filter = useRef<HTMLButtonElement>(null);
@@ -328,7 +342,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     setFailedOnly(false);
   const visible = failedOnly ? failed : matches;
   const emptyUndo = useRef<HTMLButtonElement>(null);
-  const rememberRows = useUndoFocus(items, visible, onUndoRemoval, (restored) => {
+  const rememberRows = useUndoFocus(ordered, visible, onUndoRemoval, (restored) => {
     if (!matches.includes(restored)) setQuery('');
     if (restored.status !== 'failed') setFailedOnly(false);
   });
@@ -443,7 +457,8 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           </FormField>
         </li>
       )}
-      {(showFilter ||
+      {(showSort ||
+        showFilter ||
         showFirstError ||
         onPauseAll ||
         onResumeAll ||
@@ -453,6 +468,15 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
         onClearCanceled ||
         undo) && (
         <li role="presentation">
+          {showSort && (
+            <Button
+              aria-pressed={largestFirst}
+              variant={largestFirst ? 'primary' : 'secondary'}
+              onClick={() => setLargestFirst(!largestFirst)}
+            >
+              {largestFirstLabel}
+            </Button>
+          )}
           {showFilter && (
             <Button
               ref={filter}

@@ -84,6 +84,7 @@ function UploadListDemo() {
         byteProgressLabel="Data uploaded"
         firstErrorLabel="Go to first failed upload"
         failedOnlyLabel="Failed only"
+        largestFirstLabel="Largest first"
         searchLabel="Search by file name (try “resume”)"
         ignoreAccents={ignoreAccents}
         showSizeSummary
