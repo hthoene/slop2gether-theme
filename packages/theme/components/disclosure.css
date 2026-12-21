@@ -14,7 +14,7 @@
     min-block-size: var(--s2g-control-height);
     padding-block: var(--s2g-space-3);
     padding-inline: var(--s2g-disclosure-inset, var(--s2g-space-4));
-    border-radius: var(--s2g-radius-md);
+    border-radius: inherit;
     font-weight: var(--s2g-weight-semibold);
     cursor: pointer;
     list-style: none;
@@ -76,9 +76,17 @@
       flex: none;
       inline-size: 0.5em;
       block-size: 0.5em;
-      border-right: var(--s2g-focus-width) solid currentColor;
-      border-bottom: var(--s2g-focus-width) solid currentColor;
+      border-right: var(--s2g-border-width) solid currentColor;
+      border-bottom: var(--s2g-border-width) solid currentColor;
       transform: translateY(-25%) rotate(45deg);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+
+      &::after {
+        transition: transform var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
     }
 
     &:hover {

@@ -175,8 +175,8 @@
     }
 
     &:not([aria-disabled='true'], [aria-current]):hover {
-      background: var(--s2g-surface-sunken);
-      color: var(--s2g-text);
+      background: var(--s2g-accent-soft);
+      color: var(--s2g-accent-text);
 
       @media (prefers-reduced-motion: no-preference) {
         transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);

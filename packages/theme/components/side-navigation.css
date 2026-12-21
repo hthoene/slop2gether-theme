@@ -37,24 +37,37 @@
     }
 
     & > nav {
-      padding-inline-end: var(--s2g-space-4);
+      padding-inline-end: var(--s2g-space-3);
       border-inline-end: var(--s2g-border-width) solid var(--s2g-border);
     }
 
     & > .s2g-dialog {
+      background: var(--s2g-surface);
       inline-size: var(--s2g-dialog-width, 20rem);
     }
 
     & > nav,
     & > .s2g-dialog > nav,
     & nav > .s2g-disclosure > div {
+      container-type: inline-size;
       display: grid;
       gap: var(--s2g-space-1);
       grid-template-columns: minmax(0, 1fr);
     }
 
+    & nav .s2g-sidebar-item {
+      @container (inline-size < 12rem) {
+        padding-inline: var(--s2g-space-2);
+        gap: var(--s2g-space-2);
+
+        & > svg[aria-hidden='true'] {
+          display: none;
+        }
+      }
+    }
+
     & nav > .s2g-disclosure {
-      --s2g-disclosure-inset: var(--s2g-space-2);
+      --s2g-disclosure-inset: var(--s2g-space-3);
 
       border: 0;
       background: transparent;
@@ -62,21 +75,20 @@
       & > summary {
         padding-block: var(--s2g-space-1);
         border-radius: var(--s2g-radius-sm);
-
-        @media (prefers-reduced-motion: no-preference) {
-          &::after {
-            transition: transform var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
-          }
-        }
+        color: var(--s2g-text-secondary);
+        font-size: var(--s2g-font-size-sm);
+        font-weight: var(--s2g-weight-medium);
       }
 
       &:not([open]):has([aria-current='page']) > summary {
-        background: var(--s2g-surface-sunken);
+        background: var(--s2g-accent-soft);
+        color: var(--s2g-accent-text);
+        font-weight: var(--s2g-weight-semibold);
       }
 
       & > div {
         padding-block: var(--s2g-space-1) 0;
-        padding-inline: var(--s2g-space-3) 0;
+        padding-inline: 0;
       }
     }
 
@@ -85,8 +97,8 @@
     }
 
     & > nav > strong {
-      padding-inline: var(--s2g-space-2);
-      margin-block-end: var(--s2g-space-1);
+      padding-inline: var(--s2g-space-3);
+      margin-block-end: var(--s2g-space-2);
     }
   }
 

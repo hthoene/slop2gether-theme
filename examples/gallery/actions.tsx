@@ -51,7 +51,7 @@ export function SidebarDemo() {
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.5"
               strokeLinejoin="round"
             >
               <path d="M3 5h7l2 3h9v12H3z" />

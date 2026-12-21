@@ -2,6 +2,12 @@ import { useState } from 'react';
 import { Disclosure, SidebarItem, SideNavigation, Textarea } from '@slop2gether/react';
 import type { Example } from './gallery';
 
+const folder = (
+  <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+    <path d="M1 3h5l2 2h7v8H1z" strokeLinejoin="round" />
+  </svg>
+);
+
 const active = [
   { id: 'studio', name: 'Studio notes', count: 8 },
   { id: 'events', name: 'Events', count: 3 },
@@ -26,6 +32,7 @@ function SideNavigationDemo() {
     return (
       <SidebarItem
         key={item.id}
+        icon={folder}
         href={'#project-' + item.id}
         aria-current={item === project ? 'page' : undefined}
         aria-label={`${item.name}, ${item.count} notes${dirty ? ', unsaved draft' : ''}`}

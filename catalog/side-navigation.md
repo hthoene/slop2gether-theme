@@ -41,7 +41,9 @@ import { Disclosure, SidebarItem, SideNavigation, Textarea } from '@slop2gether/
 - **Layout** — Below `collapseBelow` (default 480 CSS pixels of container width), a button
   opens the links in a modal panel at the inline start. Adjust `--s2g-side-navigation-width`
   (default `14rem`, capped at 40%) and `--s2g-dialog-width` (default `20rem`) locally.
-  Raise the breakpoint for longer labels or a wider minimum view.
+  Raise the breakpoint for longer labels or a wider minimum view. Below `12rem` of space inside
+  the navigation, rows hide decorative SVGs marked `aria-hidden="true"` to keep labels and
+  counts readable. Keep essential information in the text.
 - **Groups** — Use plain links, or wrap related links in a Disclosure. Set `open` on the
   group containing the initial page and omit `name` so groups toggle independently. Tap
   a summary or focus it and press Enter or Space. Tab skips links in closed groups.
