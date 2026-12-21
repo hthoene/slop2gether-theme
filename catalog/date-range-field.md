@@ -81,6 +81,10 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
   `endPickerLabel` to distinguish the opening buttons and dialogs, and `closeLabel` for both
   close buttons. Changing language keeps both drafts. In HTML set `lang` on each input and
   pass distinct opening labels to `connectDateField`.
+- Pass [DateField](date-field.md) `validationMessages` to translate format, minimum, maximum
+  and unavailable date errors on both inputs. In HTML pass the same messages in both connections.
+  An end date error takes precedence over a range error for form validation. Keep using
+  `orderError`, `minDaysError`, `maxDaysError` and `disabledDateError` for the range itself.
 - Both calendars use the same `weekStartsOn` and `showWeekNumbers` props in React.
   In HTML pass the same options to both connections. The default follows the locale and
   hides week numbers. Enable `showWeekNumbers` with `weekStartsOn={1}` for ISO weeks.

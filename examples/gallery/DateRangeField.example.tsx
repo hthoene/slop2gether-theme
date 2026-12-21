@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Button, DateRangeField, Switch } from '@slop2gether/react';
+import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
 import { useDatePickerLanguage } from './date-picker-language';
 import { useDatePickerWeeks } from './date-picker-weeks';
 import { ChoiceForm } from './choices';
@@ -46,6 +47,12 @@ function DateRangeFieldDemo() {
   const [checkInterior, setCheckInterior] = useState(false);
   const [minimum, setMinimum] = useState(true);
   const [limited, setLimited] = useState(true);
+  const errorId = useId();
+  const max = '2027-06-30';
+  const isDateDisabled = weekdaysOnly ? isWeekend : undefined;
+  const { error } = getDateLimits({ max }, isDateDisabled, options.validationMessages);
+  const startError = error(range.start);
+  const endError = error(range.end);
 
   return (
     <div className="field-demo">
@@ -89,10 +96,11 @@ function DateRangeFieldDemo() {
               {...options}
               {...(german ? germanRange : englishRange)}
               showEventList
-              max="2027-06-30"
+              max={max}
+              aria-describedby={startError || endError ? errorId : undefined}
               minDays={minimum ? 3 : undefined}
               maxDays={limited ? 7 : undefined}
-              isDateDisabled={weekdaysOnly ? isWeekend : undefined}
+              isDateDisabled={isDateDisabled}
               checkInteriorDates={checkInterior}
               presets={[
                 { label: german ? 'Fr–Mo' : 'Fri–Mon', start: '2027-06-11', end: '2027-06-14' },
@@ -112,6 +120,20 @@ function DateRangeFieldDemo() {
               value={range}
               onValueChange={setRange}
             />
+            {startError || endError ? (
+              <div id={errorId} lang={options.lang} className="s2g-form-field">
+                {startError && (
+                  <div className="s2g-form-field-error">
+                    {german ? germanRange.startLabel : 'Start date'}: {startError}
+                  </div>
+                )}
+                {endError && (
+                  <div className="s2g-form-field-error">
+                    {german ? germanRange.endLabel : 'End date'}: {endError}
+                  </div>
+                )}
+              </div>
+            ) : null}
             <Button
               disabled={readOnly}
               onClick={() => setRange({ start: range.end, end: range.start })}

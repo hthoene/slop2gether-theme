@@ -9,6 +9,8 @@ import {
 import { classes, type ControlProps } from './control.js';
 import { FieldActions } from './field-actions.js';
 
+export type { DateValidationMessages } from '@slop2gether/theme/components/date-field.mjs';
+
 export type DatePreset = { label: string; date: string };
 
 export type DateFieldProps = Omit<
@@ -76,6 +78,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       isDateDisabled,
       pickerLabel,
       validationError,
+      validationMessages,
       presets,
       clearLabel,
       closeLabel,
@@ -91,6 +94,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
     useEffect(
       () =>
         connectDateField(input.current!, pickerLabel, isDateDisabled, {
+          validationMessages,
           closeLabel,
           todayLabel,
           dayMarker,
@@ -101,6 +105,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       [
         pickerLabel,
         closeLabel,
+        validationMessages,
         props.lang,
         props.form,
         isDateDisabled,

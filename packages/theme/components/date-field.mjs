@@ -2,7 +2,7 @@ import { calendarMonth, localCalendarDate } from './calendar.mjs';
 import { connectCalendarNavigation } from './calendar-navigation.mjs';
 import { connectPopover } from './popover.mjs';
 
-const disabledDates = new WeakMap();
+const fieldRules = new WeakMap();
 
 export function isCalendarDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false;
@@ -10,21 +10,36 @@ export function isCalendarDate(value) {
   return Number.isFinite(time) && new Date(time).toISOString().startsWith(value);
 }
 
-export function getDateLimits(input, isDateDisabled = disabledDates.get(input)) {
+export function getDateLimits(
+  input,
+  isDateDisabled = fieldRules.get(input)?.isDateDisabled,
+  messages = fieldRules.get(input)?.validationMessages,
+) {
   const min = isCalendarDate(input.min) ? input.min : undefined;
   const max = isCalendarDate(input.max) ? input.max : undefined;
   const base = min ?? (isCalendarDate(input.defaultValue) ? input.defaultValue : '1970-01-01');
   const step = Number(input.step);
   function error(date) {
     if (!date) return '';
-    if (!isCalendarDate(date)) return 'Enter a valid date in YYYY-MM-DD format.';
-    if (min && date < min) return `Choose a date on or after ${min}.`;
-    if (max && date > max) return `Choose a date on or before ${max}.`;
+    if (!isCalendarDate(date)) {
+      return messages?.invalidFormat?.trim() || 'Enter a valid date in YYYY-MM-DD format.';
+    }
+    if (min && date < min) {
+      return messages?.min?.(min)?.trim() || `Choose a date on or after ${min}.`;
+    }
+    if (max && date > max) {
+      return messages?.max?.(max)?.trim() || `Choose a date on or before ${max}.`;
+    }
     const days = (Date.parse(date) - Date.parse(base)) / 86400000;
     if (step > 0 && days % step !== 0) {
-      return `Choose a date in steps of ${step} days from ${base}.`;
+      return (
+        messages?.step?.(step, base)?.trim() ||
+        `Choose a date in steps of ${step} days from ${base}.`
+      );
     }
-    if (isDateDisabled?.(date)) return 'This date is unavailable. Choose another date.';
+    if (isDateDisabled?.(date)) {
+      return messages?.unavailable?.trim() || 'This date is unavailable. Choose another date.';
+    }
     return '';
   }
   return { min, max, error };
@@ -214,7 +229,10 @@ export function validateDateField(input, error = input.dataset.s2gDateError ?? '
 }
 
 export function connectDateField(input, pickerLabel, isDateDisabled, calendarOptions) {
-  if (isDateDisabled) disabledDates.set(input, isDateDisabled);
+  fieldRules.set(input, {
+    isDateDisabled,
+    validationMessages: calendarOptions?.validationMessages,
+  });
   const { trigger, panel } = createPicker(input, pickerLabel, calendarOptions?.closeLabel);
   const form = input.form;
   function validate() {
@@ -253,7 +271,7 @@ export function connectDateField(input, pickerLabel, isDateDisabled, calendarOpt
     input.removeEventListener('keydown', shortcut);
     form?.removeEventListener('reset', reset);
     disconnect();
-    disabledDates.delete(input);
+    fieldRules.delete(input);
     trigger.remove();
     panel.remove();
     input.setCustomValidity('');

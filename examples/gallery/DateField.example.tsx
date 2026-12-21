@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DateField, FormField, Switch } from '@slop2gether/react';
-import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
+import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
 import { useDatePickerLanguage } from './date-picker-language';
 import { useDatePickerWeeks } from './date-picker-weeks';
 import type { Example } from './gallery';
@@ -22,6 +22,11 @@ const visitDates = [
   { label: 'Fair · Jul 1', date: '2027-07-01', event: 'Summer fair', germanEvent: 'Sommerfest' },
 ];
 
+const germanVisits = visitDates.map(({ date, germanEvent }) => ({
+  date,
+  label: `${germanEvent} · ${date.slice(8)}.${date.slice(5, 7)}.`,
+}));
+
 function germanVisitEvent(date: string) {
   return visitDates.find((visit) => visit.date === date)?.germanEvent;
 }
@@ -41,16 +46,22 @@ function DateFieldDemo() {
   const [date, setDate] = useState('2027-06-11');
   const [limited, setLimited] = useState(false);
   const [excludeClosed, setExcludeClosed] = useState(true);
-  const format = limited
-    ? 'June 1–30, 2027 (YYYY-MM-DD).'
+  const [alternate, setAlternate] = useState(false);
+  const limits = {
+    min: limited || alternate ? '2027-06-01' : undefined,
+    max: limited ? '2027-06-30' : undefined,
+    step: alternate ? 2 : undefined,
+  };
+  const isDateDisabled = excludeClosed ? isClosed : undefined;
+  const { error } = getDateLimits(limits, isDateDisabled, options.validationMessages);
+  const period = german ? '1.–30. Juni 2027 (JJJJ-MM-TT).' : 'June 1–30, 2027 (YYYY-MM-DD).';
+  const prompt = german
+    ? 'JJJJ-MM-TT eingeben oder den Kalender öffnen.'
     : 'Type YYYY-MM-DD or open the calendar.';
-  let error = null;
-  if (isCalendarDate(date)) {
-    if (limited && !date.startsWith('2027-06-'))
-      error = 'Choose a date in June 2027 or turn off the limit.';
-    else if (excludeClosed && isClosed(date))
-      error = 'This date is unavailable. Choose another weekday.';
-  }
+  const format = limited ? period : prompt;
+  const closed = german
+    ? 'Am Wochenende und am 16. Juni 2027 geschlossen.'
+    : 'Closed on weekends and June 16, 2027.';
 
   return (
     <div className="field-demo">
@@ -61,22 +72,22 @@ function DateFieldDemo() {
         Scheduled event
       </span>
       <FormField
-        label={german ? <span lang="de">Besuchsdatum</span> : 'Visit date'}
-        hint={excludeClosed ? `${format} Closed on weekends and June 16, 2027.` : format}
-        error={error}
+        lang={options.lang}
+        label={german ? 'Besuchsdatum' : 'Visit date'}
+        hint={excludeClosed ? `${format} ${closed}` : format}
+        error={error(date)}
       >
         <DateField
           {...weeks.options}
           {...options}
           pickerLabel={german ? 'Kalender für Besuchsdatum öffnen' : undefined}
           name="visit"
-          clearLabel="Clear date"
-          presets={visitDates}
+          clearLabel={german ? 'Datum löschen' : 'Clear date'}
+          presets={german ? germanVisits : visitDates}
           showEventList
           dayMarker={german ? germanVisitEvent : visitEvent}
-          isDateDisabled={excludeClosed ? isClosed : undefined}
-          min={limited ? '2027-06-01' : undefined}
-          max={limited ? '2027-06-30' : undefined}
+          {...limits}
+          isDateDisabled={isDateDisabled}
           value={date}
           onChange={(event) => setDate(event.currentTarget.value)}
         />
@@ -91,6 +102,13 @@ function DateFieldDemo() {
       <label className="row">
         Limit dates
         <Switch checked={limited} onChange={(event) => setLimited(event.currentTarget.checked)} />
+      </label>
+      <label className="row">
+        Every other day from June 1, 2027
+        <Switch
+          checked={alternate}
+          onChange={(event) => setAlternate(event.currentTarget.checked)}
+        />
       </label>
     </div>
   );
