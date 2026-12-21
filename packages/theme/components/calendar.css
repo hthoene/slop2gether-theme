@@ -210,6 +210,10 @@
     font-size: var(--s2g-font-size-sm);
     font-weight: var(--s2g-weight-medium);
     overflow-wrap: anywhere;
+
+    &[data-range-conflict] {
+      min-block-size: 2lh;
+    }
   }
 
   &:has(> button + button) {
