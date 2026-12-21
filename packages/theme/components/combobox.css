@@ -1,5 +1,7 @@
 @import './text-field.css';
 @import './highlight.css';
+@import './button.css';
+@import './keyboard-shortcut.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-combobox {
   --_s2g-toggle-width: max(
@@ -132,7 +134,13 @@
     }
 
     &[data-state='error'] {
+      gap: var(--s2g-space-2);
       color: var(--s2g-danger);
+
+      & > .s2g-button {
+        justify-self: start;
+        flex-wrap: wrap;
+      }
     }
   }
 

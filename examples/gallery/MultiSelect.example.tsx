@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Button, FormField, MultiSelect, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
@@ -64,13 +64,6 @@ const speakers = [
   { value: 'sl', label: 'Sam Lee', group: 'Facilitators' },
 ];
 
-async function searchSpeakers(query: string) {
-  const term = query.toLowerCase();
-  await new Promise((resolve) => setTimeout(resolve, term.length === 3 ? 1200 : 550));
-  if (term === 'error') throw new Error('Speaker search unavailable');
-  return speakers.filter(({ label }) => label.toLowerCase().includes(term));
-}
-
 const topicLimit = 7;
 const speakerLimit = 2;
 
@@ -87,9 +80,16 @@ function MultiSelectDemo() {
   ]);
   const [guests, setGuests] = useState<string[]>([]);
   const [lastQuery, setLastQuery] = useState('');
-  const loadSpeakers = useCallback((query: string) => {
+  const failedOnce = useRef(false);
+  const loadSpeakers = useCallback(async (query: string, signal: AbortSignal) => {
     setLastQuery(query);
-    return searchSpeakers(query);
+    const term = query.toLowerCase();
+    await new Promise((resolve) => setTimeout(resolve, term.length === 3 ? 1200 : 550));
+    if (term === 'error' || (term === 'sam' && !failedOnce.current && !signal.aborted)) {
+      if (term === 'sam') failedOnce.current = true;
+      throw new Error('Speaker search unavailable');
+    }
+    return speakers.filter(({ label }) => label.toLowerCase().includes(term));
   }, []);
 
   return (
@@ -138,7 +138,7 @@ function MultiSelectDemo() {
         label="Guest speakers"
         hint={
           !readOnly && guests.length < speakerLimit
-            ? 'Try “Lee” for a conflict, “Maya” twice for both cities, “zzz” for no results or “error” for a failure.'
+            ? '“Sam” fails once. Tap Retry or press Enter. Try “Lee” for a conflict or “Maya” for both cities.'
             : undefined
         }
       >
@@ -152,7 +152,7 @@ function MultiSelectDemo() {
           debounceMs={300}
           loadingMessage="Searching speakers…"
           emptyMessage="No more matches. Try another name."
-          errorMessage="Speaker search failed. Try another name."
+          errorMessage="Speaker search failed."
           value={guests}
           onValueChange={setGuests}
           name="speakers"

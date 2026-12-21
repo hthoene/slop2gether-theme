@@ -7,6 +7,7 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
+import { Button } from './button.js';
 import {
   enabledIndex,
   ResultOptions,
@@ -18,6 +19,7 @@ import {
   type ResultsSnapshot,
 } from './combobox-options.js';
 import { classes, type ControlProps } from './control.js';
+import { KeyboardShortcut } from './keyboard-shortcut.js';
 import { TextField, type TextFieldProps } from './text-field.js';
 
 export type { ComboboxOption } from './combobox-options.js';
@@ -187,7 +189,8 @@ function navigate(event: KeyboardEvent<HTMLInputElement>, controls: Controls) {
       break;
     case 'Enter':
       if (!open) return;
-      if (matches[active]) choose(matches[active]);
+      if (controls.results?.retry) controls.results.retry();
+      else if (matches[active]) choose(matches[active]);
       break;
     case 'ArrowDown':
     case 'ArrowUp': {
@@ -221,6 +224,12 @@ function Results({ controls, labels }: { controls: Controls; labels: ResultLabel
       </div>
       <div role="status" data-state={state}>
         {resultMessage(results, labels)}
+        {results?.retry && (
+          <Button tabIndex={-1} aria-keyshortcuts="Enter" onClick={results.retry}>
+            {labels.retryLabel ?? 'Retry'}
+            <KeyboardShortcut keys={['Enter']} />
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -277,6 +286,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     minQueryMessage = `Type at least ${minQueryLength} characters to search.`,
     loadingMessage,
     errorMessage,
+    retryLabel,
     loadOptions,
     options,
     value,
@@ -294,6 +304,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     minQueryMessage,
     loadingMessage,
     errorMessage,
+    retryLabel,
   };
   const { input, listId, open, close, show } = controls;
   useImperativeHandle(ref, () => input.current!, []);

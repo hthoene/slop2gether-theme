@@ -247,7 +247,8 @@ the abort signal to your data source. Only the current search can update the sug
   onValueChange={setSelected}
   loadingMessage="Searching topics…"
   emptyMessage="No more matches. Try another topic."
-  errorMessage="Topic search failed. Try again."
+  errorMessage="Topic search failed."
+  retryLabel="Retry search"
 />
 ```
 
@@ -259,6 +260,8 @@ the abort signal to your data source. Only the current search can update the sug
   pausing sends a single request after 300 ms of inactivity. Deleting back to “de” cancels
   the timer or request and clears suggestions while keeping selections. Local filtering
   ignores both settings.
+- After a failure, press Enter or tap the button labelled by `retryLabel` to repeat the
+  same search immediately. Focus stays in the field and the selected chips remain in place.
 - MultiSelect hides selected IDs from both lists and keeps their labels, descriptions and
   submitted values through loading, new results, empty searches and errors. Removing a choice
   makes it eligible again.

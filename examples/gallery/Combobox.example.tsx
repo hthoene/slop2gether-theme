@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Combobox, FormField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
@@ -35,23 +35,24 @@ const destinations = [
   { value: 'VIE', label: 'Vienna International', group: 'Central Europe' },
 ];
 
-async function searchAirports(query: string) {
-  const term = query.toLowerCase();
-  // Let shorter searches finish later to exercise out-of-order responses.
-  await new Promise((resolve) => setTimeout(resolve, term.length === 2 ? 1200 : 550));
-  if (term === 'error') throw new Error('Airport search unavailable');
-  return destinations.filter(
-    ({ label, value }) => label.toLowerCase().includes(term) || value.toLowerCase().includes(term),
-  );
-}
-
 function ComboboxDemo() {
   const [departure, setDeparture] = useState('PDX');
   const [destination, setDestination] = useState('');
   const [lastQuery, setLastQuery] = useState('');
-  const loadAirports = useCallback((query: string) => {
+  const failedOnce = useRef(false);
+  const loadAirports = useCallback(async (query: string, signal: AbortSignal) => {
     setLastQuery(query);
-    return searchAirports(query);
+    const term = query.toLowerCase();
+    // Let shorter searches finish later to exercise out-of-order responses.
+    await new Promise((resolve) => setTimeout(resolve, term.length === 2 ? 1200 : 550));
+    if (term === 'error' || (term === 'paris' && !failedOnce.current && !signal.aborted)) {
+      if (term === 'paris') failedOnce.current = true;
+      throw new Error('Airport search unavailable');
+    }
+    return destinations.filter(
+      ({ label, value }) =>
+        label.toLowerCase().includes(term) || value.toLowerCase().includes(term),
+    );
   }, []);
 
   return (
@@ -74,7 +75,8 @@ function ComboboxDemo() {
       <p role="status">Departure code: {departure || 'None selected'}</p>
       <p>
         Try “London” in either field to see why Gatwick is unavailable. Destination searches start
-        after a 300 ms pause. Try “JFK”, “zzz” for no matches or “error” for a failed search.
+        after a 300 ms pause. Try “Paris” for a one-time failure, then press Enter or tap Retry. Try
+        “zzz” for no matches.
       </p>
       <p>Last airport request: {lastQuery || 'None'}</p>
       <FormField label="Destination airport">
@@ -84,7 +86,7 @@ function ComboboxDemo() {
           minQueryLength={2}
           debounceMs={300}
           loadingMessage="Searching airports…"
-          errorMessage="Airport search failed. Try another city or code."
+          errorMessage="Airport search failed."
           value={destination}
           onValueChange={setDestination}
           clearLabel="Clear destination airport"

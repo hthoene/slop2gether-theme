@@ -24,6 +24,7 @@ type Suggestions = {
   groups: { name: string; options: readonly ComboboxOption[]; start: number }[];
   terms?: string[];
   state?: 'too-short' | 'loading' | 'error';
+  retry?: () => void;
 };
 
 export type ResultsSnapshot = Suggestions & { active: number; query?: string };
@@ -99,11 +100,13 @@ export function useSuggestions(
   const term = query?.trim();
   const tooShort = loadOptions && minQueryLength > 1 && isTooShort(term ?? '', minQueryLength);
   const input = debounceMs > 0 ? query : term;
-  const request = useMemo(() => {
+  const search = useMemo(() => {
     const text = input?.trim();
     if (!loadOptions || !text || tooShort) return;
     return { loadOptions, text, debounceMs };
   }, [input, loadOptions, tooShort, debounceMs]);
+  const [retry, setRetry] = useState<{ original: typeof search; request: typeof search }>();
+  const request = retry && retry.original === search ? retry.request : search;
   const [response, setResponse] = useState<Suggestions & { request: typeof request }>();
 
   useEffect(() => {
@@ -130,7 +133,12 @@ export function useSuggestions(
 
   if (tooShort) return { ...groupSuggestions(term ? [] : options), state: 'too-short' };
   if (!request) return localSuggestions(options, term, searchMode);
-  return response?.request === request ? response : { matches: [], groups: [], state: 'loading' };
+  if (response?.request !== request) return { matches: [], groups: [], state: 'loading' };
+  if (response.state !== 'error') return response;
+  return {
+    ...response,
+    retry: () => setRetry({ original: search, request: { ...request, debounceMs: 0 } }),
+  };
 }
 
 export function enabledIndex(matches: readonly ComboboxOption[], start: number, step: 1 | -1) {
@@ -208,6 +216,7 @@ export type ResultLabels = {
   minQueryMessage?: string;
   loadingMessage?: string;
   errorMessage?: string;
+  retryLabel?: string;
   emptyMessage?: string;
 };
 
@@ -215,7 +224,6 @@ export function resultMessage(results: Suggestions | undefined, labels: ResultLa
   if (results?.state === 'too-short') return labels.minQueryMessage;
   if (!results || results.matches.length) return null;
   if (results.state === 'loading') return labels.loadingMessage ?? 'Loading suggestions…';
-  if (results.state === 'error')
-    return labels.errorMessage ?? 'Could not load suggestions. Try again.';
+  if (results.state === 'error') return labels.errorMessage ?? 'Could not load suggestions.';
   return labels.emptyMessage ?? 'No matches. Try a different search.';
 }
