@@ -6,6 +6,7 @@ const initialRange = { lower: 50, upper: 180 };
 
 function RangeSliderDemo() {
   const [showBounds, setShowBounds] = useState(true);
+  const [showMarks, setShowMarks] = useState(true);
   const [range, setRange] = useState(initialRange);
   const [clip, setClip] = useState({ lower: 20, upper: 50 });
 
@@ -19,6 +20,7 @@ function RangeSliderDemo() {
         max={60}
         step={5}
         showBounds={showBounds}
+        marks={showMarks ? [15, 30, 45] : undefined}
         minSpan={15}
         maxSpan={30}
         value={clip}
@@ -33,6 +35,7 @@ function RangeSliderDemo() {
         max={250}
         step={5}
         showBounds={showBounds}
+        marks={showMarks ? [125] : undefined}
         value={range}
         formatValue={(price) => `$${price}`}
         onValueChange={setRange}
@@ -42,6 +45,13 @@ function RangeSliderDemo() {
         <Switch
           checked={showBounds}
           onChange={(event) => setShowBounds(event.currentTarget.checked)}
+        />
+      </label>
+      <label className="row">
+        Mark 15 s intervals and $125
+        <Switch
+          checked={showMarks}
+          onChange={(event) => setShowMarks(event.currentTarget.checked)}
         />
       </label>
       <div className="row">

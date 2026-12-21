@@ -1,3 +1,15 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight'])
+  :is(.s2g-slider, .s2g-range-scale)
+  > [data-marks]
+  > i {
+  position: absolute;
+  margin-inline-start: calc(-1 * var(--s2g-border-width));
+  inline-size: calc(2 * var(--s2g-border-width));
+  block-size: var(--s2g-space-2);
+  border-radius: var(--s2g-radius-pill);
+  background: var(--s2g-text-secondary);
+}
+
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-slider {
   display: grid;
   grid-template-columns: minmax(0, 1fr) fit-content(50%);
@@ -57,13 +69,7 @@
       }
 
       & > i {
-        position: absolute;
         inset-block-start: calc(50% + var(--thumb) / 2 + var(--s2g-border-width));
-        margin-inline-start: calc(-1 * var(--s2g-border-width));
-        inline-size: calc(2 * var(--s2g-border-width));
-        block-size: var(--s2g-space-2);
-        border-radius: inherit;
-        background: var(--s2g-text-secondary);
       }
     }
 
