@@ -41,6 +41,7 @@ type MenuEntry = ActionMenuItem | ActionMenuRadioGroup;
 export type ActionMenuProps = Omit<ControlProps<'div'>, 'children'> & {
   label: string;
   iconOnly?: boolean;
+  ignoreAccents?: boolean;
   items: readonly MenuEntry[];
   onAction: (value: string) => void;
   shortcutLabels?: KeyboardShortcutProps['labels'];
@@ -174,6 +175,7 @@ function useMenu(disabled: boolean, items: readonly MenuEntry[]) {
 function navigate(
   event: KeyboardEvent<HTMLDivElement>,
   { close, back, enter, search }: ReturnType<typeof useMenu>,
+  ignoreAccents?: boolean,
 ) {
   if (event.defaultPrevented || event.nativeEvent.isComposing) return;
   if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -218,6 +220,7 @@ function navigate(
         event,
         search.current,
         (item) => item.firstChild?.nodeValue,
+        ignoreAccents,
       );
   }
   event.preventDefault();
@@ -327,7 +330,17 @@ function renderCommand(
 }
 
 export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function ActionMenu(
-  { label, iconOnly, items, onAction, shortcutLabels, disabled = false, className, ...props },
+  {
+    label,
+    iconOnly,
+    ignoreAccents,
+    items,
+    onAction,
+    shortcutLabels,
+    disabled = false,
+    className,
+    ...props
+  },
   ref,
 ) {
   const id = useId();
@@ -345,7 +358,7 @@ export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function A
         role="menu"
         aria-labelledby={parent ? undefined : id}
         aria-label={parent?.label}
-        onKeyDown={(event) => navigate(event, controls)}
+        onKeyDown={(event) => navigate(event, controls, ignoreAccents)}
         onBlur={(event) => {
           const target = event.relatedTarget;
           if (target && target !== button.current && !event.currentTarget.contains(target)) {
