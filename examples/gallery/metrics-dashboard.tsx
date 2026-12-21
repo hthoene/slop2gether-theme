@@ -7,9 +7,11 @@ import {
   type MetricProps,
   ResponsiveGrid,
   SegmentedControl,
+  SettingRow,
   SortableHeader,
   type SortDirection,
   Stack,
+  Switch,
 } from '@slop2gether/react';
 
 type Channel = { source: string; visits: number; orders: number };
@@ -107,16 +109,41 @@ function channelRows(channels: Channel[], sort?: Sort): ChannelRow[] {
 
 type ChannelChartProps = {
   label: string;
+  previous?: Period;
   periods: Period[];
   rows: ChannelRow[];
 };
 
-function ChannelChart({ label, periods, rows }: ChannelChartProps) {
+function chartData(
+  label: string,
+  rows: ChannelRow[],
+  metric: (typeof chartMetrics)[number]['id'],
+  previous?: Period,
+) {
+  const items = rows.map((row) => ({ id: row.source, label: row.source, value: row[metric] }));
+  if (!previous) return { items };
+
+  const values = new Map(channelRows(previous.channels).map((row) => [row.source, row[metric]]));
+  return {
+    series: [
+      { label, items },
+      {
+        label: previous.label,
+        items: items.map(({ id, label }) => ({ id, label, value: values.get(id) ?? null })),
+      },
+    ],
+  };
+}
+
+function ChannelChart({ label, previous, periods, rows }: ChannelChartProps) {
   const [selected, setSelected] = useState('orders');
+  const [compare, setCompare] = useState(false);
   const metric = chartMetrics.find(({ id }) => id === selected);
   if (!metric) return null;
 
   const heading = `${metric.label} by source`;
+  const baseline = compare ? previous : undefined;
+  const months = baseline ? `${label} and ${baseline.label}` : label;
   const max = Math.max(
     0,
     ...periods.flatMap(({ channels }) => channelRows(channels).map((row) => row[metric.id] ?? 0)),
@@ -131,15 +158,21 @@ function ChannelChart({ label, periods, rows }: ChannelChartProps) {
           value={metric.id}
           onValueChange={setSelected}
         />
+        <SettingRow
+          label="Compare with previous month"
+          description={previous ? undefined : 'No earlier month available.'}
+        >
+          <Switch
+            disabled={!previous}
+            checked={Boolean(baseline)}
+            onChange={(event) => setCompare(event.currentTarget.checked)}
+          />
+        </SettingRow>
         <BarChart
-          aria-label={`${heading} · ${label}`}
+          {...chartData(label, rows, metric.id, baseline)}
+          aria-label={`${heading} · ${months}`}
           max={max}
           formatValue={metric.format}
-          items={rows.map((row) => ({
-            id: row.source,
-            label: row.source,
-            value: row[metric.id],
-          }))}
         />
       </Stack>
     </Card>
@@ -198,6 +231,7 @@ export function MetricsDashboard({ periods }: { periods: Period[] }) {
   const period = periods[index];
   if (!period) return null;
 
+  const previous = periods[index - 1];
   const rows = channelRows(period.channels, sort);
 
   return (
@@ -211,9 +245,9 @@ export function MetricsDashboard({ periods }: { periods: Period[] }) {
           onValueChange={setSelected}
         />
       </Stack>
-      <PeriodMetrics period={period} previous={periods[index - 1]} />
+      <PeriodMetrics period={period} previous={previous} />
       <ResponsiveGrid style={{ '--s2g-grid-min-width': '27rem' }}>
-        <ChannelChart label={period.label} periods={periods} rows={rows} />
+        <ChannelChart label={period.label} previous={previous} periods={periods} rows={rows} />
         <ChannelTable label={period.label} rows={rows} sort={sort} onSort={setSort} />
       </ResponsiveGrid>
     </Stack>
