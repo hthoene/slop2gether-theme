@@ -30,6 +30,7 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     maxDays?: number;
     maxDaysError?: string;
     required?: boolean;
+    readOnly?: DateFieldProps['readOnly'];
     min?: string;
     max?: string;
     isDateDisabled?: DateFieldProps['isDateDisabled'];
@@ -77,10 +78,13 @@ function getRangeDetails(
 
 function RangePresets({
   presets,
+  readOnly,
   rules,
   value,
   onValueChange,
-}: Pick<DateRangeFieldProps, 'presets' | 'value' | 'onValueChange'> & { rules: RangeRules }) {
+}: Pick<DateRangeFieldProps, 'presets' | 'readOnly' | 'value' | 'onValueChange'> & {
+  rules: RangeRules;
+}) {
   if (!presets?.length) return null;
   const current = presets.findIndex(({ start, end }) => start === value.start && end === value.end);
 
@@ -93,7 +97,7 @@ function RangePresets({
         return (
           <Button
             key={label}
-            disabled={disabled}
+            disabled={readOnly || disabled}
             variant={active ? 'primary' : 'secondary'}
             aria-current={active || undefined}
             onClick={() => onValueChange({ start, end })}
@@ -125,6 +129,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
         ? 'Choose the same start and end date.'
         : `Choose up to ${maxDays} calendar days, including both dates.`,
       required,
+      readOnly,
       min,
       max,
       isDateDisabled,
@@ -145,6 +150,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       min,
       max,
       required,
+      readOnly,
       isDateDisabled,
       todayLabel,
       dayMarker,
@@ -166,7 +172,13 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-date-range-field', className)}>
-        <RangePresets presets={presets} rules={rules} value={value} onValueChange={onValueChange} />
+        <RangePresets
+          presets={presets}
+          readOnly={readOnly}
+          rules={rules}
+          value={value}
+          onValueChange={onValueChange}
+        />
         <div className="s2g-date-range-inputs">
           <FormField label={startLabel}>
             <DateField

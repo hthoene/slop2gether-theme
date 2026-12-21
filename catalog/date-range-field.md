@@ -132,6 +132,10 @@ and `orderError` to localize the text. Use `required` for both dates and indicat
 Pass `min` and `max` to limit both calendars. Equal dates count as one day.
 The ref, `disabled` and group attributes target the fieldset. The `form` ID also reaches both inputs.
 
+Set `readOnly` to prevent typing, calendar selection and preset changes. Both dates stay
+focusable and submit under `startName` and `endName`. Switching modes preserves drafts and
+the day count.
+
 Set `dayCount` to show the inclusive calendar day count below the dates for complete, valid
 ranges. Pass a function such as `dayCount={(days) => formatDays(days)}` to return a localized
 label. The formatter receives the same count used for the length limits.

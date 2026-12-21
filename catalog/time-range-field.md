@@ -206,6 +206,9 @@ export function SupportShift() {
 - Set `startLabel`, `endLabel`, `startPickerLabel`, `endPickerLabel`, `orderError` and `overnightHint`
   to customize the text. The ref and `disabled` target the fieldset. The `form` ID, `required`,
   `min`, `max` and `step` (seconds) apply to both inputs. Mark required fields in the legend.
+- Set `readOnly` to prevent typing, stepping, picker selection and preset changes. Both times
+  stay focusable and submit under `startName` and `endName`. Switching modes preserves drafts,
+  the duration and the overnight hint.
 - `disabledTimes` applies to both endpoints. In HTML, set `data-s2g-disabled-times` on both inputs.
   Pickers and arrow keys skip blocked times. Typing one keeps the draft and blocks submission.
   A shift can span a blocked period. Here 22:00 to 06:00 is valid, 22:30 and 23:00 are blocked,
