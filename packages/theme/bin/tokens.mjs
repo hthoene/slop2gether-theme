@@ -123,3 +123,26 @@ export function componentTokensWithImports(component, components, catalog, theme
   });
   return [...local.values(), ...referenced.values()];
 }
+
+export function sharedThemeTokens(selected, components, catalog, includeImports) {
+  const theme = themeTokens();
+  const shared = new Map(Array.from(theme, ([name, values]) => [name, { name, values }]));
+  for (const component of selected) {
+    const tokens = includeImports
+      ? componentTokensWithImports(component, components, catalog, theme)
+      : componentTokens(component, catalog, theme);
+    const used = new Map(tokens.map((token) => [token.name, token]));
+    for (const [name, token] of shared) {
+      if (!used.has(name)) {
+        shared.delete(name);
+      } else if (includeImports) {
+        token.sources ??= [];
+        for (const source of used.get(name).sources) {
+          token.sources.push({ forComponent: component.name, ...source });
+        }
+      }
+    }
+    if (!shared.size) break;
+  }
+  return [...shared.values()];
+}
