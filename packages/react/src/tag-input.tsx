@@ -57,16 +57,33 @@ type TagLabels = {
   cancelLabel?: string;
 };
 
+type TagCountProps = {
+  maxTags?: number;
+  tagCount?: boolean | ((count: number, maxTags: number) => string);
+  unlimitedCountLabel?: (count: number) => string;
+};
+
 export type TagInputProps = EditorProps &
+  TagCountProps &
   Partial<FilterDisclosureOptions> &
   TagLabels &
   TagPasteProps &
   Pick<ControlProps<'input'>, 'name' | 'className' | 'style'> & {
     editable?: boolean;
-    maxTags?: number;
-    tagCount?: boolean | ((count: number, maxTags: number) => string);
     limitMessage?: string;
   };
+
+function formatTagCount(count: number, { maxTags, tagCount, unlimitedCountLabel }: TagCountProps) {
+  if (!tagCount) return;
+  if (maxTags === undefined) {
+    if (unlimitedCountLabel) return unlimitedCountLabel(count);
+    if (tagCount === true) return `${count} ${count === 1 ? 'tag' : 'tags'}`;
+    return;
+  }
+  return typeof tagCount === 'function'
+    ? tagCount(count, maxTags)
+    : `${count} of ${maxTags} ${maxTags === 1 ? 'tag' : 'tags'}`;
+}
 
 function validateTag(
   tag: string,
@@ -446,6 +463,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     undoPasteLabel,
     maxTags,
     tagCount,
+    unlimitedCountLabel,
     maxVisible,
     moreLabel,
     moreWithErrorsLabel,
@@ -482,8 +500,12 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     : showLimit
       ? `${value.length} / ${maxTags}`
       : field.placeholder;
-  const showCount = tagCount && maxTags !== undefined;
-  const descriptions = [field['aria-describedby'], showCount && countId, showLimit && limitId];
+  const count = formatTagCount(value.length, { maxTags, tagCount, unlimitedCountLabel });
+  const descriptions = [
+    field['aria-describedby'],
+    count !== undefined && countId,
+    showLimit && limitId,
+  ];
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
   const { list, duplicateAction } = useTagList({
@@ -528,13 +550,9 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         value={value}
         onValueChange={updateTags}
       />
-      {showCount && (
+      {count !== undefined && (
         <div id={countId} role="status">
-          <bdi>
-            {typeof tagCount === 'function'
-              ? tagCount(value.length, maxTags)
-              : `${value.length} of ${maxTags} ${maxTags === 1 ? 'tag' : 'tags'}`}
-          </bdi>
+          <bdi>{count}</bdi>
         </div>
       )}
       <div aria-live="polite">{list}</div>
