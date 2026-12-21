@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { formatFileSize } from '@slop2gether/theme/components/file-input.mjs';
 import type { ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
 
@@ -21,6 +22,8 @@ export type FileInputProps = FileValidation &
   Omit<ControlProps<'input'>, 'children' | 'type' | 'value' | 'defaultValue' | 'readOnly'> & {
     dropLabel?: string;
     previewImages?: boolean;
+    showFileSize?: boolean;
+    locale?: string;
     removeLabel?: (name: string, index: number) => string;
   };
 
@@ -169,6 +172,8 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
   {
     onChange,
     previewImages,
+    showFileSize,
+    locale,
     removeLabel = (name) => `Remove ${name}`,
     validateAccept,
     maxFileSize,
@@ -213,6 +218,14 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
             {previewImages && file.type.startsWith('image/') && <ImagePreview file={file} />}
             <span id={id}>
               <bdi>{file.name}</bdi>
+              {showFileSize && (
+                <>
+                  {' '}
+                  <bdi className="s2g-file-size" lang={locale}>
+                    {formatFileSize(file.size, locale)}
+                  </bdi>
+                </>
+              )}
               {error && (
                 <span className="s2g-file-error" id={`${id}-error`}>
                   {error}

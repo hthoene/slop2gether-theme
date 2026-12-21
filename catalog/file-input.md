@@ -1,6 +1,6 @@
 # FileInput
 
-Use a native file picker with an optional drop zone and local image previews.
+Use a native file picker with an optional drop zone, local image previews and file sizes.
 Load `components/file-input.css` and [FormField](form-field.md) styles with the base.
 
 ```html
@@ -15,7 +15,9 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
     </div>
   </form>
 </div>
-<script>
+<script type="module">
+  import { formatFileSize } from '@slop2gether/theme/components/file-input.mjs';
+
   const picker = document.getElementById('attachments');
   const names = document.createElement('ul');
   names.setAttribute('role', 'list');
@@ -56,7 +58,13 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
           image.src = URL.createObjectURL(file);
           item.append(image);
         }
-        item.append(name);
+        const details = document.createElement('span');
+        const size = document.createElement('bdi');
+        size.className = 's2g-file-size';
+        size.lang = 'en-US';
+        size.textContent = formatFileSize(file.size, size.lang);
+        details.append(name, ' ', size);
+        item.append(details);
         if (picker.multiple) {
           const remove = document.createElement('button');
           remove.type = 'button';
@@ -90,11 +98,18 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
 - **States** — Use `disabled` to prevent changes. For required files, set `required` and mark
   the label accordingly. Provide a specific FormField error and retain the selection on failure.
 
+## File sizes
+
+Use `formatFileSize(file.size, locale)` to display bytes through petabytes in steps of 1,000.
+It uses [formatNumber](formatted-number.md) with the runtime locale by default. Keep the size
+in its own `bdi` so it can wrap below the filename. To hide sizes, append just `name` to the item.
+Compare limits against `file.size` in bytes because the display rounds to two decimal places.
+
 ## Local image previews
 
 The example uses a local object URL for each file with an `image/*` MIME type. Keep the filename
 visible and use empty alt text for the thumbnail. If decoding fails or the type is missing,
-show the name alone. Preview availability does not affect validation or form data.
+omit the thumbnail. Preview availability does not affect validation or form data.
 
 Call `clearPreviews()` before removing the example from the page. Omit the image block for a
 text-only list. Set `--s2g-file-preview-size` on the wrapper to change the square thumbnail size
@@ -164,6 +179,8 @@ export function Attachments() {
         name="attachments"
         multiple
         previewImages
+        showFileSize
+        locale="en-US"
         accept=".pdf,.png,application/pdf,image/png"
         validateAccept
         maxFileSize={2_000_000}
@@ -182,6 +199,9 @@ localize their accessible names. The index starts at zero.
 
 Set `previewImages` to show local thumbnails beside filenames for single or multiple selections.
 FileInput releases the object URLs on removal, replacement, reset, disabling previews or unmount.
+
+Set `showFileSize` to display each file's size next to its name. Change `locale` to reformat
+the selection in place. Sizes are hidden by default.
 
 Both checks are optional. Set `validateAccept` to enforce the comma-separated `accept` hints.
 A filename extension, MIME type or wildcard such as `image/*` can match, ignoring case. Include
