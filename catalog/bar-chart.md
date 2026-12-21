@@ -37,13 +37,17 @@ above the minimum. Set each row's numeric value and repeat it as visible text wi
 ```
 
 For a missing reading, replace the numeric style with `data-missing` on the row (on the `dd`
-for grouped bars). Provide a visible label. A dashed line replaces the track and target marker.
+for grouped bars). Provide a visible label. A dashed line replaces the track and any target markers.
 Keep measured zeros numeric so they retain the empty track and any target marker.
 
 For a shared goal, set `--s2g-bar-chart-target-value` on the list and include it in the scale.
 Use a leading `div[data-target]` for the label and formatted value so screen readers announce
 the goal once. Keep each reading in the last `bdi` of its `dd` to draw the marker on every bar,
 including grouped bars. Omit the target row and variable to hide the goal.
+
+For a band, set `--s2g-bar-chart-target-lower` and `--s2g-bar-chart-target-upper` on the list.
+Include both limits in the scale. Add a `div[data-target-range]` with the label and both
+formatted limits before the readings. The band and the single target work together or separately.
 
 For signed data, set a negative `--s2g-bar-chart-min`. Positive values extend from zero toward
 the inline end and negative values toward the inline start. Keep the sign in the text. The
@@ -60,8 +64,17 @@ consistent order so the comparison still works without color.
     class="s2g-bar-chart"
     data-grouped
     aria-label="Monthly change in visits by source"
-    style="--s2g-bar-chart-min: -400; --s2g-bar-chart-max: 1000"
+    style="
+      --s2g-bar-chart-min: -400;
+      --s2g-bar-chart-max: 1000;
+      --s2g-bar-chart-target-lower: 300;
+      --s2g-bar-chart-target-upper: 700;
+    "
   >
+    <div data-target-range>
+      <dt><bdi>Target range</bdi></dt>
+      <dd><bdi>+300 visits</bdi> – <bdi>+700 visits</bdi></dd>
+    </div>
     <div>
       <dt><bdi>Email newsletter</bdi></dt>
       <dd data-series="1" style="--s2g-bar-chart-value: -320">
@@ -111,6 +124,7 @@ export function TrafficChange() {
   return (
     <BarChart
       aria-label="Monthly change in visits by source"
+      targetRange={{ label: 'Target range', lower: 300, upper: 700 }}
       series={[
         {
           label: 'April',
@@ -138,6 +152,10 @@ export function TrafficChange() {
 - Pass `target={{ label, value }}` with either data format. A finite target extends the scale
   when needed and uses the same `formatValue` as readings. Nonfinite targets are ignored.
   Set `--s2g-bar-chart-target` to change the color of the markers and the sample beside the label.
+- Pass `targetRange={{ label, lower, upper }}` to highlight a shared interval. Both limits
+  extend the scale as needed and use `formatValue`. The chart ignores ranges unless both
+  limits are finite and `lower < upper`. Set `--s2g-bar-chart-target-range` to change the
+  band and its legend sample.
 - Pass `null` for a missing reading. Nonfinite values and categories absent from a series
   also display `missingLabel` (default `No data`). These readings do not affect the scale.
   Only finite values, including zero, go through `formatValue`. An empty array renders nothing.
