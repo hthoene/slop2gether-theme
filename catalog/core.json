@@ -122,7 +122,7 @@
     },
     {
       "name": "ErrorSummary",
-      "useWhen": "Group errors by field under a heading and jump to controls in other tabs, collapsed panels or closed sections without losing edits.",
+      "useWhen": "Group errors by field under a heading. Jump to controls in other tabs, collapsed panels or closed sections, or disable jumps while keeping links focusable.",
       "selector": ".s2g-error-summary",
       "spec": "error-summary.md"
     },
