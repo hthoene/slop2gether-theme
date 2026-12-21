@@ -41,7 +41,7 @@ export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     endName?: string;
     allowOvernight?: boolean;
     checkInteriorTimes?: boolean;
-    disabledTimeError?: string;
+    disabledTimeError?: string | ((time: string, reason: string | undefined) => string);
     minMinutes?: number;
     minMinutesError?: string;
     maxMinutes?: number;
@@ -50,6 +50,8 @@ export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     overnightHint?: string;
     duration?: boolean | ((milliseconds: number) => string);
   };
+
+const defaultDisabledTimeError = 'Choose a range without unavailable times.';
 
 function durationLabel(milliseconds: number) {
   if (!milliseconds) return 'Duration: 0 min';
@@ -74,7 +76,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       endName,
       allowOvernight = false,
       checkInteriorTimes,
-      disabledTimeError = 'Choose a range without unavailable times.',
+      disabledTimeError = defaultDisabledTimeError,
       minMinutes,
       minMinutesError = `Choose a range of at least ${minMinutes} ${minMinutes === 1 ? 'minute' : 'minutes'}.`,
       maxMinutes,
@@ -97,12 +99,10 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
     ref,
   ) {
     const messageId = useId();
+    const limits = { min, max, step, disabledTimes };
     const fieldProps = {
+      ...limits,
       form: group.form,
-      min,
-      max,
-      step,
-      disabledTimes,
       disabledReason,
       required,
       readOnly,
@@ -111,7 +111,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
     };
     const [stepBase] = useState(value);
     const rules = {
-      ...fieldProps,
+      ...limits,
       stepBase,
       allowOvernight,
       checkInteriorTimes,
@@ -119,14 +119,23 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       maxMinutes,
     };
     const range = { ...value, ...rules };
-    const details = getTimeRangeDetails(range);
-    const { state } = details;
+    const details = getTimeRangeDetails({
+      ...range,
+      disabledReason: typeof disabledTimeError === 'function' ? disabledReason : undefined,
+    });
+    const { state, disabledTime } = details;
     const getEmptyPickerTime = () => getTimeRangeSuggestion(range);
     let error = '';
     if (state === 'orderError') error = orderError;
     if (state === 'tooShort') error = minMinutesError;
     if (state === 'tooLong') error = maxMinutesError;
-    if (state === 'disabledTime') error = disabledTimeError;
+    if (disabledTime) {
+      error =
+        typeof disabledTimeError === 'string'
+          ? disabledTimeError
+          : disabledTimeError(disabledTime, details.disabledReason).trim() ||
+            defaultDisabledTimeError;
+    }
     function describe({ state, durationMs }: typeof details) {
       const format = typeof duration === 'function' ? duration : durationLabel;
       const hint = state === 'overnight' ? overnightHint : '';

@@ -38,8 +38,8 @@ const translations: Partial<Record<string, PickerTranslation>> = {
       orderError: 'Das Ende darf nicht vor dem Beginn liegen.',
       minMinutesError: 'Wähle eine Schicht von mindestens 4 Stunden.',
       maxMinutesError: 'Wähle eine Schicht von höchstens 8 Stunden.',
-      disabledTimeError:
-        'Die Schicht überschneidet sich mit einer Sperrzeit. Wähle eine andere Schicht.',
+      disabledTimeError: (time, reason) =>
+        `${reason ?? time}. Wähle eine Schicht außerhalb dieser Sperrzeit.`,
     },
     validationMessages: {
       invalidFormat: 'Gib die Uhrzeit im 24-Stunden-Format ein, zum Beispiel 09:30.',
@@ -72,7 +72,7 @@ const translations: Partial<Record<string, PickerTranslation>> = {
       orderError: 'اختر وقت انتهاء لا يسبق وقت البدء.',
       minMinutesError: 'اختر مناوبة لا تقل عن 4 ساعات.',
       maxMinutesError: 'اختر مناوبة لا تزيد على 8 ساعات.',
-      disabledTimeError: 'تتداخل المناوبة مع وقت غير متاح. اختر مناوبة أخرى.',
+      disabledTimeError: (time, reason) => `${reason ?? time}. اختر مناوبة لا تتداخل مع هذا الوقت.`,
     },
     validationMessages: {
       invalidFormat: 'أدخل الوقت بنظام 24 ساعة، مثل 09:30.',

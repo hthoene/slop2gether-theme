@@ -56,10 +56,19 @@ export function getTimeRangeDetails(range) {
   }
   const valid = available(from, stepBase?.start) && available(to, stepBase?.end);
   if (valid && range.checkInteriorTimes) {
-    const overlaps = blocks.some(([start, end]) =>
-      overnight ? end > from || start < to : end > from && start < to,
-    );
-    if (overlaps) return { state: 'disabledTime', durationMs: null };
+    // With both endpoints available, the first conflict starts inside the range.
+    const first =
+      blocks.find(([start]) => start > from && (overnight || start < to)) ??
+      (overnight && blocks.find(([start]) => start < to));
+    if (first) {
+      const [time] = first;
+      return {
+        state: 'disabledTime',
+        durationMs: null,
+        disabledTime: formatExact(time),
+        disabledReason: sharedReason({ blocks }, time, time, range.disabledReason),
+      };
+    }
   }
   return { state: overnight ? 'overnight' : null, durationMs: valid ? duration : null };
 }
@@ -80,7 +89,7 @@ export function getTimeRangeSuggestion(range) {
   for (const offset of range.allowOvernight ? [0, forward ? day : -day] : [0]) {
     const time = nearest((forward ? low : high) - offset, low - offset, high - offset);
     if (time === null) continue;
-    const value = format(time, time % second ? 1 : time % minute ? second : minute);
+    const value = formatExact(time);
     // A blocked interior in the shortest range also blocks every longer range.
     const { durationMs } = getTimeRangeDetails({ ...range, [missing]: value });
     return durationMs === null ? undefined : value;
@@ -97,6 +106,10 @@ function format(time, precision) {
   const seconds = digits(Math.floor((time % minute) / second));
   const fraction = precision === 1 ? '.' + digits(time % second, 3) : '';
   return hours + ':' + minutes + (precision < minute ? ':' + seconds + fraction : '');
+}
+
+function formatExact(time) {
+  return format(time, time % second ? 1 : time % minute ? second : minute);
 }
 
 function disabledBlocks(exclusions) {
@@ -177,8 +190,8 @@ function sharedReason({ blocks, nearest, ranges }, start, end, reasonFor) {
   for (const [from, to, token] of blocks) {
     if (from > end) break;
     if (to <= start) continue;
-    // Only consider blocked instants on the original step grid.
-    if (nearest(start, Math.max(start, from), Math.min(end, to - 1), ranges) === null) continue;
+    // Interior conflicts include instants between steps, so they omit the grid.
+    if (nearest?.(start, Math.max(start, from), Math.min(end, to - 1), ranges) === null) continue;
     const reason = reasonFor(token)?.trim();
     if (!reason || (shared && shared !== reason)) return;
     shared = reason;

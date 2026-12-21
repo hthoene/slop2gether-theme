@@ -268,9 +268,16 @@ export function SupportShift() {
   Hover, tap or focus an explained option without changing the suggested range or duration.
 - Set `checkInteriorTimes` to reject shifts that cross a blocked instant or interval, including
   across midnight and between steps. This disables the Overnight preset above. Manual entries
-  stay editable, with an error on the end field that blocks submission. Use `disabledTimeError`
-  to translate it. In HTML, pass `checkInteriorTimes: true` to `getTimeRangeDetails` to receive
-  the `disabledTime` state and a null duration for overlaps.
+  stay editable, with an error on the end field that blocks submission.
+- Pass a fixed message or a formatter to `disabledTimeError`, for example
+  `disabledTimeError={(time, reason) => [time, reason ?? 'Unavailable'].join(' · ')}`.
+  The first blocked time is counted from the start, so 22:30 comes before the night break
+  in the example above. Seconds and milliseconds appear when needed. The reason is undefined
+  unless all blocks covering that instant share the same nonblank `disabledReason` text.
+  A blank formatter result falls back to the default error.
+- In HTML, pass `checkInteriorTimes: true` and an optional `disabledReason` function to
+  `getTimeRangeDetails`. On an interior conflict it returns the `disabledTime` state, a null
+  duration, the first blocked time in `disabledTime` and the shared reason in `disabledReason`.
 - Tab between inputs and clock buttons. Use Up and Down to step, Set to apply a picker choice
   and Escape to dismiss it. See [TimeField](time-field.md) for formats and step rules.
 - Adjust `--s2g-time-range-gap` and `--s2g-time-range-min-width` on the group to tune spacing

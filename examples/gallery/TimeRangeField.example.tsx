@@ -75,8 +75,8 @@ function TimeRangeFieldDemo() {
       </label>
       {picker.control}
       <span>
-        Open the end time picker to see the shortest available shift. Type 22:30 or 00:15 in either
-        field to see why that time is unavailable.
+        Set the end to 02:00, then turn on “Check the entire shift” to find the first conflict. Type
+        22:30 or 00:15 in either field to check that time alone.
       </span>
       <ChoiceForm label="Time range mode">
         {(readOnly) => (
@@ -99,7 +99,9 @@ function TimeRangeFieldDemo() {
             presets={presets}
             {...limits}
             checkInteriorTimes={checkInterior}
-            disabledTimeError="This shift overlaps a blocked time. Choose a different shift."
+            disabledTimeError={(time, reason) =>
+              `${reason ?? time}. Choose a shift that avoids this time.`
+            }
             startName="from"
             endName="to"
             allowOvernight={overnight}

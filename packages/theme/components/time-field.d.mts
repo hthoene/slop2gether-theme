@@ -6,6 +6,7 @@ type TimeRangeOptions = TimeConstraints & {
   end: string;
   allowOvernight?: boolean;
   checkInteriorTimes?: boolean;
+  disabledReason?: DisabledReason;
   minMinutes?: number;
   maxMinutes?: number;
 };
@@ -23,6 +24,8 @@ export function getTimeRangeState(
 export function getTimeRangeDetails(range: TimeRangeOptions): {
   state: ReturnType<typeof getTimeRangeState>;
   durationMs: number | null;
+  disabledTime?: string;
+  disabledReason?: string;
 };
 
 export function getTimeRangeSuggestion(range: TimeRangeOptions): string | undefined;
