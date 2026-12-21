@@ -71,10 +71,15 @@ label and the cross activate the same action. Load `components/active-filters.cs
   label in each button name. Include the field in the label if two values could look alike.
 - **Fixed filters** — Use static text with `data-fixed`. Include the fixed status in the text
   so it is available without the lock icon. Keep these criteria in the query when clearing.
+- **Long lists** — Place a button with `aria-expanded` inside a `<li role="none">` after the
+  initial filters. Include the number of hidden filters in its collapsed label. Insert the extra
+  filters after the button when expanded. Keep the full set in the query and clear all optional
+  filters even when some are hidden.
 - **Keyboard** — Tab and Shift+Tab move between buttons. Enter or Space activates a button.
-  After removal, focus the next removable filter or the previous one at the end. Skip fixed
-  filters and the clear button. Return focus to the search or filter control after clearing
-  or removing the last optional filter.
+  After removal, focus the next removable filter or the previous one at the end. Include a filter
+  that just became visible. Skip fixed filters and the clear button. Focus the disclosure if
+  all remaining removable filters are hidden. Return focus to the search or filter control after
+  clearing or removing the last optional filter.
 - **States** — Update the query and results after removal. Hide the clear button when only fixed
   filters remain. Omit an empty list. Announce changing result counts with `role="status"`.
 - **Layout** — Filters wrap across rows. Keep the span so long labels can wrap beside the
@@ -100,6 +105,7 @@ export function TaskFilters() {
       <ActiveFilters
         aria-label="Active task filters"
         filters={filters}
+        maxVisible={2}
         onRemove={(id) => setFilters(filters.filter((filter) => filter.id !== id))}
         onClearAll={setFilters}
         emptyFocusRef={search}
@@ -113,6 +119,11 @@ Use a unique, stable string `id` per filter. `onRemove` receives that ID. Mark p
 criteria with `fixed: true`. Pass `onClearAll` to show a clear button while any filter is
 removable. It receives the remaining fixed filters in order (an empty array if none are fixed)
 without calling `onRemove`. Store that array and reset any separate search terms.
+
+Set `maxVisible` to a positive integer to show the first few filters in order, counting fixed
+filters too. Omit it to show the full list. The toggle appears only when the limit is exceeded.
+Use `moreLabel(count)` to translate “Show 3 more filters” and `collapseLabel` for “Show fewer filters”.
+Clearing the list also resets the expanded state.
 
 Use `fixedLabel` and `removeLabel` to format “Fixed: …” and “Remove filter: …” from each filter.
 `clearAllLabel` overrides “Clear optional filters” or, without fixed filters, “Clear all filters”.
