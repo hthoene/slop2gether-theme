@@ -37,6 +37,10 @@
       "types": "./dist/button.d.ts",
       "import": "./dist/button.js"
     },
+    "./copy-button": {
+      "types": "./dist/copy-button.d.ts",
+      "import": "./dist/copy-button.js"
+    },
     "./action-menu": {
       "types": "./dist/action-menu.d.ts",
       "import": "./dist/action-menu.js"
