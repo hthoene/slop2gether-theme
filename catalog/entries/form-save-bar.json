@@ -1,0 +1,6 @@
+{
+  "name": "FormSaveBar",
+  "useWhen": "Show unsaved changes in a form and let people save or discard their edits.",
+  "selector": ".s2g-form-save-bar",
+  "spec": "form-save-bar.md"
+}
