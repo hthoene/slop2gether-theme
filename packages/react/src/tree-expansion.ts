@@ -5,6 +5,8 @@ export type TreeViewItem = {
   id: string;
   label: string;
   icon?: ReactNode;
+  count?: number | string | null;
+  countLabel?: string;
   selectable?: boolean;
   children?: readonly TreeViewItem[];
 };

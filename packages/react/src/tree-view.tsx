@@ -73,7 +73,7 @@ type TreeState = ReturnType<typeof useTreeState>;
 
 function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0): ReactNode {
   return items.map((item) => {
-    const { id, label, icon, children } = item;
+    const { id, label, icon, count, children } = item;
     const match = state.filter?.matches.has(id);
     const branch = state.filter ? state.filter.branches.has(id) : children?.length;
     if (state.filter && !match && !branch) return null;
@@ -86,6 +86,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
         data-id={id}
         onKeyDown={(event) => navigate(event, item, state)}
         aria-label={label}
+        aria-description={count == null ? undefined : (item.countLabel ?? String(count))}
         aria-expanded={open}
         aria-selected={item.selectable === false ? undefined : state.selected === id}
         tabIndex={state.tabStop === id ? 0 : -1}
@@ -105,6 +106,11 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
           <span>
             <bdi>{match ? <Highlight query={state.query.trim()}>{label}</Highlight> : label}</bdi>
           </span>
+          {count != null && (
+            <bdi className="s2g-tree-count" aria-hidden="true">
+              {count}
+            </bdi>
+          )}
         </div>
         {open && children && <ul role="group">{renderItems(children, state, depth + 1)}</ul>}
       </li>
