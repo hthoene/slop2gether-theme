@@ -1,6 +1,6 @@
 {
   "name": "CommandPalette",
-  "useWhen": "Search actions by group, label, description, visible disabled reason, keywords or shortcut in any order. Highlight matches in headings, labels, descriptions and reasons. Show single or multi-step shortcuts. Pin commands above recent commands. Pin or unpin results without leaving search. Clear history without removing pins. Count matching and available commands. Skip disabled commands in search. Reach every pin with one tab stop and the arrow keys.",
+  "useWhen": "Search actions by group, label, description, visible disabled reason, keywords or shortcut in any order. Optionally ignore accents in text while keeping shortcut keys exact. Highlight matches in headings, labels, descriptions and reasons. Show single or multi-step shortcuts. Pin commands above recent commands. Pin or unpin results without leaving search. Clear history without removing pins. Count matching and available commands. Skip disabled commands in search. Reach every pin with one tab stop and the arrow keys.",
   "selector": ".s2g-command-palette",
   "spec": "command-palette.md"
 }

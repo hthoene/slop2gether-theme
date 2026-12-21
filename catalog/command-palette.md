@@ -206,6 +206,11 @@ Use `description` for a short second line that distinguishes similar commands. S
 “show delivery” highlights “Show” in both labels and “delivery” in both descriptions.
 Keep synonyms that do not need to be displayed in `keywords`.
 
+Set `ignoreAccents` to match “cafe” with “Café” in labels, group headings, descriptions,
+keywords and visible disabled reasons. Highlights keep the original spelling. You can combine
+text and shortcuts, as in “cafe Alt+2”. Shortcut keys and spoken names always retain their
+accents. By default, accents matter in all fields.
+
 Pass `pinnedValues` and `recentValues` in display order. With an empty or whitespace-only query,
 pinned commands appear above recent commands, then ungrouped actions and the usual groups follow.
 The first occurrence wins within and across both lists. Unknown values are ignored and disabled

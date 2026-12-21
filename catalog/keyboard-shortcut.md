@@ -94,3 +94,7 @@ Each query word must match part of a field, a whole key, a word in its spoken na
 combination like `⌘+K` or `Command+K`. Order and case do not matter. For the sequence
 above, try `⌘+K ⌘+C` or `Command + K then Command + C`. The [CommandPalette](command-palette.md)
 uses the same search. Use `search.terms` with [Highlight](highlight.md) for matching text.
+
+Use `createShortcutSearch(query, labels, { ignoreAccents: true })` to ignore accents in
+text fields only. Pass the same `ignoreAccents` setting to `Highlight`. Key symbols, spoken
+names and separators still require the original accents.

@@ -1,4 +1,7 @@
-import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
+import {
+  createHighlightMatcher,
+  type HighlightOptions,
+} from '@slop2gether/theme/components/highlight.mjs';
 
 export type KeyCombination = readonly string[];
 export type Shortcut = KeyCombination | readonly KeyCombination[];
@@ -47,23 +50,27 @@ function shortcutTerms(
   return terms;
 }
 
-export function createShortcutSearch(query: string, labels?: ShortcutLabels) {
+export function createShortcutSearch(
+  query: string,
+  labels?: ShortcutLabels,
+  options?: HighlightOptions,
+) {
   const terms: string[] = query.match(/\S+/g) ?? [];
   const words = terms.includes('+') ? terms.join(' ').replaceAll(' + ', '+').split(' ') : terms;
-  const textOnly =
-    words.length < terms.length ? terms.map((term) => highlightPattern(term)) : undefined;
+  const textTest = (term: string) => createHighlightMatcher(term, options).test;
+  const textOnly = words.length < terms.length ? terms.map(textTest) : undefined;
   const patterns = words.map((term) => ({
-    pattern: highlightPattern(term),
+    test: textTest(term),
     key: term.toLowerCase(),
   }));
 
   function matches(shortcut: Shortcut | undefined, ...fields: string[]) {
-    const inText = (pattern: RegExp) => fields.some((text) => pattern.test(text));
+    const inText = (test: (text: string) => boolean) => fields.some(test);
     if (textOnly?.every(inText)) return true;
 
     let keys: Set<string> | undefined;
-    return patterns.every(({ pattern, key }) => {
-      if (inText(pattern)) return true;
+    return patterns.every(({ test, key }) => {
+      if (inText(test)) return true;
       if (!shortcut) return false;
       keys ??= shortcutTerms(shortcut, labels, words.length > 1);
       return keys.has(key);
