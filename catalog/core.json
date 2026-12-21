@@ -116,7 +116,7 @@
     },
     {
       "name": "FormSteps",
-      "useWhen": "Show progress, optional steps and errors in a form and return to skipped or completed steps.",
+      "useWhen": "Show form progress, optional steps and errors. Allow returns to earlier steps or lock the step buttons while keeping them focusable.",
       "selector": ".s2g-form-steps",
       "spec": "form-steps.md"
     },

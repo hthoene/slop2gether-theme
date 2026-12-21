@@ -38,6 +38,8 @@ technology.
 - For display only, omit the button and keep its contents in the list item. To allow direct
   return, wrap only earlier steps in buttons, including skipped steps and those with errors.
   Keep current and upcoming steps static.
+- To temporarily lock step buttons, set `aria-disabled="true"` on the list and each button.
+  Ignore activation in your click handler and keep the buttons in the tab order.
 - Provide separate Back and Next buttons. Use Tab and Shift+Tab to reach buttons and Enter
   or Space to activate them. Only Next should submit the form.
 - After navigation, focus the new step's heading or first field and include the step number
@@ -77,7 +79,9 @@ function EventProgress() {
 
 `current` is one-based. By default, earlier steps count as completed and later steps as upcoming.
 Pass `onStepChange` to receive the one-based number of an earlier step and update `current`
-in the form. Omit the callback for a display-only list.
+in the form. Omit the callback for a display-only list. Set `aria-disabled` to `true` or
+`"true"` to keep earlier buttons focusable without calling `onStepChange`. The form controls
+Back and Next separately.
 
 List optional steps by their one-based numbers in `optionalSteps`. Current and upcoming steps
 append `labels.optional` (default “Optional”) to their status, including any error text.
