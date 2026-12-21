@@ -73,6 +73,7 @@ function UploadListDemo() {
       <UploadList
         aria-label="Exhibition files"
         progressLabel="Files uploaded"
+        firstErrorLabel="Go to first failed upload"
         showSizeSummary
         binary={units === 'binary'}
         items={items}

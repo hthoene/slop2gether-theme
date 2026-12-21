@@ -33,6 +33,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
       <button class="s2g-button" type="button" aria-disabled="true">
         Clear canceled uploads (0)
       </button>
+      <button class="s2g-button" type="button">Go to first failed upload</button>
     </li>
     <li data-status="paused" tabindex="-1">
       <div>
@@ -53,11 +54,11 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
         Cancel
       </button>
     </li>
-    <li data-status="failed" tabindex="-1">
+    <li data-status="failed" tabindex="-1" aria-labelledby="map" aria-describedby="map-error">
       <div>
         <div role="status" aria-atomic="true">
           <bdi id="map">Workshop map.svg</bdi>
-          <div class="s2g-notice" data-variant="error" role="note">
+          <div id="map-error" class="s2g-notice" data-variant="error" role="note">
             <strong class="s2g-notice-label">Upload failed</strong>
             Connection lost. Try again.
           </div>
@@ -101,6 +102,9 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
   attribute and the percentage span. Wait for confirmation before marking a transfer completed.
 - Place the optional size after the filename in a separate `bdi` so it can wrap independently.
   Use [FileSize](file-size.md) or `formatFileSize` from `@slop2gether/theme/components/file-size.mjs`.
+- Show “Go to first failed upload” only while a file has failed. On activation, focus the first
+  row with `data-status="failed"` in list order. Label the row with its filename and reference
+  the error notice with `aria-describedby`.
 - Put optional batch buttons in a presentational list item before the files.
   Count only matching rows. At zero, set `aria-disabled="true"` and ignore activation to keep
   focus in place. Offer separate actions to clear completed or canceled rows from the view.
@@ -159,6 +163,7 @@ export function ExhibitionUploads({
     <UploadList
       aria-label="Exhibition files"
       progressLabel="Files uploaded"
+      firstErrorLabel="Go to first failed upload"
       showSizeSummary
       items={items}
       onPause={onPause}
@@ -209,6 +214,9 @@ Pass `onRemove` to show a button labeled by `labels.remove` (default “Remove�
 `failed` and `canceled` rows. Filter the supplied ID out of `items` without deleting the file.
 UploadList moves focus to a neighboring row when the focused row disappears. When removing
 the only row, move focus to a nearby control such as the file picker.
+
+Set `firstErrorLabel` to a localized button label to jump to the first failed upload without
+changing any transfers. Canceled uploads are skipped. The button works without batch actions.
 
 Each optional batch action calls its handler once with matching IDs in list order.
 
