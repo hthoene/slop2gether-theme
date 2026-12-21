@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Button, Stack, Switch, TreeView, Typography, type TreeViewItem } from '@slop2gether/react';
+import {
+  Button,
+  SegmentedControl,
+  Stack,
+  Switch,
+  TreeView,
+  Typography,
+  type TreeViewItem,
+} from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function icon(path: string) {
@@ -38,6 +46,16 @@ const issues = [
         icon: folder,
         selectable: false,
         children: [cover, { id: 'map', label: 'Garden map.svg', icon: file, ...comments(0) }],
+      },
+      {
+        id: 'montreal',
+        label: 'Montréal',
+        icon: folder,
+        selectable: false,
+        children: [
+          { id: 'terrace', label: 'Café terrace.jpg', icon: file },
+          { id: 'menu', label: 'Café menu.pdf', icon: file },
+        ],
       },
       { id: 'intro', label: 'Welcome.md', icon: file, ...comments(4) },
     ],
@@ -80,6 +98,8 @@ function filePath(items: readonly TreeViewItem[], id: string): string | undefine
 function TreeViewDemo() {
   const [expanded, setExpanded] = useState(() => new Set(['spring', 'art']));
   const [saved, setSaved] = useState(expanded);
+  const [mode, setMode] = useState('path');
+  const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
   const [selectedId, setSelectedId] = useState(cover.id);
   return (
@@ -87,17 +107,36 @@ function TreeViewDemo() {
       <Typography variant="caption">
         Press <kbd>*</kbd> on “Spring issue” to open it and its sibling folders. Choose “Show
         selection” to return to the selected file. Search for “cover”, collapse all folders and use
-        “Next match” to see your position above the tree. Try “winter cover” for the archived photo.
-        Row counts show unread comments.
+        “Next match” to see your position above the tree. Row counts show unread comments. Turn on
+        “Ignore accents” and try “cafe” by name or “montreal cafe” by path.
       </Typography>
       <label className="row">
         Read-only selection
         <Switch checked={readOnly} onChange={(event) => setReadOnly(event.currentTarget.checked)} />
       </label>
+      <div className="row">
+        <SegmentedControl
+          label="Search by"
+          items={[
+            { value: 'name', label: 'Name' },
+            { value: 'path', label: 'Path' },
+          ]}
+          value={mode}
+          onValueChange={setMode}
+        />
+        <label className="row">
+          Ignore accents
+          <Switch
+            checked={ignoreAccents}
+            onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+          />
+        </label>
+      </div>
       <TreeView
         aria-label="Newsletter files"
         searchLabel="Search files and folders"
-        searchMode="path"
+        searchMode={mode === 'path' ? 'path' : 'name'}
+        ignoreAccents={ignoreAccents}
         matchControls
         formatMatchPosition={(position, total) => `Match ${position} of ${total}`}
         clearLabel="Clear file search"

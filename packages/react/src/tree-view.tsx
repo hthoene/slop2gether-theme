@@ -127,7 +127,15 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
           {open !== undefined && <span data-toggle="" aria-hidden="true" />}
           {icon && <span aria-hidden="true">{icon}</span>}
           <span>
-            <bdi>{highlight ? <Highlight query={highlight}>{label}</Highlight> : label}</bdi>
+            <bdi>
+              {highlight ? (
+                <Highlight query={highlight} ignoreAccents={state.ignoreAccents}>
+                  {label}
+                </Highlight>
+              ) : (
+                label
+              )}
+            </bdi>
           </span>
           {count != null && (
             <bdi className="s2g-tree-count" aria-hidden="true">
@@ -152,6 +160,7 @@ function useTreeState({
   revealSelectionLabel,
   searchLabel,
   searchMode,
+  ignoreAccents,
   clearLabel,
   formatResults = resultMessage,
   formatMatchPosition,
@@ -176,6 +185,7 @@ function useTreeState({
     onExpansionChange,
     searchLabel,
     searchMode,
+    ignoreAccents,
     expansionControls,
   });
   const targets = useTreeSelection(items, view, selected, focus);
