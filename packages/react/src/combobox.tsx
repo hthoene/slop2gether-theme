@@ -212,6 +212,15 @@ function Results({ controls, labels }: { controls: Controls; labels: ResultLabel
   const state = results?.state;
   return (
     <div ref={popup} popover="manual" tabIndex={-1} onMouseDown={(event) => event.preventDefault()}>
+      <div role="status" data-state={state}>
+        {resultMessage(results, labels)}
+        {results?.retry && (
+          <Button tabIndex={-1} aria-keyshortcuts="Enter" onClick={results.retry}>
+            {labels.retryLabel ?? 'Retry'}
+            <KeyboardShortcut keys={['Enter']} />
+          </Button>
+        )}
+      </div>
       <div role="listbox" id={listId} aria-label={listLabel} aria-busy={state === 'loading'}>
         {results && (
           <ResultOptions
@@ -220,15 +229,6 @@ function Results({ controls, labels }: { controls: Controls; labels: ResultLabel
             choose={choose}
             unavailableLabel={labels.unavailableLabel}
           />
-        )}
-      </div>
-      <div role="status" data-state={state}>
-        {resultMessage(results, labels)}
-        {results?.retry && (
-          <Button tabIndex={-1} aria-keyshortcuts="Enter" onClick={results.retry}>
-            {labels.retryLabel ?? 'Retry'}
-            <KeyboardShortcut keys={['Enter']} />
-          </Button>
         )}
       </div>
     </div>
@@ -280,6 +280,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     listLabel,
     unavailableLabel,
     emptyMessage,
+    formatResults,
     searchMode,
     minQueryLength,
     debounceMs,
@@ -301,6 +302,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     listLabel,
     unavailableLabel,
     emptyMessage,
+    formatResults,
     minQueryMessage,
     loadingMessage,
     errorMessage,

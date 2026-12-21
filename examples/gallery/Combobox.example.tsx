@@ -35,6 +35,10 @@ const destinations = [
   { value: 'VIE', label: 'Vienna International', group: 'Central Europe' },
 ];
 
+function formatAirports(total: number, available: number) {
+  return `${total} ${total === 1 ? 'airport' : 'airports'} found · ${available} available`;
+}
+
 function ComboboxDemo() {
   const [departure, setDeparture] = useState('PDX');
   const [destination, setDestination] = useState('');
@@ -69,6 +73,7 @@ function ComboboxDemo() {
           onValueChange={setDeparture}
           clearLabel="Clear departure airport"
           placeholder="Search by city or airport"
+          formatResults={formatAirports}
           listLabel="Departure airports"
         />
       </FormField>
@@ -91,6 +96,7 @@ function ComboboxDemo() {
           onValueChange={setDestination}
           clearLabel="Clear destination airport"
           placeholder="Search by city or airport code"
+          formatResults={formatAirports}
           listLabel="Destination airports"
         />
       </FormField>
