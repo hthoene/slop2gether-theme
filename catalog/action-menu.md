@@ -1,7 +1,7 @@
 # ActionMenu
 
 Keep the primary action visible. Group a short list of related commands under a descriptive
-button. Use Select for choosing a value and links for navigation. Load `base.css` and
+button. Use Select for form values and links for navigation. Load `base.css` and
 `components/action-menu.css` (includes button, divider and shortcut styles), or the full theme.
 
 ```html
@@ -22,6 +22,16 @@ button. Use Select for choosing a value and links for navigation. Load `base.css
       </svg>
     </button>
     <div id="draft-menu" role="menu" aria-labelledby="draft-actions" popover="auto">
+      <div role="group" aria-label="Sort by">
+        <div aria-hidden="true">Sort by</div>
+        <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1">
+          Newest first
+        </button>
+        <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1">
+          Oldest first
+        </button>
+      </div>
+      <hr class="s2g-divider" />
       <button type="button" role="menuitemcheckbox" aria-checked="true" tabindex="-1">
         Show comments
       </button>
@@ -88,6 +98,20 @@ at any level. Keep the label stable. On click, tap, Enter or Space, update the s
 `aria-checked` together. The theme draws the checkmark. Leave focus on the item and the menu
 open so more settings can change. Dismissing the menu keeps those changes.
 
+## Choose one setting
+
+For mutually exclusive settings such as a sort order, put the options in a named `role="group"`
+at any menu level. Use `role="menuitemradio"` and set `aria-checked="true"` on exactly one option
+per group. The theme marks it with a filled dot. Arrow keys move focus without changing selection.
+Click, tap, Enter or Space selects an option, closes the menu and restores focus to the trigger.
+Keep the selection when reopening. Choosing the current option closes without clearing it.
+
+In React, give each group a stable `value`, a visible `label`, an array of `options` and the
+`selectedValue` of one option. Update that value in `onAction` when a different option is chosen.
+The callback receives the option value. Keep values unique across the menu. Options support
+`disabled` and `shortcut`. If the selection is missing, the first option is shown as selected.
+An empty group appears as an unavailable command.
+
 ## Submenus
 
 Keep common commands at the top level. Group related alternatives such as export formats under
@@ -108,6 +132,7 @@ import { useState } from 'react';
 import { ActionMenu } from '@slop2gether/react/action-menu';
 
 export function DraftActions() {
+  const [order, setOrder] = useState('newest');
   const [comments, setComments] = useState(true);
   const [action, setAction] = useState('');
   return (
@@ -116,7 +141,16 @@ export function DraftActions() {
         label="Draft actions"
         style={{ '--s2g-action-menu-width': '15rem' }}
         items={[
-          { value: 'comments', label: 'Show comments', checked: comments },
+          {
+            value: 'order',
+            label: 'Sort by',
+            selectedValue: order,
+            options: [
+              { value: 'newest', label: 'Newest first' },
+              { value: 'oldest', label: 'Oldest first' },
+            ],
+          },
+          { value: 'comments', label: 'Show comments', checked: comments, separatorBefore: true },
           { value: 'duplicate', label: 'Duplicate', separatorBefore: true },
           {
             value: 'export',
@@ -134,7 +168,8 @@ export function DraftActions() {
           },
         ]}
         onAction={(value) => {
-          if (value === 'comments') setComments((visible) => !visible);
+          if (value === 'newest' || value === 'oldest') setOrder(value);
+          else if (value === 'comments') setComments((visible) => !visible);
           else setAction(value);
         }}
       />
