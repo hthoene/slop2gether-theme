@@ -3,9 +3,29 @@
 After installing dependencies at the repository root, run `npm --prefix examples/gallery run build`.
 Serve `examples/gallery/dist/` as a static directory or open its `index.html` directly.
 
-Filter by group and switch between Keynote and Daylight while editing. The width menu caps each
-card at the chosen width. Cards shrink further when space is limited. Reset all restores every
-example, including hidden ones. Reloading also clears the gallery settings.
+The gallery starts in Keynote. Choose **System** to follow your device while editing. Changing
+the device appearance switches between Keynote (dark) and Daylight (light) without resetting
+inputs or filters. Select either theme directly to stop following the device.
+
+Filter by group or search for a component. The width menu caps each card at the chosen width.
+Cards shrink further when space is limited. Reset all restores every example, including hidden
+ones. Reloading also clears the gallery settings.
+
+## Follow the system in another app
+
+With the theme CSS loaded, subscribe to the current mode and subsequent changes. The callback
+receives the same two values used by the variable comparison and token search. It falls back to
+Keynote if media queries are unavailable.
+
+```js
+import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
+
+const stop = watchSystemTheme((mode) => {
+  document.documentElement.dataset.s2gTheme = mode;
+});
+```
+
+Call `stop()` before setting a fixed theme or removing the themed container.
 
 ## Try control transitions
 

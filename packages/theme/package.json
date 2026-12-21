@@ -9,7 +9,9 @@
     "components/*.mjs",
     "components/*.d.mts",
     "components/*.css",
-    "modes/*.css"
+    "modes/*.css",
+    "modes/*.mjs",
+    "modes/*.d.mts"
   ],
   "exports": {
     ".": "./index.css",
@@ -19,6 +21,7 @@
     "./catalog/*.md": "./catalog/*.md",
     "./tokens.css": "./tokens.css",
     "./modes/*.css": "./modes/*.css",
+    "./modes/system.mjs": "./modes/system.mjs",
     "./components/*.css": "./components/*.css",
     "./components/*.mjs": "./components/*.mjs"
   },
