@@ -98,7 +98,7 @@
     },
     {
       "name": "Combobox",
-      "useWhen": "Choose a single option from a long list or load search suggestions as you type.",
+      "useWhen": "Choose a single option from a long list or load grouped search suggestions as you type.",
       "selector": ".s2g-combobox",
       "spec": "combobox.md"
     },

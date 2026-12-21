@@ -8,6 +8,9 @@ export type CalendarOptions = {
 type Heading = { text: string; label: string };
 type Destination = { label: string; date: string; disabled: boolean };
 
+type Choice<T> = Heading & { value: T; disabled: boolean; active: boolean };
+type YearPage = { label: string; disabled: boolean; start: number; value: number };
+
 export function localCalendarDate(date?: Date): string;
 export function calendarMonth(
   cursor: string,
@@ -18,6 +21,17 @@ export function calendarMonth(
   previous: Destination;
   next: Destination;
   move(key: string, rtl?: boolean, shiftKey?: boolean): string | undefined;
+  choices(
+    year?: number,
+    start?: number,
+  ): {
+    label: string;
+    start: number;
+    previous: YearPage;
+    next: YearPage;
+    years: Choice<number>[];
+    months: Choice<string>[];
+  };
   weekdays: Heading[];
   weeks: ((Heading & { date: string; outside: boolean }) | null)[][];
 };

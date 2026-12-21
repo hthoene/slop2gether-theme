@@ -4,14 +4,18 @@ import type { Example } from './gallery';
 
 function DateFieldDemo() {
   const [date, setDate] = useState('2027-06-12');
-  const [limited, setLimited] = useState(true);
+  const [limited, setLimited] = useState(false);
   const outsideJune = limited && date.length === 10 && !date.startsWith('2027-06-');
 
   return (
     <div className="field-demo">
       <FormField
         label="Visit date"
-        hint={limited ? 'June 1–30, 2027 (YYYY-MM-DD)' : 'Type YYYY-MM-DD or open the calendar.'}
+        hint={
+          limited
+            ? 'June 1–30, 2027 (YYYY-MM-DD)'
+            : 'Type YYYY-MM-DD or use the calendar heading to jump to a month and year.'
+        }
         error={outsideJune ? 'Choose a date in June or turn off the limit.' : null}
       >
         <DateField

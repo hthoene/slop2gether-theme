@@ -15,6 +15,16 @@ The width menu caps each card at the chosen width. Cards shrink further when spa
 Reset all restores every example, including hidden ones. Reloading also clears the gallery
 settings except favorites.
 
+## Workspace settings template
+
+Choose **Templates** or open `#example-workspace-settings`. Edit **Profile** and **Alerts**,
+then use **Save all** to update the in-memory settings or **Discard all** to restore the
+last saved values across both tabs. Reset or reload to return to the sample data.
+
+Copy [SettingsPage](settings-page.tsx) from **Code examples** and render it inside your
+themed container with the theme CSS loaded. For persistent settings, replace the sample
+values with your data and update the saved snapshot only after a successful save.
+
 ## Follow the system in another app
 
 With the theme CSS loaded, subscribe to the current mode and subsequent changes. The callback
@@ -57,4 +67,4 @@ export default {
 
 Keep state inside the demo and use public package exports. Run the gallery build to discover
 new files. They appear in filename order after the existing demos in `gallery.tsx`. Leave that
-list unchanged. The gallery uses the manifest for descriptions and only shows catalog entries.
+list unchanged. The gallery reads component descriptions from the manifest.

@@ -1,0 +1,4 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-formatted-number {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readExamples } from '../../packages/theme/bin/search.mjs';
 import { componentTokens } from '../../packages/theme/bin/tokens.mjs';
@@ -29,6 +29,11 @@ if (import.meta.main) {
       },
     ]),
   );
+  examples['Workspace settings'] = {
+    html: [],
+    variables: [],
+    react: [readFileSync(join(import.meta.dirname, 'settings-page.tsx'), 'utf8')],
+  };
   const dist = join(import.meta.dirname, 'dist');
   mkdirSync(dist, { recursive: true });
   writeFileSync(

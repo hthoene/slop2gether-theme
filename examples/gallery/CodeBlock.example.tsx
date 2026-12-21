@@ -1,4 +1,5 @@
-import { CodeBlock } from '@slop2gether/react';
+import { useState } from 'react';
+import { Checkbox, CodeBlock } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const styles = `.workshop-list {
@@ -8,9 +9,24 @@ const styles = `.workshop-list {
 }`;
 
 function CodeBlockDemo() {
+  const [lineNumbers, setLineNumbers] = useState(true);
+
   return (
     <div className="field-demo">
-      <CodeBlock label="styles.css" text={styles} copyButtonProps={{ children: 'Copy CSS' }} />
+      <label className="s2g-choice">
+        <Checkbox
+          checked={lineNumbers}
+          onChange={(event) => setLineNumbers(event.target.checked)}
+        />
+        Line numbers in styles.css
+      </label>
+      <CodeBlock
+        label="styles.css"
+        text={styles}
+        lineNumbers={lineNumbers}
+        defaultWrap
+        copyButtonProps={{ children: 'Copy CSS' }}
+      />
       <CodeBlock
         label="Terminal"
         text="npm exec --offline -- s2g-find-component --example react CodeBlock --json"

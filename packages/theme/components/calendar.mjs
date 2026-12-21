@@ -55,6 +55,52 @@ function monthGrid(first, offset, format, clamp) {
   return { weekdays, weeks };
 }
 
+function pageStart(start) {
+  return Math.min(9999 - 8, Math.max(1, start));
+}
+
+function monthChoices(
+  current,
+  format,
+  clamp,
+  year = current.getUTCFullYear(),
+  start = pageStart(year - 4),
+) {
+  const firstYear = Number(clamp('0001-01-01').slice(0, 4));
+  const lastYear = Number(clamp('9999-12-31').slice(0, 4));
+  const yearLabel = format({ year: 'numeric' });
+  const full = format({ year: 'numeric', month: 'long' });
+  const short = format({ month: 'short' });
+  const offset = (year) => (year - current.getUTCFullYear()) * 12;
+  const label = (year) => yearLabel.format(shift(current, 0, offset(year)));
+
+  function page(step) {
+    const target = year + step;
+    const value = Math.min(lastYear, Math.max(firstYear, target));
+    const disabled = step < 0 ? start <= firstYear : start + 8 >= lastYear;
+    return { label: label(value), disabled, value, start: pageStart(start + step) };
+  }
+  const years = Array.from({ length: 9 }, (_, i) => {
+    const value = start + i;
+    const text = label(value);
+    const disabled = value < firstYear || value > lastYear;
+    return { value, text, label: text, disabled, active: value === year };
+  });
+  const target = new Date(clamp(iso(shift(current, 0, offset(year)))));
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const date = shift(current, 0, offset(year) + i - current.getUTCMonth());
+    const value = clamp(iso(date));
+    return {
+      value,
+      text: short.format(date),
+      label: full.format(date),
+      disabled: value.slice(0, 7) !== iso(date).slice(0, 7),
+      active: i === target.getUTCMonth(),
+    };
+  });
+  return { label: label(year), start, previous: page(-9), next: page(9), years, months };
+}
+
 export function calendarMonth(cursor, options = {}) {
   const { locale, weekStartsOn, min = '0001-01-01', max = '9999-12-31' } = options;
   const format = (fields) =>
@@ -96,6 +142,7 @@ export function calendarMonth(cursor, options = {}) {
     previous: adjacent(-1),
     next: adjacent(1),
     move,
+    choices: (year, start) => monthChoices(current, format, clamp, year, start),
     ...monthGrid(first, column(first), format, clamp),
   };
 }

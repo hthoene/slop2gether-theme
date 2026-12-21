@@ -1,0 +1,6 @@
+{
+  "name": "ExpandableText",
+  "useWhen": "Preview a few lines of a long description and let readers expand or collapse the text.",
+  "selector": ".s2g-expandable-text",
+  "spec": "expandable-text.md"
+}

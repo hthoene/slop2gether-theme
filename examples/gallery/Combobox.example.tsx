@@ -3,22 +3,22 @@ import { Combobox, FormField } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const destinations = [
-  { value: 'AMS', label: 'Amsterdam Schiphol' },
-  { value: 'BER', label: 'Berlin Brandenburg' },
-  { value: 'CPH', label: 'Copenhagen Kastrup' },
-  { value: 'DUB', label: 'Dublin' },
-  { value: 'EDI', label: 'Edinburgh' },
-  { value: 'LIS', label: 'Lisbon Humberto Delgado' },
-  { value: 'LCY', label: 'London City' },
-  { value: 'LGW', label: 'London Gatwick' },
-  { value: 'LHR', label: 'London Heathrow' },
-  { value: 'MAD', label: 'Madrid–Barajas' },
-  { value: 'JFK', label: 'New York John F. Kennedy International' },
-  { value: 'LGA', label: 'New York LaGuardia' },
-  { value: 'CDG', label: 'Paris Charles de Gaulle' },
-  { value: 'ORY', label: 'Paris Orly' },
-  { value: 'SFO', label: 'San Francisco International' },
-  { value: 'VIE', label: 'Vienna International' },
+  { value: 'AMS', label: 'Amsterdam Schiphol', group: 'Western Europe' },
+  { value: 'BER', label: 'Berlin Brandenburg', group: 'Central Europe' },
+  { value: 'CPH', label: 'Copenhagen Kastrup', group: 'Northern Europe' },
+  { value: 'DUB', label: 'Dublin', group: 'Northern Europe' },
+  { value: 'EDI', label: 'Edinburgh', group: 'Northern Europe' },
+  { value: 'LIS', label: 'Lisbon Humberto Delgado', group: 'Southern Europe' },
+  { value: 'LCY', label: 'London City', group: 'Northern Europe' },
+  { value: 'LGW', label: 'London Gatwick', group: 'Northern Europe' },
+  { value: 'LHR', label: 'London Heathrow', group: 'Northern Europe' },
+  { value: 'MAD', label: 'Madrid–Barajas', group: 'Southern Europe' },
+  { value: 'JFK', label: 'New York John F. Kennedy International', group: 'North America' },
+  { value: 'LGA', label: 'New York LaGuardia', group: 'North America' },
+  { value: 'CDG', label: 'Paris Charles de Gaulle', group: 'Western Europe' },
+  { value: 'ORY', label: 'Paris Orly', group: 'Western Europe' },
+  { value: 'SFO', label: 'San Francisco International', group: 'North America' },
+  { value: 'VIE', label: 'Vienna International', group: 'Central Europe' },
 ];
 
 async function searchAirports(query: string) {
@@ -38,7 +38,7 @@ function ComboboxDemo() {
     <div className="field-demo">
       <FormField
         label="Departure airport"
-        hint="Use ↑ and ↓, then Enter to choose or Escape to cancel."
+        hint="Try “lin” across regions. Use ↑ and ↓, then Enter to choose or Escape to cancel."
       >
         <Combobox
           options={destinations}

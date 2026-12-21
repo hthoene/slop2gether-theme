@@ -42,8 +42,9 @@ export function DeliverySummary() {
 }
 ```
 
-Pass a number or a localized string with units as `value`. The app calculates the change and
-formats both values. Native attributes and the ref target the `dl`.
+Pass a number, a string with units or an inline element such as [FormattedNumber](formatted-number.md)
+as `value`. The app calculates the change and supplies the comparison text. Native attributes and
+the ref target the `dl`.
 
 ## Behavior
 
