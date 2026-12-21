@@ -17,7 +17,7 @@ const sections = [
   { id: 'contact', summary: 'Contact', label: 'Host', value: '' },
 ];
 
-function useWorkshopSections(showLocation: boolean) {
+function useWorkshopSections(showLocation: boolean, lockEvent: boolean) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   return sections.map(({ id, summary, label, value }) => {
@@ -26,6 +26,7 @@ function useWorkshopSections(showLocation: boolean) {
     return {
       id,
       summary,
+      'aria-disabled': lockEvent && id === 'event',
       dirty: draft !== value,
       error,
       hidden: id === 'location' && !showLocation,
@@ -46,7 +47,8 @@ function useWorkshopSections(showLocation: boolean) {
 function AccordionDemo() {
   const [showLocation, setShowLocation] = useState(true);
   const [mode, setMode] = useState('multiple');
-  const items = useWorkshopSections(showLocation);
+  const [lock, setLock] = useState('none');
+  const items = useWorkshopSections(showLocation, lock === 'event');
 
   return (
     <Stack>
@@ -60,8 +62,8 @@ function AccordionDemo() {
         onValueChange={setMode}
       />
       <Typography variant="caption">
-        A dot marks unsaved changes. Restore the original value to clear it. Use ↑ or ↓, Home and
-        End to move between headings. Press Enter or Space to toggle a section.
+        A dot marks unsaved changes. Move between headings with ↑, ↓, Home or End. Press Enter or
+        Space to toggle an unlocked section.
       </Typography>
       <SettingRow
         label="Show location"
@@ -72,8 +74,19 @@ function AccordionDemo() {
           onChange={(event) => setShowLocation(event.currentTarget.checked)}
         />
       </SettingRow>
+      <SegmentedControl
+        label="Lock headings"
+        items={[
+          { value: 'none', label: 'Unlocked' },
+          { value: 'event', label: 'Lock Event' },
+          { value: 'all', label: 'Lock all' },
+        ]}
+        value={lock}
+        onValueChange={setLock}
+      />
       <Accordion
         label="Workshop details"
+        aria-disabled={lock === 'all'}
         expansionControls
         multiple={mode === 'multiple'}
         items={items}

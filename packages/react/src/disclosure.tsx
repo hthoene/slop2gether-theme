@@ -14,11 +14,17 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
   { summary, dirty, unsavedLabel = 'Unsaved changes', error, children, className, ...props },
   ref,
 ) {
+  const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
   const message = error?.trim();
   const description = [dirty && unsavedLabel, message].filter(Boolean).join('. ');
   return (
     <details {...props} className={classes('s2g-disclosure', className)} ref={ref}>
-      <summary data-dirty={dirty} aria-description={description || undefined}>
+      <summary
+        data-dirty={dirty}
+        aria-description={description || undefined}
+        aria-disabled={props['aria-disabled']}
+        onClick={locked ? (event) => event.preventDefault() : undefined}
+      >
         {summary}
         {error !== undefined && (
           <span className="s2g-disclosure-error" aria-hidden="true">
@@ -26,7 +32,7 @@ export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(functi
           </span>
         )}
       </summary>
-      <div>{children}</div>
+      <div aria-disabled={locked ? false : undefined}>{children}</div>
     </details>
   );
 });

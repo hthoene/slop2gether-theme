@@ -27,6 +27,8 @@ Use [Tabs](tabs.md) when only one view should be visible at a time.
 - Click the summary or focus it with Tab and press Enter or Space. The browser handles focus,
   announces the expanded state and skips collapsed content in the tab order. Keep the native
   semantics and avoid extra key handlers.
+- To lock a heading, set `aria-disabled="true"` on the summary and cancel its click event
+  with JavaScript. This also covers Enter and Space. Leave the summary focusable.
 - Omit `open` to start collapsed. Leave `name` unset for independent sections. Keep content
   mounted so drafts survive. Collapsed fields still participate in submission and validation.
 - Set `data-dirty="false"` on an editable summary to reserve space for a dot. While edits
@@ -60,6 +62,10 @@ export function SenderDetails({ savedName }: { savedName: string }) {
   );
 }
 ```
+
+Set `aria-disabled` to `true` or `"true"` to keep the current open or closed state. The summary
+stays focusable and visible fields stay editable. Use Accordion for single-open groups so
+opening a sibling cannot close a locked section.
 
 Pass a boolean `dirty` to keep space for the dot as the draft changes. Use `unsavedLabel`
 to translate “Unsaved changes”. The summary describes pending edits before any error.

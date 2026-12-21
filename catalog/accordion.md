@@ -37,8 +37,8 @@ optional section.
 
 For optional **Expand all** and **Collapse all** actions, omit the shared name and put two
 `type="button"` [buttons](button.md) in a `.s2g-accordion-actions` div before the first
-section. Change `open` only on direct `details` children without `hidden` or `inert`. Leave
-nested groups alone. Keep focus on the button and set `aria-disabled` when its action would
+section. Change `open` only on direct `details` children without `hidden` or `inert`. Skip
+locked headings and nested groups. Keep focus on the button and set `aria-disabled` when its action would
 have no effect. If no sections are available, disable both actions.
 
 ## React
@@ -78,6 +78,11 @@ The component generates a shared name by default. Pass `multiple` to remove it. 
 modes keeps the sections mounted. Use stable item IDs unique within the group as React keys.
 Other item props go to Disclosure, including `open` for the initial state and `onToggle` to
 observe changes. The ref and native attributes on Accordion target the group.
+
+Set `aria-disabled` to `true` or `"true"` on an item to lock its heading or on Accordion to
+lock all headings. Locked headings remain in keyboard navigation and keep their open or
+closed state during both bulk actions. In single-open mode, unlock an open section before
+opening another one. Fields inside open sections stay editable.
 
 Set `dirty` on each editable item by comparing its draft to the last saved value. The dot
 stays visible when the section closes. Use the item's `unsavedLabel` to translate “Unsaved
