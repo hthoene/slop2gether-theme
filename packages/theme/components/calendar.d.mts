@@ -1,5 +1,6 @@
 export type CalendarOptions = {
   locale?: string;
+  today?: string;
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   showWeekNumbers?: boolean;
   min?: string;
@@ -19,6 +20,7 @@ export function calendarMonth(
 ): {
   active: string;
   label: string;
+  today: { date: string; disabled: boolean };
   previous: Destination;
   next: Destination;
   move(key: string, rtl?: boolean, shiftKey?: boolean): string | undefined;

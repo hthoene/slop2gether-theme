@@ -19,7 +19,8 @@ export function Visit() {
         locale="en-GB"
         weekStartsOn={1}
         showWeekNumbers
-        min="2028-02-01"
+        todayLabel="Today"
+        min="2020-02-01"
         max="2032-03-31"
         isDateDisabled={(day) => day === '2028-02-18'}
         value={date}
@@ -41,6 +42,10 @@ export function Visit() {
 - Today has a dot, the selection a solid fill, keyboard focus an outline and unavailable
   dates a strike. Pass `today` to match a specific time zone or server render. The default
   is the local calendar day at render time.
+- Set `todayLabel` to a localized label such as "Today" to add a button below the grid.
+  It closes the month and year chooser and focuses today without selecting a day, changing
+  a pending or complete range, or calling `onValueChange`. The button is disabled outside
+  `min` and `max`. Within those bounds, an unavailable day can receive focus as usual.
 - Activate the month and year heading to jump. The side arrows page through nine years
   at a time. Choose a year, then a month. Tab moves between groups and arrow keys move
   within each group. Enter or Space activates the focused choice. Escape or the heading
@@ -96,7 +101,7 @@ columns and six weeks. Leave cells outside the month empty to keep the grid heig
 ```html
 <div class="s2g-calendar" role="group" aria-label="Visit date" lang="en-GB">
   <div>
-    <button type="button" aria-label="January 2028" aria-disabled="true">
+    <button type="button" aria-label="January 2028">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
         <path d="m6 3 5 5-5 5" />
       </svg>
@@ -124,6 +129,7 @@ columns and six weeks. Leave cells outside the month empty to keep the grid heig
       </tr>
     </tbody>
   </table>
+  <button type="button">Today</button>
 </div>
 ```
 
@@ -132,7 +138,7 @@ import { calendarMonth, localCalendarDate } from '@slop2gether/theme/components/
 import { connectCalendarNavigation } from '@slop2gether/theme/components/calendar-navigation.mjs';
 
 const today = localCalendarDate();
-const month = calendarMonth('2028-02-14', { locale: 'en-GB', min: '2028-02-01' });
+const month = calendarMonth('2028-02-14', { today, locale: 'en-GB', min: '2020-02-01' });
 ```
 
 Render `month.label`, `month.weekdays` and `month.weeks` using each item's `text` and accessible
@@ -141,9 +147,12 @@ Render `month.label`, `month.weekdays` and `month.weeks` using each item's `text
 (-1 elsewhere). Mark unavailable buttons `aria-disabled="true"` and guard activation.
 Also set `disabled` on days with `outside: true` to enforce the bounds.
 Call `connectCalendarNavigation(header, month, browse)` on the div containing the three buttons.
-It handles both arrows and the month and year chooser. In `browse(date, focusDay)`, rebuild
-the view with that cursor and focus the active day if requested. Run the returned cleanup
-function before reconnecting for a new month or removing the header.
+It handles both arrows and the month and year chooser. To enable the optional Today action,
+pass the button after the table as the fourth argument. The helper uses `month.today.disabled`
+to enforce the bounds and calls `browse(month.today.date, true)` on activation.
+In `browse(date, focusDay)`, rebuild the view with that cursor and focus the active day if
+requested. Run the returned cleanup function before reconnecting for a new month or removing
+the header.
 For day keydowns, call `month.move(event.key, rtl, event.shiftKey)`. When it returns a date,
 prevent the default action, rebuild the month with that cursor and focus the active day.
 
