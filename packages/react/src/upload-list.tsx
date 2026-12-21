@@ -99,6 +99,7 @@ type RowProps = Pick<
   | 'onResume'
 > & {
   item: UploadItem;
+  locked: boolean;
   term: string;
   activeFilter?: RefObject<HTMLButtonElement | null>;
   search: RefObject<HTMLInputElement | null>;
@@ -107,11 +108,12 @@ type RowProps = Pick<
 
 type ActionProps = {
   filenameId: string;
+  locked: boolean;
   label: string;
   onClick: () => void;
 };
 
-function UploadAction({ filenameId, label, onClick }: ActionProps) {
+function UploadAction({ filenameId, locked, label, onClick }: ActionProps) {
   const id = useId();
   const action = useRef<HTMLButtonElement | null>(null);
   const actionRef = useCallback((button: HTMLButtonElement | null) => {
@@ -121,7 +123,13 @@ function UploadAction({ filenameId, label, onClick }: ActionProps) {
     action.current = button;
   }, []);
   return (
-    <Button ref={actionRef} id={id} aria-labelledby={`${id} ${filenameId}`} onClick={onClick}>
+    <Button
+      ref={actionRef}
+      id={id}
+      aria-labelledby={`${id} ${filenameId}`}
+      aria-disabled={locked}
+      onClick={onClick}
+    >
       {label}
     </Button>
   );
@@ -175,6 +183,7 @@ function useUploadRowRef(activeFilter: RowProps['activeFilter'], search: RowProp
 
 function UploadRow({
   item,
+  locked,
   term,
   ignoreAccents,
   activeFilter,
@@ -248,6 +257,7 @@ function UploadRow({
       {started && toggle && (
         <UploadAction
           filenameId={id}
+          locked={locked}
           label={paused ? labels.resume : labels.pause}
           onClick={() => toggle(item.id)}
         />
@@ -255,12 +265,18 @@ function UploadRow({
       {item.status !== 'completed' && (
         <UploadAction
           filenameId={id}
+          locked={locked}
           label={cancelable ? labels.cancel : labels.retry}
           onClick={() => (cancelable ? onCancel : onRetry)(item.id)}
         />
       )}
       {!cancelable && onRemove && (
-        <UploadAction filenameId={id} label={labels.remove} onClick={() => onRemove(item.id)} />
+        <UploadAction
+          filenameId={id}
+          locked={locked}
+          label={labels.remove}
+          onClick={() => onRemove(item.id)}
+        />
       )}
     </li>
   );
@@ -364,6 +380,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   });
   if (!items.length && !onUndoRemoval) return null;
 
+  const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
   const text = { ...defaults, ...labels };
   const withStatus = (status: UploadItem['status']) =>
     visible.filter((item) => item.status === status);
@@ -374,6 +391,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   const undo = onUndoRemoval && (
     <Button
       ref={items.length ? undefined : emptyUndo}
+      aria-disabled={locked}
       onClick={(event) => {
         rememberRows(event.currentTarget);
         onUndoRemoval();
@@ -420,7 +438,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   function batchAction(matches: UploadItem[], label: string, onAction: (ids: string[]) => void) {
     return (
       <Button
-        aria-disabled={matches.length === 0}
+        aria-disabled={locked || matches.length === 0}
         onClick={() => {
           if (matches.length) onAction(matches.map((item) => item.id));
         }}
@@ -461,7 +479,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
       )}
       {showSearch && (
         <li role="presentation">
-          <FormField label={searchLabel}>
+          <FormField label={searchLabel} aria-disabled={false}>
             <SearchField
               ref={search}
               value={query}
@@ -487,6 +505,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
         <li role="presentation">
           {showSort && (
             <Button
+              aria-disabled={false}
               aria-pressed={largestFirst}
               variant={largestFirst ? 'primary' : 'secondary'}
               onClick={() => setLargestFirst(!largestFirst)}
@@ -517,6 +536,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
             batchAction(withStatus('canceled'), text.clearCanceled, removal(onClearCanceled))}
           {showFirstError && (
             <Button
+              aria-disabled={false}
               onClick={(event) =>
                 event.currentTarget
                   .closest('ul')
@@ -547,6 +567,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
         <UploadRow
           key={item.id}
           item={item}
+          locked={locked}
           term={term}
           ignoreAccents={ignoreAccents}
           activeFilter={failedOnly ? filter : undefined}

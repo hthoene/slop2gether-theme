@@ -45,6 +45,7 @@ function advance(item: UploadItem): UploadItem {
 
 function UploadListDemo() {
   const [items, setItems] = useState(initial);
+  const [locked, setLocked] = useState(false);
   const [units, setUnits] = useState('decimal');
   const [ignoreAccents, setIgnoreAccents] = useState(true);
   const [missingSizes, setMissingSizes] = useState(false);
@@ -93,8 +94,15 @@ function UploadListDemo() {
           onChange={(event) => setMissingSizes(event.currentTarget.checked)}
         />
       </SettingRow>
+      <SettingRow
+        label="Lock upload actions"
+        description="You can still search the list and advance simulated uploads."
+      >
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </SettingRow>
       <UploadList
         aria-label="Exhibition files"
+        aria-disabled={locked}
         progressLabel="Files uploaded"
         byteProgressLabel="Data uploaded"
         firstErrorLabel="Go to first failed upload"

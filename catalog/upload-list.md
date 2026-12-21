@@ -138,6 +138,10 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
   return focus to the search field or the pressed failure toggle.
 - Offer “Undo removal” for the last removed row or batch. If removal empties the list, focus
   this button. After undo, reveal and focus the first restored row.
+- To lock upload actions, set `aria-disabled="true"` on the list and each row, batch and undo
+  button. Block activation in the handlers and keep the buttons in the tab order. Set
+  `aria-disabled="false"` on available search, sort, filter, jump and copy controls so they
+  remain usable. Keep updating status and progress.
 - Tab reaches each action. Enter and Space activate the native button. Include the filename in
   each row action's accessible name. On cancel, set `data-status="canceled"`, replace the status
   text with “Canceled”, remove progress and change the same button to “Retry”. On completion,
@@ -159,6 +163,7 @@ import { UploadList, type UploadListProps } from '@slop2gether/react/upload-list
 
 export function ExhibitionUploads({
   items,
+  'aria-disabled': locked,
   onPause,
   onResume,
   onCancel,
@@ -174,6 +179,7 @@ export function ExhibitionUploads({
 }: Pick<
   UploadListProps,
   | 'items'
+  | 'aria-disabled'
   | 'onPause'
   | 'onResume'
   | 'onCancel'
@@ -190,6 +196,7 @@ export function ExhibitionUploads({
   return (
     <UploadList
       aria-label="Exhibition files"
+      aria-disabled={locked}
       progressLabel="Files uploaded"
       byteProgressLabel="Data uploaded"
       firstErrorLabel="Go to first failed upload"
@@ -218,6 +225,11 @@ export function ExhibitionUploads({
   );
 }
 ```
+
+Set `aria-disabled` to `true` or `"true"` to prevent individual and batch changes, including
+undo when the list is empty. Continue passing updated `items` and keep the handlers in place
+so the actions stay focusable. Search, sorting, filtering, jumping to errors and copying failed
+file names remain available.
 
 Pass a stable, unique `id` and display `name` for every `UploadItem`. Disambiguate duplicate names
 in the display text. Set `size` to the file size in bytes and keep it through status changes.
