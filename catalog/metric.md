@@ -1,7 +1,8 @@
 # Metric
 
 Use a metric to emphasize one figure. For a set of equally weighted facts, use a
-[DescriptionList](description-list.md).
+[DescriptionList](description-list.md). Add a [Sparkline](sparkline.md) inside the
+value to show a short trend.
 
 ## HTML
 
