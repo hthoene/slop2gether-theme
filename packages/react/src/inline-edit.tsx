@@ -27,6 +27,7 @@ export type InlineEditProps = Omit<ControlProps<'div'>, 'children'> &
   EditorProps & {
     value: string;
     draft: string | null;
+    emptyLabel?: string;
     editLabel?: string;
   };
 
@@ -143,6 +144,7 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
       readOnly,
       saving,
       saveDisabledReason,
+      emptyLabel,
       editLabel = 'Edit',
       saveLabel,
       cancelLabel,
@@ -181,7 +183,9 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
           <>
             <strong>{label}</strong>
             <div>
-              <span id={valueId}>{value}</span>
+              <span id={valueId} data-empty={(!value && !!emptyLabel) || undefined}>
+                {value || emptyLabel}
+              </span>
               <Button
                 ref={edit}
                 aria-describedby={valueId}

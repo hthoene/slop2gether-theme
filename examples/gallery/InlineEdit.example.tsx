@@ -9,17 +9,14 @@ type TeamFieldProps = {
 };
 
 function TeamField({ readOnly, offline, multiline = false }: TeamFieldProps) {
-  const [value, setValue] = useState(
-    multiline
-      ? 'We grow herbs for the community kitchen.\n\nJoin us on Saturdays at 10.'
-      : 'Garden Club',
-  );
+  const [value, setValue] = useState(multiline ? '' : 'Garden Club');
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   return (
     <InlineEdit
       label={multiline ? 'Description' : 'Team name'}
+      emptyLabel={multiline ? 'No description' : undefined}
       readOnly={readOnly}
       saveDisabledReason={offline ? 'Connection lost. Reconnect to save.' : null}
       multiline={multiline}
@@ -31,7 +28,7 @@ function TeamField({ readOnly, offline, multiline = false }: TeamFieldProps) {
         readOnly
           ? 'Turn off Read only to continue editing this draft.'
           : multiline
-            ? 'Use at least three characters. Enter starts a new line. Save with Ctrl+Enter or Cmd+Enter.'
+            ? 'Optional. Enter starts a new line. Save with Ctrl+Enter or Cmd+Enter.'
             : 'Use at least three characters.'
       }
       error={error}
@@ -40,11 +37,12 @@ function TeamField({ readOnly, offline, multiline = false }: TeamFieldProps) {
         setError(null);
       }}
       onSave={(next) => {
-        if (next.trim().length < 3) {
-          setError(multiline ? 'Enter a longer description.' : 'Enter a longer team name.');
+        const trimmed = next.trim();
+        if (!multiline && trimmed.length < 3) {
+          setError('Enter a longer team name.');
           return;
         }
-        setValue(multiline ? next : next.trim());
+        setValue(multiline && trimmed ? next : trimmed);
         setDraft(null);
       }}
     />
