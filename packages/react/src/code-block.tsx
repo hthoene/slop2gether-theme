@@ -7,22 +7,38 @@ export type CodeBlockProps = Omit<ControlProps<'figure'>, 'children'> & {
   label: string;
   text: string;
   lineNumbers?: boolean;
+  highlightLines?: readonly (number | readonly [start: number, end: number])[];
   defaultWrap?: boolean;
   wrapLabel?: string;
   copyButtonProps?: Omit<CopyButtonProps, 'text'>;
 };
 
-function NumberedCode({ text }: { text: string }) {
+function CodeLines({
+  text,
+  lineNumbers,
+  highlightLines,
+}: Pick<CodeBlockProps, 'text' | 'lineNumbers' | 'highlightLines'>) {
+  if (!text || (!lineNumbers && !highlightLines?.length)) return <code>{text}</code>;
+
   const lines = text.split(/(?<=\n|\r(?!\n))/);
   const style: ControlProps<'code'>['style'] = { '--s2g-code-digits': String(lines.length).length };
 
   return (
-    <code style={style}>
-      {lines.map((line, index) => (
-        <span key={index} data-line={index + 1}>
-          {line}
-        </span>
-      ))}
+    <code style={lineNumbers ? style : undefined}>
+      {lines.map((line, index) => {
+        const number = index + 1;
+        const highlighted = highlightLines?.some((target) =>
+          typeof target === 'number'
+            ? target === number
+            : target[0] <= number && number <= target[1],
+        );
+        const Line = highlighted ? 'mark' : 'span';
+        return (
+          <Line key={index} data-line={lineNumbers ? number : undefined}>
+            {line}
+          </Line>
+        );
+      })}
     </code>
   );
 }
@@ -32,6 +48,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
     label,
     text,
     lineNumbers,
+    highlightLines,
     defaultWrap,
     wrapLabel = 'Wrap lines',
     copyButtonProps,
@@ -50,7 +67,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
         {wrapLabel}
       </label>
       <pre tabIndex={0} role="group" aria-labelledby={labelId} dir="ltr">
-        {lineNumbers && text ? <NumberedCode text={text} /> : <code>{text}</code>}
+        <CodeLines text={text} lineNumbers={lineNumbers} highlightLines={highlightLines} />
       </pre>
       <CopyButton {...copyButtonProps} text={text} />
     </figure>
