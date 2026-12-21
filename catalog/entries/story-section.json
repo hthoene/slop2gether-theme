@@ -1,0 +1,6 @@
+{
+  "name": "StorySection",
+  "useWhen": "Pair a photograph or illustration with a longer story and an optional caption.",
+  "selector": ".s2g-story-section",
+  "spec": "story-section.md"
+}
