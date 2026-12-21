@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 import aliases from './component-aliases.json' with { type: 'json' };
-import { suggestComponentNames } from './suggest-component-names.mjs';
+import { normalizeComponentName, suggestComponentNames } from './component-names.mjs';
 import { componentTokens, themeTokens } from './tokens.mjs';
 
 function printUsage(print, command, usage, example, allowExamples) {
@@ -137,10 +137,6 @@ function printCatalogEntry(component, format, json, root) {
   );
 }
 
-function normalizeComponentName(query) {
-  return query.replace(/[\s-]+/g, '');
-}
-
 function resolveComponent(components, query, json, example) {
   const target = normalizeComponentName(query);
   const component = components.find(({ name }) => name.toLowerCase() === target);
@@ -160,9 +156,7 @@ function searchComponents(components, query) {
     const lower = name.toLowerCase();
     if (lower === target) return 0;
     if (terms.every((term) => lower.includes(term))) return 1;
-    return aliases[name]?.some((alias) => normalizeComponentName(alias.toLowerCase()) === target)
-      ? 2
-      : 3;
+    return aliases[name]?.some((alias) => normalizeComponentName(alias) === target) ? 2 : 3;
   }
 
   return components

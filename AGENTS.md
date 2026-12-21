@@ -79,7 +79,7 @@ their defaults and the theme tokens used in its stylesheet. Before changing a va
 that use it directly in their own stylesheets.
 
 Run `node tools/component-imports.mjs Button TextField` to generate both import blocks from
-exact catalog names. After local installation, use
+catalog names. `TextField`, `textfield` and `text-field` all match once. After local installation, use
 `npm exec --offline -- s2g-component-imports Button TextField`. Add `--css` or `--react` to
 either command for a single block. With `--json`, each requested block is a string under
 its own key (`css` or `react`).
