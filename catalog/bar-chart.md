@@ -60,6 +60,8 @@ Omit the span for missing readings.
 For a band, set `--s2g-bar-chart-target-lower` and `--s2g-bar-chart-target-upper` on the list.
 Include both limits in the scale. Add a `div[data-target-range]` with the label and both
 formatted limits before the readings. The band and the single target work together or separately.
+To describe each reading's position, add a `span[data-target-range-status]` inside its outer
+`bdi`. Include both limits in the range and omit the status for missing readings.
 
 For signed data, set a negative `--s2g-bar-chart-min`. Positive values extend from zero toward
 the inline end and negative values toward the inline start. Keep the sign in the text. The
@@ -96,11 +98,19 @@ a text-only `dd[data-difference]` with the comparison direction and signed diffe
       <dt><bdi>Email newsletter</bdi></dt>
       <dd data-series="1" style="--s2g-bar-chart-value: -320">
         <bdi>April</bdi>
-        <bdi>-320 visits<span data-zero></span></bdi>
+        <bdi>
+          -320 visits
+          <span data-target-range-status><bdi>Below range</bdi></span>
+          <span data-zero></span>
+        </bdi>
       </dd>
       <dd data-series="2" style="--s2g-bar-chart-value: 950">
         <bdi>May</bdi>
-        <bdi>+950 visits<span data-zero></span></bdi>
+        <bdi>
+          +950 visits
+          <span data-target-range-status><bdi>Above range</bdi></span>
+          <span data-zero></span>
+        </bdi>
       </dd>
       <dd data-difference>
         <bdi>May minus April</bdi>
@@ -155,6 +165,7 @@ export function TrafficChange() {
       }
       highlightExtremes
       targetRange={{ label: 'Target range', lower: 300, upper: 700 }}
+      showTargetRangeStatus
       series={[
         {
           label: 'April',
@@ -203,6 +214,10 @@ export function TrafficChange() {
   extend the scale as needed and use `formatValue`. The chart ignores ranges unless both
   limits are finite and `lower < upper`. Set `--s2g-bar-chart-target-range` to change the
   band and its legend sample.
+- Enable `showTargetRangeStatus` with a valid `targetRange` to label each measured bar
+  `Below range`, `Within range` or `Above range`. Both limits count as within range.
+  Translate the labels with `belowRangeLabel`, `withinRangeLabel` and `aboveRangeLabel`.
+  The status stays with the reading, including in grouped bars. Missing readings have no status.
 - Pass `null` for a missing reading. Nonfinite values and categories absent from a series
   also display `missingLabel` (default `No data`). These readings do not affect the scale.
   Only finite values, including zero, go through `formatValue`. An empty array renders nothing.
