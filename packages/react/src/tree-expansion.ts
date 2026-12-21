@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { filterTree, treeBranchIds } from '@slop2gether/theme/components/tree-view.mjs';
 
 export type TreeViewItem = {
@@ -176,18 +176,29 @@ export function useTreeExpansion({
   };
 }
 
+const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 export function useTreeSelection(
   items: readonly TreeViewItem[],
   view: ReturnType<typeof useTreeExpansion>,
   selected: string | null | undefined,
-  focus: string | undefined,
 ) {
   const { expanded, filter } = view;
+  const [focus, setFocus] = useState<{ id: string; tree: HTMLUListElement }>();
   const selection = useMemo(() => treePath(items, selected), [items, selected]);
   const match = selected != null && filter?.matches.has(selected);
-  const target = focus ?? (filter && !match ? filter.matches.values().next().value : selected);
+  const target = focus?.id ?? (filter && !match ? filter.matches.values().next().value : selected);
   const path = target === selected ? selection : treePath(items, target);
-  const tabStop = path?.ancestors.find((id) => !expanded.has(id)) ?? path?.item.id ?? items[0]?.id;
+  const collapsed = path?.ancestors.find((id) => !expanded.has(id));
+  const tabStop = collapsed ?? path?.item.id ?? items[0]?.id;
+
+  useFocusEffect(() => {
+    if (!focus || collapsed === undefined) return;
+    const { tree } = focus;
+    if (tree.ownerDocument.activeElement === tree.ownerDocument.body) {
+      focusRow(tree.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]'));
+    }
+  }, [focus, collapsed]);
 
   const selectedRow = useRef<HTMLLIElement>(null);
   const available =
@@ -214,5 +225,5 @@ export function useTreeSelection(
     view.setExpanded(new Set([...expanded, ...selection.ancestors]));
   }
 
-  return { selectedRow, tabStop, revealSelection: available ? reveal : undefined };
+  return { selectedRow, setFocus, tabStop, revealSelection: available ? reveal : undefined };
 }
