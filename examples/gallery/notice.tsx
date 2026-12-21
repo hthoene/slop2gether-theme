@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Notice, SegmentedControl } from '@slop2gether/react';
+import { useRef, useState } from 'react';
+import { Button, FormField, Notice, SegmentedControl, TextField } from '@slop2gether/react';
 
 const notices = [
   {
@@ -24,9 +24,19 @@ const notices = [
 
 export function NoticeDemo() {
   const [selected, setSelected] = useState('all');
-  const visible = notices.filter(({ variant }) => selected === 'all' || selected === variant);
+  const filename = useRef<HTMLInputElement>(null);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const visible = notices.filter(
+    ({ variant }) => (selected === 'all' || selected === variant) && !dismissed.includes(variant),
+  );
+
+  function updateDismissed(items: string[]) {
+    setDismissed(items);
+    filename.current?.focus();
+  }
+
   return (
-    <>
+    <form className="field-demo" onSubmit={(event) => event.preventDefault()}>
       <SegmentedControl
         label="Notice type"
         value={selected}
@@ -36,13 +46,22 @@ export function NoticeDemo() {
           ...notices.map((notice) => ({ value: notice.variant, label: notice.name })),
         ]}
       />
+      <FormField label="Export file name">
+        <TextField ref={filename} defaultValue="notes.csv" />
+      </FormField>
       <div className="field-demo" role="status">
         {visible.map(({ variant, label, message }) => (
-          <Notice key={variant} variant={variant} label={label}>
-            {message}
+          <Notice
+            key={variant}
+            variant={variant}
+            label={label}
+            onDismiss={() => updateDismissed([...dismissed, variant])}
+          >
+            <bdi>{message}</bdi>
           </Notice>
         ))}
       </div>
-    </>
+      {dismissed.length > 0 && <Button onClick={() => updateDismissed([])}>Restore notices</Button>}
+    </form>
   );
 }

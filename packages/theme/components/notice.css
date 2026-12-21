@@ -1,3 +1,5 @@
+@import './icon-button.css';
+
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-notice {
   --s2g-notice-variant-color: var(--s2g-accent-text);
   --s2g-notice-tint: var(--s2g-notice-color, var(--s2g-notice-variant-color));
@@ -38,10 +40,26 @@
     background: color-mix(in srgb, var(--s2g-notice-tint) 78%, var(--s2g-surface));
   }
 
-  & > .s2g-notice-label {
+  & > .s2g-notice-label,
+  & > .s2g-notice-header {
     display: block;
     margin-block-end: var(--s2g-space-1);
     padding-right: var(--s2g-notice-fold);
+  }
+
+  & > .s2g-notice-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s2g-space-2);
+
+    & > :where(.s2g-icon-button) {
+      border-color: transparent;
+      background: transparent;
+    }
+  }
+
+  & .s2g-notice-label {
     color: var(--s2g-text);
     font-weight: var(--s2g-weight-semibold);
   }

@@ -38,7 +38,7 @@
     },
     {
       "name": "Notice",
-      "useWhen": "Show information, a warning or an error next to the content it affects.",
+      "useWhen": "Show information, a warning or an error near the affected content. Optionally make it dismissible.",
       "selector": ".s2g-notice",
       "spec": "notice.md"
     },

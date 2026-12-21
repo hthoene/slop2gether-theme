@@ -4,17 +4,65 @@ Place a notice next to the content it affects. Start with a visible, localized l
 the meaning without color. Explain the consequence and a useful next step. Load the whole theme or
 combine `@slop2gether/theme/base.css` with `@slop2gether/theme/components/notice.css`.
 
-## Information
+## Dismissible information
 
-Use `info` (the default) for context that helps someone make a choice.
+Use `info` (the default) for context that helps someone make a choice. Offer dismissal only if
+the user can safely continue without the message. Keep the form mounted and hide only the notice.
 
 ```html
 <div data-s2g-theme="daylight">
   <div class="s2g-notice" data-variant="info" role="note">
-    <strong class="s2g-notice-label">About sender changes</strong>
-    Changes apply to future newsletters. Scheduled emails keep their current sender.
+    <div class="s2g-notice-header">
+      <strong class="s2g-notice-label">About sender changes</strong>
+      <button class="s2g-button s2g-icon-button" type="button" aria-label="Dismiss sender notice">
+        <span aria-hidden="true">
+          <svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 3l10 10M13 3 3 13" />
+          </svg>
+        </span>
+      </button>
+    </div>
+    Scheduled emails keep their current sender.
   </div>
 </div>
+```
+
+Handle the button's `click` in your app. Move focus to a related control when removing the
+notice. For a permanent notice, place the strong label directly inside `.s2g-notice` and omit
+the header and button.
+
+In React, providing `onDismiss` adds the button. The parent controls visibility. Set
+`dismissLabel` to a localized action and target (defaults to "Dismiss" followed by the label).
+
+```tsx
+import { useRef, useState } from 'react';
+import { Notice } from '@slop2gether/react/notice';
+
+export function SenderForm() {
+  const sender = useRef<HTMLInputElement>(null);
+  const [visible, setVisible] = useState(true);
+
+  return (
+    <form data-s2g-theme="daylight">
+      <label>
+        Sender name
+        <input ref={sender} name="sender" />
+      </label>
+      {visible && (
+        <Notice
+          label="About sender changes"
+          dismissLabel="Dismiss sender notice"
+          onDismiss={() => {
+            setVisible(false);
+            sender.current?.focus();
+          }}
+        >
+          Scheduled emails keep their current sender.
+        </Notice>
+      )}
+    </form>
+  );
+}
 ```
 
 ## Warnings and errors in React
@@ -47,8 +95,10 @@ export function SenderNotice({ saveFailed }: { saveFailed: boolean }) {
 - **Announcements** — Keep the default `role="note"` for static content. Use a persistent
   `role="status"` for routine updates. Reserve `role="alert"` for urgent new failures.
   For feedback about a single field, associate its message using `aria-describedby`.
-- **Keyboard** — Leave focus in place. The notice itself has no tab stop. If a link is needed,
+- **Keyboard** — The notice itself has no tab stop. Tab reaches the optional close button.
+  Enter and Space dismiss without submitting or resetting the form. If a link is needed,
   use a native anchor with a descriptive name. Tab reaches it and Enter follows it.
-- **Layout** — Labels reserve space for the folded corner and wrap at narrow widths. Override `--s2g-notice-padding`
+- **Layout** — Labels wrap beside the button and clear the folded corner in both directions.
+  Override `--s2g-notice-padding`
   (default `var(--s2g-space-3) var(--s2g-space-4)`) or `--s2g-notice-color` (fold and
   background tint) on the notice or its container. Check text contrast in both modes.
