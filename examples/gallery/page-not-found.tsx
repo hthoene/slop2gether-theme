@@ -8,14 +8,25 @@ type PageNotFoundProps = {
 export function PageNotFound({ overviewHref, headingAs = 'h1' }: PageNotFoundProps) {
   return (
     <EmptyState
-      icon={<strong>404</strong>}
       headingAs={headingAs}
-      heading="Page not found"
-      description="The page may have moved, or the address may be incorrect."
+      heading="We can’t find that page"
+      description="Check the address or look for the page in the overview."
       action={
-        <a className="s2g-button" data-variant="primary" href={overviewHref}>
-          Back to overview
-        </a>
+        <>
+          <a className="s2g-button" data-variant="primary" href={overviewHref}>
+            Back to overview
+          </a>
+          <small
+            style={{
+              display: 'block',
+              marginBlockStart: 'var(--s2g-space-3)',
+              fontSize: 'var(--s2g-font-size-sm)',
+              color: 'var(--s2g-text-secondary)',
+            }}
+          >
+            Error 404
+          </small>
+        </>
       }
     />
   );
