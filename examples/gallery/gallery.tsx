@@ -15,6 +15,7 @@ import { components } from '../../catalog/manifest.json';
 import componentAliases from '../../packages/theme/bin/component-aliases.json';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { FileUpload } from './file-upload';
+import { KeyboardShortcutsDemo } from './keyboard-shortcuts';
 import { ListDetailDemo } from './list-detail';
 import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MultiStepForm } from './multi-step-form';
@@ -243,6 +244,15 @@ const cards = [
       'Register for a workshop with sample details. Review and edit your answers before submitting locally.',
     icon: 'M6 3h12v18H6z M9 7h6 M9 11h6 M9 15l2 2 4-4',
     render: MultiStepForm,
+  },
+  {
+    name: 'Keyboard shortcuts',
+    group: 'Templates',
+    id: 'example-keyboard-shortcuts',
+    selector: 'KeyboardShortcuts Dialog SearchField KeyboardShortcut Stack EmptyState hotkeys',
+    useWhen: 'Browse editor shortcuts by group. Search for “line” to find actions across groups.',
+    icon: 'M2 5h20v14H2z M6 9h.1 M10 9h.1 M14 9h.1 M18 9h.1 M6 12h.1 M10 12h.1 M14 12h.1 M18 12h.1 M8 15h8',
+    render: KeyboardShortcutsDemo,
   },
 ].map((card) => {
   const variables = exampleVariables(card.name).map(({ name }) => name);
