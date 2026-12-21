@@ -11,19 +11,6 @@
   overflow-wrap: anywhere;
   text-wrap: balance;
 
-  &[data-compact] {
-    justify-items: start;
-    gap: var(--s2g-space-1);
-    padding-block: var(--s2g-empty-state-padding, 0);
-    padding-inline: 0;
-    text-align: start;
-    text-wrap: wrap;
-
-    & .s2g-empty-state-title {
-      font-size: max(1rem, var(--s2g-font-size-body));
-    }
-  }
-
   & .s2g-empty-state-icon {
     display: grid;
     place-items: center;
@@ -58,5 +45,18 @@
   & .s2g-empty-state-action {
     max-inline-size: 100%;
     margin-block-start: var(--s2g-space-2);
+  }
+
+  &[data-compact] {
+    justify-items: start;
+    gap: var(--s2g-space-1);
+    padding-block: var(--s2g-empty-state-padding, 0);
+    padding-inline: 0;
+    text-align: start;
+    text-wrap: wrap;
+
+    & .s2g-empty-state-title {
+      font-size: max(1rem, var(--s2g-font-size-body));
+    }
   }
 }
