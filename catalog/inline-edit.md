@@ -68,9 +68,10 @@ and limit messages as you type.
 ## Multiline text
 
 Set `data-multiline="true"` on the group to place Edit below the saved paragraphs. While editing,
-replace the input with a textarea. Keep Enter for new lines and validate only on Save. Assign the
-draft to `textarea.value` and render the saved string with `textContent` in the same span as above.
-The span preserves line breaks and spaces.
+replace the input with a textarea. Keep Enter for new lines. In the textarea, handle Ctrl+Enter
+and Cmd+Enter like Save, including validation. Prevent the shortcut from inserting a line break.
+Assign the draft to `textarea.value` and render the saved string with `textContent` in the same
+span as above. The span preserves line breaks and spaces.
 
 ```html
 <div data-s2g-theme="daylight">
@@ -84,7 +85,9 @@ The span preserves line breaks and spaces.
         rows="4"
         aria-describedby="description-hint"
       ></textarea>
-      <div class="s2g-form-field-hint" id="description-hint">Press Enter for a new line.</div>
+      <div class="s2g-form-field-hint" id="description-hint">
+        Press Enter for a new line. Save with Ctrl+Enter or Cmd+Enter.
+      </div>
     </div>
     <div>
       <button class="s2g-button" type="button" data-variant="primary">Save</button>
@@ -114,6 +117,7 @@ export function Description() {
       maxLength={120}
       characterCount
       label="Description"
+      hint="Press Enter for a new line. Save with Ctrl+Enter or Cmd+Enter."
       value={value}
       draft={draft}
       error={error}

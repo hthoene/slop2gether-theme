@@ -53,7 +53,9 @@ function useEditControls({
   function handleKey(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
     if (draft === null || event.defaultPrevented || event.nativeEvent.isComposing) return;
-    const submit = !multiline && event.key === 'Enter' && event.target === input.current;
+    const saveShortcut = !event.altKey && !event.shiftKey && event.ctrlKey !== event.metaKey;
+    const submit =
+      event.key === 'Enter' && event.target === input.current && (!multiline || saveShortcut);
     if (!submit && event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
