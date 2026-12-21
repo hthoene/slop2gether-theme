@@ -45,11 +45,12 @@ function TagInputDemo() {
         hint={
           readOnly
             ? 'Only saved tags are shown. Turn off read-only mode to resume your drafts.'
-            : 'Select a tag to rename it. Folding the list keeps edits. Up to 40 characters per tag.'
+            : 'Select a tag to rename it. Folding the list keeps edits. Use 2 to 40 characters per tag.'
         }
       >
         <TagInput
           editable
+          tagError={(tag) => (tag.length < 2 ? 'Use at least two characters.' : null)}
           readOnly={readOnly}
           ignoreCase={ignoreCase}
           duplicateMessage="This article already has that tag."

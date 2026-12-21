@@ -1,5 +1,4 @@
 import { forwardRef, type RefObject, useId, useImperativeHandle, useRef, useState } from 'react';
-import { ActiveFilters } from './active-filters.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { useFilterDisclosure, type FilterDisclosureOptions } from './filter-disclosure.js';
@@ -39,6 +38,7 @@ type EditorProps = DraftFieldProps &
 
 type TagLabels = {
   tagsLabel?: string;
+  tagError?: (tag: string) => string | null | undefined;
   readOnlyLabel?: string;
   removeLabel?: (tag: string) => string;
   editLabel?: (tag: string) => string;
@@ -146,7 +146,7 @@ type TagListProps = TagLabels &
 
 type FocusTarget = { tag: string; action: 'edit' | 'remove' };
 
-type EditableTagProps = TagListProps & {
+type TagItemProps = TagListProps & {
   tag: string;
   hidden: boolean;
   onRemove: () => void;
@@ -155,20 +155,56 @@ type EditableTagProps = TagListProps & {
 
 function TagActions({
   tag,
+  editable,
+  readOnly,
+  tagError,
   editLabel = (label) => `Edit ${label}`,
   removeLabel = (label) => `Remove ${label}`,
   onRemove,
   onEdit,
-}: EditableTagProps & { onEdit: () => void }) {
+}: TagItemProps & { onEdit: () => void }) {
+  const id = useId();
+  const error = tagError?.(tag);
+  const description = error ? id : undefined;
+  const label = (
+    <span dir="auto">
+      {tag}
+      {error && (
+        <span data-error="" id={id} dir="auto">
+          {error}
+        </span>
+      )}
+    </span>
+  );
+  if (readOnly) {
+    return (
+      <span data-readonly="" dir="auto">
+        {error ? label : tag}
+      </span>
+    );
+  }
   return (
     <>
-      <button type="button" aria-label={editLabel(tag)} onClick={onEdit}>
-        <span dir="auto">{tag}</span>
-        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
-          <path d="M2 14l1-4 9-9 3 3-9 9zM10 3l3 3" strokeWidth="1.5" strokeLinejoin="round" />
-        </svg>
-      </button>
-      <button type="button" aria-label={removeLabel(tag)} onClick={onRemove}>
+      {editable && (
+        <button
+          type="button"
+          aria-label={editLabel(tag)}
+          aria-describedby={description}
+          onClick={onEdit}
+        >
+          {label}
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+            <path d="M2 14l1-4 9-9 3 3-9 9zM10 3l3 3" strokeWidth="1.5" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
+      <button
+        type="button"
+        aria-label={removeLabel(tag)}
+        aria-describedby={description}
+        onClick={onRemove}
+      >
+        {!editable && label}
         <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
           <path d="M4 4l8 8M12 4l-8 8" strokeWidth="1.75" strokeLinecap="round" />
         </svg>
@@ -177,21 +213,12 @@ function TagActions({
   );
 }
 
-function EditableTag(props: EditableTagProps) {
+function TagItem(props: TagItemProps) {
   const { tag, value, maxLength, editLabel, saveLabel = 'Save', cancelLabel = 'Cancel' } = props;
   const [draft, setDraft] = useState<string | null>(null);
-  const duplicateId = useId();
+  const errorId = useId();
 
   if (props.hidden) return null;
-  if (props.readOnly) {
-    return (
-      <li>
-        <span data-readonly="" dir="auto">
-          {tag}
-        </span>
-      </li>
-    );
-  }
 
   function focusItem(item: HTMLLIElement | null) {
     const target = props.focusTag.current;
@@ -213,7 +240,7 @@ function EditableTag(props: EditableTagProps) {
     if (label !== tag) props.onValueChange(value.map((item) => (item === tag ? label : item)));
   }
 
-  if (draft === null) {
+  if (draft === null || !props.editable || props.readOnly) {
     function edit() {
       props.focusTag.current = { tag, action: 'edit' };
       setDraft(tag);
@@ -227,6 +254,8 @@ function EditableTag(props: EditableTagProps) {
 
   const next = draft.trim();
   const { duplicate, canCommit: canSave } = validateTag(next, props, tag);
+  const error = duplicate ? props.duplicateMessage : next && props.tagError?.(next);
+  const invalid = duplicate || Boolean(error);
   return (
     <li
       ref={focusItem}
@@ -243,8 +272,8 @@ function EditableTag(props: EditableTagProps) {
       }}
     >
       <TextField
-        aria-invalid={duplicate || undefined}
-        aria-describedby={duplicate ? duplicateId : undefined}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? errorId : undefined}
         aria-label={editLabel?.(tag) ?? `Edit ${tag}`}
         autoComplete="off"
         maxLength={maxLength}
@@ -257,22 +286,22 @@ function EditableTag(props: EditableTagProps) {
       <button type="button" onClick={() => finish(tag)}>
         {cancelLabel}
       </button>
-      {duplicate && (
-        <div id={duplicateId} dir="auto">
-          {props.duplicateMessage}
+      {invalid && (
+        <div id={errorId} dir="auto">
+          {error}
         </div>
       )}
     </li>
   );
 }
 
-function EditableTags({
-  tagsLabel,
+function TagList({
+  tagsLabel = 'Tags',
   maxVisible,
-  moreLabel,
-  collapseLabel,
+  moreLabel = (count) => (count === 1 ? 'Show 1 more tag' : `Show ${count} more tags`),
+  collapseLabel = 'Show fewer tags',
   ...props
-}: TagListProps & FilterDisclosureOptions) {
+}: TagListProps) {
   const focusTag = useRef<FocusTarget | null>(null);
   const { value, input, onValueChange } = props;
   const { visibleCount, withToggle } = useFilterDisclosure(value.length, {
@@ -288,8 +317,9 @@ function EditableTags({
     onValueChange(value.filter((_, position) => position !== index));
   }
 
+  if (!value.length) return null;
   const items = value.map((tag, index) => (
-    <EditableTag
+    <TagItem
       key={`tag-${tag}`}
       {...props}
       tag={tag}
@@ -299,34 +329,14 @@ function EditableTags({
     />
   ));
   return (
-    <ul className="s2g-active-filters" role="list" aria-label={tagsLabel} data-editable="true">
+    <ul
+      className="s2g-active-filters"
+      role="list"
+      aria-label={tagsLabel}
+      data-editable={props.editable || undefined}
+    >
       {withToggle(items)}
     </ul>
-  );
-}
-
-function TagList({
-  editable,
-  tagsLabel = 'Tags',
-  maxVisible,
-  moreLabel = (count) => (count === 1 ? 'Show 1 more tag' : `Show ${count} more tags`),
-  collapseLabel = 'Show fewer tags',
-  ...props
-}: TagListProps) {
-  const disclosure = { maxVisible, moreLabel, collapseLabel };
-  const { value, input, onValueChange, removeLabel = (tag) => `Remove ${tag}` } = props;
-  if (!value.length) return null;
-  if (editable) return <EditableTags {...props} {...disclosure} tagsLabel={tagsLabel} />;
-  return (
-    <ActiveFilters
-      {...disclosure}
-      aria-label={tagsLabel}
-      readOnly={props.readOnly}
-      filters={value.map((label) => ({ id: label, label }))}
-      emptyFocusRef={input}
-      removeLabel={({ label }) => removeLabel(label)}
-      onRemove={(id) => onValueChange(value.filter((item) => item !== id))}
-    />
   );
 }
 
@@ -335,6 +345,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     value,
     onValueChange,
     tagsLabel,
+    tagError,
     readOnlyLabel = 'Read only',
     removeLabel,
     editable,
@@ -427,6 +438,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
           ignoreCase={ignoreCase}
           duplicateMessage={duplicateMessage}
           tagsLabel={tagsLabel}
+          tagError={tagError}
           removeLabel={removeLabel}
           editLabel={editLabel}
           saveLabel={saveLabel}
