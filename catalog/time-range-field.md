@@ -169,7 +169,12 @@ export function SupportShift() {
       presets={[
         { label: 'Day', start: '09:00', end: '17:00' },
         { label: 'Overnight', start: '22:00', end: '06:00' },
-        { label: '2-hour cover', start: '12:00', end: '14:00' },
+        {
+          label: '2-hour cover',
+          start: '12:00',
+          end: '14:00',
+          disabledReason: 'Minimum 4 hours',
+        },
       ]}
       disabledTimes={['22:30', '23:00-01:00']}
       allowOvernight
@@ -194,7 +199,9 @@ export function SupportShift() {
   partial input. It calls `onValueChange({ start: '', end: '' })` once. The action is unavailable
   when both fields are empty, read-only or disabled. Required fields still block submission.
 - Presets follow the same endpoint, step, overnight and duration rules as manual entries.
-  In this example the two-hour shift is disabled because the minimum is four hours.
+  Set a preset's `disabledReason` to a short localized explanation. It appears below the button
+  as its accessible description only when range rules block that preset. Read-only mode alone
+  does not show it. The text never affects availability.
 - Enable `duration` to show elapsed time alongside the overnight hint. Omit it to hide the
   duration. Pass a function to localize the entire label, for example
   `duration={(ms) => t('shiftMinutes', { count: ms / 60000 })}` for whole-minute steps.

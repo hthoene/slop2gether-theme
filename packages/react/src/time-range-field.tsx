@@ -9,7 +9,7 @@ import { TimeField, type TimeFieldProps } from './time-field.js';
 
 export type TimeRange = { start: string; end: string };
 
-export type TimeRangePreset = TimeRange & { label: string };
+export type TimeRangePreset = TimeRange & { label: string; disabledReason?: string };
 
 export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
   Pick<

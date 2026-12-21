@@ -130,7 +130,12 @@ export function ReportingPeriod() {
       clearLabel="Clear dates"
       presets={[
         { label: 'Fri–Thu', start: '2027-06-11', end: '2027-06-17' },
-        { label: 'Mon–Tue', start: '2027-06-14', end: '2027-06-15' },
+        {
+          label: 'Mon–Tue',
+          start: '2027-06-14',
+          end: '2027-06-15',
+          disabledReason: 'Minimum 3 days',
+        },
         { label: 'Mon–Sun', start: '2027-06-14', end: '2027-06-20' },
         { label: 'Full month', start: '2027-06-01', end: '2027-06-30' },
       ]}
@@ -180,6 +185,10 @@ Pass optional `presets` as a list of `DateRangePreset` objects with unique label
 Invalid, reversed or out-of-bounds periods are disabled. Each shortcut calls `onValueChange` once
 with both dates and leaves both fields editable. The first matching shortcut is marked current,
 including after manual edits. Omit `presets` or pass an empty list to hide the shortcuts.
+
+Set a preset's `disabledReason` to a short localized explanation. It appears below the button
+as its accessible description only when range rules block that preset. Read-only mode alone
+does not show it. The text never affects availability.
 
 Set `clearLabel` to show a button that clears both dates, even without presets or with
 partial input. It calls `onValueChange({ start: '', end: '' })` once. The action is unavailable

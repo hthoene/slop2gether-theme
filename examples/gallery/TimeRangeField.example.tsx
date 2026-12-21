@@ -47,6 +47,29 @@ function TimeRangeFieldDemo() {
       </div>
     ) : null;
 
+  const presets = [
+    { label: 'Day', start: '09:00', end: '17:00' },
+    { label: 'Evening', start: '17:00', end: '22:00' },
+    {
+      label: 'Overnight',
+      start: '22:00',
+      end: '02:00',
+      disabledReason: overnight ? 'Overlaps a break' : 'Crosses midnight',
+    },
+    {
+      label: '2-hour cover',
+      start: '12:00',
+      end: '14:00',
+      disabledReason: 'Minimum 4 hours',
+    },
+    {
+      label: '10-hour shift',
+      start: '08:00',
+      end: '18:00',
+      disabledReason: 'Maximum 8 hours',
+    },
+  ];
+
   return (
     <div className="field-demo">
       <label className="row">
@@ -93,13 +116,7 @@ function TimeRangeFieldDemo() {
                   : 'Use 15-minute steps. Shifts cannot start or end at 22:30 or during the 23:00–01:00 break.'
               }
               clearLabel="Clear times"
-              presets={[
-                { label: 'Day', start: '09:00', end: '17:00' },
-                { label: 'Evening', start: '17:00', end: '22:00' },
-                { label: 'Overnight', start: '22:00', end: '02:00' },
-                { label: '2-hour cover', start: '12:00', end: '14:00' },
-                { label: '10-hour shift', start: '08:00', end: '18:00' },
-              ]}
+              presets={presets}
               {...limits}
               checkInteriorTimes={checkInterior}
               disabledTimeError="This shift overlaps a blocked time. Choose a different shift."
