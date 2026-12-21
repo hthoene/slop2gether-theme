@@ -6,7 +6,7 @@ import {
   getTimeRangeSuggestion,
   isSameTime,
 } from '@slop2gether/theme/components/time-field.mjs';
-import { classes } from './control.js';
+import { classes, isTextReadOnly } from './control.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
 import { RangeActions } from './range-actions.js';
@@ -109,6 +109,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
     const fieldProps = {
       ...limits,
       form: group.form,
+      'aria-disabled': group['aria-disabled'],
       disabledReason,
       required,
       readOnly,
@@ -185,7 +186,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
           className="s2g-time-range-presets"
           clearLabel={clearLabel}
           presets={presets}
-          readOnly={readOnly}
+          readOnly={isTextReadOnly(fieldProps)}
           value={value}
           onValueChange={onValueChange}
           isEqual={isSameTime}

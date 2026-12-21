@@ -78,10 +78,11 @@ function TimeRangeFieldDemo() {
         Try ending at 01:45 or 06:15 to preview the shift limits, even with duration hidden. Turn on
         “Check the entire shift” and try 02:00 to see the first conflict.
       </span>
-      <ChoiceForm label="Time range mode">
-        {(readOnly) => (
+      <ChoiceForm label="Time range mode" showAriaDisabled>
+        {(readOnly, ariaDisabled) => (
           <TimeRangeField
             readOnly={readOnly}
+            aria-disabled={ariaDisabled}
             pickerLabels={picker.pickerLabels}
             validationMessages={picker.validationMessages}
             disabledReason={(block) =>
