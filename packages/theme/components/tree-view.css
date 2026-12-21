@@ -1,3 +1,25 @@
+@import './form-field.css';
+@import './search-field.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-tree-search {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  & > [role='status'] {
+    margin-block: var(--s2g-space-2);
+    color: var(--s2g-text-muted);
+    font-size: var(--s2g-font-size-sm);
+  }
+
+  & > .s2g-tree-view {
+    container: s2g-tree / inline-size;
+  }
+
+  & .s2g-tree-row[data-match] {
+    font-weight: var(--s2g-weight-semibold);
+  }
+}
+
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-tree-view {
   &,
   & [role='group'] {
@@ -42,6 +64,10 @@
       display: grid;
       flex: none;
       margin-inline-end: var(--s2g-space-2);
+
+      @container s2g-tree (inline-size < 15em) {
+        display: none;
+      }
 
       & > svg {
         inline-size: var(--s2g-icon-size);
