@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
 import { Highlight } from './highlight.js';
 
 export type ComboboxOption = {
@@ -11,6 +12,7 @@ export type ComboboxOption = {
 };
 export type ComboboxSource = {
   options: readonly ComboboxOption[];
+  searchMode?: 'phrase' | 'words';
   minQueryLength?: number;
   debounceMs?: number;
   loadOptions?: (query: string, signal: AbortSignal) => Promise<readonly ComboboxOption[]>;
@@ -19,13 +21,17 @@ export type ComboboxSource = {
 type Suggestions = {
   matches: readonly ComboboxOption[];
   groups: { name: string; options: readonly ComboboxOption[]; start: number }[];
+  terms?: string[];
   state?: 'too-short' | 'loading' | 'error';
 };
 
 export type ResultsSnapshot = Suggestions & { active: number; query?: string };
 
-function groupSuggestions(options: readonly ComboboxOption[], term?: string): Suggestions {
-  if (!term && !options.some((option) => option.group)) {
+function groupSuggestions(
+  options: readonly ComboboxOption[],
+  include?: (option: ComboboxOption) => boolean,
+): Suggestions {
+  if (!include && !options.some((option) => option.group)) {
     return { matches: options, groups: [{ name: '', options, start: 0 }] };
   }
   const byGroup = new Map<string, ComboboxOption[]>([['', []]]);
@@ -33,13 +39,7 @@ function groupSuggestions(options: readonly ComboboxOption[], term?: string): Su
     const name = option.group?.trim() ?? '';
     const items = byGroup.get(name) ?? [];
     byGroup.set(name, items);
-    if (
-      !term ||
-      option.label.toLocaleLowerCase().includes(term) ||
-      option.keywords?.toLocaleLowerCase().includes(term)
-    ) {
-      items.push(option);
-    }
+    if (!include || include(option)) items.push(option);
   }
 
   const matches: ComboboxOption[] = [];
@@ -50,6 +50,30 @@ function groupSuggestions(options: readonly ComboboxOption[], term?: string): Su
     for (const item of items) matches.push(item);
   }
   return { matches, groups };
+}
+
+function localSuggestions(
+  options: readonly ComboboxOption[],
+  query?: string,
+  mode?: ComboboxSource['searchMode'],
+): Suggestions {
+  if (!query) return groupSuggestions(options);
+  if (mode === 'words') {
+    const terms = query.split(/\s+/);
+    const patterns = terms.map((word) => highlightPattern(word));
+    const results = groupSuggestions(options, ({ group, label, description, keywords }) => {
+      const fields = [group, label, description, keywords];
+      return patterns.every((pattern) => fields.some((text) => text && pattern.test(text)));
+    });
+    return { ...results, terms };
+  }
+
+  const term = query.toLocaleLowerCase();
+  return groupSuggestions(
+    options,
+    ({ label, keywords = '' }) =>
+      label.toLocaleLowerCase().includes(term) || keywords.toLocaleLowerCase().includes(term),
+  );
 }
 
 const graphemes = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : undefined;
@@ -63,7 +87,7 @@ function isTooShort(term: string, minimum: number) {
 }
 
 export function useSuggestions(
-  { options, loadOptions, minQueryLength = 1, debounceMs = 0 }: ComboboxSource,
+  { options, loadOptions, searchMode, minQueryLength = 1, debounceMs = 0 }: ComboboxSource,
   query?: string,
 ): Suggestions {
   const term = query?.trim();
@@ -99,7 +123,7 @@ export function useSuggestions(
   }, [request]);
 
   if (tooShort) return { ...groupSuggestions(term ? [] : options), state: 'too-short' };
-  if (!request) return groupSuggestions(options, term?.toLocaleLowerCase());
+  if (!request) return localSuggestions(options, term, searchMode);
   return response?.request === request ? response : { matches: [], groups: [], state: 'loading' };
 }
 
@@ -125,8 +149,9 @@ export function ResultOptions({
   unavailableLabel?: string;
   choose: (option: ComboboxOption) => void;
 }) {
+  const query = results.terms ?? results.query;
   function highlight(text: string) {
-    return results.query ? <Highlight query={results.query}>{text}</Highlight> : text;
+    return query ? <Highlight query={query}>{text}</Highlight> : text;
   }
 
   return results.groups.map(({ name, options, start }) => {
@@ -150,7 +175,7 @@ export function ResultOptions({
     const heading = listId + '-group-' + start;
     return (
       <div key={name} role="group" aria-labelledby={heading}>
-        <h3 id={heading}>{name}</h3>
+        <h3 id={heading}>{results.terms ? highlight(name) : name}</h3>
         {rows}
       </div>
     );

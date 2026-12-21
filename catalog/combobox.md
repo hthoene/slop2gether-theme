@@ -68,8 +68,8 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
 ```
 
 - Open on input, click, tap or Up/Down. Keep both `aria-expanded` values synchronized.
-  For static options, match the trimmed query anywhere in a label or its optional keywords,
-  ignoring case. Activate the first enabled match.
+  By default, match the trimmed query anywhere in a local label or its keywords, ignoring
+  case. Activate the first enabled match.
 - Use [Highlight](highlight.md) for occurrences of the trimmed query in visible labels and
   descriptions, including loaded suggestions. Underline matches in the active row to preserve
   its text contrast. Leave keyword-only matches unmarked.
@@ -151,14 +151,21 @@ Set `description` on local or loaded options to show a second line in the list. 
 two options labelled “Portland” can show “Oregon” and “Maine” with distinct values `PDX` and
 `PWM`. Screen readers announce the label and description together. After selection, the description
 wraps below the input. The input keeps the label and the form submits the value.
-Include the description in `keywords` to match it locally.
+In the default search mode, include the description in `keywords` to match it locally.
 
 ### Search local options
 
 Set `keywords` to a string of abbreviations or synonyms separated by spaces. For example,
 “nyc” finds the New York airport above. Selecting it displays its label and submits `JFK`.
-Values and group headings are excluded from matching. With `loadOptions`, the data source
-handles the search and results are never filtered by keywords.
+The default `searchMode="phrase"` matches the entire trimmed query in a label or in its keywords.
+
+Set `searchMode="words"` to split the query on whitespace. Each word must occur somewhere in
+the same option’s group heading, label, description or keywords, in any order and ignoring case.
+For example, “East City” finds London City above. [Highlight](highlight.md) marks matching text
+in headings, labels and descriptions. Keywords stay hidden.
+
+Neither mode searches the submitted value. With `loadOptions`, the data source handles the
+whole query and the component skips local filtering in both modes.
 
 ### Group suggestions
 

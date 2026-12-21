@@ -26,6 +26,7 @@ const topics = [
   {
     value: 'Data visualization',
     label: 'Data visualization',
+    description: 'Beginner workshop',
     keywords: 'charts graphs',
     group: 'Information',
   },
@@ -83,12 +84,13 @@ function MultiSelectDemo() {
         label="Topics"
         hint={
           selected.length < topicLimit
-            ? 'Try “design” for highlights or “charts”. ↓ skips full workshops. Space removes the focused topic.'
+            ? 'Try “data beginner” or “charts information”. ↓ skips full workshops. Space removes the focused topic.'
             : undefined
         }
       >
         <MultiSelect
           options={topics}
+          searchMode="words"
           fixedValues={['Accessibility']}
           maxSelections={topicLimit}
           selectionCount

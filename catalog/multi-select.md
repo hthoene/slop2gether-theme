@@ -181,6 +181,10 @@ names. Typing “charts” or “graphs” finds “Data visualization” above.
 with that label and submits `viz`. As in [Combobox](combobox.md#html), matching text is highlighted
 in suggestion labels and descriptions. Selected options stay hidden until removed.
 
+Set `searchMode="words"` to match all words in any order across a single unselected option’s
+group, label, description and keywords. For example, “beginner visual color” finds Color theory
+above and highlights all three words. This mode only affects local suggestions.
+
 Set `group` on initial or loaded options to [group suggestions](combobox.md#group-suggestions).
 Only groups with matching, unselected options appear. Arrow keys skip headings and disabled
 options. Set `disabled: true` to keep a suggestion visible while preventing selection. Customize
