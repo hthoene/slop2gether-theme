@@ -11,7 +11,7 @@ import {
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Divider } from './divider.js';
-import { KeyboardShortcut } from './keyboard-shortcut.js';
+import { KeyboardShortcut, type KeyboardShortcutProps } from './keyboard-shortcut.js';
 import { matchLabel } from './typeahead.js';
 
 export type ActionMenuItem = {
@@ -38,6 +38,7 @@ export type ActionMenuProps = Omit<ControlProps<'div'>, 'children'> & {
   iconOnly?: boolean;
   items: readonly MenuEntry[];
   onAction: (value: string) => void;
+  shortcutLabels?: KeyboardShortcutProps['labels'];
   disabled?: boolean;
 };
 
@@ -254,14 +255,12 @@ function MenuTrigger({ id, label, iconOnly, disabled, controls }: MenuTriggerPro
   );
 }
 
-function renderEntry(
-  entry: MenuEntry,
-  controls: ReturnType<typeof useMenu>,
-  onAction: ActionMenuProps['onAction'],
-) {
-  if (!('options' in entry)) return renderCommand(entry, controls, onAction);
+type MenuActions = Pick<ActionMenuProps, 'onAction' | 'shortcutLabels'>;
+
+function renderEntry(entry: MenuEntry, controls: ReturnType<typeof useMenu>, actions: MenuActions) {
+  if (!('options' in entry)) return renderCommand(entry, controls, actions);
   const { label, options, selectedValue } = entry;
-  if (!options.length) return renderCommand({ ...entry, disabled: true }, controls, onAction);
+  if (!options.length) return renderCommand({ ...entry, disabled: true }, controls, actions);
   const selected = options.find((option) => option.value === selectedValue) ?? options[0];
   return (
     <div role="group" aria-label={label}>
@@ -271,7 +270,7 @@ function renderEntry(
         return renderCommand(
           { value, label, disabled, shortcut },
           controls,
-          onAction,
+          actions,
           option === selected,
         );
       })}
@@ -282,7 +281,7 @@ function renderEntry(
 function renderCommand(
   { value, label, variant, shortcut, disabled, children, checked }: ActionMenuItem,
   { close, enter }: ReturnType<typeof useMenu>,
-  onAction: ActionMenuProps['onAction'],
+  { onAction, shortcutLabels }: MenuActions,
   selected?: boolean,
 ) {
   const radio = selected !== undefined;
@@ -308,13 +307,13 @@ function renderCommand(
       }}
     >
       {label}
-      {!children && shortcut && <KeyboardShortcut keys={shortcut} />}
+      {!children && shortcut && <KeyboardShortcut keys={shortcut} labels={shortcutLabels} />}
     </button>
   );
 }
 
 export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function ActionMenu(
-  { label, iconOnly, items, onAction, disabled = false, className, ...props },
+  { label, iconOnly, items, onAction, shortcutLabels, disabled = false, className, ...props },
   ref,
 ) {
   const id = useId();
@@ -348,7 +347,7 @@ export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function A
         {commands.map((item, index) => (
           <Fragment key={item.value}>
             {index > 0 && item.separatorBefore && <Divider />}
-            {renderEntry(item, controls, onAction)}
+            {renderEntry(item, controls, { onAction, shortcutLabels })}
           </Fragment>
         ))}
       </div>

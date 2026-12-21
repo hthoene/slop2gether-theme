@@ -57,7 +57,8 @@ function CommandPaletteDemo() {
     <>
       <p>
         Choose “Show drafts” and reopen the palette to see why two commands are unavailable. Search
-        for “status issues published” to find only sent issues.
+        for “status issues published” to find only sent issues. Screen readers announce “Alt key
+        plus 2” for “Show drafts”.
       </p>
       <Button
         aria-haspopup="dialog"
@@ -73,6 +74,7 @@ function CommandPaletteDemo() {
         label="Newsletter commands"
         style={{ '--s2g-command-results-height': '19rem' }}
         items={commands}
+        shortcutLabels={{ keyNames: { Alt: 'Alt key' } }}
         recentValues={recent}
         onAction={run}
         onKeyDown={(event) => {

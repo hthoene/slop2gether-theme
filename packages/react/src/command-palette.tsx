@@ -12,7 +12,7 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
 import { Highlight } from './highlight.js';
-import { KeyboardShortcut } from './keyboard-shortcut.js';
+import { KeyboardShortcut, type KeyboardShortcutProps } from './keyboard-shortcut.js';
 import { SearchField } from './search-field.js';
 
 export type CommandPaletteItem = {
@@ -32,6 +32,7 @@ export type CommandPaletteProps = Omit<
   label: string;
   items: readonly CommandPaletteItem[];
   onAction: (value: string) => void;
+  shortcutLabels?: KeyboardShortcutProps['labels'];
   recentValues?: readonly string[];
   recentLabel?: string;
   searchLabel?: string;
@@ -175,7 +176,13 @@ function CommandResults({
   recentLabel,
   emptyMessage,
   unavailableLabel,
-}: CommandControls & { recentLabel: string; emptyMessage: string; unavailableLabel: string }) {
+  shortcutLabels,
+}: CommandControls & {
+  recentLabel: string;
+  emptyMessage: string;
+  unavailableLabel: string;
+  shortcutLabels?: KeyboardShortcutProps['labels'];
+}) {
   const { active, selected, groups, matches, terms, run } = commands;
 
   function highlight(text: string) {
@@ -204,7 +211,7 @@ function CommandResults({
             {reason || unavailableLabel}
           </small>
         ) : (
-          item.shortcut && <KeyboardShortcut keys={item.shortcut} />
+          item.shortcut && <KeyboardShortcut keys={item.shortcut} labels={shortcutLabels} />
         )}
       </div>
     );
@@ -240,6 +247,7 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       label,
       items,
       onAction,
+      shortcutLabels,
       recentValues,
       recentLabel = 'Recently used',
       searchLabel = 'Search actions',
@@ -281,6 +289,7 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
           recentLabel={recentLabel}
           emptyMessage={emptyMessage}
           unavailableLabel={unavailableLabel}
+          shortcutLabels={shortcutLabels}
         />
         <div className="s2g-command-footer">
           <span id={id + '-hint'} aria-live="polite">
