@@ -55,6 +55,7 @@ Only gallery examples link back to GitHub.
 npm exec --offline -- s2g-find-component choose several
 npm exec --offline -- s2g-find-component --example react Button
 npm exec --offline -- s2g-find-token border control
+npm exec --offline -- s2g-find-token --component Card
 ```
 
 For [structured results](packages/theme/README.md), pass `--json` after the command name in
@@ -65,6 +66,9 @@ Inside this repository, npm links the workspaces directly. Run the build after c
 sources. Keep generated files and local archives out of commits.
 
 ### Use one component and adjust it locally
+
+Run `node tools/find-token.mjs --component Card` to see the component's public CSS variables,
+their defaults and the theme tokens used in its stylesheet.
 
 Run `node tools/component-imports.mjs Button TextField` to generate both import blocks from
 exact catalog names. After local installation, use

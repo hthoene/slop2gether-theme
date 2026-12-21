@@ -21,6 +21,24 @@ or `Daylight`), a `conditions` array of enclosing CSS at-rules and the CSS `valu
 Use `--help` for usage. The exit code is 0 for matches or help, 1 for no matches and 2
 for an empty query. With no matches, JSON mode prints `[]` and sends the hint to stderr.
 
+## Find the defaults for a component
+
+Pass one catalog name to list the public variables used in that component's own stylesheet.
+
+```sh
+npm exec --offline -- s2g-find-token --component Card
+npm exec --offline -- s2g-find-token --json --component Card
+```
+
+Documented component variables come first, followed by the shared and mode-specific tokens
+referenced in the stylesheet. For example, `--s2g-card-background` defaults to
+`var(--s2g-surface)`. The `--s2g-surface` result gives the color in each mode.
+Look up imported components separately.
+
+For local variables, `scope` is the component name and `conditions` can include nested selectors.
+Values preserve CSS declarations and `var()` fallbacks. An input without a CSS default has an
+empty `values` array. Unknown components and components with no variables return exit code 1.
+
 ## Read code examples offline
 
 Pass one component name from the search results and choose HTML or React (TSX).

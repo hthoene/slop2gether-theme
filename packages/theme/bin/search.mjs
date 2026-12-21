@@ -2,6 +2,7 @@ import console from 'node:console';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
+import { componentTokens, themeTokens } from './tokens.mjs';
 
 function readQuery(command, usage, example, allowExamples = false) {
   const args = process.argv.slice(2);
@@ -15,22 +16,33 @@ function readQuery(command, usage, example, allowExamples = false) {
       process.exit(2);
     }
   }
+  const byComponent = !allowExamples && args.includes('--component');
+  if (byComponent) {
+    args.splice(args.indexOf('--component'), 1);
+    if (args.includes('--component')) {
+      console.error('Use --component once with a single catalog name.');
+      process.exit(2);
+    }
+  }
   const query = args
     .filter((arg) => arg !== '--json')
     .join(' ')
     .trim()
     .toLowerCase();
   if (!query || query === '--help' || query === '-h') {
-    const print = (json || format) && !query ? console.error : console.log;
+    const print = (json || format || byComponent) && !query ? console.error : console.log;
     print(`Usage: ${command} [--json] <${usage}>`);
     print(`Example: ${command} ${example}`);
     if (allowExamples) {
       print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
       print(`Example: ${command} --example react Button`);
+    } else {
+      print(`Usage: ${command} [--json] --component <ComponentName>`);
+      print(`Example: ${command} --component Card`);
     }
     process.exit(query ? 0 : 2);
   }
-  return { query, json, format };
+  return { query, json, format, byComponent };
 }
 
 function printMatches(matches, json, noMatches, format) {
@@ -109,51 +121,38 @@ export function findComponent(command, components, catalog, root = '.') {
   );
 }
 
-function readTokens(tokens, file, scope) {
-  const path = join(import.meta.dirname, '..', file);
-  const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const blocks = [];
-
-  for (const [, statement, delimiter] of css.matchAll(/([^{};]*)([{};])/g)) {
-    const text = statement.trim().replace(/\s+/g, ' ');
-    if (delimiter === '{') {
-      blocks.push(text);
-    } else if (delimiter === '}') {
-      blocks.pop();
-    } else {
-      const match = text.match(/^(--s2g-[\w-]+):\s*(.+)$/);
-      if (!match) continue;
-      const [, name, value] = match;
-      const conditions = blocks.filter((block) => block.startsWith('@'));
-      if (!tokens.has(name)) tokens.set(name, []);
-      tokens.get(name).push({ scope, conditions, value });
-    }
-  }
-}
-
-export function findToken(command) {
-  const { query, json } = readQuery(command, 'token name or words', 'border control');
-  const tokens = new Map();
-  readTokens(tokens, 'tokens.css', 'Shared');
-  readTokens(tokens, 'modes/keynote.css', 'Keynote');
-  readTokens(tokens, 'modes/daylight.css', 'Daylight');
-
+function searchTokens(query) {
+  const tokens = themeTokens();
   const terms = query.split(/\s+/);
   const target = '--s2g-' + query.replace(/^--s2g-/, '').replace(/\s+/g, '-');
-  const matches = [...tokens.keys()]
+  return [...tokens.keys()]
     .filter((name) => terms.every((term) => name.toLowerCase().includes(term)))
     .sort((a, b) => Number(b === target) - Number(a === target))
     .map((name) => ({ name, values: tokens.get(name) }));
+}
 
-  printMatches(
-    matches,
-    json,
-    'No matching tokens. Try fewer words or a token name.',
-    ({ name, values }) => {
-      const labels = values.map(
-        ({ scope, conditions, value }) => `${[scope, ...conditions].join(' ')}: ${value}`,
-      );
-      return [name, ...labels].join('\t');
-    },
-  );
+export function findToken(command, components, catalog) {
+  const { query, json, byComponent } = readQuery(command, 'token name or words', 'border control');
+  let matches;
+  let hint = 'No matching tokens. Try fewer words or a token name.';
+  if (byComponent) {
+    const target = query.replace(/[\s-]+/g, '');
+    const component = components.find(({ name }) => name.toLowerCase() === target);
+    if (!component) {
+      printMatches([], json, 'Unknown component. Use a single catalog name such as Card.');
+      return;
+    }
+    matches = componentTokens(component, catalog);
+    hint = `No public CSS variables found for ${component.name}.`;
+  } else {
+    matches = searchTokens(query);
+  }
+
+  printMatches(matches, json, hint, ({ name, values }) => {
+    if (!values.length) return `${name}\tNo CSS default`;
+    const labels = values.map(
+      ({ scope, conditions, value }) => `${[scope, ...conditions].join(' ')}: ${value}`,
+    );
+    return [name, ...labels].join('\t');
+  });
 }
