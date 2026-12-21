@@ -16,6 +16,9 @@ import { matchLabel } from './typeahead.js';
 export type { TreeViewItem };
 
 type TreeOptions = TreeExpansionOptions & {
+  matchControls?: boolean;
+  previousMatchLabel?: string;
+  nextMatchLabel?: string;
   expandAllLabel?: string;
   collapseAllLabel?: string;
   revealSelectionLabel?: string;
@@ -89,6 +92,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
   return items.map((item) => {
     const { id, label, icon, count, children } = item;
     const match = state.filter?.matches.has(id);
+    const selectedRow = state.selected === id ? state.selectedRow : undefined;
     const branch = state.isBranch(item);
     if (state.filter && !match && !branch) return null;
     const countText = count == null ? undefined : (item.countLabel ?? String(count));
@@ -99,7 +103,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
     return (
       <li
         key={id}
-        ref={state.selected === id ? state.selectedRow : undefined}
+        ref={state.jump === id ? state.focusMatch : selectedRow}
         role="treeitem"
         data-id={id}
         onKeyDown={(event) => navigate(event, item, items, state)}
@@ -139,6 +143,9 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
 function useTreeState({
   items,
   expansionControls,
+  matchControls,
+  previousMatchLabel = 'Previous match',
+  nextMatchLabel = 'Next match',
   expandAllLabel = 'Expand all',
   collapseAllLabel = 'Collapse all',
   revealSelectionLabel,
@@ -191,6 +198,9 @@ function useTreeState({
     setFocus,
     ...view,
     ...targets,
+    matchControls: matchControls && !!searchLabel,
+    previousMatchLabel,
+    nextMatchLabel,
     expandAllLabel,
     collapseAllLabel,
     revealSelectionLabel,
@@ -229,10 +239,20 @@ function TreeSearch({ state, label }: { state: TreeState; label: string }) {
 function TreeActions({ state }: { state: TreeState }) {
   const { revealSelection, revealSelectionLabel } = state;
   const ids = state.branches?.size ? Array.from(state.filter?.branches ?? state.branches) : null;
-  if (!ids && !revealSelectionLabel) return null;
+  if (!ids && !revealSelectionLabel && !state.matchControls) return null;
 
   return (
     <div className="s2g-tree-actions">
+      {state.matchControls && (
+        <>
+          <Button disabled={!state.filter?.matches.size} onClick={() => state.moveMatch(-1)}>
+            {state.previousMatchLabel}
+          </Button>
+          <Button disabled={!state.filter?.matches.size} onClick={() => state.moveMatch(1)}>
+            {state.nextMatchLabel}
+          </Button>
+        </>
+      )}
       {ids && (
         <>
           <Button
@@ -281,7 +301,9 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
       }}
       onFocus={(event) => {
         state.lastRow.current = event.target;
-        state.setFocus(event.target.dataset.id);
+        const id = event.target.dataset.id;
+        if (id !== undefined && state.filter?.matches.has(id)) state.lastMatch.current = id;
+        state.setFocus(id);
         onFocus?.(event);
       }}
       onBlur={(event) => {

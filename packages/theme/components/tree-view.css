@@ -164,7 +164,8 @@
     }
   }
 
-  & [role='treeitem']:focus-visible > .s2g-tree-row {
+  & [role='treeitem']:focus-visible > .s2g-tree-row,
+  & [role='treeitem']:focus > .s2g-tree-row[data-match] {
     outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
     outline-offset: calc(-1 * var(--s2g-focus-width));
   }

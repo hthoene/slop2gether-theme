@@ -86,8 +86,9 @@ function TreeViewDemo() {
     <Stack gap="small">
       <Typography variant="caption">
         Press <kbd>*</kbd> on “Spring issue” to open it and its sibling folders. Choose “Show
-        selection” to return to the selected file. Search for “cover” to find both photos or “winter
-        cover” for the archived one. Counts show unread comments.
+        selection” to return to the selected file. Search for “cover”, collapse all folders and use
+        “Next match” to visit both photos. Try “winter cover” for the archived one. Counts show
+        unread comments.
       </Typography>
       <label className="row">
         Read-only selection
@@ -97,6 +98,7 @@ function TreeViewDemo() {
         aria-label="Newsletter files"
         searchLabel="Search files and folders"
         searchMode="path"
+        matchControls
         clearLabel="Clear file search"
         expansionControls
         revealSelectionLabel="Show selection"

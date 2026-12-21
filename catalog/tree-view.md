@@ -108,6 +108,18 @@ const filter = filterTree(items, query);
   filter and focuses the field. Restore the original expansion and retain the selection,
   including any explicit new choice.
 
+### Optional match navigation
+
+Add **Previous match** and **Next match** [buttons](button.md) inside `.s2g-tree-actions`
+before the tree. Disable both when the query is blank or there are no matches.
+
+- Navigate the IDs in `matches` in tree order, including hidden descendants. Skip ancestors
+  shown only for context, even when part of their name is highlighted in path search.
+- Start at the first match for Next or the last for Previous. Continue from the last focused
+  match and wrap at either end. Reset the position when the query changes.
+- Open only the target's closed ancestors in the search view. Focus the match and scroll its
+  row into view. Keep the selection and the original tree's expansion unchanged.
+
 ### Optional expansion controls
 
 Inside `.s2g-tree-search`, put two [buttons](button.md) in a `.s2g-tree-actions` wrapper
@@ -137,6 +149,7 @@ function FileTree() {
       aria-label="Newsletter files"
       searchLabel="Search files and folders"
       searchMode="path"
+      matchControls
       expansionControls
       revealSelectionLabel="Show selection"
       items={[
@@ -195,6 +208,9 @@ for the whole trimmed query in each name. Use `searchMode="path"` to match and h
 terms across a path, such as `art cover` in the example above.
 Use `clearLabel` and `formatResults(count)` to localize the clear button and the status
 message, including the zero-match case.
+
+Set `matchControls` alongside `searchLabel` to show both match buttons. Translate them
+with `previousMatchLabel` and `nextMatchLabel`. They work independently of `expansionControls`.
 
 For controlled selection, replace `defaultSelectedId` with `selectedId` (or `null` for
 no selection) and update it from `onSelectionChange(item)`. The forwarded ref and
