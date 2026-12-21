@@ -1,0 +1,6 @@
+{
+  "name": "MilestoneTimeline",
+  "useWhen": "Tell a chronological story with years or dates, historical milestones and optional images.",
+  "selector": ".s2g-milestone-timeline",
+  "spec": "milestone-timeline.md"
+}
