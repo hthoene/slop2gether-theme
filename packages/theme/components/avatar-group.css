@@ -1,5 +1,7 @@
 @import './avatar.css';
 @import './button.css';
+@import './highlight.css';
+@import './search-field.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-avatar-group {
   --s2g-group-size: var(--s2g-avatar-size, var(--s2g-space-10));
@@ -69,12 +71,52 @@
       margin: var(--s2g-space-2);
     }
 
-    &:focus-visible {
+    &.s2g-avatar-group-search {
+      inline-size: 18rem;
+      block-size: 17rem;
+      overflow-wrap: anywhere;
+
+      &:popover-open {
+        display: flex;
+        flex-direction: column;
+        gap: var(--s2g-space-3);
+      }
+
+      & > .s2g-search-field {
+        flex: none;
+      }
+
+      & > [role='status'] {
+        color: var(--s2g-text-secondary);
+        font-size: var(--s2g-font-size-sm);
+
+        &:empty {
+          display: none;
+        }
+
+        &:last-child {
+          margin-block: auto;
+          text-align: center;
+        }
+      }
+
+      & > ul {
+        min-block-size: var(--s2g-space-8);
+        margin: 0;
+        padding: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+    }
+
+    &:focus-visible,
+    & > ul:focus-visible {
       outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
       outline-offset: var(--s2g-focus-offset);
     }
 
-    & > li {
+    & > li,
+    & > ul > li {
       display: flex;
       gap: var(--s2g-space-2);
       align-items: center;

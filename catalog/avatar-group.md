@@ -1,7 +1,8 @@
 # AvatarGroup
 
 Show people in priority order, with a count that opens the remaining names. Load the whole
-theme or combine `base.css` with `components/avatar-group.css` (includes Avatar and Button).
+theme or combine `base.css` with `components/avatar-group.css` (includes Avatar, Button,
+SearchField and Highlight).
 
 ## HTML
 
@@ -47,6 +48,14 @@ the full name. When using `data-availability`, include the status in the stack a
 accessible name. In the list, show the status below the name and hide the decorative avatar
 from assistive technology so each name and status is announced once.
 
+For optional name search, move the popover attributes and ID from the list to a wrapping
+`div.s2g-avatar-group-search`. Inside it, place a labeled [SearchField](search-field.md)
+with `autofocus`, a `div` with `role="status"` and the focusable list in that order.
+On input, trim the query and filter the additional people by name with
+[`highlightPattern` and `splitHighlights`](highlight.md). Mark matches in the names,
+announce the match count in the status and replace an empty list with a message there.
+Keep the original button count. Clearing the search restores the full list and clears the status.
+
 ## React
 
 ```tsx
@@ -57,6 +66,7 @@ export function Contributors() {
     <AvatarGroup
       label="Contributors"
       maxVisible={2}
+      searchLabel="Search by name"
       people={[
         { id: 'maya', name: 'Maya Chen', src: '/people/maya.webp', availability: 'available' },
         { id: 'sam', name: 'Sam Rivera', availability: 'away' },
@@ -76,5 +86,11 @@ export function Contributors() {
 - React watches the group's width and shows up to `maxVisible` pictures (default 5).
   When only the button fits, it lists everyone. Set `maxVisible={0}` for this layout at any width.
   Pass `moreLabel(count)` to localize the accessible label, keeping the visible `+N` in it.
+- Pass `searchLabel` to focus a search field when the list opens. Omit it for a plain list.
+  Search matches literal text anywhere in the remaining names, ignoring case and trimming
+  surrounding spaces. Availability and the visible stack do not participate.
+- Use `clearLabel` and `formatResults(count)` to localize the clear button and search status.
+  Return a helpful message for zero matches. In the field, Escape clears a nonempty search.
+  Press Escape again to dismiss. Closing and reopening the popover preserves the search.
 - Attributes and the ref target the group. Set `--s2g-avatar-size` there to resize the stack
   and `--s2g-avatar-group-ring` to match the surrounding surface.
