@@ -3,10 +3,12 @@ import { Button, Checkbox, Radio, SegmentedControl, Switch } from '@slop2gether/
 
 export function ChoiceForm({
   label,
+  showAriaDisabled,
   children,
 }: {
   label: string;
-  children: (readOnly: boolean) => ReactNode;
+  showAriaDisabled?: boolean;
+  children: (readOnly: boolean, ariaDisabled: boolean) => ReactNode;
 }) {
   const [mode, setMode] = useState('editable');
   const [submitted, setSubmitted] = useState('—');
@@ -17,6 +19,7 @@ export function ChoiceForm({
         items={[
           { value: 'editable', label: 'Editable' },
           { value: 'readonly', label: 'Read only' },
+          ...(showAriaDisabled ? [{ value: 'locked', label: 'aria-disabled' }] : []),
         ]}
         value={mode}
         onValueChange={setMode}
@@ -29,7 +32,7 @@ export function ChoiceForm({
           setSubmitted([...data.values()].join(', ') || 'No values');
         }}
       >
-        {children(mode === 'readonly')}
+        {children(mode === 'readonly', mode === 'locked')}
         <div className="row">
           <Button type="submit">Show form values</Button>
           <output>Last submission: {submitted}</output>
@@ -41,15 +44,27 @@ export function ChoiceForm({
 
 export function SwitchDemo() {
   return (
-    <ChoiceForm label="Switch mode">
-      {(readOnly) => (
+    <ChoiceForm label="Switch mode" showAriaDisabled>
+      {(readOnly, ariaDisabled) => (
         <div className="settings">
           <label>
             Email updates{' '}
-            <Switch name="updates" value="Email updates" readOnly={readOnly} defaultChecked />
+            <Switch
+              name="updates"
+              value="Email updates"
+              readOnly={readOnly}
+              aria-disabled={ariaDisabled}
+              defaultChecked
+            />
           </label>
           <label>
-            Weekly digest <Switch name="updates" value="Weekly digest" readOnly={readOnly} />
+            Weekly digest{' '}
+            <Switch
+              name="updates"
+              value="Weekly digest"
+              readOnly={readOnly}
+              aria-disabled={ariaDisabled}
+            />
           </label>
           <label>
             SMS (no phone number) <Switch disabled />
@@ -65,8 +80,8 @@ export function CheckboxDemo() {
   const [selected, setSelected] = useState([options[0]]);
   const all = selected.length === options.length;
   return (
-    <ChoiceForm label="Checkbox mode">
-      {(readOnly) => (
+    <ChoiceForm label="Checkbox mode" showAriaDisabled>
+      {(readOnly, ariaDisabled) => (
         <fieldset className="s2g-choice-group">
           <legend>
             Include in export ({selected.length} of {options.length})
@@ -74,6 +89,7 @@ export function CheckboxDemo() {
           <label className="s2g-choice">
             <Checkbox
               readOnly={readOnly}
+              aria-disabled={ariaDisabled}
               checked={all}
               indeterminate={selected.length > 0 && !all}
               onChange={(event) => setSelected(event.currentTarget.checked ? options : [])}
@@ -84,6 +100,7 @@ export function CheckboxDemo() {
             <label key={option} className="s2g-choice">
               <Checkbox
                 readOnly={readOnly}
+                aria-disabled={ariaDisabled}
                 name="include"
                 value={option}
                 checked={selected.includes(option)}
@@ -106,16 +123,22 @@ export function CheckboxDemo() {
 
 export function RadioDemo() {
   return (
-    <ChoiceForm label="Radio mode">
-      {(readOnly) => (
+    <ChoiceForm label="Radio mode" showAriaDisabled>
+      {(readOnly, ariaDisabled) => (
         <fieldset className="s2g-choice-group">
           <legend>Export format{readOnly && ' (read only)'}</legend>
           <label className="s2g-choice">
-            <Radio readOnly={readOnly} name="format" value="pdf" defaultChecked />
+            <Radio
+              readOnly={readOnly}
+              aria-disabled={ariaDisabled}
+              name="format"
+              value="pdf"
+              defaultChecked
+            />
             PDF document
           </label>
           <label className="s2g-choice">
-            <Radio readOnly={readOnly} name="format" value="md" />
+            <Radio readOnly={readOnly} aria-disabled={ariaDisabled} name="format" value="md" />
             Markdown
           </label>
           <label className="s2g-choice">

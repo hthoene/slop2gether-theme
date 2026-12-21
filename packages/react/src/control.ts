@@ -10,14 +10,15 @@ export function classes(base: string, className?: string) {
   return className ? `${base} ${className}` : base;
 }
 
-export function readOnlyChoiceProps(
-  { readOnly, onClickCapture, onKeyDown }: ControlProps<'input'>,
+export function lockedChoiceProps(
+  { readOnly, 'aria-disabled': ariaDisabled, onClickCapture, onKeyDown }: ControlProps<'input'>,
   type: 'radio' | 'checkbox',
   indeterminate = false,
 ): ControlProps<'input'> | undefined {
-  if (!readOnly) return;
+  if (!readOnly && ariaDisabled !== true && ariaDisabled !== 'true') return;
 
-  const locked = { onChange: undefined, onChangeCapture: undefined };
+  // Controlled inputs still need a change handler when only aria-disabled is set.
+  const locked = { onChange: () => undefined, onChangeCapture: undefined };
   if (type === 'radio') {
     return {
       ...locked,
@@ -36,7 +37,7 @@ export function readOnlyChoiceProps(
 
   return {
     ...locked,
-    'aria-readonly': true,
+    ...(readOnly && { 'aria-readonly': true }),
     onClickCapture(event) {
       event.preventDefault();
       // Browsers toggle before click. Restore both states before React detects a change on bubble.

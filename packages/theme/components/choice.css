@@ -27,7 +27,7 @@
       cursor: default;
     }
 
-    &:has(> input:disabled) {
+    &:has(> input:is(:disabled, [aria-disabled='true']:not([readonly]))) {
       color: var(--s2g-text-muted);
       cursor: not-allowed;
     }
@@ -61,7 +61,7 @@
       cursor: default;
     }
 
-    &:enabled:where(:not([aria-readonly='true'], [readonly])):hover {
+    &:enabled:where(:not([aria-readonly='true'], [readonly], [aria-disabled='true'])):hover {
       border-color: var(--s2g-text-secondary);
     }
 
@@ -69,7 +69,7 @@
       border-color: var(--s2g-accent);
       background: var(--s2g-accent);
 
-      &:enabled:where(:not([aria-readonly='true'], [readonly])):hover {
+      &:enabled:where(:not([aria-readonly='true'], [readonly], [aria-disabled='true'])):hover {
         border-color: var(--s2g-accent-hover);
         background: var(--s2g-accent-hover);
       }
@@ -85,7 +85,7 @@
       outline-offset: var(--s2g-focus-offset);
     }
 
-    &:disabled {
+    &:is(:disabled, [aria-disabled='true']:not([readonly])) {
       cursor: not-allowed;
       opacity: 0.6;
     }

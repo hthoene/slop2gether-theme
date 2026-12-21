@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef } from 'react';
-import { classes, readOnlyChoiceProps, type ControlProps } from './control.js';
+import { classes, lockedChoiceProps, type ControlProps } from './control.js';
 
 export type CheckboxProps = Omit<
   ControlProps<'input'>,
@@ -30,7 +30,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
       ref={input}
       type="checkbox"
       onChange={indeterminate ? handleMixedChange : onChange}
-      {...readOnlyChoiceProps(props, 'checkbox', indeterminate)}
+      {...lockedChoiceProps(props, 'checkbox', indeterminate)}
       className={classes('s2g-checkbox', className)}
     />
   );

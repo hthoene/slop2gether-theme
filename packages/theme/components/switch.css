@@ -32,8 +32,13 @@
     cursor: default;
   }
 
-  &:enabled:where(:not([aria-readonly='true'])):hover {
+  &:enabled:where(:not([aria-readonly='true'], [aria-disabled='true'])):hover {
     border-color: var(--s2g-text-secondary);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.6;
   }
 
   &:checked {
@@ -49,7 +54,7 @@
       translate: calc(var(--s2g-space-6) - var(--s2g-space-10));
     }
 
-    &:enabled:where(:not([aria-readonly='true'])):hover {
+    &:enabled:where(:not([aria-readonly='true'], [aria-disabled='true'])):hover {
       border-color: var(--s2g-accent-hover);
       background: var(--s2g-accent-hover);
     }
@@ -68,4 +73,9 @@
   min-inline-size: 0;
   white-space: normal;
   overflow-wrap: anywhere;
+
+  &:has(> .s2g-switch[aria-disabled='true']) {
+    color: var(--s2g-text-muted);
+    cursor: not-allowed;
+  }
 }
