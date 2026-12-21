@@ -66,8 +66,10 @@ and can be left open. Filtering and grouping use UTC, with the newest events fir
 ## Notification inbox template
 
 Choose **Templates** or open `#example-notification-inbox`. Search for `notes Maya` to match
-words across the sender and message in any order. Try `studio notes` and switch between **All**,
-**Unread** and **Read**. **Mark matches as read** affects only visible unread matches and is
+words across the sender and message in any order. Try `theo cafe` and turn on **Ignore accents**
+to highlight **Théo** and **Café** in the invitation and the review request. Switching between
+**All**, **Unread** and **Read** keeps the search and accent setting.
+**Mark matches as read** affects only visible unread matches and is
 disabled in **Read**. Clear the search in **All** or **Unread** to mark all unread notifications
 as read. **Undo** restores the last batch even if you change the search or view. Later changes to
 individual notifications are kept.
