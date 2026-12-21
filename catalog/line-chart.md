@@ -21,6 +21,10 @@ bound as percentages of the shared ranges. Connect adjacent readings only. Use m
 `data-series` numbers on plot groups and legend samples. Keep row and column headers in a
 focusable scroll region so the values remain accessible on narrow screens.
 
+To highlight each series’ latest available reading, draw a `circle` with `data-latest` and
+`r="9"` behind its marker at the same coordinates. Place a `bdi` with `data-latest` and a
+localized label before the corresponding value in the table or description list.
+
 For the optional zero line, replace the middle guide with a `<line data-zero="" x2="100%">`
 after the range band. Set both y coordinates to the position of zero. If the target is zero,
 use its dotted line alone. Add `data-zero` to the vertical axis container, insert a formatted
@@ -58,11 +62,13 @@ zero between the two bounds and set `grid-template-rows` in proportion to their 
           <line x1="25%" y1="30%" x2="100%" y2="60%" />
           <circle cx="0%" cy="80%" r="4" />
           <circle cx="25%" cy="30%" r="4" />
+          <circle data-latest="" cx="100%" cy="60%" r="9" />
           <circle cx="100%" cy="60%" r="4" />
         </g>
         <g data-series="2">
           <line x1="0%" y1="50%" x2="25%" y2="40%" />
           <rect x="0%" y="50%" width="8" height="8" transform="translate(-4 -4)" />
+          <circle data-latest="" cx="25%" cy="40%" r="9" />
           <rect x="25%" y="40%" width="8" height="8" transform="translate(-4 -4)" />
         </g>
       </svg>
@@ -98,11 +104,11 @@ zero between the two bounds and set `grid-template-rows` in proportion to their 
           <tr>
             <th scope="row">10:00</th>
             <td>7 °C</td>
-            <td>6 °C</td>
+            <td><bdi data-latest="">Latest</bdi> <bdi>6 °C</bdi></td>
           </tr>
           <tr>
             <th scope="row">13:00</th>
-            <td>4 °C</td>
+            <td><bdi data-latest="">Latest</bdi> <bdi>4 °C</bdi></td>
             <td>No data</td>
           </tr>
         </tbody>
@@ -132,6 +138,7 @@ export function Temperature() {
   return (
     <LineChart
       label="Outdoor temperature"
+      highlightLatest
       min={0}
       max={10}
       target={{ label: 'Target', value: 8 }}
@@ -154,6 +161,9 @@ export function Temperature() {
 - Supply unique numeric times per series with a consistent unit and localized labels.
   The chart ignores nonfinite times, sorts all timestamps together and preserves unequal
   intervals. The first label for each time wins. A single time sits in the middle.
+- Enable `highlightLatest` to ring the finite reading with the greatest time in each series.
+  Trailing gaps keep their space. The scale and marker shapes stay the same. Localize the
+  matching label in the list or table with `latestLabel` (default `Latest`).
 - Optional finite `min` and `max` extend the shared vertical scale. The range always includes
   all finite values. A constant value with no extra range is centered. Use `formatValue`
   for readings and scale labels.

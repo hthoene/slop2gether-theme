@@ -10,7 +10,7 @@ const readings = [
   { time: 14, today: 7, yesterday: 4 },
   { time: 16, today: 5, yesterday: 1 },
   { time: 18, today: 1, yesterday: -2 },
-  { time: 20, today: -1, yesterday: -3 },
+  { time: 20, today: null, yesterday: -3 },
 ];
 
 function temperatures(day: 'today' | 'yesterday') {
@@ -35,6 +35,7 @@ function LineChartDemo() {
   const [showTarget, setShowTarget] = useState(true);
   const [showRange, setShowRange] = useState(true);
   const [showZero, setShowZero] = useState(true);
+  const [highlightLatest, setHighlightLatest] = useState(true);
   const [target, setTarget] = useState(2);
 
   return (
@@ -71,6 +72,13 @@ function LineChartDemo() {
             onChange={(event) => setShowZero(event.currentTarget.checked)}
           />
         </label>
+        <label className="row">
+          Highlight latest reading
+          <Switch
+            checked={highlightLatest}
+            onChange={(event) => setHighlightLatest(event.currentTarget.checked)}
+          />
+        </label>
       </div>
       <Slider
         label="Target temperature"
@@ -86,6 +94,7 @@ function LineChartDemo() {
         min={-4}
         max={8}
         zeroLine={showZero}
+        highlightLatest={highlightLatest}
         {...(day === 'Compare' ? { series } : { items: series[day === 'Today' ? 0 : 1].items })}
         targetRange={
           showRange ? { label: 'Target range', lower: target - 2, upper: target + 2 } : undefined
