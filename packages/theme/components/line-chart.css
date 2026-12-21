@@ -1,0 +1,101 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-line-chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2g-space-3);
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+
+  & > figcaption {
+    font-weight: var(--s2g-weight-semibold);
+  }
+
+  & > div {
+    display: grid;
+    grid-template-columns: fit-content(35%) minmax(0, 1fr);
+    gap: var(--s2g-space-1) var(--s2g-space-3);
+    padding-inline-end: var(--s2g-space-1);
+    color: var(--s2g-text-muted);
+    font-size: var(--s2g-font-size-sm);
+
+    & > div {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--s2g-space-2);
+      min-inline-size: 0;
+
+      &:first-child {
+        flex-direction: column;
+        text-align: end;
+      }
+
+      &:last-child {
+        grid-column: 2;
+      }
+
+      & > :only-child {
+        margin: auto;
+      }
+    }
+
+    & > svg {
+      align-self: center;
+      inline-size: 100%;
+      block-size: var(--s2g-line-chart-height, 9rem);
+      margin-block: 0.5lh;
+      overflow: visible;
+      color: var(--s2g-line-chart-color, var(--s2g-accent-text));
+      stroke: currentColor;
+      stroke-width: var(--s2g-line-chart-width, 2.5px);
+      fill: currentColor;
+
+      & > g {
+        stroke: var(--s2g-line-chart-grid, var(--s2g-border));
+        stroke-width: var(--s2g-border-width);
+      }
+
+      & > circle {
+        stroke: none;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        color: CanvasText;
+
+        & > g {
+          stroke: GrayText;
+        }
+      }
+    }
+
+    &:dir(rtl) > svg {
+      transform: scaleX(-1);
+    }
+  }
+
+  & > dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    column-gap: var(--s2g-space-5);
+    margin: 0;
+
+    & > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) fit-content(50%);
+      gap: var(--s2g-space-2);
+      padding-block: var(--s2g-space-2);
+      border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+    }
+
+    & dt {
+      color: var(--s2g-text-secondary);
+    }
+
+    & dd {
+      margin: 0;
+      text-align: end;
+      font-weight: var(--s2g-weight-semibold);
+    }
+  }
+}
