@@ -2,19 +2,12 @@ import { useState } from 'react';
 import { ActionMenu, DescriptionList, KeyboardShortcut, Typography } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-const keyNames: Record<string, string> = { '⌘': 'Command', '⇧': 'Shift', Esc: 'Escape' };
-const labels = { keyNames };
+const labels = { keyNames: { '⌘': 'Command', '⇧': 'Shift', Esc: 'Escape' } };
 const commands = [
   { value: 'find', label: 'Find on page', shortcut: ['⌘', 'F'] },
   { value: 'reopen', label: 'Reopen tab', shortcut: ['⌘', '⇧', 'T'] },
   { value: 'print', label: 'Print', shortcut: ['⌘', 'P'] },
 ];
-
-const menuItems = commands.map(({ value, label, shortcut }) => ({
-  value,
-  label,
-  shortcut: shortcut.map((key) => keyNames[key] ?? key),
-}));
 
 function KeyboardShortcutDemo() {
   const [selected, setSelected] = useState('reopen');
@@ -56,7 +49,8 @@ function KeyboardShortcutDemo() {
       />
       <ActionMenu
         label="Browser shortcuts"
-        items={menuItems}
+        items={commands}
+        shortcutLabels={labels}
         onAction={setSelected}
         style={{ '--s2g-action-menu-width': '20rem' }}
       />

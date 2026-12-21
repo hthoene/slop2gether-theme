@@ -166,6 +166,8 @@ The application controls history, including its length, persistence and updates 
 Set `shortcut` to the keys of an existing application binding in display order. In HTML, place
 the [KeyboardShortcut](keyboard-shortcut.md) after the label inside the option. The hint wraps
 below the label when space is tight. The palette registers no shortcuts or extra focus stops.
+Pass `shortcutLabels={{ keyNames: { Alt: 'Alt key' }, plus: 'plus' }}` to `CommandPalette` to
+localize spoken shortcuts in both recent and filtered results without changing the keycaps.
 
 Set `disabled: true` to keep an unavailable command searchable. Supply a short, localized
 `disabledReason` to replace its shortcut and describe the option to screen readers. A missing

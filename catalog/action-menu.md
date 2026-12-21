@@ -197,3 +197,6 @@ To display a [keyboard shortcut](keyboard-shortcut.md), append its outer `kbd` a
 inside the menu item. In React, use an item such as
 `{ value: 'print', label: 'Print', shortcut: ['Ctrl', 'P'] }`. The hint moves below the label
 when space is tight. The application owns the key binding.
+
+Pass `shortcutLabels={{ keyNames: { Ctrl: 'Control' }, plus: 'plus' }}` to `ActionMenu` to
+localize spoken shortcuts across all levels, including radio options. Keycaps stay unchanged.
