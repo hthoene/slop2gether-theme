@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { useCharacterCount, type CharacterCountProps } from './character-count.js';
-import { classes, type ControlProps } from './control.js';
+import { classes, isTextReadOnly, type ControlProps } from './control.js';
 
 export type TextFieldProps = Omit<ControlProps<'input'>, 'children' | 'type'> &
   CharacterCountProps & {
@@ -21,6 +21,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
       <input
         {...props}
         {...attributes}
+        readOnly={isTextReadOnly(props)}
         type={type}
         className={classes('s2g-text-field', className)}
       />
