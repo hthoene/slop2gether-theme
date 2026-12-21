@@ -12,11 +12,11 @@ import {
   Select,
   SortableHeader,
   Switch,
-  TableColumnHeader,
   TableColumnPicker,
   TableSelectionCell,
   type SortDirection,
 } from '@slop2gether/react';
+import { formatFileSize } from '@slop2gether/theme/components/file-input.mjs';
 import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
 import { disabledIds, ReportSelection, type ReportSelectionProps } from './report-selection';
 import { reports } from './reports';
@@ -40,7 +40,7 @@ const columns = [
 
 type Column = (typeof optionalColumns)[number];
 type ColumnId = (typeof columns)[number]['id'];
-type Sort = { column: 'title' | 'file' | 'rows'; direction: SortDirection };
+type Sort = { column: ColumnId; direction: SortDirection };
 
 function findReports(terms: string[], range: string, sort?: Sort) {
   const patterns = terms.map(highlightPattern);
@@ -53,7 +53,10 @@ function findReports(terms: string[], range: string, sort?: Sort) {
   if (!sort) return matches;
   const { column, direction } = sort;
   return matches.sort((a, b) => {
-    const order = column === 'rows' ? a.rows - b.rows : a[column].localeCompare(b[column]);
+    const order =
+      column === 'rows' || column === 'size'
+        ? a[column] - b[column]
+        : a[column].localeCompare(b[column]);
     return direction === 'ascending' ? order : -order;
   });
 }
@@ -150,22 +153,16 @@ function ReportHeaders({
       >
         Report
       </SortableHeader>
-      {optional.map(({ id, label }) =>
-        id === 'size' ? (
-          <TableColumnHeader key={id} data-numeric resize={resize(id, label)}>
-            {label}
-          </TableColumnHeader>
-        ) : (
-          <SortableHeader
-            key={id}
-            resize={resize(id, label)}
-            data-numeric={id === 'rows' || undefined}
-            {...sorting(id)}
-          >
-            {label}
-          </SortableHeader>
-        ),
-      )}
+      {optional.map(({ id, label }) => (
+        <SortableHeader
+          key={id}
+          resize={resize(id, label)}
+          data-numeric={id !== 'file' || undefined}
+          {...sorting(id)}
+        >
+          {label}
+        </SortableHeader>
+      ))}
     </>
   );
 }
@@ -248,7 +245,7 @@ function ReportTable({
                 <bdi>
                   {id === 'file' && <Highlight query={terms}>{values.file}</Highlight>}
                   {id === 'rows' && values.rows.toLocaleString('en-US')}
-                  {id === 'size' && values.size}
+                  {id === 'size' && formatFileSize(values.size, 'en-US')}
                 </bdi>
               </td>
             ))}
