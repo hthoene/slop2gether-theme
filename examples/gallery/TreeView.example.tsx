@@ -99,7 +99,7 @@ function filePath(items: readonly TreeViewItem[], id: string): string | undefine
 
 function TreeViewDemo() {
   const [expanded, setExpanded] = useState(() => new Set(['spring', 'art']));
-  const [saved, setSaved] = useState(expanded);
+  const [saved, setSaved] = useState(() => new Set(['spring']));
   const [mode, setMode] = useState('path');
   const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [disabled, setDisabled] = useState(false);
@@ -153,7 +153,19 @@ function TreeViewDemo() {
           />
         </label>
       </div>
+      <Typography variant="caption">
+        Choose “Show selection”, then press <kbd>↓</kbd> to focus “Garden map.svg”. Press{' '}
+        <kbd>Alt+Enter</kbd> to restore the saved view. Focus moves to “Artwork” while “Cover
+        photo.jpg” stays selected.
+      </Typography>
       <TreeView
+        onKeyDown={(event) => {
+          if (disabled || event.defaultPrevented || event.nativeEvent.isComposing) return;
+          if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          if (event.key !== 'Enter') return;
+          event.preventDefault();
+          setExpanded(saved);
+        }}
         aria-label="Newsletter files"
         aria-disabled={disabled}
         searchLabel="Search files and folders"
@@ -183,7 +195,11 @@ function TreeViewDemo() {
       )}
       <div className="row">
         <Button onClick={() => setSaved(expanded)}>Save view</Button>
-        <Button aria-disabled={disabled} onClick={() => setExpanded(saved)}>
+        <Button
+          aria-disabled={disabled}
+          aria-keyshortcuts="Alt+Enter"
+          onClick={() => setExpanded(saved)}
+        >
           Restore view
         </Button>
       </div>

@@ -51,6 +51,8 @@ In plain HTML, implement these interactions before exposing the tree.
   its nearest visible ancestor or the first item. Tab and Shift+Tab leave the tree.
 - Move focus and the tab stop through visible items with Up and Down. Home and End go to
   the first and last. Typing a prefix jumps to a matching visible label.
+- If a branch closes over the focused item, move focus and the tab stop to its nearest
+  visible ancestor. Preserve the selection and leave focus outside the tree undisturbed.
 - Right opens a closed branch or moves to its first child. Left closes an open branch
   or moves to the parent. Swap Left and Right for right-to-left layouts.
 - Press `*` on any item to open all visible branches with the same parent, including the
@@ -204,8 +206,10 @@ Visible rows remain focusable. User actions fire neither `onSelectionChange` nor
 To control expansion, pass `expandedIds` as a read-only set of branch IDs. It takes
 precedence over `defaultExpandedIds`. A toggle or bulk action calls `onExpansionChange`
 with a new set. Pass that set back to apply the change. To restore a saved view,
-replace the set without changing the selection. Omit `expandedIds` to let the tree
-manage expansion and optionally observe changes with the same callback.
+replace the set without changing the selection. If this hides the focused item, focus
+and the tab stop move to its nearest visible ancestor, even when several levels close
+at once. This calls neither `onSelectionChange` nor `onExpansionChange`. Omit `expandedIds`
+to let the tree manage expansion and optionally observe changes with the same callback.
 
 Search uses temporary expansion and never calls `onExpansionChange`. Clearing the
 query returns to the latest controlled or internally stored set.

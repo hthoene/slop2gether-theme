@@ -176,7 +176,6 @@ function useTreeState({
   ...listProps
 }: TreeViewProps) {
   const [selection, setSelection] = useState(defaultSelectedId);
-  const [focus, setFocus] = useState<string>();
   const search = useRef({ prefix: '', time: 0 });
   const selected = selectedId === undefined ? selection : selectedId;
   const disabled = listProps['aria-disabled'] === true || listProps['aria-disabled'] === 'true';
@@ -191,7 +190,7 @@ function useTreeState({
     ignoreAccents,
     expansionControls,
   });
-  const targets = useTreeSelection(items, view, selected, focus);
+  const targets = useTreeSelection(items, view, selected);
 
   function activate(item: TreeViewItem) {
     if (disabled) return;
@@ -212,7 +211,6 @@ function useTreeState({
     selected,
     activate,
     search,
-    setFocus,
     ...view,
     ...targets,
     matchControls: matchControls && !!searchLabel,
@@ -339,7 +337,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
         state.lastRow.current = event.target;
         const id = event.target.dataset.id;
         if (id !== undefined && state.filter?.matches.has(id)) state.setLastMatch(id);
-        state.setFocus(id);
+        state.setFocus(id === undefined ? undefined : { id, tree: event.currentTarget });
         onFocus?.(event);
       }}
       onBlur={(event) => {
