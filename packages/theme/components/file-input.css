@@ -65,7 +65,15 @@
     white-space: pre-wrap;
 
     &:empty {
-      display: none;
+      margin-block-start: 0;
+    }
+
+    & .s2g-file-error {
+      display: block;
+      color: var(--s2g-danger);
+      font-size: var(--s2g-font-size-sm);
+      font-weight: var(--s2g-weight-medium);
+      white-space: normal;
     }
 
     & > li::marker {

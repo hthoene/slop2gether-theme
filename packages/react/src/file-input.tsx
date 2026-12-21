@@ -10,16 +10,35 @@ import {
 import type { ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
 
-export type FileInputProps = Omit<
-  ControlProps<'input'>,
-  'children' | 'type' | 'value' | 'defaultValue' | 'readOnly'
-> & {
-  dropLabel?: string;
-  removeLabel?: (name: string, index: number) => string;
+type FileValidation = {
+  validateAccept?: boolean;
+  maxFileSize?: number;
+  formatError?: string;
+  sizeError?: string;
 };
 
-function selectedNames(input: HTMLInputElement) {
-  return Array.from(input.files ?? [], (file) => file.name);
+export type FileInputProps = FileValidation &
+  Omit<ControlProps<'input'>, 'children' | 'type' | 'value' | 'defaultValue' | 'readOnly'> & {
+    dropLabel?: string;
+    removeLabel?: (name: string, index: number) => string;
+  };
+
+function matchesFormat(file: File, format: string) {
+  if (format.startsWith('.')) return file.name.toLowerCase().endsWith(format);
+  if (!file.type) return false;
+  const type = file.type.toLowerCase();
+  return format.endsWith('/*') ? type.startsWith(format.slice(0, -1)) : type === format;
+}
+
+function fileError(file: File, formats: string[], rules: FileValidation) {
+  const errors = [];
+  if (formats.length && !formats.some((format) => matchesFormat(file, format))) {
+    errors.push(rules.formatError || `Unsupported format. Choose ${formats.join(', ')}.`);
+  }
+  if (rules.maxFileSize !== undefined && file.size > rules.maxFileSize) {
+    errors.push(rules.sizeError || `File exceeds the limit of ${rules.maxFileSize} bytes.`);
+  }
+  return errors.join(' ');
 }
 
 function removeFile(field: HTMLInputElement, index: number, button: HTMLButtonElement) {
@@ -79,9 +98,13 @@ function useDropZone({ dropLabel, ...props }: FileInputProps) {
   return { inputProps, prompt };
 }
 
-function useFileSelection(formId?: string) {
+function useFileSelection(
+  formId: string | undefined,
+  describedBy: string | undefined,
+  rules: FileValidation & { accept?: string },
+) {
   const input = useRef<HTMLInputElement>(null);
-  const [names, setNames] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
 
   useEffect(() => {
     const field = input.current!;
@@ -89,21 +112,69 @@ function useFileSelection(formId?: string) {
     if (!form) return;
     function reset() {
       // The browser clears the FileList after dispatching the cancelable reset event.
-      setTimeout(() => setNames(selectedNames(field)), 0);
+      setTimeout(() => setFiles(Array.from(field.files ?? [])), 0);
     }
     form.addEventListener('reset', reset);
     return () => form.removeEventListener('reset', reset);
   }, [formId]);
 
-  return { input, names, setNames };
+  const baseId = useId();
+  const formats = rules.validateAccept
+    ? (rules.accept ?? '')
+        .toLowerCase()
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean)
+    : [];
+  const rows = files.map((file, index) => ({
+    name: file.name,
+    id: `${baseId}-file-${index}`,
+    error: fileError(file, formats, rules),
+  }));
+  const invalid = rows.filter((row) => row.error);
+  const first = invalid[0];
+  const message = first ? `${first.name}: ${first.error}` : '';
+  useEffect(() => {
+    if (!message) return;
+    const field = input.current!;
+    field.setCustomValidity(message);
+    return () => field.setCustomValidity('');
+  }, [input, message]);
+
+  const descriptions = [describedBy, ...invalid.map((row) => row.id)].filter(Boolean);
+  return {
+    input,
+    setFiles,
+    rows,
+    invalid: !!first,
+    describedBy: descriptions.join(' ') || undefined,
+  };
 }
 
 export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function FileInput(
-  { onChange, removeLabel = (name) => `Remove ${name}`, ...props },
+  {
+    onChange,
+    removeLabel = (name) => `Remove ${name}`,
+    validateAccept,
+    maxFileSize,
+    formatError,
+    sizeError,
+    ...props
+  },
   ref,
 ) {
-  const { input, names, setNames } = useFileSelection(props.form);
   const { inputProps, prompt } = useDropZone(props);
+  const { input, setFiles, rows, invalid, describedBy } = useFileSelection(
+    props.form,
+    inputProps['aria-describedby'],
+    {
+      accept: props.accept,
+      validateAccept,
+      maxFileSize,
+      formatError,
+      sizeError,
+    },
+  );
   useImperativeHandle(ref, () => input.current!, []);
 
   return (
@@ -112,21 +183,31 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
         {...inputProps}
         ref={input}
         type="file"
+        aria-invalid={invalid ? true : props['aria-invalid']}
+        aria-describedby={describedBy}
         onChange={(event) => {
           const field = event.currentTarget;
           onChange?.(event);
-          setNames(selectedNames(field));
+          setFiles(Array.from(field.files ?? []));
         }}
       />
       {prompt}
-      <ul role="list">
-        {names.map((name, index) => (
+      <ul role="list" aria-live="polite">
+        {rows.map(({ name, id, error }, index) => (
           <li key={index}>
-            <bdi>{name}</bdi>
+            <span id={id}>
+              <bdi>{name}</bdi>
+              {error && (
+                <span className="s2g-file-error" id={`${id}-error`}>
+                  {error}
+                </span>
+              )}
+            </span>
             {props.multiple && (
               <IconButton
                 disabled={props.disabled}
                 label={removeLabel(name, index)}
+                aria-describedby={error ? `${id}-error` : undefined}
                 onClick={(event) => removeFile(input.current!, index, event.currentTarget)}
               >
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor">

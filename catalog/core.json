@@ -80,7 +80,7 @@
     },
     {
       "name": "FileInput",
-      "useWhen": "Drag and drop files or choose them with the system picker. Remove individual files before submitting.",
+      "useWhen": "Drag and drop files or choose them with the system picker. Check format and size limits and remove individual files.",
       "selector": ".s2g-file-input",
       "spec": "file-input.md"
     },
