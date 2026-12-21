@@ -56,6 +56,8 @@ after a page reload in the same tab, pass a unique `sessionKey` as in the demo. 
 Choose **Templates** or open `#example-activity-history`. Search for `notes draft` to see
 both terms highlighted across two days. Each event must contain every term in its title or
 details, in any order and regardless of case. Select **6 Mar** to see only the approval.
+Choose **4–5 Mar**, search for `cafe theo` and turn on **Ignore accents** to highlight “Café”
+in the titles and “Théo” in the details. Switching modes keeps the search and date range.
 Remove individual filters or choose **Clear all filters** to restore the full timeline.
 
 Copy [ActivityHistory](activity-history.tsx) from **Code examples** into a themed React app.

@@ -8,10 +8,12 @@ import {
   FormField,
   Highlight,
   SearchField,
+  SettingRow,
   Stack,
+  Switch,
 } from '@slop2gether/react';
 import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
-import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
+import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 
 type Activity = { id: string; dateTime: string; event: string; details?: string };
 type HistoryProps = { events: readonly Activity[]; presets?: DateRangeFieldProps['presets'] };
@@ -31,21 +33,23 @@ function matchingEvents(
   timeline: ReturnType<typeof prepareEvents>,
   query: string,
   { start, end }: DateRangeFieldProps['value'],
+  ignoreAccents: boolean,
 ) {
   const terms = query.match(/\S+/g) ?? [];
-  const patterns = terms.map(highlightPattern);
+  const matchers = terms.map((term) => createHighlightMatcher(term, { ignoreAccents }));
   const matches = timeline.filter(
     ({ day, event, details }) =>
       (!start || day >= start) &&
       (!end || day <= end) &&
-      patterns.every((pattern) => pattern.test(event) || pattern.test(details ?? '')),
+      matchers.every((matcher) => matcher.test(event) || matcher.test(details ?? '')),
   );
 
   if (!terms.length) return matches;
+  const marking = { query: terms, ignoreAccents };
   return matches.map((item) => ({
     ...item,
-    event: <Highlight query={terms}>{item.event}</Highlight>,
-    details: item.details && <Highlight query={terms}>{item.details}</Highlight>,
+    event: <Highlight {...marking}>{item.event}</Highlight>,
+    details: item.details && <Highlight {...marking}>{item.details}</Highlight>,
   }));
 }
 
@@ -53,16 +57,18 @@ function HistoryResults({
   events,
   query,
   range,
+  ignoreAccents,
 }: {
   events: readonly Activity[];
   query: string;
+  ignoreAccents: boolean;
   range: DateRangeFieldProps['value'];
 }) {
   const timeline = useMemo(() => prepareEvents(events), [events]);
   const { start, end } = range;
   const invalid = (start && !isCalendarDate(start)) || (end && !isCalendarDate(end));
   const reversed = end && start > end;
-  const items = invalid || reversed ? [] : matchingEvents(timeline, query, range);
+  const items = invalid || reversed ? [] : matchingEvents(timeline, query, range, ignoreAccents);
 
   return (
     <>
@@ -99,6 +105,7 @@ function HistoryResults({
 export function ActivityHistory({ events, presets }: HistoryProps) {
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
+  const [ignoreAccents, setIgnoreAccents] = useState(false);
   const [range, setRange] = useState(allDates);
   const filters = [];
   if (query.trim()) filters.push({ id: 'query', label: `Search: ${query.trim()}` });
@@ -115,6 +122,12 @@ export function ActivityHistory({ events, presets }: HistoryProps) {
           onChange={(event) => setQuery(event.target.value)}
         />
       </FormField>
+      <SettingRow label="Ignore accents">
+        <Switch
+          checked={ignoreAccents}
+          onChange={(event) => setIgnoreAccents(event.currentTarget.checked)}
+        />
+      </SettingRow>
       <DateRangeField
         legend="Date range (UTC)"
         value={range}
@@ -134,7 +147,7 @@ export function ActivityHistory({ events, presets }: HistoryProps) {
           setRange(allDates);
         }}
       />
-      <HistoryResults events={events} query={query} range={range} />
+      <HistoryResults events={events} query={query} range={range} ignoreAccents={ignoreAccents} />
     </Stack>
   );
 }
@@ -149,14 +162,14 @@ const activity = [
   {
     id: 'approved',
     dateTime: '2026-03-06T08:15:00Z',
-    event: 'Draft approved',
+    event: 'Café guide draft approved',
     details: 'Maya approved Studio notes.',
   },
   {
     id: 'updated',
     dateTime: '2026-03-05T16:40:00Z',
-    event: 'Cover updated',
-    details: 'Theo added a photo to Studio notes.',
+    event: 'Café guide cover updated',
+    details: 'Théo added a photo to Studio notes.',
   },
   {
     id: 'invited',
@@ -167,8 +180,8 @@ const activity = [
   {
     id: 'created',
     dateTime: '2026-03-04T10:00:00Z',
-    event: 'Draft created',
-    details: 'Theo started Studio notes.',
+    event: 'Café guide draft created',
+    details: 'Théo started Studio notes.',
   },
 ];
 
