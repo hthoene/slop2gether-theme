@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, FileInput, FormField, Select } from '@slop2gether/react';
+import { Button, FileInput, FormField, SegmentedControl, Select } from '@slop2gether/react';
 import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
 
 const maxFileSize = 2_500_000;
@@ -7,12 +7,24 @@ const maxTotalSize = 3_000_000;
 
 export function FileInputDemo() {
   const [locale, setLocale] = useState('en-US');
-  const sizeProps = locale === 'hidden' ? {} : { showFileSize: true, locale };
-  const perFile = formatFileSize(maxFileSize, sizeProps.locale);
-  const total = formatFileSize(maxTotalSize, sizeProps.locale);
+  const [units, setUnits] = useState('decimal');
+  const showFileSize = locale !== 'hidden';
+  const binary = units === 'binary';
+  const sizeProps = { showFileSize, locale: showFileSize ? locale : undefined, binary };
+  const perFile = formatFileSize(maxFileSize, sizeProps.locale, { binary });
+  const total = formatFileSize(maxTotalSize, sizeProps.locale, { binary });
 
   return (
     <form className="field-demo" onSubmit={(event) => event.preventDefault()}>
+      <SegmentedControl
+        label="Units"
+        value={units}
+        onValueChange={setUnits}
+        items={[
+          { value: 'decimal', label: 'Decimal' },
+          { value: 'binary', label: 'Binary' },
+        ]}
+      />
       <FormField label="File sizes">
         <Select value={locale} onChange={(event) => setLocale(event.target.value)}>
           <option value="en-US">English</option>
@@ -45,8 +57,8 @@ export function FileInputDemo() {
       >
         <FileInput
           {...sizeProps}
-          showTotalSize={locale !== 'hidden'}
-          showRemainingSize={locale !== 'hidden'}
+          showTotalSize={showFileSize}
+          showRemainingSize={showFileSize}
           name="attachments"
           pasteFiles
           multiple

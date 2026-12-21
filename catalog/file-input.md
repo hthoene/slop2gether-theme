@@ -167,7 +167,8 @@ files to keep. Hints leave validity, file counts and form data unchanged.
 ## File sizes
 
 Use `formatFileSize(file.size, locale)` to display bytes through petabytes in steps of 1,000.
-It shares the [FileSize](file-size.md) formatter and defaults to the runtime locale. Keep the size
+Pass `{ binary: true }` as the third argument for steps of 1,024 (KiB, MiB and larger units).
+The [FileSize](file-size.md) formatter defaults to the runtime locale. Keep the size
 in its own `bdi` so it can wrap below the filename. To hide sizes, append just `name` to the item.
 Compare limits against `file.size` in bytes because the display rounds to two decimal places.
 
@@ -333,8 +334,10 @@ FileInput releases the object URLs on removal, replacement, reset, disabling pre
 Set `showFileSize` for individual sizes and `showTotalSize` for the combined size of a nonempty
 selection, including invalid files. Both displays are optional and hidden by default. Change
 `locale` to reformat sizes in place and `totalSizeLabel` to translate “Total size”.
-Default errors for `minFileSize`, `maxFileSize` and `maxTotalSize` use `formatFileSize` with the
-same `locale` even when sizes are hidden. Custom error messages are displayed as supplied.
+Set `binary` to show file sizes, totals, remaining space and excess in binary units. Decimal
+units are the default. Default errors for `minFileSize`, `maxFileSize` and `maxTotalSize` use the
+same units and locale even when sizes are hidden. Format limits in hints with
+`formatFileSize(limit, locale, { binary })`. Custom messages are displayed as supplied.
 
 With `maxTotalSize`, enable `showRemainingSize` independently of `showTotalSize`. It shows the
 full allowance before selection and after reset, zero bytes remaining at the exact limit, and
