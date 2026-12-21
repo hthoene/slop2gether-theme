@@ -229,8 +229,10 @@ const templateCards = [
     group: 'Templates',
     id: 'example-activity-history',
     selector:
-      'ActivityHistory ActivityTimeline Highlight SearchField DateRangeField ActiveFilters EmptyState',
-    useWhen: 'Search for “notes draft” to find two events. Choose 6 Mar to see only the approval.',
+      'ActivityHistory ActivityTimeline Highlight SearchField DateRangeField ActiveFilters EmptyState ' +
+      'Switch ignoreAccents',
+    useWhen:
+      'Choose 4–5 Mar, search for “cafe theo” and turn on Ignore accents to find events on both days.',
     icon: 'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2',
     render: ActivityHistoryDemo,
   },
