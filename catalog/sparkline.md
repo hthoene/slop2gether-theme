@@ -1,0 +1,74 @@
+# Sparkline
+
+Place a short, evenly spaced trend beside a [Metric](metric.md). Keep the current value
+visible. Use [LineChart](line-chart.md) for irregular timestamps, labeled values or a
+shared scale across series.
+
+## HTML
+
+Load `base.css`, `components/sparkline.css` and, for this example, `components/metric.css`.
+Position each reading as a percentage of the time span and its distance down from the
+highest value. Connect neighbors only. Draw isolated readings with
+`<circle cx="50%" cy="50%" r="2.5"></circle>` at the corresponding coordinates.
+
+```html
+<div data-s2g-theme="daylight">
+  <dl class="s2g-metric">
+    <dt>Orders today</dt>
+    <dd>
+      <span class="s2g-metric-value">
+        9
+        <span
+          class="s2g-sparkline"
+          role="img"
+          aria-label="Orders rose from 4 to 9 over six days. Day three is missing."
+        >
+          <svg aria-hidden="true">
+            <line x1="0%" y1="100%" x2="20%" y2="60%"></line>
+            <line x1="60%" y1="20%" x2="80%" y2="40%"></line>
+            <line x1="80%" y1="40%" x2="100%" y2="0%"></line>
+          </svg>
+        </span>
+      </span>
+    </dd>
+  </dl>
+</div>
+```
+
+## React
+
+```tsx
+import { Metric } from '@slop2gether/react/metric';
+import { Sparkline } from '@slop2gether/react/sparkline';
+
+export function OrdersToday() {
+  return (
+    <Metric
+      label="Orders today"
+      value={
+        <>
+          9{' '}
+          <Sparkline
+            values={[4, 6, null, 8, 7, 9]}
+            label="Orders rose from 4 to 9 over six days. Day three is missing."
+          />
+        </>
+      }
+    />
+  );
+}
+```
+
+## Behavior
+
+- Pass `values` in chronological order, one slot per interval from left to right.
+  Use `null` for missing readings. Nonfinite numbers also leave gaps. If no finite values
+  remain, React renders nothing. Show a visible message when data is unavailable.
+- Each line spans its own minimum and maximum. A flat series sits at mid-height.
+  A single slot is centered horizontally.
+- Supply a localized `label` summarizing the trend, period and gaps. It names the image
+  for assistive technology. The graphic has no tab stop. Native attributes and the ref
+  target the outer `span`.
+- Override `--s2g-sparkline-size` (inline size, default `7rem`), `--s2g-sparkline-height`
+  (default `2rem`), `--s2g-sparkline-width` (stroke width, default `2px`) and
+  `--s2g-sparkline-color` (default `--s2g-accent-text`) on the component or an ancestor.

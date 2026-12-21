@@ -1,0 +1,30 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-sparkline {
+  display: inline-block;
+  box-sizing: border-box;
+  inline-size: var(--s2g-sparkline-size, 7rem);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--s2g-sparkline-height, 2rem);
+  padding: var(--s2g-space-1);
+  vertical-align: middle;
+  color: var(--s2g-sparkline-color, var(--s2g-accent-text));
+
+  & > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: currentColor;
+
+    & > line {
+      stroke: currentColor;
+      stroke-width: var(--s2g-sparkline-width, 2px);
+      stroke-linecap: round;
+    }
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+  }
+}

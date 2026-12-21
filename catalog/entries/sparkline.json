@@ -1,0 +1,6 @@
+{
+  "name": "Sparkline",
+  "useWhen": "Show a short trend with a compact line chart beside a metric, leaving gaps for missing readings.",
+  "selector": ".s2g-sparkline",
+  "spec": "sparkline.md"
+}
