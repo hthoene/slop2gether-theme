@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   BarChart,
+  Button,
   Card,
   DataTable,
   Metric,
@@ -275,9 +276,56 @@ function ChannelTable({ label, rows, comparison, sort, onSort }: ChannelTablePro
   );
 }
 
-export function MetricsDashboard({ periods }: { periods: Period[] }) {
-  const [selected, setSelected] = useState(periods.at(-1)?.label);
+type SourceFilterProps = {
+  sources: string[];
+  selected: string[];
+  onChange: (sources: string[]) => void;
+};
+
+function SourceFilter({ sources, selected, onChange }: SourceFilterProps) {
+  function toggle(source: string) {
+    const next = selected.includes(source)
+      ? selected.filter((item) => item !== source)
+      : [...selected, source];
+    onChange(next.length === sources.length ? [] : next);
+  }
+
+  return (
+    <Stack direction="row" gap="small" role="group" aria-label="Traffic sources">
+      <Button
+        aria-pressed={!selected.length}
+        variant={selected.length ? 'secondary' : 'primary'}
+        onClick={() => onChange([])}
+      >
+        All sources
+      </Button>
+      {sources.map((source) => (
+        <Button
+          key={source}
+          aria-pressed={selected.includes(source)}
+          variant={selected.includes(source) ? 'primary' : 'secondary'}
+          onClick={() => toggle(source)}
+        >
+          {source}
+        </Button>
+      ))}
+    </Stack>
+  );
+}
+
+export function MetricsDashboard({ periods: allPeriods }: { periods: Period[] }) {
+  const [selected, setSelected] = useState(allPeriods.at(-1)?.label);
   const [comparison, setComparison] = useState<string>();
+  const [selectedSources, setSources] = useState<string[]>([]);
+  const sources = [
+    ...new Set(allPeriods.flatMap(({ channels }) => channels.map(({ source }) => source))),
+  ];
+  const periods = selectedSources.length
+    ? allPeriods.map(({ label, channels }) => ({
+        label,
+        channels: channels.filter(({ source }) => selectedSources.includes(source)),
+      }))
+    : allPeriods;
   const index = Math.max(
     0,
     periods.findIndex(({ label }) => label === selected),
@@ -321,6 +369,7 @@ export function MetricsDashboard({ periods }: { periods: Period[] }) {
           </Stack>
         )}
       </Stack>
+      <SourceFilter sources={sources} selected={selectedSources} onChange={setSources} />
       <PeriodMetrics period={period} previous={previous} />
       <ChannelBreakdown period={period} previous={previous} periods={periods} />
     </Stack>
