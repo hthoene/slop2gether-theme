@@ -103,8 +103,8 @@ export function Topics() {
 }
 ```
 
-Pass the complete list with unique, nonempty option values. Keep `value` in selection order
-without duplicates. Reset it to `[]` to clear all choices. Read submitted values with
+For local filtering, pass the complete list with unique, nonempty option values. Keep `value`
+in selection order without duplicates. Reset it to `[]` to clear all choices. Read values with
 `formData.getAll('topics')`. Add FormField styles if using the wrapper.
 
 The ref, label and field descriptions target the search input. Localize `selectedLabel`,
@@ -112,3 +112,29 @@ The ref, label and field descriptions target the search input. Localize `selecte
 `emptyMessage`. Apply `className` and `style` to the fieldset. Adjust `--s2g-multi-select-gap`
 between search and selections, `--s2g-active-filters-gap` between items and
 `--s2g-combobox-height` for the popup.
+
+### Load suggestions as you type
+
+Use the [Combobox loading and status rules](combobox.md#load-suggestions-as-you-type).
+Pass a stable `loadOptions(query, signal)` function that returns a promise of options. Forward
+the abort signal to your data source. Only the current search can update the suggestions.
+
+```tsx
+<MultiSelect
+  aria-label="Workshop topics"
+  options={popularTopics}
+  loadOptions={searchTopics}
+  value={selected}
+  onValueChange={setSelected}
+  loadingMessage="Searching topics…"
+  emptyMessage="No more matches. Try another topic."
+  errorMessage="Topic search failed. Try again."
+/>
+```
+
+- Supply initial suggestions and labels for preselected IDs in `options`. A blank query shows
+  the remaining initial suggestions. Use `[]` to start without suggestions.
+- MultiSelect hides selected IDs from both lists and keeps their labels and submitted values
+  through loading, new results, empty searches and errors. Removing a choice makes it eligible again.
+- Use `emptyMessage` when no unselected matches remain. Reserve `allSelectedMessage` for a
+  complete static list. See the [interactive example](../examples/gallery/MultiSelect.example.tsx).
