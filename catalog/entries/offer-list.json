@@ -1,0 +1,6 @@
+{
+  "name": "OfferList",
+  "useWhen": "Group a restaurant menu or service list by category with descriptions and aligned prices.",
+  "selector": ".s2g-offer-list",
+  "spec": "offer-list.md"
+}
