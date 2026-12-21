@@ -1,0 +1,6 @@
+{
+  "name": "ResultRow",
+  "useWhen": "Show a directory or search result with a description and optional metadata. Open details or save the entry independently.",
+  "selector": ".s2g-result-row",
+  "spec": "result-row.md"
+}
