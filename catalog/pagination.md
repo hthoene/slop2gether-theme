@@ -88,7 +88,10 @@ available on a single page so users can switch back. Hide the whole nav for empt
 The `.s2g-pagination-pages` group is optional. Omit it for field-only navigation. To enable it,
 call `connectPageNumbers(group)` from `@slop2gether/theme/components/pagination.mjs` after
 mounting and call its returned cleanup on removal. It shows the numbers in place of the field
-and outer arrows only when the full row fits.
+and outer arrows only when the full row fits. While the field has focus, widening the layout
+keeps the draft and any validation message visible. After a valid Enter or Escape, focus moves
+to the current page if the numbers fit. Leaving the field also restores the responsive layout
+without taking focus away from the next control.
 
 Show up to seven slots. Keep both ends and the immediate neighbors visible, with a noninteractive
 ellipsis for each omitted range. Mark the current page control with `aria-current="page"` and ignore
