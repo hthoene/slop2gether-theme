@@ -101,10 +101,16 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
           />
         ) : (
           <Select {...props} name="visibility" defaultValue="team">
-            <option value="private">Only me</option>
-            <option value="team">Team only</option>
-            <option disabled>Invited guests</option>
-            <option value="link">Anyone with the link</option>
+            <optgroup label="Workspace">
+              <option value="private">Only me</option>
+              <option value="team">Team only</option>
+            </optgroup>
+            <optgroup label="External">
+              <option value="guests" disabled data-disabled-reason="Invite a guest first.">
+                Invited guests
+              </option>
+              <option value="link">Anyone with the link</option>
+            </optgroup>
           </Select>
         )}
       </FormField>

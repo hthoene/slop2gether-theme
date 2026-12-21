@@ -25,16 +25,37 @@ function renderList(select, list) {
       list.append(heading);
     }
     group = parent;
-    const row = select.ownerDocument.createElement('span');
-    row.id = list.id + '-' + option.index;
-    row.setAttribute('role', 'option');
-    row.setAttribute('aria-selected', String(option.selected));
-    row.setAttribute('aria-disabled', String(option.matches(':disabled')));
-    if (parent) row.setAttribute('aria-label', parent.label + ', ' + option.label);
-    row.textContent = option.label;
-    row.dataset.index = String(option.index);
-    list.append(row);
+    list.append(optionRow(list, option, parent));
   }
+}
+
+function optionRow(list, option, group) {
+  const doc = list.ownerDocument;
+  const disabled = option.matches(':disabled');
+  const reason = disabled && option.dataset.disabledReason?.trim();
+  const row = doc.createElement('span');
+  row.id = list.id + '-' + option.index;
+  row.dataset.index = String(option.index);
+  row.setAttribute('role', 'option');
+  row.setAttribute('aria-selected', String(option.selected));
+  row.setAttribute('aria-disabled', String(disabled));
+  if (group || reason) {
+    row.setAttribute('aria-label', group ? group.label + ', ' + option.label : option.label);
+  }
+  if (!reason) {
+    row.textContent = option.label;
+    return row;
+  }
+
+  const label = doc.createElement('span');
+  label.textContent = option.label;
+  const description = doc.createElement('small');
+  description.id = row.id + '-reason';
+  description.textContent = reason;
+  row.setAttribute('aria-describedby', description.id);
+  label.append(description);
+  row.append(label);
+  return row;
 }
 
 function trackList(button, list, close) {
@@ -281,7 +302,12 @@ export function connectSelect(select) {
   const native = win.CSS.supports('(appearance: base-select) and selector(::picker(select))');
   let fallback;
   function update() {
-    if (select.multiple || select.size > 1 || (native && !colors.matches && !isReadOnly(select))) {
+    const useNative =
+      native &&
+      !colors.matches &&
+      !isReadOnly(select) &&
+      !select.querySelector('option:disabled[data-disabled-reason]');
+    if (select.multiple || select.size > 1 || useNative) {
       fallback?.destroy();
       fallback = undefined;
     } else if (fallback) fallback.update();
