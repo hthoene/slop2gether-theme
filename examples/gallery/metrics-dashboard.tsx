@@ -18,6 +18,8 @@ type Channel = { source: string; visits: number; orders: number };
 type Period = { label: string; channels: Channel[] };
 
 const count = new Intl.NumberFormat('en');
+const signedCount = new Intl.NumberFormat('en', { signDisplay: 'exceptZero' });
+const signedPoints = (change: number) => percentagePoints(change, true);
 const percent = new Intl.NumberFormat('en', { style: 'percent', minimumFractionDigits: 1 });
 
 function totals({ channels }: Period) {
@@ -26,10 +28,16 @@ function totals({ channels }: Period) {
   return { visits, orders, conversion: visits ? orders / visits : null };
 }
 
-function percentagePoints(change: number) {
-  const points = (change * 100).toFixed(2);
-  if (points === '0.00') return 'less than 0.01 percentage points';
-  return points === '1.00' ? '1 percentage point' : `${points} percentage points`;
+function percentagePoints(change: number, signed = false) {
+  if (change === 0) return '0 percentage points';
+  const points = (Math.abs(change) * 100).toFixed(2);
+  if (points === '0.00') {
+    const direction = change > 0 ? 'Up' : 'Down';
+    return `${signed ? direction + ' ' : ''}less than 0.01 percentage points`;
+  }
+  const amount = points === '1.00' ? '1 percentage point' : `${points} percentage points`;
+  if (!signed) return amount;
+  return `${change > 0 ? '+' : '-'}${amount}`;
 }
 
 function PeriodMetrics({ period, previous }: { period: Period; previous?: Period }) {
@@ -126,11 +134,11 @@ function chartData(
   const values = new Map(channelRows(previous.channels).map((row) => [row.source, row[metric]]));
   return {
     series: [
-      { label, items },
       {
         label: previous.label,
         items: items.map(({ id, label }) => ({ id, label, value: values.get(id) ?? null })),
       },
+      { label, items },
     ],
   };
 }
@@ -143,7 +151,7 @@ function ChannelChart({ label, previous, periods, rows }: ChannelChartProps) {
 
   const heading = `${metric.label} by source`;
   const baseline = compare ? previous : undefined;
-  const months = baseline ? `${label} and ${baseline.label}` : label;
+  const months = baseline ? `${baseline.label} and ${label}` : label;
   const max = Math.max(
     0,
     ...periods.flatMap(({ channels }) => channelRows(channels).map((row) => row[metric.id] ?? 0)),
@@ -173,6 +181,8 @@ function ChannelChart({ label, previous, periods, rows }: ChannelChartProps) {
           aria-label={`${heading} · ${months}`}
           max={max}
           formatValue={metric.format}
+          showDifference={Boolean(baseline)}
+          formatDifference={metric.id === 'conversion' ? signedPoints : signedCount.format}
         />
       </Stack>
     </Card>
