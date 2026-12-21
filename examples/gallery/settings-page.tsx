@@ -1,14 +1,18 @@
 import { useRef, useState } from 'react';
 import {
   Button,
+  DescriptionList,
+  Disclosure,
   Divider,
   FormSaveBar,
+  ResponsiveGrid,
   Select,
   SettingRow,
   Stack,
   Switch,
   Tabs,
   TextField,
+  Typography,
 } from '@slop2gether/react';
 
 const initialSettings = {
@@ -23,21 +27,32 @@ const initialSettings = {
 type Settings = typeof initialSettings;
 type SectionProps = { draft: Settings; edit: (changes: Partial<Settings>) => void };
 
+const labels = {
+  displayName: 'Display name',
+  role: 'Job title',
+  showActivity: 'Online status',
+  digest: 'Email digest',
+  mentions: 'Mentions',
+  replies: 'Replies',
+};
+
+const digestOptions: Record<string, string> = { daily: 'Daily', weekly: 'Weekly', off: 'Off' };
+
 function Profile({ draft, edit }: SectionProps) {
   return (
     <Stack>
-      <SettingRow label="Display name" description="Shown next to your comments.">
+      <SettingRow label={labels.displayName} description="Shown next to your comments.">
         <TextField
           value={draft.displayName}
           onChange={(event) => edit({ displayName: event.target.value })}
         />
       </SettingRow>
       <Divider />
-      <SettingRow label="Job title" description="Visible in the team directory.">
+      <SettingRow label={labels.role} description="Visible in the team directory.">
         <TextField value={draft.role} onChange={(event) => edit({ role: event.target.value })} />
       </SettingRow>
       <Divider />
-      <SettingRow label="Online status" description="Let teammates see when you’re active.">
+      <SettingRow label={labels.showActivity} description="Let teammates see when you’re active.">
         <Switch
           checked={draft.showActivity}
           onChange={(event) => edit({ showActivity: event.target.checked })}
@@ -50,22 +65,24 @@ function Profile({ draft, edit }: SectionProps) {
 function Alerts({ draft, edit }: SectionProps) {
   return (
     <Stack>
-      <SettingRow label="Email digest" description="Get a summary of workspace activity.">
+      <SettingRow label={labels.digest} description="Get a summary of workspace activity.">
         <Select value={draft.digest} onChange={(event) => edit({ digest: event.target.value })}>
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
-          <option value="off">Off</option>
+          {Object.entries(digestOptions).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </Select>
       </SettingRow>
       <Divider />
-      <SettingRow label="Mentions" description="Notify me when someone mentions me.">
+      <SettingRow label={labels.mentions} description="Notify me when someone mentions me.">
         <Switch
           checked={draft.mentions}
           onChange={(event) => edit({ mentions: event.target.checked })}
         />
       </SettingRow>
       <Divider />
-      <SettingRow label="Replies" description="Notify me about replies to threads I follow.">
+      <SettingRow label={labels.replies} description="Notify me about replies to threads I follow.">
         <Switch
           checked={draft.replies}
           onChange={(event) => edit({ replies: event.target.checked })}
@@ -75,17 +92,56 @@ function Alerts({ draft, edit }: SectionProps) {
   );
 }
 
+function settingValue(settings: Settings, field: keyof Settings) {
+  if (field === 'digest') return digestOptions[settings.digest];
+  const value = settings[field];
+  if (typeof value === 'boolean') return value ? 'On' : 'Off';
+  return value ? <bdi style={{ whiteSpace: 'pre-wrap' }}>“{value}”</bdi> : <em>Empty</em>;
+}
+
+type ChangesProps = { fields: (keyof Settings)[]; saved: Settings; draft: Settings };
+
+function SettingsChanges({ fields, saved, draft }: ChangesProps) {
+  if (!fields.length) return null;
+
+  return (
+    <Disclosure summary="Review changes">
+      <DescriptionList
+        items={fields.map((field) => ({
+          id: field,
+          label: labels[field],
+          value: (
+            <ResponsiveGrid
+              style={{ '--s2g-grid-min-width': '9rem', '--s2g-grid-gap': 'var(--s2g-space-2)' }}
+            >
+              <div>
+                <Typography variant="caption">Saved</Typography>
+                {settingValue(saved, field)}
+              </div>
+              <div>
+                <Typography variant="caption">New</Typography>
+                {settingValue(draft, field)}
+              </div>
+            </ResponsiveGrid>
+          ),
+        }))}
+      />
+    </Disclosure>
+  );
+}
+
 export function SettingsPage() {
   const [saved, setSaved] = useState(initialSettings);
   const [draft, setDraft] = useState(saved);
   const [discarded, setDiscarded] = useState<Settings | null>(null);
   const tabs = useRef<HTMLDivElement>(null);
-  const profileChanges = countChanges('displayName', 'role', 'showActivity');
-  const alertChanges = countChanges('digest', 'mentions', 'replies');
-  const changes = profileChanges + alertChanges;
+  const profileChanges = changedFields('displayName', 'role', 'showActivity');
+  const alertChanges = changedFields('digest', 'mentions', 'replies');
+  const fields = [...profileChanges, ...alertChanges];
+  const changes = fields.length;
 
-  function countChanges(...fields: (keyof Settings)[]) {
-    return fields.filter((key) => draft[key] !== saved[key]).length;
+  function changedFields(...fields: (keyof Settings)[]) {
+    return fields.filter((key) => draft[key] !== saved[key]);
   }
 
   function edit(changes: Partial<Settings>) {
@@ -116,17 +172,18 @@ export function SettingsPage() {
             {
               value: 'profile',
               label: 'Profile',
-              dirty: profileChanges > 0,
+              dirty: profileChanges.length > 0,
               panel: <Profile draft={draft} edit={edit} />,
             },
             {
               value: 'alerts',
               label: 'Alerts',
-              dirty: alertChanges > 0,
+              dirty: alertChanges.length > 0,
               panel: <Alerts draft={draft} edit={edit} />,
             },
           ]}
         />
+        <SettingsChanges fields={fields} saved={saved} draft={draft} />
         <FormSaveBar
           dirty={changes > 0}
           savedLabel={discarded ? 'Changes discarded' : undefined}
