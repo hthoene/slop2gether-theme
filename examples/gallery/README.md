@@ -99,14 +99,16 @@ its scroll position. The layout switches to a single pane below 560 px of contai
 ## Metrics dashboard template
 
 Choose **Templates** or open `#example-metrics-dashboard`. Chart visits, orders or conversion
-by source. Turn on **Compare with previous month** to see paired bars in table order.
+by source. **Compare with** defaults to the previous month. Choose any earlier month to
+update the summary. Your choice stays selected while it precedes the reporting month.
+Turn on **Compare sources** to see paired bars and sort by change in the table.
 Switching months preserves the selected metric, its scale and the table's sort order.
 At **320 px**, scroll the table horizontally to see conversion rates.
 
 Copy [MetricsDashboard](metrics-dashboard.tsx) from **Code examples** into a themed React app.
 Pass consecutive months in `periods`, oldest first, with unique labels and one row per source
 in each period's `channels`. The chart matches rows by `source` and shows **No data** for
-sources missing from the previous month.
+sources missing from the comparison month.
 Overall conversion divides total orders by total visits. A dash indicates zero visits.
 
 ## Multi-step form template

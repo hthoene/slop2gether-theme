@@ -194,7 +194,7 @@ function ChannelBreakdown({ period, previous, periods }: ChannelBreakdownProps) 
             onValueChange={setMetric}
           />
           <SettingRow
-            label="Compare with previous month"
+            label={previous ? `Compare sources with ${previous.label}` : 'Compare sources'}
             description={previous ? undefined : 'No earlier month available.'}
           >
             <Switch
@@ -277,6 +277,7 @@ function ChannelTable({ label, rows, comparison, sort, onSort }: ChannelTablePro
 
 export function MetricsDashboard({ periods }: { periods: Period[] }) {
   const [selected, setSelected] = useState(periods.at(-1)?.label);
+  const [comparison, setComparison] = useState<string>();
   const index = Math.max(
     0,
     periods.findIndex(({ label }) => label === selected),
@@ -284,18 +285,41 @@ export function MetricsDashboard({ periods }: { periods: Period[] }) {
   const period = periods[index];
   if (!period) return null;
 
-  const previous = periods[index - 1];
+  const comparisonIndex = periods.findIndex(({ label }) => label === comparison);
+  const previous =
+    comparisonIndex >= 0 && comparisonIndex < index ? periods[comparisonIndex] : periods[index - 1];
+  const options = periods.map(({ label }) => ({ label, value: label }));
+
+  function selectPeriod(value: string) {
+    setSelected(value);
+    const nextIndex = periods.findIndex(({ label }) => label === value);
+    if (comparisonIndex >= nextIndex) setComparison(undefined);
+  }
 
   return (
     <Stack>
       <Stack direction="row" justify="space-between">
         <strong>Online store</strong>
-        <SegmentedControl
-          label="Reporting period"
-          items={periods.map(({ label }) => ({ label, value: label }))}
-          value={period.label}
-          onValueChange={setSelected}
-        />
+        <Stack direction="row" gap="small">
+          <span>Reporting month</span>
+          <SegmentedControl
+            label="Reporting month"
+            items={options}
+            value={period.label}
+            onValueChange={selectPeriod}
+          />
+        </Stack>
+        {periods.length > 1 && (
+          <Stack direction="row" gap="small">
+            <span>Compare with</span>
+            <SegmentedControl
+              label="Compare with earlier month"
+              items={options.slice(0, -1).map((month, i) => ({ ...month, disabled: i >= index }))}
+              value={previous?.label ?? ''}
+              onValueChange={setComparison}
+            />
+          </Stack>
+        )}
       </Stack>
       <PeriodMetrics period={period} previous={previous} />
       <ChannelBreakdown period={period} previous={previous} periods={periods} />
