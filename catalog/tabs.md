@@ -141,8 +141,8 @@ Use unique IDs for every instance and a distinct accessible name for each list.
   navigation keys while keeping the current tab focusable and the visible panel editable.
 - Use `disabled` for temporarily unavailable tabs. Skip them with arrows, Home and End. If the
   selection becomes unavailable, select the first enabled tab. Move focus there only if it was
-  in the list or the panel being hidden. If all tabs are disabled, hide all panels and use the
-  list itself as the focus fallback with `tabindex="-1"`.
+  in the list or the panel being hidden or removed. If all tabs are disabled, hide all panels and
+  use the list itself as the focus fallback with `tabindex="-1"`.
 - Update `aria-selected` and panel `hidden` together on activation. Keep all panels mounted so
   drafts survive. Hidden fields still participate in form submission and validation. For separate
   actions use separate forms per panel.
@@ -233,8 +233,11 @@ Blank reasons and reasons on enabled tabs are ignored.
 
 Give each item a stable, unique string `value` to preserve its
 panel across reordering. Toggle `disabled` on an item to change its availability without losing
-edits. A missing or disabled selection falls back to the first enabled tab. An empty list renders
-nothing.
+edits. If you remove items, store drafts by value above Tabs so reopening a tab restores its edits.
+
+A missing or disabled selection falls back to the first enabled tab. If the removed panel or one
+of its fields had focus, focus moves to the selected tab. When only disabled tabs remain, the
+tablist receives focus instead. Focus outside Tabs stays in place. An empty list renders nothing.
 
 For controlled selection, replace `defaultValue` with `value={view}` and `onValueChange={setView}`.
 The fallback does not fire `onValueChange`. A controlled tab becomes active again when re-enabled

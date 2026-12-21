@@ -16,6 +16,7 @@ function DraftForm({
   status,
   edit,
   save,
+  close,
 }: {
   language: string;
   draft: Draft;
@@ -23,6 +24,7 @@ function DraftForm({
   status: string;
   edit: (draft: Draft) => void;
   save: () => void;
+  close?: () => void;
 }) {
   return (
     <form
@@ -48,6 +50,11 @@ function DraftForm({
       </FormField>
       <div className="row">
         <span role="status">{status}</span>
+        {close && (
+          <Button type="button" onClick={close}>
+            Close tab
+          </Button>
+        )}
         <Button type="submit" variant="primary" disabled={!!error}>
           Save draft
         </Button>
@@ -59,8 +66,10 @@ function DraftForm({
 function useDraftTabs(french: boolean, counts: boolean) {
   const [saved, setSaved] = useState<Record<string, Draft>>({});
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [closed, setClosed] = useState<string[]>([]);
 
-  return languages.map(({ language, count, subject }) => {
+  const open = languages.filter(({ language }) => !closed.includes(language));
+  const items = open.map(({ language, count, subject }) => {
     const initialDraft = { subject, date: '2027-06-12' };
     const draft = drafts[language] ?? initialDraft;
     const original = saved[language] ?? initialDraft;
@@ -83,11 +92,14 @@ function useDraftTabs(french: boolean, counts: boolean) {
           error={error}
           status={dirty ? 'Unsaved changes' : savedStatus}
           edit={(next) => setDrafts({ ...drafts, [language]: next })}
+          close={open.length > 1 ? () => setClosed([...closed, language]) : undefined}
           save={() => setSaved({ ...saved, [language]: draft })}
         />
       ),
     };
   });
+
+  return { items, restore: closed.length ? () => setClosed([]) : undefined };
 }
 
 export function TabsDemo() {
@@ -96,7 +108,7 @@ export function TabsDemo() {
   const [french, setFrench] = useState(false);
   const [counts, setCounts] = useState(true);
   const [locked, setLocked] = useState(false);
-  const items = useDraftTabs(french, counts);
+  const { items, restore } = useDraftTabs(french, counts);
 
   return (
     <div className="field-demo">
@@ -132,6 +144,9 @@ export function TabsDemo() {
         activationMode={manual ? 'manual' : 'automatic'}
         items={items}
       />
+      <Button aria-disabled={!restore} onClick={restore}>
+        Restore tabs
+      </Button>
     </div>
   );
 }
