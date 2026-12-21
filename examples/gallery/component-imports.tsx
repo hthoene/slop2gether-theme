@@ -103,13 +103,17 @@ function ComponentVariables({ name }: { name: string }) {
   );
 }
 
-type TemplateProps = {
+type CodeExamplesProps = {
   name: string;
+  codeMatches: { HTML: string[]; React: string[] };
+};
+
+type TemplateProps = CodeExamplesProps & {
   components: Map<string, string>;
   onVisit: (id: string) => void;
 };
 
-export function TemplateExamples({ name, components, onVisit }: TemplateProps) {
+export function TemplateExamples({ name, codeMatches, components, onVisit }: TemplateProps) {
   const links = catalogExamples[name].imports?.flatMap((name) => {
     const id = components.get(name);
     return id ? [{ name, id }] : [];
@@ -135,22 +139,28 @@ export function TemplateExamples({ name, components, onVisit }: TemplateProps) {
           </div>
         </nav>
       )}
-      <CodeExamples name={name} />
+      <CodeExamples name={name} codeMatches={codeMatches} />
     </>
   );
 }
 
-function CodeExamples({ name }: { name: string }) {
+function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
   const { html, react } = catalogExamples[name];
   const [open, setOpen] = useState(false);
-  const [language, setLanguage] = useState(html.length ? 'HTML' : 'React');
+  const [selection, setSelection] = useState<string>();
+  const languages = Object.entries(codeMatches)
+    .filter(([, terms]) => terms.length)
+    .map(([language]) => language);
+  const language = selection ?? languages[0] ?? (html.length ? 'HTML' : 'React');
   const snippets = language === 'HTML' ? html : react;
   if (!snippets.length) return null;
 
   return (
     <Disclosure
       className="component-examples"
-      summary="Code examples"
+      summary={
+        languages.length ? `Code examples · Matches in ${languages.join(' and ')}` : 'Code examples'
+      }
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       {open && html.length > 0 && react.length > 0 && (
@@ -161,7 +171,7 @@ function CodeExamples({ name }: { name: string }) {
             { value: 'React', label: 'React' },
           ]}
           value={language}
-          onValueChange={setLanguage}
+          onValueChange={setSelection}
         />
       )}
       {open &&
@@ -173,6 +183,7 @@ function CodeExamples({ name }: { name: string }) {
               key={label}
               label={label}
               text={text}
+              highlightQuery={language === 'HTML' ? codeMatches.HTML : codeMatches.React}
               copyButtonProps={{
                 'aria-label': `Copy ${language} example${number} for ${name}`,
                 errorMessage: 'Copy failed',
@@ -184,9 +195,7 @@ function CodeExamples({ name }: { name: string }) {
   );
 }
 
-type ComponentImportsProps = { name: string; spec: string };
-
-type FavoriteImportsProps = { components: ComponentImportsProps[]; hasTemplates: boolean };
+type FavoriteImportsProps = { components: { name: string; spec: string }[]; hasTemplates: boolean };
 
 export function FavoriteImports({ components, hasTemplates }: FavoriteImportsProps) {
   const { css, react } = formatComponentImports(components);
@@ -218,7 +227,11 @@ export function FavoriteImports({ components, hasTemplates }: FavoriteImportsPro
   );
 }
 
-export function ComponentImports({ name, spec }: ComponentImportsProps) {
+export function ComponentImports({
+  name,
+  spec,
+  codeMatches,
+}: CodeExamplesProps & { spec: string }) {
   const { css, react } = formatComponentImports([{ name, spec }]);
 
   return (
@@ -241,7 +254,7 @@ export function ComponentImports({ name, spec }: ComponentImportsProps) {
           Copy React
         </CopyButton>
       </Disclosure>
-      <CodeExamples name={name} />
+      <CodeExamples name={name} codeMatches={codeMatches} />
       <ComponentVariables name={name} />
     </>
   );

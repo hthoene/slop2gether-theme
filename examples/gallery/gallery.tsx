@@ -322,7 +322,10 @@ const cards = [
 ].map((card) => {
   const example = exampleData(card.name);
   const variables = example.variables.map(({ name }) => name);
-  const code = [...example.html, ...example.react].join(' ').toLowerCase();
+  const code = {
+    HTML: example.html.join(' ').toLowerCase(),
+    React: example.react.join(' ').toLowerCase(),
+  };
   const names = aliases[card.name] ?? [];
   const searchText = [card.name, ...names, card.selector, card.useWhen, ...variables]
     .join(' ')
@@ -423,11 +426,15 @@ for (const card of cards) {
 }
 
 function searchTerms(query: string) {
-  return query.trim().toLowerCase().split(/\s+/);
+  return query.toLowerCase().match(/\S+/g) ?? [];
 }
 
 function matchesSearch({ searchText, code }: Card, terms: string[], includeCode: boolean) {
-  return terms.every((term) => searchText.includes(term) || (includeCode && code.includes(term)));
+  return terms.every(
+    (term) =>
+      searchText.includes(term) ||
+      (includeCode && (code.HTML.includes(term) || code.React.includes(term))),
+  );
 }
 
 function linkedCard() {
@@ -536,6 +543,7 @@ function useGalleryFilters() {
     setQuery,
     includeCode,
     setIncludeCode,
+    codeTerms: includeCode && !direct ? terms : [],
     filter,
     setFilter,
     matches,
@@ -558,6 +566,11 @@ type ExampleCardProps = {
 function ExampleCard({ card, filters, direction }: ExampleCardProps) {
   const { favorites, target, matches, visit, visitComponent } = filters;
   const current = target === card;
+  const terms = matches.has(card) ? filters.codeTerms : [];
+  const codeMatches = {
+    HTML: terms.filter((term) => card.code.HTML.includes(term)),
+    React: terms.filter((term) => card.code.React.includes(term)),
+  };
   const [reset, setReset] = useState(0);
   const label = `Reset ${card.name} example`;
 
@@ -597,10 +610,11 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
         <card.render key={reset} />
       </div>
       {'spec' in card ? (
-        <ComponentImports name={card.name} spec={card.spec} />
+        <ComponentImports name={card.name} spec={card.spec} codeMatches={codeMatches} />
       ) : (
         <TemplateExamples
           name={card.name}
+          codeMatches={codeMatches}
           components={componentIds}
           onVisit={(id) => visitComponent(card, id)}
         />
