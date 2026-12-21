@@ -139,11 +139,13 @@ Set `headingAs` to match the surrounding outline when embedding it.
 ## Keyboard shortcuts template
 
 Choose **Templates** or open `#example-keyboard-shortcuts`. Select **Show keyboard shortcuts**
-and search for `line` to see matching actions in **Navigation** and **Editing**.
+and search for `line` to see matching actions in **Navigation** and **Editing**. Try `↑` or
+`Up arrow` for **Move line up**, or `Ctrl+K Ctrl+C` for **Comment selection**.
 
 Copy [KeyboardShortcuts](keyboard-shortcuts.tsx) from **Code examples** into a themed React app.
-Pass `groups` with unique names and distinct action names within each group. Supply the keys
-your app supports on the current platform. The dialog displays shortcuts without registering them.
+Pass `groups` with unique names and distinct action names within each group. Use `keys` for
+a combination or `sequence` for successive steps. Adapt `labels.keyNames` to your platform
+and language for both speech and search. The dialog displays shortcuts without registering them.
 
 ## Follow the system in another app
 
