@@ -1,5 +1,6 @@
-import { forwardRef, useId, type ReactNode } from 'react';
-import { getTimeRangeState } from '@slop2gether/theme/components/time-field.mjs';
+import { forwardRef, useId, useState, type ReactNode } from 'react';
+import { formatDuration } from '@slop2gether/theme/components/duration.mjs';
+import { getTimeRangeDetails } from '@slop2gether/theme/components/time-field.mjs';
 import { classes } from './control.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
@@ -24,7 +25,16 @@ export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     maxMinutesError?: string;
     orderError?: string;
     overnightHint?: string;
+    duration?: boolean | ((milliseconds: number) => string);
   };
+
+function durationLabel(milliseconds: number) {
+  if (!milliseconds) return 'Duration: 0 min';
+  const seconds = Math.floor(milliseconds / 1000);
+  const remainder = milliseconds % 1000;
+  const label = seconds && formatDuration(seconds, { locale: 'en' }).label;
+  return ['Duration:', label, remainder && `${remainder} ms`].filter(Boolean).join(' ');
+}
 
 export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProps>(
   function TimeRangeField(
@@ -44,6 +54,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       maxMinutesError = `Choose a range of ${maxMinutes} ${maxMinutes === 1 ? 'minute' : 'minutes'} or less.`,
       orderError = 'Choose an end time at or after the start time.',
       overnightHint = 'Ends the next day.',
+      duration,
       required,
       min,
       max,
@@ -56,12 +67,23 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
   ) {
     const messageId = useId();
     const fieldProps = { form: group.form, min, max, step, disabledTimes, required };
-    const state = getTimeRangeState({ ...value, allowOvernight, minMinutes, maxMinutes });
+    const [stepBase] = useState(value);
+    const { state, durationMs } = getTimeRangeDetails({
+      ...value,
+      allowOvernight,
+      minMinutes,
+      maxMinutes,
+      ...fieldProps,
+      stepBase,
+    });
     let error = '';
     if (state === 'orderError') error = orderError;
     if (state === 'tooShort') error = minMinutesError;
     if (state === 'tooLong') error = maxMinutesError;
-    const message = state === 'overnight' ? overnightHint : error;
+    const format = typeof duration === 'function' ? duration : durationLabel;
+    const hint = state === 'overnight' ? overnightHint : '';
+    const label = duration && durationMs !== null ? format(durationMs) : '';
+    const message = error || [hint, label].filter(Boolean).join(' ');
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-time-range-field', className)}>
@@ -92,6 +114,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
           className={error ? 's2g-form-field-error' : 's2g-form-field-hint'}
           id={messageId}
           aria-live="polite"
+          aria-atomic="true"
         >
           {message}
         </div>

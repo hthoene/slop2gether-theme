@@ -5,6 +5,7 @@ import type { Example } from './gallery';
 function TimeRangeFieldDemo() {
   const [range, setRange] = useState({ start: '22:00', end: '02:00' });
   const [overnight, setOvernight] = useState(true);
+  const [duration, setDuration] = useState(true);
   const [minimum, setMinimum] = useState(true);
   const [maximum, setMaximum] = useState(true);
 
@@ -25,6 +26,10 @@ function TimeRangeFieldDemo() {
         Maximum shift of 8 hours
         <Switch checked={maximum} onChange={(event) => setMaximum(event.currentTarget.checked)} />
       </label>
+      <label className="row">
+        Show shift duration
+        <Switch checked={duration} onChange={(event) => setDuration(event.currentTarget.checked)} />
+      </label>
       <TimeRangeField
         legend="Support shift"
         hint="Choose start and end times in 15-minute steps. Avoid 22:30 and the 23:00–01:00 break."
@@ -33,6 +38,7 @@ function TimeRangeFieldDemo() {
         startName="from"
         endName="to"
         allowOvernight={overnight}
+        duration={duration}
         minMinutes={minimum ? 240 : undefined}
         minMinutesError="Choose a shift of at least 4 hours."
         maxMinutes={maximum ? 480 : undefined}

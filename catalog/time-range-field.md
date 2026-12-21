@@ -97,13 +97,13 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
         </div>
       </div>
     </div>
-    <div id="shift-message" aria-live="polite"></div>
+    <div id="shift-message" aria-live="polite" aria-atomic="true"></div>
   </fieldset>
 </div>
 <script type="module">
   import {
     connectTimeField,
-    getTimeRangeState,
+    getTimeRangeDetails,
     validateTime,
   } from '@slop2gether/theme/components/time-field.mjs';
 
@@ -121,9 +121,11 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
   connectTimeField(end, document.querySelector('#end-clock'), document.querySelector('#end-times'));
 
   function checkRange() {
-    const state = getTimeRangeState({
+    const { state, durationMs } = getTimeRangeDetails({
       start: start.value,
       end: end.value,
+      stepBase: { start: start.defaultValue, end: end.defaultValue },
+      disabledTimes: start.dataset.s2gDisabledTimes.split(' '),
       allowOvernight,
       minMinutes,
       maxMinutes,
@@ -133,7 +135,9 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
     if (state === 'tooShort') error = 'Choose a shift of at least 4 hours.';
     if (state === 'tooLong') error = 'Choose a shift of 8 hours or less.';
     message.className = error ? 's2g-form-field-error' : 's2g-form-field-hint';
-    message.textContent = error || (state === 'overnight' ? 'Ends the next day.' : '');
+    const hint = state === 'overnight' ? 'Ends the next day.' : '';
+    const duration = durationMs === null ? '' : `Duration: ${durationMs / 60000} min`;
+    message.textContent = error || [hint, duration].filter(Boolean).join(' ');
     end.setAttribute('aria-invalid', String(Boolean(error)));
     validateTime(end, error);
   }
@@ -162,6 +166,7 @@ export function SupportShift() {
       onValueChange={setRange}
       disabledTimes={['22:30', '23:00-01:00']}
       allowOvernight
+      duration
       minMinutes={240}
       minMinutesError="Choose a shift of at least 4 hours."
       maxMinutes={480}
@@ -174,6 +179,14 @@ export function SupportShift() {
 - Store both strings in `TimeRange` on every change, including partial edits. Only complete times
   are compared. Equal times count as zero minutes. An earlier end time blocks form submission
   by default. With `allowOvernight`, it counts as the next day and shows a hint if the range is valid.
+- Enable `duration` to show elapsed time alongside the overnight hint. Omit it to hide the
+  duration. Pass a function to localize the entire label, for example
+  `duration={(ms) => t('shiftMinutes', { count: ms / 60000 })}` for whole-minute steps.
+  Only complete ranges within the duration limits and with two available times on the step
+  grid show a duration. The formatter receives exact milliseconds, including zero.
+- For HTML, `getTimeRangeDetails` returns the same `state` as `getTimeRangeState` plus
+  `durationMs` or `null` when no duration should be shown. Pass the same `min`, `max`, `step`
+  and `disabledTimes` as both inputs and their initial values as `stepBase`.
 - Set `minMinutes`, `maxMinutes` or both to positive integers for inclusive duration limits.
   Omit either limit to leave that side unrestricted. For the overnight shift above, starting at
   22:00 and ending at 02:00 or 06:00 meets the limits exactly. Ending at 01:45 is too short,

@@ -17,20 +17,31 @@ export function isTimeRangeReversed(start, end) {
   return getTimeRangeState({ start, end }) === 'orderError';
 }
 
-export function getTimeRangeState({ start, end, allowOvernight = false, minMinutes, maxMinutes }) {
+export function getTimeRangeState(range) {
+  return getTimeRangeDetails(range).state;
+}
+
+export function getTimeRangeDetails(range) {
+  const { start, end, allowOvernight, minMinutes, maxMinutes, stepBase, disabledTimes } = range;
   const from = parse(start);
   const to = parse(end);
-  if (from === null || to === null) return null;
+  if (from === null || to === null) return { state: null, durationMs: null };
   const overnight = to < from;
-  if (overnight && !allowOvernight) return 'orderError';
+  if (overnight && !allowOvernight) return { state: 'orderError', durationMs: null };
   const duration = to - from + (overnight ? day : 0);
   if (Number.isInteger(minMinutes) && minMinutes > 0 && duration < minMinutes * minute) {
-    return 'tooShort';
+    return { state: 'tooShort', durationMs: null };
   }
   if (Number.isInteger(maxMinutes) && maxMinutes > 0 && duration > maxMinutes * minute) {
-    return 'tooLong';
+    return { state: 'tooLong', durationMs: null };
   }
-  return overnight ? 'overnight' : null;
+
+  const exclusions = disabledTimes?.join(' ');
+  function available(time, base) {
+    return timeConstraints(range, base, exclusions).nearest(time) === time;
+  }
+  const valid = available(from, stepBase?.start) && available(to, stepBase?.end);
+  return { state: overnight ? 'overnight' : null, durationMs: valid ? duration : null };
 }
 
 function digits(value, width = 2) {
@@ -72,6 +83,14 @@ function availableRanges(ranges, exclusions) {
 }
 
 function constraints(input) {
+  return timeConstraints(
+    input,
+    input.dataset.s2gStepBase ?? input.defaultValue,
+    input.dataset.s2gDisabledTimes,
+  );
+}
+
+function timeConstraints(input, stepBase, exclusions) {
   const min = parse(input.min) ?? 0;
   const max = parse(input.max) ?? day - 1;
   const ranges =
@@ -81,8 +100,8 @@ function constraints(input) {
           [min, day - 1],
           [0, max],
         ];
-  const available = availableRanges(ranges, input.dataset.s2gDisabledTimes);
-  const base = parse(input.min) ?? parse(input.dataset.s2gStepBase ?? input.defaultValue) ?? 0;
+  const available = availableRanges(ranges, exclusions);
+  const base = parse(input.min) ?? parse(stepBase) ?? 0;
   const step = input.step === 'any' ? 1 : Math.round(Number(input.step) * second) || minute;
   const stride = step > 0 && Number.isFinite(step) ? step : minute;
 
