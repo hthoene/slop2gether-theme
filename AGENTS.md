@@ -79,8 +79,9 @@ that use it directly in their own stylesheets.
 
 Run `node tools/component-imports.mjs Button TextField` to generate both import blocks from
 exact catalog names. After local installation, use
-`npm exec --offline -- s2g-component-imports Button TextField`. Add `--json` to either command
-to get the import blocks as separate `css` and `react` strings.
+`npm exec --offline -- s2g-component-imports Button TextField`. Add `--css` or `--react` to
+either command for a single block. With `--json`, each requested block is a string under
+its own key (`css` or `react`).
 
 With a bundler that resolves npm packages in CSS, load the base once and add the component
 styles you use. For the entire set, use `@import '@slop2gether/theme';` alone. With a static
