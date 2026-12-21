@@ -5,8 +5,32 @@ import type { Example } from './gallery';
 const capacity = 128;
 const step = 8;
 
+function Option({
+  label,
+  checked,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <label className="row">
+      {label}
+      <Switch
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.currentTarget.checked)}
+      />
+    </label>
+  );
+}
+
 function MeterDemo() {
   const [showThreshold, setShowThreshold] = useState(true);
+  const [showDifference, setShowDifference] = useState(true);
   const [showRange, setShowRange] = useState(true);
   const [showRangeStatus, setShowRangeStatus] = useState(false);
   const [used, setUsed] = useState(80);
@@ -18,6 +42,7 @@ function MeterDemo() {
         value={used}
         max={capacity}
         threshold={showThreshold ? { label: 'Warn at', value: 96 } : undefined}
+        showThresholdDifference={showDifference}
         targetRange={showRange ? { label: 'Target range', lower: 48, upper: 88 } : undefined}
         showTargetRangeStatus={showRangeStatus}
         formatValue={(value) => `${value} GB`}
@@ -31,28 +56,22 @@ function MeterDemo() {
         </Button>
       </div>
       <div className="row">
-        <label className="row">
-          Show threshold
-          <Switch
-            checked={showThreshold}
-            onChange={(event) => setShowThreshold(event.currentTarget.checked)}
-          />
-        </label>
-        <label className="row">
-          Show range
-          <Switch
-            checked={showRange}
-            onChange={(event) => setShowRange(event.currentTarget.checked)}
-          />
-        </label>
-        <label className="row">
-          Show range status
-          <Switch
-            checked={showRangeStatus}
-            disabled={!showRange}
-            onChange={(event) => setShowRangeStatus(event.currentTarget.checked)}
-          />
-        </label>
+        <Option label="Show threshold" checked={showThreshold} onChange={setShowThreshold} />
+        <Option
+          label="Show distance"
+          checked={showDifference}
+          disabled={!showThreshold}
+          onChange={setShowDifference}
+        />
+      </div>
+      <div className="row">
+        <Option label="Show range" checked={showRange} onChange={setShowRange} />
+        <Option
+          label="Show range status"
+          checked={showRangeStatus}
+          disabled={!showRange}
+          onChange={setShowRangeStatus}
+        />
       </div>
     </div>
   );
