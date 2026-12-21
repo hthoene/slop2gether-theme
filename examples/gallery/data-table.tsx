@@ -18,9 +18,8 @@ import {
   type SortDirection,
 } from '@slop2gether/react';
 import { highlightPattern } from '@slop2gether/theme/components/highlight.mjs';
+import { disabledIds, ReportSelection, type ReportSelectionProps } from './report-selection';
 import { reports } from './reports';
-
-const disabledIds = new Set(reports.filter((report) => report.locked).map((report) => report.file));
 
 const ranges = [
   { id: 'small', label: 'Under 1,000 rows', matches: (rows: number) => rows < 1000 },
@@ -171,20 +170,19 @@ function ReportHeaders({
   );
 }
 
-type ReportTableProps = ReportHeadersProps & {
-  compact: boolean;
-  stickyColumnHeaders: boolean;
-  items: typeof reports;
-  terms: string[];
-  expansion: {
-    expandedIds: Set<string>;
-    onExpansionChange: (ids: Set<string>) => void;
+type ReportTableProps = ReportHeadersProps &
+  ReportSelectionProps & {
+    compact: boolean;
+    stickyColumnHeaders: boolean;
+    terms: string[];
+    expansion: {
+      expandedIds: Set<string>;
+      onExpansionChange: (ids: Set<string>) => void;
+    };
   };
-  selectedIds: Set<string>;
-  onSelectionChange: (ids: Set<string>) => void;
-};
 
 function ReportTable({
+  tableRef,
   items,
   terms,
   compact,
@@ -197,6 +195,7 @@ function ReportTable({
   const selection = { selectedIds, disabledIds, onSelectionChange };
   return (
     <DataTable
+      ref={tableRef}
       caption="Recent exports"
       compact={compact}
       stickyColumnHeaders={stickyColumnHeaders}
@@ -259,6 +258,7 @@ function ReportTable({
 
 function useReports() {
   const search = useRef<HTMLInputElement>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
@@ -291,15 +291,15 @@ function useReports() {
     setVisible(next);
   }
 
+  const selection = { tableRef, items, selectedIds, onSelectionChange: setSelectedIds };
   return {
     controls: { search, filters, onChange: changeFilters },
+    actions: { ...selection, matches, search },
     picker: { columns, visibleColumns: visible, onVisibilityChange: changeColumns },
     table: {
-      items,
+      ...selection,
       terms,
       expansion: { expandedIds, onExpansionChange: setExpandedIds },
-      selectedIds,
-      onSelectionChange: setSelectedIds,
       optional: optionalColumns.filter(({ id }) => visible.has(id)),
       sort,
       onSort: changeSort,
@@ -313,7 +313,8 @@ function useReports() {
 }
 
 export function DataTableDemo() {
-  const { controls, picker, table, paging, pageSize, changePageSize, count, start } = useReports();
+  const { controls, actions, picker, table, paging, pageSize, changePageSize, count, start } =
+    useReports();
   const [compact, setCompact] = useState(false);
   const [stickyHeadings, setStickyHeadings] = useState(true);
   const [stickyNames, setStickyNames] = useState(true);
@@ -362,8 +363,6 @@ export function DataTableDemo() {
         </FormField>
         <p role="status" style={{ marginBlockStart: 0 }}>
           <bdi>{count > 1 ? `${position} of ${total}` : total}</bdi>
-          <br />
-          <bdi>{table.selectedIds.size} selected overall</bdi>
         </p>
         <Pagination aria-label="Recent exports" style={{ flex: '0 1 18rem' }} {...paging} />
       </div>
@@ -384,6 +383,7 @@ export function DataTableDemo() {
           action={<Button onClick={reset}>Reset search and filters</Button>}
         />
       )}
+      <ReportSelection {...actions} />
     </div>
   );
 }
