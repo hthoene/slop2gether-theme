@@ -276,7 +276,7 @@ const cards = [
     selector:
       'DraftForm FormField TextField Textarea Button Notice Stack offline connection error retry',
     useWhen:
-      'Edit the draft and save. This local demo drops the connection on the first attempt. Retry without retyping.',
+      'Save with a blank field to see its error. The first valid save simulates a lost connection. Try again.',
     icon: 'M3 3l18 18 M6 6a7 7 0 0 0-1 5 4 4 0 0 0 1 8h10 M10 4a7 7 0 0 1 8 6 5 5 0 0 1 3 8',
     render: InterruptedSaveDemo,
   },

@@ -99,8 +99,9 @@ Replace the sample sessions and submit `draft` in the review branch of `advance`
 ## Interrupted save template
 
 Open `#example-interrupted-save` under **Templates**. Edit the workshop and choose **Save draft**.
-The first attempt simulates a dropped connection. Keep editing or choose **Retry save** right
-away. The demo runs in memory. Reset the example to repeat the interruption.
+Both **Save draft** and **Retry save** flag missing details and focus the first empty field.
+The first valid save simulates a dropped connection. Keep editing or retry right away.
+The demo runs in memory. Reset the example to repeat the interruption.
 
 Copy [DraftForm](interrupted-save.tsx) from **Code examples** into a themed React app. Pass
 `initialDraft` and an `onSave` callback that resolves on success and rejects on connection loss.

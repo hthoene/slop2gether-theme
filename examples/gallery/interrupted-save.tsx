@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button, FormField, Notice, Stack, Textarea, TextField } from '@slop2gether/react';
 
 type Draft = { title: string; description: string };
@@ -9,19 +9,42 @@ type DraftFormProps = {
 
 type Status = 'editing' | 'saving' | 'failed' | 'saved';
 
+function validate(draft: Draft) {
+  const errors: Partial<Draft> = {};
+  if (!draft.title.trim()) errors.title = 'Enter a workshop title.';
+  if (!draft.description.trim()) errors.description = 'Describe the workshop.';
+  return errors;
+}
+
 function useDraft({ initialDraft, onSave }: DraftFormProps) {
   const [draft, setDraft] = useState(initialDraft);
+  const [errors, setErrors] = useState<Partial<Draft>>({});
+  const pendingFocus = useRef<HTMLFormElement | null>(null);
   const [status, setStatus] = useState<Status>('editing');
   const saving = status === 'saving';
 
+  useEffect(() => {
+    pendingFocus.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    pendingFocus.current = null;
+  }, [errors]);
+
   function edit(changes: Partial<Draft>) {
-    setDraft({ ...draft, ...changes });
+    const next = { ...draft, ...changes };
+    setDraft(next);
+    if (errors.title || errors.description) setErrors(validate(next));
     if (status === 'saved') setStatus('editing');
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving || status === 'saved') return;
+    const issues = validate(draft);
+    if (issues.title || issues.description) {
+      pendingFocus.current = event.currentTarget;
+      setErrors(issues);
+      return;
+    }
+
     setStatus('saving');
     try {
       await onSave(draft);
@@ -31,7 +54,7 @@ function useDraft({ initialDraft, onSave }: DraftFormProps) {
     }
   }
 
-  return { draft, edit, submit, saving, status };
+  return { draft, errors, edit, submit, saving, status };
 }
 
 const messages = {
@@ -42,13 +65,13 @@ const messages = {
 };
 
 export function DraftForm(props: DraftFormProps) {
-  const { draft, edit, submit, saving, status } = useDraft(props);
+  const { draft, errors, edit, submit, saving, status } = useDraft(props);
   const [label, message] = messages[status];
 
   return (
-    <form aria-label="Workshop draft" onSubmit={submit}>
+    <form aria-label="Workshop draft" noValidate onSubmit={submit}>
       <Stack>
-        <FormField label="Workshop title">
+        <FormField label="Workshop title" error={errors.title}>
           <TextField
             required
             readOnly={saving}
@@ -56,7 +79,7 @@ export function DraftForm(props: DraftFormProps) {
             onChange={(event) => edit({ title: event.target.value })}
           />
         </FormField>
-        <FormField label="Description">
+        <FormField label="Description" error={errors.description}>
           <Textarea
             required
             rows={4}
