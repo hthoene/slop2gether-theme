@@ -11,7 +11,7 @@ export const Duration = forwardRef<HTMLTimeElement, DurationProps>(function Dura
   { seconds, locale, unitDisplay, className, ...props },
   ref,
 ) {
-  const { dateTime, label } = formatDuration(seconds, { locale, unitDisplay });
+  const { dateTime, label, spokenLabel } = formatDuration(seconds, { locale, unitDisplay });
 
   return (
     <time
@@ -22,7 +22,16 @@ export const Duration = forwardRef<HTMLTimeElement, DurationProps>(function Dura
       dateTime={dateTime}
       className={classes('s2g-duration', className)}
     >
-      {label}
+      {spokenLabel ? (
+        <>
+          <bdi dir="ltr" aria-hidden="true">
+            {label}
+          </bdi>
+          <span className="s2g-duration-spoken">{spokenLabel}</span>
+        </>
+      ) : (
+        label
+      )}
     </time>
   );
 });
