@@ -59,6 +59,7 @@ function TreeViewDemo() {
   const [selected, setSelected] = useState<TreeViewItem>(cover);
   return (
     <Stack gap="small">
+      <Typography variant="caption">Search for “cover” to see matches in both issues.</Typography>
       <TreeView
         aria-label="Newsletter files"
         searchLabel="Search files and folders"

@@ -7,6 +7,7 @@ import {
 } from './tree-expansion.js';
 import { Button } from './button.js';
 import { FormField } from './form-field.js';
+import { Highlight } from './highlight.js';
 import { SearchField } from './search-field.js';
 import { classes, type ControlProps } from './control.js';
 
@@ -115,7 +116,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
           {open !== undefined && <span data-toggle="" aria-hidden="true" />}
           {icon && <span aria-hidden="true">{icon}</span>}
           <span>
-            <bdi>{label}</bdi>
+            <bdi>{match ? <Highlight query={state.query.trim()}>{label}</Highlight> : label}</bdi>
           </span>
         </div>
         {open && children && <ul role="group">{renderItems(children, state, depth + 1)}</ul>}
