@@ -26,6 +26,7 @@ export type TabsProps = Omit<
   Pick<ControlProps<'button'>, 'style'> & {
     label: string;
     items: readonly TabItem[];
+    orientation?: 'horizontal' | 'vertical';
     activationMode?: 'automatic' | 'manual';
     value?: string;
     defaultValue?: string;
@@ -34,7 +35,7 @@ export type TabsProps = Omit<
 
 const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-type TabListProps = Pick<TabsProps, 'label' | 'items' | 'activationMode'> & {
+type TabListProps = Pick<TabsProps, 'label' | 'items' | 'orientation' | 'activationMode'> & {
   prefix: string;
   selected: string | undefined;
   select: (value: string) => void;
@@ -75,12 +76,20 @@ function useTabFocus(items: readonly TabItem[], selected: string | undefined, ma
   return { listProps, tabStop, setCursor };
 }
 
-function TabList({ label, items, prefix, selected, select, activationMode }: TabListProps) {
+function TabList({
+  label,
+  items,
+  prefix,
+  selected,
+  select,
+  activationMode,
+  orientation = 'horizontal',
+}: TabListProps) {
   const manual = activationMode === 'manual';
   const { listProps, tabStop, setCursor } = useTabFocus(items, selected, manual);
 
   return (
-    <div role="tablist" aria-label={label} {...listProps}>
+    <div role="tablist" aria-label={label} aria-orientation={orientation} {...listProps}>
       {items.map(({ value, label, count, disabled }, index) => (
         <button
           key={value}
@@ -169,7 +178,17 @@ function TabPanel({ item, index, prefix, selected, select }: TabPanelProps) {
 }
 
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
-  { label, items, activationMode, value, defaultValue, onValueChange, className, ...props },
+  {
+    label,
+    items,
+    orientation,
+    activationMode,
+    value,
+    defaultValue,
+    onValueChange,
+    className,
+    ...props
+  },
   ref,
 ) {
   const prefix = useId();
@@ -189,6 +208,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(
   return (
     <div {...props} className={classes('s2g-tabs', className)} ref={ref}>
       <TabList
+        orientation={orientation}
         activationMode={activationMode}
         label={label}
         items={items}

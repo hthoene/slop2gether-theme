@@ -1,14 +1,16 @@
 # Tabs
 
 Use Tabs for related views in the same place. Use links for separate destinations. Keep titles
-short and distinct. The list wraps in reading order, including long words at large font sizes.
+short and distinct. Horizontal tabs wrap in reading order by default. Vertical tabs sit beside
+the panel at the start of the line. Below 25em of available width, the same vertical list moves
+above the panel without changing the arrow keys.
 For slow views, use manual activation as shown below. The outline follows keyboard focus while
-the underline marks the open tab.
+the accent line marks the open tab.
 
 ```html
 <div data-s2g-theme="daylight">
   <div class="s2g-tabs">
-    <div role="tablist" aria-label="Message settings">
+    <div role="tablist" aria-label="Message settings" aria-orientation="vertical">
       <button type="button" role="tab" id="draft" aria-controls="draft-panel" aria-selected="true">
         Draft
       </button>
@@ -96,9 +98,11 @@ Use unique IDs for every instance and a distinct accessible name for each list.
   number in the accessible name and choose a label that explains what it counts.
 - Click, Enter and Space open the focused tab. Keep one tab in the Tab order. While browsing,
   use the focused tab. On leaving the list, restore the selected tab as the entry point.
-- `tabNavigationTarget(tab, event)` returns the next enabled button for Left or Right in visual
-  order, wrapping at both ends and reversing in RTL. Home and End target the first and last
-  enabled buttons. Leave other keys alone, including Up and Down for scrolling.
+- Set `aria-orientation="vertical"` on the tablist for Up and Down. Omit it or use
+  `"horizontal"` for Left and Right, which reverse in RTL.
+- `tabNavigationTarget(tab, event)` reads this attribute and returns the next enabled button
+  in visual order, wrapping at both ends. Home and End target the first and last enabled
+  buttons. Leave keys on the other axis alone so the page can scroll.
 - For automatic activation in HTML, replace `target.focus()` with `target.click()`.
 - Use `disabled` for temporarily unavailable tabs. Skip them with arrows, Home and End. If the
   selection becomes unavailable, select the first enabled tab. Move focus there only if it was
@@ -115,6 +119,7 @@ import { DateField, FormField, Tabs } from '@slop2gether/react';
 
 <Tabs
   label="Message settings"
+  orientation="vertical"
   activationMode="manual"
   defaultValue="draft"
   style={{ '--s2g-space-3': '1rem' }}
@@ -142,10 +147,11 @@ import { DateField, FormField, Tabs } from '@slop2gether/react';
 />;
 ```
 
-React defaults to `activationMode="automatic"`. Left, Right, Home and End open the target tab
-immediately. With `activationMode="manual"`, these keys only move focus. Press Enter or Space
-to open the tab. Clicking or tapping always opens it immediately. Start expensive work on
-selection changes via `onValueChange`. All panels mount initially, including hidden ones.
+React defaults to `orientation="horizontal"` and `activationMode="automatic"`. The matching
+arrow keys, Home and End open the target tab immediately. With `activationMode="manual"`, these
+keys only move focus. Press Enter or Space to open the tab. Clicking or tapping always opens it
+immediately. Start expensive work on selection changes via `onValueChange`. All panels mount
+initially, including hidden ones.
 
 Pass a number or formatted string as an item's `count`. Zero stays visible. Omit `count` or
 pass `null` to hide it. Counts are independent of selection and availability.
