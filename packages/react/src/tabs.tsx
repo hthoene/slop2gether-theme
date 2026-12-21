@@ -16,6 +16,7 @@ export type TabItem = {
   value: string;
   label: string;
   dirty?: boolean;
+  error?: string | null;
   count?: number | string | null;
   panel: ReactNode;
   disabled?: boolean;
@@ -91,9 +92,11 @@ function TabList(props: TabListProps) {
 
   return (
     <div role="tablist" aria-label={label} aria-orientation={orientation} {...listProps}>
-      {items.map(({ value, label, count, dirty, disabled, disabledReason }, index) => {
+      {items.map(({ value, label, count, dirty, error, disabled, disabledReason }, index) => {
         const reason = disabled ? disabledReason?.trim() : undefined;
-        const description = [dirty && unsavedLabel, reason].filter(Boolean).join('. ');
+        const message = error?.trim();
+        const details = [message, reason].filter(Boolean).join(' ');
+        const description = [dirty && unsavedLabel, details].filter(Boolean).join('. ');
         return (
           <button
             key={value}
@@ -124,6 +127,11 @@ function TabList(props: TabListProps) {
           >
             {label}
             {count != null && <span className="s2g-tab-count">{count}</span>}
+            {error !== undefined && (
+              <span className="s2g-tab-error" aria-hidden="true">
+                {message ? '!' : null}
+              </span>
+            )}
             {reason && <small aria-hidden="true">{reason}</small>}
           </button>
         );

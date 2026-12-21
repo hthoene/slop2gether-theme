@@ -115,8 +115,12 @@ Use unique IDs for every instance and a distinct accessible name for each list.
 - For editable tabs, set `data-dirty="false"` to reserve space for a dot. While the panel has
   unsaved changes, set it to `"true"` and add a localized `aria-description`. Clear both the
   dot and unsaved message when edits are reverted or a save succeeds. Keep the tab name stable.
+- For a panel with form errors, add `<span class="s2g-tab-error" aria-hidden="true">!</span>`
+  after the label and any count. Include a localized error in the tab's `aria-description`
+  and explain the correction at the field. When valid, clear the span's contents to reserve
+  its space and remove only the error from the description.
 - Explain a disabled tab with a short, localized message in a trailing `<small aria-hidden="true">`.
-  Include the same text in `aria-description` after any unsaved message. Remove just the reason
+  Include the same text in `aria-description` after any unsaved or error message. Remove just the reason
   from both places when the tab becomes available.
 - For an item count, put a `.s2g-tab-count` span after the label inside the button. Keep the
   number in the accessible name and choose a label that explains what it counts.
@@ -140,10 +144,11 @@ Use unique IDs for every instance and a distinct accessible name for each list.
 
 ```tsx
 import { useState } from 'react';
-import { DateField, FormField, Tabs } from '@slop2gether/react';
+import { DateField, FormField, Tabs, TextField } from '@slop2gether/react';
 
-export function MessageSettings({ savedSubject = '' }) {
+export function MessageSettings({ savedSubject = 'June newsletter' }) {
   const [subject, setSubject] = useState(savedSubject);
+  const error = subject.trim() ? null : 'Enter a subject.';
 
   return (
     <Tabs
@@ -157,15 +162,15 @@ export function MessageSettings({ savedSubject = '' }) {
           value: 'draft',
           label: 'Draft',
           dirty: subject !== savedSubject,
+          error,
           panel: (
-            <label>
-              Subject
-              <input
+            <FormField label="Subject" error={error}>
+              <TextField
                 name="subject"
                 value={subject}
                 onChange={(event) => setSubject(event.target.value)}
               />
-            </label>
+            </FormField>
           ),
         },
         {
@@ -202,11 +207,16 @@ saved values, even when another tab is open. Set `unsavedLabel` on Tabs to trans
 default description “Unsaved changes”. The dot appears before the label independently of
 the count and the selection line.
 
+Pass a localized `error` string per item to show a circled exclamation mark even when the
+panel is hidden. The tab's description includes the message without changing its name.
+Use `null` to reserve the space while valid, or omit `error` for panels without validation.
+Keep the field's own error visible when the panel opens.
+
 Pass a number or formatted string as an item's `count`. Zero stays visible. Omit `count` or
 pass `null` to hide it. Counts are independent of selection and availability.
 
 Set an item's `disabledReason` to a short localized explanation. While disabled, the tab shows
-it below the label and includes it in the accessible description alongside any unsaved message.
+it below the label and includes it in the accessible description alongside any unsaved or error message.
 Blank reasons and reasons on enabled tabs are ignored.
 
 Give each item a stable, unique string `value` to preserve its
