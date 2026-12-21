@@ -19,7 +19,7 @@ Place a named navigation region next to a list or table with a known page count.
         <button type="button" aria-label="Page 24">24</button>
       </span>
     </span>
-    <span>
+    <span dir="ltr">
       <input
         type="number"
         inputmode="numeric"
@@ -33,6 +33,7 @@ Place a named navigation region next to a list or table with a known page count.
       />
       <span>/ 24</span>
     </span>
+    <span id="page-error" class="s2g-pagination-error" aria-live="polite"></span>
     <button type="button" aria-label="Next page">›</button>
     <button type="button" aria-label="Last page">»</button>
   </nav>
@@ -46,7 +47,17 @@ Place a named navigation region next to a list or table with a known page count.
 - **Interaction** — Wire the four directional buttons. Keep unavailable actions focusable
   with `aria-disabled="true"` and guard their handlers. Tab moves between controls. Enter or
   Space activates a button. In the field, type a page or use Up and Down, then press Enter.
-  Validate the range before updating results. Escape or leaving the field cancels an uncommitted edit.
+  Escape or leaving the field cancels an uncommitted edit.
+- **Validation** — On Enter, read `input.validity.valid` without opening a browser prompt. If the
+  field is empty, fractional or out of range, keep focus, the draft and the current results.
+  Set `aria-invalid="true"` and `aria-describedby="page-error"` on the input. Insert the following
+  message into the existing live region, using the current maximum and a unique ID per navigation.
+  Clear the message and both attributes on edit, cancellation or successful submission.
+
+  ```html
+  <span class="s2g-notice" data-variant="error" dir="auto">Enter a whole number from 1 to 24.</span>
+  ```
+
 - **Layout** — Below 18rem of available width, the first and last buttons disappear. The field
   still reaches any page. Set its width for the longest page number. Override `--s2g-primary`
   and `--s2g-on-primary` together on the navigation to change the current page treatment locally.
@@ -83,7 +94,6 @@ export function Archive({ issues }: { issues: string[] }) {
       </ul>
       <Pagination
         aria-label="Issue archive"
-        showPageNumbers
         page={current}
         pageCount={pageCount}
         onPageChange={setPage}
@@ -94,9 +104,11 @@ export function Archive({ issues }: { issues: string[] }) {
 }
 ```
 
-Omit `showPageNumbers` to always use the field. Set `pageLabel` to translate number button
-names, for example `pageLabel={(number) => "Go to page " + number}`.
+Set `showPageNumbers` to offer numbered buttons when they fit. Set `pageLabel` to translate
+number button names, for example `pageLabel={(number) => "Go to page " + number}`.
 
 `page` is controlled. `onPageChange` receives a different, valid page number. Use the optional
 `labels` object to translate `first`, `previous`, `page`, `next` and `last`. Include the Enter
-instruction in the field label. Native props, local token overrides and the ref target the nav.
+instruction in the field label. Use `labels.rangeError` to translate the inline validation message,
+for example `labels={{ rangeError: (max) => "Choose a whole number from 1 to " + max + "." }}`.
+Native props, local token overrides and the ref target the nav.

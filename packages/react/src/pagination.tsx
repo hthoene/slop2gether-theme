@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { connectPageNumbers } from '@slop2gether/theme/components/pagination.mjs';
 import { classes, type ControlProps } from './control.js';
 
@@ -11,7 +11,9 @@ export type PaginationProps = Omit<ControlProps<'nav'>, 'children'> & {
   onPageChange: (page: number) => void;
   showPageNumbers?: boolean;
   pageLabel?: (page: number) => string;
-  labels?: Partial<Record<Direction | 'page', string>>;
+  labels?: Partial<Record<Direction | 'page', string>> & {
+    rangeError?: (pageCount: number) => string;
+  };
 };
 
 const defaults = {
@@ -29,38 +31,60 @@ function PageNumber({
   labels,
 }: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange' | 'labels'>) {
   const [draft, setDraft] = useState<string>();
+  const [invalid, setInvalid] = useState(false);
+  const errorId = useId();
+
+  function edit(value?: string) {
+    setDraft(value);
+    setInvalid(false);
+  }
+
   return (
-    <span dir="ltr">
-      <input
-        type="number"
-        inputMode="numeric"
-        enterKeyHint="go"
-        min={1}
-        max={pageCount}
-        required
-        aria-label={labels?.page ?? defaults.page}
-        aria-current="page"
-        value={draft ?? page}
-        style={{ width: `calc(${String(pageCount).length}ch + var(--s2g-space-5))` }}
-        onFocus={(event) => event.currentTarget.select()}
-        onChange={(event) => setDraft(event.currentTarget.value)}
-        onBlur={() => setDraft(undefined)}
-        onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing || !['Enter', 'Escape'].includes(event.key)) return;
-          if (event.key === 'Escape' && draft === undefined) return;
-          event.preventDefault();
-          event.stopPropagation();
-          const field = event.currentTarget;
-          if (event.key === 'Enter') {
-            if (!field.reportValidity()) return;
-            if (field.valueAsNumber !== page) onPageChange(field.valueAsNumber);
-          }
-          setDraft(undefined);
-          field.select();
-        }}
-      />
-      <span>/ {pageCount}</span>
-    </span>
+    <>
+      <span dir="ltr">
+        <input
+          type="number"
+          inputMode="numeric"
+          enterKeyHint="go"
+          min={1}
+          max={pageCount}
+          required
+          aria-label={labels?.page ?? defaults.page}
+          aria-current="page"
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? errorId : undefined}
+          value={draft ?? page}
+          style={{ width: `calc(${String(pageCount).length}ch + var(--s2g-space-5))` }}
+          onFocus={(event) => event.currentTarget.select()}
+          onChange={(event) => edit(event.currentTarget.value)}
+          onBlur={() => edit()}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || !['Enter', 'Escape'].includes(event.key)) return;
+            if (event.key === 'Escape' && draft === undefined) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const field = event.currentTarget;
+            if (event.key === 'Enter') {
+              if (!field.validity.valid) {
+                setInvalid(true);
+                return;
+              }
+              if (field.valueAsNumber !== page) onPageChange(field.valueAsNumber);
+            }
+            edit();
+            field.select();
+          }}
+        />
+        <span>/ {pageCount}</span>
+      </span>
+      <span id={errorId} className="s2g-pagination-error" aria-live="polite">
+        {invalid && (
+          <span className="s2g-notice" data-variant="error" dir="auto">
+            {labels?.rangeError?.(pageCount) ?? `Enter a whole number from 1 to ${pageCount}.`}
+          </span>
+        )}
+      </span>
+    </>
   );
 }
 
