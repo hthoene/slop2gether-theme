@@ -12,7 +12,8 @@
    Use `node tools/find-component.mjs --spec Button` to read
    the full Markdown entry, including usage rules, keyboard behavior and examples.
    Run `node tools/find-component.mjs --related Metric` to see which other components the entry
-   links to and when to use them.
+   links to and when to use them. Run `node tools/find-component.mjs --linked-by Metric` to
+   find entries that link back to Metric.
    For code alone, run `node tools/find-component.mjs --example html Button` or
    `node tools/find-component.mjs --example react Button` with a single catalog name.
    Run `node tools/find-component.mjs --list` to see every component and its purpose

@@ -38,7 +38,7 @@ and sends the hint to stderr.
 
 ## Identify a component
 
-For `--spec`, `--example`, `--related`, `--imports`, `--imported-by`, `--component`, `--shared` and
+For `--spec`, `--example`, `--related`, `--linked-by`, `--imports`, `--imported-by`, `--component`, `--shared` and
 `s2g-component-imports`, use a catalog name, a unique CSS class (with or without the dot) or an
 exact CSS or React import path. For example, these commands all select `TextField`.
 
@@ -150,6 +150,10 @@ Run `npm exec --offline -- s2g-find-component --related Metric` to see when to u
 DescriptionList, Sparkline and FormattedNumber. The search follows only direct links in the
 catalog entry's prose. Each other component appears once, in order of first mention, even if
 several links point to different sections of its entry.
+
+Run `npm exec --offline -- s2g-find-component --linked-by Metric` to find entries that link
+directly to Metric, including FormattedNumber and Sparkline. Each appears once in catalog
+order. Both commands include the component's purpose in the `useWhen` field with `--json`.
 
 ## Read a complete catalog entry
 

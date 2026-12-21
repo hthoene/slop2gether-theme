@@ -47,6 +47,9 @@ function printUsage(print, command, usage, example, allowExamples) {
     print(`Usage: ${command} [--json] --related <ComponentName>`);
     print('List components linked from this catalog entry and when to use them.');
     print(`Example: ${command} --related Metric`);
+    print(`Usage: ${command} [--json] --linked-by <ComponentName>`);
+    print('List components whose catalog entries link to this one and when to use them.');
+    print(`Example: ${command} --linked-by Metric`);
     print(`Usage: ${command} [--json] --spec <ComponentName>`);
     print(`Example: ${command} --spec Button`);
     print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
@@ -83,7 +86,7 @@ function printTokenUsage(print, command) {
 }
 
 function readCatalogFormat(args) {
-  for (const option of ['--spec', '--imports', '--imported-by', '--related']) {
+  for (const option of ['--spec', '--imports', '--imported-by', '--related', '--linked-by']) {
     const index = args.indexOf(option);
     if (index === -1) continue;
     args.splice(index, 1);
@@ -288,19 +291,34 @@ function readCatalogMarkdown({ name, spec }, json, root) {
   }
 }
 
-function relatedComponents(markdown, component, components) {
-  const bySpec = new Map(components.map((entry) => [entry.spec, entry]));
-  const related = new Set();
+function linkedSpecs(markdown) {
   const prose = markdown
     .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*\r?$/gm, '')
     .replace(/^(?: {4}|\t).*$/gm, '')
     .replace(/<!--.*?-->|(`+).*?\1/gs, ' ');
   const links = /(?<![!\\])\[[^\]]+\]\((?:\.\/)?([a-z][a-z0-9-]*\.md)(?:#[^\s)]*)?\)/g;
-  for (const [, spec] of prose.matchAll(links)) {
+  return new Set(Array.from(prose.matchAll(links), ([, spec]) => spec));
+}
+
+function relatedComponents(markdown, component, components) {
+  const bySpec = new Map(components.map((entry) => [entry.spec, entry]));
+  const related = [];
+  for (const spec of linkedSpecs(markdown)) {
     const target = bySpec.get(spec);
-    if (target && target !== component) related.add(target);
+    if (target && target !== component) related.push(target);
   }
-  return [...related];
+  return related;
+}
+
+function catalogBacklinks(component, components, directory, json) {
+  const matches = [];
+  for (const source of components) {
+    if (source === component) continue;
+    const markdown = readCatalogMarkdown(source, json, directory);
+    if (markdown === undefined) return;
+    if (linkedSpecs(markdown).has(component.spec)) matches.push(source);
+  }
+  return matches;
 }
 
 function printCatalogEntry(component, markdown, format, json) {
@@ -419,6 +437,13 @@ export function findComponent(command, components, catalog, root = '.') {
           : stylesheetImporters(component, components);
       const result = { ...describe(component), ...imports };
       console.log(json ? JSON.stringify([result]) : formatStylesheetImports(result));
+      return;
+    }
+    if (format === 'linked-by') {
+      const matches = catalogBacklinks(component, components, join(root, catalog), json);
+      if (!matches) return;
+      const hint = `No other catalog entries link to ${component.name}.`;
+      printMatches(matches.map(describe), json, hint, formatComponent);
       return;
     }
     const entry = describe(component);
