@@ -80,6 +80,7 @@ export function FileUpload() {
         onRetry={(id) => update([id], 'uploading')}
         onPauseAll={(ids) => update(ids, 'paused')}
         onResumeAll={(ids) => update(ids, 'uploading')}
+        onCancelAll={(ids) => update(ids, 'canceled')}
         onClearCompleted={clearCompleted}
       />
     </Stack>

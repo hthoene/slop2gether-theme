@@ -17,6 +17,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
     <li role="presentation">
       <button class="s2g-button" type="button" aria-disabled="true">Pause all (0)</button>
       <button class="s2g-button" type="button" aria-disabled="false">Resume all (1)</button>
+      <button class="s2g-button" type="button" aria-disabled="false">Cancel all (1)</button>
       <button class="s2g-button" type="button" aria-disabled="false">
         Retry failed uploads (1)
       </button>
@@ -106,6 +107,7 @@ export function ExhibitionUploads({
   onRetry,
   onPauseAll,
   onResumeAll,
+  onCancelAll,
   onRetryFailed,
   onClearCompleted,
 }: Pick<
@@ -117,6 +119,7 @@ export function ExhibitionUploads({
   | 'onRetry'
   | 'onPauseAll'
   | 'onResumeAll'
+  | 'onCancelAll'
   | 'onRetryFailed'
   | 'onClearCompleted'
 >) {
@@ -131,6 +134,7 @@ export function ExhibitionUploads({
       onRetry={onRetry}
       onPauseAll={onPauseAll}
       onResumeAll={onResumeAll}
+      onCancelAll={onCancelAll}
       onRetryFailed={onRetryFailed}
       onClearCompleted={onClearCompleted}
       labels={{ completed: 'Uploaded', retry: 'Try again' }}
@@ -153,8 +157,9 @@ When `onCancel` receives a queued ID, remove it from the application's queue and
 
 Use `status: 'uploading'` or `'paused'` with optional numeric `progress` from 0 to 100,
 `'failed'` with an `error` message, `'canceled'` or `'completed'`. Override any status label,
-`pause`, `resume`, `cancel`, `retry`, `pauseAll`, `resumeAll`, `retryFailed` or `clearCompleted`
-through `labels`. The ref and native attributes target the list. An empty array renders nothing.
+`pause`, `resume`, `cancel`, `retry`, `pauseAll`, `resumeAll`, `cancelAll`, `retryFailed` or
+`clearCompleted` through `labels`. The ref and native attributes target the list. An empty array
+renders nothing.
 
 Supply `onPause` for uploading files and `onResume` for paused files. Each receives one file ID.
 Omit both for transfers that cannot pause. Keep cancellation available in either state. Change
@@ -165,6 +170,8 @@ Each optional batch action calls its handler once with matching IDs in list orde
 - `onPauseAll` receives only `uploading` IDs. Keep queued files waiting and save each active
   file's progress.
 - `onResumeAll` receives only `paused` IDs. Resume each transfer from its own saved offset.
+- `onCancelAll` receives only `queued`, `uploading` and `paused` IDs. Stop those transfers and
+  mark them as `canceled` so each file can be retried individually.
 - `onRetryFailed` retries failed uploads. Individual retry stays available for failed and
   canceled files.
 - `onClearCompleted` receives only confirmed successes, even when an active upload shows 100%.
