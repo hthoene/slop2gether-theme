@@ -17,6 +17,7 @@ type TargetRange = { label: string; lower: number; upper: number };
 export type BarChartProps = Omit<ControlProps<'dl'>, 'children'> & {
   target?: { label: string; value: number };
   targetRange?: TargetRange;
+  zeroLine?: boolean;
   missingLabel?: string;
   min?: number;
   max?: number;
@@ -62,6 +63,7 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
     series,
     target,
     targetRange,
+    zeroLine,
     min = 0,
     max = 0,
     formatValue = String,
@@ -99,7 +101,14 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
     scale['--s2g-bar-chart-target-lower'] = range.lower;
     scale['--s2g-bar-chart-target-upper'] = range.upper;
   }
-  const display = (value?: number) => (value === undefined ? missingLabel : formatValue(value));
+
+  const showZero = zeroLine && lower < 0 && upper > 0 && validTarget?.value !== 0;
+  const reading = (value?: number) => (
+    <bdi>
+      {value === undefined ? missingLabel : formatValue(value)}
+      {showZero && value !== undefined && <span data-zero="" />}
+    </bdi>
+  );
 
   return (
     <dl
@@ -138,13 +147,11 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
             series.map((entry, index) => (
               <dd key={entry.label} data-series={index + 1} {...barProps(values[index])}>
                 <bdi>{entry.label}</bdi>
-                <bdi>{display(values[index])}</bdi>
+                {reading(values[index])}
               </dd>
             ))
           ) : (
-            <dd>
-              <bdi>{display(values[0])}</bdi>
-            </dd>
+            <dd>{reading(values[0])}</dd>
           )}
         </div>
       ))}

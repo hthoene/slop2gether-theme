@@ -54,6 +54,10 @@ the inline end and negative values toward the inline start. Keep the sign in the
 label and value wrap independently and remain paired without color or graphics. The bars are
 decorative. The chart adds no tab stops.
 
+On a scale that crosses zero, add an empty `<span data-zero></span>` inside the last `bdi`
+of each measured reading, including zero. The line appears above the target range and mirrors
+with the bars in RTL. Omit the span for missing readings or when the target already marks zero.
+
 For grouped bars, add `data-grouped` to the list. Use one `dt` per category and one `dd` per
 series. Move the numeric value to each `dd`. Repeat the series name before each reading in a
 consistent order so the comparison still works without color.
@@ -79,11 +83,11 @@ consistent order so the comparison still works without color.
       <dt><bdi>Email newsletter</bdi></dt>
       <dd data-series="1" style="--s2g-bar-chart-value: -320">
         <bdi>April</bdi>
-        <bdi>-320 visits</bdi>
+        <bdi>-320 visits<span data-zero></span></bdi>
       </dd>
       <dd data-series="2" style="--s2g-bar-chart-value: 950">
         <bdi>May</bdi>
-        <bdi>+950 visits</bdi>
+        <bdi>+950 visits<span data-zero></span></bdi>
       </dd>
     </div>
   </dl>
@@ -124,6 +128,7 @@ export function TrafficChange() {
   return (
     <BarChart
       aria-label="Monthly change in visits by source"
+      zeroLine
       targetRange={{ label: 'Target range', lower: 300, upper: 700 }}
       series={[
         {
@@ -149,6 +154,9 @@ export function TrafficChange() {
 
 - Supply stable, unique IDs within each series. The scale includes zero and all finite readings.
   Optional finite `min` and `max` extend the range. Values beyond them expand the scale to avoid clipping.
+- Enable `zeroLine` to mark the shared origin when the scale spans negative and positive values.
+  It leaves the scale unchanged and skips missing readings. A target at zero serves as the
+  only marker there. Set `--s2g-bar-chart-zero` to change the zero line color.
 - Pass `target={{ label, value }}` with either data format. A finite target extends the scale
   when needed and uses the same `formatValue` as readings. Nonfinite targets are ignored.
   Set `--s2g-bar-chart-target` to change the color of the markers and the sample beside the label.
