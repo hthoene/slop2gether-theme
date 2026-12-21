@@ -170,7 +170,7 @@
     },
     {
       "name": "Pagination",
-      "useWhen": "Browse a list or table using page links or buttons, or jump by number with inline range validation.",
+      "useWhen": "Browse a list or table with links or buttons, jump to a page or choose how many items to show per page.",
       "selector": ".s2g-pagination",
       "spec": "pagination.md"
     },
