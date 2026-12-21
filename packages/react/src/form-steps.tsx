@@ -11,11 +11,12 @@ export type FormStepsProps = Omit<ControlProps<'ol'>, 'children' | 'start' | 're
   'aria-label': string;
   steps: readonly string[];
   current: number;
+  onStepChange?: (step: number) => void;
   labels?: Partial<typeof defaults>;
 };
 
 export const FormSteps = forwardRef<HTMLOListElement, FormStepsProps>(function FormSteps(
-  { steps, current, labels, className, ...props },
+  { steps, current, onStepChange, labels, className, ...props },
   ref,
 ) {
   if (!steps.length) return null;
@@ -26,13 +27,25 @@ export const FormSteps = forwardRef<HTMLOListElement, FormStepsProps>(function F
       {steps.map((label, index) => {
         const number = index + 1;
         const state = number === active ? 'current' : number < active ? 'completed' : 'upcoming';
-        return (
-          <li key={number} aria-current={state === 'current' ? 'step' : undefined}>
+        const onReturn = state === 'completed' ? onStepChange : undefined;
+        const content = (
+          <>
             <span aria-hidden="true">{state === 'completed' ? '✓' : number}</span>
             <span>
-              {label}
+              {onReturn ? <span>{label}</span> : label}
               <small>{labels?.[state] ?? defaults[state]}</small>
             </span>
+          </>
+        );
+        return (
+          <li key={number} aria-current={state === 'current' ? 'step' : undefined}>
+            {onReturn ? (
+              <button type="button" onClick={() => onReturn(number)}>
+                {content}
+              </button>
+            ) : (
+              content
+            )}
           </li>
         );
       })}
