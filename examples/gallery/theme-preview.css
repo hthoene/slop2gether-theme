@@ -33,11 +33,29 @@
   background: var(--s2g-surface-sunken);
   border-radius: var(--s2g-radius-md);
 
-  & p {
+  & [role='status'] {
     margin-block-start: var(--s2g-space-2);
     color: var(--s2g-text-secondary);
     font-size: var(--s2g-font-size-sm);
     font-variant-numeric: tabular-nums;
+  }
+
+  & dl {
+    display: grid;
+    margin: var(--s2g-space-2) 0 0;
+    gap: var(--s2g-space-1);
+  }
+
+  & .bar {
+    gap: var(--s2g-space-1);
+  }
+
+  & dd {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 0;
+    gap: var(--s2g-space-2);
   }
 
   & h2 {

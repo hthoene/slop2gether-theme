@@ -9,7 +9,12 @@ import {
   Slider,
   type CardProps,
 } from '@slop2gether/react';
-import { contrastRatio } from './theme-variables';
+import {
+  ContrastBadge,
+  formatContrast,
+  measureContrast,
+  normalTextMinimum,
+} from './theme-variables';
 
 const defaults = { padding: 1.25, gap: 0.75, radius: 1.125 };
 const controls = [
@@ -38,19 +43,29 @@ function readColors(element: HTMLElement) {
 
 type Colors = ReturnType<typeof readColors>;
 
+function CardContrast({ label, colors, ink }: { label: string; colors: Colors; ink: string }) {
+  const { backdrop, background } = colors;
+  const ratio = useMemo(
+    () => measureContrast(backdrop, background, ink),
+    [backdrop, background, ink],
+  );
+
+  return (
+    <div className="bar">
+      <dt>{label}</dt>
+      <dd>
+        <strong>{formatContrast(ratio)}</strong>
+        {ratio !== null && <ContrastBadge ratio={ratio} minimum={normalTextMinimum} />}
+      </dd>
+    </div>
+  );
+}
+
 function Workshop({ style, colors }: Pick<CardProps, 'style'> & { colors: Colors }) {
-  const { backdrop, background, text, body } = colors;
-  const titleContrast = useMemo(
-    () => contrastRatio(backdrop, background, text),
-    [backdrop, background, text],
-  );
-  const bodyContrast = useMemo(
-    () => contrastRatio(backdrop, background, body),
-    [backdrop, background, body],
-  );
+  const name = style ? 'Custom' : 'Default';
   return (
     <div>
-      <h2>{style ? 'Custom' : 'Default'}</h2>
+      <h2>{name}</h2>
       <Card
         className={style ? 'workshop-card' : undefined}
         style={style}
@@ -62,10 +77,13 @@ function Workshop({ style, colors }: Pick<CardProps, 'style'> & { colors: Colors
           <Badge variant="success">3 seats left</Badge>
         </div>
       </Card>
-      <p role="status">
-        Contrast · Title <strong>{titleContrast}</strong>
-        {' · '}Body <strong>{bodyContrast}</strong>
-      </p>
+      <div role="status" aria-label={`${name} card contrast`}>
+        WCAG AA · Normal text ≥ {normalTextMinimum}:1
+        <dl>
+          <CardContrast label="Title" colors={colors} ink={colors.text} />
+          <CardContrast label="Body" colors={colors} ink={colors.body} />
+        </dl>
+      </div>
     </div>
   );
 }

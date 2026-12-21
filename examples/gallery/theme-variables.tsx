@@ -36,7 +36,7 @@ function luminance([red, green, blue]: Uint8ClampedArray) {
   return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
 }
 
-function measureContrast(page: string, background: string, text: string) {
+export function measureContrast(page: string, background: string, text: string) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 1;
   const context = canvas.getContext('2d');
@@ -55,35 +55,34 @@ function measureContrast(page: string, background: string, text: string) {
   return (Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05);
 }
 
-function formatContrast(ratio: number | null) {
+export function formatContrast(ratio: number | null) {
   return ratio === null ? 'Ratio unavailable' : `${ratio.toFixed(2)}:1`;
 }
 
-export function contrastRatio(page: string, background: string, text: string) {
-  return formatContrast(measureContrast(page, background, text));
-}
-
+export const normalTextMinimum = 4.5;
 const aaMinimums = [
-  { label: 'Normal text', minimum: 4.5 },
+  { label: 'Normal text', minimum: normalTextMinimum },
   { label: 'Large text', minimum: 3 },
 ];
+
+export function ContrastBadge({ ratio, minimum }: { ratio: number; minimum: number }) {
+  const passes = ratio >= minimum;
+  return <Badge variant={passes ? 'success' : 'error'}>{passes ? 'Pass' : 'Fail'}</Badge>;
+}
 
 function ContrastResults({ ratio }: { ratio: number }) {
   return (
     <dl>
-      {aaMinimums.map(({ label, minimum }) => {
-        const passes = ratio >= minimum;
-        return (
-          <div className="bar" key={label}>
-            <dt>
-              {label} ≥ {minimum}:1
-            </dt>
-            <dd>
-              <Badge variant={passes ? 'success' : 'error'}>{passes ? 'Pass' : 'Fail'}</Badge>
-            </dd>
-          </div>
-        );
-      })}
+      {aaMinimums.map(({ label, minimum }) => (
+        <div className="bar" key={label}>
+          <dt>
+            {label} ≥ {minimum}:1
+          </dt>
+          <dd>
+            <ContrastBadge ratio={ratio} minimum={minimum} />
+          </dd>
+        </div>
+      ))}
     </dl>
   );
 }
