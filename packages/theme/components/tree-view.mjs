@@ -23,3 +23,18 @@ export function filterTree(items, query) {
   visit(items);
   return { matches, branches };
 }
+
+export function treeBranchIds(items) {
+  const branches = new Set();
+
+  function visit(nodes) {
+    for (const item of nodes) {
+      if (!item.children?.length) continue;
+      branches.add(item.id);
+      visit(item.children);
+    }
+  }
+
+  visit(items);
+  return branches;
+}

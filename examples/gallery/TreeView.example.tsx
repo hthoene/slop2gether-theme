@@ -61,6 +61,7 @@ function TreeViewDemo() {
         aria-label="Newsletter files"
         searchLabel="Search files and folders"
         clearLabel="Clear file search"
+        expansionControls
         items={issues}
         defaultExpandedIds={['spring', 'art']}
         selectedId={selected.id}
