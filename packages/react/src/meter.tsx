@@ -16,23 +16,54 @@ export type MeterProps = Omit<
   min?: number;
   max: number;
   value: number;
+  targetRange?: { label: string; lower: number; upper: number };
   threshold?: { label: string; value: number };
   formatValue?: (value: number) => string;
 };
 
-export const Meter = forwardRef<HTMLMeterElement, MeterProps>(function Meter(
-  { label, min = 0, max, value, threshold, formatValue = String, ...props },
-  ref,
+function meterReferences(
+  min: number,
+  max: number,
+  threshold: MeterProps['threshold'],
+  targetRange: MeterProps['targetRange'],
 ) {
-  const thresholdId = useId();
+  const position = (value: number) => `${((value - min) / (max - min)) * 100}%`;
   const marker =
     threshold && max > min && threshold.value >= min && threshold.value <= max
       ? threshold
       : undefined;
-  const position: ControlProps<'span'>['style'] = marker && {
-    '--s2g-meter-position': `${((marker.value - min) / (max - min)) * 100}%`,
+  const range =
+    targetRange &&
+    min <= targetRange.lower &&
+    targetRange.lower < targetRange.upper &&
+    targetRange.upper <= max
+      ? targetRange
+      : undefined;
+  const markerStyle: ControlProps<'span'>['style'] = marker && {
+    '--s2g-meter-position': position(marker.value),
   };
-  const descriptions = [props['aria-describedby'], marker && thresholdId].filter(Boolean);
+  const bandStyle: ControlProps<'span'>['style'] = range && {
+    '--s2g-meter-target-lower': position(range.lower),
+    '--s2g-meter-target-upper': position(range.upper),
+  };
+  return { marker, markerStyle, range, bandStyle };
+}
+
+export const Meter = forwardRef<HTMLMeterElement, MeterProps>(function Meter(
+  { label, min = 0, max, value, threshold, targetRange, formatValue = String, ...props },
+  ref,
+) {
+  const thresholdId = useId();
+  const rangeId = useId();
+  const { marker, markerStyle, range, bandStyle } = meterReferences(
+    min,
+    max,
+    threshold,
+    targetRange,
+  );
+  const descriptions = [props['aria-describedby'], marker && thresholdId, range && rangeId].filter(
+    Boolean,
+  );
   const reading = Math.min(max, Math.max(min, value));
   const current = formatValue(reading);
   const lower = formatValue(min);
@@ -41,7 +72,9 @@ export const Meter = forwardRef<HTMLMeterElement, MeterProps>(function Meter(
   return (
     <label className="s2g-meter" dir={props.dir}>
       <span>{label}</span>
-      <strong aria-hidden="true">{current}</strong>
+      <strong aria-hidden="true">
+        <bdi>{current}</bdi>
+      </strong>
       <meter
         {...props}
         ref={ref}
@@ -51,15 +84,30 @@ export const Meter = forwardRef<HTMLMeterElement, MeterProps>(function Meter(
         aria-describedby={descriptions.join(' ') || undefined}
         aria-valuetext={props['aria-valuetext'] ?? `${current} (${lower} – ${upper})`}
       />
-      <small aria-hidden="true">{lower}</small>
-      <small aria-hidden="true">{upper}</small>
+      <small aria-hidden="true">
+        <bdi>{lower}</bdi>
+      </small>
+      <small aria-hidden="true">
+        <bdi>{upper}</bdi>
+      </small>
       {marker && (
         <>
-          <span data-marker="" aria-hidden="true" style={position} />
+          <span data-marker="" aria-hidden="true" style={markerStyle} />
           <span data-threshold="" id={thresholdId} aria-hidden="true">
-            <span>
+            <bdi>
               {marker.label} <bdi>{formatValue(marker.value)}</bdi>
-            </span>
+            </bdi>
+          </span>
+        </>
+      )}
+      {range && (
+        <>
+          <span data-band="" aria-hidden="true" style={bandStyle} />
+          <span data-target-range="" id={rangeId} aria-hidden="true">
+            <bdi>
+              {range.label} <bdi>{formatValue(range.lower)}</bdi> –{' '}
+              <bdi>{formatValue(range.upper)}</bdi>
+            </bdi>
           </span>
         </>
       )}

@@ -1,6 +1,6 @@
 {
   "name": "Meter",
-  "useWhen": "Show a measurement such as storage usage with its unit and the limits of a known range.",
+  "useWhen": "Show a measurement such as storage usage on a known scale with an optional threshold and target range.",
   "selector": ".s2g-meter",
   "spec": "meter.md"
 }
