@@ -13,11 +13,13 @@ export type TreeExpansionOptions = {
   expansionControls?: boolean;
   searchLabel?: string;
   defaultExpandedIds?: readonly string[];
+  expandedIds?: ReadonlySet<string>;
+  onExpansionChange?: (expanded: Set<string>) => void;
 };
 
 export function visibleTarget(
   items: readonly TreeViewItem[],
-  expanded: Set<string>,
+  expanded: ReadonlySet<string>,
   id: string,
 ): string | undefined {
   for (const item of items) {
@@ -43,24 +45,34 @@ function focusAfterAction(button: HTMLButtonElement, last: HTMLElement | null, e
 export function useTreeExpansion({
   items,
   defaultExpandedIds,
+  expandedIds,
+  onExpansionChange,
   searchLabel,
   expansionControls,
 }: TreeExpansionOptions) {
-  const [expandedIds, setExpandedIds] = useState(() => new Set(defaultExpandedIds));
+  const [localIds, setLocalIds] = useState(() => new Set(defaultExpandedIds));
   const [query, setQuery] = useState('');
   const [filteredIds, setFilteredIds] = useState<Set<string>>();
   const filter = useMemo(
     () => (searchLabel ? filterTree(items, query) : undefined),
     [items, query, searchLabel],
   );
-  const expanded = filter ? (filteredIds ?? filter.branches) : expandedIds;
-  const setExpanded = filter ? setFilteredIds : setExpandedIds;
+  const expanded = filter ? (filteredIds ?? filter.branches) : (expandedIds ?? localIds);
   const branches = useMemo(
     () => (expansionControls ? treeBranchIds(items) : undefined),
     [items, expansionControls],
   );
   const input = useRef<HTMLInputElement>(null);
   const lastRow = useRef<HTMLElement | null>(null);
+
+  function setExpanded(next: Set<string>) {
+    if (filter) {
+      setFilteredIds(next);
+      return;
+    }
+    if (expandedIds === undefined) setLocalIds(next);
+    onExpansionChange?.(expandedIds === undefined ? new Set(next) : next);
+  }
 
   function toggle(id: string) {
     const next = new Set(expanded);
