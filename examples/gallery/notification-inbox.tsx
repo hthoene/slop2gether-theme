@@ -33,28 +33,43 @@ function NotificationRow({
 }) {
   const action = item.read ? 'Mark as unread' : 'Mark as read';
   return (
-    <Stack role="listitem" direction="row" justify="space-between" gap="small">
-      <Stack direction="row" style={{ flex: '1 1 16rem' }}>
-        <Avatar name={item.sender} aria-hidden="true" />
-        <div style={{ flex: 1 }}>
-          <Stack direction="row" gap="small">
-            <strong>
-              <Highlight {...marking}>{item.sender}</Highlight>
-            </strong>
-            {item.read ? <Badge>Read</Badge> : <Badge variant="info">Unread</Badge>}
+    <Stack role="listitem" aria-label={item.read ? 'Read' : 'Unread'} direction="row" align="start">
+      <Avatar name={item.sender} aria-hidden="true" />
+      <Stack direction="row" style={{ flex: 1, rowGap: 0 }}>
+        <div style={{ flex: '1 1 16rem' }}>
+          <Stack direction="row" gap="small" style={{ flexWrap: 'nowrap' }}>
+            <Highlight
+              {...marking}
+              style={{ fontWeight: item.read ? 'normal' : 'var(--s2g-weight-bold)' }}
+            >
+              {item.sender}
+            </Highlight>
+            {!item.read && (
+              <svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8" fill="currentColor">
+                <circle cx="4" cy="4" r="4" />
+              </svg>
+            )}
           </Stack>
           <div style={{ color: 'var(--s2g-text-secondary)' }}>
             <Highlight {...marking}>{item.message}</Highlight>
           </div>
         </div>
+        <Button
+          style={{
+            '--s2g-page': 'transparent',
+            '--s2g-border-control': 'transparent',
+            inlineSize: '8rem',
+            paddingInline: 0,
+            justifyContent: 'start',
+            textDecoration: 'underline',
+            textUnderlineOffset: '0.2em',
+          }}
+          aria-label={`${action}: ${item.sender} — ${item.message}`}
+          onClick={onToggle}
+        >
+          {action}
+        </Button>
       </Stack>
-      <Button
-        style={{ inlineSize: '9rem' }}
-        aria-label={`${action}: ${item.sender} — ${item.message}`}
-        onClick={onToggle}
-      >
-        {action}
-      </Button>
     </Stack>
   );
 }
