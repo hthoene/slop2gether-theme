@@ -23,10 +23,11 @@ export function FileInputDemo() {
       </FormField>
       <FormField
         label="Cover image"
-        hint="Preview an image or remove it without clearing attachments."
+        hint="Choose an image or tab to the field and paste a screenshot."
       >
         <FileInput
           name="cover"
+          pasteFiles
           accept="image/*"
           validateAccept
           formatError="Choose an image file."
@@ -47,13 +48,14 @@ export function FileInputDemo() {
           showTotalSize={locale !== 'hidden'}
           showRemainingSize={locale !== 'hidden'}
           name="attachments"
+          pasteFiles
           multiple
           appendFiles
           duplicateHint="Possible duplicate"
           removeInvalidLabel="Remove invalid files"
           clearAllLabel="Clear all attachments"
           previewImages
-          dropLabel="Choose or drop files to add them to the list"
+          dropLabel="Choose or drop files, or tab here to paste (Ctrl+V or ⌘V)"
           accept=".pdf,.png,application/pdf,image/png"
           validateAccept
           fileCount
