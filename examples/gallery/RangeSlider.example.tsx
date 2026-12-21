@@ -12,12 +12,13 @@ function RangeSliderDemo() {
     <div className="field-demo">
       <RangeSlider
         legend="Clip selection"
-        hint="Keep at least 15 seconds. Adjust in 5-second steps."
+        hint={`${clip.upper - clip.lower} s selected. Choose 15–30 seconds in 5-second steps.`}
         lowerLabel="Start"
         upperLabel="End"
         max={60}
         step={5}
         minSpan={15}
+        maxSpan={30}
         value={clip}
         formatValue={(seconds) => `${seconds} s`}
         onValueChange={setClip}

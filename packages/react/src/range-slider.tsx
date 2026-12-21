@@ -10,6 +10,7 @@ export type RangeSliderProps = Omit<FormGroupProps, 'children'> &
   Pick<SliderProps, 'min' | 'max' | 'step' | 'formatValue'> & {
     value: SliderRange;
     minSpan?: number;
+    maxSpan?: number;
     onValueChange: (range: SliderRange) => void;
     lowerLabel?: string;
     upperLabel?: string;
@@ -21,6 +22,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
   {
     value,
     minSpan,
+    maxSpan,
     onValueChange,
     min = 0,
     max = 100,
@@ -38,8 +40,10 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
   const {
     lower,
     upper,
+    lowerMin,
     lowerMax,
     upperMin,
+    upperMax,
     minSpan: gap,
   } = getRangeSliderBounds({
     ...value,
@@ -47,8 +51,11 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
     max,
     step,
     minSpan,
+    maxSpan,
   });
   const scale: ControlProps<'div'>['style'] = {
+    '--s2g-range-lower-min': (lowerMin - min) / (max - min),
+    '--s2g-range-upper-max': (upperMax - min) / (max - min),
     '--s2g-range-min-span': gap / (max - min),
     '--s2g-range-lower': (lower - min) / (max - min),
     '--s2g-range-upper': (upper - min) / (max - min),
@@ -62,7 +69,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
           {...shared}
           label={lowerLabel}
           name={lowerName}
-          min={min}
+          min={lowerMin}
           max={lowerMax}
           value={lower}
           onChange={(event) => onValueChange({ lower: event.currentTarget.valueAsNumber, upper })}
@@ -72,7 +79,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
           label={upperLabel}
           name={upperName}
           min={upperMin}
-          max={max}
+          max={upperMax}
           value={upper}
           onChange={(event) => onValueChange({ lower, upper: event.currentTarget.valueAsNumber })}
         />
