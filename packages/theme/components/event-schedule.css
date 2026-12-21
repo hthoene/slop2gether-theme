@@ -57,10 +57,9 @@
       }
 
       @container (inline-size >= 38rem) {
-        grid-template-columns: minmax(0, var(--s2g-event-schedule-time-width, 15ch)) minmax(
-            0,
-            1fr
-          ) 24%;
+        grid-template-columns:
+          minmax(0, var(--s2g-event-schedule-time-width, 15ch)) minmax(0, 1fr)
+          24%;
 
         & > .s2g-event-meta {
           display: contents;
