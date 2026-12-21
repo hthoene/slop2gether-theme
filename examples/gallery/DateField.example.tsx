@@ -61,7 +61,8 @@ function DateFieldDemo() {
     step: alternate ? 2 : undefined,
   };
   const isDateDisabled = excludeClosed ? isClosed : undefined;
-  const { error } = getDateLimits(limits, isDateDisabled, options.validationMessages);
+  const reason = german ? germanClosureReason : closureReason;
+  const { error } = getDateLimits(limits, isDateDisabled, options.validationMessages, reason);
   const presets = (german ? germanVisits : visitDates).map(({ label, date }) => {
     let disabledReason;
     if (limits.max && date > limits.max) {
@@ -79,8 +80,8 @@ function DateFieldDemo() {
     : 'Type YYYY-MM-DD or open the calendar.';
   const format = limited ? period : prompt;
   const closed = german
-    ? 'Am Wochenende und am 16. Juni 2027 geschlossen.'
-    : 'Closed on weekends and June 16, 2027.';
+    ? 'Gib 2027-06-16 ein, um den Sperrgrund zu sehen.'
+    : 'Type 2027-06-16 to see why it is unavailable.';
 
   return (
     <div className="field-demo">
@@ -107,7 +108,7 @@ function DateFieldDemo() {
           dayMarker={german ? germanVisitEvent : visitEvent}
           {...limits}
           isDateDisabled={isDateDisabled}
-          disabledReason={german ? germanClosureReason : closureReason}
+          disabledReason={reason}
           value={date}
           onChange={(event) => setDate(event.currentTarget.value)}
         />

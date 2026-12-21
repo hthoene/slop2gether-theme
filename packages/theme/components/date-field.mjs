@@ -48,13 +48,18 @@ export function getDateLimits(
   input,
   isDateDisabled = fieldRules.get(input)?.isDateDisabled,
   messages = fieldRules.get(input)?.validationMessages,
+  disabledReason = fieldRules.get(input)?.disabledReason,
 ) {
   const { min, max, error: limitError } = dateConstraints(input, messages);
   function error(date) {
     const issue = limitError(date);
     if (issue || !date) return issue;
     if (isDateDisabled?.(date)) {
-      return messages?.unavailable?.trim() || 'This date is unavailable. Choose another date.';
+      return (
+        disabledReason?.(date)?.trim() ||
+        messages?.unavailable?.trim() ||
+        'This date is unavailable. Choose another date.'
+      );
     }
     return '';
   }
@@ -357,6 +362,7 @@ export function connectDateField(input, pickerLabel, isDateDisabled, calendarOpt
   fieldRules.set(input, {
     isDateDisabled,
     validationMessages: calendarOptions?.validationMessages,
+    disabledReason: calendarOptions?.disabledReason,
   });
   const { trigger, panel } = createPicker(input, pickerLabel, calendarOptions?.closeLabel);
   const form = input.form;

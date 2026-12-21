@@ -92,17 +92,20 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   The optional `DateValidationMessages` entries are strings for `invalidFormat` and `unavailable`,
   and functions `min(min)`, `max(max)` and `step(step, base)` returning complete messages.
   Dates use `YYYY-MM-DD` and the step is a number of days. Missing or blank messages keep
-  the English defaults. To display the same message inline, call
-  `getDateLimits({ min, max, step, defaultValue }, isDateDisabled, validationMessages).error(value)`.
+  the English defaults. For an inline `FormField` error, pass the same limits and callbacks to
+  `getDateLimits(limits, isDateDisabled, validationMessages, disabledReason).error(value)`.
+  Include `min`, `max`, `step` and `defaultValue` in `limits` when set.
 - Pass `isDateDisabled` as the third argument to `connectDateField` or as a React prop.
   Return `true` for unavailable `YYYY-MM-DD` dates. The rule runs after format, range and
   step checks. Crossed-out days are marked `aria-disabled` and remain reachable with arrow
-  keys. They cannot be selected. Typing one preserves the draft and blocks submission
-  with “This date is unavailable. Choose another date.” Explain the rule in the field hint.
+  keys. They cannot be selected. Typing one preserves the draft and blocks submission.
+  Explain the rule in the field hint.
 - To explain a crossed-out day, pass `disabledReason(date)` as a React prop or in the fourth
   argument to `connectDateField`. Return a short localized reason or `undefined` for dates
   blocked by `isDateDisabled`. Hover, focus or tap the day to read the reason without changing
   the draft or closing the picker. Screen readers get both the event and the reason.
+  Typing a blocked day uses the same reason as the validation message. Missing or blank
+  reasons fall back to `validationMessages.unavailable`, then the English default.
 - In HTML connect once after mounting in a browser with the Popover API. The helper adds
   the button and calendar and validates the text input on edits and form reset. After
   programmatic changes call `validateDateField(input)` from the same module. Call `disconnect()`

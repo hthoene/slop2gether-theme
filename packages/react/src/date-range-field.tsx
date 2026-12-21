@@ -1,6 +1,7 @@
 import { forwardRef, useId, type ReactNode } from 'react';
 import { formatDayCount } from '@slop2gether/theme/components/calendar.mjs';
 import {
+  getDateLimits,
   isCalendarDate,
   type DateFieldCalendarOptions,
 } from '@slop2gether/theme/components/date-field.mjs';
@@ -147,8 +148,15 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
     if (issue === 'tooShort') error = minDaysError;
     if (issue === 'tooLong') error = maxDaysError;
     if (issue === 'disabled') error = disabledDateError;
+    const { error: fieldError } = getDateLimits(
+      { min, max },
+      isDateDisabled,
+      validationMessages,
+      disabledReason,
+    );
+    const endError = fieldError(value.end);
     const format = typeof dayCount === 'function' ? dayCount : formatDayCount;
-    const message = dayCount && days !== undefined ? format(days, false) : error;
+    const message = dayCount && days !== undefined ? format(days, false) : endError ? '' : error;
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-date-range-field', className)}>
@@ -163,7 +171,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
           isAvailable={(range) => getRangeDetails(range, rules).issue === undefined}
         />
         <div className="s2g-date-range-inputs">
-          <FormField label={startLabel}>
+          <FormField label={startLabel} error={fieldError(value.start)}>
             <DateField
               name={startName}
               pickerLabel={startPickerLabel}
@@ -173,7 +181,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
               onChange={(event) => onValueChange({ ...value, start: event.currentTarget.value })}
             />
           </FormField>
-          <FormField label={endLabel}>
+          <FormField label={endLabel} error={endError}>
             <DateField
               name={endName}
               pickerLabel={endPickerLabel}
