@@ -99,6 +99,10 @@ const filter = filterTree(items, query);
   `Winter issue / Cover.jpg` and excludes `Spring issue / Cover.jpg`. Use
   the returned `terms` array with `splitHighlights` on all visible labels, including ancestors.
   Only IDs in `matches` get `data-match` and count toward the result total.
+- Both modes distinguish accents by default. Pass `{ ignoreAccents: true }` as the fourth
+  argument to `filterTree` and the third to `splitHighlights` to ignore accents in both.
+  For example, `filterTree(items, 'montreal cafe', 'path', { ignoreAccents: true })`
+  finds `Montréal / Café menu.pdf`. Highlight the original labels to preserve their spelling.
 - Only show toggles for branches in the filtered tree. Start each search with these paths
   open and keep changes to their expansion separate from the original tree.
 - Announce the number of matches in the status region. With no matches, hide the tree
@@ -205,7 +209,8 @@ when the selection is missing, unselectable or filtered out.
 
 Supply `searchLabel` to enable the search field. The default `searchMode="name"` looks
 for the whole trimmed query in each name. Use `searchMode="path"` to match and highlight
-terms across a path, such as `art cover` in the example above.
+terms across a path, such as `art cover` in the example above. Set `ignoreAccents` in
+either mode to match and highlight `Café` when someone types `cafe`.
 Use `clearLabel` and `formatResults(count)` to localize the clear button and the status
 message, including the zero-match case.
 

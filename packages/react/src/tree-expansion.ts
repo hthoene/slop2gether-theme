@@ -16,6 +16,7 @@ export type TreeExpansionOptions = {
   expansionControls?: boolean;
   searchLabel?: string;
   searchMode?: 'name' | 'path';
+  ignoreAccents?: boolean;
   defaultExpandedIds?: readonly string[];
   expandedIds?: ReadonlySet<string>;
   onExpansionChange?: (expanded: Set<string>) => void;
@@ -67,14 +68,15 @@ export function useTreeExpansion({
   onExpansionChange,
   searchLabel,
   searchMode,
+  ignoreAccents,
   expansionControls,
 }: TreeExpansionOptions) {
   const [localIds, setLocalIds] = useState(() => new Set(defaultExpandedIds));
   const [query, setQuery] = useState('');
   const [filteredIds, setFilteredIds] = useState<Set<string>>();
   const filter = useMemo(
-    () => (searchLabel ? filterTree(items, query, searchMode) : undefined),
-    [items, query, searchLabel, searchMode],
+    () => (searchLabel ? filterTree(items, query, searchMode, { ignoreAccents }) : undefined),
+    [items, query, searchLabel, searchMode, ignoreAccents],
   );
   const expanded = filter ? (filteredIds ?? filter.branches) : (expandedIds ?? localIds);
   const branches = useMemo(
@@ -159,6 +161,7 @@ export function useTreeExpansion({
     filter,
     input,
     query,
+    ignoreAccents,
     changeQuery,
     lastRow,
     setLastMatch,
