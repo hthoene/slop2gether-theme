@@ -430,11 +430,19 @@ function searchTerms(query: string) {
   return query.toLowerCase().match(/\S+/g) ?? [];
 }
 
-function matchesSearch({ searchText, code }: Card, terms: string[], includeCode: boolean) {
+type CodeSearch = { enabled: boolean; language: string };
+
+function searchableCode({ code }: Card, { enabled, language }: CodeSearch) {
+  return {
+    HTML: enabled && (language === 'Both' || language === 'HTML') ? code.HTML : '',
+    React: enabled && (language === 'Both' || language === 'React') ? code.React : '',
+  };
+}
+
+function matchesSearch(card: Card, terms: string[], search: CodeSearch) {
+  const { HTML, React } = searchableCode(card, search);
   return terms.every(
-    (term) =>
-      searchText.includes(term) ||
-      (includeCode && (code.HTML.includes(term) || code.React.includes(term))),
+    (term) => card.searchText.includes(term) || HTML.includes(term) || React.includes(term),
   );
 }
 
@@ -472,13 +480,13 @@ type TemplateVisit = {
   componentId: string;
   filter: string;
   query: string;
-  includeCode: boolean;
+  codeSearch: CodeSearch;
   only: boolean;
 };
 
 function useGalleryFilters() {
   const [query, setQuery] = useState('');
-  const [includeCode, setIncludeCode] = useState(false);
+  const [codeSearch, setCodeSearch] = useState({ enabled: false, language: 'Both' });
   const [filter, setFilter] = useState('All');
   const [target, setTarget] = useState(linkedCard);
   const [visit, setVisit] = useState<TemplateVisit>();
@@ -494,14 +502,14 @@ function useGalleryFilters() {
         (card) =>
           (filter === 'All' || card.group === filter) &&
           (!only || names.has(card.name)) &&
-          matchesSearch(card, terms, includeCode),
+          matchesSearch(card, terms, codeSearch),
       ),
     );
   const hidden = target && !matches.has(target);
 
   function visitComponent(template: Card, componentId: string) {
     history.replaceState(history.state, '', '#' + template.id);
-    setVisit({ template, componentId, filter, query, includeCode, only });
+    setVisit({ template, componentId, filter, query, codeSearch, only });
   }
 
   useLayoutEffect(() => {
@@ -513,19 +521,19 @@ function useGalleryFilters() {
       if (card === visit?.template) {
         setFilter(visit.filter);
         setQuery(visit.query);
-        setIncludeCode(visit.includeCode);
+        setCodeSearch(visit.codeSearch);
         setOnly(visit.only && names.has(card.name));
         return;
       }
       setVariable(undefined);
       if (!names.has(card.name)) setOnly(false);
       setFilter((group) => (group === card.group ? group : 'All'));
-      setQuery((text) => (matchesSearch(card, searchTerms(text), includeCode) ? text : ''));
+      setQuery((text) => (matchesSearch(card, searchTerms(text), codeSearch) ? text : ''));
     }
 
     window.addEventListener('hashchange', followLink);
     return () => window.removeEventListener('hashchange', followLink);
-  }, [direct, includeCode, names, setOnly, setVariable, visit]);
+  }, [direct, codeSearch, names, setOnly, setVariable, visit]);
 
   useLayoutEffect(() => {
     if (!target) return;
@@ -542,9 +550,9 @@ function useGalleryFilters() {
   return {
     query,
     setQuery,
-    includeCode,
-    setIncludeCode,
-    codeTerms: includeCode && !direct ? terms : [],
+    codeSearch,
+    setCodeSearch,
+    codeTerms: codeSearch.enabled && !direct ? terms : [],
     filter,
     setFilter,
     matches,
@@ -568,9 +576,10 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
   const { favorites, target, matches, visit, visitComponent } = filters;
   const current = target === card;
   const terms = matches.has(card) ? filters.codeTerms : [];
+  const code = searchableCode(card, filters.codeSearch);
   const codeMatches = {
-    HTML: terms.filter((term) => card.code.HTML.includes(term)),
-    React: terms.filter((term) => card.code.React.includes(term)),
+    HTML: terms.filter((term) => code.HTML.includes(term)),
+    React: terms.filter((term) => code.React.includes(term)),
   };
   const [reset, setReset] = useState(0);
   const label = `Reset ${card.name} example`;
@@ -717,12 +726,14 @@ function ResetAllButton({ onConfirm }: { onConfirm: () => void }) {
 }
 
 function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
+  const { enabled, language } = filters.codeSearch;
+  const formats = language === 'Both' ? 'HTML and React' : language;
   return (
     <div className="row gallery-search">
       <SearchField
         aria-label={
-          filters.includeCode
-            ? 'Search examples by name, purpose, CSS class, CSS variable or HTML and React code'
+          enabled
+            ? `Search examples by name, purpose, CSS class, CSS variable or ${formats} code`
             : 'Search examples by name, purpose, CSS class or CSS variable'
         }
         placeholder="Name, purpose, CSS class or variable"
@@ -731,13 +742,25 @@ function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
         onChange={(event) => filters.setQuery(event.target.value)}
       />
       <Button
-        aria-pressed={filters.includeCode}
-        variant={filters.includeCode ? 'primary' : 'secondary'}
-        title="Also search HTML and React examples, including templates"
-        onClick={() => filters.setIncludeCode(!filters.includeCode)}
+        aria-pressed={enabled}
+        variant={enabled ? 'primary' : 'secondary'}
+        title={`Also search ${formats} code examples`}
+        onClick={() => filters.setCodeSearch({ enabled: !enabled, language })}
       >
         Include code
       </Button>
+      {enabled && (
+        <SegmentedControl
+          label="Code search language"
+          items={[
+            { value: 'Both', label: 'Both' },
+            { value: 'HTML', label: 'HTML' },
+            { value: 'React', label: 'React' },
+          ]}
+          value={language}
+          onValueChange={(value) => filters.setCodeSearch({ enabled, language: value })}
+        />
+      )}
       <FavoritesFilter state={filters.favorites} />
     </div>
   );
