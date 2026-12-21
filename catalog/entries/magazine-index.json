@@ -1,0 +1,6 @@
+{
+  "name": "MagazineIndex",
+  "useWhen": "Feature a lead story and let readers scan other articles in a magazine or journal.",
+  "selector": ".s2g-magazine-index",
+  "spec": "magazine-index.md"
+}
