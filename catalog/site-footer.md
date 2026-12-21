@@ -17,21 +17,29 @@ one direct `div`. Inside `nav`, use one `div` per group with a heading and a lis
     <div>
       <strong>Mill Yard Pottery</strong><br />
       Studio 7, 18 Mill Street<br />
-      Tuesday to Saturday, 10 am to 6 pm
+      Tuesday to Saturday,
+      <span style="display: inline-block; max-inline-size: 100%">10 am to 6 pm</span><br />
+      <a class="s2g-text-link" href="/directions">Directions from the station</a><br />
+      <a class="s2g-text-link" href="/access">Step-free entrance</a>
     </div>
     <nav aria-label="Pottery studio">
-      <div>
-        <h2>Plan a visit</h2>
-        <ul>
-          <li><a class="s2g-text-link" href="/directions">From the station</a></li>
-          <li><a class="s2g-text-link" href="/access">Step-free entrance</a></li>
-        </ul>
-      </div>
       <div>
         <h2>Classes</h2>
         <ul>
           <li><a class="s2g-text-link" href="/wheel">Throwing on the wheel</a></li>
           <li><a class="s2g-text-link" href="/glaze">Mixing and testing ceramic glazes</a></li>
+          <li><a class="s2g-text-link" href="/firing">Kiln loading</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>After class</h2>
+        <ul>
+          <li><a class="s2g-text-link" href="/collection">Collect fired work</a></li>
+          <li>
+            <a class="s2g-text-link" href="mailto:studio@millyard.example"
+              >studio@millyard.example</a
+            >
+          </li>
         </ul>
       </div>
     </nav>
@@ -43,22 +51,24 @@ one direct `div`. Inside `nav`, use one `div` per group with a heading and a lis
 
 ```tsx
 import { SiteFooter } from '@slop2gether/react/site-footer';
+import { TextLink } from '@slop2gether/react/text-link';
 
 <SiteFooter
   navigationLabel="Pottery studio"
   groups={[
     {
-      heading: 'Plan a visit',
-      links: [
-        { href: '/directions', children: 'From the station' },
-        { href: '/access', children: 'Step-free entrance' },
-      ],
-    },
-    {
       heading: 'Classes',
       links: [
         { href: '/wheel', children: 'Throwing on the wheel' },
         { href: '/glaze', children: 'Mixing and testing ceramic glazes' },
+        { href: '/firing', children: 'Kiln loading' },
+      ],
+    },
+    {
+      heading: 'After class',
+      links: [
+        { href: '/collection', children: 'Collect fired work' },
+        { href: 'mailto:studio@millyard.example', children: 'studio@millyard.example' },
       ],
     },
   ]}
@@ -67,7 +77,12 @@ import { SiteFooter } from '@slop2gether/react/site-footer';
   <br />
   Studio 7, 18 Mill Street
   <br />
-  Tuesday to Saturday, 10 am to 6 pm
+  Tuesday to Saturday,{' '}
+  <span style={{ display: 'inline-block', maxInlineSize: '100%' }}>10 am to 6 pm</span>
+  <br />
+  <TextLink href="/directions">Directions from the station</TextLink>
+  <br />
+  <TextLink href="/access">Step-free entrance</TextLink>
 </SiteFooter>;
 ```
 
