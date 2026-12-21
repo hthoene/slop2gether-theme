@@ -69,6 +69,14 @@ The component connects the scroll region to the generated caption. Native attrib
 ref target the table. Supply the table sections as children. For standalone styles, load
 `@slop2gether/theme/base.css` and `@slop2gether/theme/components/data-table.css`.
 
+## Compact rows
+
+Add `data-compact` to the table or pass `compact` to `DataTable` in React to fit more rows
+on screen. This reduces vertical cell padding from `--s2g-space-2` to `--s2g-space-1` and
+centers cell contents vertically. Omit the option for the default spacing and top alignment.
+Sort buttons, selection labels and detail toggles keep their minimum control height, so
+rows with controls may stay the same height on touch screens.
+
 ## Sticky column headers
 
 Add `data-sticky-column-headers` to the table or pass `stickyColumnHeaders` in React. The

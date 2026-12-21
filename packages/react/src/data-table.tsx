@@ -16,13 +16,14 @@ import { classes, type ControlProps } from './control.js';
 export type DataTableProps = Omit<ComponentPropsWithoutRef<'table'>, 'style'> &
   Pick<ControlProps<'div'>, 'style'> & {
     caption: string;
+    compact?: boolean;
     stickyColumnHeaders?: boolean;
     stickyRowHeaders?: boolean;
     children: ReactNode;
   };
 
 export const DataTable = forwardRef<HTMLTableElement, DataTableProps>(function DataTable(
-  { caption, children, className, stickyColumnHeaders, stickyRowHeaders, ...props },
+  { caption, children, className, compact, stickyColumnHeaders, stickyRowHeaders, ...props },
   ref,
 ) {
   const captionId = useId();
@@ -48,6 +49,7 @@ export const DataTable = forwardRef<HTMLTableElement, DataTableProps>(function D
     >
       <table
         {...props}
+        data-compact={compact || undefined}
         data-sticky-column-headers={stickyColumnHeaders || undefined}
         data-sticky-row-headers={stickyRowHeaders || undefined}
         className={classes('s2g-data-table', className)}
