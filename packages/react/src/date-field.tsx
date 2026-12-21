@@ -10,17 +10,21 @@ export type DateFieldProps = Omit<
   defaultValue?: string;
   min?: string;
   max?: string;
+  isDateDisabled?: (date: string) => boolean;
   pickerLabel?: string;
   validationError?: string;
 };
 
 export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function DateField(
-  { className, pickerLabel, validationError, ...props },
+  { className, isDateDisabled, pickerLabel, validationError, ...props },
   ref,
 ) {
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
-  useEffect(() => connectDateField(input.current!, pickerLabel), [pickerLabel, props.form]);
+  useEffect(
+    () => connectDateField(input.current!, pickerLabel, isDateDisabled),
+    [pickerLabel, props.form, isDateDisabled],
+  );
   useEffect(() => validateDateField(input.current!));
 
   return (

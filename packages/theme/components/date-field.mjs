@@ -2,6 +2,8 @@ import { calendarMonth, localCalendarDate } from './calendar.mjs';
 import { connectCalendarNavigation } from './calendar-navigation.mjs';
 import { connectPopover } from './popover.mjs';
 
+const disabledDates = new WeakMap();
+
 export function isCalendarDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false;
   const time = Date.parse(value);
@@ -9,6 +11,7 @@ export function isCalendarDate(value) {
 }
 
 function limits(input) {
+  const isDateDisabled = disabledDates.get(input);
   const min = isCalendarDate(input.min) ? input.min : undefined;
   const max = isCalendarDate(input.max) ? input.max : undefined;
   const base = min ?? (isCalendarDate(input.defaultValue) ? input.defaultValue : '1970-01-01');
@@ -22,6 +25,7 @@ function limits(input) {
     if (step > 0 && days % step !== 0) {
       return `Choose a date in steps of ${step} days from ${base}.`;
     }
+    if (isDateDisabled?.(date)) return 'This date is unavailable. Choose another date.';
     return '';
   }
   return { min, max, error };
@@ -61,10 +65,11 @@ function dayGrid(input, panel, month, browse, error) {
       button.textContent = day.text;
       button.ariaLabel = day.label;
       button.disabled = day.outside;
-      button.ariaDisabled = String(Boolean(error(day.date)));
+      const unavailable = Boolean(error(day.date));
+      button.ariaDisabled = String(unavailable);
       button.tabIndex = day.date === month.active ? 0 : -1;
       if (day.date === today) button.ariaCurrent = 'date';
-      cell.ariaSelected = String(day.date === input.value);
+      cell.ariaSelected = String(!unavailable && day.date === input.value);
       button.onclick = () => selectDate(input, panel, day.date);
       button.onkeydown = (event) => {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -155,7 +160,8 @@ export function validateDateField(input, error = input.dataset.s2gDateError ?? '
   input.setCustomValidity(limits(input).error(input.value) || error);
 }
 
-export function connectDateField(input, pickerLabel) {
+export function connectDateField(input, pickerLabel, isDateDisabled) {
+  if (isDateDisabled) disabledDates.set(input, isDateDisabled);
   const { trigger, panel } = createPicker(input, pickerLabel);
   const form = input.form;
   function validate() {
@@ -194,6 +200,7 @@ export function connectDateField(input, pickerLabel) {
     input.removeEventListener('keydown', shortcut);
     form?.removeEventListener('reset', reset);
     disconnect();
+    disabledDates.delete(input);
     trigger.remove();
     panel.remove();
     input.setCustomValidity('');
