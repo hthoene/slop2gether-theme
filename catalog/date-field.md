@@ -159,6 +159,10 @@ including partial drafts and the empty string. Only submit valid dates. The ref 
 attributes target the text input. Use `validationError` for an additional submission error.
 Changing `lang`, `pickerLabel`, `closeLabel` or `validationMessages` keeps the draft intact.
 
+Set `aria-disabled={true}` or `aria-disabled="true"` to keep the input focusable and include
+its value in form submissions. The input becomes read-only, the calendar closes and the
+preset and clear buttons are disabled.
+
 Pass optional `presets` as a list of `DatePreset` objects with unique labels and `YYYY-MM-DD`
 dates. Each button uses the same date rules as the calendar, including `min`, `max`, `step`
 and `isDateDisabled`. Invalid or unavailable dates are disabled, as are all buttons for a

@@ -52,6 +52,7 @@ function DateFieldDemo() {
   const { german, control, options } = useDatePickerLanguage();
   const weeks = useDatePickerWeeks();
   const [date, setDate] = useState('2027-06-11');
+  const [locked, setLocked] = useState(false);
   const [limited, setLimited] = useState(false);
   const [excludeClosed, setExcludeClosed] = useState(true);
   const [alternate, setAlternate] = useState(false);
@@ -79,6 +80,9 @@ function DateFieldDemo() {
     ? 'JJJJ-MM-TT eingeben oder den Kalender öffnen.'
     : 'Type YYYY-MM-DD or open the calendar.';
   const format = limited ? period : prompt;
+  const lockedHint = german
+    ? 'Das gesperrte Datum lässt sich markieren und kopieren.'
+    : 'You can select and copy the locked date.';
   const closed = german
     ? 'Gib 2027-06-16 ein, um den Sperrgrund zu sehen.'
     : 'Type 2027-06-16 to see why it is unavailable.';
@@ -94,7 +98,7 @@ function DateFieldDemo() {
       <FormField
         lang={options.lang}
         label={german ? 'Besuchsdatum' : 'Visit date'}
-        hint={excludeClosed ? `${format} ${closed}` : format}
+        hint={locked ? lockedHint : excludeClosed ? `${format} ${closed}` : format}
         error={error(date)}
       >
         <DateField
@@ -102,6 +106,7 @@ function DateFieldDemo() {
           {...options}
           pickerLabel={german ? 'Kalender für Besuchsdatum öffnen' : undefined}
           name="visit"
+          aria-disabled={locked}
           clearLabel={german ? 'Datum löschen' : 'Clear date'}
           presets={presets}
           showEventList
@@ -113,6 +118,10 @@ function DateFieldDemo() {
           onChange={(event) => setDate(event.currentTarget.value)}
         />
       </FormField>
+      <label className="row">
+        Disable but keep focusable
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+      </label>
       <label className="row">
         Exclude closed days
         <Switch
