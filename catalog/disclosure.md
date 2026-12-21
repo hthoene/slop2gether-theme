@@ -7,7 +7,7 @@ Use [Tabs](tabs.md) when only one view should be visible at a time.
 ```html
 <div data-s2g-theme="daylight">
   <details class="s2g-disclosure" open>
-    <summary aria-description="Enter a display name.">
+    <summary data-dirty="true" aria-description="Unsaved changes. Enter a display name.">
       Sender details
       <span class="s2g-disclosure-error" aria-hidden="true">!</span>
     </summary>
@@ -29,9 +29,12 @@ Use [Tabs](tabs.md) when only one view should be visible at a time.
   semantics and avoid extra key handlers.
 - Omit `open` to start collapsed. Leave `name` unset for independent sections. Keep content
   mounted so drafts survive. Collapsed fields still participate in submission and validation.
+- Set `data-dirty="false"` on an editable summary to reserve space for a dot. While edits
+  are unsaved, switch to `"true"` and include a localized message in `aria-description`.
+  Clear the dot and its message after a successful save or when edits are reverted.
 - For invalid fields, put a circled exclamation mark in the summary as shown above. Describe
   the error with localized text in `aria-description` and explain the correction at the field.
-  When valid, clear the span's contents to reserve space and remove the error description.
+  When valid, empty the span to reserve space and remove only the error from the description.
 
 ## React
 
@@ -39,12 +42,12 @@ Use [Tabs](tabs.md) when only one view should be visible at a time.
 import { useState } from 'react';
 import { Disclosure, FormField, TextField } from '@slop2gether/react';
 
-export function SenderDetails() {
-  const [name, setName] = useState('');
+export function SenderDetails({ savedName }: { savedName: string }) {
+  const [name, setName] = useState(savedName);
   const error = name.trim() ? null : 'Enter a display name.';
 
   return (
-    <Disclosure summary="Sender details" error={error} open>
+    <Disclosure summary="Sender details" dirty={name !== savedName} error={error} open>
       <FormField label="Display name" error={error}>
         <TextField
           name="sender"
@@ -57,6 +60,9 @@ export function SenderDetails() {
   );
 }
 ```
+
+Pass a boolean `dirty` to keep space for the dot as the draft changes. Use `unsavedLabel`
+to translate “Unsaved changes”. The summary describes pending edits before any error.
 
 Pass a localized `error` string to mark the summary and describe the problem even when
 collapsed. The summary keeps its accessible name. Pass `null` to reserve the marker's space

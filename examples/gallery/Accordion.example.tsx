@@ -25,6 +25,7 @@ function useWorkshopSections(showLocation: boolean) {
     return {
       id,
       summary,
+      dirty: draft !== value,
       error,
       hidden: id === 'location' && !showLocation,
       open: id === 'event',
@@ -58,8 +59,8 @@ function AccordionDemo() {
         onValueChange={setMode}
       />
       <Typography variant="caption">
-        Focus a heading and use ↑ or ↓ to move between headings. Home jumps to the first and End to
-        the last. Press Enter or Space to toggle a section.
+        A dot marks unsaved changes. Restore the original value to clear it. Use ↑ or ↓, Home and
+        End to move between headings. Press Enter or Space to toggle a section.
       </Typography>
       <SettingRow
         label="Show location"
