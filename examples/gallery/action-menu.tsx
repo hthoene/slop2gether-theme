@@ -7,6 +7,53 @@ const formats = [
   { value: 'txt', label: 'Plain text' },
 ];
 
+const notes = [
+  { title: 'Color studies', day: 12 },
+  { title: 'Album cover', day: 8 },
+  { title: 'Poster sketches', day: 3 },
+];
+
+const orders = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+  { value: 'title', label: 'Title A–Z' },
+];
+
+function NoteOrder() {
+  const [order, setOrder] = useState(orders[0]);
+  const [dates, setDates] = useState(true);
+  const sorted = [...notes].sort((a, b) => {
+    if (order.value === 'title') return a.title.localeCompare(b.title);
+    return order.value === 'oldest' ? a.day - b.day : b.day - a.day;
+  });
+
+  return (
+    <div className="bar" style={{ width: '100%', alignItems: 'start' }}>
+      <div>
+        <strong>Sketchbook · {order.label}</strong>
+        {sorted.map(({ title, day }) => (
+          <p key={title}>
+            {title}
+            {dates && ` · Sep ${day}`}
+          </p>
+        ))}
+      </div>
+      <ActionMenu
+        label="View options"
+        items={[
+          { value: 'order', label: 'Sort by', selectedValue: order.value, options: orders },
+          { value: 'dates', label: 'Show dates', checked: dates, separatorBefore: true },
+        ]}
+        onAction={(value) => {
+          const next = orders.find((item) => item.value === value);
+          if (next) setOrder(next);
+          if (value === 'dates') setDates(!dates);
+        }}
+      />
+    </div>
+  );
+}
+
 export function ActionMenuDemo() {
   const [pinned, setPinned] = useState(false);
   const [updates, setUpdates] = useState(true);
@@ -16,9 +63,10 @@ export function ActionMenuDemo() {
 
   return (
     <div className="bar" style={{ alignItems: 'end' }}>
+      <NoteOrder />
       <p>
-        Type <strong>ex</strong> for Export as or repeat <strong>e</strong> to cycle through
-        matches. In Export as, type <strong>pd</strong> for PDF document.
+        In More actions, type <strong>ex</strong> for Export as or repeat <strong>e</strong> to
+        cycle through matches. In Export as, type <strong>pd</strong> for PDF document.
       </p>
       <div style={{ flexBasis: '11em' }}>
         <strong>Studio notes</strong>

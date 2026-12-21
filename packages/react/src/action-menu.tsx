@@ -21,15 +21,22 @@ export type ActionMenuItem = {
   separatorBefore?: boolean;
   shortcut?: readonly string[];
   checked?: boolean;
-  children?: readonly ActionMenuItem[];
+  children?: readonly MenuEntry[];
   backLabel?: string;
   disabled?: boolean;
 };
 
+export type ActionMenuRadioGroup = Pick<ActionMenuItem, 'value' | 'label' | 'separatorBefore'> & {
+  selectedValue: string;
+  options: readonly Pick<ActionMenuItem, 'value' | 'label' | 'disabled' | 'shortcut'>[];
+};
+
+type MenuEntry = ActionMenuItem | ActionMenuRadioGroup;
+
 export type ActionMenuProps = Omit<ControlProps<'div'>, 'children'> & {
   label: string;
   iconOnly?: boolean;
-  items: readonly ActionMenuItem[];
+  items: readonly MenuEntry[];
   onAction: (value: string) => void;
   disabled?: boolean;
 };
@@ -74,13 +81,13 @@ function trackMenu(trigger: HTMLButtonElement, panel: HTMLDivElement) {
 
 type MenuLevel = { path: string[]; restore?: string; last?: boolean };
 
-function useLevel(items: readonly ActionMenuItem[]) {
+function useLevel(items: readonly MenuEntry[]) {
   const [level, setLevel] = useState<MenuLevel>({ path: [] });
   let parent: ActionMenuItem | undefined;
   const path: string[] = [];
   for (const value of level.path) {
     const group = items.find((item) => item.value === value);
-    if (!group?.children?.length || group.disabled) break;
+    if (!group || !('children' in group) || !group.children?.length || group.disabled) break;
     path.push(value);
     parent = group;
     items = group.children;
@@ -106,7 +113,7 @@ function focusLevel(button: HTMLButtonElement, panel: HTMLDivElement, level: Men
 
 const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-function useMenu(disabled: boolean, items: readonly ActionMenuItem[]) {
+function useMenu(disabled: boolean, items: readonly MenuEntry[]) {
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const search = useRef({ prefix: '', time: 0 });
@@ -247,20 +254,48 @@ function MenuTrigger({ id, label, iconOnly, disabled, controls }: MenuTriggerPro
   );
 }
 
+function renderEntry(
+  entry: MenuEntry,
+  controls: ReturnType<typeof useMenu>,
+  onAction: ActionMenuProps['onAction'],
+) {
+  if (!('options' in entry)) return renderCommand(entry, controls, onAction);
+  const { label, options, selectedValue } = entry;
+  if (!options.length) return renderCommand({ ...entry, disabled: true }, controls, onAction);
+  const selected = options.find((option) => option.value === selectedValue) ?? options[0];
+  return (
+    <div role="group" aria-label={label}>
+      <div aria-hidden="true">{label}</div>
+      {options.map((option) => {
+        const { value, label, disabled, shortcut } = option;
+        return renderCommand(
+          { value, label, disabled, shortcut },
+          controls,
+          onAction,
+          option === selected,
+        );
+      })}
+    </div>
+  );
+}
+
 function renderCommand(
   { value, label, variant, shortcut, disabled, children, checked }: ActionMenuItem,
   { close, enter }: ReturnType<typeof useMenu>,
   onAction: ActionMenuProps['onAction'],
+  selected?: boolean,
 ) {
+  const radio = selected !== undefined;
   const toggle = !children && checked !== undefined;
   const unavailable = children?.length === 0 || disabled;
   return (
     <button
+      key={value}
       value={value}
       type="button"
-      role={toggle ? 'menuitemcheckbox' : 'menuitem'}
-      data-variant={children || toggle ? undefined : variant}
-      aria-checked={toggle ? checked : undefined}
+      role={radio ? 'menuitemradio' : toggle ? 'menuitemcheckbox' : 'menuitem'}
+      data-variant={children || toggle || radio ? undefined : variant}
+      aria-checked={toggle ? checked : selected}
       aria-disabled={unavailable}
       aria-haspopup={children ? 'menu' : undefined}
       aria-expanded={children ? false : undefined}
@@ -269,7 +304,7 @@ function renderCommand(
         if (unavailable) return;
         if (children) return enter(value);
         if (!toggle) close();
-        onAction(value);
+        if (!selected) onAction(value);
       }}
     >
       {label}
@@ -313,7 +348,7 @@ export const ActionMenu = forwardRef<HTMLDivElement, ActionMenuProps>(function A
         {commands.map((item, index) => (
           <Fragment key={item.value}>
             {index > 0 && item.separatorBefore && <Divider />}
-            {renderCommand(item, controls, onAction)}
+            {renderEntry(item, controls, onAction)}
           </Fragment>
         ))}
       </div>
