@@ -1,0 +1,37 @@
+@import './button.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-selection-actions {
+  --_s2g-gap: var(--s2g-selection-actions-gap, var(--s2g-space-2));
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--_s2g-gap);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--s2g-selection-actions-inset, var(--s2g-space-3));
+  border: var(--s2g-border-width) solid var(--s2g-border);
+  border-radius: var(--s2g-radius-md);
+  background: var(--s2g-surface-sunken);
+  overflow-wrap: anywhere;
+
+  & > span {
+    font-weight: var(--s2g-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--_s2g-gap);
+    min-inline-size: 0;
+
+    & > * {
+      flex-grow: 1;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+  }
+}

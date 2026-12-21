@@ -1,0 +1,45 @@
+import { forwardRef, type ReactNode } from 'react';
+import { Button } from './button.js';
+import { classes, type ControlProps } from './control.js';
+
+export type SelectionActionsProps = ControlProps<'fieldset'> & {
+  'aria-label': string;
+  count: number;
+  countLabel?: (count: number) => string;
+  children: ReactNode;
+  clearLabel?: string;
+  onClear: () => void;
+};
+
+export const SelectionActions = forwardRef<HTMLFieldSetElement, SelectionActionsProps>(
+  function SelectionActions(
+    {
+      count,
+      countLabel = (value) => `${value} selected`,
+      children,
+      clearLabel = 'Clear selection',
+      onClear,
+      disabled,
+      className,
+      ...props
+    },
+    ref,
+  ) {
+    return (
+      <fieldset
+        {...props}
+        ref={ref}
+        className={classes('s2g-selection-actions', className)}
+        disabled={disabled || count === 0}
+      >
+        <span aria-live="polite" aria-atomic="true">
+          {countLabel(count)}
+        </span>
+        <div>
+          {children}
+          <Button onClick={onClear}>{clearLabel}</Button>
+        </div>
+      </fieldset>
+    );
+  },
+);
