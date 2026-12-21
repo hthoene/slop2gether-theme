@@ -26,6 +26,7 @@ const batch = 2;
 function LoadMoreDemo() {
   const [count, setCount] = useState(batch);
   const [fail, setFail] = useState(false);
+  const [locked, setLocked] = useState(false);
   const [state, setState] = useState<LoadMoreProps['state']>('ready');
   const added = count > batch ? `${batch} added · ` : '';
   const messages = {
@@ -56,8 +57,17 @@ function LoadMoreDemo() {
         />
         Fail the next request
       </label>
+      <label className="s2g-choice">
+        <Checkbox
+          checked={locked}
+          disabled={state === 'complete'}
+          onChange={(event) => setLocked(event.currentTarget.checked)}
+        />
+        Disable loading and retries
+      </label>
       <LoadMore
         aria-label="Workshops"
+        aria-disabled={locked}
         items={workshops.slice(0, count)}
         state={state}
         message={messages[state]}
