@@ -92,6 +92,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       endName,
       orderError = 'Choose an end date on or after the start date.',
       dayCount,
+      rangeConflict,
       minDays,
       minDaysError = `Choose at least ${minDays} calendar days, including both dates.`,
       maxDays,
@@ -121,13 +122,17 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
     const messageId = useId();
     const rules = { min, max, minDays, maxDays, isDateDisabled, checkInteriorDates };
     const { issue, days, disabledDate } = getRangeDetails(value, rules);
+    const pending = Boolean(value.start) !== Boolean(value.end);
     const fieldProps = {
       getRange: () => (issue ? undefined : value),
       getRangePreview(date: string) {
-        if (Boolean(value.start) === Boolean(value.end)) return;
+        if (!pending) return;
         const range = { start: value.start || date, end: value.end || date };
-        if (!getRangeDetails(range, rules).issue) return range;
+        const details = getRangeDetails(range, rules);
+        if (!details.issue) return range;
+        if (details.disabledDate) return { disabledDate: details.disabledDate };
       },
+      rangeConflict: pending && checkInteriorDates && isDateDisabled ? rangeConflict : undefined,
       dayCount: value.start || value.end ? dayCount : undefined,
       form: group.form,
       lang: group.lang,

@@ -57,11 +57,12 @@ function DateRangeFieldDemo() {
   const { error } = getDateLimits({ max }, isDateDisabled);
 
   const { weekendReason, disabledReason, ...labels } = german ? germanRange : englishRange;
-  function disabledDateError(date: string, reason?: string) {
+  function disabledDateError(date: string, reason?: string, preview = false) {
     const day = new Date(date).toLocaleDateString(options.lang, {
-      dateStyle: 'full',
+      dateStyle: preview ? 'medium' : 'full',
       timeZone: 'UTC',
     });
+    if (preview && reason) return `${day} · ${reason}`;
     const message = german ? `${day} ist gesperrt.` : `${day} is unavailable.`;
     return reason ? `${message} ${reason}` : message;
   }
@@ -73,10 +74,14 @@ function DateRangeFieldDemo() {
     ? 'Gib 2027-06-12 in eines der Felder ein, um den Sperrgrund zu sehen.'
     : 'Type 2027-06-12 in either field to see why it is unavailable.';
   const interiorHint = german
-    ? 'Gib 2027-06-11 bis 2027-06-14 ein, um den ersten gesperrten Tag zu sehen.'
-    : 'Enter 2027-06-11 to 2027-06-14 to see the first unavailable day.';
+    ? 'Bei Beginn am 11. Juni zeige auf den 14. Juni oder gehe mit den Pfeiltasten dorthin.'
+    : 'With June 11 as the start, hover over or focus June 14 in the end calendar.';
+  const conflictHint = german
+    ? 'Die Vorschau nennt den ersten gesperrten Zwischentag.'
+    : 'The preview identifies the first unavailable day in the range.';
   const hasOneDate =
     Boolean(range.start) !== Boolean(range.end) && !error(range.start || range.end);
+  const previewHint = weekdaysOnly && checkInterior ? conflictHint : emptyHint;
 
   const presets = [
     {
@@ -167,7 +172,7 @@ function DateRangeFieldDemo() {
               {...weeks.options}
               {...options}
               {...labels}
-              hint={hasOneDate ? emptyHint : labels.hint}
+              hint={hasOneDate ? previewHint : labels.hint}
               showEventList
               max={max}
               minDays={minimum ? 3 : undefined}
@@ -176,6 +181,7 @@ function DateRangeFieldDemo() {
               checkInteriorDates={checkInterior}
               disabledReason={checkInterior ? weekendReason : disabledReason}
               disabledDateError={disabledDateError}
+              rangeConflict={(date, reason) => disabledDateError(date, reason, true)}
               presets={presets}
               startName="from"
               endName="to"
