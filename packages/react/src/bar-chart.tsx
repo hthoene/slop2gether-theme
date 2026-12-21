@@ -170,7 +170,7 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
           ? aboveRangeLabel
           : withinRangeLabel;
     return (
-      <span data-target-range-status="">
+      <span data-range-status="">
         <bdi>{label}</bdi>
       </span>
     );

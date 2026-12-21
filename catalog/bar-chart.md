@@ -60,7 +60,7 @@ Omit the span for missing readings.
 For a band, set `--s2g-bar-chart-target-lower` and `--s2g-bar-chart-target-upper` on the list.
 Include both limits in the scale. Add a `div[data-target-range]` with the label and both
 formatted limits before the readings. The band and the single target work together or separately.
-To describe each reading's position, add a `span[data-target-range-status]` inside its outer
+To describe each reading's position, add a `span[data-range-status]` inside its outer
 `bdi`. Include both limits in the range and omit the status for missing readings.
 
 For signed data, set a negative `--s2g-bar-chart-min`. Positive values extend from zero toward
@@ -100,7 +100,7 @@ a text-only `dd[data-difference]` with the comparison direction and signed diffe
         <bdi>April</bdi>
         <bdi>
           -320 visits
-          <span data-target-range-status><bdi>Below range</bdi></span>
+          <span data-range-status><bdi>Below range</bdi></span>
           <span data-zero></span>
         </bdi>
       </dd>
@@ -108,7 +108,7 @@ a text-only `dd[data-difference]` with the comparison direction and signed diffe
         <bdi>May</bdi>
         <bdi>
           +950 visits
-          <span data-target-range-status><bdi>Above range</bdi></span>
+          <span data-range-status><bdi>Above range</bdi></span>
           <span data-zero></span>
         </bdi>
       </dd>
