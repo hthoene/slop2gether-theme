@@ -98,6 +98,7 @@ function MoveHistory({
 }
 
 function ReorderableListDemo() {
+  const [locked, setLocked] = useState(false);
   const [showBoundaryButtons, setShowBoundaryButtons] = useState(true);
   const { list, sections, onReorder, moveMessage, action, restore, status } = useSectionOrder();
 
@@ -105,7 +106,7 @@ function ReorderableListDemo() {
     <div
       className="field-demo"
       onKeyDown={(event) => {
-        if (event.altKey || event.repeat || event.defaultPrevented) return;
+        if (locked || event.altKey || event.repeat || event.defaultPrevented) return;
         if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z') return;
         if (action !== (event.shiftKey ? 'redo' : 'undo')) return;
         event.preventDefault();
@@ -119,12 +120,17 @@ function ReorderableListDemo() {
         />
         Show top and bottom buttons
       </label>
+      <label className="row">
+        <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+        Lock order
+      </label>
       <Typography variant="caption">
         Focus any move button and press Alt+↑ or Alt+↓ to move to the next free position.
       </Typography>
       <ReorderableList
         ref={list}
         aria-label="Newsletter sections"
+        aria-disabled={locked}
         style={{
           maxBlockSize: 'min(24rem, 60svh)',
           overflowY: 'auto',
@@ -135,7 +141,11 @@ function ReorderableListDemo() {
         moveMessage={moveMessage}
         showBoundaryButtons={showBoundaryButtons}
       />
-      <MoveHistory action={action} restore={restore} status={status} />
+      <MoveHistory
+        action={locked ? undefined : action}
+        restore={restore}
+        status={locked ? 'Unlock the order to move sections, undo or redo.' : status}
+      />
       <Typography variant="caption">
         Drag the six dots and hold near the top or bottom edge to scroll. Release to move or press
         Escape to cancel. The events section stays in second place.

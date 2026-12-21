@@ -1,6 +1,6 @@
 {
   "name": "ReorderableList",
-  "useWhen": "Drag items by mouse or touch with automatic scrolling at the edges. Use buttons or keyboard shortcuts to reorder items while keeping fixed rows in place.",
+  "useWhen": "Drag items by mouse or touch with automatic scrolling at the edges. Use buttons or keyboard shortcuts to reorder items while keeping fixed rows in place. Lock the order with aria-disabled.",
   "selector": ".s2g-reorderable-list",
   "spec": "reorderable-list.md"
 }
