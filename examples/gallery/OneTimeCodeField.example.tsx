@@ -1,22 +1,54 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, FormField, OneTimeCodeField, SegmentedControl } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-const mixedCode = 'A7b2K9';
 const samples = [
-  { value: '024681', label: '6 digits', alternative: '٠٢٤٦٨١' },
-  { value: '0315', label: '4 digits', alternative: '۰۳۱۵' },
-  { value: mixedCode, label: 'Letters & digits', alternative: 'A７b２K９' },
+  { value: 'six', label: '6 digits', initial: '024681', digits: '٠١٢٣٤٥٦٧٨٩' },
+  { value: 'four', label: '4 digits', initial: '0315', digits: '۰۱۲۳۴۵۶۷۸۹' },
+  { value: 'mixed', label: 'Letters & digits', initial: 'A7b2K9', digits: '０１２３４５６７８９' },
 ];
+
+type SampleRequest = { code: string; retryAt: number };
+
+function useSampleCode() {
+  const [selected, setSelected] = useState(samples[0]);
+  const [requests, setRequests] = useState<Record<string, SampleRequest>>({});
+  const [now, setNow] = useState(Date.now);
+  const format = selected.value;
+  const current = requests[format];
+  const sample = current?.code ?? selected.initial;
+  const alternative = sample.replace(/\d/g, (digit) => selected.digits[Number(digit)]);
+  const remaining = Math.max(0, (current?.retryAt ?? 0) - now);
+  const seconds = Math.ceil(remaining / 1000);
+
+  useEffect(() => {
+    if (!remaining) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), remaining % 1000 || 1000);
+    return () => window.clearTimeout(timer);
+  }, [remaining]);
+
+  function selectFormat(value: string) {
+    setSelected(samples.find((item) => item.value === value) ?? samples[0]);
+    setNow(Date.now());
+  }
+
+  function requestCode() {
+    const code = sample.replace(/\d/g, (digit) => String((Number(digit) + 1) % 10));
+    const requestedAt = Date.now();
+    setRequests({ ...requests, [format]: { code, retryAt: requestedAt + 8000 } });
+    setNow(requestedAt);
+  }
+
+  return { format, sample, alternative, seconds, selectFormat, requestCode };
+}
 
 function OneTimeCodeFieldDemo() {
   const input = useRef<HTMLInputElement>(null);
-  const [selected, setSelected] = useState(samples[0]);
-  const { value: sample, alternative } = selected;
+  const { format, sample, alternative, seconds, selectFormat, requestCode } = useSampleCode();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState(false);
-  const value = drafts[sample] ?? '';
-  const mixed = sample === mixedCode;
+  const value = drafts[format] ?? '';
+  const mixed = format === 'mixed';
   const matches = value === sample;
   const error =
     value.length < sample.length
@@ -36,9 +68,9 @@ function OneTimeCodeFieldDemo() {
       <SegmentedControl
         label="Code format"
         items={samples}
-        value={sample}
-        onValueChange={(code) => {
-          setSelected(samples.find((item) => item.value === code) ?? samples[0]);
+        value={format}
+        onValueChange={(value) => {
+          selectFormat(value);
           setChecked(false);
         }}
       />
@@ -56,7 +88,7 @@ function OneTimeCodeFieldDemo() {
           length={sample.length}
           value={value}
           onChange={(event) => {
-            setDrafts({ ...drafts, [sample]: event.currentTarget.value });
+            setDrafts({ ...drafts, [format]: event.currentTarget.value });
             setChecked(false);
           }}
         />
@@ -64,6 +96,20 @@ function OneTimeCodeFieldDemo() {
       <Button type="submit" variant="primary">
         Check code
       </Button>
+      <Button
+        disabled={seconds > 0}
+        onClick={() => {
+          requestCode();
+          setChecked(false);
+          requestAnimationFrame(() => input.current?.focus());
+        }}
+      >
+        Request new code
+      </Button>
+      <div className="row">
+        <span>Local demo</span>
+        {seconds > 0 && <span role="timer">Retry in {seconds}s</span>}
+      </div>
       <output hidden={!checked || !matches}>Code matches the example.</output>
     </form>
   );
