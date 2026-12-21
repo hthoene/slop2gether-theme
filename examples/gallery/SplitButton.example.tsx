@@ -5,6 +5,7 @@ import type { Example } from './gallery';
 
 function SplitButtonDemo() {
   const [ignoreAccents, setIgnoreAccents] = useState(false);
+  const [locked, setLocked] = useState(false);
   const [minutes, setMinutes] = useState(0);
 
   return (
@@ -21,8 +22,13 @@ function SplitButtonDemo() {
           Turn on “Ignore accents”, open the menu and type <strong>et</strong> to focus Étude. Press
           Enter to add practice time.
         </p>
+        <label className="row">
+          Lock practice time
+          <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
+        </label>
       </div>
       <SplitButton
+        aria-disabled={locked}
         ignoreAccents={ignoreAccents}
         menuLabel="Add a different duration"
         shortcutLabels={{ keyNames: { '⇧': 'Shift' } }}

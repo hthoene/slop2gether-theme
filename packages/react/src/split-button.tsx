@@ -34,6 +34,7 @@ export const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>(funct
         ignoreAccents={ignoreAccents}
         shortcutLabels={shortcutLabels}
         disabled={props.disabled || props.loading}
+        aria-disabled={props['aria-disabled']}
       />
     </div>
   );
