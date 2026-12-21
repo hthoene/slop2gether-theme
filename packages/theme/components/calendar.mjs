@@ -30,6 +30,27 @@ function iso(date) {
   return date.toISOString().slice(0, 10);
 }
 
+function isoWeekNumbers(first, offset, weeks, locale) {
+  const label = new Intl.DisplayNames(locale, { type: 'dateTimeField' }).of('weekOfYear');
+  const number = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false });
+  const rows = weeks.map((week, row) => {
+    if (!week.some(Boolean)) return null;
+    // The first Thursday in January belongs to ISO week 1.
+    const thursday = shift(first, row * 7 + 3 - offset);
+    const january = new Date(thursday);
+    january.setUTCMonth(0, 1);
+    const days = (thursday - january) / 86_400_000;
+    const text = number.format(1 + Math.floor(days / 7));
+    const year = number.format(thursday.getUTCFullYear());
+    return {
+      text,
+      label: `${label} ${text}, ${year}`,
+      year: thursday.getUTCFullYear() === first.getUTCFullYear() ? undefined : year,
+    };
+  });
+  return { label, rows };
+}
+
 function monthGrid(first, offset, format, clamp) {
   const weekday = format({ weekday: 'narrow' });
   const fullWeekday = format({ weekday: 'long' });
@@ -136,6 +157,11 @@ export function calendarMonth(cursor, options = {}) {
     if (Object.hasOwn(days, key)) return clamp(iso(shift(current, days[key])));
   }
 
+  const offset = column(first);
+  const grid = monthGrid(first, offset, format, clamp);
+  if (options.showWeekNumbers && start === 1) {
+    grid.weekNumbers = isoWeekNumbers(first, offset, grid.weeks, locale);
+  }
   return {
     active,
     label: month.format(current),
@@ -143,7 +169,7 @@ export function calendarMonth(cursor, options = {}) {
     next: adjacent(1),
     move,
     choices: (year, start) => monthChoices(current, format, clamp, year, start),
-    ...monthGrid(first, column(first), format, clamp),
+    ...grid,
   };
 }
 

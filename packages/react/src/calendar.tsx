@@ -68,13 +68,13 @@ function CalendarHeader({ month, browse }: Pick<GridProps, 'month' | 'browse'>) 
 function useCalendar(
   selected: string,
   today: string,
-  { locale, weekStartsOn, min, max }: CalendarOptions,
+  { locale, weekStartsOn, showWeekNumbers, min, max }: CalendarOptions,
 ) {
   const [view, setView] = useState({ selected, cursor: selected || today });
   if (selected !== view.selected) setView({ selected, cursor: selected || today });
   const month = useMemo(
-    () => calendarMonth(view.cursor, { locale, weekStartsOn, min, max }),
-    [view.cursor, locale, weekStartsOn, min, max],
+    () => calendarMonth(view.cursor, { locale, weekStartsOn, showWeekNumbers, min, max }),
+    [view.cursor, locale, weekStartsOn, showWeekNumbers, min, max],
   );
   const focusPending = useRef(false);
 
@@ -112,22 +112,46 @@ type GridProps = ReturnType<typeof useCalendar> & {
   isDateDisabled: CalendarProps['isDateDisabled'];
 };
 
+function Weekdays({ month }: Pick<GridProps, 'month'>) {
+  return (
+    <thead>
+      <tr>
+        {month.weekNumbers && (
+          <th scope="col" data-week-number="" aria-label={month.weekNumbers.label}>
+            W
+          </th>
+        )}
+        {month.weekdays.map(({ text, label }) => (
+          <th key={label} scope="col" aria-label={label}>
+            {text}
+          </th>
+        ))}
+      </tr>
+    </thead>
+  );
+}
+
+function WeekNumber({ month, row }: { month: GridProps['month']; row: number }) {
+  if (!month.weekNumbers) return null;
+  const week = month.weekNumbers.rows[row];
+  if (!week) return <td />;
+  return (
+    <th scope="row" aria-label={week.label}>
+      {week.text}
+      {week.year && <span>{week.year}</span>}
+    </th>
+  );
+}
+
 function CalendarGrid(props: GridProps) {
   const { month, navigate, focusDay, today, selected, select, range, browse } = props;
   return (
     <table role="grid" aria-label={month.label} aria-multiselectable={range ? true : undefined}>
-      <thead>
-        <tr>
-          {month.weekdays.map(({ text, label }) => (
-            <th key={label} scope="col" aria-label={label}>
-              {text}
-            </th>
-          ))}
-        </tr>
-      </thead>
+      <Weekdays month={month} />
       <tbody>
         {month.weeks.map((week, row) => (
           <tr key={row}>
+            <WeekNumber month={month} row={row} />
             {week.map((day, column) => {
               if (!day) return <td key={column} />;
               const active = day.date === month.active;
@@ -196,12 +220,13 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     today = localCalendarDate(),
     locale,
     weekStartsOn,
+    showWeekNumbers,
     min,
     max,
     className,
     ...group
   } = props;
-  const grid = useCalendar(selected, today, { locale, weekStartsOn, min, max });
+  const grid = useCalendar(selected, today, { locale, weekStartsOn, showWeekNumbers, min, max });
 
   function choose(date: string) {
     grid.browse(date);

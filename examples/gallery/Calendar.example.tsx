@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Calendar, SegmentedControl } from '@slop2gether/react';
+import { Calendar, SegmentedControl, Switch, type CalendarProps } from '@slop2gether/react';
 import { localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
 import type { Example } from './gallery';
 
 function CalendarDemo() {
   const [mode, setMode] = useState('range');
   const [locale, setLocale] = useState('en-US');
+  const [showWeekNumbers, setShowWeekNumbers] = useState(false);
   return (
     <div className="field-demo">
       <SegmentedControl
@@ -27,16 +28,33 @@ function CalendarDemo() {
           { value: 'range', label: 'Date range' },
         ]}
       />
-      <VisitCalendar mode={mode} locale={locale} />
+      <label className="row">
+        ISO weeks (Monday start)
+        <Switch
+          checked={showWeekNumbers}
+          onChange={(event) => setShowWeekNumbers(event.currentTarget.checked)}
+        />
+      </label>
+      <VisitCalendar
+        mode={mode}
+        locale={locale}
+        dir={locale === 'ar-EG' ? 'rtl' : 'ltr'}
+        showWeekNumbers={showWeekNumbers}
+        weekStartsOn={showWeekNumbers ? 1 : undefined}
+      />
     </div>
   );
 }
 
-function VisitCalendar({ mode, locale }: { mode: string; locale: string }) {
+type VisitProps = Pick<CalendarProps, 'locale' | 'dir' | 'weekStartsOn' | 'showWeekNumbers'> & {
+  mode: string;
+};
+
+function VisitCalendar({ mode, ...calendar }: VisitProps) {
+  const { locale, dir } = calendar;
   const today = localCalendarDate();
   const [date, setDate] = useState(today.slice(0, 8) + (today.endsWith('-16') ? '17' : '16'));
   const [range, setRange] = useState({ start: '2027-06-09', end: '2027-06-18' });
-  const direction = locale === 'ar-EG' ? 'rtl' : 'ltr';
   const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
   const period =
     locale === 'ar-EG' ? 'فترة الزيارة' : locale === 'de-DE' ? 'Zeitraum' : 'Visit dates';
@@ -51,16 +69,14 @@ function VisitCalendar({ mode, locale }: { mode: string; locale: string }) {
         <Calendar
           mode="range"
           label={period}
-          locale={locale}
-          dir={direction}
+          {...calendar}
           value={range}
           onValueChange={setRange}
         />
       ) : (
         <Calendar
           label={label}
-          locale={locale}
-          dir={direction}
+          {...calendar}
           value={date}
           onValueChange={setDate}
           isDateDisabled={(day) =>
@@ -68,7 +84,7 @@ function VisitCalendar({ mode, locale }: { mode: string; locale: string }) {
           }
         />
       )}
-      <div className="row" lang={locale} dir={direction}>
+      <div className="row" lang={locale} dir={dir}>
         <span>{mode === 'range' ? period : label}</span>
         <output>
           {mode === 'single'

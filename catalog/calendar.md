@@ -17,6 +17,8 @@ export function Visit() {
       <Calendar
         label="Visit date"
         locale="en-GB"
+        weekStartsOn={1}
+        showWeekNumbers
         min="2028-02-01"
         max="2032-03-31"
         isDateDisabled={(day) => day === '2028-02-18'}
@@ -49,6 +51,13 @@ export function Visit() {
   move a month (Shift for a year), clamping to the last day of shorter months.
   Arrow navigation stays within the bounds. Unavailable days inside them can receive
   focus. Click, tap, Enter or Space selects an available day.
+
+### Show ISO week numbers
+
+Set `showWeekNumbers` for single dates or ranges. The column appears only when the week starts
+on Monday. Set `weekStartsOn={1}` to guarantee this across locales. The W column shows the ISO
+week number and, when different from the displayed year, its week-year underneath. For example,
+January 1, 2027 belongs to week 53 of 2026. Row headers announce both values and add no tab stops.
 
 ### Select a range
 
@@ -137,6 +146,12 @@ the view with that cursor and focus the active day if requested. Run the returne
 function before reconnecting for a new month or removing the header.
 For day keydowns, call `month.move(event.key, rtl, event.shiftKey)`. When it returns a date,
 prevent the default action, rebuild the month with that cursor and focus the active day.
+
+With `showWeekNumbers: true` and a Monday start, `month.weekNumbers` supplies the extra column.
+Prepend `<th scope="col" data-week-number>W</th>` with its `label` as `aria-label`. For each
+entry in `weekNumbers.rows`, prepend a `<th scope="row">` with the entry's `label` as
+`aria-label`, its `text` and an optional `<span>` for `year`. Use an empty `<td>` for a null
+entry. Omit the column when `month.weekNumbers` is undefined.
 
 For ranges, set `aria-multiselectable="true"` on the grid. Import `nextCalendarRange` and
 `calendarRangePart` from the same module. Start with `range = { start: '', end: '' }`.
