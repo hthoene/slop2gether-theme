@@ -3,7 +3,13 @@ import { formatNumber } from './formatted-number.mjs';
 const decimalUnits = ['kilobyte', 'megabyte', 'gigabyte', 'terabyte', 'petabyte'];
 const binaryUnits = ['KiB', 'MiB', 'GiB', 'TiB', 'PiB'];
 
-export function formatFileSize(bytes, locale, { binary = false, showBytes = false } = {}) {
+export function formatFileSize(
+  bytes,
+  locale,
+  { binary = false, showBytes = false, missingLabel = 'No data' } = {},
+) {
+  if (bytes === null || bytes === undefined || Number.isNaN(bytes)) return missingLabel;
+
   const base = binary ? 1024 : 1000;
   const units = binary ? binaryUnits : decimalUnits;
   const byteCount = () =>

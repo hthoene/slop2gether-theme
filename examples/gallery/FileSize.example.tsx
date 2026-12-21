@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  DescriptionList,
   FileSize,
   FormField,
   Metric,
@@ -17,6 +18,17 @@ function FileSizeDemo() {
   const [units, setUnits] = useState('decimal');
   const [bytes, setBytes] = useState(initialBytes);
   const [showBytes, setShowBytes] = useState(true);
+  const sizeProps = {
+    locale,
+    binary: units === 'binary',
+    showBytes,
+    missingLabel:
+      locale === 'de-DE'
+        ? 'Größe unbekannt'
+        : locale === 'ar-EG'
+          ? 'الحجم غير معروف'
+          : 'Size unknown',
+  };
   const valid = Number.isSafeInteger(bytes) && bytes >= 0;
 
   return (
@@ -61,16 +73,13 @@ function FileSizeDemo() {
       </SettingRow>
       <Metric
         label="Download size"
-        value={
-          valid ? (
-            <FileSize
-              bytes={bytes}
-              locale={locale}
-              binary={units === 'binary'}
-              showBytes={showBytes}
-            />
-          ) : null
-        }
+        value={valid ? <FileSize bytes={bytes} {...sizeProps} /> : null}
+      />
+      <DescriptionList
+        items={[
+          { id: 'empty', label: 'Empty file', value: <FileSize bytes={0} {...sizeProps} /> },
+          { id: 'remote', label: 'Remote file', value: <FileSize bytes={null} {...sizeProps} /> },
+        ]}
       />
     </div>
   );
