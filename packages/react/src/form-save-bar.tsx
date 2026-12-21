@@ -35,6 +35,7 @@ export const FormSaveBar = forwardRef<HTMLDivElement, FormSaveBarProps>(function
   ref,
 ) {
   const reasonId = useId();
+  const ariaDisabled = props['aria-disabled'];
   const reason = dirty && !saving ? saveDisabledReason?.trim() : undefined;
   const state = saving ? 'saving' : !dirty ? 'saved' : error ? 'error' : 'unsaved';
   const messages = { saving: savingLabel, saved: savedLabel, unsaved: unsavedLabel, error };
@@ -58,7 +59,7 @@ export const FormSaveBar = forwardRef<HTMLDivElement, FormSaveBarProps>(function
         </span>
       </span>
       <div>
-        <Button disabled={!dirty || saving} onClick={onDiscard}>
+        <Button disabled={!dirty || saving} aria-disabled={ariaDisabled} onClick={onDiscard}>
           {discardLabel}
         </Button>
         <Button
@@ -66,6 +67,7 @@ export const FormSaveBar = forwardRef<HTMLDivElement, FormSaveBarProps>(function
           type="submit"
           form={form}
           disabled={!dirty || !!reason}
+          aria-disabled={ariaDisabled}
           aria-describedby={reason ? reasonId : undefined}
           loading={saving}
         >

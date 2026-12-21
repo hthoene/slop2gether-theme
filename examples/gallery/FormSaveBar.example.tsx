@@ -8,6 +8,7 @@ function useEventDraft() {
   const [saved, setSaved] = useState(initialEvent);
   const [draft, setDraft] = useState(saved);
   const [offline, setOffline] = useState(false);
+  const [locked, setLocked] = useState(false);
   const [failNext, setFailNext] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +24,7 @@ function useEventDraft() {
   }
 
   async function save() {
-    if (!dirty || saving || saveDisabledReason) return;
+    if (!dirty || saving || locked || saveDisabledReason) return;
     if (document.activeElement instanceof HTMLButtonElement) firstField.current?.focus();
     setSaving(true);
     setError(null);
@@ -52,6 +53,8 @@ function useEventDraft() {
     setNameError,
     offline,
     setOffline,
+    locked,
+    setLocked,
     failNext,
     setFailNext,
     bar: { dirty, saving, error, saveDisabledReason, onDiscard },
@@ -69,6 +72,8 @@ function FormSaveBarDemo() {
     setNameError,
     offline,
     setOffline,
+    locked,
+    setLocked,
     failNext,
     setFailNext,
     bar,
@@ -121,8 +126,16 @@ function FormSaveBarDemo() {
           />
           Fail next save
         </label>
+        <label className="s2g-choice">
+          <Checkbox
+            checked={locked}
+            disabled={bar.saving}
+            onChange={(event) => setLocked(event.target.checked)}
+          />
+          Lock Save and Discard
+        </label>
       </form>
-      <FormSaveBar {...bar} form={formId} />
+      <FormSaveBar {...bar} form={formId} aria-disabled={locked || undefined} />
     </>
   );
 }

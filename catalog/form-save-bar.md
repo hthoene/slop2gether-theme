@@ -53,6 +53,7 @@ import { FormSaveBar } from '@slop2gether/react/form-save-bar';
 <FormSaveBar
   form="event"
   dirty={draft !== saved}
+  aria-disabled={locked || undefined}
   saving={saving}
   error={error}
   saveDisabledReason={offline ? 'Connection lost. Reconnect to save.' : undefined}
@@ -71,6 +72,11 @@ Omit `form` when the bar is inside the form. Other native attributes and the ref
 Pass a localized `saveDisabledReason` to block Save in the unsaved and error states.
 The reason appears alongside the current message. Clear it to allow saving the same draft.
 Blank reasons are ignored.
+
+Set `aria-disabled="true"` on FormSaveBar to block both Save and Discard while keeping
+otherwise enabled buttons focusable. This also blocks Enter in a field when Save is the
+default submit button. Check the lock in the form's submit handler too, since other submit
+buttons and programmatic submissions can bypass Save.
 
 Compare individual fields for object drafts. Pass a localized error string on failure and
 customize `savedLabel`, `unsavedLabel`, `savingLabel`, `discardLabel` and `saveLabel`.
