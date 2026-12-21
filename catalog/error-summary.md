@@ -63,8 +63,8 @@ List validation errors above the fields after a failed submission. Load
 import { Disclosure, ErrorSummary, FormField, TextField } from '@slop2gether/react';
 
 const errors = [
-  { fieldId: 'project', message: 'Enter a project name.' },
-  { fieldId: 'email', message: 'Enter a valid email address.' },
+  { fieldId: 'project', fieldLabel: 'Project name', message: 'This field is required.' },
+  { fieldId: 'email', fieldLabel: 'Email', message: 'This field is required.' },
 ];
 
 export function ProjectFields() {
@@ -76,7 +76,7 @@ export function ProjectFields() {
       </FormField>
       <Disclosure summary="Contact email">
         <FormField label="Email (required)" error={errors[1].message}>
-          <TextField id="email" type="email" defaultValue="team@" required />
+          <TextField id="email" type="email" required />
         </FormField>
       </Disclosure>
     </>
@@ -85,7 +85,11 @@ export function ProjectFields() {
 ```
 
 Supply the heading and a list of `FieldError` objects. Match each `fieldId` to the input's
-explicit ID. An empty list renders nothing. The ref and native props target the region.
+explicit ID. Set `fieldLabel` to the visible field name when several errors share a message.
+The label becomes part of the link text and accessible name. Pass just `message` to the field.
+Omit `fieldLabel` when the message already identifies the field.
+
+An empty list renders nothing. The ref and native props target the region.
 Activating a link selects the enclosing [Tabs](tabs.md) panel, restores the previous split in
 [ResizablePanels](resizable-panels.md) and opens any [Disclosure](disclosure.md) or native
 `<details>` sections hiding the control. Focus moves to the field without changing the URL fragment.
