@@ -30,6 +30,7 @@ export function clearFileSelection(field) {
   if (!field.multiple || !field.files?.length || field.matches(':disabled')) return;
   field.value = '';
   field.focus();
+  const { Event } = field.ownerDocument.defaultView;
   field.dispatchEvent(new Event('input', { bubbles: true }));
   field.dispatchEvent(new Event('change', { bubbles: true }));
 }
