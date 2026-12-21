@@ -9,6 +9,12 @@ import {
 import { localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
 import type { Example } from './gallery';
 
+function calendarActions(locale: string) {
+  if (locale === 'ar-EG') return { todayLabel: 'اليوم', clearLabel: 'مسح التحديد' };
+  if (locale === 'de-DE') return { todayLabel: 'Heute', clearLabel: 'Auswahl löschen' };
+  return { todayLabel: 'Today', clearLabel: 'Clear selection' };
+}
+
 function CalendarDemo() {
   const [mode, setMode] = useState('range');
   const [locale, setLocale] = useState('en-US');
@@ -49,7 +55,7 @@ function CalendarDemo() {
       <VisitCalendar
         mode={mode}
         readOnly={readOnly}
-        todayLabel={locale === 'ar-EG' ? 'اليوم' : locale === 'de-DE' ? 'Heute' : 'Today'}
+        {...calendarActions(locale)}
         locale={locale}
         dir={locale === 'ar-EG' ? 'rtl' : 'ltr'}
         showWeekNumbers={showWeekNumbers}
@@ -61,7 +67,7 @@ function CalendarDemo() {
 
 type VisitProps = Pick<
   CalendarProps,
-  'locale' | 'dir' | 'weekStartsOn' | 'showWeekNumbers' | 'todayLabel' | 'readOnly'
+  'locale' | 'dir' | 'weekStartsOn' | 'showWeekNumbers' | 'todayLabel' | 'clearLabel' | 'readOnly'
 > & {
   mode: string;
 };
@@ -93,8 +99,19 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
     locale === 'ar-EG' ? 'فترة الزيارة' : locale === 'de-DE' ? 'Zeitraum' : 'Visit dates';
   const prompt =
     locale === 'ar-EG' ? 'اختر النهاية' : locale === 'de-DE' ? 'Ende wählen' : 'Choose end';
+  const empty =
+    locale === 'ar-EG' ? 'لا يوجد تحديد' : locale === 'de-DE' ? 'Keine Auswahl' : 'No selection';
   const label =
     locale === 'ar-EG' ? 'موعد الزيارة' : locale === 'de-DE' ? 'Besuchstag' : 'Visit date';
+
+  function selectionText() {
+    if (mode === 'single') return date ? format.format(new Date(date)) : empty;
+    if (!range.start) return empty;
+    const start = new Date(range.start);
+    return range.end
+      ? format.formatRange(start, new Date(range.end))
+      : format.format(start) + ' – ' + prompt;
+  }
 
   return (
     <>
@@ -140,13 +157,7 @@ function VisitCalendar({ mode, ...calendar }: VisitProps) {
       </span>
       <div className="row" lang={locale} dir={dir}>
         <span>{mode === 'range' ? period : label}</span>
-        <output>
-          {mode === 'single'
-            ? format.format(new Date(date))
-            : range.end
-              ? format.formatRange(new Date(range.start), new Date(range.end))
-              : format.format(new Date(range.start)) + ' – ' + prompt}
-        </output>
+        <output>{selectionText()}</output>
       </div>
     </>
   );
