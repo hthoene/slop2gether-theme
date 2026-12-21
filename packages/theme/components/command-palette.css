@@ -57,10 +57,6 @@
       line-height: var(--s2g-line-height-tight);
     }
 
-    &:not([aria-selected='true'], [aria-disabled='true']) > span > small {
-      color: var(--s2g-text-secondary);
-    }
-
     &[aria-disabled='true'],
     &:has(> .s2g-keyboard-shortcut) {
       display: flex;
@@ -76,6 +72,10 @@
       & > small {
         font-size: var(--s2g-font-size-sm);
       }
+    }
+
+    &:not([aria-selected='true'], [aria-disabled='true']) > span > small {
+      color: var(--s2g-text-secondary);
     }
 
     &:not([aria-selected='true'], [aria-disabled='true']):hover {
