@@ -69,6 +69,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   clearLabel?: string;
   formatResults?: (count: number) => string;
   showSizeSummary?: boolean;
+  showUnknownSizes?: boolean;
   formatProgress?: (completed: number, total: number) => string;
   onPause?: (id: string) => void;
   onResume?: (id: string) => void;
@@ -89,6 +90,7 @@ type RowProps = Pick<
   UploadListProps,
   | 'locale'
   | 'binary'
+  | 'showUnknownSizes'
   | 'ignoreAccents'
   | 'onCancel'
   | 'onRetry'
@@ -179,6 +181,7 @@ function UploadRow({
   search,
   locale,
   binary,
+  showUnknownSizes,
   onCancel,
   onRetry,
   onRemove,
@@ -189,6 +192,7 @@ function UploadRow({
   const rowRef = useUploadRowRef(activeFilter, search);
   const id = useId();
   const errorId = item.status === 'failed' ? `${id}-error` : undefined;
+  const size = byteSize(item);
   const paused = item.status === 'paused';
   const started = item.status === 'uploading' || paused;
   const cancelable = canCancel(item);
@@ -218,8 +222,13 @@ function UploadRow({
               item.name
             )}
           </bdi>
-          {item.size !== undefined && item.size >= 0 && Number.isFinite(item.size) && (
-            <FileSize bytes={item.size} locale={locale} binary={binary} />
+          {(size !== undefined || showUnknownSizes) && (
+            <FileSize
+              bytes={size}
+              locale={locale}
+              binary={binary}
+              missingLabel={labels.unknownSize}
+            />
           )}
           {item.status === 'failed' ? (
             <Notice id={errorId} variant="error" label={labels.failed}>
@@ -302,6 +311,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     clearLabel,
     formatResults,
     showSizeSummary,
+    showUnknownSizes,
     formatProgress = (completed, total) =>
       `${completed.toLocaleString(locale)} of ${total.toLocaleString(locale)}`,
     onPause,
@@ -543,6 +553,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
           search={search}
           locale={locale}
           binary={binary}
+          showUnknownSizes={showUnknownSizes}
           labels={text}
           onPause={onPause}
           onResume={onResume}

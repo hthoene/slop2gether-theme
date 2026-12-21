@@ -4,6 +4,7 @@ import type { Example } from './gallery';
 
 const initial: UploadItem[] = [
   { id: 'cover', name: 'Spring cover.jpg', size: 2_400_000, status: 'uploading', progress: 68 },
+  { id: 'empty', name: 'Empty draft.txt', size: 0, status: 'completed' },
   { id: 'trailer', name: 'Trailer.mp4', size: 15_800_000, status: 'uploading', progress: 22 },
   { id: 'artist', name: 'Artist Re\u0301sume\u0301.pdf', size: 540_000, status: 'queued' },
   { id: 'guide', name: 'Audio guide.mp3', size: 8_100_000, status: 'paused', progress: 35 },
@@ -38,6 +39,7 @@ function UploadListDemo() {
   const [items, setItems] = useState(initial);
   const [units, setUnits] = useState('decimal');
   const [ignoreAccents, setIgnoreAccents] = useState(true);
+  const [missingSizes, setMissingSizes] = useState(false);
   const [removed, setRemoved] = useState(new Set<string>());
   const visible = items.filter((item) => !removed.has(item.id));
   const canAdvance = items.some((item) => item.status === 'uploading' || item.status === 'queued');
@@ -78,6 +80,13 @@ function UploadListDemo() {
         />
         Ignore accents
       </label>
+      <label className="row">
+        <Switch
+          checked={missingSizes}
+          onChange={(event) => setMissingSizes(event.currentTarget.checked)}
+        />
+        Simulate missing sizes
+      </label>
       <UploadList
         aria-label="Exhibition files"
         progressLabel="Files uploaded"
@@ -89,8 +98,13 @@ function UploadListDemo() {
         searchLabel="Search by file name (try “resume”)"
         ignoreAccents={ignoreAccents}
         showSizeSummary
+        showUnknownSizes
         binary={units === 'binary'}
-        items={visible}
+        items={visible.map((item) =>
+          missingSizes && (item.id === 'cover' || item.id === 'map')
+            ? { ...item, size: undefined }
+            : item,
+        )}
         onUndoRemoval={removed.size ? () => setRemoved(new Set()) : undefined}
         labels={{ undoRemoval: `Undo removal (${removed.size})` }}
         onPause={(id) => update([id], 'paused')}
