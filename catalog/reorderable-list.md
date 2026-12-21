@@ -156,8 +156,11 @@ to the top and bottom. Localize those buttons with `boundaryLabel(item, boundary
 `bottom`).
 
 React adds a six-dot grip when there are at least two movable entries. Drag it past another movable row’s
-midpoint and release at the highlighted position. Escape or releasing outside the list cancels
-the move. Both dragging and the buttons use the same `onReorder` and `moveMessage` callbacks.
+midpoint and release at the highlighted position. Hold near the visible top or bottom edge to
+scroll the list, its scrollable container or the page. The insertion marker updates while the
+pointer stays still. Move away from the edge to stop scrolling. Escape or releasing outside
+the visible list cancels the move. Both dragging and the buttons use the same `onReorder`
+and `moveMessage` callbacks.
 
 Use a unique, stable string `id` for each entry. Apply the new array from `onReorder` immediately
 and persist the sequence of IDs in the application. The original array is unchanged. Localize
