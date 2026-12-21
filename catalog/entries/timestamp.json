@@ -1,6 +1,6 @@
 {
   "name": "Timestamp",
-  "useWhen": "Show a local date and time or a relative label that reveals the exact time in the chosen time zone.",
+  "useWhen": "Show a full, compact or relative date and time with access to the exact time and zone.",
   "selector": ".s2g-timestamp",
   "spec": "timestamp.md"
 }

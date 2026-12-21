@@ -21,18 +21,19 @@ export type TimestampProps = Omit<ControlProps<'time'>, 'children' | 'dateTime'>
   };
 
 export const Timestamp = forwardRef<HTMLTimeElement, TimestampProps>(function Timestamp(
-  { value, locale, timeZone, relative = false, now, className, ...props },
+  { value, locale, timeZone, compact, relative, now, className, ...props },
   ref,
 ) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLSpanElement>(null);
-  const options = { locale, timeZone, relative, now };
+  const options = { locale, timeZone, compact, relative, now };
   const { dateTime, absolute, label, nextUpdate } = formatTimestamp(value, options);
+  const hasDetails = label !== undefined;
 
   useEffect(() => {
     if (trigger.current && panel.current) return connectPopover(trigger.current, panel.current);
-  }, [relative]);
+  }, [hasDetails]);
 
   useRefreshAt(now === undefined ? nextUpdate : undefined);
 
@@ -45,7 +46,7 @@ export const Timestamp = forwardRef<HTMLTimeElement, TimestampProps>(function Ti
       dateTime={dateTime}
       className={classes('s2g-timestamp', className)}
     >
-      {relative ? (
+      {hasDetails ? (
         <>
           <button type="button" ref={trigger} popoverTarget={id} aria-describedby={id}>
             {label}

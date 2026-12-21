@@ -13,7 +13,12 @@ function TimestampDemo() {
   const [timeZone, setTimeZone] = useState('America/New_York');
   const [format, setFormat] = useState('relative');
   const [start] = useState(Date.now);
-  const options = { locale, timeZone, relative: format === 'relative' };
+  const options = {
+    locale,
+    timeZone,
+    compact: format === 'compact',
+    relative: format === 'relative',
+  };
 
   const saved = <Timestamp {...options} value={start - 5 * 60_000} />;
   const scheduled = <Timestamp {...options} value={start + 3 * 3_600_000} />;
@@ -38,7 +43,8 @@ function TimestampDemo() {
       <SegmentedControl
         label="Time format"
         items={[
-          { value: 'absolute', label: 'Date and time' },
+          { value: 'absolute', label: 'Full' },
+          { value: 'compact', label: 'Compact' },
           { value: 'relative', label: 'Relative' },
         ]}
         value={format}
