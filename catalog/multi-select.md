@@ -1,0 +1,114 @@
+# MultiSelect
+
+Search a long list and add one choice at a time. Use [Combobox](combobox.md) for a single
+choice or [Checkbox](checkbox.md) for a few visible choices. Load the full theme or
+`base.css` and `components/multi-select.css`, which includes Combobox and ActiveFilters.
+
+## HTML
+
+The search field offers only unselected options. Keep selected values in a separate list.
+This example shows the closed state after adding Typography. Implement the popup with the
+[Combobox keyboard and positioning rules](combobox.md#html) and the Popover API.
+
+```html
+<div data-s2g-theme="keynote">
+  <label for="topic">Workshop topics</label>
+  <fieldset class="s2g-multi-select">
+    <div class="s2g-combobox">
+      <input
+        id="topic"
+        class="s2g-text-field"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        aria-controls="topics"
+        aria-expanded="false"
+        placeholder="Search topics"
+      />
+      <button
+        type="button"
+        tabindex="-1"
+        aria-label="Toggle options"
+        aria-controls="topics"
+        aria-expanded="false"
+      >
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+          <path
+            d="m3 5.5 5 5 5-5"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <div popover="manual" tabindex="-1">
+        <div role="listbox" id="topics" aria-label="Available topics">
+          <div role="option" id="color" aria-selected="false">Color theory</div>
+          <div role="option" id="motion" aria-selected="false">Motion design</div>
+        </div>
+        <div role="status"></div>
+      </div>
+    </div>
+    <div aria-live="polite">
+      <ul class="s2g-active-filters" role="list" aria-label="Selected topics">
+        <li>
+          <button type="button" aria-label="Remove Typography">
+            <span>Typography</span>
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+              <path d="M4 4l8 8M12 4l-8 8" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <input type="hidden" name="topics" value="type" />
+  </fieldset>
+</div>
+```
+
+- Type to filter and use Up or Down to move through matches. Enter or a click adds the
+  highlighted or clicked option once. Close the popup, clear the query and keep input focus.
+  Escape and blur discard only the query. Distinguish no matches from all options selected.
+- Tab to a selected item. Click, Space or Enter removes it and makes it available again.
+  Follow [ActiveFilters](active-filters.md) for focus after removal. Focus the next item,
+  the previous one at the end or the search field when the list empties. Omit an empty list.
+- Submit one hidden input per selection using the same name. Leave the search input unnamed.
+  Disable the fieldset to prevent changes and exclude the values from submission.
+
+## React
+
+```tsx
+import { useState } from 'react';
+import { FormField, MultiSelect } from '@slop2gether/react';
+
+export function Topics() {
+  const [selected, setSelected] = useState(['type']);
+  return (
+    <FormField label="Workshop topics">
+      <MultiSelect
+        options={[
+          { value: 'type', label: 'Typography' },
+          { value: 'color', label: 'Color theory' },
+          { value: 'motion', label: 'Motion design' },
+        ]}
+        name="topics"
+        value={selected}
+        onValueChange={setSelected}
+        placeholder="Search topics"
+        listLabel="Available topics"
+        selectedLabel="Selected topics"
+      />
+    </FormField>
+  );
+}
+```
+
+Pass the complete list with unique, nonempty option values. Keep `value` in selection order
+without duplicates. Reset it to `[]` to clear all choices. Read submitted values with
+`formData.getAll('topics')`. Add FormField styles if using the wrapper.
+
+The ref, label and field descriptions target the search input. Localize `selectedLabel`,
+`removeLabel={(label) => ...}` and `allSelectedMessage` alongside the Combobox labels and
+`emptyMessage`. Apply `className` and `style` to the fieldset. Adjust `--s2g-multi-select-gap`
+between search and selections, `--s2g-active-filters-gap` between items and
+`--s2g-combobox-height` for the popup.

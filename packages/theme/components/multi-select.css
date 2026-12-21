@@ -1,0 +1,27 @@
+@import './combobox.css';
+@import './active-filters.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-multi-select {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  & .s2g-active-filters {
+    margin-block-start: var(--s2g-multi-select-gap, var(--s2g-space-2));
+
+    & button:disabled {
+      border-color: transparent;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      & button {
+        transition-property: border-color, color;
+        transition-duration: var(--s2g-motion-duration-fast);
+        transition-timing-function: var(--s2g-motion-easing);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "MultiSelect",
+  "useWhen": "Search a long list, choose several options and remove them individually.",
+  "selector": ".s2g-multi-select",
+  "spec": "multi-select.md"
+}
