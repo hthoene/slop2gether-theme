@@ -38,9 +38,9 @@ and sends the hint to stderr.
 
 ## Identify a component
 
-For `--spec`, `--example`, `--imports`, `--imported-by`, `--component`, `--shared` and `s2g-component-imports`,
-use a catalog name, a unique CSS class (with or without the dot) or an exact CSS or React import
-path. For example, these commands all select `TextField`.
+For `--spec`, `--example`, `--related`, `--imports`, `--imported-by`, `--component`, `--shared` and
+`s2g-component-imports`, use a catalog name, a unique CSS class (with or without the dot) or an
+exact CSS or React import path. For example, these commands all select `TextField`.
 
 ```sh
 npm exec --offline -- s2g-find-component --spec @slop2gether/react/text-field
@@ -143,6 +143,13 @@ Run `npm exec --offline -- s2g-find-component --imported-by Button` to see which
 load Button's stylesheet. With `--json`, `direct` and `indirect` contain component names
 such as `ActionMenu` and `PageHeader`, respectively. Each name appears once, with direct
 imports taking precedence.
+
+## Find related components
+
+Run `npm exec --offline -- s2g-find-component --related Metric` to see when to use
+DescriptionList, Sparkline and FormattedNumber. The search follows only direct links in the
+catalog entry's prose. Each other component appears once, in order of first mention, even if
+several links point to different sections of its entry.
 
 ## Read a complete catalog entry
 

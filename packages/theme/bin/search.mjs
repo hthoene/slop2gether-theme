@@ -44,6 +44,9 @@ function printUsage(print, command, usage, example, allowExamples) {
     print(`Usage: ${command} [--json] --imported-by <ComponentName>`);
     print('List components that import this stylesheet directly and indirectly.');
     print(`Example: ${command} --imported-by Button`);
+    print(`Usage: ${command} [--json] --related <ComponentName>`);
+    print('List components linked from this catalog entry and when to use them.');
+    print(`Example: ${command} --related Metric`);
     print(`Usage: ${command} [--json] --spec <ComponentName>`);
     print(`Example: ${command} --spec Button`);
     print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
@@ -80,7 +83,7 @@ function printTokenUsage(print, command) {
 }
 
 function readCatalogFormat(args) {
-  for (const option of ['--spec', '--imports', '--imported-by']) {
+  for (const option of ['--spec', '--imports', '--imported-by', '--related']) {
     const index = args.indexOf(option);
     if (index === -1) continue;
     args.splice(index, 1);
@@ -276,16 +279,32 @@ function extractExamples(source) {
   return examples;
 }
 
-function printCatalogEntry(component, format, json, root) {
-  const { name, spec } = component;
-  let markdown;
+function readCatalogMarkdown({ name, spec }, json, root) {
   try {
-    markdown = readFileSync(join(root, spec), 'utf8');
+    return readFileSync(join(root, spec), 'utf8');
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     printMatches([], json, `Missing catalog file for ${name}: ${spec}`);
-    return;
   }
+}
+
+function relatedComponents(markdown, component, components) {
+  const bySpec = new Map(components.map((entry) => [entry.spec, entry]));
+  const related = new Set();
+  const prose = markdown
+    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*\r?$/gm, '')
+    .replace(/^(?: {4}|\t).*$/gm, '')
+    .replace(/<!--.*?-->|(`+).*?\1/gs, ' ');
+  const links = /(?<![!\\])\[[^\]]+\]\((?:\.\/)?([a-z][a-z0-9-]*\.md)(?:#[^\s)]*)?\)/g;
+  for (const [, spec] of prose.matchAll(links)) {
+    const target = bySpec.get(spec);
+    if (target && target !== component) related.add(target);
+  }
+  return [...related];
+}
+
+function printCatalogEntry(component, markdown, format, json) {
+  const { name, spec } = component;
   if (format === 'markdown') {
     if (json) console.log(JSON.stringify([{ ...component, markdown }]));
     else process.stdout.write(markdown);
@@ -400,8 +419,17 @@ export function findComponent(command, components, catalog, root = '.') {
           : stylesheetImporters(component, components);
       const result = { ...describe(component), ...imports };
       console.log(json ? JSON.stringify([result]) : formatStylesheetImports(result));
+      return;
+    }
+    const entry = describe(component);
+    const markdown = readCatalogMarkdown(entry, json, root);
+    if (markdown === undefined) return;
+    if (format === 'related') {
+      const matches = relatedComponents(markdown, component, components);
+      const hint = `No related components for ${entry.name}.`;
+      printMatches(matches.map(describe), json, hint, formatComponent);
     } else {
-      printCatalogEntry(describe(component), format, json, root);
+      printCatalogEntry(entry, markdown, format, json);
     }
     return;
   }
