@@ -65,7 +65,7 @@ stylesheet includes the counter styles.
 import { FormField, Textarea } from '@slop2gether/react';
 
 <FormField label="Project summary (required)" hint="Explain what will change and who will benefit.">
-  <Textarea name="summary" rows={4} required maxLength={40} characterCount />
+  <Textarea name="summary" rows={4} required maxLength={40} characterCount={{ warnAt: 5 }} />
 </FormField>;
 ```
 
@@ -81,3 +81,8 @@ Pass `autoGrow` to size the field automatically, with an optional local height l
 Enable `characterCount` with a nonnegative integer `maxLength`. Omit `characterCount` to keep
 the native limit alone. To localize the message, pass a function as `characterCount` receiving
 the remaining count (zero at the limit, negative for overlong values).
+
+Use `characterCount={{ warnAt: 5 }}` to warn with one to five characters left. Set `warnAt` to
+a positive integer. The status announces the warning once on entry and the limit at zero.
+For localization, pass a short `warning` string and a `format` function for the count and limit
+messages in the same object.

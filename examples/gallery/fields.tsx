@@ -31,6 +31,8 @@ function StateSelect({ type, state, setState }: StateSelectProps) {
 export function FieldDemo({ type }: { type: keyof typeof fields }) {
   const [state, setState] = useState('Editable');
   const [maxHeight, setMaxHeight] = useState('8rem');
+  const [threshold, setThreshold] = useState('5');
+  const characterCount = threshold === 'off' || { warnAt: Number(threshold) };
   const { label, error } = fields[type];
   const props = {
     disabled: state === 'Disabled',
@@ -49,6 +51,16 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
           </Select>
         </label>
       )}
+      {(type === 'TextField' || type === 'Textarea') && (
+        <label className="row">
+          Warn at
+          <Select value={threshold} onChange={(event) => setThreshold(event.target.value)}>
+            <option value="off">Off</option>
+            <option value="5">5 left</option>
+            <option value="10">10 left</option>
+          </Select>
+        </label>
+      )}
       <FormField
         label={label}
         hint={
@@ -59,7 +71,12 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
         error={state === 'Error' ? error : null}
       >
         {type === 'TextField' ? (
-          <TextField {...textProps} defaultValue="Studio notes" maxLength={20} characterCount />
+          <TextField
+            {...textProps}
+            defaultValue="Studio notes"
+            maxLength={20}
+            characterCount={characterCount}
+          />
         ) : type === 'PasswordField' ? (
           <PasswordField
             {...textProps}
@@ -77,9 +94,9 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
             {...textProps}
             autoGrow
             style={{ '--s2g-textarea-max-height': maxHeight }}
-            defaultValue="Weekly sketches."
-            maxLength={500}
-            characterCount
+            defaultValue="Weekly sketches and notes from the studio, collected in one place for the whole team."
+            maxLength={90}
+            characterCount={characterCount}
           />
         ) : (
           <Select {...props} defaultValue="Team only">

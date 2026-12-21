@@ -43,17 +43,22 @@ hint and error IDs. Place this sibling after the input, outside the label.
 
 ```html
 <span class="s2g-character-count" id="project-name-count">
-  <span>20 characters left</span>
-  <span role="status"></span>
+  <span role="status" dir="auto"></span>
+  <span dir="auto" aria-live="off">20 characters left</span>
 </span>
 ```
 
 On initialization, input, programmatic edits and after a form reset, subtract `input.value.length`
 from `input.maxLength`. Native limits count UTF-16 code units, so some emoji use two or more.
-Update the first span while space remains. At zero, clear it, set `data-limit="true"` on the
+Update the non-live span while space remains. At zero, clear it, set `data-limit="true"` on the
 counter and put “Character limit reached” in the status. Clear the status and attribute when
 space returns. This keeps the count available on focus without announcing every keystroke.
 Reaching the limit is valid. For an overlong imported value, show how much to remove.
+
+For an early warning, set `data-warning="true"` on the counter while the remaining count is
+positive and at or below your threshold. Put “Near limit” in the status only when entering this
+range. Keep the changing count in the non-live span with a leading separator such as “ · ”.
+Clear the warning and separator when leaving the range, including at the limit.
 
 ## React
 
@@ -61,7 +66,13 @@ Reaching the limit is valid. For an overlong imported value, show how much to re
 import { FormField, TextField } from '@slop2gether/react';
 
 <FormField label="Project name (required)">
-  <TextField id="project-name" name="projectName" required maxLength={20} characterCount />
+  <TextField
+    id="project-name"
+    name="projectName"
+    required
+    maxLength={20}
+    characterCount={{ warnAt: 5 }}
+  />
 </FormField>;
 ```
 
@@ -72,3 +83,8 @@ Enable `characterCount` with a nonnegative integer `maxLength`. Omit `characterC
 the native limit alone. To localize the message, pass a function as `characterCount` receiving
 the remaining count (zero at the limit, negative for overlong values).
 The counter is inactive for `type="number"`, which has no native length limit.
+
+Use `characterCount={{ warnAt: 5 }}` to warn with one to five characters left. Set `warnAt` to
+a positive integer. The status announces the warning once on entry and the limit at zero.
+For localization, pass a short `warning` string and a `format` function for the count and limit
+messages in the same object.

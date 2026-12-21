@@ -1,8 +1,17 @@
 import { useEffect, useId, useImperativeHandle, useRef, useState, type ForwardedRef } from 'react';
 import type { ControlProps } from './control.js';
 
+type CountFormatter = (remaining: number) => string;
+
 export type CharacterCountProps = {
-  characterCount?: boolean | ((remaining: number) => string);
+  characterCount?:
+    | boolean
+    | CountFormatter
+    | {
+        warnAt: number;
+        warning?: string;
+        format?: CountFormatter;
+      };
 };
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
@@ -57,16 +66,26 @@ export function useCharacterCount<T extends Field>(
   if (!active) return { attributes, counter: null };
 
   const remaining = maxLength - length;
-  const message = typeof enabled === 'function' ? enabled(remaining) : formatCount(remaining);
+  const options = typeof enabled === 'object' ? enabled : undefined;
+  const format = typeof enabled === 'function' ? enabled : (options?.format ?? formatCount);
+  const message = format(remaining);
+  const warning =
+    options && Number.isInteger(options.warnAt) && remaining > 0 && remaining <= options.warnAt;
   return {
     attributes: { ...attributes, 'aria-describedby': description ? `${description} ${id}` : id },
     counter: (
-      <span className="s2g-character-count" id={id} data-limit={remaining <= 0 || undefined}>
-        <span dir="auto" aria-live="off">
-          {remaining > 0 && message}
-        </span>
+      <span
+        className="s2g-character-count"
+        id={id}
+        data-warning={warning || undefined}
+        data-limit={remaining <= 0 || undefined}
+      >
         <span role="status" dir="auto">
-          {remaining <= 0 && message}
+          {warning ? (options.warning ?? 'Near limit') : remaining <= 0 && message}
+        </span>
+        <span dir="auto" aria-live="off">
+          {warning && ' · '}
+          {remaining > 0 && message}
         </span>
       </span>
     ),
