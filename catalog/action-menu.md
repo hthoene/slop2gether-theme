@@ -75,6 +75,10 @@ to disable the whole trigger. If a command removes the button, move focus to a l
 The ref, class and style target the wrapper. Adjust `--s2g-action-menu-width` there to override
 the default width of 13rem. Long labels wrap.
 
+Use `iconOnly` when an adjacent action already provides context, as in
+[SplitButton](split-button.md). The trigger shows only the chevron and uses `label` as its
+`aria-label`. Keep the visible label for standalone menus.
+
 To display a [keyboard shortcut](keyboard-shortcut.md), append its outer `kbd` after the label
 inside the menu item. In React, use an item such as
 `{ value: 'print', label: 'Print', shortcut: ['Ctrl', 'P'] }`. The hint moves below the label

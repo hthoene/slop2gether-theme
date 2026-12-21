@@ -5,6 +5,11 @@
   display: inline-block;
   max-inline-size: 100%;
 
+  & > .s2g-button[aria-label] {
+    min-inline-size: var(--s2g-control-height);
+    padding-inline: 0;
+  }
+
   & > .s2g-button[aria-expanded='true'] {
     border-color: var(--s2g-accent-text);
 
