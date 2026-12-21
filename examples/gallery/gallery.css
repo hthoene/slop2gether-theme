@@ -52,7 +52,7 @@ p {
   }
 }
 
-#gallery-overview strong {
+:where(#gallery-overview) strong {
   font-size: var(--s2g-font-size-sm);
   font-weight: var(--s2g-weight-medium);
   color: var(--s2g-text-secondary);
