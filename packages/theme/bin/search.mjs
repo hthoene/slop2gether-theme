@@ -14,7 +14,12 @@ import {
   stylesheetImporters,
   stylesheetImports,
 } from './stylesheet-imports.mjs';
-import { componentTokens, componentTokensWithImports, themeTokens } from './tokens.mjs';
+import {
+  componentTokens,
+  componentTokensWithImports,
+  includeTokenImporters,
+  themeTokens,
+} from './tokens.mjs';
 
 function printUsage(print, command, usage, example, allowExamples) {
   print(`Usage: ${command} [--json] <${usage}>`);
@@ -29,8 +34,9 @@ function printUsage(print, command, usage, example, allowExamples) {
     print('Add --lines to show numbered catalog lines containing any search term.');
     print(`Example: ${command} --full-text --lines maxVisible`);
     print(`Example: ${command} --code react --lines ArticleTags maxVisible`);
-    print(`Usage: ${command} [--json] --token <variable>`);
-    print(`Example: ${command} --token --s2g-surface`);
+    print(`Usage: ${command} [--json] --token <variable> [--include-imports]`);
+    print('Add --include-imports to search direct and indirect imports and show sources.');
+    print(`Example: ${command} --token --s2g-divider-color --include-imports`);
     print(`Usage: ${command} [--json] --imports <ComponentName>`);
     print('List component stylesheets imported directly and indirectly.');
     print(`Example: ${command} --imports PageHeader`);
@@ -113,20 +119,24 @@ function readCatalogSearch(args, format) {
   return { scope, lines };
 }
 
+function readIncludeImports(args, required) {
+  const index = args.indexOf('--include-imports');
+  if (index === -1) return false;
+  args.splice(index, 1);
+  if (!args.includes(required) || args.includes('--include-imports')) {
+    console.error(`Use --include-imports once with ${required}.`);
+    process.exit(2);
+  }
+  return true;
+}
+
 function readTokenOptions(args) {
   const byComponent = args.includes('--component');
-  const includeImports = args.includes('--include-imports');
+  const includeImports = readIncludeImports(args, '--component');
   const includeValues = args.includes('--values');
   const differencesOnly = args.includes('--differences');
   const origins = args.filter((arg) => arg === '--local' || arg === '--theme');
   const [origin] = origins;
-  if (includeImports) {
-    args.splice(args.indexOf('--include-imports'), 1);
-    if (!byComponent || args.includes('--include-imports')) {
-      console.error('Use --include-imports once with --component.');
-      process.exit(2);
-    }
-  }
   if (origin) {
     if (!byComponent || origins.length > 1) {
       console.error('Use either --local or --theme once with --component.');
@@ -172,6 +182,7 @@ function readQuery(command, usage, example, allowExamples = false) {
     }
     return { list: true, json };
   }
+  const includeImports = allowExamples && readIncludeImports(args, '--token');
   if (allowExamples && args.includes('--token')) {
     args.splice(args.indexOf('--token'), 1);
     const names = args.filter((arg) => arg !== '--json');
@@ -180,7 +191,7 @@ function readQuery(command, usage, example, allowExamples = false) {
       process.exit(2);
     }
     const token = tokenName(names[0]);
-    return { token, json };
+    return { token, json, includeImports };
   }
   const format = allowExamples ? readCatalogFormat(args) : undefined;
   const { scope, lines } = allowExamples ? readCatalogSearch(args, format) : {};
@@ -322,16 +333,37 @@ function tokenName(query) {
   );
 }
 
+function searchByToken(components, directory, token, includeImports) {
+  const theme = themeTokens();
+  const names = new Set(theme.keys());
+  let matches = components.filter((component) => {
+    const tokens = componentTokens(component, directory, theme);
+    for (const { name } of tokens) names.add(name);
+    return tokens.some(({ name }) => name === token);
+  });
+  if (includeImports && matches.length) matches = includeTokenImporters(components, matches);
+  let hint = `No components directly use the public CSS variable ${token}.`;
+  if (!names.has(token)) {
+    const suggestion = suggestComponentNames(
+      token,
+      Array.from(names, (name) => ({ name })),
+    );
+    hint = `Unknown public CSS variable ${token}.`;
+    if (suggestion) hint += ` ${suggestion}`;
+  }
+  return { matches, hint };
+}
+
 export function findComponent(command, components, catalog, root = '.') {
-  const { query, json, format, scope, lines, list, token } = readQuery(
+  const { query, json, format, scope, lines, list, token, includeImports } = readQuery(
     command,
     'name or purpose',
     'choose several',
     true,
   );
 
-  function describe({ name, selector, spec, useWhen, lines }) {
-    return { name, selector, spec: join(catalog, spec), useWhen, lines };
+  function describe({ name, selector, spec, useWhen, lines, sources }) {
+    return { name, selector, spec: join(catalog, spec), useWhen, lines, sources };
   }
 
   if (format) {
@@ -353,31 +385,21 @@ export function findComponent(command, components, catalog, root = '.') {
   let matches = components;
   let hint = 'No matching components. Try fewer words or a component name.';
   if (token) {
-    const theme = themeTokens();
-    const names = new Set(theme.keys());
-    const directory = join(root, catalog);
-    matches = components.filter((component) => {
-      const tokens = componentTokens(component, directory, theme);
-      for (const { name } of tokens) names.add(name);
-      return tokens.some(({ name }) => name === token);
-    });
-    hint = `No components directly use the public CSS variable ${token}.`;
-    if (!names.has(token)) {
-      const suggestion = suggestComponentNames(
-        token,
-        Array.from(names, (name) => ({ name })),
-      );
-      hint = `Unknown public CSS variable ${token}.`;
-      if (suggestion) hint += ` ${suggestion}`;
-    }
+    ({ matches, hint } = searchByToken(components, join(root, catalog), token, includeImports));
   } else if (!list) {
     matches = searchComponents(components, query, join(root, catalog), scope, lines);
   }
   printMatches(matches.map(describe), json, hint, formatComponent);
 }
 
-function formatComponent({ name, selector, spec, useWhen, lines = [] }) {
-  const summary = [name, selector, spec, useWhen].join('\t');
+function formatSources(sources) {
+  return sources.map(({ component, relation }) => `${component} (${relation})`).join(', ');
+}
+
+function formatComponent({ name, selector, spec, useWhen, lines = [], sources }) {
+  const fields = [name, selector, spec, useWhen];
+  if (sources) fields.push(formatSources(sources));
+  const summary = fields.join('\t');
   return [summary, ...lines.map(({ line, text }) => `  ${line}: ${text}`)].join('\n');
 }
 
@@ -421,9 +443,7 @@ function formatToken({ name, values, sources }) {
     ({ scope, conditions, value }) => `${[scope, ...conditions].join(' ')}: ${value}`,
   );
   if (!labels.length) labels.push('No CSS default');
-  if (sources) {
-    labels.push(sources.map(({ component, relation }) => `${component} (${relation})`).join(', '));
-  }
+  if (sources) labels.push(formatSources(sources));
   return [name, ...labels].join('\t');
 }
 

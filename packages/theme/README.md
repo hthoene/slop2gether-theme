@@ -43,11 +43,17 @@ Pass one public variable name to `--token`, with or without the `--s2g-` prefix.
 ```sh
 npm exec --offline -- s2g-find-component --token --s2g-surface
 npm exec --offline -- s2g-find-component --json --token card-background
+npm exec --offline -- s2g-find-component --token divider-color --include-imports
 ```
 
 Results follow catalog order and match the full name of a theme token or documented component
-variable. Only declarations and `var()` references in each component's own stylesheet count,
-including nested fallbacks. The search does not follow imports or indirect token dependencies.
+variable. By default, only declarations and `var()` references in each component's own stylesheet
+count, including nested fallbacks. The search does not follow indirect token dependencies.
+
+Add `--include-imports` to include components that load a matching stylesheet. Each result appears
+once. The last column lists every matching source, also available in JSON as `sources` with
+`component` and `relation` fields. For example, Divider uses `--s2g-divider-color` itself (`self`),
+ActionMenu imports Divider (`direct`) and PageHeader loads it through ActionMenu (`indirect`).
 
 ## Find the defaults for a component
 

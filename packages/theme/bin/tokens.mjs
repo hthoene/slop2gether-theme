@@ -83,24 +83,43 @@ export function componentTokens(component, catalog, theme = themeTokens()) {
   ];
 }
 
+function componentsByPath(components) {
+  return new Map(components.map((entry) => [stylesheetPath(entry), entry]));
+}
+
+function visitTokenSources(component, byPath, visit) {
+  const { stylesheet, direct, indirect } = stylesheetImports(component);
+
+  function collect(file, relation) {
+    const source = byPath.get(file);
+    if (source) visit({ component: source.name, relation }, source);
+  }
+
+  collect(stylesheet, 'self');
+  for (const file of direct) collect(file, 'direct');
+  for (const file of indirect) collect(file, 'indirect');
+}
+
+export function includeTokenImporters(components, matches) {
+  const byPath = componentsByPath(matches);
+  return components.flatMap((component) => {
+    const sources = [];
+    visitTokenSources(component, byPath, (origin) => sources.push(origin));
+    return sources.length ? [{ ...component, sources }] : [];
+  });
+}
+
 export function componentTokensWithImports(component, components, catalog, theme) {
-  const byPath = new Map(components.map((entry) => [stylesheetPath(entry), entry]));
-  const { direct, indirect } = stylesheetImports(component);
   const local = new Map();
   const referenced = new Map();
 
-  function collect(source, relation) {
-    if (!source) return;
+  visitTokenSources(component, componentsByPath(components), (origin, source) => {
     for (const { name, values } of componentTokens(source, catalog, theme)) {
       const group = theme.has(name) ? referenced : local;
       if (!group.has(name)) group.set(name, { name, values, sources: [] });
       else if (group === local) group.get(name).values.push(...values);
-      group.get(name).sources.push({ component: source.name, relation });
+      group.get(name).sources.push(origin);
     }
-  }
-
-  collect(component, 'self');
-  for (const file of direct) collect(byPath.get(file), 'direct');
-  for (const file of indirect) collect(byPath.get(file), 'indirect');
+  });
   return [...local.values(), ...referenced.values()];
 }

@@ -83,8 +83,10 @@ their defaults and the theme tokens used in its stylesheet. Add `--include-impor
 directly and indirectly imported components and see the sources of each variable.
 Before changing a variable, run
 `node tools/find-component.mjs --token --s2g-surface` with its exact name to find components
-that use it directly in their own stylesheets. Run `node tools/find-component.mjs --imports PageHeader`
-to see which component stylesheets it loads directly and indirectly. Before editing Button's
+that use it directly in their own stylesheets. Add `--include-imports` to also find components
+that load those stylesheets and see the sources of each match.
+Run `node tools/find-component.mjs --imports PageHeader` to see which component stylesheets
+it loads directly and indirectly. Before editing Button's
 stylesheet, run `node tools/find-component.mjs --imported-by Button` to see which components load it.
 
 Run `node tools/component-imports.mjs Button TextField` to generate both import blocks from
