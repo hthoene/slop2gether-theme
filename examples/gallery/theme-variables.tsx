@@ -27,7 +27,7 @@ function luminance([red, green, blue]: Uint8ClampedArray) {
   return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
 }
 
-function contrastRatio(page: string, background: string, text: string) {
+export function contrastRatio(page: string, background: string, text: string) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 1;
   const context = canvas.getContext('2d');

@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import {
   Button,
   Dialog,
-  Disclosure,
   EmptyState,
   IconButton,
   SearchField,
@@ -504,6 +503,7 @@ function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
 function Gallery() {
   const [mode, setMode] = useState('keynote');
   const [systemTheme, setSystemTheme] = useState('keynote');
+  const theme = mode === 'system' ? systemTheme : mode;
   const filters = useGalleryFilters();
   const [direction, setDirection] = useState('ltr');
   const [width, setWidth] = useState('auto');
@@ -514,7 +514,7 @@ function Gallery() {
   }, [mode]);
 
   return (
-    <div data-s2g-theme={mode === 'system' ? systemTheme : mode}>
+    <div data-s2g-theme={theme}>
       <SkipLink href="#gallery-results">Skip to examples</SkipLink>
       <div className="gallery-layout">
         <Header mode={mode} change={setMode} />
@@ -543,9 +543,7 @@ function Gallery() {
           </div>
         </div>
         <ThemeVariables />
-        <Disclosure className="theme-settings" summary="Customize card spacing and corners">
-          <ThemePreview key={reset} />
-        </Disclosure>
+        <ThemePreview theme={theme} reset={reset} />
         <Results filters={filters} width={width} direction={direction} reset={reset} />
       </div>
     </div>
