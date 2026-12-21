@@ -13,6 +13,7 @@ text field, button and active filter styles.
     <div>
       <input id="tag" class="s2g-text-field" autocomplete="off" placeholder="New tag" />
       <button type="button" class="s2g-button" disabled>Add</button>
+      <div id="tag-duplicate" role="status" dir="auto"></div>
     </div>
     <div aria-live="polite">
       <ul class="s2g-active-filters" role="list" aria-label="Article tags" data-editable="true">
@@ -45,6 +46,11 @@ Wire the controls in your application.
 
 - Trim leading and trailing whitespace. Disable Add for empty text and exact duplicates.
   Keep spaces and commas inside a tag. Render user text with `textContent`.
+- For an exact match, show a message after the buttons in the same row. Use the status
+  region for Add and a uniquely identified `div` inside the live list item for edits.
+  Set `aria-invalid="true"` and append the message ID to that input’s `aria-describedby`.
+  Clear the message and restore previous attributes when the conflict ends. Exclude the
+  tag being edited from the comparison.
 - On Add or Enter, append the tag, clear the draft and focus the input. Prevent Enter from
   submitting the form. Leave Enter alone during input method composition.
 - To support lists, intercept paste only when the plain text contains a line break.
@@ -111,6 +117,9 @@ Enable `editable` for separate edit and remove buttons. By default the entire ta
 as in [ActiveFilters](active-filters.md). Only saving a valid change calls `onValueChange`
 during editing. Moving focus leaves edits open. Localize `editLabel={(tag) => ...}`,
 `saveLabel` and `cancelLabel`.
+
+Use `duplicateMessage` to translate “This tag already exists.” for both new tags and edits.
+Matching is case-sensitive after trimming. An unchanged tag keeps Save disabled without a warning.
 
 Enable `pasteLines` to append a multiline list in one `onValueChange` call. Commas stay
 inside each tag. If no new tags remain, the callback does not run. By default, pasting

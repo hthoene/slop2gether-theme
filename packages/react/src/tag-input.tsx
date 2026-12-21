@@ -27,6 +27,7 @@ type EditorProps = DraftFieldProps & {
   value: readonly string[];
   onValueChange: (value: string[]) => void;
   addLabel?: string;
+  duplicateMessage?: string;
 };
 
 type TagLabels = {
@@ -46,8 +47,11 @@ export type TagInputProps = EditorProps &
     limitMessage?: string;
   };
 
-function canCommit(tag: string, value: readonly string[], maxLength = -1) {
-  return tag !== '' && !value.includes(tag) && (maxLength < 0 || tag.length <= maxLength);
+function validateTag(tag: string, value: readonly string[], maxLength = -1, original?: string) {
+  const changed = tag !== original;
+  const duplicate = changed && value.includes(tag);
+  const withinLimit = maxLength < 0 || tag.length <= maxLength;
+  return { duplicate, canCommit: changed && tag !== '' && !duplicate && withinLimit };
 }
 
 function TagEditor({
@@ -55,6 +59,7 @@ function TagEditor({
   value,
   onValueChange,
   addLabel = 'Add',
+  duplicateMessage,
   remaining,
   ...field
 }: EditorProps &
@@ -63,9 +68,11 @@ function TagEditor({
     input: RefObject<HTMLInputElement | null>;
   }) {
   const [draft, setDraft] = useState('');
+  const duplicateId = useId();
   const tag = draft.trim();
-
-  const canAdd = remaining > 0 && canCommit(tag, value, field.maxLength);
+  const { duplicate, canCommit } = validateTag(tag, value, field.maxLength);
+  const canAdd = remaining > 0 && canCommit;
+  const descriptions = [field['aria-describedby'], duplicate && duplicateId];
 
   function addTag() {
     if (!canAdd) return;
@@ -79,6 +86,8 @@ function TagEditor({
       <TextField
         {...field}
         ref={input}
+        aria-invalid={duplicate || field['aria-invalid']}
+        aria-describedby={descriptions.filter(Boolean).join(' ') || undefined}
         autoComplete="off"
         readOnly={remaining <= 0}
         value={draft}
@@ -95,12 +104,15 @@ function TagEditor({
       <Button disabled={!canAdd} onClick={addTag}>
         {addLabel}
       </Button>
+      <div id={duplicateId} role="status" dir="auto">
+        {duplicate && duplicateMessage}
+      </div>
     </div>
   );
 }
 
 type TagListProps = TagLabels &
-  Pick<EditorProps, 'value' | 'onValueChange' | 'maxLength'> & {
+  Pick<EditorProps, 'value' | 'onValueChange' | 'maxLength' | 'duplicateMessage'> & {
     input: RefObject<HTMLInputElement | null>;
     editable?: boolean;
   };
@@ -165,6 +177,7 @@ function TagActions({
 function EditableTag(props: EditableTagProps) {
   const { tag, value, maxLength, editLabel, saveLabel = 'Save', cancelLabel = 'Cancel' } = props;
   const [draft, setDraft] = useState<string | null>(null);
+  const duplicateId = useId();
 
   function finish(label: string) {
     props.focusTag.current = label;
@@ -175,7 +188,7 @@ function EditableTag(props: EditableTagProps) {
   if (draft === null) return <TagActions {...props} onEdit={() => setDraft(tag)} />;
 
   const next = draft.trim();
-  const canSave = canCommit(next, value, maxLength);
+  const { duplicate, canCommit: canSave } = validateTag(next, value, maxLength, tag);
   return (
     <li
       data-editing="true"
@@ -192,6 +205,8 @@ function EditableTag(props: EditableTagProps) {
     >
       <TextField
         ref={selectDraft}
+        aria-invalid={duplicate || undefined}
+        aria-describedby={duplicate ? duplicateId : undefined}
         aria-label={editLabel?.(tag) ?? `Edit ${tag}`}
         autoComplete="off"
         maxLength={maxLength}
@@ -204,6 +219,11 @@ function EditableTag(props: EditableTagProps) {
       <button type="button" onClick={() => finish(tag)}>
         {cancelLabel}
       </button>
+      {duplicate && (
+        <div id={duplicateId} dir="auto">
+          {props.duplicateMessage}
+        </div>
+      )}
     </li>
   );
 }
@@ -245,6 +265,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     pasteLines,
     pasteFeedback,
     maxTags,
+    duplicateMessage = 'This tag already exists.',
     limitMessage = maxTags === 0
       ? 'No tags allowed.'
       : 'Tag limit reached. Remove a tag to add another.',
@@ -282,6 +303,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         {...field}
         input={input}
         remaining={remaining}
+        duplicateMessage={duplicateMessage}
         onPaste={onPaste}
         onInput={clearFeedback}
         placeholder={atLimit ? `${value.length} / ${maxTags}` : field.placeholder}
@@ -296,6 +318,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
           onValueChange={updateTags}
           maxLength={field.maxLength}
           editable={editable}
+          duplicateMessage={duplicateMessage}
           tagsLabel={tagsLabel}
           removeLabel={removeLabel}
           editLabel={editLabel}
