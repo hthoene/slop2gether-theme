@@ -1,5 +1,5 @@
 import { forwardRef, useId, type ReactNode } from 'react';
-import { classes, readOnlyChoiceProps, type ControlProps } from './control.js';
+import { classes, lockedChoiceProps, type ControlProps } from './control.js';
 
 export type SegmentItem = {
   value: string;
@@ -28,7 +28,7 @@ export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps
     ref,
   ) {
     const id = useId();
-    const locked = readOnlyChoiceProps({ readOnly }, 'radio');
+    const locked = lockedChoiceProps({ readOnly }, 'radio');
     const initial = defaultValue ?? items.find((item) => !item.disabled)?.value;
 
     return (
