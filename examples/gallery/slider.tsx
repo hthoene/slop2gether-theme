@@ -5,6 +5,7 @@ export function SliderDemo() {
   const [volume, setVolume] = useState(70);
   const [speed, setSpeed] = useState(1.25);
   const [muted, setMuted] = useState(false);
+  const [markSpeed, setMarkSpeed] = useState(true);
   const [showBounds, setShowBounds] = useState(true);
 
   return (
@@ -24,6 +25,7 @@ export function SliderDemo() {
         max={2}
         step={0.25}
         value={speed}
+        marks={markSpeed ? [1] : undefined}
         showBounds={showBounds}
         formatValue={(value) => `\u2066${value}×\u2069`}
         aria-valuetext={`${speed} times normal speed`}
@@ -34,6 +36,13 @@ export function SliderDemo() {
         <Switch
           checked={showBounds}
           onChange={(event) => setShowBounds(event.currentTarget.checked)}
+        />
+      </label>
+      <label className="row">
+        Mark normal speed (1×)
+        <Switch
+          checked={markSpeed}
+          onChange={(event) => setMarkSpeed(event.currentTarget.checked)}
         />
       </label>
       <label className="row">
