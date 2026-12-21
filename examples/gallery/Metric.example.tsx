@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import { Metric, Switch, type MetricProps } from '@slop2gether/react';
+import type { Example } from './gallery';
+
+const metrics: MetricProps[] = [
+  {
+    label: 'Newsletter subscribers',
+    value: '12,840',
+    comparison: { direction: 'up', text: 'Up 840 since last month' },
+  },
+  {
+    label: 'Unsubscribes',
+    value: 36,
+    comparison: { direction: 'down', text: 'Down 12 from last month' },
+  },
+  {
+    label: 'Issues sent',
+    value: 4,
+    comparison: { direction: 'unchanged', text: 'Same as last month' },
+  },
+];
+
+function MetricDemo() {
+  const [compare, setCompare] = useState(true);
+
+  return (
+    <div className="field-demo">
+      <label className="row">
+        Compare months
+        <Switch checked={compare} onChange={(event) => setCompare(event.currentTarget.checked)} />
+      </label>
+      <div
+        className="field-demo"
+        style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))' }}
+      >
+        {metrics.map(({ label, value, comparison }) => (
+          <Metric
+            key={label}
+            label={label}
+            value={value}
+            comparison={compare ? comparison : undefined}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default {
+  group: 'Data',
+  render: MetricDemo,
+  icon: 'M3 19h18 M5 15v-4 M12 15V5 M19 15V8',
+} satisfies Example;

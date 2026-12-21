@@ -1,0 +1,6 @@
+{
+  "name": "Metric",
+  "useWhen": "Show a key figure with a label and an optional comparison to a previous value.",
+  "selector": ".s2g-metric",
+  "spec": "metric.md"
+}
