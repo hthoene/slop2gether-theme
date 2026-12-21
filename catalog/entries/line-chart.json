@@ -1,6 +1,6 @@
 {
   "name": "LineChart",
-  "useWhen": "Show trends, compare readings or see the signed difference between two series at each time. Mark gaps, highs and lows, latest readings, a zero line, a target or a target range.",
+  "useWhen": "Show trends, compare readings or see the signed difference from a target or between two series at each time. Mark gaps, highs and lows, latest readings, a zero line, a target or a target range.",
   "selector": ".s2g-line-chart",
   "spec": "line-chart.md"
 }

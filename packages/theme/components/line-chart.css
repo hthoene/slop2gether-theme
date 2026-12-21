@@ -201,7 +201,15 @@
     }
   }
 
-  & :is(td, dd) > bdi {
+  & [data-target-difference] {
+    display: block;
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-medium);
+  }
+
+  & :is(td, dd) > bdi,
+  & [data-target-difference] > bdi {
     display: inline-block;
     max-inline-size: 100%;
   }
