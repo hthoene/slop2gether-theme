@@ -1,0 +1,6 @@
+{
+  "name": "IconButton",
+  "useWhen": "Show a compact action with a single familiar icon, an accessible name and room to tap.",
+  "selector": ".s2g-icon-button",
+  "spec": "icon-button.md"
+}
