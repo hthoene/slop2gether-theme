@@ -8,8 +8,15 @@ import { useTimePickerLanguage } from './time-picker-language';
 const limits = { step: 900, disabledTimes: ['22:30', '23:00-01:00'] };
 const initial = { start: '22:00', end: '' };
 
+const reasons: Record<string, { handover: string; break: string }> = {
+  en: { handover: 'Shift handover', break: 'Night break' },
+  de: { handover: 'Schichtübergabe', break: 'Nachtpause' },
+  ar: { handover: 'تسليم المناوبة', break: 'استراحة ليلية' },
+};
+
 function TimeRangeFieldDemo() {
   const picker = useTimePickerLanguage();
+  const reason = reasons[picker.pickerLabels?.lang ?? 'en'];
   const [range, setRange] = useState(initial);
   const [overnight, setOvernight] = useState(true);
   const [checkInterior, setCheckInterior] = useState(false);
@@ -110,6 +117,9 @@ function TimeRangeFieldDemo() {
               readOnly={readOnly}
               pickerLabels={picker.pickerLabels}
               validationMessages={picker.validationMessages}
+              disabledReason={(block) =>
+                block === '22:30' ? `22:30 · ${reason.handover}` : `23:00–01:00 · ${reason.break}`
+              }
               aria-describedby={errors ? errorId : undefined}
               startPickerLabel={picker.startPickerLabel}
               endPickerLabel={picker.endPickerLabel}

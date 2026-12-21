@@ -109,9 +109,9 @@ function disabledBlocks(exclusions) {
     const end = to === undefined ? start + 1 : parse(to);
     if (end === null || end === start) continue;
     if (end < start) {
-      blocks.push([start, day]);
-      if (end > 0) blocks.push([0, end]);
-    } else blocks.push([start, end]);
+      blocks.push([start, day, token]);
+      if (end > 0) blocks.push([0, end, token]);
+    } else blocks.push([start, end, token]);
   }
   return blocks.sort(([a], [b]) => a - b);
 }
@@ -168,7 +168,7 @@ function timeConstraints(input, stepBase, blocks) {
     return best;
   }
 
-  return { ranges, nearest, min, stride };
+  return { ranges, nearest, min, stride, blocks };
 }
 
 function timeError(value, { min, max }, { ranges, nearest, stride }, messages) {
@@ -255,7 +255,76 @@ function createColumn(doc, label) {
   return column;
 }
 
-function populate(list, index, time, { nearest, ranges }, choose) {
+function pickerReasons(panel, { blocks, nearest, ranges }, disabledReason) {
+  if (!disabledReason || !blocks.length) return;
+  const reasons = new Map();
+  for (const [, , token] of blocks) {
+    if (!reasons.has(token)) reasons.set(token, disabledReason(token)?.trim());
+  }
+  const explain = createReasonHints(panel, new Set(reasons.values()));
+
+  // Consider only blocked instants on the original step grid, even for subsecond steps.
+  return (button, start, end) => {
+    let shared;
+    for (const [from, to, token] of blocks) {
+      if (from > end) break;
+      if (to <= start) continue;
+      if (nearest(start, Math.max(start, from), Math.min(end, to - 1), ranges) === null) continue;
+      const reason = reasons.get(token);
+      if (!reason || (shared && shared !== reason)) return;
+      shared = reason;
+    }
+    if (shared) explain(button, shared);
+  };
+}
+
+function createReasonHints(panel, reasons) {
+  const hints = panel.ownerDocument.createElement('small');
+  hints.ariaHidden = 'true';
+  const labels = new Map();
+  for (const reason of reasons) {
+    if (!reason) continue;
+    const hint = panel.ownerDocument.createElement('span');
+    hint.textContent = reason;
+    hint.dataset.active = 'false';
+    hints.append(hint);
+    labels.set(reason, hint);
+  }
+  if (labels.size) panel.firstElementChild.after(hints);
+
+  let active;
+  let focused;
+  function show(hint) {
+    if (active) active.dataset.active = 'false';
+    active = hint;
+    if (active) active.dataset.active = 'true';
+  }
+  return (button, reason) => {
+    const hint = labels.get(reason);
+    button.disabled = false;
+    button.ariaDisabled = 'true';
+    button.ariaDescription = reason;
+    button.onfocus = () => {
+      focused = hint;
+      button.parentElement.querySelector('[aria-pressed=true]').tabIndex = -1;
+      button.tabIndex = 0;
+      show(hint);
+    };
+    button.onblur = () => {
+      focused = undefined;
+      button.tabIndex = -1;
+      button.parentElement.querySelector('[aria-pressed=true]').tabIndex = 0;
+      show();
+    };
+    button.onpointerenter = (event) => {
+      if (event.pointerType !== 'touch') show(hint);
+    };
+    button.onpointerleave = () => show(focused);
+    button.onclick = () => button.focus({ preventScroll: true });
+  };
+}
+
+function populate(list, index, time, { nearest, ranges }, choose, explain) {
   const unit = units[index];
   const cycle = units[index - 1] ?? day;
   const base = time - (time % cycle);
@@ -267,8 +336,10 @@ function populate(list, index, time, { nearest, ranges }, choose) {
     const button = list.ownerDocument.createElement('button');
     button.type = 'button';
     button.textContent = digits((start - base) / unit, unit === 1 ? 3 : 2);
-    button.disabled = disabled;
-    button.onclick = () => choose(start, index);
+    if (disabled) {
+      button.disabled = true;
+      explain?.(button, start, end);
+    } else button.onclick = () => choose(start, index);
     options.push(button);
   }
   list.replaceChildren(...options);
@@ -321,7 +392,14 @@ function createPicker(panel, last, labels, getPickerPreview) {
   return { lists, apply, preview };
 }
 
-function showPicker(input, panel, labels = {}, getEmptyPickerTime, getPickerPreview) {
+function showPicker(
+  input,
+  panel,
+  labels = {},
+  getEmptyPickerTime,
+  getPickerPreview,
+  disabledReason,
+) {
   const limits = constraints(input);
   const { min, nearest, stride } = limits;
   let time = nearest(parse(input.value || getEmptyPickerTime?.()) ?? min);
@@ -331,6 +409,7 @@ function showPicker(input, panel, labels = {}, getEmptyPickerTime, getPickerPrev
   }
   const last = precision(input, time, stride);
   const { lists, apply, preview } = createPicker(panel, last, labels, getPickerPreview);
+  const explain = pickerReasons(panel, limits, disabledReason);
   const selectedTime = () => format(time, Math.min(last, precision(input, time, stride)));
 
   function choose(start, changed) {
@@ -342,7 +421,7 @@ function showPicker(input, panel, labels = {}, getEmptyPickerTime, getPickerPrev
   function render(changed) {
     lists.forEach((list, index) => {
       if (index < changed) return;
-      if (index > changed) populate(list, index, time, limits, choose);
+      if (index > changed) populate(list, index, time, limits, choose, explain);
       const cycle = units[index - 1] ?? day;
       mark(list, Math.floor((time % cycle) / units[index]));
       if (index > changed && changed >= 0) centerSelection(list);
@@ -393,13 +472,14 @@ export function connectTimeField(
   validationMessages,
   getEmptyPickerTime,
   getPickerPreview,
+  disabledReason,
 ) {
   const disconnect = connectPopover(trigger, panel);
   fieldMessages.set(input, validationMessages);
   function open(event) {
     if (event.newState !== 'open') return;
     if (input.readOnly || input.matches(':disabled')) return event.preventDefault();
-    showPicker(input, panel, pickerLabels, getEmptyPickerTime, getPickerPreview);
+    showPicker(input, panel, pickerLabels, getEmptyPickerTime, getPickerPreview, disabledReason);
   }
   const step = (event) => stepTime(input, event);
   function update() {

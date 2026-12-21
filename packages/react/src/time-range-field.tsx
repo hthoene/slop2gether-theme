@@ -22,6 +22,7 @@ export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     | 'max'
     | 'step'
     | 'disabledTimes'
+    | 'disabledReason'
     | 'pickerLabels'
     | 'validationMessages'
     | 'required'
@@ -86,6 +87,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       max,
       step,
       disabledTimes,
+      disabledReason,
       pickerLabels,
       validationMessages,
       className,
@@ -100,6 +102,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       max,
       step,
       disabledTimes,
+      disabledReason,
       required,
       readOnly,
       pickerLabels,

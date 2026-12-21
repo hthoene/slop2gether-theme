@@ -29,7 +29,7 @@ function TimeFieldDemo() {
       {picker.control}
       <FormField
         label="Appointment time (required)"
-        hint="Choose 09:00 to 17:00 in 15-minute steps. The 11:15 slot is booked. Lunch is from 12:00 to 13:00."
+        hint="Choose 09:00 to 17:00 in 15-minute steps. Tap or focus a crossed-out time to see why it is unavailable."
         error={error}
       >
         <TimeField
@@ -37,6 +37,9 @@ function TimeFieldDemo() {
           pickerLabels={picker.pickerLabels}
           pickerLabel={picker.pickerLabel}
           validationMessages={picker.validationMessages}
+          disabledReason={(block) =>
+            block === '11:15' ? `11:15 · ${booked}` : `12:00–13:00 · ${lunch}`
+          }
           value={time}
           onChange={(event) => setTime(event.currentTarget.value)}
           clearLabel="Clear time"
