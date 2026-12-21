@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 const localImport = /(?:^|;)\s*@import\s*(?:url\(\s*)?(['"]?)(?:\.\/)?([\w-]+\.css)\1(?=[\s);])/gi;
 
-function stylesheetPath({ spec }) {
+export function stylesheetPath({ spec }) {
   return `components/${spec.replace(/\.md$/, '.css')}`;
 }
 

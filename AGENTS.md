@@ -79,7 +79,9 @@ sources. Keep generated files and local archives out of commits.
 
 Run `node tools/find-token.mjs --list` to see all public theme variables and their defaults.
 Use `node tools/find-token.mjs --component Card` to see the component's public CSS variables,
-their defaults and the theme tokens used in its stylesheet. Before changing a variable, run
+their defaults and the theme tokens used in its stylesheet. Add `--include-imports` to search
+directly and indirectly imported components and see the sources of each variable.
+Before changing a variable, run
 `node tools/find-component.mjs --token --s2g-surface` with its exact name to find components
 that use it directly in their own stylesheets. Run `node tools/find-component.mjs --imports PageHeader`
 to see which component stylesheets it loads directly and indirectly. Before editing Button's
