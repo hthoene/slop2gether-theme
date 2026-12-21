@@ -104,6 +104,7 @@ export function Topics() {
           { value: 'color', label: 'Color theory', group: 'Visual design' },
           { value: 'animation', label: 'Animation', group: 'Interaction', disabled: true },
           { value: 'motion', label: 'Motion design', group: 'Interaction' },
+          { value: 'viz', label: 'Data visualization', keywords: 'charts graphs' },
         ]}
         maxSelections={2}
         name="topics"
@@ -122,6 +123,10 @@ export function Topics() {
 For local filtering, pass the complete list with unique, nonempty option values. Keep `value`
 in selection order without duplicates. Reset it to `[]` to clear all choices. Read values with
 `formData.getAll('topics')`. Add FormField styles if using the wrapper.
+
+Add [local search keywords](combobox.md#search-local-options) to an option to match alternative
+names. Typing “charts” or “graphs” finds “Data visualization” above. Selecting it adds a chip
+with that label and submits `viz`. Selected options stay hidden until removed.
 
 Set `group` on initial or loaded options to [group suggestions](combobox.md#group-suggestions).
 Only groups with matching, unselected options appear. Arrow keys skip headings and disabled
