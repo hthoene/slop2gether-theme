@@ -355,14 +355,17 @@ const cards = [...componentCards, ...templateCards].map((card) => {
     React: example.react.join(' ').toLowerCase(),
   };
   const names = aliases[card.name] ?? [];
-  const importPaths = 'spec' in card ? Object.values(componentImportPaths(card.spec)) : [];
+  const exactTerms =
+    'spec' in card
+      ? [`${card.name}Props`.toLowerCase(), ...Object.values(componentImportPaths(card.spec))]
+      : [];
   const searchText = [card.name, ...names, card.selector, card.useWhen, ...variables]
     .join(' ')
     .toLowerCase();
   return {
     ...card,
     searchText,
-    importPaths,
+    exactTerms,
     code,
     variables,
     variablesWithImports,
@@ -483,7 +486,7 @@ function matchesSearch(card: Card, terms: string[], search: CodeSearch) {
   return terms.every(
     (term) =>
       card.searchText.includes(term) ||
-      card.importPaths.includes(term) ||
+      card.exactTerms.includes(term) ||
       HTML.includes(term) ||
       React.includes(term),
   );
@@ -803,10 +806,10 @@ function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
       <SearchField
         aria-label={
           enabled
-            ? `Search examples by name, import path, purpose, CSS class, CSS variable or ${formats} code`
-            : 'Search examples by name, import path, purpose, CSS class or CSS variable'
+            ? `Search examples by name, import path, props type, purpose, CSS class, CSS variable or ${formats} code`
+            : 'Search examples by name, import path, props type, purpose, CSS class or CSS variable'
         }
-        placeholder="Name, import path, purpose, CSS class or variable"
+        placeholder="Name, import path, props type, purpose, CSS class or variable"
         clearLabel="Clear example search"
         value={filters.query}
         onChange={(event) => filters.setQuery(event.target.value)}
