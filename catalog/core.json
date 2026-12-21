@@ -80,7 +80,7 @@
     },
     {
       "name": "FileInput",
-      "useWhen": "Choose one or more files and read their full names, even in a narrow form.",
+      "useWhen": "Drag and drop files or choose them with the system picker. Long names wrap in narrow forms.",
       "selector": ".s2g-file-input",
       "spec": "file-input.md"
     },

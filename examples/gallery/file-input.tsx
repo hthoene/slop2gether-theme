@@ -6,10 +6,9 @@ export function FileInputDemo() {
       <FormField label="Cover image" hint="Choose one image.">
         <FileInput accept="image/*" />
       </FormField>
-      <FormField label="Attachments" hint="Choose one or more files.">
-        <FileInput multiple />
+      <FormField label="Attachments" hint="Files stay on your device.">
+        <FileInput multiple dropLabel="Drop files here or choose files" />
       </FormField>
-      <p>Files stay on your device.</p>
       <div>
         <Button type="reset">Clear selections</Button>
       </div>
