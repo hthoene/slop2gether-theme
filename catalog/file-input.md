@@ -26,6 +26,7 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
   import {
     clearFileSelection,
     formatFileSize,
+    getDuplicateFileIndices,
     getFileCountError,
   } from '@slop2gether/theme/components/file-input.mjs';
 
@@ -73,6 +74,7 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
       clearAll.remove();
     }
     clearPreviews();
+    const duplicates = getDuplicateFileIndices(picker.files);
     names.replaceChildren(
       ...Array.from(picker.files, (file, index) => {
         const item = document.createElement('li');
@@ -101,6 +103,14 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
           remove.className = 's2g-button s2g-icon-button';
           remove.disabled = picker.disabled;
           remove.setAttribute('aria-label', `Remove ${file.name}`);
+          if (duplicates.has(index)) {
+            const hint = document.createElement('span');
+            hint.id = `${picker.id}-duplicate-${index}`;
+            hint.className = 's2g-file-duplicate';
+            hint.textContent = 'Possible duplicate';
+            details.append(hint);
+            remove.setAttribute('aria-describedby', hint.id);
+          }
           remove.textContent = '×';
           remove.addEventListener('click', () => removeFile(index));
           item.append(remove);
@@ -139,6 +149,14 @@ It returns an empty string within the limit and an instruction to remove the exc
 Pass a localized message as the third argument to override the instruction. Keep the status
 above the list so it stays visible even for long selections. Recheck all rules after picking,
 dropping, removing or resetting files. Set custom validity once with the first active error.
+
+## Possible duplicates
+
+For multiple selections, `getDuplicateFileIndices(files)` returns a set of zero-based positions
+for all files sharing the exact same name, byte size and `lastModified` timestamp, including
+the first match. Recompute it from the full list after each change. These metadata can match
+even when the contents differ. Show a hint on each matching row and let users choose which
+files to keep. Hints leave validity, file counts and form data unchanged.
 
 ## File sizes
 
@@ -232,6 +250,7 @@ export function Attachments() {
         name="attachments"
         multiple
         appendFiles
+        duplicateHint="Possible duplicate"
         clearAllLabel="Clear all attachments"
         previewImages
         showFileSize
@@ -259,6 +278,9 @@ localize their accessible names. The index starts at zero.
 With `multiple`, set `appendFiles` to add each new selection or drop after the existing files.
 The list keeps duplicate names in order. Limits, removal, `onChange` and form submission use
 the combined selection. By default, each new selection replaces the previous one.
+
+Pass a localized `duplicateHint` with `multiple` to flag possible duplicates. Omit it to
+disable the check. Hints update when files are added or removed, including with `appendFiles`.
 
 Pass a localized `clearAllLabel` to offer a single action for clearing all files in this field.
 The button appears only with `multiple` and a nonempty selection. Other form fields keep their

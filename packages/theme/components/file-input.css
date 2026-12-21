@@ -81,12 +81,17 @@
     }
   }
 
-  & .s2g-file-error {
+  & .s2g-file-error,
+  & .s2g-file-duplicate {
     display: block;
     color: var(--s2g-danger);
     font-size: var(--s2g-font-size-sm);
     font-weight: var(--s2g-weight-medium);
     white-space: normal;
+  }
+
+  & .s2g-file-duplicate {
+    color: var(--s2g-attention-text);
   }
 
   & > .s2g-file-error:not(:empty) {

@@ -26,7 +26,10 @@ export function FileInputDemo() {
       </FormField>
       <FormField
         label="Attachments"
-        hint={`Up to 3 PDF or PNG files, ${perFile} each and ${total} total. Files stay on your device.`}
+        hint={
+          `Up to 3 PDF or PNG files, ${perFile} each and ${total} total. ` +
+          'Add a file twice to see the duplicate hint. Files stay on your device.'
+        }
       >
         <FileInput
           {...sizeProps}
@@ -34,6 +37,7 @@ export function FileInputDemo() {
           name="attachments"
           multiple
           appendFiles
+          duplicateHint="Possible duplicate"
           clearAllLabel="Clear all attachments"
           previewImages
           dropLabel="Choose or drop files to add them to the list"

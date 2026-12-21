@@ -10,6 +10,7 @@ import {
 import {
   clearFileSelection,
   formatFileSize,
+  getDuplicateFileIndices,
   getFileCountError,
 } from '@slop2gether/theme/components/file-input.mjs';
 import { Button } from './button.js';
@@ -30,6 +31,7 @@ type FileValidation = {
 export type FileInputProps = FileValidation &
   Omit<ControlProps<'input'>, 'children' | 'type' | 'value' | 'defaultValue' | 'readOnly'> & {
     appendFiles?: boolean;
+    duplicateHint?: string;
     dropLabel?: string;
     previewImages?: boolean;
     showFileSize?: boolean;
@@ -190,13 +192,14 @@ function useFileValidation(
         .map((part) => part.trim())
         .filter(Boolean)
     : [];
+  const duplicates = rules.duplicateHint ? getDuplicateFileIndices(files) : undefined;
   const rows = files.map((file, index) => ({
     file,
     id: `${baseId}-file-${index}`,
     error: fileError(file, formats, rules),
+    hint: duplicates?.has(index) ? rules.duplicateHint : undefined,
   }));
-  const invalid = rows.filter((row) => row.error);
-  const first = invalid[0];
+  const first = rows.find((row) => row.error);
   const total = selectionTotal(files, rules, `${baseId}-total`);
   const countError = getFileCountError(files.length, rules.maxFiles, rules.fileCountError);
   const countId = `${baseId}-count`;
@@ -208,7 +211,10 @@ function useFileValidation(
     return () => field.setCustomValidity('');
   }, [input, message]);
 
-  const descriptions = [describedBy, ...invalid.map((row) => row.id)];
+  const descriptions = [describedBy];
+  for (const row of rows) {
+    if (row.error || row.hint) descriptions.push(row.id);
+  }
   if (countError) descriptions.push(countId);
   if (total.size || total.error) descriptions.push(total.id);
   return {
@@ -226,6 +232,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     onChange,
     onInput,
     appendFiles,
+    duplicateHint,
     previewImages,
     showFileSize,
     showTotalSize,
@@ -253,6 +260,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
     inputProps['aria-describedby'],
     {
       accept: props.accept,
+      duplicateHint: props.multiple ? duplicateHint : undefined,
       validateAccept,
       maxFiles: props.multiple ? maxFiles : undefined,
       fileCountError,
@@ -298,7 +306,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
         </Button>
       )}
       <ul role="list" aria-live="polite">
-        {rows.map(({ file, id, error }, index) => (
+        {rows.map(({ file, id, error, hint }, index) => (
           <li key={index}>
             {previewImages && file.type.startsWith('image/') && <ImagePreview file={file} />}
             <span id={id}>
@@ -311,9 +319,10 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
                   </bdi>
                 </>
               )}
-              {error && (
-                <span className="s2g-file-error" id={`${id}-error`}>
-                  {error}
+              {(error || hint) && (
+                <span id={`${id}-messages`}>
+                  {error && <span className="s2g-file-error">{error}</span>}
+                  {hint && <span className="s2g-file-duplicate">{hint}</span>}
                 </span>
               )}
             </span>
@@ -321,7 +330,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
               <IconButton
                 disabled={props.disabled}
                 label={removeLabel(file.name, index)}
-                aria-describedby={error ? `${id}-error` : undefined}
+                aria-describedby={error || hint ? `${id}-messages` : undefined}
                 onClick={(event) => removeFile(index, event.currentTarget)}
               >
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor">
