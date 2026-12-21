@@ -122,7 +122,7 @@
     },
     {
       "name": "ErrorSummary",
-      "useWhen": "List form errors after submission and jump to each field without losing edits.",
+      "useWhen": "List form errors after submission and jump to fields in collapsed sections without losing edits.",
       "selector": ".s2g-error-summary",
       "spec": "error-summary.md"
     },

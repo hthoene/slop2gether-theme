@@ -15,6 +15,13 @@ function focusField(event: MouseEvent<HTMLAnchorElement>, fieldId: string) {
   const field = event.currentTarget.ownerDocument.getElementById(fieldId);
   if (field) {
     event.preventDefault();
+    let section = field.closest('details');
+    while (section) {
+      if (!section.open && !section.querySelector(':scope > summary')?.contains(field)) {
+        section.open = true;
+      }
+      section = section.parentElement?.closest('details') ?? null;
+    }
     field.focus();
   }
 }
