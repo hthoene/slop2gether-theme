@@ -1,5 +1,8 @@
 import { forwardRef, useId, useState, type ChangeEvent, type FocusEvent } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { Button } from './button.js';
+import { Popover, type PopoverProps } from './popover.js';
+import { Slider } from './slider.js';
 
 export type ColorFieldProps = Pick<
   ControlProps<'input'>,
@@ -9,6 +12,8 @@ export type ColorFieldProps = Pick<
   value: string;
   onValueChange: (color: string) => void;
   pickerLabel?: string;
+  channelLabels?: readonly [string, string, string];
+  doneLabel?: string;
   hint?: string;
   formatError?: string;
 };
@@ -33,11 +38,65 @@ function useHexDraft(value: string, onValueChange: ColorFieldProps['onValueChang
   return { text: draft?.text ?? value, invalid: draft?.invalid, change, validate };
 }
 
+function replaceChannel(color: string, index: number, level: number) {
+  const offset = 1 + index * 2;
+  const hex = level.toString(16).padStart(2, '0');
+  return (color.slice(0, offset) + hex + color.slice(offset + 2)).toLowerCase();
+}
+
+type ColorPickerProps = Pick<
+  ColorFieldProps,
+  'value' | 'onValueChange' | 'channelLabels' | 'doneLabel'
+> & {
+  triggerProps: NonNullable<PopoverProps['triggerProps']>;
+};
+
+function ColorPicker({
+  value,
+  onValueChange,
+  triggerProps,
+  channelLabels = ['Red', 'Green', 'Blue'],
+  doneLabel = 'Done',
+}: ColorPickerProps) {
+  const panelId = useId();
+  const swatch = <span className="s2g-color-swatch" style={{ backgroundColor: value }} />;
+  return (
+    <Popover id={panelId} label={swatch} triggerProps={triggerProps}>
+      {channelLabels.map((label, index) => (
+        <Slider
+          key={index}
+          label={label}
+          max={255}
+          value={parseInt(value.slice(1 + index * 2, 3 + index * 2), 16)}
+          style={{
+            '--s2g-color-start': replaceChannel(value, index, 0),
+            '--s2g-color-end': replaceChannel(value, index, 255),
+          }}
+          disabled={triggerProps.disabled}
+          form={triggerProps.form}
+          onChange={(event) =>
+            onValueChange(replaceChannel(value, index, event.target.valueAsNumber))
+          }
+        />
+      ))}
+      <div className="s2g-color-preview">
+        {swatch}
+        <code dir="ltr">{value}</code>
+        <Button variant="primary" popoverTarget={panelId} popoverTargetAction="hide">
+          {doneLabel}
+        </Button>
+      </div>
+    </Popover>
+  );
+}
+
 function useColorField({
   label,
   value,
   onValueChange,
   pickerLabel = 'Choose color',
+  channelLabels,
+  doneLabel,
   hint = 'Pick a color or type #RRGGBB.',
   formatError = 'Use # followed by six digits (0–9, A–F).',
   className,
@@ -51,12 +110,17 @@ function useColorField({
   const { text, invalid, change, validate } = useHexDraft(value, onValueChange);
   const onChange = (event: ChangeEvent<HTMLInputElement>) => change(event.currentTarget.value);
   const picker = {
-    'aria-label': pickerLabel,
-    'aria-describedby': labelId,
-    disabled: props.disabled || props.readOnly,
-    form: props.form,
+    triggerProps: {
+      className: 's2g-color-trigger',
+      'aria-label': pickerLabel,
+      'aria-describedby': labelId,
+      disabled: props.disabled || props.readOnly,
+      form: props.form,
+    },
+    channelLabels,
+    doneLabel,
     value,
-    onChange,
+    onValueChange: change,
   };
   const input = {
     ...props,
@@ -82,12 +146,12 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(
       useColorField(props);
 
     return (
-      <div {...wrapper}>
+      <div {...wrapper} data-s2g-popover-anchor="">
         <label id={labelId} htmlFor={input.id}>
           {label}
         </label>
         <div className="s2g-color-inputs">
-          <input {...picker} className="s2g-text-field" type="color" />
+          <ColorPicker {...picker} />
           <input
             {...input}
             ref={ref}

@@ -1,7 +1,7 @@
 # Calendar
 
-Choose one day while keeping the month visible. Use [DateField](date-field.md) for a compact
-native input. Load the base and `components/calendar.css`. Use Gregorian `YYYY-MM-DD` strings
+Choose a single day or a date range across months. Use [DateField](date-field.md) for a compact
+input with a calendar popup. Load the base and `components/calendar.css`. Use Gregorian `YYYY-MM-DD` strings
 for dates and inclusive bounds (`0001-01-01` through `9999-12-31`, `min` ≤ `max`).
 
 ## React
@@ -44,6 +44,35 @@ export function Visit() {
   move a month (Shift for a year), clamping to the last day of shorter months.
   Arrow navigation stays within the bounds. Unavailable days inside them can receive
   focus. Click, tap, Enter or Space selects an available day.
+
+### Select a range
+
+Set `mode="range"` and supply the same `{ start, end }` shape as [DateRangeField](date-range-field.md).
+Use empty strings for missing dates. Keep the two dates visible in an output so users can
+check the selection even when one endpoint is in another month.
+
+```tsx
+import { useState } from 'react';
+import { Calendar } from '@slop2gether/react/calendar';
+
+export function Stay() {
+  const [dates, setDates] = useState({ start: '2028-02-25', end: '2028-03-04' });
+  return (
+    <>
+      <Calendar mode="range" label="Stay" value={dates} onValueChange={setDates} />
+      <output>
+        {dates.start} – {dates.end || 'Choose end date'}
+      </output>
+    </>
+  );
+}
+```
+
+- The first activation sets `start` and clears `end`. Browse freely, then select another
+  day to finish. Earlier dates swap the endpoints. Select the same day twice for a one-day
+  range. The next activation starts over. Use `defaultValue` for uncontrolled ranges.
+- A disabled day cannot be selected. If a range would cross one, the second day becomes
+  a new start. Keep `isDateDisabled` inexpensive as it checks intervening days on completion.
 
 ## HTML and JavaScript
 
@@ -97,3 +126,11 @@ Also set `disabled` on days with `outside: true` to enforce the bounds.
 Use `previous` and `next` for the month buttons' destination `date`, `label` and `disabled` state.
 For day keydowns, call `month.move(event.key, rtl, event.shiftKey)`. When it returns a date,
 prevent the default action, rebuild the month with that cursor and focus the active day.
+
+For ranges, set `aria-multiselectable="true"` on the grid. Import `nextCalendarRange` and
+`calendarRangePart` from the same module. Start with `range = { start: '', end: '' }`.
+On activation within bounds, assign `range = nextCalendarRange(range, date, isDateDisabled)`
+and update the output. For each day, use `calendarRangePart(range, date)` as the cell's
+`data-range` (`start`, `middle`, `end` or `single` for a pending start or one-day range).
+Mark all these cells `aria-selected="true"`. For an undefined result remove `data-range`
+and set `aria-selected="false"`.

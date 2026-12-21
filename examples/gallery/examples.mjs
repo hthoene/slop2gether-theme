@@ -1,6 +1,7 @@
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readExamples } from '../../packages/theme/bin/search.mjs';
+import { componentTokens } from '../../packages/theme/bin/tokens.mjs';
 import { components } from '../../tools/components.mjs';
 
 const suffix = '.example.tsx';
@@ -18,10 +19,14 @@ if (import.meta.main) {
     (name, index) => `import demo${index} from ${JSON.stringify('../' + name + '.example')};`,
   );
   const entries = names.map((name, index) => `${JSON.stringify(name)}: demo${index}`);
-  const snippets = Object.fromEntries(
-    components.map(({ name, spec }) => [
-      name,
-      readExamples(join(import.meta.dirname, '../../catalog', spec)),
+  const catalog = join(import.meta.dirname, '../../catalog');
+  const examples = Object.fromEntries(
+    components.map((component) => [
+      component.name,
+      {
+        ...readExamples(join(catalog, component.spec)),
+        variables: componentTokens(component, catalog),
+      },
     ]),
   );
   const dist = join(import.meta.dirname, 'dist');
@@ -32,7 +37,7 @@ if (import.meta.main) {
       "import type { Example } from '../gallery';",
       ...imports,
       `export const extraExamples: Record<string, Example> = { ${entries.join(', ')} };`,
-      `export const catalogExamples = ${JSON.stringify(snippets)};`,
+      `export const catalogExamples = ${JSON.stringify(examples)};`,
       '',
     ].join('\n'),
   );

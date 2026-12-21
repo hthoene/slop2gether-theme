@@ -23,6 +23,15 @@ button. Use Select for choosing a value and links for navigation. Load `base.css
     </button>
     <div id="draft-menu" role="menu" aria-labelledby="draft-actions" popover="auto">
       <button type="button" role="menuitem" tabindex="-1">Duplicate</button>
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        aria-haspopup="menu"
+        aria-expanded="false"
+      >
+        Export as
+      </button>
       <button type="button" role="menuitem" tabindex="-1" aria-disabled="true">Archive</button>
     </div>
   </div>
@@ -45,6 +54,19 @@ behavior in your application before exposing menu roles. React supplies it below
   command. Escape cancels. Tab and Shift+Tab close and continue from the button in page order.
   Respect focus moving to another control on outside interaction.
 
+## Submenus
+
+Keep common commands at the top level. Group related alternatives such as export formats under
+one menu item with `aria-haspopup="menu"`. Show only one level at a time in the same popover so
+no extra space is needed beside the trigger.
+
+- Click, tap, Enter, Space or Right opens the group and focuses its first command. Replace the
+  buttons, switch from `aria-labelledby` to `aria-label="Export as"` and start the new list with
+  `<button type="button" role="menuitem" tabindex="-1" data-back>Back</button>`.
+- Back, Left or Escape restores the previous list, its accessible name and focus on the opener.
+  Reverse Left and Right in right-to-left layouts. Arrow navigation includes Back.
+- Only a leaf runs a command. Tab or selecting a command closes all levels. Reopen at the root.
+
 ## React
 
 ```tsx
@@ -52,7 +74,7 @@ import { useState } from 'react';
 import { ActionMenu } from '@slop2gether/react/action-menu';
 
 export function DraftActions() {
-  const [copies, setCopies] = useState(0);
+  const [action, setAction] = useState('');
   return (
     <>
       <ActionMenu
@@ -60,17 +82,28 @@ export function DraftActions() {
         style={{ '--s2g-action-menu-width': '15rem' }}
         items={[
           { value: 'duplicate', label: 'Duplicate' },
-          { value: 'clear', label: 'Clear copies', disabled: copies === 0 },
+          {
+            value: 'export',
+            label: 'Export as',
+            children: [
+              { value: 'pdf', label: 'PDF document' },
+              { value: 'md', label: 'Markdown' },
+            ],
+          },
         ]}
-        onAction={(value) => setCopies(value === 'duplicate' ? copies + 1 : 0)}
+        onAction={setAction}
       />
-      <p role="status">Copies: {copies}</p>
+      <p role="status">Last command: {action}</p>
     </>
   );
 }
 ```
 
-Provide stable, unique item values. An empty list renders nothing. Set `disabled` on ActionMenu
+Provide stable, unique item values. Set `children` on an item to open a submenu. Use its
+`backLabel` to translate “Back”. Empty groups are unavailable. Omit `children` for direct
+commands and add shortcuts only to those commands.
+
+An empty list renders nothing. Set `disabled` on ActionMenu
 to disable the whole trigger. If a command removes the button, move focus to a logical successor.
 The ref, class and style target the wrapper. Adjust `--s2g-action-menu-width` there to override
 the default width of 13rem. Long labels wrap.

@@ -30,7 +30,8 @@ the button. Connect each trigger and panel once and call `disconnect()` before r
 </script>
 ```
 
-Use unique IDs and a browser with the Popover API. The native trigger exposes the expanded state.
+Use unique IDs and a browser with the Popover API. To align with a wider control,
+pass it as the optional third argument to `connectPopover`, as in [DateField](date-field.md). The native trigger exposes the expanded state.
 Keep the panel mounted after its trigger so hiding it preserves field values.
 
 ## React

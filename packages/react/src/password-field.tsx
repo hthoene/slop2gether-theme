@@ -1,6 +1,7 @@
 import {
   forwardRef,
   useEffect,
+  useId,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -12,9 +13,12 @@ import { TextField, type TextFieldProps } from './text-field.js';
 export type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'characterCount'> & {
   showLabel?: string;
   hideLabel?: string;
+  requirements?: readonly { label: string; test: (password: string) => boolean }[];
+  metLabel?: string;
+  pendingLabel?: string;
 };
 
-const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function usePasswordVisibility(disabled?: boolean) {
   const input = useRef<HTMLInputElement>(null);
@@ -28,7 +32,7 @@ function usePasswordVisibility(disabled?: boolean) {
     setVisible(!visible);
   }
 
-  useFocusEffect(() => {
+  useClientLayoutEffect(() => {
     if (!selection.current) return;
     const field = input.current!;
     field.focus();
@@ -39,12 +43,60 @@ function usePasswordVisibility(disabled?: boolean) {
   return { input, visible, toggle };
 }
 
+function usePasswordRequirements(
+  input: { readonly current: HTMLInputElement | null },
+  { requirements, metLabel = 'Met', pendingLabel = 'Pending', ...inputProps }: PasswordFieldProps,
+) {
+  const id = useId();
+  const { value, defaultValue, form, 'aria-describedby': description } = inputProps;
+  const controlled = value != null;
+  const [results, setResults] = useState(() =>
+    controlled ? undefined : requirements?.map(({ test }) => test(String(defaultValue ?? ''))),
+  );
+
+  useClientLayoutEffect(() => {
+    if (controlled || !requirements?.length) return;
+    const field = input.current!;
+    const owner = field.form;
+    const update = () => setResults(requirements.map(({ test }) => test(field.value)));
+    const reset = () => setTimeout(update, 0);
+    update();
+    field.addEventListener('input', update);
+    owner?.addEventListener('reset', reset);
+    return () => {
+      field.removeEventListener('input', update);
+      owner?.removeEventListener('reset', reset);
+    };
+  }, [input, controlled, requirements, form, defaultValue]);
+
+  if (!requirements?.length) return { inputProps, list: null };
+  inputProps['aria-describedby'] = description ? `${description} ${id}` : id;
+  const list = (
+    <ul className="s2g-password-requirements" id={id} role="list">
+      {requirements.map(({ label, test }, index) => {
+        const met = controlled ? test(String(value)) : (results?.[index] ?? false);
+        return (
+          <li key={label} data-met={met} aria-live="polite" aria-atomic="true">
+            <span aria-hidden="true" />
+            <span>
+              <bdi>{label}</bdi>
+              <span className="s2g-password-status"> {met ? metLabel : pendingLabel}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+  return { inputProps, list };
+}
+
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   function PasswordField(
     { showLabel = 'Show password', hideLabel = 'Hide password', ...props },
     ref,
   ) {
     const { input, visible, toggle } = usePasswordVisibility(props.disabled);
+    const { inputProps, list } = usePasswordRequirements(input, props);
     const label = visible ? hideLabel : showLabel;
     useImperativeHandle(ref, () => input.current!, []);
 
@@ -54,7 +106,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          {...props}
+          {...inputProps}
           ref={input}
           type={visible ? 'text' : 'password'}
         />
@@ -82,6 +134,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             {visible && <path d="M3 3l18 18" />}
           </svg>
         </Button>
+        {list}
       </div>
     );
   },

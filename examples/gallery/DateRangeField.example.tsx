@@ -9,6 +9,7 @@ function DateRangeFieldDemo() {
     <div className="field-demo">
       <DateRangeField
         legend="Reporting period"
+        hint="Type YYYY-MM-DD or choose each date from the calendar."
         startName="from"
         endName="to"
         value={range}

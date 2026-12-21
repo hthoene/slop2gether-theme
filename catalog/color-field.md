@@ -1,20 +1,59 @@
 # ColorField
 
-Choose an opaque RGB color by swatch or hex code. Load the base and
-`components/color-field.css`, which includes FormField and TextField styles.
+Pick any opaque RGB color in a themed [Popover](popover.md) or type a hex code.
+Try the [interactive form](../examples/gallery/ColorField.example.tsx). Load the theme or combine
+the base and `components/color-field.css`, which includes FormField, TextField, Popover and Slider.
+
+## HTML
 
 ```html
 <div data-s2g-theme="daylight">
-  <div class="s2g-form-field s2g-color-field">
+  <div class="s2g-form-field s2g-color-field" id="calendar-color" data-s2g-popover-anchor>
     <label id="calendar-label" for="calendar-hex">Calendar color</label>
     <div class="s2g-color-inputs">
-      <input
-        class="s2g-text-field"
-        type="color"
+      <button
+        type="button"
+        class="s2g-button s2g-color-trigger"
+        id="calendar-trigger"
         aria-label="Choose color"
         aria-describedby="calendar-label"
-        value="#168a73"
-      />
+        popovertarget="calendar-picker"
+      >
+        <span class="s2g-color-swatch"></span>
+      </button>
+      <div
+        class="s2g-popover"
+        id="calendar-picker"
+        popover="auto"
+        role="group"
+        aria-labelledby="calendar-trigger"
+      >
+        <label class="s2g-slider">
+          <span>Red</span><span aria-hidden="true"></span>
+          <input type="range" max="255" />
+        </label>
+        <label class="s2g-slider">
+          <span>Green</span><span aria-hidden="true"></span>
+          <input type="range" max="255" />
+        </label>
+        <label class="s2g-slider">
+          <span>Blue</span><span aria-hidden="true"></span>
+          <input type="range" max="255" />
+        </label>
+        <div class="s2g-color-preview">
+          <span class="s2g-color-swatch"></span>
+          <code dir="ltr"></code>
+          <button
+            type="button"
+            class="s2g-button"
+            data-variant="primary"
+            popovertarget="calendar-picker"
+            popovertargetaction="hide"
+          >
+            Done
+          </button>
+        </div>
+      </div>
       <input
         class="s2g-text-field"
         id="calendar-hex"
@@ -33,18 +72,55 @@ Choose an opaque RGB color by swatch or hex code. Load the base and
     </div>
   </div>
 </div>
+<script type="module">
+  import { connectPopover } from '@slop2gether/theme/components/popover.mjs';
+
+  const field = document.querySelector('#calendar-color');
+  const hex = field.querySelector('#calendar-hex');
+  const panel = field.querySelector('#calendar-picker');
+  const disconnect = connectPopover(field.querySelector('#calendar-trigger'), panel);
+  const sliders = [...panel.querySelectorAll('input')];
+  const message = field.querySelector('#calendar-message');
+  const hint = message.textContent;
+
+  function update(validate = false) {
+    const valid = hex.validity.valid;
+    const error = !valid && (validate || !/^(#[0-9a-f]{0,5})?$/i.test(hex.value));
+    hex.setAttribute('aria-invalid', String(error));
+    message.className = error ? 's2g-form-field-error' : 's2g-form-field-hint';
+    message.textContent = error ? 'Use # followed by six digits (0–9, A–F).' : hint;
+    if (!valid) return;
+
+    const color = hex.value;
+    panel.querySelector('code').textContent = color;
+    for (const swatch of field.querySelectorAll('.s2g-color-swatch')) {
+      swatch.style.backgroundColor = color;
+    }
+    sliders.forEach((slider, index) => {
+      const start = 1 + index * 2;
+      const before = color.slice(0, start);
+      const after = color.slice(start + 2);
+      slider.valueAsNumber = parseInt(color.slice(start, start + 2), 16);
+      slider.previousElementSibling.textContent = slider.value;
+      slider.style.setProperty('--s2g-color-start', before + '00' + after);
+      slider.style.setProperty('--s2g-color-end', before + 'ff' + after);
+    });
+  }
+
+  panel.addEventListener('input', () => {
+    hex.value = '#' + sliders.map((s) => s.valueAsNumber.toString(16).padStart(2, '0')).join('');
+    hex.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  hex.addEventListener('input', () => update());
+  hex.addEventListener('blur', () => update(true));
+  hex.addEventListener('invalid', () => update(true));
+  update();
+</script>
 ```
 
-- Tab to the swatch and use the browser's color picker, or Tab again to type a value.
-  Only the text field submits a value. Give each instance unique IDs.
-- In plain HTML, handle both `input` events. Copy a picked color to the text field. Update the
-  swatch only for a complete match, preserving typed case, focus and incomplete edits.
-- Flag malformed input immediately and unfinished input on blur or `invalid`. Set
-  `aria-invalid="true"` on the text field and switch the live message to `s2g-form-field-error`
-  with “Use # followed by six digits (0–9, A–F).” Restore the hint and remove the attribute
-  when corrected. The required pattern blocks invalid submissions.
-- Adjust `--s2g-color-picker-width` and `--s2g-color-field-gap` on the wrapper. The fields
-  wrap when space is tight. Disable both inputs together for an unavailable color.
+Use unique IDs and call `disconnect()` before removing the field. Only the hex input has a
+`name`. Its required pattern blocks invalid submissions. Disable the trigger and sliders for a
+read-only field, and disable the text input too for an unavailable field.
 
 ## React
 
@@ -60,9 +136,20 @@ export function CalendarColor() {
 ```
 
 Supply a valid `#RRGGBB` value. Only complete six-digit values reach `onValueChange`.
-The field keeps unfinished text until corrected, replaced by a picker choice or reset by a
-different `value`. Keep the field mounted to preserve unfinished edits across views.
-Localize `pickerLabel`, `hint` and `formatError` alongside `label`. The ref, `id`, `name` and focus
-handlers target the hex input. Both controls respect `form` and `disabled`. With `readOnly`,
-the text can still be copied and the picker is disabled. Apply `className` and `style` to
-customize the wrapper.
+Keep the field mounted to preserve unfinished edits across views. Localize `pickerLabel`,
+`channelLabels` (red, green, blue in order), `doneLabel`, `hint` and `formatError` alongside `label`.
+The ref, `id`, `name` and focus handlers target the hex input. The controls respect `form` and
+`disabled`. With `readOnly`, the text can still be copied and the picker is disabled.
+Apply `className` and `style` to customize the wrapper.
+
+## Interaction
+
+- Click, tap or press Enter or Space on the swatch. Tab to each channel and use arrow keys
+  for single steps or Home and End for 0 and 255. Drag or tap a track to change the color.
+- Changes apply immediately. Done, Escape and clicking or tapping outside close the picker
+  without submitting the form. Opening and closing alone preserves unfinished hex input.
+- Typing preserves letter case and previews the last complete color. Moving a slider or supplying
+  a different React `value` replaces the draft. Malformed input shows an error immediately,
+  unfinished input on blur or attempted submission.
+- Adjust `--s2g-color-picker-width` (swatch button), `--s2g-popover-width` (panel) and
+  `--s2g-color-field-gap` on the wrapper. The fields wrap when space is tight.

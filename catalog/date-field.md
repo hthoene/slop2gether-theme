@@ -1,33 +1,49 @@
 # DateField
 
-Use a native date input for a calendar day without a time or time zone. Load the base,
-`components/date-field.css` (includes TextField) and [FormField](form-field.md) styles.
+Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
+`components/date-field.css` (includes TextField, Calendar and Popover) and
+[FormField](form-field.md) styles.
 
 ```html
 <div data-s2g-theme="daylight">
   <div class="s2g-form-field">
     <label for="visit">Visit date</label>
-    <input
-      class="s2g-text-field s2g-date-field"
-      id="visit"
-      name="visit"
-      type="date"
-      min="2027-06-01"
-      max="2027-06-30"
-      aria-describedby="visit-hint"
-    />
-    <div class="s2g-form-field-hint" id="visit-hint">June 1–30, 2027</div>
+    <div class="s2g-date-control">
+      <input
+        class="s2g-text-field s2g-date-field"
+        id="visit"
+        name="visit"
+        placeholder="YYYY-MM-DD"
+        autocomplete="off"
+        value="2027-06-12"
+        min="2027-06-01"
+        max="2027-06-30"
+        aria-describedby="visit-hint"
+      />
+    </div>
+    <div class="s2g-form-field-hint" id="visit-hint">June 1–30, 2027 (YYYY-MM-DD)</div>
   </div>
 </div>
+<script type="module">
+  import { connectDateField } from '@slop2gether/theme/components/date-field.mjs';
+
+  const disconnect = connectDateField(document.querySelector('#visit'));
+</script>
 ```
 
-- Use `YYYY-MM-DD` strings for values and limits. The browser controls the displayed format,
-  calendar and keyboard shortcuts. Tab to the field and use the device's date controls.
-- Either limit can be omitted. Both endpoints are included. Keep `min` at or before `max`
-  and describe the available dates in the hint.
-- Leave the value empty for an optional date or add `required`. A typed date outside the
-  range fails native validation. Explain the correction with a linked error and `aria-invalid`.
-  Use `readonly` to submit a fixed date or `disabled` to exclude it from submission.
+- Type `YYYY-MM-DD` or activate the calendar button by click, tap, Enter or Space.
+  Alt+Down opens it from the input. Focus starts on the selected day or today, clamped
+  to the limits. Use arrows for days and weeks, Page Up/Down for months, Shift with
+  Page Up/Down for years and Home/End for week edges. Click, tap, Enter or Space selects.
+  Use Close calendar, Escape, Tab out or tap outside to keep even a partial draft.
+- Use real Gregorian dates from `0001-01-01` to `9999-12-31`. Optional `min` and `max`
+  include both endpoints. Keep `min` at or before `max`. Use `step` for intervals in days.
+  Invalid or incomplete dates block submission. Leave optional dates empty or set `required`.
+  Use `readonly` to submit a fixed date or `disabled` to exclude it.
+- In HTML connect once after mounting in a browser with the Popover API. The helper adds
+  the button and calendar and validates the text input on edits and form reset. After
+  programmatic changes call `validateDateField(input)` from the same module. Pass an optional
+  second argument to `connectDateField` for the button label. Call `disconnect()` on removal.
 
 ## React
 
@@ -44,4 +60,6 @@ export function VisitDate() {
 ```
 
 For controlled editing, pass `value` and store `event.currentTarget.value` in `onChange`,
-including the empty string when cleared. The ref and native attributes target the input.
+including partial drafts and the empty string. Only submit valid dates. The ref and native
+attributes target the text input. Read its string `value`. Set `lang` for the calendar locale,
+`pickerLabel` for the calendar button and `validationError` for an additional submission error.

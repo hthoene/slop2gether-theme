@@ -1,8 +1,9 @@
 # InlineEdit
 
 Use for a single text value with explicit save and cancel actions. Load the base and
-`components/inline-edit.css`, which includes [Button](button.md), [FormField](form-field.md)
-and [TextField](text-field.md). Adjust `--s2g-inline-edit-gap` locally for action spacing.
+`components/inline-edit.css`, which includes [Button](button.md), [FormField](form-field.md),
+[TextField](text-field.md) and [Textarea](textarea.md). Adjust `--s2g-inline-edit-gap` locally
+for action spacing.
 
 ## Saved value
 
@@ -54,21 +55,54 @@ and `aria-invalid` until validation fails.
 - **Focus** — Allow Tab to leave without saving or discarding. After saving or canceling,
   restore the saved view and focus Edit.
 
+## Multiline text
+
+Set `data-multiline="true"` on the group to place Edit below the saved paragraphs. While editing,
+replace the input with a textarea. Keep Enter for new lines and validate only on Save. Assign the
+draft to `textarea.value` and render the saved string with `textContent` in the same span as above.
+The span preserves line breaks and spaces.
+
+```html
+<div data-s2g-theme="daylight">
+  <div class="s2g-inline-edit" data-multiline="true" role="group" aria-label="Description">
+    <div class="s2g-form-field" aria-live="polite">
+      <label for="description">Description</label>
+      <textarea
+        class="s2g-textarea"
+        id="description"
+        data-auto-grow="true"
+        rows="4"
+        aria-describedby="description-hint"
+      ></textarea>
+      <div class="s2g-form-field-hint" id="description-hint">Press Enter for a new line.</div>
+    </div>
+    <div>
+      <button class="s2g-button" type="button" data-variant="primary">Save</button>
+      <button class="s2g-button" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+```
+
 ## React
+
+Pass `multiline` for an auto-growing textarea. Validate a trimmed copy if needed and save the
+original draft. Omit `multiline` for a single line where Enter saves.
 
 ```tsx
 import { useState } from 'react';
 import { InlineEdit } from '@slop2gether/react/inline-edit';
 
-export function TeamName() {
-  const [name, setName] = useState('Garden Club');
+export function Description() {
+  const [value, setValue] = useState('We grow herbs.\n\nJoin us on Saturdays.');
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   return (
     <InlineEdit
-      label="Team name"
-      value={name}
+      multiline
+      label="Description"
+      value={value}
       draft={draft}
       error={error}
       onDraftChange={(next) => {
@@ -76,8 +110,8 @@ export function TeamName() {
         setError(null);
       }}
       onSave={(next) => {
-        if (!next.trim()) return setError('Enter a team name.');
-        setName(next.trim());
+        if (!next.trim()) return setError('Enter a description.');
+        setValue(next);
         setDraft(null);
       }}
     />

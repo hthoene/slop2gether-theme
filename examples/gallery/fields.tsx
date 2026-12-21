@@ -57,7 +57,16 @@ export function FieldDemo({ type }: { type: keyof typeof fields }) {
         {type === 'TextField' ? (
           <TextField {...textProps} defaultValue="Studio notes" maxLength={20} characterCount />
         ) : type === 'PasswordField' ? (
-          <PasswordField {...textProps} autoComplete="new-password" defaultValue="Studio-42" />
+          <PasswordField
+            {...textProps}
+            autoComplete="new-password"
+            defaultValue="Studio-42"
+            requirements={[
+              { label: 'At least 12 characters', test: (value) => value.length >= 12 },
+              { label: 'A number', test: (value) => /[0-9]/.test(value) },
+              { label: 'A punctuation mark', test: (value) => /\p{P}/u.test(value) },
+            ]}
+          />
         ) : type === 'Textarea' ? (
           <Textarea
             {...textProps}

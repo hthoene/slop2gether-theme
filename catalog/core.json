@@ -56,7 +56,7 @@
     },
     {
       "name": "ActionMenu",
-      "useWhen": "Group less frequent actions behind a single button.",
+      "useWhen": "Group less frequent actions behind a button, with optional submenus for related commands.",
       "selector": ".s2g-action-menu",
       "spec": "action-menu.md"
     },
@@ -68,7 +68,7 @@
     },
     {
       "name": "PasswordField",
-      "useWhen": "Show or hide a password while typing without losing your place.",
+      "useWhen": "Show or hide a password and optionally check requirements as you type.",
       "selector": ".s2g-password-field",
       "spec": "password-field.md"
     },
@@ -80,7 +80,7 @@
     },
     {
       "name": "FileInput",
-      "useWhen": "Drag and drop files or choose them with the system picker. Check format and size limits and remove individual files.",
+      "useWhen": "Choose or drop files, preview images locally, check format and size limits and remove individual files.",
       "selector": ".s2g-file-input",
       "spec": "file-input.md"
     },

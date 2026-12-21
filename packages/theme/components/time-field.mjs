@@ -1,0 +1,259 @@
+import { connectPopover } from './popover.mjs';
+
+const hour = 3600000;
+const minute = 60000;
+const second = 1000;
+const day = 24 * hour;
+const units = [hour, minute, second, 1];
+
+function parse(text) {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.(\d{1,3}))?)?$/.exec(text);
+  if (!match) return null;
+  const [, hours, minutes, seconds = '0', fraction = ''] = match;
+  return hours * hour + minutes * minute + seconds * second + Number(fraction.padEnd(3, '0'));
+}
+
+function digits(value, width = 2) {
+  return String(value).padStart(width, '0');
+}
+
+function format(time, precision) {
+  const hours = digits(Math.floor(time / hour));
+  const minutes = digits(Math.floor((time % hour) / minute));
+  const seconds = digits(Math.floor((time % minute) / second));
+  const fraction = precision === 1 ? '.' + digits(time % second, 3) : '';
+  return hours + ':' + minutes + (precision < minute ? ':' + seconds + fraction : '');
+}
+
+function constraints(input) {
+  const min = parse(input.min) ?? 0;
+  const max = parse(input.max) ?? day - 1;
+  const ranges =
+    min <= max
+      ? [[min, max]]
+      : [
+          [min, day - 1],
+          [0, max],
+        ];
+  const base = parse(input.min) ?? parse(input.dataset.s2gStepBase ?? input.defaultValue) ?? 0;
+  const step = input.step === 'any' ? 1 : Math.round(Number(input.step) * second) || minute;
+  const stride = step > 0 && Number.isFinite(step) ? step : minute;
+
+  // Intersect a column option with the step grid, including ranges across midnight.
+  function nearest(target, start = 0, end = day - 1) {
+    let best = null;
+    for (const [low, high] of ranges) {
+      const first = Math.ceil((Math.max(start, low) - base) / stride);
+      const last = Math.floor((Math.min(end, high) - base) / stride);
+      if (first > last) continue;
+      const index = Math.max(first, Math.min(last, Math.round((target - base) / stride)));
+      const value = base + index * stride;
+      if (best === null || Math.abs(target - value) < Math.abs(target - best)) best = value;
+    }
+    return best;
+  }
+
+  return { ranges, nearest, min, stride };
+}
+
+export function validateTime(input) {
+  const { ranges, nearest, stride } = constraints(input);
+  const time = parse(input.value);
+  let error = '';
+  if (input.value && time === null) error = 'Enter a time in 24-hour format, such as 09:30.';
+  else if (time !== null && !ranges.some(([low, high]) => time >= low && time <= high)) {
+    if (!input.max) error = 'Choose a time at or after ' + input.min + '.';
+    else if (!input.min) error = 'Choose a time at or before ' + input.max + '.';
+    else error = 'Choose a time from ' + input.min + ' to ' + input.max + '.';
+  } else if (time !== null && time !== nearest(time)) {
+    error = 'Choose a time in ' + stride / second + '-second steps.';
+  }
+  input.setCustomValidity(error);
+}
+
+function commit(input, value) {
+  if (input.readOnly || input.matches(':disabled') || input.value === value) return;
+  input.setRangeText(value, 0, input.value.length, 'end');
+  const Event = input.ownerDocument.defaultView.Event;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function navigate(event) {
+  const list = event.currentTarget;
+  const button = event.target;
+  const next = {
+    ArrowDown: button.nextElementSibling,
+    ArrowUp: button.previousElementSibling,
+    Home: list.firstElementChild,
+    End: list.lastElementChild,
+  }[event.key];
+  if (next === undefined) return;
+  event.preventDefault();
+  next?.focus();
+  next?.click();
+}
+
+function createColumn(doc, label) {
+  const column = doc.createElement('div');
+  const heading = doc.createElement('span');
+  heading.textContent = label;
+  const list = doc.createElement('div');
+  list.setAttribute('role', 'group');
+  list.setAttribute('aria-label', label);
+  list.onkeydown = navigate;
+  column.append(heading, list);
+  return column;
+}
+
+function populate(list, index, time, nearest, choose) {
+  const unit = units[index];
+  const cycle = units[index - 1] ?? day;
+  const base = time - (time % cycle);
+  const options = [];
+  for (let start = base; start < base + cycle; start += unit) {
+    if (nearest(start, start, start + unit - 1) === null) continue;
+    const button = list.ownerDocument.createElement('button');
+    button.type = 'button';
+    button.textContent = digits((start - base) / unit, unit === 1 ? 3 : 2);
+    button.onclick = () => choose(start, index);
+    options.push(button);
+  }
+  list.replaceChildren(...options);
+}
+
+function mark(list, selected) {
+  for (const button of list.children) {
+    const active = Number(button.textContent) === selected;
+    button.tabIndex = active ? 0 : -1;
+    button.setAttribute('aria-pressed', String(active));
+  }
+}
+
+function precision(input, time, stride) {
+  if (time % second || input.value.includes('.') || input.min.includes('.')) return 1;
+  if (input.step !== 'any' && stride % second) return 1;
+  if (time % minute || stride % minute || input.value.length > 5) return second;
+  return minute;
+}
+
+function centerSelection(list) {
+  const button = list.querySelector('[aria-pressed=true]');
+  list.scrollTop = button.offsetTop - (list.clientHeight - button.offsetHeight) / 2;
+}
+
+function createPicker(panel, last) {
+  const doc = panel.ownerDocument;
+  const columns = doc.createElement('div');
+  const labels = ['Hours', 'Minutes', 'Seconds', 'ms'];
+  const lists = labels.slice(0, units.indexOf(last) + 1).map((label) => {
+    const column = createColumn(doc, label);
+    columns.append(column);
+    return column.lastElementChild;
+  });
+  const apply = doc.createElement('button');
+  apply.type = 'button';
+  apply.className = 's2g-button';
+  apply.dataset.variant = 'primary';
+  panel.replaceChildren(columns, apply);
+  return { lists, apply };
+}
+
+function showPicker(input, panel) {
+  const { min, nearest, stride } = constraints(input);
+  let time = nearest(parse(input.value) ?? min);
+  if (time === null) {
+    panel.textContent = 'No times available.';
+    return;
+  }
+  const last = precision(input, time, stride);
+  const { lists, apply } = createPicker(panel, last);
+
+  function choose(start, changed) {
+    const unit = units[changed];
+    time = nearest(start + (time % unit), start, start + unit - 1);
+    render(changed);
+  }
+
+  function render(changed) {
+    lists.forEach((list, index) => {
+      if (index < changed) return;
+      if (index > changed) populate(list, index, time, nearest, choose);
+      const cycle = units[index - 1] ?? day;
+      mark(list, Math.floor((time % cycle) / units[index]));
+      if (index > changed && changed >= 0) centerSelection(list);
+    });
+    apply.textContent = 'Set ' + format(time, last);
+  }
+  apply.onclick = () => {
+    panel.hidePopover();
+    commit(input, format(time, last));
+  };
+  render(-1);
+  panel.ownerDocument.defaultView.requestAnimationFrame(() => {
+    if (panel.matches(':popover-open')) lists.forEach(centerSelection);
+  });
+}
+
+function stepTime(input, event) {
+  if (input.readOnly || event.isComposing || event.defaultPrevented) return;
+  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+  event.preventDefault();
+  const { min, nearest, stride, ranges } = constraints(input);
+  const current = parse(input.value);
+  const up = event.key === 'ArrowUp';
+  const delta = input.step === 'any' ? second : 1;
+  let next = nearest(min);
+  if (current !== null) {
+    const wraps = ranges.length > 1;
+    const max = ranges.at(-1)[1];
+    if (up) {
+      next = nearest(current + delta, current + delta, wraps && current >= min ? day - 1 : max);
+      if (next === null && wraps && current >= min) next = nearest(0, 0, max);
+    } else {
+      next = nearest(current - delta, wraps && current <= max ? 0 : min, current - delta);
+      if (next === null && wraps && current <= max) next = nearest(day - 1, min);
+    }
+  }
+  if (next !== null) commit(input, format(next, precision(input, next, stride)));
+}
+
+export function connectTimeField(input, trigger, panel) {
+  const disconnect = connectPopover(trigger, panel);
+  function open(event) {
+    if (event.newState !== 'open') return;
+    if (input.readOnly || input.matches(':disabled')) return event.preventDefault();
+    showPicker(input, panel);
+  }
+  const step = (event) => stepTime(input, event);
+  function edit(event) {
+    if (
+      !event.isComposing &&
+      event.inputType === 'insertText' &&
+      input.selectionStart === input.value.length
+    ) {
+      const match = /^(\d\d(?::\d\d)?)(\d)$/.exec(input.value);
+      if (match) input.setRangeText(':', match[1].length, match[1].length, 'preserve');
+    }
+    validateTime(input);
+  }
+  const reset = () =>
+    input.ownerDocument.defaultView.queueMicrotask(() => {
+      if (panel.matches(':popover-open')) panel.hidePopover();
+      validateTime(input);
+    });
+  const form = input.form;
+  validateTime(input);
+  panel.addEventListener('beforetoggle', open);
+  input.addEventListener('input', edit);
+  input.addEventListener('keydown', step);
+  form?.addEventListener('reset', reset);
+  return () => {
+    disconnect();
+    input.setCustomValidity('');
+    panel.removeEventListener('beforetoggle', open);
+    input.removeEventListener('input', edit);
+    input.removeEventListener('keydown', step);
+    form?.removeEventListener('reset', reset);
+  };
+}

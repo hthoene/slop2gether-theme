@@ -6,14 +6,15 @@ Use a masked input with a button to reveal and hide the password. Load the base,
 ```html
 <div data-s2g-theme="daylight">
   <div class="s2g-form-field">
-    <label for="account-password">Password</label>
+    <label for="account-password">New password</label>
     <div class="s2g-password-field">
       <input
         class="s2g-text-field"
         id="account-password"
         name="password"
         type="password"
-        autocomplete="current-password"
+        autocomplete="new-password"
+        aria-describedby="password-requirements"
         autocapitalize="none"
         autocorrect="off"
         spellcheck="false"
@@ -38,6 +39,16 @@ Use a masked input with a button to reveal and hide the password. Load the base,
           <path d="M3 3l18 18" visibility="hidden" />
         </svg>
       </button>
+      <ul class="s2g-password-requirements" id="password-requirements" role="list">
+        <li data-met="false" aria-live="polite" aria-atomic="true">
+          <span aria-hidden="true"></span>
+          <span>At least 12 characters <span class="s2g-password-status">Pending</span></span>
+        </li>
+        <li data-met="false" aria-live="polite" aria-atomic="true">
+          <span aria-hidden="true"></span>
+          <span>A number <span class="s2g-password-status">Pending</span></span>
+        </li>
+      </ul>
     </div>
   </div>
 </div>
@@ -57,11 +68,29 @@ Use a masked input with a button to reveal and hide the password. Load the base,
     password.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
   });
   toggle.hidden = false;
+
+  const rules = document.getElementById('password-requirements').children;
+  function showResult(rule, met) {
+    if (rule.dataset.met === String(met)) return;
+    rule.dataset.met = String(met);
+    rule.querySelector('.s2g-password-status').textContent = met ? 'Met' : 'Pending';
+  }
+  function checkPassword() {
+    showResult(rules[0], password.value.length >= 12);
+    showResult(rules[1], /[0-9]/.test(password.value));
+  }
+  checkPassword();
+  password.addEventListener('input', checkPassword);
+  password.form?.addEventListener('reset', () => setTimeout(checkPassword, 0));
 </script>
 ```
 
 - **Editing** — Start masked. Use `autocomplete="current-password"` for sign-in and
   `new-password` for creation or replacement. Allow paste and password managers.
+- **Requirements** — For a new password, match the labels and checks to the application's rules.
+  A check mark means met and an empty circle means pending. Keep the text status in sync for
+  screen readers. Append the list ID to any existing `aria-describedby` IDs. Omit the list,
+  its ID reference and checks for sign-in. The list is guidance only. Keep validation in the app.
 - **Interaction** — Tap the button or Tab to it and press Space or Enter. Restore focus, caret
   and selection on the same input so typing can continue. Keep Enter in the input available
   for form submission.
@@ -77,12 +106,14 @@ Use a masked input with a button to reveal and hide the password. Load the base,
 ```tsx
 import { FormField, PasswordField } from '@slop2gether/react';
 
-<FormField label="Current password">
+<FormField label="New password">
   <PasswordField
     name="password"
-    autoComplete="current-password"
-    showLabel="Show current password"
-    hideLabel="Hide current password"
+    autoComplete="new-password"
+    requirements={[
+      { label: 'At least 12 characters', test: (value) => value.length >= 12 },
+      { label: 'A number', test: (value) => /[0-9]/.test(value) },
+    ]}
   />
 </FormField>;
 ```
@@ -90,3 +121,7 @@ import { FormField, PasswordField } from '@slop2gether/react';
 The ref, native attributes and handlers target the input. Supply `value` with `onChange` for
 controlled editing. Changing visibility leaves the value untouched. The button labels default
 to “Show password” and “Hide password”.
+
+Pass `requirements` as a list of unique labels and synchronous tests of the current value.
+Omit it or pass an empty list to hide the checklist. Localize the status text with `metLabel`
+and `pendingLabel` (defaults “Met” and “Pending”). Keep passwords out of labels and messages.

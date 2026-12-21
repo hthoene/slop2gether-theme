@@ -111,15 +111,18 @@
   & [role='option'] {
     cursor: pointer;
 
-    &:hover {
-      background: var(--s2g-surface-sunken);
+    &:not([aria-selected='true']):hover {
+      background: color-mix(in srgb, currentColor 12%, var(--s2g-surface-raised));
     }
 
     &[aria-selected='true'] {
-      background: var(--s2g-accent-soft);
-      color: var(--s2g-accent-text);
-      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
-      outline-offset: calc(-1 * var(--s2g-focus-width));
+      background: var(--s2g-primary-hover);
+      color: var(--s2g-on-primary);
+
+      @media (forced-colors: active) {
+        outline: var(--s2g-focus-width) solid currentColor;
+        outline-offset: calc(-1 * var(--s2g-focus-width));
+      }
     }
   }
 }

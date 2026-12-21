@@ -1,0 +1,6 @@
+{
+  "name": "LineChart",
+  "useWhen": "Show a trend over time for one series and read each timestamp and value.",
+  "selector": ".s2g-line-chart",
+  "spec": "line-chart.md"
+}
