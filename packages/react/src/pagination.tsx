@@ -1,4 +1,12 @@
-import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { connectPageNumbers } from '@slop2gether/theme/components/pagination.mjs';
 import { classes, type ControlProps } from './control.js';
 
@@ -10,6 +18,7 @@ export type PaginationProps = Omit<ControlProps<'nav'>, 'children'> & {
   pageCount: number;
   onPageChange: (page: number) => void;
   showPageNumbers?: boolean;
+  pageHref?: (page: number) => string;
   pageLabel?: (page: number) => string;
   labels?: Partial<Record<Direction | 'page', string>> & {
     rangeError?: (pageCount: number) => string;
@@ -97,30 +106,75 @@ function pageItems(page: number, count: number) {
   return [1, 'start', page - 1, page, page + 1, 'end', count];
 }
 
+type PageControlProps = Pick<PaginationProps, 'pageHref' | 'onPageChange'> & {
+  target: number;
+  label: string;
+  current?: boolean;
+  unavailable?: boolean;
+  children: ReactNode;
+};
+
+function PageControl({
+  target,
+  label,
+  current,
+  unavailable,
+  children,
+  pageHref,
+  onPageChange,
+}: PageControlProps) {
+  const props = {
+    'aria-label': label,
+    'aria-current': current ? ('page' as const) : undefined,
+    'aria-disabled': unavailable,
+    children,
+  };
+
+  function activate() {
+    if (!current && !unavailable) onPageChange(target);
+  }
+
+  if (!pageHref) return <button {...props} type="button" onClick={activate} />;
+  return (
+    <a
+      {...props}
+      href={unavailable ? undefined : pageHref(target)}
+      role={unavailable ? 'link' : undefined}
+      tabIndex={unavailable ? 0 : undefined}
+      onClick={(event) => {
+        if (event.defaultPrevented || event.button !== 0) return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        activate();
+      }}
+    />
+  );
+}
+
 function PageNumbers({
   page,
   pageCount,
   onPageChange,
+  pageHref,
   pageLabel = (number) => `Page ${number}`,
-}: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange' | 'pageLabel'>) {
+}: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange' | 'pageHref' | 'pageLabel'>) {
   const pages = useRef<HTMLSpanElement>(null);
-  useClientLayoutEffect(() => connectPageNumbers(pages.current!), []);
+  useClientLayoutEffect(() => connectPageNumbers(pages.current!), [!!pageHref]);
   return (
     <span ref={pages} className="s2g-pagination-pages">
       <span>
         {pageItems(page, pageCount).map((item) =>
           typeof item === 'number' ? (
-            <button
+            <PageControl
               key={item}
-              type="button"
-              aria-current={item === page ? 'page' : undefined}
-              aria-label={pageLabel(item)}
-              onClick={() => {
-                if (item !== page) onPageChange(item);
-              }}
+              target={item}
+              current={item === page}
+              label={pageLabel(item)}
+              pageHref={pageHref}
+              onPageChange={onPageChange}
             >
               {item}
-            </button>
+            </PageControl>
           ) : (
             <span key={item} aria-hidden="true">
               …
@@ -133,23 +187,32 @@ function PageNumbers({
 }
 
 export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagination(
-  { page, pageCount, onPageChange, labels, showPageNumbers, pageLabel, className, ...props },
+  {
+    page,
+    pageCount,
+    onPageChange,
+    labels,
+    showPageNumbers,
+    pageLabel,
+    pageHref,
+    className,
+    ...props
+  },
   ref,
 ) {
   if (!Number.isSafeInteger(pageCount) || pageCount < 2) return null;
   const current = Number.isSafeInteger(page) ? Math.min(pageCount, Math.max(1, page)) : 1;
 
-  function button(direction: Direction, target: number) {
+  function arrow(direction: Direction, target: number) {
     const unavailable = target < 1 || target > pageCount || target === current;
     const edge = direction === 'first' || direction === 'last';
     return (
-      <button
-        type="button"
-        aria-label={labels?.[direction] ?? defaults[direction]}
-        aria-disabled={unavailable}
-        onClick={() => {
-          if (!unavailable) onPageChange(target);
-        }}
+      <PageControl
+        target={target}
+        unavailable={unavailable}
+        label={labels?.[direction] ?? defaults[direction]}
+        pageHref={pageHref}
+        onPageChange={onPageChange}
       >
         <svg
           aria-hidden="true"
@@ -163,20 +226,21 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
           <path d="M6 3.5 10.5 8 6 12.5" />
           {edge && <path d="M14 3.5v9" />}
         </svg>
-      </button>
+      </PageControl>
     );
   }
 
   return (
     <nav {...props} className={classes('s2g-pagination', className)} ref={ref}>
-      {button('first', 1)}
-      {button('previous', current - 1)}
+      {arrow('first', 1)}
+      {arrow('previous', current - 1)}
       {showPageNumbers && (
         <PageNumbers
           page={current}
           pageCount={pageCount}
           onPageChange={onPageChange}
           pageLabel={pageLabel}
+          pageHref={pageHref}
         />
       )}
       <PageNumber
@@ -185,8 +249,8 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
         onPageChange={onPageChange}
         labels={labels}
       />
-      {button('next', current + 1)}
-      {button('last', pageCount)}
+      {arrow('next', current + 1)}
+      {arrow('last', pageCount)}
     </nav>
   );
 });
