@@ -84,8 +84,9 @@ function TreeViewDemo() {
   return (
     <Stack gap="small">
       <Typography variant="caption">
-        Search for “cover” to find both photos or “winter cover” to find the archived one. Click a
-        folder or press Enter to toggle it. Counts show unread comments.
+        Collapse all folders, then choose “Show selection” to return to the selected file. Search
+        for “cover” to find both photos or “winter cover” for the archived one. Counts show unread
+        comments.
       </Typography>
       <TreeView
         aria-label="Newsletter files"
@@ -93,6 +94,7 @@ function TreeViewDemo() {
         searchMode="path"
         clearLabel="Clear file search"
         expansionControls
+        revealSelectionLabel="Show selection"
         items={issues}
         expandedIds={expanded}
         onExpansionChange={setExpanded}

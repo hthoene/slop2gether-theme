@@ -128,6 +128,7 @@ function FileTree() {
       searchLabel="Search files and folders"
       searchMode="path"
       expansionControls
+      revealSelectionLabel="Show selection"
       items={[
         {
           id: 'art',
@@ -169,6 +170,11 @@ query returns to the latest controlled or internally stored set.
 
 Set `expansionControls` to show both actions. Use `expandAllLabel` and `collapseAllLabel`
 to translate their labels. The actions work with or without a search field.
+
+Pass `revealSelectionLabel` to add a button with that label, independently of `expansionControls`.
+It opens only the selected item's closed ancestors, focuses the item and scrolls its row into
+view. It keeps the selection, search text and other open branches. The button is disabled
+when the selection is missing, unselectable or filtered out.
 
 Supply `searchLabel` to enable the search field. The default `searchMode="name"` looks
 for the whole trimmed query in each name. Use `searchMode="path"` to match and highlight

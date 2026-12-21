@@ -1,7 +1,8 @@
 import { forwardRef, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   useTreeExpansion,
-  visibleTarget,
+  useTreeSelection,
+  focusRow,
   type TreeViewItem,
   type TreeExpansionOptions,
 } from './tree-expansion.js';
@@ -17,6 +18,7 @@ export type { TreeViewItem };
 type TreeOptions = TreeExpansionOptions & {
   expandAllLabel?: string;
   collapseAllLabel?: string;
+  revealSelectionLabel?: string;
   clearLabel?: string;
   formatResults?: (count: number) => string;
   defaultSelectedId?: string;
@@ -65,8 +67,7 @@ function navigate(event: KeyboardEvent<HTMLLIElement>, item: TreeViewItem, state
   else return;
 
   event.preventDefault();
-  next?.focus({ preventScroll: true });
-  next?.firstElementChild?.scrollIntoView({ block: 'nearest' });
+  focusRow(next);
 }
 
 type TreeState = ReturnType<typeof useTreeState>;
@@ -83,6 +84,7 @@ function renderItems(items: readonly TreeViewItem[], state: TreeState, depth = 0
     return (
       <li
         key={id}
+        ref={state.selected === id ? state.selectedRow : undefined}
         role="treeitem"
         data-id={id}
         onKeyDown={(event) => navigate(event, item, state)}
@@ -124,6 +126,7 @@ function useTreeState({
   expansionControls,
   expandAllLabel = 'Expand all',
   collapseAllLabel = 'Collapse all',
+  revealSelectionLabel,
   searchLabel,
   searchMode,
   clearLabel,
@@ -136,6 +139,10 @@ function useTreeState({
   onSelectionChange,
   ...listProps
 }: TreeViewProps) {
+  const [selection, setSelection] = useState(defaultSelectedId);
+  const [focus, setFocus] = useState<string>();
+  const search = useRef({ prefix: '', time: 0 });
+  const selected = selectedId === undefined ? selection : selectedId;
   const view = useTreeExpansion({
     items,
     defaultExpandedIds,
@@ -145,17 +152,8 @@ function useTreeState({
     searchMode,
     expansionControls,
   });
-  const { expanded, filter } = view;
-  const [selection, setSelection] = useState(defaultSelectedId);
-  const [focus, setFocus] = useState<string>();
-  const search = useRef({ prefix: '', time: 0 });
-
-  const selected = selectedId === undefined ? selection : selectedId;
-  const firstMatch = filter?.matches.values().next().value;
-  const showMatch = filter && (selected == null || !filter.matches.has(selected));
-  const target = focus ?? (showMatch ? firstMatch : selected);
-  const visible = target == null ? undefined : visibleTarget(items, expanded, target);
-  const tabStop = visible ?? items[0]?.id;
+  const targets = useTreeSelection(items, view, selected, focus);
+  const { filter } = view;
 
   function activate(item: TreeViewItem) {
     if (item.selectable === false) {
@@ -171,13 +169,14 @@ function useTreeState({
     items,
     listProps,
     selected,
-    tabStop,
     activate,
     search,
     setFocus,
     ...view,
+    ...targets,
     expandAllLabel,
     collapseAllLabel,
+    revealSelectionLabel,
     searchLabel,
     clearLabel,
     formatResults,
@@ -211,24 +210,33 @@ function TreeSearch({ state, label }: { state: TreeState; label: string }) {
 }
 
 function TreeActions({ state }: { state: TreeState }) {
-  const branches = state.filter?.branches ?? state.branches;
-  if (!branches) return null;
-  const ids = Array.from(branches);
+  const { revealSelection, revealSelectionLabel } = state;
+  const ids = state.branches?.size ? Array.from(state.filter?.branches ?? state.branches) : null;
+  if (!ids && !revealSelectionLabel) return null;
 
   return (
     <div className="s2g-tree-actions">
-      <Button
-        disabled={ids.every((id) => state.expanded.has(id))}
-        onClick={(event) => state.changeAll(event.currentTarget, true)}
-      >
-        {state.expandAllLabel}
-      </Button>
-      <Button
-        disabled={!ids.some((id) => state.expanded.has(id))}
-        onClick={(event) => state.changeAll(event.currentTarget, false)}
-      >
-        {state.collapseAllLabel}
-      </Button>
+      {ids && (
+        <>
+          <Button
+            disabled={ids.every((id) => state.expanded.has(id))}
+            onClick={(event) => state.changeAll(event.currentTarget, true)}
+          >
+            {state.expandAllLabel}
+          </Button>
+          <Button
+            disabled={!ids.some((id) => state.expanded.has(id))}
+            onClick={(event) => state.changeAll(event.currentTarget, false)}
+          >
+            {state.collapseAllLabel}
+          </Button>
+        </>
+      )}
+      {revealSelectionLabel && (
+        <Button disabled={!revealSelection} onClick={revealSelection}>
+          {revealSelectionLabel}
+        </Button>
+      )}
     </div>
   );
 }
@@ -269,7 +277,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
       {renderItems(state.items, state)}
     </ul>
   );
-  if (!state.searchLabel && !state.branches?.size) return tree;
+  if (!state.searchLabel && !state.branches?.size && !state.revealSelectionLabel) return tree;
   return (
     <div className="s2g-tree-search">
       {state.searchLabel && (
@@ -278,7 +286,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
           <div role="status">{state.filter && state.formatResults(state.filter.matches.size)}</div>
         </>
       )}
-      {!!state.branches?.size && <TreeActions state={state} />}
+      <TreeActions state={state} />
       {tree}
     </div>
   );
