@@ -1,0 +1,66 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(50%);
+  align-items: baseline;
+  gap: var(--s2g-space-2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--s2g-weight-medium);
+
+  & > strong {
+    color: var(--s2g-accent-text);
+    font-weight: var(--s2g-weight-semibold);
+    text-align: end;
+  }
+
+  & > small {
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+
+    &:last-child {
+      text-align: end;
+    }
+  }
+
+  & > meter {
+    grid-column: 1 / -1;
+    appearance: none;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: var(--s2g-meter-height, var(--s2g-space-2));
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--s2g-radius-pill);
+    background: var(--s2g-meter-track, var(--s2g-border-strong));
+    color: var(--s2g-meter-fill, var(--s2g-accent-text));
+
+    &::-webkit-meter-bar {
+      border: 0;
+      background: transparent;
+    }
+
+    &::-webkit-meter-optimum-value,
+    &::-webkit-meter-suboptimum-value,
+    &::-webkit-meter-even-less-good-value {
+      background: currentColor;
+      border-radius: var(--s2g-radius-pill);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: width var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+    }
+
+    &::-moz-meter-bar {
+      background: currentColor;
+      border-radius: inherit;
+    }
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      color: CanvasText;
+      background: Canvas;
+      outline: var(--s2g-border-width) solid CanvasText;
+    }
+  }
+}

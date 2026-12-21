@@ -1,0 +1,6 @@
+{
+  "name": "Meter",
+  "useWhen": "Show a measurement such as storage usage with its unit and the limits of a known range.",
+  "selector": ".s2g-meter",
+  "spec": "meter.md"
+}
