@@ -1,0 +1,6 @@
+{
+  "name": "DownloadSection",
+  "useWhen": "Choose an operating system or platform to download files or copy an installation command.",
+  "selector": ".s2g-download-section",
+  "spec": "download-section.md"
+}
