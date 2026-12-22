@@ -7,6 +7,7 @@ import {
   SlideNavigator,
   Textarea,
 } from '@slop2gether/react';
+import { Handouts } from './meridian-handouts';
 import { SlideLayouts } from './meridian-layouts';
 import { SlidePhoto, photoStyles } from './meridian-photo';
 import { Rehearsal, RehearsalTimer, rehearsalStyles } from './meridian-rehearsal';
@@ -132,6 +133,7 @@ export function PresentationEditor() {
           <Button onClick={() => insert(true)}>Duplicate</Button>
         </div>
         <div>
+          <Handouts deck={deck} />
           <SlideShow deck={deck} index={index} select={select} rehearsal />
           <SlideShow deck={deck} index={index} select={select} />
         </div>
@@ -160,7 +162,7 @@ export function PresentationEditor() {
 }
 
 const editorStyles = `
-  .meridian { container: meridian / inline-size; }
+  .meridian { container: editor / inline-size; }
   .meridian-tools, .meridian-tools > div, .meridian-controls {
     display: flex;
     flex-wrap: wrap;
@@ -175,6 +177,7 @@ const editorStyles = `
     font-weight: var(--s2g-weight-semibold);
   }
   .meridian-workspace {
+    container: meridian / inline-size;
     display: grid;
     grid-template-columns: 12rem minmax(0, 1fr);
     border: var(--s2g-border-width) solid var(--s2g-border);
@@ -222,7 +225,7 @@ const editorStyles = `
     font-variant-numeric: tabular-nums;
   }
   .meridian-controls > span { margin-inline: var(--s2g-space-2); }
-  @container meridian (width < 46rem) {
+  @container editor (width < 46rem) {
     .meridian-workspace { grid-template-columns: minmax(0, 1fr); }
     .meridian-workspace .s2g-slide-navigator {
       --s2g-slide-direction: row;
@@ -233,7 +236,7 @@ const editorStyles = `
     .meridian-tools > strong { flex-basis: 100%; }
     .meridian-tools > div:first-of-type { margin-inline-end: auto; }
   }
-  @container meridian (width < 65rem) {
+  @container editor (width < 65rem) {
     .meridian-stage { grid-template-columns: minmax(0, 1fr); }
     .meridian-settings {
       grid-area: auto;
@@ -241,11 +244,11 @@ const editorStyles = `
       align-items: start;
     }
   }
-  @container meridian (width < 58rem) {
+  @container editor (width < 58rem) {
     .meridian-settings { grid-template-columns: minmax(0, 1fr); gap: var(--s2g-space-3); }
     .meridian-settings .s2g-layout-picker { max-inline-size: 21rem; }
   }
-  @container meridian (width < 32rem) {
+  @container editor (width < 32rem) {
     .meridian-workspace .s2g-slide-navigator { --s2g-slide-width: 6.5rem; }
     .meridian-tools > div { flex-basis: 100%; }
     .meridian-tools > div > button { flex: auto; }
