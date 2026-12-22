@@ -86,8 +86,24 @@
     }
   }
 
+  /* A slim divider overlaps both panels, so that it stays easy to grab. */
   & > [role='separator'] {
-    flex: 0 0 var(--s2g-control-height);
+    --_s2g-divider: var(--s2g-panel-divider-size, var(--s2g-control-height));
+    --_s2g-divider-target: max(var(--_s2g-divider), var(--s2g-space-3));
+
+    position: relative;
+    z-index: 1;
+    flex: 0 0 var(--_s2g-divider-target);
+    margin-inline: calc((var(--_s2g-divider) - var(--_s2g-divider-target)) / 2);
+
+    @media (pointer: coarse) {
+      --_s2g-divider-target: max(var(--_s2g-divider), var(--s2g-space-6));
+    }
+
+    &[aria-orientation='horizontal'] {
+      margin-inline: 0;
+      margin-block: calc((var(--_s2g-divider) - var(--_s2g-divider-target)) / 2);
+    }
   }
 
   & > [role='separator'],
