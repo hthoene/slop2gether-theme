@@ -4,12 +4,15 @@ export type Slide = {
   id: string;
   title: string;
   caption: string;
+  notes: string;
   image?: { src: string; alt: string; credit: string; position?: string };
 };
 
 const slides: Slide[] = [
   {
     id: 'orbit',
+    notes:
+      'Wait for two guesses before revealing the horizon. Ask which edge made Earth feel farther away.',
     title: 'A sense of scale',
     caption: 'Cover the lunar horizon with your hand. Does Earth look closer now?',
     image: {
@@ -20,6 +23,8 @@ const slides: Slide[] = [
   },
   {
     id: 'module',
+    notes:
+      'Point to the window on the left. Ask the group to compare its width with the diameter of Earth.',
     title: 'Shift the foreground',
     caption: 'Keep your eye on Earth. How much of the frame does the spacecraft take up?',
     image: {
@@ -31,6 +36,7 @@ const slides: Slide[] = [
   },
   {
     id: 'figure',
+    notes: 'Give everyone a moment to count. Would the ladder look as tall without the astronaut?',
     title: 'Find a yardstick',
     caption: 'Use the astronaut as a unit of height. How tall is the ladder behind him?',
     image: {
@@ -41,6 +47,7 @@ const slides: Slide[] = [
   },
   {
     id: 'print',
+    notes: 'Trace the ridges of the sole. Ask for a second clue before moving on to the exercise.',
     title: 'Leave a trace',
     caption: 'The astronaut is out of sight. Which marks still tell you the size of the stones?',
     image: {
@@ -51,6 +58,8 @@ const slides: Slide[] = [
   },
   {
     id: 'exercise',
+    notes:
+      'Allow three minutes for the pairs to shoot. Ask each pair to show both frames side by side.',
     title: 'Your turn',
     caption:
       'Photograph a stone twice. Include a hand in just one frame. Show the other image first.',
@@ -121,7 +130,10 @@ export function useDeck() {
   const slide = deck[index];
 
   function insert(copy: boolean) {
-    const next = { ...(copy ? slide : { title: '', caption: '' }), id: `page-${deck.length}` };
+    const next = {
+      ...(copy ? slide : { title: '', caption: '', notes: '' }),
+      id: `page-${deck.length}`,
+    };
     const updated = deck.slice();
     updated.splice(index + 1, 0, next);
     setDeck(updated);

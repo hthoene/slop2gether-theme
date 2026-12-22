@@ -227,10 +227,13 @@ const templateCards = [
     group: 'Templates',
     id: 'example-presentation-editor',
     fullWidth: true,
-    selector: 'PresentationEditor SlideNavigator Button IconButton Dialog thumbnails slide show',
+    selector:
+      'PresentationEditor SlideNavigator Button IconButton Dialog FormField Textarea ' +
+      'thumbnails slide show rehearsal timer',
     useWhen:
       'Edit titles and captions on the slide. Add or duplicate after the selection. ' +
-      'Use move buttons or drag thumbnails. ' +
+      'Move slides with buttons or drag thumbnails. Rehearse with speaker notes, a preview ' +
+      'of the next slide and a timer. ' +
       'Present from the current slide. Use arrows to navigate and Escape to exit.',
     icon: 'M3 4h18v13H3z M12 17v4 M8 21h8 M10 8v5l5-2.5Z',
     render: PresentationEditor,

@@ -78,7 +78,11 @@ if (import.meta.main) {
     }
   }
   const templates = {
-    'Presentation editor': ['presentation-editor.tsx', 'meridian-slides.tsx'],
+    'Presentation editor': [
+      'presentation-editor.tsx',
+      'meridian-slides.tsx',
+      'meridian-rehearsal.tsx',
+    ],
     'Poster editor': [
       'poster-editor.tsx',
       'poster-art.tsx',

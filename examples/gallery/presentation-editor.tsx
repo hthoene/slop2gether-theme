@@ -1,18 +1,35 @@
-import { useRef, type KeyboardEvent } from 'react';
-import { Button, Dialog, IconButton, SlideNavigator } from '@slop2gether/react';
+import { useRef, useState, type KeyboardEvent } from 'react';
+import {
+  Button,
+  Dialog,
+  FormField,
+  IconButton,
+  SlideNavigator,
+  Textarea,
+} from '@slop2gether/react';
+import { Rehearsal, RehearsalTimer, rehearsalStyles } from './meridian-rehearsal';
 import { Frame, frameStyles, useDeck, type Slide } from './meridian-slides';
 
 function SlideShow({
   deck,
   index,
   select,
+  rehearsal = false,
 }: {
+  rehearsal?: boolean;
   deck: Slide[];
   index: number;
   select: (id: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const slide = deck[index];
+  const [timing, setTiming] = useState(false);
+
+  function open() {
+    dialog.current?.showModal();
+    setTiming(rehearsal);
+  }
+
   function navigate(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     let next;
@@ -42,17 +59,30 @@ function SlideShow({
 
   return (
     <>
-      <Button variant="primary" onClick={() => dialog.current?.showModal()}>
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M6 4v16l13-8Z" />
-        </svg>
-        Present
+      <Button variant={rehearsal ? 'secondary' : 'primary'} onClick={open}>
+        {!rehearsal && (
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 4v16l13-8Z" />
+          </svg>
+        )}
+        {rehearsal ? 'Rehearse' : 'Present'}
       </Button>
-      <Dialog className="meridian-show" ref={dialog} aria-label="Slide show" onKeyDown={navigate}>
-        <div className="meridian-screen" aria-live="polite" aria-atomic="true">
-          <Frame slide={slide} />
-        </div>
+      <Dialog
+        className={rehearsal ? 'meridian-practice' : 'meridian-show'}
+        ref={dialog}
+        aria-label={rehearsal ? 'Rehearsal' : 'Slide show'}
+        onKeyDown={navigate}
+        onClose={() => setTiming(false)}
+      >
+        {rehearsal ? (
+          <Rehearsal slide={slide} next={deck[index + 1]} />
+        ) : (
+          <div className="meridian-screen" aria-live="polite" aria-atomic="true">
+            <Frame slide={slide} />
+          </div>
+        )}
         <div className="meridian-controls">
+          {timing && <RehearsalTimer />}
           {[-1, 1].map((step) => (
             <IconButton
               key={step}
@@ -77,10 +107,11 @@ function SlideShow({
 
 export function PresentationEditor() {
   const { deck, index, select, insert, edit, navigator } = useDeck();
+  const slide = deck[index];
 
   return (
     <div className="meridian">
-      <style>{frameStyles + editorStyles}</style>
+      <style>{frameStyles + editorStyles + rehearsalStyles}</style>
       <div className="meridian-tools">
         <strong>Meridian · Photo lab</strong>
         <div>
@@ -98,12 +129,24 @@ export function PresentationEditor() {
           </Button>
           <Button onClick={() => insert(true)}>Duplicate</Button>
         </div>
-        <SlideShow deck={deck} index={index} select={select} />
+        <div>
+          <SlideShow deck={deck} index={index} select={select} rehearsal />
+          <SlideShow deck={deck} index={index} select={select} />
+        </div>
       </div>
       <div className="meridian-workspace">
         <SlideNavigator label="Workshop slides" {...navigator} />
         <div className="meridian-stage">
-          <Frame key={navigator.value} slide={deck[index]} edit={edit} />
+          <Frame key={slide.id} slide={slide} edit={edit} />
+          <FormField label="Speaker notes">
+            <Textarea
+              key={slide.id}
+              rows={3}
+              placeholder="Add a cue for rehearsal"
+              value={slide.notes}
+              onChange={(event) => edit({ ...slide, notes: event.target.value })}
+            />
+          </FormField>
         </div>
       </div>
     </div>
@@ -121,7 +164,7 @@ const editorStyles = `
   .meridian-tools {
     margin-block-end: var(--s2g-space-3);
   }
-  .meridian-tools strong {
+  .meridian-tools > strong {
     margin-inline-end: auto;
     font-weight: var(--s2g-weight-semibold);
   }
@@ -142,12 +185,17 @@ const editorStyles = `
     display: grid;
     align-items: center;
     background: var(--s2g-surface-sunken);
-    padding: 3cqi;
+    padding: min(3cqi, var(--s2g-space-6));
+    gap: var(--s2g-space-4);
   }
   .meridian-show.s2g-dialog {
     --s2g-dialog-width: min(96vi, max(16rem, (100dvb - 7rem) * 1.6));
     padding: var(--s2g-space-2);
     gap: var(--s2g-space-2);
+  }
+  .meridian-show.s2g-dialog::backdrop {
+    background: var(--s2g-surface-sunken);
+    transition: none;
   }
   .meridian-screen { container: meridian / inline-size; }
   @media (orientation: landscape) {
@@ -169,14 +217,14 @@ const editorStyles = `
       --s2g-slide-width: 9rem;
       contain: none;
     }
-    .meridian-tools strong { flex-basis: 100%; }
-    .meridian-tools > div { margin-inline-end: auto; }
+    .meridian-tools > strong { flex-basis: 100%; }
+    .meridian-tools > div:first-of-type { margin-inline-end: auto; }
   }
   @container meridian (width < 32rem) {
     .meridian-workspace .s2g-slide-navigator { --s2g-slide-width: 6.5rem; }
-    .meridian-tools strong { flex: 1; }
-    .meridian-tools > div { order: 1; flex-basis: 100%; }
-    .meridian-tools > div button { flex: auto; }
-    .meridian-stage { padding: 0; }
+    .meridian-tools > div { flex-basis: 100%; }
+    .meridian-tools > div > button { flex: auto; }
+    .meridian-stage { padding: 0; gap: 0; }
+    .meridian-stage .s2g-form-field { padding: var(--s2g-space-3); }
   }
 `;
