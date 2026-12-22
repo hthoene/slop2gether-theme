@@ -139,4 +139,5 @@ Embed photos in SVG as `data:` URLs.
 - Offer shortcuts for frequent tools. The surface sets none of its own except Escape.
 
 Set `--s2g-drawing-tools-size` for the buttons of the bar and `--s2g-drawing-paper` for the color behind
-the samples. Translate `label` and the texts of `DrawingTools` with [LanguageProvider](language.md).
+the samples. Translate `label` in
+your app and the texts of `DrawingTools` with `labels` or `LanguageProvider`.

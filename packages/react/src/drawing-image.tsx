@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { paintDrawing, type Drawing } from '@slop2gether/theme/components/drawing-surface.mjs';
 import { classes, type ControlProps } from './control.js';

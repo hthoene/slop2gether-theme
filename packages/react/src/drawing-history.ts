@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback, useState } from 'react';
 import type { Drawing } from '@slop2gether/theme/components/drawing-surface.mjs';
 

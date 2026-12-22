@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useMemo, type ReactNode } from 'react';
 import type {
   Drawing,
