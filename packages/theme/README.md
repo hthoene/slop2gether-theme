@@ -63,8 +63,8 @@ Components come with English texts. In a project in another language, replace th
 texts to a single component only where it needs its own wording.
 
 In React, wrap the app or one area in `LanguageProvider`. The
-[React package guide](../react/README.md#use-another-language) shows how to set it up and how to
-find missing translations. In plain HTML, register texts before you connect the component scripts.
+README in the `@slop2gether/react` package shows how to set it up and how to find missing
+translations. In plain HTML, register texts before you connect the component scripts.
 
 ```html
 <html lang="de">
