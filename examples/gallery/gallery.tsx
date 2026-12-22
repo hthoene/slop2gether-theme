@@ -42,6 +42,7 @@ import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
 import { WebsiteHomepage } from './website-homepage';
+import { WorkshopWorkbook } from './workshop-workbook';
 import {
   CodeExamples,
   ExampleLinks,
@@ -384,6 +385,19 @@ const templateCards = [
       'Choose Rooms to compare openings and book a free time directly.',
     icon: 'M3 5h18v16H3z M3 9h18 M7 3v4 M17 3v4 M7 13h4v4H7z M14 13h3 M14 17h3',
     render: CalendarApp,
+  },
+  {
+    name: 'Workshop workbook',
+    group: 'Templates',
+    id: 'example-workshop-workbook',
+    fullWidth: true,
+    selector:
+      'WorkshopWorkbook spreadsheet project budget materials cost worksheets EditableGrid Tabs ' +
+      'range selection clipboard copy paste',
+    useWhen:
+      'Compare material costs across three projects. Edit quantities or paste a range into another sheet.',
+    icon: 'M3 4h18v16H3z M9 4v16 M9 9h12 M9 14h12 M15 9v11 M5 8h2 M5 12h2',
+    render: WorkshopWorkbook,
   },
   {
     name: 'Mobile address book',
