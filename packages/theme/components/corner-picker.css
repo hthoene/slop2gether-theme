@@ -14,6 +14,7 @@
     margin-inline: calc(var(--s2g-control-height) / 2);
     margin-block: var(--s2g-space-2);
     user-select: none;
+    -webkit-user-select: none;
 
     & > :first-child {
       display: block;

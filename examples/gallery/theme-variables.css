@@ -64,6 +64,7 @@
 
   & li > code {
     font-weight: var(--s2g-weight-semibold);
+    -webkit-user-select: all;
     user-select: all;
   }
 

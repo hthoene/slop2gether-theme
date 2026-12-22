@@ -85,6 +85,28 @@ Scripts use the closest `lang` around an element. Texts for `de` also apply to `
 for it too. Texts passed to a script come first, and anything missing stays English. `language.d.mts`
 lists every text a script can show. All other wording in plain HTML is part of your markup.
 
+### Browser support
+
+| Browser         | Supported from      | Tested with          |
+| --------------- | ------------------- | -------------------- |
+| Chrome and Edge | 128 (August 2024)   | Chromium 128 and 159 |
+| Firefox         | 128 (July 2024)     | Firefox 128 and 162  |
+| Safari          | 18 (September 2024) | WebKit 18.0 and 27.2 |
+
+The tests ran the component gallery on Linux with mouse and simulated touch input. WebKit is
+Safari's engine, but Safari itself on a Mac, iPhone or iPad was not tested. Try the on-screen
+keyboard, safe areas, audio recording and touch gestures on a device before you rely on them.
+
+Older versions in this range keep every function and differ in these details:
+
+- Before Chrome 133, Firefox 154 and Safari 18.2, some labels sit slightly off center.
+- Before Firefox 152 and Safari 26.2, Textarea keeps its initial height while typing. People can
+  scroll it or drag its handle.
+- Before iOS 18.3, tapping outside a menu or popover doesn't close it. Its button does.
+
+Firefox and Safari close dialogs and menus without the fade that Chrome shows. Where the browser
+can't style its own select list, Select opens the same options in a themed list.
+
 ### Studio guidelines
 
 - Start with Graphite. Keynote uses light controls on dark surfaces. Daylight uses dark

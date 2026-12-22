@@ -41,6 +41,7 @@
     cursor: row-resize;
     touch-action: none;
     user-select: none;
+    -webkit-user-select: none;
 
     &[data-ruler='vertical'] {
       position: absolute;

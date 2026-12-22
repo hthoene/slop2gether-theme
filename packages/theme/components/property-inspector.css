@@ -20,13 +20,17 @@
     font-weight: var(--s2g-weight-semibold);
   }
 
-  & > .s2g-form-group {
-    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+  /* Legends sit on the top border, and Safari ignores float on them. */
+  & > :is([role='status'], .s2g-form-group):not(:last-child) {
+    border-block-end: var(--s2g-border-width) solid var(--s2g-border);
+  }
+
+  & > .s2g-form-group:has(> legend) {
+    padding-block-start: 0;
 
     & > legend {
-      float: inline-start;
       margin: 0;
-      padding-block-end: var(--s2g-space-1);
+      padding-block: var(--s2g-inspector-padding, var(--s2g-space-4)) var(--s2g-space-1);
     }
   }
 

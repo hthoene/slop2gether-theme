@@ -22,6 +22,7 @@
     gap: var(--s2g-space-2);
     touch-action: pan-y pinch-zoom;
     user-select: none;
+    -webkit-user-select: none;
     padding-block: var(--s2g-swipe-row-padding, var(--s2g-space-3));
 
     @container (width < 14rem) {

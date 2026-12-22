@@ -1,6 +1,6 @@
 import { forwardRef, useId, useState } from 'react';
 import { formatTimecode, parseTimecode } from '@slop2gether/theme/components/timecode-field.mjs';
-import { classes, type ControlProps } from './control.js';
+import { classes, selectText, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
 import { TextField } from './text-field.js';
 import { useTexts } from './language.js';
@@ -90,7 +90,7 @@ export const TimecodeField = forwardRef<HTMLDivElement, TimecodeFieldProps>(func
           aria-invalid={invalid}
           aria-describedby={invalid ? errorId : undefined}
           value={draft ?? value}
-          onFocus={(event) => event.currentTarget.select()}
+          onFocus={selectText}
           onChange={(event) => {
             setDraft(event.currentTarget.value);
             setInvalid(false);

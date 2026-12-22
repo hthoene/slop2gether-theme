@@ -252,6 +252,24 @@ function overflow(start: number, end: number, min: number, max: number) {
   return end > max ? max - end - gap : 0;
 }
 
+/** Safari reports a trackpad pinch as gesture events instead of a wheel with Ctrl. */
+function connectTrackpadPinch(node: HTMLElement, move: CanvasView['move']) {
+  // Touchscreens send the same events, but there the pointers already zoom.
+  if (navigator.maxTouchPoints) return;
+  const listeners = new AbortController();
+  let last = 1;
+  function pinch(event: Event) {
+    const { scale, clientX: x, clientY: y } = event as globalThis.MouseEvent & { scale: number };
+    event.preventDefault();
+    if (event.type === 'gesturechange') move(scale / last, point(node, { x, y }));
+    last = scale;
+  }
+  for (const type of ['gesturestart', 'gesturechange']) {
+    node.addEventListener(type, pinch, { passive: false, signal: listeners.signal });
+  }
+  return () => listeners.abort();
+}
+
 function useNavigation({ viewport, move, fit, actual }: CanvasView, gestures: Gestures) {
   const { pageScroll } = gestures;
   const pointers = usePointers(move, gestures);
@@ -267,6 +285,8 @@ function useNavigation({ viewport, move, fit, actual }: CanvasView, gestures: Ge
     node.addEventListener('wheel', wheel, { passive: false });
     return () => node.removeEventListener('wheel', wheel);
   }, [viewport, move]);
+
+  useEffect(() => connectTrackpadPinch(viewport.current!, move), [viewport, move]);
 
   useEffect(() => {
     if (!pageScroll) return;

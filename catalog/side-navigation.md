@@ -118,10 +118,13 @@ when the last draft clears.
   </div>
 </div>
 <script type="module">
+  import { connectDialog } from '@slop2gether/theme/components/dialog.mjs';
+
   const layout = document.querySelector('#workspace');
   const panel = layout.firstElementChild;
   const trigger = panel.querySelector('button');
   const dialog = panel.querySelector('dialog');
+  connectDialog(dialog);
   const nav = panel.querySelector('nav');
   trigger.onclick = () => {
     trigger.focus();
