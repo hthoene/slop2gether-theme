@@ -1,4 +1,12 @@
-import { Button, type CaptionCue, formatTimecode, Stack, Typography } from '@slop2gether/react';
+import { useState } from 'react';
+import {
+  Button,
+  type CaptionCue,
+  formatTimecode,
+  Notice,
+  Stack,
+  Typography,
+} from '@slop2gether/react';
 import { frameRate } from './editing-clips';
 
 type Format = 'WebVTT' | 'SRT';
@@ -19,7 +27,7 @@ function captionText(text: string, format: Format) {
   return lines.join('\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-function download(cues: CaptionCue[], format: Format) {
+function downloadCaptions(cues: CaptionCue[], format: Format) {
   const vtt = format === 'WebVTT';
   const newline = vtt ? '\n' : '\r\n';
   const blocks = cues.map(({ start, end, text }, index) => {
@@ -30,11 +38,23 @@ function download(cues: CaptionCue[], format: Format) {
   if (vtt) blocks.unshift('WEBVTT');
   const data = [...blocks, ''].join(newline + newline);
   const type = vtt ? 'text/vtt;charset=utf-8' : 'application/x-subrip;charset=utf-8';
+  download(vtt ? 'ink-on-water.vtt' : 'ink-on-water.srt', new Blob([data], { type }));
+}
+
+function download(filename: string, file: Blob) {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([data], { type }));
-  link.download = vtt ? 'ink-on-water.vtt' : 'ink-on-water.srt';
+  link.href = URL.createObjectURL(file);
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function DownloadIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+    </svg>
+  );
 }
 
 export function CaptionDownloads({ cues }: { cues: CaptionCue[] }) {
@@ -52,21 +72,68 @@ export function CaptionDownloads({ cues }: { cues: CaptionCue[] }) {
             style={{ flex: 1 }}
             aria-label={'Download all captions as ' + format}
             disabled={!captions.length}
-            onClick={() => download(captions, format)}
+            onClick={() => downloadCaptions(captions, format)}
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
-            </svg>
+            <DownloadIcon />
             {format}
           </Button>
         ))}
       </Stack>
     </Stack>
+  );
+}
+
+type MixDownloadsProps = {
+  duration: number;
+  range: { start: number; end: number };
+  render: (start: number, end: number) => Promise<Blob>;
+};
+
+export function MixDownloads({ duration, range, render }: MixDownloadsProps) {
+  const [busy, setBusy] = useState<string>();
+  const [failed, setFailed] = useState(false);
+
+  async function save(name: string, start: number, end: number) {
+    setFailed(false);
+    setBusy(name);
+    try {
+      download('ink-on-water-' + name + '.wav', await render(start, end));
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(undefined);
+    }
+  }
+
+  function action(name: string, title: string, start: number, end: number) {
+    const label = title + ' · ' + ((end - start) / frameRate).toFixed(2) + ' s';
+    return (
+      <Button
+        aria-label={'Download WAV · ' + label}
+        aria-disabled={!!busy}
+        aria-busy={busy === name}
+        onClick={() => save(name, start, end)}
+      >
+        <DownloadIcon />
+        {label}
+      </Button>
+    );
+  }
+
+  return (
+    <>
+      <Stack className="cut-downloads" direction="row" justify="space-between" gap="small">
+        <Typography variant="caption">Download WAV · 16-bit mono</Typography>
+        <Stack direction="row" gap="small">
+          {action('mix', 'Full mix', 0, duration)}
+          {action('in-out', 'In–Out', range.start, range.end)}
+        </Stack>
+      </Stack>
+      {failed && (
+        <Notice role="alert" variant="error" label="WAV export failed">
+          Try again or select a shorter In–Out range.
+        </Notice>
+      )}
+    </>
   );
 }

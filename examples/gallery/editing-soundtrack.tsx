@@ -117,16 +117,16 @@ function applyFade(
 }
 
 export function schedule(
-  context: AudioContext,
+  context: BaseAudioContext,
   mix: AudioMixerTrack[],
   recordings: Recordings,
   fades: Record<string, AudioFadeValue>,
   { items, duration }: Cut,
   start: number,
   end: number,
+  origin: number,
 ) {
   const levels = audioMixerGains(mix);
-  const origin = context.currentTime + 0.02;
   const outputs = mix.map(({ id }) => {
     const gain = context.createGain();
     gain.gain.value = levels[id];
@@ -187,4 +187,56 @@ export function schedule(
       return peaks;
     },
   };
+}
+
+function wavHeader(bytes: number) {
+  const header = new DataView(new ArrayBuffer(44));
+  const tag = (offset: number, name: string) => {
+    for (let i = 0; i < name.length; i++) header.setUint8(offset + i, name.charCodeAt(i));
+  };
+  tag(0, 'RIFF');
+  header.setUint32(4, bytes + 36, true);
+  tag(8, 'WAVEfmt ');
+  header.setUint32(16, 16, true);
+  header.setUint16(20, 1, true); // PCM
+  header.setUint16(22, 1, true); // Mono
+  header.setUint32(24, sampleRate, true);
+  header.setUint32(28, sampleRate * 2, true);
+  header.setUint16(32, 2, true);
+  header.setUint16(34, 16, true);
+  tag(36, 'data');
+  header.setUint32(40, bytes, true);
+  return header;
+}
+
+function encodePcm(buffer: AudioBuffer) {
+  const samples = buffer.getChannelData(0);
+  const pcm = new DataView(new ArrayBuffer(samples.length * 2));
+  for (let i = 0; i < samples.length; i++) {
+    const value = Math.max(-1, Math.min(1, samples[i]));
+    pcm.setInt16(i * 2, Math.round(value * (value < 0 ? 32768 : 32767)), true);
+  }
+  return new Blob([pcm]);
+}
+
+export async function renderWav(
+  mix: AudioMixerTrack[],
+  recordings: Recordings,
+  fades: Record<string, AudioFadeValue>,
+  cut: Cut,
+  start: number,
+  end: number,
+) {
+  const bytes = (end - start) * samplesPerFrame * 2;
+  if (bytes + 36 > 0xffffffff) throw new RangeError('Mix exceeds the RIFF size limit.');
+  const chunks: BlobPart[] = [wavHeader(bytes)];
+  // Bound the working buffer even when a still has been extended for hours.
+  const minute = 60 * frameRate;
+  for (let first = start; first < end; first += minute) {
+    const last = Math.min(end, first + minute);
+    const context = new OfflineAudioContext(1, (last - first) * samplesPerFrame, sampleRate);
+    schedule(context, mix, recordings, fades, cut, first, last, 0);
+    chunks.push(encodePcm(await context.startRendering()));
+  }
+  return new Blob(chunks, { type: 'audio/wav' });
 }

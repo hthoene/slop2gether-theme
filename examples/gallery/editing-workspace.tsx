@@ -26,7 +26,7 @@ import {
   trimCaptions,
   type Clip,
 } from './editing-clips';
-import { CaptionDownloads } from './editing-downloads';
+import { CaptionDownloads, MixDownloads } from './editing-downloads';
 import { usePlayback } from './editing-playback';
 import { audioTracks } from './editing-soundtrack';
 import { MarkerEditor } from './editing-markers';
@@ -125,7 +125,7 @@ export function EditingWorkspace() {
   const serial = useRef(initialClips.length);
   const nextId = () => 'clip-' + serial.current++;
   const [panel, setPanel] = useState('clip');
-  const { recordings, playing, pause, play, controls: mixer } = usePlayback();
+  const { recordings, playing, pause, play, render, controls: mixer } = usePlayback();
   const { present, setPresent, record, controls, focusUndo, events } = useClipHistory(pause);
   const { clips, position, selected, range, pending = [], insertIds } = present;
   const cut = useMemo(() => sequence(clips), [clips]);
@@ -430,6 +430,11 @@ export function EditingWorkspace() {
             </Stack>
             <Stack className="cut-mix" gap="small">
               {mixer(duration, position)}
+              <MixDownloads
+                duration={duration}
+                range={range}
+                render={(start, end) => render(cut, start, end)}
+              />
             </Stack>
             <Stack className="cut-properties" gap="small">
               <SegmentedControl
@@ -585,6 +590,11 @@ const styles = `
     }
   }
   .cut-mix { grid-area: mix; }
+  .cut-downloads { font-variant-numeric: tabular-nums; }
+  @container cut (width < 38rem) {
+    .cut-downloads > .s2g-stack { flex-basis: 100%; }
+    .cut-downloads .s2g-button { flex: 1 1 12rem; }
+  }
   @container cut (width >= 72rem) {
     .cut-mix .s2g-audio-mixer {
       display: grid;
