@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type {
   AlignmentCommand,
   FontSettings,
+  LayerListItem,
   LayerListState,
   SelectionBox,
   ShapePaint,
@@ -323,11 +324,17 @@ export function shapeArt(shape: Shape, { width, height }: SelectionBox) {
   );
 }
 
-export function addShape(poster: Poster, shape: Shape, ink: Ink, box: SelectionBox) {
+function nextLayer(type: Shape | 'Group', used: Set<string>) {
+  const prefix = type === 'Group' ? 'group-' : type;
   let number = 1;
-  while (poster.art[shape + number]) number++;
-  const id = shape + number;
-  const label = shape + ' ' + number;
+  while (used.has(prefix + number)) number++;
+  const id = prefix + number;
+  used.add(id);
+  return { id, label: type + ' ' + number };
+}
+
+export function addShape(poster: Poster, shape: Shape, ink: Ink, box: SelectionBox) {
+  const { id, label } = nextLayer(shape, new Set(Object.keys(poster.art)));
   const plate = { ...box, label, ink, shape, art: shapeArt(shape, box) };
   const layer = { id, label, thumbnail: thumbnail(plate, poster.inks) };
   return {
@@ -365,10 +372,52 @@ export function changePaint(poster: Poster, id: string, value: ShapePaint) {
   return updateArtwork(poster, { ...poster.art, [id]: next }, [id]);
 }
 
-export function removableShapes(poster: Poster) {
+export function editableShapes(poster: Poster) {
   const selected = layers(poster).filter((layer) => layer.selected);
   if (selected.some(({ id, locked }) => locked || !poster.art[id].shape)) return [];
   return selected.map(({ id }) => id);
+}
+
+function copyOffset(before: number, after: number) {
+  if (after >= 16) return 16;
+  if (before > after) return -Math.min(16, Math.max(0, before));
+  return Math.max(0, after);
+}
+
+export function duplicateShapes(poster: Poster, ids: string[]): Poster {
+  const bounds = extent(ids.map((id) => poster.art[id]));
+  const dx = copyOffset(bounds.x, 480 - bounds.x - bounds.width);
+  const dy = copyOffset(bounds.y, 640 - bounds.y - bounds.height);
+  const art = { ...poster.art };
+  function layerIds(items: Poster['items']): string[] {
+    return items.flatMap(({ id, children }) => (children ? [id, ...layerIds(children)] : [id]));
+  }
+  const used = new Set(layerIds(poster.items));
+  function copy(item: LayerListItem): LayerListItem {
+    if (item.children) {
+      return { ...item, ...nextLayer('Group', used), children: item.children.map(copy) };
+    }
+    const source = poster.art[item.id];
+    const { id, label } = nextLayer(source.shape!, used);
+    art[id] = { ...source, label, x: source.x + dx, y: source.y + dy };
+    return { ...item, id, label };
+  }
+
+  const selectedIds: string[] = [];
+  function insert(items: Poster['items']): Poster['items'] {
+    const selected = items.filter((item) => poster.selectedIds.includes(item.id));
+    if (!selected.length) {
+      return items.map((item) =>
+        item.children ? { ...item, children: insert(item.children) } : item,
+      );
+    }
+    const copies = selected.map(copy);
+    selectedIds.push(...copies.map((item) => item.id));
+    const next = [...items];
+    next.splice(items.indexOf(selected[0]), 0, ...copies);
+    return next;
+  }
+  return { ...poster, art, items: insert(poster.items), selectedIds };
 }
 
 export function removeShapes(poster: Poster, ids: string[]): Poster {
