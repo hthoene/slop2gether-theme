@@ -324,7 +324,8 @@ const templateCards = [
     id: 'example-file-manager',
     fullWidth: true,
     selector:
-      'FileManager desktop project archive folders TreeView Toolbar SearchField ContextMenu Checkbox bulk move trash restore',
+      'FileManager desktop project archive folders TreeView Toolbar ' +
+      'SearchField ContextMenu Checkbox bulk move trash restore',
     useWhen:
       'Browse the Coast atlas, search across folders and inspect print proofs. ' +
       'Shift-click to select a range. Move files to Trash and restore them to their original folders.',
