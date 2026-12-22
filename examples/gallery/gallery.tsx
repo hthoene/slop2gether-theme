@@ -47,6 +47,7 @@ import { PosterEditor } from './poster-editor';
 import { PresentationEditor } from './presentation-editor';
 import { PageNotFoundDemo } from './page-not-found';
 import { PortfolioPage } from './portfolio-page';
+import { ReedbankPool } from './reedbank-pool';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
@@ -329,6 +330,20 @@ const templateCards = [
       'Plan a visit to a fictional canal print day. Find the programme, hosts and walking route.',
     icon: 'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 14h3 M7 17h3 M13 14h4 M13 17h4',
     render: () => <EventWebsite embedded />,
+  },
+  {
+    name: 'Reedbank Pool',
+    group: 'Templates',
+    id: 'example-reedbank-pool',
+    fullWidth: true,
+    selector:
+      'ReedbankPool SiteHeader Hero Section Heatmap SiteFooter swimming website opening hours ' +
+      'admission prices occupancy quiet times directions',
+    useWhen: 'Plan a swim, check entry prices and find quieter hours across the week.',
+    icon:
+      'M6 14V5a2 2 0 0 1 4 0 M14 14V5a2 2 0 0 1 4 0 M6 8h8 M6 12h8 ' +
+      'M2 16q2-2 5 0t5 0 5 0 5 0 M2 20q2-2 5 0t5 0 5 0 5 0',
+    render: () => <ReedbankPool embedded />,
   },
   {
     name: 'Portfolio page',
