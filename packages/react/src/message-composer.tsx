@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef } from 'react';
 import { AttachmentPreview, type AttachmentPreviewProps } from './attachment-preview.js';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
+import { useMessageMentions } from './message-mentions.js';
 import { Textarea } from './textarea.js';
 
 export type MessageQuote = {
@@ -23,6 +24,8 @@ export type MessageComposerProps = Omit<ControlProps<'div'>, 'children' | 'onCha
     onSend: (draft: MessageDraft) => void;
     label: string;
     placeholder?: string;
+    mentions?: readonly string[];
+    mentionsLabel?: string;
     disabled?: boolean;
     accept?: string;
     locale?: string;
@@ -76,6 +79,8 @@ export function MessageComposer({
   onSend,
   label,
   placeholder,
+  mentions,
+  mentionsLabel = 'People in this conversation',
   disabled,
   accept,
   locale,
@@ -90,6 +95,13 @@ export function MessageComposer({
   ...props
 }: MessageComposerProps) {
   const field = useComposerField(draft.text);
+  const suggestions = useMessageMentions(
+    field,
+    disabled ? undefined : mentions,
+    mentionsLabel,
+    draft.text,
+    (text) => onChange({ ...draft, text }),
+  );
   const quoteId = useId();
   const picker = useRef<HTMLInputElement>(null);
   const attach = useRef<HTMLButtonElement>(null);
@@ -188,8 +200,9 @@ export function MessageComposer({
           placeholder={placeholder}
           disabled={disabled}
           value={draft.text}
-          onChange={({ currentTarget }) => onChange({ ...draft, text: currentTarget.value })}
+          {...suggestions.attributes}
           onKeyDown={(event) => {
+            if (suggestions.handleKey(event)) return;
             if (
               event.key === 'Enter' &&
               (event.ctrlKey || event.metaKey) &&
@@ -200,6 +213,7 @@ export function MessageComposer({
             }
           }}
         />
+        {suggestions.list}
         <IconButton
           label={sendLabel}
           variant="primary"

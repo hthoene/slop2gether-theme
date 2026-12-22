@@ -1,6 +1,6 @@
 {
   "name": "MessageComposer",
-  "useWhen": "Write a reply with an optional quote, preview images, remove quotes or files and send from a compact chat.",
+  "useWhen": "Mention people with @ suggestions, quote a message, preview attachments and send a reply in chat.",
   "selector": ".s2g-message-composer",
   "spec": "message-composer.md"
 }
