@@ -56,9 +56,13 @@ The two local photographs are by Bill Anders / NASA, from
 
 ## Mobile photo editor template
 
-Open `#example-mobile-photo-editor` and choose a frame in **Lunar proofs**. Adjust light,
-contrast or color. In **Crop**, rotate the photo, choose a ratio and zoom in. Drag the image
-or use the sliders to position it. **Reset** affects only the crop and rotation or the
+Open `#example-mobile-photo-editor` and choose a sample in **Lunar proofs** or select
+**Open photo** to edit a picture from your device. Each photo opens directly in the editor
+and stays in memory until you leave the editor template or reload. Nothing is uploaded.
+Return to the library to open another photo, or switch between photos in the filmstrip.
+
+Adjust light, contrast or color. In **Crop**, rotate the photo, choose a ratio and zoom in.
+Drag the image or use the sliders to position it. **Reset** affects only the crop and rotation or the
 selected adjustment. **Compare** shows the original beside the combined edit. Choose **Edit**
 to return to the same tool. **Save PNG** downloads the edited crop at source resolution
 in either view. The original stays unchanged. The library and filmstrip show each edit until

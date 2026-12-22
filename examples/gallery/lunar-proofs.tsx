@@ -1,9 +1,10 @@
+import { useEffect, useRef, useState } from 'react';
 import { originalCrop, photoCropRect, type PhotoCropValue } from '@slop2gether/react';
 import { photoCropStyles } from '@slop2gether/theme/components/photo-crop.mjs';
 import { downloadCrop } from './photo-export';
 import { photoFilter } from './photo-tools';
 
-export const photos = [
+const samples = [
   {
     title: 'Earthrise',
     src: 'earthrise/apollo8.jpg',
@@ -48,8 +49,68 @@ export const photos = [
   },
 ];
 
-export type Photo = (typeof photos)[number];
+export type Photo = (typeof samples)[number];
 export type Edit = { values: Record<string, number>; crop: PhotoCropValue };
+
+export function usePhotoLibrary(onOpen: () => void) {
+  const [photo, setPhoto] = useState(samples[0]);
+  const [photos, setPhotos] = useState(samples);
+  const [status, setStatus] = useState<'idle' | 'opening' | 'failed'>('idle');
+  const urls = useRef(new Set<string>());
+  const pending = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    const active = urls.current;
+    return () => {
+      pending.current = undefined;
+      active.forEach((url) => URL.revokeObjectURL(url));
+      active.clear();
+    };
+  }, []);
+
+  function cancelPending() {
+    if (!pending.current) return;
+    URL.revokeObjectURL(pending.current);
+    urls.current.delete(pending.current);
+    pending.current = undefined;
+  }
+
+  function open(photo: Photo) {
+    cancelPending();
+    setStatus('idle');
+    setPhoto(photo);
+    onOpen();
+  }
+
+  async function openFile(file: File) {
+    cancelPending();
+    const src = URL.createObjectURL(file);
+    pending.current = src;
+    urls.current.add(src);
+    setStatus('opening');
+    const image = new Image();
+    image.src = src;
+    const decoded = await image.decode().then(
+      () => true,
+      () => false,
+    );
+    if (pending.current !== src) return;
+    const { naturalWidth: width, naturalHeight: height } = image;
+    if (!decoded || !width || !height || file.type === 'image/svg+xml') {
+      cancelPending();
+      setStatus('failed');
+      return;
+    }
+
+    pending.current = undefined;
+    const title = file.name.replace(/\.[^.]+$/, '') || file.name;
+    const photo = { src, title, alt: title, width, height };
+    setPhotos((list) => [photo, ...list]);
+    open(photo);
+  }
+
+  return { photo, photos, open, openFile, status };
+}
 
 export const neutral: Edit = {
   values: { brightness: 0, contrast: 0, saturate: 0 },
@@ -71,7 +132,10 @@ export async function downloadProof({ src, title }: Photo, { crop, values }: Edi
   const image = new Image();
   image.src = typeof cropPhotos === 'undefined' ? src : (cropPhotos[src] ?? src);
   await image.decode();
-  downloadCrop(image, crop, title.toLowerCase().replaceAll(' ', '-') + '.png', values);
+  const filename = src.startsWith('blob:')
+    ? title + '-edited.png'
+    : title.toLowerCase().replaceAll(' ', '-') + '.png';
+  downloadCrop(image, crop, filename, values);
 }
 
 export function Proof({ photo, edit }: { photo: Photo; edit: Edit }) {
