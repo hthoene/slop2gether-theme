@@ -152,6 +152,7 @@
 
   & .s2g-text-diff-decision {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: end;
     gap: var(--s2g-space-1);
@@ -183,14 +184,14 @@
   }
 
   & .s2g-text-diff-actions button:last-child {
-    inline-size: 6rem;
+    min-inline-size: 6rem;
   }
 
   @container text-diff (width >= 48rem) {
     &[data-review='true'] {
       & .s2g-text-diff-head,
       & .s2g-text-diff-row {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) 11rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) 12rem;
       }
 
       & .s2g-text-diff-head > :last-child,
@@ -200,11 +201,13 @@
 
       & .s2g-text-diff-decision {
         grid-column: 3;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: center;
         border-block-end: none;
         & strong {
-          grid-column: 1 / -1;
+          flex-basis: 100%;
+        }
+        & button {
+          flex: 1 0 auto;
         }
       }
     }

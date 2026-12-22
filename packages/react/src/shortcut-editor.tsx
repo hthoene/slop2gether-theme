@@ -82,7 +82,8 @@ const ignored = new Set([
   'Fn',
 ]);
 
-type RowProps = Required<Pick<ShortcutEditorProps, 'onChange' | 'labels'>> & {
+type RowProps = Pick<ShortcutEditorProps, 'onChange'> & {
+  labels: Labels;
   owners: Map<string, ShortcutCommand>;
   command: ShortcutCommand;
 };

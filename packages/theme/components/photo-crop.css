@@ -72,7 +72,7 @@
 
   & .s2g-crop-actions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(42%, 6.5rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) min(34%, 5.5rem) minmax(0, 1fr);
     align-items: center;
     padding: var(--s2g-space-1);
     gap: var(--s2g-space-1);
@@ -128,7 +128,7 @@
     font-size: var(--s2g-font-size-sm);
 
     & .s2g-slider {
-      grid-template-columns: minmax(0, 10ch) minmax(0, 1fr) 5ch;
+      grid-template-columns: minmax(0, 12ch) minmax(0, 1fr) 5ch;
       font-weight: var(--s2g-weight-medium);
 
       & > [data-marks],

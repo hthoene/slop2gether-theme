@@ -10,6 +10,7 @@ import {
   Select,
   SkipLink,
 } from '@slop2gether/react';
+import { LanguageProvider, type LanguageProviderProps } from '@slop2gether/react/language';
 import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
 import { components } from '../../catalog/manifest.json';
 import { componentImportPaths } from '../../packages/theme/bin/format-imports.mjs';
@@ -737,8 +738,14 @@ function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
 const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: GalleryTheme }) {
   const filters = useGalleryFilters();
   const [direction, setDirection] = useState('ltr');
+  const [language, setLanguage] = useState<LanguageProviderProps>();
   const [width, setWidth] = useState('auto');
   const [reset, setReset] = useState(0);
+
+  async function selectLanguage(value: string) {
+    // The list of all texts needs every component, so it loads on demand.
+    setLanguage(value === 'test' ? (await import('./test-language')).testLanguage : undefined);
+  }
 
   return (
     <>
@@ -752,6 +759,15 @@ const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: Galler
             items={[
               { value: 'ltr', label: 'LTR' },
               { value: 'rtl', label: 'RTL' },
+            ]}
+          />
+          <SegmentedControl
+            label="Built-in example texts"
+            value={language ? 'test' : 'en'}
+            onValueChange={(value) => void selectLanguage(value)}
+            items={[
+              { value: 'en', label: 'English' },
+              { value: 'test', label: 'Test language' },
             ]}
           />
           <Select
@@ -780,7 +796,9 @@ const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: Galler
         />
         <ThemePreview theme={theme} reset={reset} />
       </div>
-      <Results filters={filters} width={width} direction={direction} reset={reset} />
+      <LanguageProvider {...language}>
+        <Results filters={filters} width={width} direction={direction} reset={reset} />
+      </LanguageProvider>
     </>
   );
 });

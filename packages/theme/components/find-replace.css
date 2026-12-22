@@ -50,6 +50,7 @@
 
       & > label {
         grid-column: auto;
+        overflow-wrap: break-word;
         line-height: var(--s2g-line-height-tight);
       }
 
