@@ -1,0 +1,6 @@
+{
+  "name": "DocumentTabs",
+  "useWhen": "Switch, reorder and close open files in an editor. Keep drafts in place, mark unsaved changes and confirm before discarding them.",
+  "selector": ".s2g-document-tabs",
+  "spec": "document-tabs.md"
+}
