@@ -1,0 +1,6 @@
+{
+  "name": "PivotTable",
+  "useWhen": "Group records by row and column and compare counts or sums with a grand total.",
+  "selector": ".s2g-pivot-table",
+  "spec": "pivot-table.md"
+}
