@@ -93,6 +93,7 @@ if (import.meta.main) {
     ],
     'Workshop workbook': [
       'workshop-workbook.tsx',
+      'workshop-budgets.tsx',
       'workshop-materials.ts',
       'workshop-import.tsx',
       'workshop-csv.ts',

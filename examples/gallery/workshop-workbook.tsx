@@ -9,14 +9,14 @@ import {
   Tabs,
   TextField,
 } from '@slop2gether/react';
+import { WorkshopBudgets } from './workshop-budgets';
 import { WorkshopImport } from './workshop-import';
 import {
   availableTitle,
   columns,
-  materialCost,
+  projectCosts,
   materialRows,
   materialSelection,
-  money,
   projects,
   titleTaken,
   type Material,
@@ -224,7 +224,10 @@ export function WorkshopWorkbook() {
       changeSheet(selected, (sheet) => ({ ...sheet, draft: sheet.title }));
     } else if (action === 'duplicate') {
       const lines = current.lines.map((line) => ({ ...line, id: nextId() }));
-      insert({ id: nextId(), title: current.title + ' copy', lines }, index + 1);
+      insert(
+        { id: nextId(), title: current.title + ' copy', lines, budget: current.budget },
+        index + 1,
+      );
     } else if (action === 'remove') {
       const draft = tabs.current?.querySelector<HTMLInputElement>(
         '[role="tabpanel"]:not([hidden]) tbody input',
@@ -236,14 +239,12 @@ export function WorkshopWorkbook() {
     }
   }
 
-  const costs = sheets.map(({ lines }) => materialCost(lines));
-  const items = sheets.map((sheet, i) => {
+  const items = sheets.map((sheet) => {
     const update: UpdateMaterials = (change) =>
       changeSheet(sheet.id, (previous) => ({ ...previous, lines: change(previous.lines) }));
     return {
       value: sheet.id,
       label: sheet.title,
-      count: money(costs[i]),
       panel: <MaterialSheet {...sheet} update={update} nextId={nextId} />,
     };
   });
@@ -252,25 +253,16 @@ export function WorkshopWorkbook() {
     <div className="workshop-book">
       <style>{workbookStyles}</style>
       <div>
-        <strong>Alder Street workshop</strong>
-        <Tabs
-          ref={tabs}
-          label="Project costs in USD"
-          orientation="vertical"
-          items={items}
-          value={selected}
-          onValueChange={setSelected}
-        />
-        {!current && (
-          <span className="workshop-empty">
-            No sheets. Add a sheet to start a materials budget.
-          </span>
-        )}
-        <div role="status">
-          Total (USD)
-          <span>{money(costs.reduce((sum, cost) => sum + cost, 0))}</span>
-        </div>
-        <Stack className="workshop-sheets" gap="small">
+        <Stack gap="small">
+          <WorkshopBudgets
+            rows={projectCosts(sheets)}
+            onBudget={(id, budget) => changeSheet(id, (sheet) => ({ ...sheet, budget }))}
+          />
+          {!current && (
+            <span className="workshop-empty">
+              No sheets. Add a sheet to start a materials budget.
+            </span>
+          )}
           {current?.draft !== undefined ? (
             <RenameSheet
               input={input}
@@ -329,6 +321,13 @@ export function WorkshopWorkbook() {
             </Stack>
           )}
         </Stack>
+        <Tabs
+          ref={tabs}
+          label="Project materials"
+          items={items}
+          value={selected}
+          onValueChange={setSelected}
+        />
       </div>
     </div>
   );
@@ -343,42 +342,9 @@ const workbookStyles = `
 
   & > div {
     display: grid;
-    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr;
-    gap: var(--s2g-space-2) var(--s2g-space-5);
-  }
-  & > div > :is(strong, [role="status"]) {
-    display: flex;
-    align-items: center;
-    align-self: start;
-    justify-content: space-between;
-    min-block-size: var(--s2g-control-height);
-    padding-inline: var(--s2g-space-3);
-    gap: var(--s2g-space-2);
-  }
-  & > div > [role="status"] {
-    font-weight: var(--s2g-weight-semibold);
-    grid-area: 3 / 1;
-    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
-    padding-block-start: var(--s2g-space-2);
-  }
-  & .s2g-tabs:has(> [role="tablist"][aria-orientation="vertical"]) {
-    display: contents;
-    & > [role="tablist"] {
-      grid-area: 2 / 1;
-      padding: 0;
-      border: none;
-      gap: var(--s2g-space-1);
-      & > [role="tab"] {
-        padding-inline: var(--s2g-space-3);
-        & > span { font-size: inherit; min-inline-size: max-content; }
-        &[aria-selected="true"] {
-          background: var(--s2g-accent-soft);
-          &::after { display: none; }
-        }
-      }
-    }
-    & > [role="tabpanel"] { grid-area: 1 / 2 / 5; }
+    grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
+    gap: var(--s2g-space-3) var(--s2g-space-5);
+    align-items: start;
   }
   & .workshop-format {
     font-size: var(--s2g-font-size-sm);
@@ -393,8 +359,7 @@ const workbookStyles = `
     --s2g-table-inset: var(--s2g-space-2);
     & [aria-invalid="true"] { color: var(--s2g-danger); text-decoration: underline; }
   }
-  & .workshop-sheets { grid-area: 4 / 1; }
-  & .workshop-empty { grid-area: 2 / 1; padding-inline: var(--s2g-space-3); }
+  & .workshop-empty { padding-inline: var(--s2g-space-3); }
   & .workshop-actions {
     display: grid;
     align-items: center;
@@ -409,7 +374,7 @@ const workbookStyles = `
       & > span { visibility: visible; }
     }
   }
-  & .s2g-table-scroll {
+  & .s2g-tabs .s2g-table-scroll {
     max-block-size: clamp(14rem, 48svh, 24rem);
     scroll-padding-block-start: 3rem;
     & thead {
@@ -418,12 +383,8 @@ const workbookStyles = `
       z-index: 3;
     }
   }
-  @container workbook (width < 49rem) {
+  @container workbook (width < 59rem) {
     & > div { grid-template-columns: minmax(0, 1fr); }
-    & .s2g-tabs:has(> [role="tablist"][aria-orientation="vertical"]) > [role="tabpanel"] {
-      grid-area: 5 / 1;
-      margin-block-start: var(--s2g-space-2);
-    }
   }
 }
 `;
