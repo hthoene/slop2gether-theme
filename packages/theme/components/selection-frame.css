@@ -1,5 +1,36 @@
 @import './text-field.css';
 
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-selection-size {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--s2g-icon-size) minmax(0, 1fr);
+  gap: var(--s2g-space-2);
+  font-size: var(--s2g-font-size-sm);
+  color: var(--s2g-text-secondary);
+
+  &[data-rotation] {
+    grid-template-columns: minmax(0, 1fr) var(--s2g-icon-size) repeat(2, minmax(0, 1fr));
+
+    & input {
+      padding-inline: var(--s2g-space-1);
+    }
+  }
+
+  & > svg {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    width: var(--s2g-icon-size);
+    height: var(--s2g-control-height);
+  }
+
+  & > label {
+    display: grid;
+    align-content: end;
+    min-inline-size: 0;
+    gap: var(--s2g-space-1);
+  }
+}
+
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-selection-frame {
   --_s2g-zoom: var(--s2g-selection-frame-zoom, var(--s2g-zoomable-canvas-scale, 1));
   --_s2g-edge: var(--s2g-selection-frame-color, var(--s2g-accent));
@@ -139,36 +170,5 @@
       --_s2g-x: 30%;
       left: 100%;
     }
-  }
-}
-
-:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-selection-size {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--s2g-icon-size) minmax(0, 1fr);
-  gap: var(--s2g-space-2);
-  font-size: var(--s2g-font-size-sm);
-  color: var(--s2g-text-secondary);
-
-  &[data-rotation] {
-    grid-template-columns: minmax(0, 1fr) var(--s2g-icon-size) repeat(2, minmax(0, 1fr));
-
-    & input {
-      padding-inline: var(--s2g-space-1);
-    }
-  }
-
-  & > svg {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: end;
-    width: var(--s2g-icon-size);
-    height: var(--s2g-control-height);
-  }
-
-  & > label {
-    display: grid;
-    align-content: end;
-    min-inline-size: 0;
-    gap: var(--s2g-space-1);
   }
 }
