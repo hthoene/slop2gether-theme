@@ -429,7 +429,7 @@ export function EditingWorkspace() {
               />
             </Stack>
             <Stack className="cut-mix" gap="small">
-              {mixer}
+              {mixer(duration, position)}
             </Stack>
             <Stack className="cut-properties" gap="small">
               <SegmentedControl

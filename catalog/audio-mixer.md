@@ -87,3 +87,6 @@ Tab through controls, press Space or Enter to toggle and use arrow keys, Home an
 the slider. Translate `labels` (`volume`, `mute`, `solo`, `peak`) and name the outer group
 with `aria-label`. Native attributes and the ref target that group. Set
 `--s2g-audio-mixer-level` to customize the peak fill for all tracks.
+
+Use `renderTrackControls(track)` to place extra controls such as [AudioFade](audio-fade.md)
+below each meter. In HTML, wrap them in a final `<div data-controls>` inside the track group.
