@@ -1,0 +1,14 @@
+@import './toolbar.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-object-alignment.s2g-toolbar {
+  --s2g-icon-size: var(--s2g-object-alignment-icon-size, var(--s2g-space-5));
+
+  & > [role='group'] {
+    flex: 1 1 auto;
+    justify-content: space-evenly;
+
+    & > button:last-child {
+      margin-inline-start: var(--s2g-space-2);
+    }
+  }
+}

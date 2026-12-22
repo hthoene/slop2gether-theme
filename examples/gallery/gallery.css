@@ -590,3 +590,36 @@ h1 {
     min-block-size: 100%;
   }
 }
+
+.gallery-pottery {
+  position: relative;
+  aspect-ratio: 1.65;
+  background: #fff1d5;
+
+  & button[aria-pressed] {
+    position: absolute;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      outline: 1px dashed #553e2d;
+      outline-offset: 2px;
+    }
+
+    &:focus-visible {
+      z-index: 1;
+      outline: 2px solid #251609;
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: left, top;
+      transition-duration: var(--s2g-motion-duration-fast);
+      transition-timing-function: var(--s2g-motion-easing);
+    }
+  }
+}
