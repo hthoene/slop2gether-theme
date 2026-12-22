@@ -398,9 +398,8 @@ const templateCards = [
     id: 'example-mobile-photo-editor',
     fullWidth: true,
     selector:
-      'MobilePhotoEditor PhotoAdjustments ImageComparison MobileAppBar photo library filmstrip smartphone',
-    useWhen:
-      'Adjust the light and drag the divider in Compare. Each photo keeps its edits until reset or reload.',
+      'MobilePhotoEditor PhotoCrop PhotoAdjustments ImageComparison MobileAppBar photo library filmstrip smartphone',
+    useWhen: 'Crop, rotate and adjust each photo. Drag the divider in Compare to see the original.',
     icon: 'M6 2h12v20H6z M6 16l4-5 3 3 2-2 3 4 M10 19h4 M13 7a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
     render: MobilePhotoEditor,
   },
