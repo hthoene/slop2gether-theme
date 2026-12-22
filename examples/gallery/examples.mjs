@@ -82,6 +82,7 @@ if (import.meta.main) {
       'presentation-editor.tsx',
       'meridian-slides.tsx',
       'meridian-layouts.tsx',
+      'meridian-photo.tsx',
       'meridian-rehearsal.tsx',
     ],
     'Poster editor': [

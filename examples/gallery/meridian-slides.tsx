@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { FocalPoint } from '@slop2gether/react';
 
 export type Slide = {
   layout?: 'text' | 'photo' | 'full' | 'center';
@@ -6,7 +7,7 @@ export type Slide = {
   title: string;
   caption: string;
   notes: string;
-  image?: { src: string; alt: string; credit: string; position?: string };
+  image?: { src: string; alt: string; credit?: string; focus: FocalPoint };
 };
 
 const slides: Slide[] = [
@@ -18,6 +19,7 @@ const slides: Slide[] = [
     caption: 'Cover the lunar horizon with your hand. Does Earth look closer now?',
     image: {
       src: 'earthrise/apollo8.jpg',
+      focus: { x: 62, y: 34 },
       alt: 'Blue Earth just above the pale slope of the Moon',
       credit: 'NASA / Apollo 8',
     },
@@ -31,7 +33,7 @@ const slides: Slide[] = [
     caption: 'Keep your eye on Earth. How much of the frame does the spacecraft take up?',
     image: {
       src: 'apollo/eagle.jpg',
-      position: '50% 24%',
+      focus: { x: 60, y: 21 },
       alt: 'The lunar module fills the frame below a tiny Earth',
       credit: 'NASA / Apollo 11',
     },
@@ -44,6 +46,7 @@ const slides: Slide[] = [
     caption: 'Use the astronaut as a unit of height. How tall is the ladder behind him?',
     image: {
       src: 'apollo/aldrin.jpg',
+      focus: { x: 46, y: 54 },
       alt: 'An astronaut stands near the ladder of the lunar module',
       credit: 'NASA / Apollo 11',
     },
@@ -55,6 +58,7 @@ const slides: Slide[] = [
     caption: 'The astronaut is out of sight. Which marks still tell you the size of the stones?',
     image: {
       src: 'apollo/bootprint.jpg',
+      focus: { x: 50, y: 50 },
       alt: 'A bootprint among small stones in lunar dust',
       credit: 'NASA / Apollo 11',
     },
@@ -111,14 +115,16 @@ export function Frame({ slide, edit }: { slide: Slide; edit?: (slide: Slide) => 
           <span className="meridian-imprint">Meridian / Photo studies</span>
           <Copy field="title" slide={slide} edit={edit} />
           <Copy field="caption" slide={slide} edit={edit} />
-          {image && <span className="meridian-credit">{image.credit}</span>}
+          {image?.credit && <span className="meridian-credit">{image.credit}</span>}
         </span>
         {image && (
           <img
             src={image.src}
             alt={image.alt}
             draggable={false}
-            style={{ objectPosition: image.position }}
+            style={{
+              objectPosition: layout === 'full' ? 'center' : `${image.focus.x}% ${image.focus.y}%`,
+            }}
           />
         )}
       </span>
@@ -154,8 +160,10 @@ export function useDeck() {
     select(value);
   }
 
-  function edit(next: Slide) {
-    setDeck(deck.map((entry) => (entry.id === id ? next : entry)));
+  function edit(changes: Partial<Slide>) {
+    setDeck((current) =>
+      current.map((entry) => (entry.id === id ? { ...entry, ...changes } : entry)),
+    );
   }
 
   const navigator = {
@@ -283,7 +291,7 @@ export const frameStyles = `
       min-block-size: 120cqi;
       font-size: 5.3cqi;
     }
-    .meridian-layout > img { height: 54cqi; object-position: 50% 46%; }
+    .meridian-layout > img { height: 54cqi; }
     .meridian-layout[data-layout=full] > img { padding-block-end: 0; }
     .meridian-layout[data-layout=full] .meridian-copy { padding-inline-start: 5.5cqi; }
     .meridian-layout[data-layout=full] .meridian-title { font-size: 8cqi; }
