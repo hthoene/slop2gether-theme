@@ -119,6 +119,7 @@ Use either option alone or combine them with each other and sticky row headers. 
 limits the height of the focusable scroll region to `min(20rem, 60svh)`. Short tables still fit
 their content. Override `--s2g-table-max-height` on the region, an ancestor or the React component.
 Omit both options for the default uncapped height.
+Printing shows every row and column heading in place, without the scroll region’s height limit.
 
 In plain HTML, connect the table after rendering. React handles this automatically.
 The helper measures both sections as content wraps and keeps focused controls in view.

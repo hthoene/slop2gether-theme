@@ -46,9 +46,6 @@ export const sashStyles = `
   margin-inline: 0;
 
   & > .sash-section { font-size: 1.5rem; }
-  & > :is(figure, .s2g-table-scroll) { margin-block: var(--s2g-space-6); }
-  & > :is(figure, .s2g-table-scroll) + p { margin-block-start: 0; }
-  & .s2g-data-table { font-size: var(--s2g-font-size-body); line-height: var(--s2g-line-height); }
   & td { white-space: nowrap; }
 }
 .sash-handbook .s2g-table-of-contents > nav:not([data-compact]) {

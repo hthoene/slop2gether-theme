@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { createPortal, flushSync } from 'react-dom';
+import { flushSync } from 'react-dom';
 import {
   Button,
   Footnotes,
@@ -10,6 +10,7 @@ import {
   TextLink,
 } from '@slop2gether/react';
 import { historyNotes, WeightTables, weightNotes, WindowHistory } from './sash-background';
+import { PrintCopy, usePrinting } from './print-copy';
 import { chapterFor, chapters, type Chapter } from './sash-contents';
 import { parts, WindowParts } from './sash-drawings';
 import { BrokenCord, cordNotes, freeNotes, FreeSash } from './sash-repairs';
@@ -113,42 +114,6 @@ function ChapterText({ chapter, embedded }: { chapter: Chapter; embedded: boolea
   );
 }
 
-function PrintedChapter({ chapter }: { chapter: Chapter }) {
-  return createPortal(
-    <div data-s2g-theme="daylight" data-s2g-print-root="">
-      <div className="sash-handbook sash-print">
-        <div className="sash-head">
-          <div>
-            <span>Cord &amp; Weight · Chapter {chapter.number}</span>
-            <h1 className="sash-title">{chapter.title}</h1>
-          </div>
-        </div>
-        <ChapterText chapter={chapter} embedded={false} />
-      </div>
-    </div>,
-    document.body,
-  );
-}
-
-function usePrinting(everyPrint: boolean) {
-  const [printing, setPrinting] = useState(false);
-  useEffect(() => {
-    const start = () => flushSync(() => setPrinting(true));
-    const stop = () => setPrinting(false);
-    if (everyPrint) window.addEventListener('beforeprint', start);
-    window.addEventListener('afterprint', stop);
-    return () => {
-      window.removeEventListener('beforeprint', start);
-      window.removeEventListener('afterprint', stop);
-    };
-  }, [everyPrint]);
-  function print() {
-    flushSync(() => setPrinting(true));
-    window.print();
-  }
-  return { printing, print };
-}
-
 function ChapterPage({ chapter, embedded }: { chapter: Chapter; embedded: boolean }) {
   const Title = embedded ? 'h3' : 'h1';
   const { printing, print } = usePrinting(!embedded);
@@ -191,7 +156,19 @@ function ChapterPage({ chapter, embedded }: { chapter: Chapter; embedded: boolea
           </div>
         )}
       </nav>
-      {printing && <PrintedChapter chapter={chapter} />}
+      {printing && (
+        <PrintCopy>
+          <div className="sash-handbook sash-print">
+            <div className="sash-head">
+              <div>
+                <span>Cord &amp; Weight · Chapter {chapter.number}</span>
+                <h1 className="sash-title">{chapter.title}</h1>
+              </div>
+            </div>
+            <ChapterText chapter={chapter} embedded={false} />
+          </div>
+        </PrintCopy>
+      )}
     </>
   );
 }
