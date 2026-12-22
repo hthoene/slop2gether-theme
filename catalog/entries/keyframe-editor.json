@@ -1,0 +1,6 @@
+{
+  "name": "KeyframeEditor",
+  "useWhen": "Animate a numeric property like zoom, scrub the curve and jump between keyframes to edit or remove them.",
+  "selector": ".s2g-keyframe-editor",
+  "spec": "keyframe-editor.md"
+}

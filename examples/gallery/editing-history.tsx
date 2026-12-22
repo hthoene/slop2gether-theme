@@ -84,14 +84,14 @@ export function useClipHistory(pause: () => void) {
     group.current = null;
   }
 
-  function finishTrim() {
-    if (group.current?.kind === 'trim') finish();
+  function finishAdjustment() {
+    if (group.current?.kind === 'trim' || group.current?.kind === 'zoom') finish();
   }
 
   function record(
     label: string,
     change: (base: Snapshot) => Snapshot,
-    kind?: 'trim' | 'title' | 'caption',
+    kind?: 'trim' | 'title' | 'caption' | 'zoom',
   ) {
     pause();
     if (!kind || group.current?.kind !== kind) finish();
@@ -103,6 +103,14 @@ export function useClipHistory(pause: () => void) {
       kind &&
       after.clips.every((clip, i) => {
         const original = before.clips[i];
+        if (kind === 'zoom') {
+          const { base, keyframes } = clip.scale;
+          return (
+            base === original.scale.base &&
+            keyframes.length === original.scale.keyframes.length &&
+            keyframes.every((point, j) => point.value === original.scale.keyframes[j].value)
+          );
+        }
         if (kind === 'caption') {
           return clip.captions.every((cue, j) => cue.text === original.captions[j].text);
         }
@@ -173,11 +181,11 @@ export function useClipHistory(pause: () => void) {
     focusUndo: () => panel.current?.querySelector('button')?.focus(),
     events: {
       onKeyDown: shortcut,
-      onClick: finishTrim,
+      onClick: finishAdjustment,
       onBlur: finish,
-      onKeyUp: finishTrim,
-      onPointerUp: finishTrim,
-      onLostPointerCapture: finishTrim,
+      onKeyUp: finishAdjustment,
+      onPointerUp: finishAdjustment,
+      onLostPointerCapture: finishAdjustment,
     },
   };
 }

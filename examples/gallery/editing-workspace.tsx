@@ -5,6 +5,7 @@ import {
   type CaptionCue,
   formatTimecode,
   IconButton,
+  KeyframeEditor,
   MediaBrowser,
   MultitrackTimeline,
   SegmentedControl,
@@ -21,6 +22,7 @@ import {
   insertClips,
   sources,
   splitClip,
+  sliceScale,
   tracks,
   titleFrames,
   trimCaptions,
@@ -290,6 +292,7 @@ export function EditingWorkspace() {
               ? {
                   ...item,
                   frames,
+                  scale: sliceScale(item.scale, 0, frames),
                   captions: trimCaptions(item, frames),
                   markers: item.markers.filter((marker) => marker.position < frames),
                 }
@@ -407,6 +410,37 @@ export function EditingWorkspace() {
           <>
             <Stack className="cut-viewer">
               <Monitor clip={current} elapsed={position - current.start} />
+              <KeyframeEditor
+                label={'Zoom · ' + current.source.name}
+                min={100}
+                max={150}
+                frame={position - current.start}
+                duration={current.frames}
+                track={current.scale}
+                formatValue={(value) => Number(value.toFixed(2)) + '%'}
+                formatFrame={(frame) => formatTimecode(frame, frameRate)}
+                onFocus={pause}
+                onPointerDownCapture={pause}
+                onSeek={(frame) => seek(current.start + frame)}
+                onChange={(scale, action) => {
+                  const label =
+                    action === 'remove'
+                      ? 'Remove keyframe'
+                      : action === 'add'
+                        ? 'Add keyframe'
+                        : 'Adjust zoom';
+                  record(
+                    label + ' · ' + current.source.name,
+                    (base) => ({
+                      ...base,
+                      clips: base.clips.map((clip) =>
+                        clip.id === current.id ? { ...clip, scale } : clip,
+                      ),
+                    }),
+                    action === 'adjust' ? 'zoom' : undefined,
+                  );
+                }}
+              />
               <TimecodeField
                 label="Playhead timecode"
                 frame={position}
