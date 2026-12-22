@@ -1,0 +1,6 @@
+{
+  "name": "ColorSwatches",
+  "useWhen": "Choose a named color from a palette of swatches, even when two inks share a color value.",
+  "selector": ".s2g-color-swatches",
+  "spec": "color-swatches.md"
+}

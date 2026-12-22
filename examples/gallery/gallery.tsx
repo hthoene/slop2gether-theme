@@ -223,10 +223,10 @@ const templateCards = [
     fullWidth: true,
     selector:
       'PosterEditor desktop graphics app rulers guides ZoomableCanvas DocumentTabs Toolbar ' +
-      'SelectionMarquee SelectionFrame FontControls PropertyInspector ' +
+      'SelectionMarquee SelectionFrame FontControls ColorSwatches ColorField PropertyInspector ' +
       'ObjectAlignment LayerList EditHistory StatusBar',
     useWhen:
-      'Style the title, edit show details, arrange layers, snap to guides and export the poster as SVG.',
+      'Edit shared inks, style the title, arrange layers, snap to guides and export the poster as SVG.',
     icon: 'M4 3h16v18H4z M7 17l4-7 3 4 2-2 2 5z M8 7h3',
     render: PosterEditor,
   },

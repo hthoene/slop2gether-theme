@@ -21,6 +21,7 @@ export type Ink = keyof typeof inks;
 export type Plate = SelectionBox & {
   label: string;
   ink: Ink;
+  stroke?: Ink;
   round?: boolean;
   scale?: number;
   art: ReactNode;
@@ -34,7 +35,7 @@ export type PosterText = {
   date: string;
   time: string;
 };
-export type Poster = LayerListState & { art: Artwork; text: PosterText };
+export type Poster = LayerListState & { art: Artwork; text: PosterText; inks: typeof inks };
 
 export const titleRanges = {
   fontSize: { min: 36, max: 156, step: 1 },
@@ -132,23 +133,31 @@ export function updateArtwork(poster: Poster, art: Artwork, ids: string[]) {
       item.children
         ? { ...item, children: update(item.children) }
         : ids.includes(item.id)
-          ? { ...item, thumbnail: thumbnail(art[item.id]) }
+          ? { ...item, thumbnail: thumbnail(art[item.id], poster.inks) }
           : item,
     );
   }
   return { ...poster, art, items: update(poster.items) };
 }
 
+export function changeInk(poster: Poster, ink: Ink, color: string) {
+  if (poster.inks[ink].toLowerCase() === color.toLowerCase()) return poster;
+  const inks = { ...poster.inks, [ink]: color };
+  // Swatch changes also affect outlines and thumbnail backgrounds.
+  return updateArtwork({ ...poster, inks }, poster.art, Object.keys(poster.art));
+}
+
 function moon(label: string, x: number, y: number, radius: number): Plate {
   return {
     label,
     ink: 'Carbon',
+    stroke: 'Cream',
     x,
     y,
     round: true,
     width: radius * 2,
     height: radius * 2,
-    art: <circle cx={radius} cy={radius} r={radius - 2} stroke={inks.Cream} strokeWidth="4" />,
+    art: <circle cx={radius} cy={radius} r={radius - 2} strokeWidth="4" />,
   };
 }
 
@@ -243,21 +252,23 @@ function concert(orbit: boolean): Poster {
   return {
     art,
     text,
+    inks,
     items: Object.entries(art).map(([id, plate]) => ({
       id,
       label: plate.label,
       locked: id === 'paper',
-      thumbnail: thumbnail(plate),
+      thumbnail: thumbnail(plate, inks),
     })),
     selectedIds: orbit ? ['io', 'europa', 'ganymede'] : ['disc'],
   };
 }
 
-function thumbnail({ width, height, ink, art, scale = 1 }: Plate) {
+function thumbnail({ width, height, ink, stroke, art, scale = 1 }: Plate, inks: Poster['inks']) {
   return (
     <svg
       viewBox={`0 0 ${width / scale} ${height / scale}`}
       color={inks[ink]}
+      stroke={stroke && inks[stroke]}
       fill="currentColor"
       style={{ background: ink === 'Carbon' ? inks.Cream : inks.Carbon }}
     >

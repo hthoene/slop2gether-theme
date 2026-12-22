@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import {
   Button,
   Checkbox,
+  ColorField,
+  ColorSwatches,
   DocumentTabs,
   EditHistory,
   FontControls,
@@ -21,9 +23,9 @@ import {
 } from '@slop2gether/react';
 import {
   arrange,
+  changeInk,
   changeText,
   concerts,
-  inks,
   layers,
   operations,
   selectionBounds,
@@ -107,12 +109,12 @@ type WorkspaceProps = {
 };
 
 function PosterTools({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) {
-  const { tool, ink } = file;
+  const { tool } = file;
   return (
     <Toolbar
       label="Poster tools"
       className="poster-tools"
-      style={{ flex: '1 1 40rem', alignItems: 'center' }}
+      style={{ flex: '0 1 28rem', alignItems: 'center' }}
       groups={[
         {
           id: 'tools',
@@ -132,22 +134,6 @@ function PosterTools({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) 
                 strokeLinecap="round"
               >
                 <path d={tools[id]} />
-              </svg>
-            ),
-          })),
-        },
-        {
-          id: 'inks',
-          label: 'Choose fill ink',
-          items: (Object.keys(inks) as Ink[]).map((id) => ({
-            id,
-            label: id,
-            iconOnly: true,
-            pressed: id === ink,
-            onClick: () => update({ ink: id, tool: 'Fill' }),
-            icon: (
-              <svg viewBox="0 0 20 20">
-                <circle cx="10" cy="10" r="9" stroke="currentColor" fill={inks[id]} />
               </svg>
             ),
           })),
@@ -193,37 +179,79 @@ const fontLabels = {
   letterSpacing: 'letter spacing',
 };
 
-function useTextEdit({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) {
+function usePosterEdit({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) {
   const { poster } = file.steps[file.index];
-  const typing = useRef<{ before: FileState; last: Poster } | null>(null);
-  const endEdit = () => (typing.current = null);
+  const editing = useRef<{ before: FileState; last: Poster } | null>(null);
+  const endEdit = () => (editing.current = null);
 
-  function write<K extends keyof PosterText>(field: K, label: string, value: PosterText[K]) {
-    const before = typing.current?.last === poster ? typing.current.before : file;
+  function commit(label: string, change: (original: Poster) => Poster) {
+    const before = editing.current?.last === poster ? editing.current.before : file;
     const original = before.steps[before.index].poster;
-    const unchanged =
-      typeof value === 'string'
-        ? value === original.text[field]
-        : value.fontSize === original.text.font.fontSize &&
-          value.fontWeight === original.text.font.fontWeight &&
-          value.letterSpacing === original.text.font.letterSpacing;
-    if (unchanged) {
-      typing.current = null;
+    const next = change(original);
+    if (next === original) {
+      endEdit();
       update({ steps: before.steps, index: before.index });
       return;
     }
-    const next = changeText(original, field, value);
-    typing.current = { before, last: next };
+    editing.current = { before, last: next };
     const index = before.index + 1;
-    const step = { id: String(index), label: 'Edit ' + label.toLowerCase(), poster: next };
+    const step = { id: String(index), label, poster: next };
     update({ steps: [...before.steps.slice(0, index), step], index });
   }
 
-  return { poster, write, endEdit };
+  return { poster, commit, endEdit };
+}
+
+function PosterInks({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) {
+  const { poster, commit, endEdit } = usePosterEdit({ file, update });
+  const { ink } = file;
+  return (
+    <Stack direction="row" align="start" style={{ gap: 'var(--s2g-space-4)' }}>
+      <Stack className="poster-inks" gap="small" style={{ flex: '2 1 23rem' }}>
+        <strong>Fill ink</strong>
+        <ColorSwatches
+          aria-label="Fill ink"
+          items={Object.entries(poster.inks).map(([id, color]) => ({ id, label: id, color }))}
+          value={ink}
+          onValueChange={(id) => update({ ink: id as Ink, tool: 'Fill' })}
+        />
+      </Stack>
+      <div
+        style={{ flex: '1 1 19rem' }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) endEdit();
+        }}
+        onBeforeToggle={endEdit}
+      >
+        <ColorField
+          key={ink}
+          label={'Edit ' + ink}
+          pickerLabel={'Mix ' + ink}
+          value={poster.inks[ink]}
+          hint="Updates every layer using this ink."
+          onFocus={endEdit}
+          onValueChange={(color) =>
+            commit('Edit ' + ink + ' ink', (original) => changeInk(original, ink, color))
+          }
+        />
+      </div>
+    </Stack>
+  );
 }
 
 function PosterFields(props: Pick<WorkspaceProps, 'file' | 'update'>) {
-  const { poster, write, endEdit } = useTextEdit(props);
+  const { poster, commit, endEdit } = usePosterEdit(props);
+  function write<K extends keyof PosterText>(field: K, label: string, value: PosterText[K]) {
+    commit('Edit ' + label.toLowerCase(), (original) => {
+      const unchanged =
+        typeof value === 'string'
+          ? value === original.text[field]
+          : value.fontSize === original.text.font.fontSize &&
+            value.fontWeight === original.text.font.fontWeight &&
+            value.letterSpacing === original.text.font.letterSpacing;
+      return unchanged ? original : changeText(original, field, value);
+    });
+  }
   const stack = layers(poster);
   const locked = (id: string) => stack.some((layer) => layer.id === id && layer.locked);
 
@@ -240,8 +268,8 @@ function PosterFields(props: Pick<WorkspaceProps, 'file' | 'update'>) {
           className="poster-title-preview"
           aria-hidden="true"
           viewBox="-24 -20 480 168"
-          fill={inks[poster.art.title.ink]}
-          style={{ background: inks[poster.art.paper.ink] }}
+          fill={poster.inks[poster.art.title.ink]}
+          style={{ background: poster.inks[poster.art.paper.ink] }}
         >
           {poster.art.title.art}
         </svg>
@@ -364,6 +392,7 @@ function Workspace({ name, file, update }: WorkspaceProps) {
             </Button>
           </div>
         </div>
+        <PosterInks file={file} update={update} />
         <div
           style={{
             display: 'flex',
@@ -521,8 +550,17 @@ export function PosterEditor() {
           font-variant-numeric: tabular-nums;
         }
         .poster-snapping output {text-align: end;}
+        .poster-inks {container-type: inline-size;}
+        .poster-inks > strong {
+          line-height: var(--s2g-line-height-tight);
+          font-weight: var(--s2g-weight-semibold);
+        }
+        @container (width < 31.25rem) {
+          .poster-inks > .s2g-color-swatches {--s2g-color-swatches-width: max(5rem, 30%);}
+        }
         .poster-tools {container-type: inline-size;}
-        @container (width < 30rem) {
+        .poster-tools > [role="group"] {flex: auto; justify-content: space-evenly;}
+        @container (width < 27rem) {
           .poster-tools > [role="group"]:first-child {flex: 1 1 100%;}
           .poster-tools > [role="group"]:first-child button {
             flex: 1 1 auto;
@@ -532,13 +570,6 @@ export function PosterEditor() {
         }
         @container (width < 19rem) {
           .poster-tools > [role="group"]:first-child button {flex-basis: 28%;}
-        }
-        .poster-tools > [role="group"]:last-child {flex: 1 1 18rem;}
-        @container (width < 18rem) {
-          .poster-tools > [role="group"]:last-child {column-gap: 0; justify-content: space-between;}
-        }
-        @container (width < 16.5rem) {
-          .poster-tools > [role="group"]:last-child button {flex: 1 1 33%;}
         }
         .poster-history ol {max-block-size: 11rem; overflow: auto;}
       `}</style>

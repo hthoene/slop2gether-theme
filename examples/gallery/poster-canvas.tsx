@@ -5,7 +5,7 @@ import {
   type SelectionFrameProps,
   type CanvasGuide,
 } from '@slop2gether/react';
-import { inks, layers, updateArtwork, selectionBounds, type Ink, type Poster } from './poster-art';
+import { layers, updateArtwork, selectionBounds, type Ink, type Poster } from './poster-art';
 
 export type Tool = 'Move' | 'Select' | 'Fill' | 'Sample' | 'Pan';
 
@@ -229,13 +229,14 @@ export function PosterCanvas({
       }}
     >
       {visible.reverse().map(({ id, selected, locked }) => {
-        const { x, y, width, height, ink, art, scale, angle } = poster.art[id];
+        const { x, y, width, height, ink, stroke, art, scale, angle } = poster.art[id];
         const tx = x + (selected && drag ? drag.dx : 0);
         const ty = y + (selected && drag ? drag.dy : 0);
         return (
           <g
             key={id}
-            color={inks[ink]}
+            color={poster.inks[ink]}
+            stroke={stroke && poster.inks[stroke]}
             fill="currentColor"
             transform={
               `translate(${tx} ${ty})` +

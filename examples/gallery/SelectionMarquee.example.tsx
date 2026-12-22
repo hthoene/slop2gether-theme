@@ -34,7 +34,7 @@ function MoonSelection() {
           <circle cx="240" cy="188" r="175" fill={inks.Poppy} />
           <g color={inks.Carbon}>{concerts.Orbit.art.lines.art}</g>
           {moons.map(({ id, x, y, width, height, art }) => (
-            <g key={id} transform={`translate(${x} ${y})`} fill={inks.Carbon}>
+            <g key={id} transform={`translate(${x} ${y})`} fill={inks.Carbon} stroke={inks.Cream}>
               {art}
               {active.includes(id) && (
                 <g fill="none" strokeWidth="2">
