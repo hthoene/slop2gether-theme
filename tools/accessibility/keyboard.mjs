@@ -122,6 +122,7 @@ export class Keyboard {
     let focused;
     for (let step = 0; step < 400; step++) {
       await this.press('Tab');
+      if (last && document.activeElement === last) await this.leaveEditor(last);
       const element = document.activeElement;
       if (last?.isConnected && last !== element && appearance(last) === focused) {
         probe.report('focus-visible', last, 'Nothing changes on focus.');
@@ -145,6 +146,13 @@ export class Keyboard {
         probe.report('focus-name', element, 'This stop has no accessible name.');
       }
     }
+  }
+
+  /** An editor may use Tab for indentation if its description explains the way out. */
+  async leaveEditor(element) {
+    if (!element.isContentEditable || !element.getAttribute('aria-describedby')) return;
+    await this.press('Escape');
+    await this.press('Tab');
   }
 
   checkStop(element) {

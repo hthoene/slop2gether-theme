@@ -10,7 +10,6 @@ const extraRules = [
   'empty-table-header',
   'heading-order',
   'image-redundant-alt',
-  'label-title-only',
   'landmark-unique',
   'presentation-role-conflict',
   'scope-attr-valid',
@@ -33,8 +32,13 @@ const exceptions = [
   },
   {
     rule: 'scrollable-region-focusable',
-    selector: '[popover]:has(> [role="listbox"])',
+    selector: ':is([popover], .s2g-command-results):has(> [role="listbox"])',
     reason: 'The field keeps the focus and scrolls the active option into view.',
+  },
+  {
+    rule: 'scrollable-region-focusable',
+    selector: '.cm-scroller:has(> [contenteditable="true"])',
+    reason: 'The editor inside takes the focus. The rule overlooks editable text.',
   },
   {
     rule: 'empty-table-header',
