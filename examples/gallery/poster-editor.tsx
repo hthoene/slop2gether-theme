@@ -4,12 +4,23 @@ import {
   DocumentTabs,
   EditHistory,
   LayerList,
+  ObjectAlignment,
   Stack,
   StatusBar,
   Toolbar,
+  type AlignmentCommand,
   type LayerListState,
 } from '@slop2gether/react';
-import { concerts, inks, layers, type Ink, type Poster } from './poster-art';
+import {
+  arrange,
+  concerts,
+  inks,
+  layers,
+  operations,
+  selectionBounds,
+  type Ink,
+  type Poster,
+} from './poster-art';
 import { PosterCanvas, type Tool } from './poster-canvas';
 
 const tools = {
@@ -152,9 +163,12 @@ function Workspace({ name, file, update }: WorkspaceProps) {
   const canvas = useRef<SVGSVGElement>(null);
   const { steps, index, tool, ink } = file;
   const { poster } = steps[index];
-  const selection = layers(poster).filter((layer) => layer.selected);
+  const selection = selectionBounds(poster);
+  const commands = Object.keys(operations) as AlignmentCommand[];
   const selected =
-    selection.length === 1 ? poster.art[selection[0].id].label : selection.length + ' layers';
+    selection.length === 1
+      ? (poster.art[selection[0].id]?.label ?? 'Group')
+      : selection.length + ' selected';
   function edit(label: string, next: Poster) {
     const step = { id: String(index + 1), label, poster: next };
     update({ steps: [...steps.slice(0, index + 1), step], index: index + 1 });
@@ -228,6 +242,7 @@ function Workspace({ name, file, update }: WorkspaceProps) {
                 canvas={canvas}
                 name={name}
                 poster={poster}
+                selection={selection}
                 tool={tool}
                 ink={ink}
                 sample={(color) => update({ ink: color, tool: 'Fill' })}
@@ -235,6 +250,15 @@ function Workspace({ name, file, update }: WorkspaceProps) {
                 edit={edit}
               />
             </div>
+            <ObjectAlignment
+              label="Arrange selected layers"
+              selectionCount={selection.length}
+              disabledCommands={commands.filter((command) => !arrange(poster, selection, command))}
+              onCommand={(command) => {
+                const next = arrange(poster, selection, command);
+                if (next) edit(operations[command][2], next);
+              }}
+            />
             <StatusBar
               documentStatus={dirty(file) ? 'Unsaved changes' : 'Saved for this session'}
               activity={

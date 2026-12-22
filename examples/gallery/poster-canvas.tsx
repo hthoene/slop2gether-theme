@@ -1,5 +1,5 @@
 import { useState, type PointerEvent, type RefObject } from 'react';
-import { inks, layers, thumbnail, type Ink, type Poster } from './poster-art';
+import { inks, layers, thumbnail, type selectionBounds, type Ink, type Poster } from './poster-art';
 
 export type Tool = 'Move' | 'Fill' | 'Sample';
 
@@ -7,6 +7,7 @@ type Props = {
   canvas: RefObject<SVGSVGElement | null>;
   name: string;
   poster: Poster;
+  selection: ReturnType<typeof selectionBounds>;
   tool: Tool;
   ink: Ink;
   sample: (ink: Ink) => void;
@@ -40,12 +41,21 @@ function move(poster: Poster, ids: string[], dx: number, dy: number) {
 
 type Drag = { pointer: number; startX: number; startY: number; dx: number; dy: number };
 
-export function PosterCanvas({ canvas, name, poster, tool, ink, sample, select, edit }: Props) {
+export function PosterCanvas({
+  canvas,
+  name,
+  poster,
+  selection,
+  tool,
+  ink,
+  sample,
+  select,
+  edit,
+}: Props) {
   const [drag, setDrag] = useState<Drag>();
   const visible = layers(poster).filter((layer) => !layer.hidden);
-  const selected = visible.filter((layer) => layer.selected);
-  const ids = selected.map((layer) => layer.id);
-  const editable = ids.length > 0 && !selected.some((layer) => layer.locked);
+  const ids = visible.filter((layer) => layer.selected).map((layer) => layer.id);
+  const editable = ids.length > 0 && !selection.some((box) => box.locked);
   const label = ids.length === 1 ? poster.art[ids[0]].label : 'selection';
 
   function apply(target: Poster, targets: string[]) {
@@ -61,7 +71,8 @@ export function PosterCanvas({ canvas, name, poster, tool, ink, sample, select, 
     if (event.button !== 0 || !event.isPrimary || drag) return;
     const svg = event.currentTarget.ownerSVGElement!;
     svg.focus({ preventScroll: true });
-    const keep = ids.includes(id) && tool === 'Move' && editable;
+    const keep = ids.includes(id) && tool === 'Move';
+    if (keep && !editable) return;
     if (!keep) select(id);
     if (locked && tool !== 'Sample') return;
     if (tool !== 'Move') {
@@ -79,7 +90,10 @@ export function PosterCanvas({ canvas, name, poster, tool, ink, sample, select, 
   }
 
   function nudge(dx: number, dy: number) {
-    if (editable && (dx || dy)) edit('Move ' + label, move(poster, ids, dx, dy));
+    if (editable && (dx || dy)) {
+      const members = selection.flatMap((box) => box.ids);
+      edit('Move ' + label, move(poster, members, dx, dy));
+    }
   }
 
   return (
@@ -151,7 +165,7 @@ export function PosterCanvas({ canvas, name, poster, tool, ink, sample, select, 
             cursor={
               tool === 'Sample'
                 ? 'crosshair'
-                : locked
+                : locked || (selected && !editable && tool === 'Move')
                   ? 'not-allowed'
                   : tool === 'Move'
                     ? 'move'
@@ -164,8 +178,7 @@ export function PosterCanvas({ canvas, name, poster, tool, ink, sample, select, 
         );
       })}
       <g data-selection="" pointerEvents="none" fill="none">
-        {ids.map((id) => {
-          const { x, y, width, height } = poster.art[id];
+        {selection.map(({ id, x, y, width, height }) => {
           return (
             <g key={id} transform={`translate(${x + (drag?.dx ?? 0)} ${y + (drag?.dy ?? 0)})`}>
               <rect width={width} height={height} stroke="white" strokeWidth="2" />

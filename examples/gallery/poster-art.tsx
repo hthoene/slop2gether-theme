@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { LayerListState } from '@slop2gether/react';
+import type { AlignmentCommand, LayerListState } from '@slop2gether/react';
 
 export const inks = {
   Carbon: '#161820',
@@ -23,9 +23,26 @@ export type Plate = {
 export type Artwork = Record<string, Plate>;
 export type Poster = LayerListState & { art: Artwork };
 
+function moon(label: string, x: number, y: number, radius: number): Plate {
+  return {
+    label,
+    ink: 'Carbon',
+    x,
+    y,
+    width: radius * 2,
+    height: radius * 2,
+    art: <circle cx={radius} cy={radius} r={radius - 2} stroke={inks.Cream} strokeWidth="4" />,
+  };
+}
+
 function concert(orbit: boolean): Poster {
   const ink = orbit ? 'Carbon' : 'Cream';
   const art: Artwork = {
+    ...(orbit && {
+      io: moon('Io', 52, 200, 21),
+      europa: moon('Europa', 167, 274, 16),
+      ganymede: moon('Ganymede', 356, 439, 30),
+    }),
     title: {
       label: 'Title',
       ink,
@@ -132,7 +149,7 @@ function concert(orbit: boolean): Poster {
       locked: id === 'paper',
       thumbnail: thumbnail(plate),
     })),
-    selectedIds: ['disc'],
+    selectedIds: orbit ? ['io', 'europa', 'ganymede'] : ['disc'],
   };
 }
 
@@ -154,12 +171,12 @@ export const concerts: Record<string, Poster> = { Orbit: concert(true), Drift: c
 export function layers({ items, selectedIds }: LayerListState) {
   function visit(
     level: typeof items,
-    selected = false,
+    selected?: string,
     locked = false,
     hidden = false,
-  ): { id: string; selected: boolean; locked: boolean; hidden: boolean }[] {
+  ): { id: string; selected: string | undefined; locked: boolean; hidden: boolean }[] {
     return level.flatMap((item) => {
-      const active = selected || selectedIds.includes(item.id);
+      const active = selected ?? (selectedIds.includes(item.id) ? item.id : undefined);
       const fixed = locked || !!item.locked;
       const invisible = hidden || !!item.hidden;
       return item.children
@@ -168,4 +185,67 @@ export function layers({ items, selectedIds }: LayerListState) {
     });
   }
   return visit(items);
+}
+
+export function selectionBounds(poster: Poster) {
+  const stack = layers(poster);
+  return poster.selectedIds.flatMap((id) => {
+    const members = stack.filter((layer) => layer.selected === id);
+    const visible = members.filter((layer) => !layer.hidden).map((layer) => poster.art[layer.id]);
+    if (!visible.length) return [];
+    const x = Math.min(...visible.map((plate) => plate.x));
+    const y = Math.min(...visible.map((plate) => plate.y));
+    return [
+      {
+        id,
+        x,
+        y,
+        width: Math.max(...visible.map((plate) => plate.x + plate.width)) - x,
+        height: Math.max(...visible.map((plate) => plate.y + plate.height)) - y,
+        // Hidden members travel with the group so showing them restores the composition.
+        ids: members.map((layer) => layer.id),
+        locked: members.some((layer) => layer.locked),
+      },
+    ];
+  });
+}
+
+export const operations = {
+  left: ['x', 0, 'Align left edges'],
+  centerX: ['x', 0.5, 'Align horizontal centers'],
+  right: ['x', 1, 'Align right edges'],
+  spaceX: ['x', 'space', 'Distribute horizontally'],
+  top: ['y', 0, 'Align top edges'],
+  centerY: ['y', 0.5, 'Align vertical centers'],
+  bottom: ['y', 1, 'Align bottom edges'],
+  spaceY: ['y', 'space', 'Distribute vertically'],
+} as const;
+
+export function arrange(
+  poster: Poster,
+  selection: ReturnType<typeof selectionBounds>,
+  command: AlignmentCommand,
+) {
+  const [axis, anchor] = operations[command];
+  if (selection.length < (anchor === 'space' ? 3 : 2) || selection.some((box) => box.locked))
+    return;
+  const size = axis === 'x' ? 'width' : 'height';
+  const boxes = [...selection].sort((a, b) => a[axis] - b[axis]);
+  const start = boxes[0][axis];
+  const span = Math.max(...boxes.map((box) => box[axis] + box[size])) - start;
+  const gap = (span - boxes.reduce((sum, box) => sum + box[size], 0)) / (boxes.length - 1);
+  if (anchor === 'space' && gap < 0) return;
+
+  const art = { ...poster.art };
+  let cursor = start;
+  let changed = false;
+  for (const box of boxes) {
+    const position = anchor === 'space' ? cursor : start + (span - box[size]) * anchor;
+    cursor += box[size] + gap;
+    const delta = position - box[axis];
+    if (Math.abs(delta) < 1e-8) continue;
+    changed = true;
+    for (const id of box.ids) art[id] = { ...art[id], [axis]: art[id][axis] + delta };
+  }
+  if (changed) return { ...poster, art };
 }
