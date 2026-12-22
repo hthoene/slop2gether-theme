@@ -1,0 +1,67 @@
+@import './data-table.css';
+@import './form-group.css';
+@import './segmented-control.css';
+@import './select.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-pivot-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+  min-inline-size: 0;
+  gap: var(--s2g-pivot-gap, var(--s2g-space-3));
+
+  & .s2g-pivot-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.5fr;
+    gap: var(--s2g-pivot-gap, var(--s2g-space-3));
+
+    @container (inline-size >= 29rem) {
+      & .s2g-select {
+        min-block-size: calc(
+          var(--s2g-control-height) + 2 * (var(--s2g-space-1) + var(--s2g-border-width))
+        );
+      }
+    }
+
+    @container (inline-size < 29rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      & .s2g-form-group {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @container (inline-size < 14rem) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  & .s2g-data-table[data-sticky-row-headers] {
+    & > :is(thead, tbody, tfoot) > tr > :last-child {
+      border-inline-start: var(--s2g-border-width) solid var(--s2g-border);
+      font-weight: var(--s2g-weight-semibold);
+      color: var(--s2g-text);
+      white-space: nowrap;
+    }
+
+    & > tfoot > tr > td {
+      white-space: nowrap;
+    }
+
+    @container (inline-size < 29rem) {
+      --s2g-table-inset: var(--s2g-space-1);
+
+      font-size: var(--s2g-font-size-sm);
+
+      & > :is(thead, tbody, tfoot) > tr > th:first-child {
+        inline-size: min(25cqi, 6rem);
+        min-inline-size: min(25cqi, 6rem);
+      }
+
+      & > :is(thead, tbody, tfoot) > tr > [data-numeric] {
+        min-inline-size: 4ch;
+        overflow-wrap: normal;
+      }
+    }
+  }
+}
