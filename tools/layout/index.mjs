@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util';
 import { SandboxUnavailableError, temporaryRoot, withChromium } from '../browser/chromium.mjs';
 import { localPage, withPage } from '../browser/page.mjs';
 import { LayoutProbe } from './probe.mjs';
+import { checkRootSize } from './root.mjs';
 
 const submit = 'form button[type="submit"]';
 const newsletter = {
@@ -54,7 +55,7 @@ async function checkPage(browser, page, options) {
 }
 
 async function checkWidth(browser, scenario, width) {
-  const checks = [];
+  const checks = [checkRootSize(browser, { ...scenario, width })];
   let loading = 0;
   // Give the probes their own budget after Chromium startup and page loading.
   const loaded = () => browser.phase(--loading ? 'loading the pages' : 'measuring the pages');
