@@ -1,7 +1,7 @@
 import { useState, type PointerEvent, type RefObject } from 'react';
 import { inks, layers, thumbnail, type selectionBounds, type Ink, type Poster } from './poster-art';
 
-export type Tool = 'Move' | 'Fill' | 'Sample';
+export type Tool = 'Move' | 'Fill' | 'Sample' | 'Pan';
 
 type Props = {
   canvas: RefObject<SVGSVGElement | null>;
@@ -68,6 +68,7 @@ export function PosterCanvas({
   }
 
   function start(event: PointerEvent<SVGGElement>, id: string, locked: boolean) {
+    event.stopPropagation();
     if (event.button !== 0 || !event.isPrimary || drag) return;
     const svg = event.currentTarget.ownerSVGElement!;
     svg.focus({ preventScroll: true });
@@ -103,21 +104,17 @@ export function PosterCanvas({
       width="480"
       height="640"
       role="group"
-      tabIndex={0}
+      tabIndex={tool === 'Pan' ? -1 : 0}
       aria-label={
         name +
         ' poster. ' +
-        (tool === 'Move'
-          ? 'Use arrow keys to move selected layers. Hold Shift for ten pixels.'
-          : 'Press Enter to ' + tool.toLowerCase() + ' the selected artwork.')
+        (tool === 'Pan'
+          ? 'Use the view to pan.'
+          : tool === 'Move'
+            ? 'Use arrow keys to move selected layers. Hold Shift for ten pixels.'
+            : 'Press Enter to ' + tool.toLowerCase() + ' the selected artwork.')
       }
-      style={{
-        display: 'block',
-        width: '100%',
-        height: 'auto',
-        maxWidth: '27rem',
-        touchAction: 'none',
-      }}
+      style={{ pointerEvents: tool === 'Pan' ? 'none' : 'auto' }}
       onPointerMove={(event) => {
         if (!drag || drag.pointer !== event.pointerId) return;
         const scale = 480 / event.currentTarget.getBoundingClientRect().width;
@@ -133,10 +130,16 @@ export function PosterCanvas({
           setDrag(undefined);
         }
       }}
-      onLostPointerCapture={() => setDrag(undefined)}
+      onLostPointerCapture={(event) => {
+        if (drag?.pointer === event.pointerId) setDrag(undefined);
+      }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') setDrag(undefined);
-        if (drag || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (drag) {
+          event.stopPropagation();
+          if (event.key === 'Escape') setDrag(undefined);
+          return;
+        }
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (tool !== 'Move') {
           if (event.key === 'Enter' && (editable || tool === 'Sample')) apply(poster, ids);
           return;
@@ -149,6 +152,7 @@ export function PosterCanvas({
           ArrowDown: [0, step],
         };
         if (Object.hasOwn(delta, event.key)) {
+          event.stopPropagation();
           event.preventDefault();
           nudge(...delta[event.key]);
         }
