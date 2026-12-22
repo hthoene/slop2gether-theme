@@ -48,23 +48,8 @@ component choices, examples, accessibility guidance, sources and a short deliver
 
 ### Studio guidelines
 
-- Start with Graphite. Keynote uses light controls on dark surfaces. Daylight uses dark
-  controls on paper white. Give pages, sections and cards their own level with `--s2g-page`,
-  `--s2g-surface` and `--s2g-surface-raised`. Separate them with fine borders and spacing.
-  Keep logos and mode icons on plain backgrounds.
-- Load `base.css` with its local Mona Sans font and license in `fonts/`. Use
-  [Typography](catalog/typography.md) for heading levels and captions. Keep tabular figures.
-  Use [Stack](catalog/stack.md) and [ResponsiveGrid](catalog/responsive-grid.md) for spacing
-  and wrapping. Keep the compact button corners and the larger touch targets from the theme.
-- Use one primary action per group. Match the accent to the mode on the theme container.
-  Primary actions, selected segments, softer selections and focus indicators derive from it.
-  Keep status colors independent. Use [Notice](catalog/notice.md) for messages. Keep the
-  surface neutral with a fine border and four equally rounded corners. Pair the status icon
-  with a clear text label. Avoid colored side stripes and folded corners.
-- Use themed menus and pickers. Dismiss dialogs on Escape or backdrop activation while
-  preserving drafts. Keep actions in place during loading. For custom transitions use
-  `--s2g-motion-duration-fast` and `--s2g-motion-easing` under
-  `@media (prefers-reduced-motion: no-preference)`.
+- Follow the [Studio guidelines](packages/theme/README.md#studio-guidelines) for surfaces,
+  accents, typography, messages and motion. They ship with the theme package.
 - Compare both modes in the [HTML overview](examples/index.html) and
   [gallery](examples/gallery/). Check keyboard focus, selected states and the text on
   primary buttons at rest and on hover. Try narrow widths and long labels.
@@ -204,6 +189,10 @@ additional classes or `style={{ '--s2g-card-padding': '1.25rem' }}` on a Card fo
 
 - Write in English. Keep public examples independent of private projects, assets and data.
   Describe the technical change and its reason in commits. Omit internal workflow details.
+- Put theme facts such as component names, props, tokens and imports in the catalog or the
+  [package guide](packages/theme/README.md), never in the [UI skill](skills/slop2gether-ui/SKILL.md).
+  The skill holds lasting design methods and points to these sources. Describe a component's
+  purpose in `useWhen` and add common synonyms to its [aliases](packages/theme/bin/component-aliases.json).
 - Keep the CSS framework independent and use the same token names in both modes.
 - Update the matching spec and catalog entry with any public markup or behavior change. Keep
   examples self-contained and preserve native keyboard interactions and accessible names.

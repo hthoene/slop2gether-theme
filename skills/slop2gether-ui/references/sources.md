@@ -1,7 +1,8 @@
 # Further reading by question
 
-Use these optional sources for general design decisions. For Studio components, styles and
-tokens, use [Studio integration](studio.md) and the catalog for the project's version.
+Use these optional sources for general design decisions. If a link is unavailable, continue
+without it. For components and styles,
+[look up the theme](../SKILL.md#look-up-the-theme-each-time) in the project's version.
 
 ## Where does the current flow cost effort?
 
@@ -14,7 +15,7 @@ tokens, use [Studio integration](studio.md) and the catalog for the project's ve
 
 ## Why does this page feel interchangeable?
 
-- [Anthropic on generated frontend design](https://claude.com/blog/improving-frontend-design-through-skills)
+- [Anthropic on generated frontend design](https://claude.com/resources/articles/improving-frontend-design-through-skills)
   explains why broad prompts produce familiar defaults. Consult it when refining a vague brief.
 - [Impeccable's visual examples](https://impeccable.style/slop/) help spot patterns such as
   a decorative badge above every headline. Treat these as review prompts. Appearance alone
