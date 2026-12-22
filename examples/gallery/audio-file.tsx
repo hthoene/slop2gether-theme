@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { AudioAttachment } from '@slop2gether/react';
 import { useFilePeaks } from './file-peaks';
 
+// Some MediaRecorder formats omit duration metadata.
+export const recordingLengths = new WeakMap<File, number>();
+
 export function AudioFile({ file, label = file.name }: { file: File; label?: string }) {
   const [src, setSrc] = useState('');
-  const [duration, setDuration] = useState(0);
+  const [duration, setDuration] = useState(recordingLengths.get(file) ?? 0);
   const peaks = useFilePeaks(file, duration);
   const amplitudes =
     peaks &&
@@ -23,12 +26,10 @@ export function AudioFile({ file, label = file.name }: { file: File; label?: str
   }, [file]);
 
   function solo(media: HTMLAudioElement) {
-    media
-      .closest('[role="log"]')
-      ?.querySelectorAll('audio')
-      .forEach((other) => {
-        if (other !== media) other.pause();
-      });
+    const group = media.closest('.festival-messenger') ?? media.closest('[role="log"], article');
+    group?.querySelectorAll('audio').forEach((other) => {
+      if (other !== media) other.pause();
+    });
     const card = media.closest('article');
     if (!card || observer.current) return;
     observer.current = new MutationObserver(() => {
@@ -42,6 +43,7 @@ export function AudioFile({ file, label = file.name }: { file: File; label?: str
       src={src}
       label={label}
       amplitudes={amplitudes}
+      fallbackDuration={duration}
       beforePlay={solo}
       onDuration={setDuration}
     />

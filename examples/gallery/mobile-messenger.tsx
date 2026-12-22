@@ -6,9 +6,11 @@ import {
   MobileSearch,
   SegmentedControl,
   Typography,
+  VoiceRecorder,
   type MessageDraft,
   type MessageReaction,
 } from '@slop2gether/react';
+import { useVoiceRecording } from './voice-recording';
 import { NewChat } from './new-chat';
 import { reactionOptions, reactTo } from './chat-reactions';
 import {
@@ -101,7 +103,7 @@ function ChatSearch({
 type ConversationProps = {
   chat: Chat;
   selection?: Selection;
-  back: (read: boolean) => void;
+  back: (read: boolean, hasPreview: boolean) => void;
   showQuote: (id: string) => void;
   react: (id: string, reactions: MessageReaction[]) => void;
   edit: (draft: MessageDraft) => void;
@@ -112,6 +114,9 @@ function Conversation({ chat, selection, back, showQuote, react, edit, send }: C
   const active = !!selection;
   const screen = useRef<HTMLDivElement>(null);
   const { name, posts, draft, unread } = chat;
+  const voice = useVoiceRecording(screen, (file) =>
+    edit({ ...draft, files: [...draft.files, file] }),
+  );
 
   useLayoutEffect(() => {
     if (active && !screen.current?.contains(document.activeElement)) {
@@ -123,7 +128,7 @@ function Conversation({ chat, selection, back, showQuote, react, edit, send }: C
   function close() {
     screen.current?.querySelectorAll('audio').forEach((audio) => audio.pause());
     // MessageHistory removes its divider once the reader reaches the end.
-    back(!screen.current?.querySelector('.s2g-message-divider'));
+    back(!screen.current?.querySelector('.s2g-message-divider'), voice.state === 'preview');
   }
 
   return (
@@ -175,6 +180,7 @@ function Conversation({ chat, selection, back, showQuote, react, edit, send }: C
         }}
         initialFirstUnreadId={posts[posts.length - unread]?.id}
       />
+      <VoiceRecorder {...voice} />
       <MessageComposer
         label={'Message to ' + name}
         mentions={chat.members}
@@ -292,8 +298,8 @@ export function MobileMessenger() {
           key={chat.id}
           chat={chat}
           selection={selected?.chatId === chat.id ? selected : undefined}
-          back={(read) => {
-            if (isEmpty(chat)) setChats(chats.filter((item) => item.id !== chat.id));
+          back={(read, hasPreview) => {
+            if (isEmpty(chat) && !hasPreview) setChats(chats.filter((item) => item.id !== chat.id));
             else if (read && chat.unread) update({ ...chat, unread: 0 });
             setSelected(undefined);
           }}

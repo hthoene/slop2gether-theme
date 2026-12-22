@@ -6,6 +6,7 @@ import { IconButton } from './icon-button.js';
 export type AudioAttachmentProps = Omit<ControlProps<'div'>, 'children'> & {
   src: string;
   label: string;
+  fallbackDuration?: number;
   amplitudes?: readonly number[];
   beforePlay?: (audio: HTMLAudioElement) => void;
   onDuration?: (duration: number) => void;
@@ -27,6 +28,7 @@ export function AudioAttachment(props: AudioAttachmentProps) {
 function Player({
   src,
   label,
+  fallbackDuration = 0,
   amplitudes,
   beforePlay,
   onDuration,
@@ -95,7 +97,7 @@ function Player({
           <AudioWaveform
             label={seekLabel}
             aria-label={seekLabel}
-            duration={duration}
+            duration={duration || fallbackDuration}
             value={position}
             amplitudes={amplitudes}
             formatTime={formatTime}
