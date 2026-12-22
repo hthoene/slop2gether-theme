@@ -12,7 +12,7 @@ export const archiveStyles = `
   & strong { font-weight: var(--s2g-weight-semibold); }
   & .s2g-toolbar { border: none; padding: 0; }
 }
-.atlas-bar, .atlas-status, .atlas-search, .atlas-browser nav, .atlas-browser nav > span {
+.atlas-bar, .atlas-status, .atlas-search, .atlas-browser nav, .atlas-path, .atlas-path > span {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -156,8 +156,9 @@ export const archiveStyles = `
     min-block-size: calc(var(--s2g-control-height) + var(--s2g-space-1));
     gap: var(--s2g-space-1);
     & > .s2g-button { display: none; }
-    & > span { flex-wrap: nowrap; gap: var(--s2g-space-1); min-inline-size: 0; }
-    & [aria-hidden] { color: var(--s2g-text-muted); }
+    & .atlas-path { gap: var(--s2g-space-1); min-inline-size: 0; }
+    & .atlas-path > span { flex-wrap: nowrap; gap: inherit; min-inline-size: 0; }
+    & span [aria-hidden] { color: var(--s2g-text-muted); }
     & span button {
       font: inherit;
       color: var(--s2g-text-secondary);
@@ -195,10 +196,25 @@ export const archiveStyles = `
       border-color: transparent;
     }
   }
+  & [role=region] {
+    max-block-size: clamp(16rem, 55dvh, 30rem);
+    overflow: auto;
+    scroll-padding-block-start: calc(var(--s2g-control-height) + var(--s2g-space-3));
+  }
   & [role=region] > p { padding: var(--s2g-space-4); }
   & :is(nav button, .atlas-entry, [role=region]):focus-visible {
     outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
     outline-offset: var(--s2g-focus-offset);
+  }
+}
+.atlas-history {
+  display: flex;
+  gap: var(--s2g-space-1);
+  margin-inline-end: var(--s2g-space-1);
+  & .s2g-button {
+    inline-size: var(--s2g-control-height);
+    padding-inline: 0;
+    &:dir(rtl) svg { transform: scaleX(-1); }
   }
 }
 .atlas-columns, .atlas-entry {
@@ -217,6 +233,10 @@ export const archiveStyles = `
   cursor: pointer;
 }
 .atlas-heading {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--s2g-page);
   margin-block-end: var(--s2g-space-1);
   padding-block: var(--s2g-space-1);
   border-block: var(--line);

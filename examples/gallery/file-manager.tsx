@@ -16,7 +16,8 @@ import {
 } from './coast-atlas';
 import { ArchiveDiscussions, type ReviewDialogs } from './archive-discussions';
 import { archiveStyles } from './archive-styles';
-import { ArchiveColumns, ArchiveRow, useArchiveSelection } from './archive-selection';
+import { useArchiveHistory } from './archive-history';
+import { ArchiveColumns, ArchiveRow } from './archive-selection';
 import { ArchiveTools, trashIcon } from './archive-tools';
 import { planRestore, RestoreDialog, trashSelection } from './archive-trash';
 
@@ -27,12 +28,7 @@ function selectionKey(action: string, items: Entry[]) {
 
 export function FileManager() {
   const [entries, setEntries] = useState(atlas);
-  const [inTrash, setInTrash] = useState(false);
   const [restoreItems, setRestoreItems] = useState<Entry[]>([]);
-  const [trashSearch, setTrashSearch] = useState('');
-  const [folder, setFolder] = useState('proofs');
-  const [expanded, setExpanded] = useState(new Set(['atlas', 'proofs', 'field']));
-  const [search, setSearch] = useState('');
   const [edit, setEdit] = useState<Edit>();
   const [lastMove, setLastMove] = useState<ArchiveMove>();
   const problem = lastMove && undoProblem(entries, lastMove);
@@ -44,25 +40,27 @@ export function FileManager() {
   const reviews = useRef<ReviewDialogs>({});
   const details = useRef<HTMLDialogElement>(null);
   const inspector = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const query = (inTrash ? trashSearch : search).trim();
+  const {
+    location,
+    list,
+    expanded,
+    setExpanded,
+    query,
+    rows,
+    selection,
+    visit,
+    changeSearch,
+    finishSearch,
+    back,
+    forward,
+    resetFolder,
+  } = useArchiveHistory(entries, () => setNotice(''));
+  const { inTrash, folder, search, trashSearch } = location;
   const searchLabel = inTrash ? 'Search Trash' : 'Search Coast atlas';
-  const changeSearch = inTrash ? setTrashSearch : setSearch;
   const trashed = entries.filter((item) => item.original);
-  const visible = inTrash
-    ? trashed
-    : entries.filter((item) => pathTo(entries, item.id)[0].id === 'atlas');
   const path = pathTo(entries, folder);
   const current = path.at(-1)!;
-  const rows = sorted(
-    visible.filter((item) =>
-      query
-        ? item.parent && item.name.toLowerCase().includes(query.toLowerCase())
-        : inTrash || item.parent === folder,
-    ),
-  );
-  const selection = useArchiveSelection(rows, () => setNotice(''));
   const selected = selection.items;
   const restoreKey = selectionKey('restore', restoreItems);
   const draftKey =
@@ -82,13 +80,13 @@ export function FileManager() {
     });
   }
 
-  function navigate(id: string, ids: string[] = [], data = entries, focus = true) {
+  function navigate(
+    id: string,
+    ids: string[] = [],
+    { data = entries, focus = true, term = '' } = {},
+  ) {
     folders.current?.close();
-    setExpanded((old) => new Set([...old, ...pathTo(data, id).map((item) => item.id)]));
-    setInTrash(false);
-    setFolder(id);
-    setSearch('');
-    selection.select(ids);
+    visit({ ...location, inTrash: false, folder: id, search: term }, ids, data);
     if (focus) focusEntry(ids[0]);
   }
 
@@ -98,16 +96,14 @@ export function FileManager() {
     const ids = lastMove.changes.map((item) => item.id);
     setEntries(updated);
     setLastMove(undefined);
-    navigate(lastMove.changes[0].parent, ids, updated);
-    setSearch(search || lastMove.search);
+    navigate(lastMove.changes[0].parent, ids, { data: updated, term: search || lastMove.search });
     setNotice(
       'Move undone for ' + (ids.length === 1 ? lastMove.changes[0].name : ids.length + ' items'),
     );
   }
 
   function toggleTrash() {
-    setInTrash(!inTrash);
-    selection.select([]);
+    visit({ ...location, inTrash: !inTrash });
     focusEntry();
   }
 
@@ -125,7 +121,7 @@ export function FileManager() {
 
   function trash(items: Entry[]) {
     const { updated, roots } = trashSelection(entries, items);
-    if (pathTo(updated, folder)[0].id !== 'atlas') setFolder('atlas');
+    if (pathTo(updated, folder)[0].id !== 'atlas') resetFolder();
     finishTransfer(updated, roots);
   }
 
@@ -150,7 +146,7 @@ export function FileManager() {
       selectedId={inTrash || query ? null : folder}
       expandedIds={expanded}
       onExpansionChange={setExpanded}
-      onSelectionChange={(item) => navigate(item.id, [], entries, !!folders.current?.open)}
+      onSelectionChange={(item) => navigate(item.id, [], { focus: !!folders.current?.open })}
     />
   );
   const preview =
@@ -182,10 +178,8 @@ export function FileManager() {
             aria-label={searchLabel}
             placeholder={searchLabel}
             value={inTrash ? trashSearch : search}
-            onChange={(event) => {
-              changeSearch(event.target.value);
-              selection.select([]);
-            }}
+            onChange={(event) => changeSearch(event.target.value)}
+            onBlur={finishSearch}
             onKeyDown={(event) => {
               if (
                 (event.key === 'ArrowDown' || event.key === 'Enter') &&
@@ -217,6 +211,19 @@ export function FileManager() {
         </div>
         <div className="atlas-browser">
           <nav aria-label="Folder path">
+            <div className="atlas-history">
+              <Button aria-label="Back" title="Back" aria-disabled={!back} onClick={back}>
+                {glyph('M17 10H3m6-6-6 6 6 6')}
+              </Button>
+              <Button
+                aria-label="Forward"
+                title="Forward"
+                aria-disabled={!forward}
+                onClick={forward}
+              >
+                {glyph('M3 10h14m-6-6 6 6-6 6')}
+              </Button>
+            </div>
             <Button
               aria-label="Folders"
               title="Folders"
@@ -226,30 +233,32 @@ export function FileManager() {
               {entryIcon(current)}
               <span>Folders</span>
             </Button>
-            {inTrash ? (
-              <strong aria-current="location">Trash</strong>
-            ) : (
-              (query ? path.slice(0, 1) : path).map((item) => (
-                <span key={item.id}>
-                  {item.parent && <span aria-hidden="true">/</span>}
-                  {item === current && !query ? (
-                    <strong aria-current="location">
-                      <bdi>{item.name}</bdi>
-                    </strong>
-                  ) : (
-                    <button type="button" onClick={() => navigate(item.id)}>
-                      <bdi>{item.name}</bdi>
-                    </button>
-                  )}
+            <div className="atlas-path">
+              {inTrash ? (
+                <strong aria-current="location">Trash</strong>
+              ) : (
+                (query ? path.slice(0, 1) : path).map((item) => (
+                  <span key={item.id}>
+                    {item.parent && <span aria-hidden="true">/</span>}
+                    {item === current && !query ? (
+                      <strong aria-current="location">
+                        <bdi>{item.name}</bdi>
+                      </strong>
+                    ) : (
+                      <button type="button" onClick={() => navigate(item.id)}>
+                        <bdi>{item.name}</bdi>
+                      </button>
+                    )}
+                  </span>
+                ))
+              )}
+              {!inTrash && query && (
+                <span>
+                  <span aria-hidden="true">/</span>
+                  <strong aria-current="location">Search results</strong>
                 </span>
-              ))
-            )}
-            {!inTrash && query && (
-              <span>
-                <span aria-hidden="true">/</span>
-                <strong aria-current="location">Search results</strong>
-              </span>
-            )}
+              )}
+            </div>
           </nav>
           {lastMove && (
             <div className="atlas-undo">
@@ -442,7 +451,7 @@ export function FileManager() {
             navigate(
               next[0].parent,
               next.map((item) => item.id),
-              updated,
+              { data: updated },
             );
             if (edit.operation === 'move') {
               setLastMove(recordMove(entries, next, search, message));

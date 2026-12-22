@@ -359,7 +359,7 @@ const templateCards = [
     selector:
       'FileManager desktop project archive folders TreeView Toolbar ' +
       'SearchField ContextMenu Checkbox BatchRename VersionHistory TextDiff CommentThread ' +
-      'ImageComments bulk move name conflicts trash restore',
+      'ImageComments bulk move name conflicts trash restore back forward navigation history',
     useWhen:
       'Review print details on Kingfisher.svg or compare versions of Reed beds.txt. ' +
       'Shift-click to select a range. Preview batch renames, move files to Trash or restore them. ' +
