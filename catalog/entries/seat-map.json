@@ -1,0 +1,6 @@
+{
+  "name": "SeatMap",
+  "useWhen": "Choose numbered theater seats, compare row prices and see availability relative to the stage.",
+  "selector": ".s2g-seat-map",
+  "spec": "seat-map.md"
+}
