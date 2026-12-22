@@ -131,6 +131,7 @@ export function usePhotoHistory(src: string) {
       index: 1,
     },
   });
+  const [copied, setCopied] = useState<{ title: string; values: Edit['values'] }>();
   const history = histories[src] ?? original;
   const gesture = useRef<History | null>(null);
 
@@ -159,6 +160,16 @@ export function usePhotoHistory(src: string) {
     setHistories((all) => ({ ...all, [src]: next }));
   }
 
+  function copy(title: string) {
+    setCopied({ title, values: { ...current(src).values } });
+  }
+
+  function paste() {
+    if (!copied) return;
+    end();
+    change({ ...current(src), values: copied.values });
+  }
+
   function move(delta: number) {
     end();
     const index = history.index + delta;
@@ -172,6 +183,10 @@ export function usePhotoHistory(src: string) {
     end,
     change,
     move,
+    copy,
+    paste,
+    copiedFrom: copied?.title,
+    canPaste: !!copied && !matches(current(src).values, copied.values),
     canUndo: history.index > 0,
     canRedo: history.index < history.steps.length - 1,
   };
