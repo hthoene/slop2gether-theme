@@ -7,6 +7,7 @@ export type ToolbarItem = {
   label: string;
   icon?: ReactNode;
   iconOnly?: boolean;
+  shortcut?: string;
   pressed?: boolean;
   disabled?: boolean;
   onClick: NonNullable<ControlProps<'button'>['onClick']>;
@@ -72,6 +73,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
         <div key={group.id} role="group" aria-label={group.label}>
           {group.items.map((item) => {
             const iconOnly = item.iconOnly && item.icon != null;
+            const hint = item.shortcut && `${item.label} (${item.shortcut})`;
             return (
               <button
                 key={item.id}
@@ -83,7 +85,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
                 onBlur={() => setFocused(false)}
                 tabIndex={item === tabStop ? 0 : -1}
                 aria-label={iconOnly ? item.label : undefined}
-                title={iconOnly ? item.label : undefined}
+                title={hint || (iconOnly ? item.label : undefined)}
               >
                 {item.icon != null && <span aria-hidden="true">{item.icon}</span>}
                 {!iconOnly && item.label}

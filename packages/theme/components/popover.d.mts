@@ -1,5 +1,5 @@
 export function positionPopover(
-  trigger: HTMLElement,
+  trigger: Pick<HTMLElement, 'getBoundingClientRect'>,
   panel: HTMLElement,
   blockAnchor?: HTMLElement,
 ): void;

@@ -22,6 +22,9 @@ Use a single reading column for an article, guide or other continuous text. Use
 - Place headings, paragraphs and ordered or unordered lists directly inside the column.
   Choose heading levels in document order. A heading at the start gets title emphasis.
   Later headings sit closer to the text they introduce. Nest sublists inside list items.
+- Place a `blockquote` with paragraphs or lists directly inside the column for a quoted passage.
+  Use [Quotation](quotation.md) when it needs an attribution.
+- Let people write this markup in [RichTextEditor](rich-text-editor.md).
 - Use a paragraph with `role="note"` for a short annotation or an `aside` with paragraphs
   for a longer tangent. Keep essential instructions in the main text.
 - Plain links with an `href` and no class share [TextLink](text-link.md) styles. Use

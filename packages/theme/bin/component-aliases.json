@@ -41,6 +41,7 @@
   "RangeSlider": ["dual thumb slider"],
   "ReorderableList": ["sortable list", "drag and drop list"],
   "ResizablePanels": ["split pane", "split view"],
+  "RichTextEditor": ["WYSIWYG", "formatted text", "text editor", "contenteditable"],
   "ScatterPlot": ["scatter chart", "scatter diagram", "XY chart"],
   "SearchField": ["search box", "search bar"],
   "SegmentedControl": ["button group", "toggle group"],
