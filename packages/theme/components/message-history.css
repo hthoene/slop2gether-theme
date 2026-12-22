@@ -1,0 +1,108 @@
+@import './button.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-message-history {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  block-size: var(--s2g-message-history-height, 24rem);
+  overflow-wrap: anywhere;
+
+  & > [role='log'] {
+    flex: 1;
+    position: relative;
+    overflow: auto;
+    overflow-anchor: none;
+  }
+
+  & .s2g-message-body {
+    box-sizing: border-box;
+    max-inline-size: min(86%, 60ch);
+    padding: var(--s2g-space-2) var(--s2g-space-3);
+    background: var(--s2g-surface-sunken);
+    border-radius: var(--s2g-radius-md);
+    white-space: pre-wrap;
+  }
+
+  & > [role='log'] > ol {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2g-space-2);
+    list-style: none;
+    min-block-size: 100%;
+    padding: 0;
+    margin: 0;
+
+    & > li {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: var(--s2g-space-1);
+      gap: var(--s2g-space-1);
+
+      &:first-child {
+        margin-block-start: auto;
+      }
+
+      &[data-outgoing='true'] {
+        align-items: flex-end;
+
+        & .s2g-message-body {
+          background: var(--s2g-accent);
+          color: var(--s2g-on-accent);
+        }
+      }
+    }
+  }
+
+  & > [role='log']:focus-visible,
+  & > [role='log'] > ol > li:focus-visible {
+    outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+    outline-offset: calc(-1 * var(--s2g-focus-width));
+  }
+
+  & .s2g-message-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--s2g-space-2);
+    color: var(--s2g-text-muted);
+    font-size: var(--s2g-font-size-sm);
+  }
+
+  & .s2g-message-divider {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    gap: var(--s2g-space-3);
+    margin-block-end: var(--s2g-space-2);
+    color: var(--s2g-accent-text);
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-semibold);
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      border-block-start: var(--s2g-border-width) solid var(--s2g-border-strong);
+    }
+  }
+
+  & .s2g-message-jumps {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s2g-space-2);
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+    padding-block-start: var(--s2g-space-2);
+
+    & .s2g-button {
+      min-block-size: 2.75rem;
+      padding-inline: var(--s2g-space-2);
+      min-inline-size: 0;
+
+      &:not(:last-child) {
+        margin-inline-end: auto;
+      }
+    }
+  }
+}

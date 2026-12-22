@@ -1,0 +1,180 @@
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Button } from './button.js';
+import { classes, type ControlProps } from './control.js';
+
+export type HistoryMessage = {
+  id: string;
+  sender: string;
+  time?: ReactNode;
+  content: ReactNode;
+  outgoing?: boolean;
+};
+
+export type MessageHistoryProps = Omit<ControlProps<'div'>, 'children'> & {
+  label: string;
+  messages: readonly HistoryMessage[];
+  initialFirstUnreadId?: string;
+  unreadLabel?: (count: number) => string;
+  firstUnreadLabel?: string;
+  latestLabel?: string;
+};
+
+type Anchor = { row: HTMLElement; offset: number };
+
+function readingPosition(log: HTMLElement): Anchor | null {
+  if (log.scrollHeight - log.clientHeight - log.scrollTop <= 1) return null;
+  const rows = log.firstElementChild!.children;
+  let start = 0;
+  let end = rows.length - 1;
+  while (start < end) {
+    const mid = Math.floor((start + end) / 2);
+    const row = rows[mid] as HTMLElement;
+    if (row.offsetTop + row.offsetHeight <= log.scrollTop) start = mid + 1;
+    else end = mid;
+  }
+  const row = rows[start] as HTMLElement;
+  return { row, offset: row.offsetTop - log.scrollTop };
+}
+
+function jumpToMessage(log: HTMLElement, index?: number) {
+  const rows = log.firstElementChild!.children;
+  const row = rows[index ?? rows.length - 1] as HTMLElement;
+  row.focus({ preventScroll: true });
+  log.scrollTop = index === undefined ? log.scrollHeight : row.offsetTop;
+}
+
+function useReadingPosition(firstUnread: number, clearUnread: () => void) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const limit = useRef(0);
+  const anchor = useRef<Anchor | null>(null);
+  const [following, setFollowing] = useState(firstUnread < 0);
+
+  function track() {
+    const log = viewport.current!;
+    // A resize can clamp scrollTop and dispatch scroll before ResizeObserver restores the row.
+    if (!log.clientHeight || limit.current !== log.scrollHeight - log.clientHeight) return;
+    anchor.current = readingPosition(log);
+    setFollowing(!anchor.current);
+    if (!anchor.current) clearUnread();
+  }
+
+  useLayoutEffect(() => {
+    const log = viewport.current!;
+    if (firstUnread >= 0) {
+      anchor.current = {
+        row: log.firstElementChild!.children[firstUnread] as HTMLElement,
+        offset: 0,
+      };
+    }
+    const observer = new ResizeObserver(restore);
+    observer.observe(log);
+    observer.observe(log.firstElementChild!);
+    return () => observer.disconnect();
+  }, []);
+
+  function restore() {
+    const log = viewport.current!;
+    limit.current = log.scrollHeight - log.clientHeight;
+    if (!log.clientHeight) return;
+    const saved = anchor.current;
+    if (!saved) log.scrollTop = log.scrollHeight;
+    else if (log.contains(saved.row)) log.scrollTop = saved.row.offsetTop - saved.offset;
+    track();
+  }
+
+  useLayoutEffect(restore);
+  function jump(index?: number) {
+    jumpToMessage(viewport.current!, index);
+    track();
+  }
+  return { viewport, following, jump, track };
+}
+
+function useUnread(messages: readonly HistoryMessage[], initial?: string) {
+  const [unread, setUnread] = useState(initial);
+  const first = messages.findIndex((message) => message.id === unread);
+  const position = useReadingPosition(first, () => setUnread(undefined));
+  const lastId = messages.at(-1)?.id;
+  const previous = useRef(lastId);
+
+  useLayoutEffect(() => {
+    if (!position.following && first < 0 && lastId !== previous.current) {
+      const after = messages.findIndex((message) => message.id === previous.current);
+      if (after >= 0) setUnread(messages.slice(after + 1).find((item) => !item.outgoing)?.id);
+    }
+    previous.current = lastId;
+  }, [messages, first, lastId, position.following]);
+
+  const count = first < 0 ? 0 : messages.slice(first).filter((item) => !item.outgoing).length;
+  return { ...position, first, count };
+}
+
+function Message({ item, divider }: { item: HistoryMessage; divider?: string }) {
+  return (
+    <li tabIndex={-1} data-outgoing={item.outgoing}>
+      {divider && <div className="s2g-message-divider">{divider}</div>}
+      <div className="s2g-message-meta">
+        <bdi>{item.sender}</bdi>
+        {item.time}
+      </div>
+      <div className="s2g-message-body" dir="auto">
+        {item.content}
+      </div>
+    </li>
+  );
+}
+
+function Latest({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button onClick={onClick}>
+      {label}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M12 3v18m-8-8 8 8 8-8" />
+      </svg>
+    </Button>
+  );
+}
+
+export function MessageHistory({
+  label,
+  messages,
+  initialFirstUnreadId,
+  unreadLabel = (count) => `${count} unread`,
+  firstUnreadLabel = 'Jump to first unread message',
+  latestLabel = 'Latest',
+  className,
+  ...props
+}: MessageHistoryProps) {
+  const { viewport, following, jump, track, first, count } = useUnread(
+    messages,
+    initialFirstUnreadId,
+  );
+  return (
+    <div {...props} className={classes('s2g-message-history', className)}>
+      <div ref={viewport} role="log" aria-label={label} tabIndex={0} onScroll={track}>
+        <ol role="list">
+          {messages.map((item, index) => (
+            <Message
+              key={item.id}
+              item={item}
+              divider={index === first ? unreadLabel(count) : undefined}
+            />
+          ))}
+        </ol>
+      </div>
+      {!following && (
+        <div className="s2g-message-jumps">
+          {count > 0 && (
+            <Button
+              onClick={() => jump(first)}
+              aria-label={`${unreadLabel(count)}, ${firstUnreadLabel}`}
+            >
+              {unreadLabel(count)}
+            </Button>
+          )}
+          <Latest label={latestLabel} onClick={() => jump()} />
+        </div>
+      )}
+    </div>
+  );
+}
