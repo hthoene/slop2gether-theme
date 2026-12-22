@@ -202,7 +202,7 @@ export const archiveStyles = `
     scroll-padding-block-start: calc(var(--s2g-control-height) + var(--s2g-space-3));
   }
   & [role=region] > p { padding: var(--s2g-space-4); }
-  & :is(nav button, .atlas-entry, [role=region]):focus-visible {
+  & :is(nav button, .atlas-columns button, .atlas-entry, [role=region]):focus-visible {
     outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
     outline-offset: var(--s2g-focus-offset);
   }
@@ -232,7 +232,8 @@ export const archiveStyles = `
   min-block-size: var(--s2g-control-height);
   cursor: pointer;
 }
-.atlas-heading {
+.atlas-browser .atlas-heading {
+  grid-template-columns: var(--s2g-control-height) minmax(0, 1fr) var(--s2g-control-height);
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
@@ -240,18 +241,41 @@ export const archiveStyles = `
   margin-block-end: var(--s2g-space-1);
   padding-block: var(--s2g-space-1);
   border-block: var(--line);
-}
-.atlas-columns {
-  padding-block: 0;
-  padding-inline-end: calc(var(--s2g-control-height) + 2 * var(--s2g-space-2));
-  font-size: var(--s2g-font-size-sm);
-  & > span:first-child { display: flex; align-items: center; gap: var(--s2g-space-1); }
   & .s2g-button {
     padding-inline: 0;
     inline-size: var(--s2g-control-height);
     background: transparent;
     border-color: transparent;
     &:hover { background: var(--s2g-surface-raised); }
+  }
+}
+.atlas-columns {
+  padding-block: 0;
+  padding-inline-end: calc(2 * var(--s2g-space-2));
+  font-size: var(--s2g-font-size-sm);
+  & button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    gap: var(--s2g-space-1);
+    min-block-size: var(--s2g-control-height);
+    padding: 0 var(--s2g-space-1);
+    margin-inline: calc(-1 * var(--s2g-space-1));
+    background: transparent;
+    border: none;
+    border-radius: var(--s2g-radius-sm);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    & svg { inline-size: 0.875rem; }
+    &:last-child { justify-self: end; flex-direction: row-reverse; }
+    &[data-active=true], &:hover { color: var(--s2g-accent-text); }
+    &[data-active=true] { font-weight: var(--s2g-weight-semibold); }
+    &:hover { background: var(--s2g-accent-soft); }
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
   }
 }
 .atlas-entry {
@@ -268,10 +292,10 @@ export const archiveStyles = `
   & > span:first-child {
     display: flex;
     gap: var(--s2g-space-2);
-    align-items: center;
+    align-items: start;
     color: var(--s2g-text);
     font-weight: var(--s2g-weight-medium);
-    & svg { flex: none; inline-size: 1.25rem; }
+    & svg { flex: none; inline-size: 1.25rem; block-size: 1lh; }
     & small { display: block; color: var(--s2g-text-secondary); }
   }
 }
@@ -336,15 +360,38 @@ export const archiveStyles = `
   .atlas-entry, .atlas-columns { padding-inline: 0; }
 }
 @container files (width < 33rem) {
-  .atlas-columns, .atlas-entry {
-    grid-template-columns: minmax(0, 1fr) 5rem;
-    & > :nth-child(2) { display: none; }
+  .atlas-columns {
+    display: flex;
+    justify-content: space-between;
+    padding-inline: var(--s2g-space-1);
+  }
+  .atlas-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--s2g-space-1);
+    & > span:first-child { grid-column: 1 / -1; }
+    & > time, & > span:last-child { font-size: var(--s2g-font-size-sm); }
   }
 }
-@container files (width < 23rem) {
-  .atlas-columns, .atlas-entry {
-    grid-template-columns: minmax(0, 1fr);
-    & > :last-child { display: none; }
+@container files (width < 19rem) {
+  .atlas-columns {
+    gap: 0;
+    & button {
+      gap: 0;
+      padding: 0;
+      margin: 0;
+      & svg { inline-size: 0.75rem; }
+    }
   }
+}
+@container files (width < 17rem) {
+  .atlas-browser li {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    & .s2g-action-menu > .s2g-button[aria-label] { min-inline-size: 2.25rem; }
+  }
+  .atlas-browser .atlas-heading {
+    grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem;
+    & .s2g-button { inline-size: 100%; }
+  }
+  .atlas-columns { padding: 0; }
 }
 `;

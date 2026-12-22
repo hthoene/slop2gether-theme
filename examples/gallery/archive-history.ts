@@ -1,8 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { pathTo, sorted, type Entry } from './coast-atlas';
+import { nameOrder, pathTo, sorted, type ArchiveSort, type Entry } from './coast-atlas';
 import { useArchiveSelection } from './archive-selection';
 
-type Location = { folder: string; search: string; inTrash: boolean; trashSearch: string };
+type Location = {
+  folder: string;
+  search: string;
+  inTrash: boolean;
+  trashSearch: string;
+  sort: ArchiveSort;
+};
 type Visit = Location & { ids: string[]; anchor: string; top: number };
 type History = { back: Visit[]; forward: Visit[] };
 
@@ -18,7 +24,7 @@ function results(entries: Entry[], view: Location) {
       ? item.parent && item.name.toLowerCase().includes(query.toLowerCase())
       : view.inTrash || item.parent === view.folder;
   });
-  return { query, rows: sorted(rows) };
+  return { query, rows: sorted(rows, view.sort, entries) };
 }
 
 export function useArchiveHistory(entries: Entry[], onChange: () => void) {
@@ -27,6 +33,7 @@ export function useArchiveHistory(entries: Entry[], onChange: () => void) {
     search: '',
     inTrash: false,
     trashSearch: '',
+    sort: nameOrder,
   });
   const [history, setHistory] = useState<History>({ back: [], forward: [] });
   const [expanded, setExpanded] = useState(new Set(['atlas', 'proofs', 'field']));
@@ -116,6 +123,10 @@ export function useArchiveHistory(entries: Entry[], onChange: () => void) {
     rows,
     selection,
     visit,
+    changeSort: (sort: ArchiveSort) => {
+      top.current = 0;
+      setLocation({ ...location, sort });
+    },
     changeSearch,
     finishSearch: () => {
       typing.current = false;
