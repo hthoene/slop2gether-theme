@@ -1,0 +1,6 @@
+{
+  "name": "SwipeRow",
+  "useWhen": "Reveal actions on a mobile list item with a horizontal swipe or a button. Keep vertical scrolling available and offer undo after archiving.",
+  "selector": ".s2g-swipe-row",
+  "spec": "swipe-row.md"
+}
