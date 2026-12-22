@@ -1,0 +1,6 @@
+{
+  "name": "NodeEditor",
+  "useWhen": "Arrange processing steps on a canvas and connect their named inputs and outputs. Move steps and change connections by mouse, keyboard or touch, with a step list for narrow screens.",
+  "selector": ".s2g-node-editor",
+  "spec": "node-editor.md"
+}

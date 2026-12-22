@@ -7,10 +7,33 @@ import { fontNotice, reviewedFile, themeRoot, writeNotices } from './notices.mjs
 
 const root = join(import.meta.dirname, '..');
 const metaLicense = { LICENSE: 'da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93' };
+const proseMirrorLicense = {
+  LICENSE: 'ef0b452ced6304db2ce78ca66de1fc7b97bab05bc1750c95df359ed3fe1d65c8',
+};
 const reviewed = new Map([
   ['react@19.3.1', metaLicense],
   ['react-dom@19.3.1', metaLicense],
   ['scheduler@0.28.0', metaLicense],
+  ['prosemirror-commands@1.7.3', proseMirrorLicense],
+  ['prosemirror-history@1.5.3', proseMirrorLicense],
+  ['prosemirror-keymap@1.2.3', proseMirrorLicense],
+  ['prosemirror-model@1.26.0', proseMirrorLicense],
+  ['prosemirror-schema-list@1.6.1', proseMirrorLicense],
+  ['prosemirror-state@1.4.4', proseMirrorLicense],
+  ['prosemirror-transform@1.13.1', proseMirrorLicense],
+  ['prosemirror-view@1.45.0', proseMirrorLicense],
+  [
+    'orderedmap@2.1.1',
+    { LICENSE: '869c30f368eb08735e779027b9f4bc9fea2f39624351856aebe42741f0bc0884' },
+  ],
+  [
+    'rope-sequence@1.3.4',
+    { LICENSE: '530424aebdd0e73f53238d1f89df250057bc8d8ce090cf5954197fadce5bf226' },
+  ],
+  [
+    'w3c-keyname@2.2.8',
+    { LICENSE: '869c30f368eb08735e779027b9f4bc9fea2f39624351856aebe42741f0bc0884' },
+  ],
   [
     'esbuild@0.28.2',
     { 'LICENSE.md': 'b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681' },

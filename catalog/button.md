@@ -21,6 +21,7 @@ See the [HTML overview](../examples/index.html) to try Graphite and Bordeaux in 
 - **Narrow layouts** — Let action rows wrap with `flex-wrap: wrap` and leave room for the focus
   outline. Allow the button to grow taller for longer labels. A direct SVG without dimensions uses
   `--s2g-icon-size`. Keep icons small so the text has room to wrap beside them.
+  Center the drawing of custom icons within their `viewBox`.
 - **Activation** — Bind commands to `click`. Tab moves focus to the button. Enter and Space activate
   it natively. Extra key handlers can fire the command twice. Use `type="submit"` for form submission
   and handle the form's `submit` event.

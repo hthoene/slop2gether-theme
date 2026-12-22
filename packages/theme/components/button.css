@@ -32,6 +32,14 @@
     block-size: var(--s2g-icon-size);
   }
 
+  /* Capitals sit 0.02em low in Mona Sans. At other densities pixel snapping cancels the gain. */
+  @media (resolution: 2dppx), (resolution: 3dppx) {
+    &:where(:not(.s2g-icon-button, [aria-label], [aria-labelledby], :has(> :not(svg))))
+      > :where(svg) {
+      margin-block-start: 0.04em;
+    }
+  }
+
   &:where(:enabled:not([aria-disabled='true']):hover) {
     border-color: var(--s2g-text-secondary);
     background: var(--s2g-surface-sunken);

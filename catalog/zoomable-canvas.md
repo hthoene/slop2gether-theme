@@ -64,7 +64,7 @@ export function RailProof() {
 
 - **Artwork** — Provide a short `label` and positive, finite `width` and `height` in CSS pixels.
   A direct image, SVG or canvas fills the plane. Keep links, fields and other focusable
-  elements outside it. Give a new document a new React key to start in Fit.
+  elements outside it. Use [NodeEditor](node-editor.md) for connected steps with controls. Give a new document a new React key to start in Fit.
 - **Pan** — Drag with a mouse, pen or finger. Click or tap a point to center it without
   dragging. With the viewport focused, arrow keys move the view by 32 pixels or 120 with
   Shift. The view center stays within the artwork.

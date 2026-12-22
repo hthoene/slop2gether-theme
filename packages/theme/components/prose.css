@@ -12,7 +12,7 @@
   overflow-wrap: anywhere;
   text-wrap: pretty;
 
-  & > :where(h1, h2, h3, h4, h5, h6, p, ul, ol, aside) {
+  & > :where(h1, h2, h3, h4, h5, h6, p, ul, ol, aside, blockquote) {
     margin: 0;
 
     &:not(:first-child) {
@@ -50,6 +50,35 @@
     & > li + li,
     & > li > :is(ul, ol) {
       margin-block-start: var(--s2g-space-2);
+    }
+  }
+
+  & :where(li) > p {
+    margin: 0;
+  }
+
+  & :where(li) > p + p {
+    margin-block-start: var(--s2g-space-2);
+  }
+
+  & > blockquote {
+    padding-inline-start: 1.5em;
+    font-size: 1.125em;
+    font-weight: var(--s2g-weight-medium);
+    line-height: var(--s2g-line-height);
+    letter-spacing: -0.02em;
+
+    &:not(:first-child),
+    & + :is(p, ul, ol):not(:first-child) {
+      margin-block-start: var(--s2g-space-6);
+    }
+
+    & > :where(p, ul, ol) {
+      margin: 0;
+
+      &:not(:first-child) {
+        margin-block-start: var(--s2g-space-3);
+      }
     }
   }
 
