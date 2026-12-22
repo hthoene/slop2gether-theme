@@ -1,6 +1,6 @@
 {
   "name": "TextDiff",
-  "useWhen": "Compare drafts line by line, accept or reject individual changes and preview the result.",
+  "useWhen": "Compare drafts line by line, accept or reject individual changes, discuss edits and preview the result.",
   "selector": ".s2g-text-diff",
   "spec": "text-diff.md"
 }

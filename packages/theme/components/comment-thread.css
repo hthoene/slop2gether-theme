@@ -1,0 +1,60 @@
+@import './button.css';
+@import './textarea.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-comment-thread {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  & > ol {
+    display: grid;
+    gap: var(--s2g-space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0 0 var(--s2g-space-3);
+
+    &:empty {
+      padding: 0;
+    }
+
+    & bdi {
+      font-weight: var(--s2g-weight-semibold);
+      margin-inline-end: var(--s2g-space-2);
+    }
+
+    & span {
+      white-space: pre-wrap;
+    }
+  }
+
+  & > .s2g-button:not(:hover, :active) {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  & .s2g-comment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: var(--s2g-space-2);
+    align-items: center;
+    scroll-margin-block: var(--s2g-space-3);
+
+    & > div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: end;
+      gap: var(--s2g-space-2);
+    }
+
+    & [role='status'] {
+      margin-inline-end: auto;
+      color: var(--s2g-text-secondary);
+    }
+
+    & .s2g-textarea {
+      flex: 1 1 15rem;
+      font-size: max(1rem, var(--s2g-font-size-body));
+      --s2g-textarea-max-height: 8rem;
+    }
+  }
+}

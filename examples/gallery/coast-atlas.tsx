@@ -8,6 +8,7 @@ import {
   type TreeViewItem,
 } from '@slop2gether/react';
 import { Kingfisher } from './kingfisher';
+import { LocalDiscussion } from './local-discussion';
 import { NorthPoint } from './north-point';
 
 export type Entry = {
@@ -246,11 +247,25 @@ export function ArchiveSources({ entries, items }: { entries: Entry[]; items: En
   );
 }
 
+const clockQuestion = [
+  {
+    id: 'clock',
+    author: 'Mara',
+    text: 'Was the recorder two minutes fast, or did we first see the bird at 05:14?',
+  },
+];
+
 export function FieldNotes() {
   const [decisions, onChange] = useState<TextDiffDecisions>({});
   return (
     <TextDiff
       review={{ decisions, onChange }}
+      renderDiscussion={(change) => (
+        <LocalDiscussion
+          label={`Field note change ${change}`}
+          initial={change === 1 ? clockQuestion : undefined}
+        />
+      )}
       label="Kingfisher sightings along the west bank"
       labels={{ before: 'Notebook · 16 May', after: 'Checked against audio · 17 May' }}
       before={`West bank, below the old eel trap
