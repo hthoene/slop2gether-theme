@@ -6,8 +6,34 @@ type Snapshot = {
   clips: Clip[];
   position: number;
   selected: string[];
+  pending?: Clip[];
   range: { start: number; end: number };
 };
+
+export function removeClips({ clips, position, selected, range }: Snapshot): Snapshot {
+  const { items } = sequence(clips);
+  const removed = items.filter((clip) => selected.includes(clip.id));
+  const kept = clips.filter((clip) => !selected.includes(clip.id));
+  const next = sequence(kept);
+  if (!kept.length) return { clips: [], selected: [], position: 0, range: { start: 0, end: 0 } };
+
+  function shift(frame: number) {
+    return removed.reduce(
+      (result, clip) => result - Math.max(0, Math.min(frame, clip.end) - clip.start),
+      frame,
+    );
+  }
+
+  const time = Math.min(shift(position), next.duration - 1);
+  const start = shift(range.start);
+  const end = shift(range.end);
+  return {
+    clips: kept,
+    position: time,
+    selected: [next.items.find((clip) => time < clip.end)!.id],
+    range: start < end ? { start, end } : { start: 0, end: next.duration },
+  };
+}
 
 const { items } = sequence(initialClips);
 const initial: Snapshot = {
@@ -107,6 +133,7 @@ export function useClipHistory(pause: () => void) {
     setPresent,
     record,
     controls,
+    focusUndo: () => panel.current?.querySelector('button')?.focus(),
     events: {
       onKeyDown: shortcut,
       onClick: finishTrim,

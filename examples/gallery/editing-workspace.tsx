@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   Button,
   formatTimecode,
@@ -14,13 +14,14 @@ import {
   Monitor,
   sequence,
   frameRate,
+  initialClips,
   sources,
   splitClip,
   tracks,
   titleFrames,
   type Clip,
 } from './editing-clips';
-import { useClipHistory } from './editing-history';
+import { removeClips, useClipHistory } from './editing-history';
 
 function timelineTime(frame: number) {
   const code = formatTimecode(frame, frameRate);
@@ -32,11 +33,20 @@ function clipIndex(items: { end: number }[], position: number) {
   return items.findIndex((clip) => position < clip.end);
 }
 
+function removeShortcut(event: KeyboardEvent, remove: () => void) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key !== 'Delete' && event.key !== 'Backspace') return;
+  event.preventDefault();
+  if (!event.repeat) remove();
+}
+
 type TransportProps = {
   index: number;
   last: boolean;
   split: () => void;
   canSplit: boolean;
+  remove: () => void;
+  selectedCount: number;
   playing: boolean;
   navigate: (index: number) => void;
   toggle: () => void;
@@ -52,9 +62,11 @@ function Transport({
   playRange,
   split,
   canSplit,
+  remove,
+  selectedCount,
 }: TransportProps) {
   return (
-    <Stack direction="row" justify="center" gap="small">
+    <Stack className="cut-transport" direction="row" justify="center" gap="small">
       <IconButton label="Previous clip" aria-disabled={!index} onClick={() => navigate(index - 1)}>
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M4 5h2v14H4zM20 5v14L8 12Z" />
@@ -70,8 +82,8 @@ function Transport({
           <path d="M18 5h2v14h-2zM4 5v14l12-7Z" />
         </svg>
       </IconButton>
+      <Button onClick={playRange}>Play In–Out</Button>
       <Stack direction="row" justify="center" gap="small">
-        <Button onClick={playRange}>Play In–Out</Button>
         <Button aria-label="Split clip at playhead" aria-disabled={!canSplit} onClick={split}>
           <svg
             aria-hidden="true"
@@ -86,6 +98,14 @@ function Transport({
           </svg>
           Split clip
         </Button>
+        <Button
+          aria-disabled={!selectedCount}
+          aria-keyshortcuts="Delete Backspace"
+          onKeyDown={(event) => removeShortcut(event, remove)}
+          onClick={remove}
+        >
+          {selectedCount > 1 ? 'Remove ' + selectedCount + ' clips' : 'Remove clip'}
+        </Button>
       </Stack>
     </Stack>
   );
@@ -93,43 +113,77 @@ function Transport({
 
 export function EditingWorkspace() {
   const root = useRef<HTMLDivElement>(null);
+  const nextSplit = useRef(0);
   const [playback, setPlayback] = useState<{ start: number; end: number }>();
-  const { present, setPresent, record, controls, events } = useClipHistory(() =>
+  const { present, setPresent, record, controls, focusUndo, events } = useClipHistory(() =>
     setPlayback(undefined),
   );
-  const { clips, position, selected, range } = present;
+  const { clips, position, selected, range, pending = [] } = present;
   const cut = useMemo(() => sequence(clips), [clips]);
   const { items, duration, remaining } = cut;
   const index = clipIndex(items, position);
   const current = items[index];
+  const available = sources.filter((source) => !items.some((clip) => clip.source === source));
   const selectedClips = selected.map((id) => items.find((item) => item.id === id)!);
 
   function seek(frame: number) {
     const time = Math.min(frame, duration - 1);
     setPlayback(undefined);
-    setPresent({ ...present, position: time, selected: [items[clipIndex(items, time)].id] });
+    setPresent({
+      ...present,
+      pending: [],
+      position: time,
+      selected: [items[clipIndex(items, time)].id],
+    });
   }
 
   function select(sourceIds: string[]) {
-    const selection = sourceIds.map(
-      (id) =>
+    const selection = sourceIds.flatMap((id) => {
+      const match =
         selectedClips.find((clip) => clip.source.id === id) ??
-        (current.source.id === id ? current : items.find((clip) => clip.source.id === id)!),
-    );
+        (current?.source.id === id ? current : items.find((clip) => clip.source.id === id));
+      return match ? [match] : [];
+    });
     setPlayback(undefined);
     const latest = selection.at(-1);
     setPresent({
       ...present,
       selected: selection.map((clip) => clip.id),
+      pending: initialClips.filter(
+        ({ source }) => sourceIds.includes(source.id) && available.includes(source),
+      ),
       position: latest && latest.id !== current.id ? latest.start : position,
     });
   }
 
+  const addedFrames = pending.reduce((total, clip) => total + clip.frames, 0);
+
+  function add() {
+    record(
+      'Add · ' + (pending.length === 1 ? pending[0].source.name : pending.length + ' clips'),
+      () => ({
+        clips: [...clips, ...pending],
+        selected: pending.map((clip) => clip.id),
+        position: duration + addedFrames - pending.at(-1)!.frames,
+        range: range.end === duration ? { start: range.start, end: duration + addedFrames } : range,
+      }),
+    );
+    focusUndo();
+  }
+
+  function remove() {
+    if (!selected.length) return;
+    const subject = selected.length === 1 ? current.source.name : selected.length + ' clips';
+    record('Remove · ' + subject, removeClips);
+    if (selected.length === clips.length) focusUndo();
+  }
+
   function split() {
-    const next = splitClip(clips, index, position - current.start);
+    const next = splitClip(clips, index, position - current.start, 'split-' + nextSplit.current++);
     if (!next) return;
     record('Split · ' + current.source.name, () => ({
       ...present,
+      pending: [],
       clips: next.clips,
       selected: [next.selected],
     }));
@@ -182,6 +236,7 @@ export function EditingWorkspace() {
     next.splice(index + offset, 0, clips[index]);
     record('Move · ' + current.source.name, () => ({
       ...present,
+      pending: [],
       clips: next,
       selected: [current.id],
       position: sequence(next).items[index + offset].start + position - current.start,
@@ -214,7 +269,7 @@ export function EditingWorkspace() {
       if (next === previous) return;
       const id = items[clipIndex(items, next)].id;
       previous = next;
-      setPresent((state) => ({ ...state, position: next, selected: [id] }));
+      setPresent((state) => ({ ...state, pending: [], position: next, selected: [id] }));
     }, 1000 / frameRate);
     return () => window.clearInterval(timer);
   }, [items, playback, setPresent]);
@@ -227,68 +282,91 @@ export function EditingWorkspace() {
           Ink on Water · Exhibition trailer
         </Typography>
         <Typography variant="caption">
-          {items.length} clips · {formatTimecode(duration, frameRate)} · {frameRate} fps · Silent
+          {items.length} {items.length === 1 ? 'clip' : 'clips'} ·{' '}
+          {formatTimecode(duration, frameRate)} · {frameRate} fps · Silent
         </Typography>
       </Stack>
-      <div className="cut-layout">
-        <MediaBrowser
-          items={sources}
-          selectedIds={selectedClips.map((clip) => clip.source.id)}
-          onSelectionChange={select}
-          labels={{ search: 'Search artwork' }}
-        />
-        {controls}
-        <Stack className="cut-viewer">
-          <Monitor clip={current} elapsed={position - current.start} />
-          <TimecodeField
-            label="Playhead timecode"
-            frame={position}
-            frameRate={frameRate}
-            maxFrame={duration - 1}
-            onFocus={() => setPlayback(undefined)}
-            onFrameChange={seek}
+      <div className="cut-layout" data-empty={!current}>
+        <Stack className="cut-media">
+          <MediaBrowser
+            items={sources.map((source) =>
+              available.includes(source) ? { ...source, duration: 'Unused' } : source,
+            )}
+            selectedIds={[...selectedClips, ...pending].map((clip) => clip.source.id)}
+            onSelectionChange={select}
+            labels={{ search: 'Search artwork' }}
           />
-          <Transport
-            index={index}
-            last={index === items.length - 1}
-            split={split}
-            canSplit={position > current.start}
-            playing={!!playback}
-            navigate={(next) => seek(items[next].start)}
-            toggle={toggle}
-            playRange={() => play(range.start, range.end)}
-          />
+          {pending.length > 0 && (
+            <Button aria-disabled={addedFrames > remaining} onClick={add}>
+              Add {pending.length === 1 ? pending[0].source.name : pending.length + ' unused files'}{' '}
+              to sequence
+            </Button>
+          )}
         </Stack>
-        <ClipProperties
-          index={index}
-          count={items.length}
-          current={current}
-          remaining={remaining}
-          trim={trim}
-          pause={() => setPlayback(undefined)}
-          move={move}
-          clips={selectedClips}
-          edit={edit}
-        />
-        <MultitrackTimeline
-          label="Ink on Water sequence"
-          tracks={tracks(cut, trim)}
-          formatTime={timelineTime}
-          position={position}
-          selection={range}
-          duration={duration}
-          onPositionChange={seek}
-          onSelectionChange={(value) => {
-            setPlayback(undefined);
-            setPresent({ ...present, range: value });
-          }}
-          onKeyDown={(event) => {
-            if (event.key === ' ') {
-              event.preventDefault();
-              if (!event.repeat) toggle();
-            }
-          }}
-        />
+        {controls}
+        {current ? (
+          <>
+            <Stack className="cut-viewer">
+              <Monitor clip={current} elapsed={position - current.start} />
+              <TimecodeField
+                label="Playhead timecode"
+                frame={position}
+                frameRate={frameRate}
+                maxFrame={duration - 1}
+                onFocus={() => setPlayback(undefined)}
+                onFrameChange={seek}
+              />
+              <Transport
+                index={index}
+                last={index === items.length - 1}
+                split={split}
+                remove={remove}
+                selectedCount={selected.length}
+                canSplit={position > current.start}
+                playing={!!playback}
+                navigate={(next) => seek(items[next].start)}
+                toggle={toggle}
+                playRange={() => play(range.start, range.end)}
+              />
+            </Stack>
+            <ClipProperties
+              index={index}
+              count={items.length}
+              current={current}
+              remaining={remaining}
+              trim={trim}
+              pause={() => setPlayback(undefined)}
+              move={move}
+              clips={selectedClips}
+              edit={edit}
+            />
+            <MultitrackTimeline
+              label="Ink on Water sequence"
+              tracks={tracks(cut, trim)}
+              formatTime={timelineTime}
+              position={position}
+              selection={range}
+              duration={duration}
+              onPositionChange={seek}
+              onSelectionChange={(value) => {
+                setPlayback(undefined);
+                setPresent({ ...present, range: value });
+              }}
+              onKeyDown={(event) => {
+                if ((event.target as HTMLElement).matches('input')) removeShortcut(event, remove);
+                if (event.key === ' ') {
+                  event.preventDefault();
+                  if (!event.repeat) toggle();
+                }
+              }}
+            />
+          </>
+        ) : (
+          <Stack className="cut-viewer" gap="small" role="status">
+            <Typography variant="heading">Empty sequence</Typography>
+            <Typography>Undo the removal or select artwork to add to the trailer.</Typography>
+          </Stack>
+        )}
       </div>
     </Stack>
   );
@@ -314,12 +392,17 @@ const styles = `
     block-size: calc(2 * var(--s2g-control-height));
     overflow: auto;
   }
-  .cut-layout > .s2g-media-browser { grid-area: media; }
+  .cut-media { grid-area: media; }
   .cut-layout > .s2g-property-inspector { grid-area: properties; }
   .cut-layout > .s2g-multitrack-timeline { grid-area: timeline; }
 
   .cut-viewer { grid-area: viewer; }
   .cut-project .s2g-timecode-field { margin-inline: auto; }
+
+  @container cut (width < 22rem) {
+    .cut-viewer .cut-transport { column-gap: var(--s2g-space-1); }
+    .cut-transport .s2g-button { padding-inline: var(--s2g-space-2); }
+  }
 
   @container cut (width >= 40rem) {
     .cut-viewer { align-self: center; }
@@ -337,6 +420,19 @@ const styles = `
     }
     .cut-layout .s2g-edit-history ol {
       block-size: calc(3 * var(--s2g-control-height));
+    }
+  }
+
+  .cut-layout[data-empty=true] {
+    grid-template-areas: "viewer" "history" "media";
+    grid-template-rows: auto;
+  }
+
+  @container cut (width >= 40rem) {
+    .cut-layout[data-empty=true] {
+      grid-template-columns: 18.5rem minmax(0, 1fr);
+      grid-template-areas: "media viewer" "media history";
+      grid-template-rows: auto 1fr;
     }
   }
 

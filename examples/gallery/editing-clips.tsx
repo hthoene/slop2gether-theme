@@ -65,7 +65,7 @@ export function titleFrames(clip: Clip) {
   return clip.hold === 'all' ? clip.frames : Math.min(clip.frames, clip.hold);
 }
 
-export function splitClip(clips: Clip[], index: number, offset: number) {
+export function splitClip(clips: Clip[], index: number, offset: number, id: string) {
   const clip = clips[index];
   if (offset <= 0 || offset >= clip.frames) return;
   const first: Clip = {
@@ -75,7 +75,7 @@ export function splitClip(clips: Clip[], index: number, offset: number) {
   };
   const second: Clip = {
     ...clip,
-    id: 'clip-' + clips.length,
+    id,
     frames: clip.frames - offset,
     hold: clip.hold === 'all' ? clip.hold : Math.max(0, clip.hold - offset),
   };
