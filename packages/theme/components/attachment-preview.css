@@ -1,0 +1,100 @@
+@import './dialog.css';
+@import './icon-button.css';
+@import './file-size.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-attachment-preview {
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  & > button,
+  & > div {
+    display: flex;
+    align-items: center;
+    gap: var(--s2g-space-2);
+    padding-block: var(--s2g-space-1);
+    font-size: var(--s2g-font-size-sm);
+
+    & > span {
+      min-inline-size: 0;
+      display: grid;
+    }
+
+    & bdi:first-child {
+      font-weight: var(--s2g-weight-semibold);
+    }
+
+    & > img,
+    & > svg {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      flex: none;
+    }
+
+    & > img {
+      object-fit: cover;
+      border-radius: var(--s2g-radius-sm);
+    }
+
+    & > svg {
+      box-sizing: border-box;
+      padding: var(--s2g-space-2);
+    }
+  }
+
+  & > button {
+    max-inline-size: 100%;
+    padding-inline: 0;
+    border: 0;
+    border-radius: var(--s2g-radius-sm);
+    color: inherit;
+    background: transparent;
+    font-family: inherit;
+    line-height: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: zoom-in;
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid currentColor;
+    }
+
+    &:enabled:is(:hover, :active) {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+  }
+
+  & > .s2g-dialog {
+    --s2g-dialog-width: 62rem;
+    font-size: var(--s2g-font-size-body);
+    padding: var(--s2g-space-3);
+    gap: var(--s2g-space-2);
+
+    & > div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s2g-space-2);
+    }
+
+    & .s2g-icon-button {
+      --s2g-icon-size: var(--s2g-space-5);
+      inline-size: max(2.75rem, var(--s2g-control-height));
+      block-size: max(2.75rem, var(--s2g-control-height));
+    }
+
+    & > img {
+      inline-size: 100%;
+      max-block-size: 75dvb;
+      object-fit: contain;
+    }
+  }
+}

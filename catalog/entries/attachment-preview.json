@@ -1,0 +1,6 @@
+{
+  "name": "AttachmentPreview",
+  "useWhen": "Show a local file name and size with a thumbnail that opens a larger image in a dialog.",
+  "selector": ".s2g-attachment-preview",
+  "spec": "attachment-preview.md"
+}

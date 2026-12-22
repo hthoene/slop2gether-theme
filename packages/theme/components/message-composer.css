@@ -1,6 +1,6 @@
 @import './textarea.css';
 @import './icon-button.css';
-@import './file-size.css';
+@import './attachment-preview.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-message-composer {
   min-inline-size: 0;
@@ -56,7 +56,7 @@
     gap: var(--s2g-space-2);
     overflow-wrap: anywhere;
 
-    & > bdi:first-child {
+    & > .s2g-attachment-preview {
       flex: 1;
     }
 
@@ -64,7 +64,7 @@
       color: var(--s2g-text-secondary);
     }
 
-    & .s2g-icon-button {
+    & > .s2g-icon-button {
       border-color: transparent;
       background: transparent;
     }

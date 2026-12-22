@@ -1,4 +1,4 @@
-import type { HistoryMessage, MessageDraft } from '@slop2gether/react';
+import { AttachmentPreview, type HistoryMessage, type MessageDraft } from '@slop2gether/react';
 
 export function chatReply(id: string, { text, files, quote }: MessageDraft): HistoryMessage {
   return {
@@ -10,11 +10,7 @@ export function chatReply(id: string, { text, files, quote }: MessageDraft): His
       <>
         {text.trim()}
         {files.map((file, index) => (
-          <div key={index}>
-            <strong>
-              <bdi>{file.name}</bdi>
-            </strong>
-          </div>
+          <AttachmentPreview key={index} file={file} />
         ))}
       </>
     ),
