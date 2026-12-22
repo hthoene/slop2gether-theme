@@ -22,19 +22,22 @@ import {
   type SelectionBox,
 } from '@slop2gether/react';
 import {
+  addShape,
   arrange,
   changeInk,
   changeText,
   concerts,
   layers,
   operations,
+  removableShapes,
+  removeShapes,
   selectionBounds,
   titleRanges,
   type Ink,
   type Poster,
   type PosterText,
 } from './poster-art';
-import { PosterCanvas, type Tool } from './poster-canvas';
+import { defaultBox, isShape, PosterCanvas, type Tool } from './poster-canvas';
 import { rotationSide, selectionFrame, transformSelection } from './poster-geometry';
 
 const tools = {
@@ -42,6 +45,8 @@ const tools = {
   Select: 'M8 4h3m4 0h3m3 0v3m0 4v3m0 4v2h-3m-4 0h-3m-4 0H3v-3m0-4v-3m0-4V4h1',
   Fill: 'M3 3l9 9M2 13l10-10 8 8-10 10zM4 12h14M21 15q-4 6 0 6t0-6z',
   Sample: 'M16 4l4 4M12 8l5 5M13 9L4 18l-1 4 4-1 9-9M14 9l5-6a2 2 0 0 1 3 3l-6 5',
+  Rectangle: 'M2 5h20v14H2z',
+  Ellipse: 'M22 12a10 7 0 1 1-20 0a10 7 0 1 1 20 0',
   Pan:
     'M8 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4' +
     'a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7h-1c-3 0-5-3-9-10a2 2 0 0 1 3-2z',
@@ -114,7 +119,7 @@ function PosterTools({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) 
     <Toolbar
       label="Poster tools"
       className="poster-tools"
-      style={{ flex: '0 1 28rem', alignItems: 'center' }}
+      style={{ flex: '0 1 42rem', alignItems: 'center' }}
       groups={[
         {
           id: 'tools',
@@ -213,7 +218,9 @@ function PosterInks({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) {
           aria-label="Fill ink"
           items={Object.entries(poster.inks).map(([id, color]) => ({ id, label: id, color }))}
           value={ink}
-          onValueChange={(id) => update({ ink: id as Ink, tool: 'Fill' })}
+          onValueChange={(id) =>
+            update({ ink: id as Ink, tool: isShape(file.tool) ? file.tool : 'Fill' })
+          }
         />
       </Stack>
       <div
@@ -338,9 +345,21 @@ function Workspace({ name, file, update }: WorkspaceProps) {
       }
     : undefined;
   const commands = Object.keys(operations) as AlignmentCommand[];
-  function edit(label: string, next: Poster) {
+  const removable = removableShapes(poster);
+  function remove() {
+    if (!removable.length) return;
+    const label = removable.length === 1 ? poster.art[removable[0]].label : 'shapes';
+    edit('Remove ' + label, removeShapes(poster, removable));
+  }
+  function insert(box: SelectionBox) {
+    if (!isShape(tool)) return;
+    const next = addShape(poster, tool, ink, box);
+    edit('Add ' + next.items[0].label, next, 'Move');
+    canvas.current?.focus({ preventScroll: true });
+  }
+  function edit(label: string, next: Poster, tool = file.tool) {
     const step = { id: String(index + 1), label, poster: next };
-    update({ steps: [...steps.slice(0, index + 1), step], index: index + 1 });
+    update({ steps: [...steps.slice(0, index + 1), step], index: index + 1, tool });
   }
   function select(selectedIds: readonly string[], tool = file.tool) {
     const next = steps.slice();
@@ -352,7 +371,20 @@ function Workspace({ name, file, update }: WorkspaceProps) {
     <div
       className="poster-workspace"
       onKeyDown={(event) => {
-        if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+        if (event.defaultPrevented || event.altKey) return;
+        if (
+          event.key === 'Delete' &&
+          !event.repeat &&
+          removable.length &&
+          (event.target === canvas.current ||
+            (event.target instanceof Element && event.target.closest('[data-layer]')))
+        ) {
+          event.preventDefault();
+          remove();
+          canvas.current?.focus({ preventScroll: true });
+          return;
+        }
+        if (!(event.ctrlKey || event.metaKey)) return;
         if (event.target instanceof HTMLInputElement && event.target.type !== 'range') return;
         const key = event.key.toLowerCase();
         if (key === 's') {
@@ -403,7 +435,16 @@ function Workspace({ name, file, update }: WorkspaceProps) {
         >
           <div style={{ flex: '2 1 23rem', minWidth: 0 }}>
             <div className="poster-dimensions">
-              {size && <SelectionSize {...size} />}
+              {isShape(tool) ? (
+                <div className="poster-insert">
+                  <Button onClick={() => insert(defaultBox())}>Insert centered</Button>
+                  <span>Drag or tap on the poster</span>
+                </div>
+              ) : size ? (
+                <SelectionSize {...size} />
+              ) : (
+                <div className="poster-insert">Select a layer to resize or rotate it.</div>
+              )}
               <div className="poster-snapping">
                 <label className="s2g-choice">
                   <Checkbox
@@ -452,6 +493,7 @@ function Workspace({ name, file, update }: WorkspaceProps) {
                 onSnap={setSnap}
                 tool={tool}
                 ink={ink}
+                insert={insert}
                 sample={(color) => update({ ink: color, tool: 'Fill' })}
                 previewSelection={setMarquee}
                 select={(ids) => select(ids, tool === 'Select' ? 'Move' : tool)}
@@ -470,17 +512,19 @@ function Workspace({ name, file, update }: WorkspaceProps) {
             <StatusBar
               documentStatus={dirty(file) ? 'Unsaved changes' : 'Saved for this session'}
               activity={
-                marquee || tool === 'Select'
-                  ? 'Enclose whole layers · Escape or drag back to cancel'
-                  : tool === 'Move'
-                    ? locked || !size
-                      ? 'Select an unlocked layer to edit'
-                      : 'Corners resize · Round handle rotates · Arrows move'
-                    : tool === 'Pan'
-                      ? 'Drag to pan, tap to center or pinch to zoom'
-                      : tool === 'Sample'
-                        ? 'Pick ink from artwork'
-                        : `Fill with ${ink}`
+                isShape(tool)
+                  ? `Draw a ${ink} ${tool.toLowerCase()} · Escape cancels`
+                  : marquee || tool === 'Select'
+                    ? 'Enclose whole layers · Escape or drag back to cancel'
+                    : tool === 'Move'
+                      ? locked || !size
+                        ? 'Select an unlocked layer to edit'
+                        : 'Corners resize · Round handle rotates · Arrows move'
+                      : tool === 'Pan'
+                        ? 'Drag to pan, tap to center or pinch to zoom'
+                        : tool === 'Sample'
+                          ? 'Pick ink from artwork'
+                          : `Fill with ${ink}`
               }
               selection={selected + (!marquee && locked ? ' · Locked' : '')}
             />
@@ -488,7 +532,12 @@ function Workspace({ name, file, update }: WorkspaceProps) {
           <div style={{ flex: '1 1 19rem', minWidth: 0 }}>
             <Stack>
               <PosterFields file={file} update={update} />
-              <strong>Layers</strong>
+              <Stack direction="row" align="center" justify="space-between">
+                <strong>Layers</strong>
+                <Button aria-disabled={!removable.length} onClick={remove}>
+                  {removable.length > 1 ? 'Remove shapes' : 'Remove shape'}
+                </Button>
+              </Stack>
               <LayerList
                 aria-label={name + ' layers'}
                 items={poster.items}
@@ -538,7 +587,16 @@ export function PosterEditor() {
           gap: var(--s2g-space-2) var(--s2g-space-4);
           margin-bottom: var(--s2g-space-2);
         }
-        .poster-dimensions > .s2g-selection-size {flex: 1 1 19rem;}
+        .poster-dimensions > .s2g-selection-size, .poster-insert {flex: 1 1 19rem;}
+        .poster-insert {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: var(--s2g-space-2);
+          font-size: var(--s2g-font-size-sm);
+          min-block-size: calc(1lh + var(--s2g-space-1) + var(--s2g-control-height));
+        }
+        .poster-insert span {flex: 1 1 7rem;}
         .poster-snapping {
           flex: 1 1 16rem;
           display: grid;
@@ -560,7 +618,7 @@ export function PosterEditor() {
         }
         .poster-tools {container-type: inline-size;}
         .poster-tools > [role="group"] {flex: auto; justify-content: space-evenly;}
-        @container (width < 27rem) {
+        @container (width < 41rem) {
           .poster-tools > [role="group"]:first-child {flex: 1 1 100%;}
           .poster-tools > [role="group"]:first-child button {
             flex: 1 1 auto;
@@ -568,8 +626,10 @@ export function PosterEditor() {
             padding-inline: var(--s2g-space-1);
           }
         }
-        @container (width < 19rem) {
-          .poster-tools > [role="group"]:first-child button {flex-basis: 28%;}
+        @container (width < 31rem) {
+          .poster-tools > [role="group"]:first-child button {flex-basis: 22%;}
+          .poster-tools > [role="group"]:first-child button:nth-child(n + 5) {flex-basis: 28%;}
+          .poster-tools > [role="group"]:first-child button:nth-child(5) {flex-basis: 35%;}
         }
         .poster-history ol {max-block-size: 11rem; overflow: auto;}
       `}</style>

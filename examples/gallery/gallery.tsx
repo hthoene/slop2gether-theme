@@ -225,9 +225,9 @@ const templateCards = [
     selector:
       'PosterEditor desktop graphics app rulers guides ZoomableCanvas DocumentTabs Toolbar ' +
       'SelectionMarquee SelectionFrame FontControls ColorSwatches ColorField PropertyInspector ' +
-      'ObjectAlignment LayerList EditHistory StatusBar',
+      'ObjectAlignment LayerList EditHistory StatusBar rectangle ellipse',
     useWhen:
-      'Edit shared inks, style the title, arrange layers, snap to guides and export the poster as SVG.',
+      'Draw shapes, edit inks and type, arrange layers, snap to guides and export the poster as SVG.',
     icon: 'M4 3h16v18H4z M7 17l4-7 3 4 2-2 2 5z M8 7h3',
     render: PosterEditor,
   },

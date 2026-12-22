@@ -18,11 +18,13 @@ export const inks = {
 };
 
 export type Ink = keyof typeof inks;
+export type Shape = 'Rectangle' | 'Ellipse';
 export type Plate = SelectionBox & {
   label: string;
   ink: Ink;
   stroke?: Ink;
   round?: boolean;
+  shape?: Shape;
   scale?: number;
   art: ReactNode;
 };
@@ -296,6 +298,48 @@ export function layers({ items, selectedIds }: LayerListState) {
     });
   }
   return visit(items);
+}
+
+export function shapeArt(shape: Shape, { width, height }: SelectionBox) {
+  return shape === 'Rectangle' ? (
+    <rect width={width} height={height} />
+  ) : (
+    <ellipse cx={width / 2} cy={height / 2} rx={width / 2} ry={height / 2} />
+  );
+}
+
+export function addShape(poster: Poster, shape: Shape, ink: Ink, box: SelectionBox) {
+  let number = 1;
+  while (poster.art[shape + number]) number++;
+  const id = shape + number;
+  const label = shape + ' ' + number;
+  const plate = { ...box, label, ink, shape, art: shapeArt(shape, box) };
+  const layer = { id, label, thumbnail: thumbnail(plate, poster.inks) };
+  return {
+    ...poster,
+    art: { ...poster.art, [id]: plate },
+    items: [layer, ...poster.items],
+    selectedIds: [id],
+  };
+}
+
+export function removableShapes(poster: Poster) {
+  const selected = layers(poster).filter((layer) => layer.selected);
+  if (selected.some(({ id, locked }) => locked || !poster.art[id].shape)) return [];
+  return selected.map(({ id }) => id);
+}
+
+export function removeShapes(poster: Poster, ids: string[]): Poster {
+  const art = { ...poster.art };
+  for (const id of ids) delete art[id];
+  function prune(items: Poster['items']): Poster['items'] {
+    return items.flatMap((item) => {
+      if (!item.children) return art[item.id] ? [item] : [];
+      const children = prune(item.children);
+      return children.length ? [{ ...item, children }] : [];
+    });
+  }
+  return { ...poster, art, items: prune(poster.items), selectedIds: [] };
 }
 
 export function selectionBounds(poster: Poster) {
