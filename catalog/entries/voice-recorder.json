@@ -1,0 +1,6 @@
+{
+  "name": "VoiceRecorder",
+  "useWhen": "Start and stop a voice recording without holding a button, then preview, discard or attach it to a draft.",
+  "selector": ".s2g-voice-recorder",
+  "spec": "voice-recorder.md"
+}

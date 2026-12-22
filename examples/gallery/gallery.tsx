@@ -386,9 +386,10 @@ const templateCards = [
     selector:
       'MobileMessenger smartphone conversations chat messages unread drafts attachments quotes mentions ' +
       'ContactPicker MobileAppBar MobileSearch SegmentedControl Avatar MessageHistory MessageReactions ' +
-      'MessageComposer AttachmentPreview AudioAttachment AudioWaveform Typography',
+      'MessageComposer AttachmentPreview AudioAttachment AudioWaveform VoiceRecorder Typography',
     useWhen:
-      'Start a direct or group chat. Play the River stage horn soundcheck or attach audio. ' +
+      'Start a direct or group chat. Record a voice message with your microphone, ' +
+      'listen back and attach it before sending. You can also attach an audio file. ' +
       'Search for “piano” or type @. ' +
       'Reply with the curved arrow and tap a quote to revisit it. ' +
       'Tap a reaction to toggle it or the smiley to choose an emoji. Tap a photo to enlarge it. ' +

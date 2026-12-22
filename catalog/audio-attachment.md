@@ -85,7 +85,8 @@ export function HornCheck({ peaks }: { peaks: number[] }) {
   players when navigating away. See the [local example](../examples/gallery/audio-file.tsx).
 - Pass normalized peaks for equal time intervals in `amplitudes`. Use `onDuration` to decide
   whether to decode short files. A plain track supports the same gestures when peaks are
-  unavailable. Seeking requires a finite duration in seconds.
+  unavailable. Seeking requires a finite duration in seconds. For recordings with no
+  duration metadata, provide the measured length in `fallbackDuration`.
 - Tap or drag to seek. Tab to the button and use Enter or Space, then Tab to the slider
   and use arrows, Home or End. Localize `playLabel`, `pauseLabel`, `seekLabel`, `errorLabel`
   and `formatTime`. Include the recording name in accessible labels.

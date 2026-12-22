@@ -1,0 +1,51 @@
+@import './button.css';
+@import './notice.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-voice-recorder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2g-space-2);
+  font-size: var(--s2g-font-size-sm);
+  overflow-wrap: anywhere;
+  --s2g-control-height: 2.75rem;
+  --s2g-audio-attachment-width: 100%;
+
+  & :is([data-controls], [data-progress], [data-actions]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2g-space-2);
+    align-items: center;
+    justify-content: end;
+  }
+
+  & [data-progress] {
+    margin-inline-end: auto;
+
+    &:has(> :only-child:empty) {
+      display: none;
+    }
+  }
+
+  & [data-actions]:has(> :only-child),
+  & [data-actions] > button:only-child {
+    flex: 1;
+  }
+
+  & [role='status']:has(+ [role='timer']) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2g-space-2);
+
+    &::before {
+      content: '';
+      inline-size: var(--s2g-space-2);
+      block-size: var(--s2g-space-2);
+      border-radius: var(--s2g-radius-pill);
+      background: var(--s2g-voice-recorder-indicator, var(--s2g-danger));
+    }
+  }
+
+  & [role='timer'] {
+    font-variant-numeric: tabular-nums;
+  }
+}
