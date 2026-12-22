@@ -1,4 +1,4 @@
-import { forwardRef, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { forwardRef, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { clipboardLabels, prepare, useGridClipboard, type Point } from './grid-clipboard.js';
 import { classes, type ControlProps } from './control.js';
@@ -28,10 +28,17 @@ const defaults = {
   cancel: 'Cancel edit',
 };
 
+export type EditableGridSelectionColumn = {
+  id: string;
+  label: string;
+  values: readonly (string | number)[];
+};
+
 export type EditableGridProps = Omit<ControlProps<'div'>, 'children'> & {
   caption: string;
   columns: readonly { id: string; label: string; numeric?: boolean }[];
   rows: readonly EditableGridRow[];
+  renderSelection?: (columns: readonly EditableGridSelectionColumn[]) => ReactNode;
   labels?: Partial<typeof defaults>;
 };
 
@@ -63,7 +70,7 @@ function destination(
 }
 
 export const EditableGrid = forwardRef<HTMLDivElement, EditableGridProps>(function EditableGrid(
-  { caption, columns, rows, labels, className, ...props },
+  { caption, columns, rows, labels, renderSelection, className, ...props },
   ref,
 ) {
   const text = { ...defaults, ...labels };
@@ -303,6 +310,15 @@ export const EditableGrid = forwardRef<HTMLDivElement, EditableGridProps>(functi
           )
         )}
       </div>
+      {!editing &&
+        current &&
+        renderSelection?.(
+          columns.slice(start.col, end.col + 1).map(({ id, label }) => ({
+            id,
+            label,
+            values: rows.slice(start.row, end.row + 1).map(({ cells }) => cells[id].value),
+          })),
+        )}
     </div>
   );
 });

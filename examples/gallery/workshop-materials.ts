@@ -1,4 +1,4 @@
-import type { EditableGridRow } from '@slop2gether/react';
+import type { EditableGridRow, EditableGridSelectionColumn } from '@slop2gether/react';
 
 export const cart = [
   { id: 'deck', name: 'Birch ply, 18 mm', qty: 3, cents: 4860 },
@@ -18,6 +18,20 @@ const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' 
 
 export function money(cents: number) {
   return usd.format(cents / 100);
+}
+
+export function materialSelection(selected: readonly EditableGridSelectionColumn[]) {
+  return selected.map((column) => {
+    if (column.id !== 'price' && column.id !== 'amount') return column;
+    return {
+      ...column,
+      label: column.label + ' (USD)',
+      values: column.values.map((value) =>
+        typeof value === 'number' ? Math.round(value * 100) : value,
+      ),
+      format: money,
+    };
+  });
 }
 
 export type Material = (typeof cart)[number];

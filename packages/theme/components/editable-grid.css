@@ -7,7 +7,7 @@
   container-type: inline-size;
   --s2g-table-inset: var(--s2g-space-2);
 
-  & > div:last-child {
+  & > .s2g-table-scroll + div {
     position: sticky;
     inset-block-end: 0;
     z-index: 3;
@@ -135,7 +135,7 @@
   }
 
   @container (width < 28rem) {
-    & > div:last-child {
+    & > .s2g-table-scroll + div {
       min-block-size: calc(var(--s2g-control-height) + 3lh);
 
       & > span {

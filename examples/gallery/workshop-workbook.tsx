@@ -4,6 +4,7 @@ import {
   Button,
   EditableGrid,
   FormField,
+  SelectionSummary,
   Stack,
   Tabs,
   TextField,
@@ -14,6 +15,7 @@ import {
   columns,
   materialCost,
   materialRows,
+  materialSelection,
   money,
   projects,
   titleTaken,
@@ -110,6 +112,7 @@ function MaterialSheet({ title, lines, update, nextId }: SheetProps) {
           caption={title + ' · Materials'}
           columns={columns}
           rows={materialRows(lines, update)}
+          renderSelection={(selected) => <SelectionSummary columns={materialSelection(selected)} />}
         />
       ) : (
         <span role="status">No materials for {title}. Add a row to start.</span>

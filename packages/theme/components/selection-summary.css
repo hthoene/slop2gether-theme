@@ -1,0 +1,32 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-selection-summary {
+  min-inline-size: 0;
+  color: var(--s2g-text-secondary);
+  font-size: var(--s2g-font-size-sm);
+  overflow-wrap: anywhere;
+
+  & > table {
+    inline-size: 100%;
+    border-spacing: 0;
+    font-variant-numeric: lining-nums tabular-nums;
+
+    & :is(th, td) {
+      padding: var(--s2g-space-1);
+      text-align: end;
+    }
+
+    & th {
+      font-weight: var(--s2g-weight-medium);
+      &:first-child {
+        text-align: start;
+      }
+    }
+
+    & tbody {
+      color: var(--s2g-text);
+
+      & :is(th, td) {
+        border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+      }
+    }
+  }
+}

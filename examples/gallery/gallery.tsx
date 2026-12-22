@@ -410,7 +410,8 @@ const templateCards = [
     fullWidth: true,
     selector:
       'WorkshopWorkbook spreadsheet project budget materials cost worksheets EditableGrid Tabs ' +
-      'range selection clipboard copy paste ActionMenu duplicate rename remove undo CSV import ColumnMapping',
+      'SelectionSummary count sum average range clipboard copy paste ActionMenu duplicate ' +
+      'rename remove undo CSV import ColumnMapping',
     useWhen:
       'Preview a local CSV or sample before adding materials. Compare project costs as you edit.',
     icon: 'M3 4h18v16H3z M9 4v16 M9 9h12 M9 14h12 M15 9v11 M5 8h2 M5 12h2',

@@ -137,3 +137,8 @@ Numeric editors accept a point or comma as decimal separator without grouping. U
 `extend`, `corner`, `selected`, `copy`, `paste`, `copied`, `pasted`, `rejected`, `readOnly`,
 `outside`, `shape` and `denied`.
 Native div props and the ref target the outer wrapper.
+
+Use `renderSelection` to show a [SelectionSummary](selection-summary.md) below the controls.
+The callback receives the selected columns in grid order, each with its `id`, `label` and
+selected raw `values` in row order. It includes a single current cell and read-only values.
+It is omitted during editing or when the grid has no cells.
