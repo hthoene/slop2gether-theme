@@ -1,0 +1,71 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-bottom-navigation {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  padding-left: max(var(--s2g-space-1), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--s2g-space-1), env(safe-area-inset-right, 0px));
+  padding-bottom: calc(
+    var(--s2g-space-1) + var(--s2g-bottom-navigation-inset, env(safe-area-inset-bottom, 0px))
+  );
+  border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+  background: var(--s2g-bottom-navigation-background, var(--s2g-surface));
+
+  & > a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s2g-space-1);
+    min-block-size: var(--s2g-space-12);
+    box-sizing: border-box;
+    padding: var(--s2g-space-3) var(--s2g-space-1) var(--s2g-space-2);
+    border-radius: var(--s2g-radius-sm);
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-semibold);
+    line-height: var(--s2g-line-height-tight);
+    text-align: center;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+
+    & > svg {
+      inline-size: var(--s2g-bottom-navigation-icon-size, var(--s2g-space-5));
+      block-size: var(--s2g-bottom-navigation-icon-size, var(--s2g-space-5));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing),
+        color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--s2g-surface-sunken);
+        color: var(--s2g-text);
+      }
+    }
+
+    &:active {
+      background: var(--s2g-accent-soft);
+    }
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: calc(-1 * var(--s2g-focus-width));
+    }
+
+    &[aria-current]:not([aria-current='false']) {
+      color: var(--s2g-accent-text);
+
+      &::before {
+        position: absolute;
+        inset-block-start: var(--s2g-space-1);
+        inline-size: min(50%, var(--s2g-space-10));
+        border-block-start: var(--s2g-focus-width) solid currentColor;
+        content: '';
+      }
+    }
+  }
+}
