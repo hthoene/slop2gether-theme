@@ -1,0 +1,80 @@
+# ZoomableCanvas
+
+Inspect a fixed-size drawing, map or proof. Keep the whole artwork one action away while
+checking details at their original size. The [StatusBar](status-bar.md) stays outside the
+moving area. Load the base and `zoomable-canvas.css` or the full theme.
+
+## HTML
+
+This static preview shows the artwork at 100%. For navigation, supply the behavior
+described below or use React. Keep the artwork non-interactive and provide a text alternative.
+
+```html
+<div data-s2g-theme="daylight">
+  <div class="s2g-zoomable-canvas">
+    <div class="s2g-zoomable-canvas-viewport">
+      <div class="s2g-zoomable-canvas-artwork" style="width: 240px; height: 160px">
+        <svg viewBox="0 0 240 160" role="img" aria-label="Red sail on a blue sea">
+          <rect width="240" height="160" fill="#fff6db" />
+          <path fill="#cc4327" d="M126 12v106H46Z" />
+          <path fill="#165470" d="M0 126h240v34H0Z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+For an interactive version, name the viewport, give it `tabindex="0"` and explain the
+shortcuts with `aria-describedby`. Transform the centered artwork with
+`translate(x, y) scale(factor)`. Measure the viewport after resizing. For Fit, use 92% of
+the smaller of the two viewport-to-artwork ratios and reset both offsets to zero.
+Add the status bar with native Fit and 100% [buttons](button.md) in the selection slot,
+a named zoom output and zoom buttons. Update the readout and artwork together.
+
+## React
+
+```tsx
+import { ZoomableCanvas } from '@slop2gether/react/zoomable-canvas';
+
+export function RailProof() {
+  return (
+    <ZoomableCanvas width={960} height={540} label="Port Alder rail map">
+      <svg viewBox="0 0 960 540" role="img" aria-label="Coast line from Orchard to East Pier">
+        <rect width="960" height="540" fill="#fff6db" />
+        <path
+          stroke="#cc4327"
+          strokeWidth="14"
+          fill="none"
+          d="M74 321H270L345 246H680L757 169H886"
+        />
+        <g fill="#142f43" fontSize="24">
+          <text x="74" y="295">
+            Orchard
+          </text>
+          <text x="886" y="143" textAnchor="end">
+            East Pier
+          </text>
+        </g>
+      </svg>
+    </ZoomableCanvas>
+  );
+}
+```
+
+- **Artwork** — Provide a short `label` and positive, finite `width` and `height` in CSS pixels.
+  A direct image, SVG or canvas fills the plane. Keep links, fields and other focusable
+  elements outside it. Give a new document a new React key to start in Fit.
+- **Pan** — Drag with a mouse, pen or finger. Click or tap a point to center it without
+  dragging. With the viewport focused, arrow keys move the view by 32 pixels or 120 with
+  Shift. The view center stays within the artwork.
+- **Zoom** — Pinch or use Ctrl or Command with the wheel to zoom around a point.
+  An ordinary wheel scrolls the page. Use +, = or − on the focused viewport or the zoom
+  buttons for centered steps. Zoom ranges from 12.5% (or Fit if smaller) to 800%.
+- **Reset** — Fit (0) centers the complete drawing and follows resizes. 100% (1) shows
+  one CSS pixel per artwork unit around the current center. Tab reaches each button,
+  including at zoom limits. Enter and Space activate available actions.
+- **Adaptation** — Translate `labels.instructions`, `controls`, `fit`, `actualSize`, `zoom`,
+  `zoomIn` and `zoomOut`. Standard div props and the ref target the outer container.
+  Adjust the viewport with `--s2g-zoomable-canvas-height` and
+  `--s2g-zoomable-canvas-background`. Leave page space around touch canvases for scrolling.
