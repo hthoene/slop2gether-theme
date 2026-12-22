@@ -100,6 +100,12 @@ if (import.meta.main) {
     'Metrics dashboard': 'metrics-dashboard.tsx',
     'Mobile inbox': ['mobile-inbox.tsx', 'cinema-mail.tsx'],
     'Mobile messenger': ['mobile-messenger.tsx', 'festival-chats.tsx', 'chat-reply.tsx'],
+    'Mobile photo editor': [
+      'mobile-photo-editor.tsx',
+      'lunar-proofs.tsx',
+      'photo-tools.tsx',
+      'photo-export.ts',
+    ],
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
     'Page not found': 'page-not-found.tsx',
@@ -122,15 +128,22 @@ if (import.meta.main) {
   const dist = join(import.meta.dirname, 'dist');
   mkdirSync(dist, { recursive: true });
   // A file URL taints the export canvas when the gallery is opened directly from disk.
-  const cropSource = readFileSync(join(import.meta.dirname, 'earthrise/apollo8.jpg'), 'base64');
-  cpSync(join(import.meta.dirname, 'earthrise'), join(dist, 'earthrise'), { recursive: true });
+  const cropPhotos = {};
+  for (const folder of ['apollo', 'earthrise']) {
+    const directory = join(import.meta.dirname, folder);
+    cpSync(directory, join(dist, folder), { recursive: true });
+    for (const file of readdirSync(directory).filter((name) => name.endsWith('.jpg'))) {
+      const data = readFileSync(join(directory, file), 'base64');
+      cropPhotos[`${folder}/${file}`] = `data:image/jpeg;base64,${data}`;
+    }
+  }
   cpSync(join(import.meta.dirname, 'last-car.mp3'), join(dist, 'last-car.mp3'));
   writeFileSync(
     join(dist, 'examples.ts'),
     [
       "import type { Example } from '../gallery';",
       ...imports,
-      `export const cropPhoto = 'data:image/jpeg;base64,${cropSource}';`,
+      `export const cropPhotos: Record<string, string> = ${JSON.stringify(cropPhotos)};`,
       `export const extraExamples: Record<string, Example> = { ${entries.join(', ')} };`,
       `export const catalogExamples = ${JSON.stringify(examples)};`,
       '',

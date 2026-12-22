@@ -1,24 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Button,
+  formatTimecode,
   IconButton,
   MediaBrowser,
   MultitrackTimeline,
   Stack,
+  TimecodeField,
   Typography,
 } from '@slop2gether/react';
 import {
   ClipProperties,
   duration,
   Monitor,
-  seconds,
+  clipFrames,
+  frameRate,
   sources,
   tracks,
   type Clip,
 } from './editing-clips';
 
+function timelineTime(frame: number) {
+  const code = formatTimecode(frame, frameRate);
+  return frame % frameRate ? code.slice(4) : code.slice(4, 8);
+}
+
 function clipIndex(position: number) {
-  return Math.min(Math.floor(position / seconds), sources.length - 1);
+  return Math.min(Math.floor(position / clipFrames), sources.length - 1);
 }
 
 type TransportProps = {
@@ -35,7 +43,7 @@ function Transport({ index, playing, seek, toggle, playRange }: TransportProps) 
       <IconButton
         label="Previous clip"
         aria-disabled={!index}
-        onClick={() => seek((index - 1) * seconds)}
+        onClick={() => seek((index - 1) * clipFrames)}
       >
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M4 5h2v14H4zM20 5v14L8 12Z" />
@@ -49,7 +57,7 @@ function Transport({ index, playing, seek, toggle, playRange }: TransportProps) 
       <IconButton
         label="Next clip"
         aria-disabled={index === sources.length - 1}
-        onClick={() => seek((index + 1) * seconds)}
+        onClick={() => seek((index + 1) * clipFrames)}
       >
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M18 5h2v14h-2zM4 5v14l12-7Z" />
@@ -63,36 +71,37 @@ function Transport({ index, playing, seek, toggle, playRange }: TransportProps) 
 export function EditingWorkspace() {
   const root = useRef<HTMLDivElement>(null);
   const [clips, setClips] = useState(sources);
-  const [position, setPosition] = useState(13);
+  const [position, setPosition] = useState(13 * frameRate);
   const [selected, setSelected] = useState([sources[clipIndex(position)].id]);
-  const [range, setRange] = useState({ start: 6, end: 18 });
-  const [stop, setStop] = useState(0);
+  const [range, setRange] = useState({ start: clipFrames, end: 3 * clipFrames });
+  const [playback, setPlayback] = useState<{ start: number; end: number }>();
   const index = clipIndex(position);
   const current = clips[index];
 
-  function seek(time: number) {
-    setStop(0);
+  function seek(frame: number) {
+    const time = Math.min(frame, duration - 1);
+    setPlayback(undefined);
     setPosition(time);
     setSelected([clips[clipIndex(time)].id]);
   }
 
   function select(ids: string[]) {
-    setStop(0);
+    setPlayback(undefined);
     setSelected(ids);
     const latest = ids.at(-1);
     if (latest && latest !== current.id) {
-      setPosition(clips.findIndex((clip) => clip.id === latest) * seconds);
+      setPosition(clips.findIndex((clip) => clip.id === latest) * clipFrames);
     }
   }
 
   function edit(patch: Partial<Clip>) {
-    setStop(0);
+    setPlayback(undefined);
     if (
       patch.title !== undefined &&
       current.hold !== '0' &&
-      position >= index * seconds + Number(current.hold)
+      position >= index * clipFrames + Number(current.hold) * frameRate
     ) {
-      setPosition(index * seconds);
+      setPosition(index * clipFrames);
     }
     setClips(clips.map((clip) => (selected.includes(clip.id) ? { ...clip, ...patch } : clip)));
   }
@@ -102,35 +111,41 @@ export function EditingWorkspace() {
     next.splice(index, 1);
     next.splice(index + offset, 0, current);
     setClips(next);
-    setStop(0);
+    setPlayback(undefined);
     setSelected([current.id]);
-    setPosition((index + offset) * seconds);
+    setPosition((index + offset) * clipFrames);
   }
 
   function play(start: number, end: number) {
     seek(start);
-    setStop(end);
+    setPlayback({ start, end });
   }
 
   function toggle() {
-    if (stop) setStop(0);
-    else play(position === duration ? 0 : position, duration);
+    if (playback) setPlayback(undefined);
+    else play(position === duration - 1 ? 0 : position, duration);
   }
 
   useEffect(() => {
-    if (!stop) return;
-    const timer = window.setTimeout(() => {
+    if (!playback) return;
+    const { start, end } = playback;
+    const origin = performance.now();
+    let previous = start;
+    const timer = window.setInterval(() => {
       if (root.current?.closest('[hidden]') || document.hidden) {
-        setStop(0);
+        setPlayback(undefined);
         return;
       }
-      const next = position + 1;
-      if (next === stop) setStop(0);
+      const elapsed = Math.floor(((performance.now() - origin) * frameRate) / 1000);
+      if (start + elapsed >= end) setPlayback(undefined);
+      const next = Math.min(start + elapsed, end, duration - 1);
+      if (next === previous) return;
+      if (clipIndex(next) !== clipIndex(previous)) setSelected([clips[clipIndex(next)].id]);
+      previous = next;
       setPosition(next);
-      setSelected([clips[clipIndex(next)].id]);
-    }, 1000);
-    return () => window.clearTimeout(timer);
-  }, [clips, position, stop]);
+    }, 1000 / frameRate);
+    return () => window.clearInterval(timer);
+  }, [clips, playback]);
 
   return (
     <Stack ref={root} className="cut-project">
@@ -139,7 +154,9 @@ export function EditingWorkspace() {
         <Typography as="h3" variant="heading">
           Ink on Water · Exhibition trailer
         </Typography>
-        <Typography variant="caption">4 stills · 24 seconds · Silent</Typography>
+        <Typography variant="caption">
+          4 stills · {duration / frameRate} seconds · {frameRate} fps · Silent
+        </Typography>
       </Stack>
       <div className="cut-layout">
         <MediaBrowser
@@ -149,10 +166,18 @@ export function EditingWorkspace() {
           labels={{ search: 'Search artwork' }}
         />
         <Stack className="cut-viewer">
-          <Monitor clip={current} elapsed={position - index * seconds} />
+          <Monitor clip={current} elapsed={position - index * clipFrames} />
+          <TimecodeField
+            label="Playhead timecode"
+            frame={position}
+            frameRate={frameRate}
+            maxFrame={duration - 1}
+            onFocus={() => setPlayback(undefined)}
+            onFrameChange={seek}
+          />
           <Transport
             index={index}
-            playing={!!stop}
+            playing={!!playback}
             seek={seek}
             toggle={toggle}
             playRange={() => play(range.start, range.end)}
@@ -168,12 +193,13 @@ export function EditingWorkspace() {
         <MultitrackTimeline
           label="Ink on Water sequence"
           tracks={tracks(clips)}
+          formatTime={timelineTime}
           position={position}
           selection={range}
           duration={duration}
           onPositionChange={seek}
           onSelectionChange={(value) => {
-            setStop(0);
+            setPlayback(undefined);
             setRange(value);
           }}
           onKeyDown={(event) => {
@@ -208,6 +234,7 @@ const styles = `
   .cut-layout > .s2g-multitrack-timeline { grid-area: timeline; }
 
   .cut-viewer { grid-area: viewer; }
+  .cut-viewer > .s2g-timecode-field { align-self: center; }
 
   @container cut (width >= 40rem) {
     .cut-viewer { align-self: center; }

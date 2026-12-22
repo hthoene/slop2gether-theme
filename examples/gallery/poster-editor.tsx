@@ -4,18 +4,34 @@ import {
   DocumentTabs,
   EditHistory,
   LayerList,
+  ObjectAlignment,
   Stack,
   StatusBar,
   Toolbar,
+  ZoomableCanvas,
+  type AlignmentCommand,
+  type CanvasGuide,
   type LayerListState,
 } from '@slop2gether/react';
-import { concerts, inks, layers, type Ink, type Poster } from './poster-art';
+import {
+  arrange,
+  concerts,
+  inks,
+  layers,
+  operations,
+  selectionBounds,
+  type Ink,
+  type Poster,
+} from './poster-art';
 import { PosterCanvas, type Tool } from './poster-canvas';
 
 const tools = {
   Move: 'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4',
   Fill: 'M3 3l9 9M2 13l10-10 8 8-10 10zM4 12h14M21 15q-4 6 0 6t0-6z',
   Sample: 'M16 4l4 4M12 8l5 5M13 9L4 18l-1 4 4-1 9-9M14 9l5-6a2 2 0 0 1 3 3l-6 5',
+  Pan:
+    'M8 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4' +
+    'a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7h-1c-3 0-5-3-9-10a2 2 0 0 1 3-2z',
 };
 
 function openPoster(name: string, poster = concerts[name]) {
@@ -25,6 +41,7 @@ function openPoster(name: string, poster = concerts[name]) {
     saved: poster,
     tool: 'Move' as Tool,
     ink: 'Cobalt' as Ink,
+    guides: [] as CanvasGuide[],
   };
 }
 
@@ -80,7 +97,7 @@ function PosterTools({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) 
     <Toolbar
       label="Poster tools"
       className="poster-tools"
-      style={{ flex: '1 1 34rem', alignItems: 'center' }}
+      style={{ flex: '1 1 40rem', alignItems: 'center' }}
       groups={[
         {
           id: 'tools',
@@ -152,9 +169,12 @@ function Workspace({ name, file, update }: WorkspaceProps) {
   const canvas = useRef<SVGSVGElement>(null);
   const { steps, index, tool, ink } = file;
   const { poster } = steps[index];
-  const selection = layers(poster).filter((layer) => layer.selected);
+  const selection = selectionBounds(poster);
+  const commands = Object.keys(operations) as AlignmentCommand[];
   const selected =
-    selection.length === 1 ? poster.art[selection[0].id].label : selection.length + ' layers';
+    selection.length === 1
+      ? (poster.art[selection[0].id]?.label ?? 'Group')
+      : selection.length + ' selected';
   function edit(label: string, next: Poster) {
     const step = { id: String(index + 1), label, poster: next };
     update({ steps: [...steps.slice(0, index + 1), step], index: index + 1 });
@@ -174,6 +194,7 @@ function Workspace({ name, file, update }: WorkspaceProps) {
           event.preventDefault();
           update({ saved: poster });
         }
+        if (event.target instanceof HTMLInputElement) return;
         if (key === 'z' || key === 'y') {
           event.preventDefault();
           const target = index + (key === 'y' || event.shiftKey ? 1 : -1);
@@ -216,33 +237,52 @@ function Workspace({ name, file, update }: WorkspaceProps) {
           }}
         >
           <div style={{ flex: '2 1 23rem', minWidth: 0 }}>
-            <div
-              style={{
-                display: 'grid',
-                justifyItems: 'center',
-                padding: 'var(--s2g-space-4)',
-                background: 'var(--s2g-surface-sunken)',
+            <ZoomableCanvas
+              className="poster-view"
+              width={480}
+              height={640}
+              label={name + ' view'}
+              labels={{
+                instructions:
+                  'Use arrow keys to pan, + or − to zoom, 0 to fit or 1 for 100%. ' +
+                  'Select Pan to drag or pinch over layers.',
+              }}
+              guides={{ value: file.guides, onChange: (guides) => update({ guides }) }}
+              onPointerDownCapture={(event) => {
+                if (!event.isPrimary && tool !== 'Pan') event.stopPropagation();
               }}
             >
               <PosterCanvas
                 canvas={canvas}
                 name={name}
                 poster={poster}
+                selection={selection}
                 tool={tool}
                 ink={ink}
                 sample={(color) => update({ ink: color, tool: 'Fill' })}
                 select={(id) => select([id])}
                 edit={edit}
               />
-            </div>
+            </ZoomableCanvas>
+            <ObjectAlignment
+              label="Arrange selected layers"
+              selectionCount={selection.length}
+              disabledCommands={commands.filter((command) => !arrange(poster, selection, command))}
+              onCommand={(command) => {
+                const next = arrange(poster, selection, command);
+                if (next) edit(operations[command][2], next);
+              }}
+            />
             <StatusBar
               documentStatus={dirty(file) ? 'Unsaved changes' : 'Saved for this session'}
               activity={
                 tool === 'Move'
-                  ? 'Drag or use arrow keys'
-                  : tool === 'Sample'
-                    ? 'Pick ink from artwork'
-                    : `Fill with ${ink}`
+                  ? 'Drag layers or use arrow keys'
+                  : tool === 'Pan'
+                    ? 'Drag to pan, tap to center or pinch to zoom'
+                    : tool === 'Sample'
+                      ? 'Pick ink from artwork'
+                      : `Fill with ${ink}`
               }
               selection={selected + (selection.some((item) => item.locked) ? ' · Locked' : '')}
             />
@@ -281,7 +321,23 @@ export function PosterEditor() {
   return (
     <Stack>
       <style>{`
-        .poster-tools > [role="group"]:last-child {flex: 1 1 16rem;}
+        .poster-view {--s2g-zoomable-canvas-height: clamp(20rem, 70vw, 36rem);}
+        .poster-tools {container-type: inline-size;}
+        @container (width < 24rem) {
+          .poster-tools > [role="group"]:first-child {flex: 1 1 100%;}
+          .poster-tools > [role="group"]:first-child button {
+            flex: 1 1 auto;
+            flex-direction: column;
+            padding-inline: var(--s2g-space-1);
+          }
+        }
+        .poster-tools > [role="group"]:last-child {flex: 1 1 18rem;}
+        @container (width < 18rem) {
+          .poster-tools > [role="group"]:last-child {column-gap: 0; justify-content: space-between;}
+        }
+        @container (width < 16.5rem) {
+          .poster-tools > [role="group"]:last-child button {flex: 1 1 33%;}
+        }
         .poster-history ol {max-block-size: 11rem; overflow: auto;}
       `}</style>
       <DocumentTabs

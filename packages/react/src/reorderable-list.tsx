@@ -1,4 +1,12 @@
-import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { classes, type ControlProps } from './control.js';
 
 export type ReorderableListItem = {
@@ -26,6 +34,7 @@ export type ReorderableListProps = Omit<ControlProps<'ol'>, 'children' | 'start'
   'aria-label': string;
   items: readonly ReorderableListItem[];
   onReorder: (items: ReorderableListItem[]) => void;
+  renderLabel?: (item: ReorderableListItem, index: number) => ReactNode;
   fixedLabel?: string;
   showBoundaryButtons?: boolean;
   boundaryLabel?: (item: ReorderableListItem, boundary: Boundary) => string;
@@ -367,6 +376,7 @@ export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps
     {
       items,
       onReorder,
+      renderLabel,
       fixedLabel = 'Fixed position',
       showBoundaryButtons,
       boundaryLabel,
@@ -397,7 +407,7 @@ export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps
                 data-drop={drag.target === index ? drag.drop : undefined}
               >
                 <span>{index + 1}</span>
-                <span>{item.label}</span>
+                <span>{renderLabel?.(item, index) ?? item.label}</span>
                 {destinations ? (
                   <div>
                     {targets.size > 1 && <Grip index={index} drag={drag} />}

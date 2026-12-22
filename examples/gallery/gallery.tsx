@@ -27,6 +27,7 @@ import { MagazineFeature } from './magazine-feature';
 import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MobileInbox } from './mobile-inbox';
 import { MobileMessenger } from './mobile-messenger';
+import { MobilePhotoEditor } from './mobile-photo-editor';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
 import { PosterEditor } from './poster-editor';
@@ -221,9 +222,10 @@ const templateCards = [
     id: 'example-poster-editor',
     fullWidth: true,
     selector:
-      'PosterEditor desktop graphics app DocumentTabs Toolbar LayerList EditHistory StatusBar',
+      'PosterEditor desktop graphics app rulers guides ZoomableCanvas DocumentTabs Toolbar ' +
+      'ObjectAlignment LayerList EditHistory StatusBar',
     useWhen:
-      'Move or recolor artwork in two concert posters. Save for this session or download an SVG.',
+      'Zoom in, drag guides from the rulers and align or recolor poster layers. Export the artwork as SVG.',
     icon: 'M4 3h16v18H4z M7 17l4-7 3 4 2-2 2 5z M8 7h3',
     render: PosterEditor,
   },
@@ -245,9 +247,9 @@ const templateCards = [
     id: 'example-editing-workspace',
     fullWidth: true,
     selector:
-      'EditingWorkspace MediaBrowser MultitrackTimeline PropertyInspector InspectorField video editor',
+      'EditingWorkspace MediaBrowser MultitrackTimeline PropertyInspector InspectorField TimecodeField video editor',
     useWhen:
-      'Scrub to edit one clip or check several files to edit them together. ' +
+      'Enter a timecode or scrub to a frame. Check several files to edit them together. ' +
       'On the timeline, press Space to play or pause and I or O to mark a range.',
     icon: 'M3 4h18v16H3z M3 15h18 M8 4v11 M16 4v11 M10 8v4l4-2z',
     render: EditingWorkspace,
@@ -404,6 +406,17 @@ const templateCards = [
     useWhen: 'Compare visits, orders or conversion with an earlier month for each traffic source.',
     icon: 'M3 3v18h18 M7 17v-6h2v6z M12 17V5h2v12z M17 17V8h2v9z',
     render: MetricsDashboardDemo,
+  },
+  {
+    name: 'Mobile photo editor',
+    group: 'Templates',
+    id: 'example-mobile-photo-editor',
+    fullWidth: true,
+    selector:
+      'MobilePhotoEditor PhotoCrop PhotoAdjustments ImageComparison MobileAppBar photo library filmstrip smartphone',
+    useWhen: 'Crop, rotate and adjust a photo, compare it with the original and download a PNG.',
+    icon: 'M6 2h12v20H6z M6 16l4-5 3 3 2-2 3 4 M10 19h4 M13 7a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+    render: MobilePhotoEditor,
   },
   {
     name: 'Multi-step form',

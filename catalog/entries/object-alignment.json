@@ -1,0 +1,6 @@
+{
+  "name": "ObjectAlignment",
+  "useWhen": "Align selected objects by their edges or centers and equalize the gaps between them on either axis.",
+  "selector": ".s2g-object-alignment",
+  "spec": "object-alignment.md"
+}
