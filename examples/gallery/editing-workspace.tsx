@@ -24,7 +24,7 @@ import {
   type Clip,
 } from './editing-clips';
 import { MarkerEditor } from './editing-markers';
-import { removeClips, useClipHistory } from './editing-history';
+import { moveClips, removeClips, useClipHistory } from './editing-history';
 
 function timelineTime(frame: number) {
   const code = formatTimecode(frame, frameRate);
@@ -149,9 +149,10 @@ export function EditingWorkspace() {
       return;
     }
     const selection = sourceIds.flatMap((id) => {
+      const matches = selectedClips.filter((clip) => clip.source.id === id);
+      if (matches.length) return matches;
       const match =
-        selectedClips.find((clip) => clip.source.id === id) ??
-        (current?.source.id === id ? current : items.find((clip) => clip.source.id === id));
+        current?.source.id === id ? current : items.find((clip) => clip.source.id === id);
       return match ? [match] : [];
     });
     const latest = selection.at(-1);
@@ -271,17 +272,35 @@ export function EditingWorkspace() {
     );
   }
 
-  function move(offset: number) {
-    const next = [...clips];
-    next.splice(index, 1);
-    next.splice(index + offset, 0, clips[index]);
-    record('Move · ' + current.source.name, () => ({
+  function selectClips(ids: string[]) {
+    setPlayback(undefined);
+    const latest = items.find((clip) => clip.id === ids.at(-1));
+    setPresent({
       ...present,
-      pending: [],
-      clips: next,
-      selected: [current.id],
-      position: sequence(next).items[index + offset].start + position - current.start,
-    }));
+      selected: ids,
+      position: latest && latest.id !== current.id ? latest.start : position,
+    });
+  }
+
+  function move(order: string[]) {
+    const subject = selected.length > 1 ? selected.length + ' clips' : current.source.name;
+    record('Move · ' + subject, (base) => moveClips(base, order));
+  }
+
+  function step(direction: -1 | 1) {
+    const moving = clips.filter(({ id }) => selected.includes(id));
+    const rest = clips.filter(({ id }) => !selected.includes(id));
+    if (!moving.length || !rest.length) return;
+    const index =
+      direction < 0
+        ? clips.indexOf(moving[0]) - 1
+        : clips.indexOf(moving.at(-1)!) - moving.length + 2;
+    if (index < 0 || index > rest.length) return;
+    return () => {
+      const order = [...rest];
+      order.splice(index, 0, ...moving);
+      move(order.map(({ id }) => id));
+    };
   }
 
   function play(start: number, end: number) {
@@ -400,7 +419,8 @@ export function EditingWorkspace() {
               remaining={remaining}
               trim={trim}
               pause={() => setPlayback(undefined)}
-              move={move}
+              earlier={step(-1)}
+              later={step(1)}
               clips={selectedClips}
               edit={edit}
             />
@@ -409,11 +429,16 @@ export function EditingWorkspace() {
                 zoomable
                 markers={cut.markers}
                 label="Ink on Water sequence"
-                tracks={tracks(cut, trim)}
+                tracks={tracks(cut, trim, {
+                  selectedIds: selected,
+                  onSelectionChange: selectClips,
+                  onMove: move,
+                })}
                 formatTime={timelineTime}
                 position={position}
                 selection={range}
                 duration={duration}
+                onPointerDownCapture={() => setPlayback(undefined)}
                 onPositionChange={seek}
                 onSelectionChange={(value) => {
                   setPlayback(undefined);
@@ -421,6 +446,7 @@ export function EditingWorkspace() {
                 }}
                 onKeyDown={(event) => {
                   const target = event.target as HTMLElement;
+                  if (target.closest('[data-reorder]')) return;
                   if (
                     event.key.toLowerCase() === 'm' &&
                     !event.altKey &&

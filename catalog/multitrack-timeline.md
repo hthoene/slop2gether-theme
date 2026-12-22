@@ -1,6 +1,6 @@
 # MultitrackTimeline
 
-Compare cuts and sound cues on one time axis. Tap or drag on the ruler or any track to seek.
+Compare cuts and sound cues on one time axis. Tap or drag on the ruler or a read-only track to seek.
 Use the lower rail to move the nearer boundary or drag a handle. The selection applies to every
 track. Use [RangeSlider](range-slider.md) for a pair of limits without media.
 
@@ -143,6 +143,8 @@ import { MultitrackTimeline } from '@slop2gether/react/multitrack-timeline';
 
 export function PierCut() {
   const [bell, setBell] = useState(5);
+  const [shots, setShots] = useState(['Pier', 'Bow', 'Wake', 'Stern']);
+  const [selectedIds, onSelectionChange] = useState(['Bow']);
   const [position, setPosition] = useState(3);
   const [selection, setSelection] = useState({ start: 2, end: 6 });
   return (
@@ -163,7 +165,8 @@ export function PierCut() {
           id: 'camera',
           label: 'V1',
           kind: 'video',
-          clips: [{ id: 'pier', label: 'Pier', start: 0, end: 8 }],
+          clips: shots.map((id, i) => ({ id, label: id, start: i * 2, end: i * 2 + 2 })),
+          reorder: { selectedIds, onSelectionChange, onMove: setShots },
         },
         {
           id: 'sound',
@@ -222,6 +225,27 @@ Keep names and edit history in the application. For markers that follow footage,
 within each clip and add its start for display. On split, move markers at or after the cut to
 the second clip and subtract the split offset. Restore removed frames and their markers together
 on undo.
+
+## Moving clips
+
+Set `reorder` on a continuous track with adjacent clips. Keep `selectedIds` separate from the
+In/Out range. The track's Select menu lists numbered clips so repeated labels and short clips
+remain accessible. Toggle a clip with a tap, Enter or Space. Escape closes the menu.
+
+Drag an outlined clip to a visible cut. The line and time show the original cut before the move.
+Release outside the track vertically or press Escape to cancel. A tap still seeks. Use the Move
+menu to choose a cut anywhere in the sequence, including outside the zoomed view. Localize the
+controls with `reorder.labels.select`, `move(count)`, `before` and `end`.
+
+`onSelectionChange` receives the checked IDs. A move calls `onMove` once with the complete new
+ID order. Selected clips form one block in their original sequence order. Unchanged orders emit
+nothing. Recompute starts from preserved lengths, update linked titles and clip-relative markers,
+and save the entire change as one undo step. Keep the playhead on the same frame of its clip.
+
+For plain HTML, mark selected clips with `data-movable`. Capture the pointer on press and snap
+to the nearest visible cut. Place `data-cut` and `data-destination` spans inside the track at that
+percentage, clamping the time label to the track. Offer equivalent [ActionMenu](action-menu.md)
+controls in `data-reorder` alongside zoom in `data-tools`.
 
 ## Clip duration
 

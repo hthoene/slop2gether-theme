@@ -11,6 +11,14 @@ type Snapshot = {
   range: { start: number; end: number };
 };
 
+export function moveClips(base: Snapshot, order: string[]): Snapshot {
+  const byId = new Map(base.clips.map((clip) => [clip.id, clip]));
+  const clips = order.map((id) => byId.get(id)!);
+  const current = sequence(base.clips).items.find((item) => base.position < item.end)!;
+  const moved = sequence(clips).items.find((item) => item.id === current.id)!;
+  return { ...base, clips, position: moved.start + (base.position - current.start) };
+}
+
 export function removeClips({ clips, position, selected, range }: Snapshot): Snapshot {
   const { items } = sequence(clips);
   const removed = items.filter((clip) => selected.includes(clip.id));

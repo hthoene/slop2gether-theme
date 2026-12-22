@@ -47,6 +47,18 @@ const tracks: TimelineTrack[] = [
 ];
 
 function FerryEdit() {
+  const [wide, ...sound] = tracks;
+  const [order, setOrder] = useState(wide.clips.map((clip) => clip.id));
+  const [selectedIds, onSelectionChange] = useState(['wake']);
+  const shots: TimelineTrack = {
+    ...wide,
+    clips: order.map((id, i) => ({
+      ...wide.clips.find((clip) => clip.id === id)!,
+      start: i * 8,
+      end: (i + 1) * 8,
+    })),
+    reorder: { selectedIds, onSelectionChange, onMove: setOrder },
+  };
   const [lamp, setLamp] = useState(6);
   const [rope, setRope] = useState(6);
   const details: TimelineTrack = {
@@ -78,7 +90,7 @@ function FerryEdit() {
       <MultitrackTimeline
         zoomable
         label="Night ferry"
-        tracks={[details, ...tracks]}
+        tracks={[details, shots, ...sound]}
         markers={[
           { id: 'horn', label: 'Fog signal', position: 2 },
           { id: 'lamp', label: 'Lamp flicker', position: 13 },
@@ -92,10 +104,11 @@ function FerryEdit() {
         onSelectionChange={setSelection}
       />
       <span>
-        Jump to Lamp flicker and zoom in to compare it with First chime. Use the scroll bar to move
-        along the tracks or Fit to see the whole crossing. Drag the right edge of Lamp or Rope, or
-        focus it and use the arrow keys. Scrub across the tracks and press I or O on the playhead to
-        mark the range.
+        Drag Wake to a cut or use Move clip. Choose V1 · Select to move several shots together. Jump
+        to Lamp flicker and zoom in to compare it with First chime. Use the scroll bar to move along
+        the tracks or Fit to see the whole crossing. Drag the right edge of Lamp or Rope, or focus
+        it and use the arrow keys. Scrub across the tracks and press I or O on the playhead to mark
+        the range.
       </span>
     </Stack>
   );

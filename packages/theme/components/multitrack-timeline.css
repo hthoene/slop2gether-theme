@@ -1,3 +1,5 @@
+@import './action-menu.css';
+
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-multitrack-timeline {
   --gutter: var(--s2g-space-6);
   --header: 3rem;
@@ -318,15 +320,33 @@
     }
   }
 
+  & [data-tools],
+  & [data-reorder] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--s2g-space-1);
+  }
+
+  & [data-tools] {
+    border-bottom: var(--line);
+  }
+
+  & [data-reorder] {
+    padding: var(--s2g-space-1) var(--s2g-space-2);
+    --s2g-action-menu-width: 16rem;
+  }
+
   & [data-zoom] {
+    flex: 1 1 20rem;
+    min-width: 0;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0 var(--s2g-space-1);
     padding-inline: var(--s2g-space-2);
-    border-bottom: var(--line);
-
     & button {
       display: grid;
       place-items: center;
@@ -494,8 +514,52 @@
     }
   }
 
+  & [data-movable] {
+    outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+    outline-offset: calc(-1 * var(--s2g-focus-width));
+    touch-action: pan-y;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+  }
+
+  & [data-cut] {
+    position: absolute;
+    inset-block: 0;
+    transform: translateX(-50%);
+    width: var(--s2g-space-1);
+    z-index: 3;
+    background: var(--s2g-accent);
+    box-shadow: 0 0 0 1px var(--s2g-on-accent);
+    pointer-events: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: var(--s2g-space-4);
+      height: var(--s2g-space-2);
+      background: inherit;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+  }
+
   & [data-duration] {
     display: none;
+  }
+
+  & [data-destination],
+  & [data-duration] {
     position: absolute;
     z-index: 3;
     bottom: 100%;

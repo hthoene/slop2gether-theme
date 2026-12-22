@@ -1,4 +1,5 @@
 import { forwardRef, Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { ClipMenus, useClipMove } from './timeline-reorder.js';
 import { classes, type ControlProps } from './control.js';
 
 export type TimelineClip = {
@@ -19,6 +20,17 @@ export type TimelineTrack = {
   label: string;
   kind: 'audio' | 'video';
   clips: readonly TimelineClip[];
+  reorder?: {
+    selectedIds: readonly string[];
+    onSelectionChange: (ids: string[]) => void;
+    onMove: (orderedIds: string[]) => void;
+    labels?: {
+      select?: string;
+      move?: (count: number) => string;
+      before?: string;
+      end?: string;
+    };
+  };
 };
 
 export type TimelineMarker = { id: string; label: string; position: number };
@@ -252,16 +264,21 @@ function ClipEdge({
 
 function Track({
   track,
+  seek,
   view,
   kind,
   formatTime,
 }: {
   track: TimelineTrack;
+  seek: (time: number) => void;
   view: TimelineView;
   kind: string;
   formatTime: (value: number) => string;
 }) {
   const { offset, limit, size } = view;
+
+  const { handlers, target } = useClipMove(track, view, seek);
+  const left = target && (100 * (target.time - offset)) / size + '%';
 
   function waveform(start: number, end: number) {
     if (track.kind !== 'audio' || (start >= offset && end <= limit)) return;
@@ -291,6 +308,7 @@ function Track({
           {end > offset && start < limit && (
             <span
               data-clip=""
+              {...handlers(id)}
               style={{
                 left: (100 * Math.max(0, start - offset)) / size + '%',
                 width: (100 * (Math.min(end, limit) - Math.max(start, offset))) / size + '%',
@@ -318,6 +336,14 @@ function Track({
           )}
         </Fragment>
       ))}
+      {target && (
+        <>
+          <span data-cut="" style={{ left }} />
+          <span data-destination="" style={{ left: `clamp(0%, ${left} - 4em, 100% - 8em)` }}>
+            {formatTime(target.time)}
+          </span>
+        </>
+      )}
     </div>
   );
 }
@@ -464,8 +490,13 @@ export const MultitrackTimeline = forwardRef<HTMLDivElement, MultitrackTimelineP
             </div>
           ))}
         </dl>
-        {zoomable && (
-          <ZoomControls view={view} duration={duration} names={names} formatTime={formatTime} />
+        {(zoomable || tracks.some((track) => track.reorder)) && (
+          <div data-tools="">
+            {tracks.map((track) => track.reorder && <ClipMenus key={track.id} track={track} />)}
+            {zoomable && (
+              <ZoomControls view={view} duration={duration} names={names} formatTime={formatTime} />
+            )}
+          </div>
         )}
         <div data-scale="" dir="ltr" style={scale}>
           <div data-ruler="" aria-hidden="true">
@@ -490,6 +521,7 @@ export const MultitrackTimeline = forwardRef<HTMLDivElement, MultitrackTimelineP
             <Track
               key={track.id}
               track={track}
+              seek={onPositionChange}
               view={view}
               kind={names[track.kind]}
               formatTime={formatTime}
