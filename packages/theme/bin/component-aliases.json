@@ -29,6 +29,7 @@
   "KeyboardShortcut": ["hotkey", "key binding"],
   "Metric": ["statistic", "kpi"],
   "MultiSelect": ["multiple choice dropdown"],
+  "NodeEditor": ["node graph", "flow editor", "workflow builder"],
   "Notice": ["alert", "callout", "banner"],
   "NumberField": ["number input", "spinbutton", "numeric stepper"],
   "OneTimeCodeField": ["OTP", "verification code", "one time password", "2FA"],
