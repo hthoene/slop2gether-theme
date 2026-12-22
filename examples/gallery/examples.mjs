@@ -104,7 +104,7 @@ if (import.meta.main) {
     'List and detail': 'list-detail.tsx',
     'Magazine feature': 'magazine-feature.tsx',
     'Metrics dashboard': 'metrics-dashboard.tsx',
-    'Mobile inbox': ['mobile-inbox.tsx', 'cinema-mail.tsx'],
+    'Mobile inbox': ['mobile-inbox.tsx', 'cinema-mail.tsx', 'cinema-compose.tsx'],
     'Mobile messenger': ['mobile-messenger.tsx', 'festival-chats.tsx', 'chat-reply.tsx'],
     'Mobile photo editor': [
       'mobile-photo-editor.tsx',

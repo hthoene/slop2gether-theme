@@ -1,0 +1,23 @@
+@import './active-filters.css';
+@import './combobox.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-recipient-field {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2g-recipient-field-gap, var(--s2g-space-2));
+
+  & > .s2g-combobox > .s2g-text-field {
+    padding-inline-end: var(--s2g-space-3);
+  }
+
+  & > [role='status'] {
+    color: var(--s2g-danger);
+    font-size: var(--s2g-font-size-sm);
+    overflow-wrap: anywhere;
+
+    &:empty {
+      position: absolute;
+    }
+  }
+}
