@@ -19,6 +19,11 @@
     "source": "https://science.nasa.gov/resource/apollo-11-mission-image-view-of-moon-limb-with-earth-on-the-horizon/",
     "sha256": "0218ca4095a0cbbe14affa3b0bdda3d32d3b4b67a0f6cacef086cf8572194c46"
   },
+  "burl/shore.jpg": {
+    "credit": "Driftwood (17778787451), 2015, cropped — Joe deSousa, CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Driftwood_(17778787451).jpg",
+    "sha256": "9ef5d06d4b73123b220b849761cdbbee7a42b2afa7c35603eec628710ac43eb6"
+  },
   "earthrise/apollo8.jpg": {
     "credit": "Apollo 8, Earthrise, AS08-14-2383 — Bill Anders / NASA",
     "source": "https://www.nasa.gov/image-article/apollo-8-earthrise/",

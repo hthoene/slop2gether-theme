@@ -31,6 +31,8 @@ export type LayerListProps = Omit<ControlProps<'div'>, 'children' | 'onChange'> 
   LayerListState & {
     'aria-label': string;
     onChange: (state: LayerListState) => void;
+    /** Leaves out groups and multiple selection for short, simple stacks. */
+    flat?: boolean;
     createGroup?: (members: readonly LayerListItem[]) => Pick<LayerListItem, 'id' | 'label'>;
     labels?: Partial<typeof layerListTexts>;
   };
@@ -49,7 +51,7 @@ function focusLayer(event: KeyboardEvent<HTMLButtonElement>) {
 type Level = { siblings: LayerListState['items']; locked?: boolean; hidden?: boolean };
 
 export const LayerList = forwardRef<HTMLDivElement, LayerListProps>(function LayerList(
-  { items, selectedIds, onChange, createGroup, labels, className, ...props },
+  { items, selectedIds, onChange, flat = false, createGroup, labels, className, ...props },
   ref,
 ) {
   const text = useTexts('LayerList', layerListTexts, labels);
@@ -65,12 +67,12 @@ export const LayerList = forwardRef<HTMLDivElement, LayerListProps>(function Lay
   function select(event: MouseEvent, item: LayerListItem, siblings: Level['siblings']) {
     const start = siblings.findIndex(({ id }) => id === (anchor.current ?? selectedIds[0]));
     const end = siblings.indexOf(item);
-    if (event.shiftKey && start >= 0) {
+    if (!flat && event.shiftKey && start >= 0) {
       const range = siblings.slice(Math.min(start, end), Math.max(start, end) + 1);
       return onChange({ items, selectedIds: range.map(({ id }) => id) });
     }
     anchor.current = item.id;
-    if ((multiple || event.ctrlKey || event.metaKey) && siblings === current.siblings) {
+    if (!flat && (multiple || event.ctrlKey || event.metaKey) && siblings === current.siblings) {
       return onChange({
         items,
         selectedIds: selectedIds.includes(item.id)
@@ -250,17 +252,21 @@ export const LayerList = forwardRef<HTMLDivElement, LayerListProps>(function Lay
   return (
     <div {...props} className={classes('s2g-layer-list', className)} role="group" ref={ref}>
       <div className="s2g-layer-actions">
-        <button type="button" aria-pressed={multiple} onClick={() => setMultiple(!multiple)}>
-          <LayerIcon name="multiple" />
-          {text.multiple}
-        </button>
-        <button
-          type="button"
-          aria-disabled={!available || (!group && selected.length < 2)}
-          onClick={toggleGroup}
-        >
-          {group ? text.ungroup : text.group}
-        </button>
+        {!flat && (
+          <>
+            <button type="button" aria-pressed={multiple} onClick={() => setMultiple(!multiple)}>
+              <LayerIcon name="multiple" />
+              {text.multiple}
+            </button>
+            <button
+              type="button"
+              aria-disabled={!available || (!group && selected.length < 2)}
+              onClick={toggleGroup}
+            >
+              {group ? text.ungroup : text.group}
+            </button>
+          </>
+        )}
         <div>
           {(['up', 'down'] as const).map((direction) => {
             const to = direction === 'up' ? first - 1 : last + 1;

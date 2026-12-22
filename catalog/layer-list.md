@@ -86,6 +86,8 @@ export function PrintLayers() {
   Group combines at least two siblings at the first selected position in stack order.
   Ungroup restores the children and keeps a hidden group's contents hidden. Collapse selects
   the parent if it would hide the selection. Collapsing never changes the artwork.
+- Set `flat` for a short stack with one current layer, such as a sketch. It leaves out
+  Multi-select and grouping.
 - Use the eye to toggle visibility and the padlock to protect the position. A locked row
   blocks moves across it and changes to its group structure. A locked group protects its
   descendants. Visibility is still available. Enforce locks on canvas edits in the application.
