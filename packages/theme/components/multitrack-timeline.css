@@ -138,7 +138,7 @@
         }
       }
 
-      & span {
+      & [dir='ltr'] {
         white-space: nowrap;
         font-weight: var(--s2g-weight-semibold);
       }
