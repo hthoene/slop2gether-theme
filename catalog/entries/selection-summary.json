@@ -1,0 +1,6 @@
+{
+  "name": "SelectionSummary",
+  "useWhen": "Compare the count, sum and average of selected spreadsheet cells separately for each numeric column.",
+  "selector": ".s2g-selection-summary",
+  "spec": "selection-summary.md"
+}
