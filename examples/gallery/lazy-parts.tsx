@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useReducer,
   useRef,
   useState,
@@ -62,10 +63,11 @@ export type LazyExample = Part<Example>;
 type Request = { example: LazyExample; show: () => void };
 
 const requests = new WeakMap<Element, Request>();
+
 /** Keep a linked card at the top while its neighbors load, until the visitor takes over. */
-export function holdPosition(card: HTMLElement) {
-  card.scrollIntoView();
-  const resizes = new ResizeObserver(() => card.scrollIntoView());
+export function holdPosition(card: HTMLElement, restore = () => card.scrollIntoView()) {
+  restore();
+  const resizes = new ResizeObserver(restore);
   if (card.parentElement) resizes.observe(card.parentElement);
   const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
   function release() {
@@ -76,6 +78,16 @@ export function holdPosition(card: HTMLElement) {
   const timer = setTimeout(release, 5000);
   for (const input of inputs) addEventListener(input, release, { capture: true, passive: true });
   return release;
+}
+
+/** Do the same for a card that has scrolled to one of its own sections. */
+export function holdSection(card: HTMLElement) {
+  const { top, bottom } = card.getBoundingClientRect();
+  if (bottom <= 0 || top >= innerHeight) return;
+  holdPosition(card, () => {
+    const moved = card.getBoundingClientRect().top - top;
+    if (moved) scrollBy({ top: moved, behavior: 'instant' });
+  });
 }
 
 const edge = 24;
@@ -107,17 +119,24 @@ export function keepPosition(cards: HTMLElement | null) {
   };
 }
 
+/** Settles once the card behind the address is on screen. Its neighbors wait for it. */
+let linked: Promise<unknown> = Promise.resolve();
+
+function nextPaint() {
+  return new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+}
+
 // Cards that come close together appear together, so their neighbors move at most once.
 const observer = new IntersectionObserver(
-  (entries) => {
+  async (entries) => {
     const near = entries.flatMap(({ isIntersecting, target }) => {
       const request = isIntersecting && requests.get(target);
       return request ? [request] : [];
     });
     if (!near.length) return;
-    void Promise.allSettled(near.map(({ example }) => example.load())).then(() =>
-      near.forEach(({ show }) => show()),
-    );
+    await linked;
+    await Promise.allSettled(near.map(({ example }) => example.load()));
+    near.forEach(({ show }) => show());
   },
   { root: document, rootMargin: '150% 0px' },
 );
@@ -127,11 +146,12 @@ type ExampleViewProps = {
   example: LazyExample;
   reset: number;
   wanted: boolean;
-  onReady?: () => void;
+  onShow: () => void;
+  onReady: () => void;
 };
 
 /** Render an example once its card comes close. It stays mounted, so inputs are kept. */
-export function ExampleView({ name, example, reset, wanted, onReady }: ExampleViewProps) {
+export function ExampleView({ name, example, reset, wanted, onShow, onReady }: ExampleViewProps) {
   const frame = useRef<HTMLDivElement>(null);
   const [state, setState] = useState(example.value ? 'ready' : 'waiting');
   const waiting = state === 'waiting';
@@ -140,9 +160,13 @@ export function ExampleView({ name, example, reset, wanted, onReady }: ExampleVi
     const element = frame.current;
     if (!waiting || !element) return;
     let active = true;
-    const show = () => active && setState(example.value ? 'ready' : 'failed');
+    function show() {
+      if (!active) return;
+      setState(example.value ? 'ready' : 'failed');
+      onShow();
+    }
     if (wanted) {
-      example.load().then(show, show);
+      linked = example.load().then(show, show).then(nextPaint);
     } else {
       requests.set(element, { example, show });
       observer.observe(element);
@@ -151,14 +175,14 @@ export function ExampleView({ name, example, reset, wanted, onReady }: ExampleVi
       active = false;
       observer.unobserve(element);
     };
-  }, [example, waiting, wanted]);
+  }, [example, waiting, wanted, onShow]);
 
   const ready = useRef(onReady);
   useLayoutEffect(() => {
     ready.current = onReady;
   });
   useEffect(() => {
-    if (state === 'ready') ready.current?.();
+    if (state === 'ready') ready.current();
   }, [state]);
 
   function retry() {
@@ -167,10 +191,10 @@ export function ExampleView({ name, example, reset, wanted, onReady }: ExampleVi
     setState('waiting');
   }
 
-  if (state === 'ready' && example.value) {
-    const Demo = example.value.render;
-    return <Demo key={reset} />;
-  }
+  // Searching and filtering update every card. The examples inside stay as they are.
+  const Demo = state === 'ready' && example.value?.render;
+  const demo = useMemo(() => Demo && <Demo key={reset} />, [Demo, reset]);
+  if (demo) return demo;
   if (!waiting) {
     return (
       <div ref={frame}>
