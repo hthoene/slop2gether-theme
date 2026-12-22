@@ -4,6 +4,7 @@ import {
   Checkbox,
   DocumentTabs,
   EditHistory,
+  FontControls,
   InspectorField,
   LayerList,
   ObjectAlignment,
@@ -26,6 +27,7 @@ import {
   layers,
   operations,
   selectionBounds,
+  titleRanges,
   type Ink,
   type Poster,
   type PosterText,
@@ -179,22 +181,33 @@ function History({ name, file, update }: WorkspaceProps) {
 }
 
 const textFields = [
-  ['title', 'Title'],
   ['artist', 'Artist'],
   ['venue', 'Venue / series'],
   ['date', 'Date'],
   ['time', 'Time'],
 ] as const;
 
-function PosterFields({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) {
-  const { poster } = file.steps[file.index];
-  const stack = layers(poster);
-  const typing = useRef<{ before: FileState; last: Poster } | null>(null);
+const fontLabels = {
+  fontSize: 'title size',
+  fontWeight: 'title weight',
+  letterSpacing: 'letter spacing',
+};
 
-  function write(field: keyof PosterText, label: string, value: string) {
+function useTextEdit({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) {
+  const { poster } = file.steps[file.index];
+  const typing = useRef<{ before: FileState; last: Poster } | null>(null);
+  const endEdit = () => (typing.current = null);
+
+  function write<K extends keyof PosterText>(field: K, label: string, value: PosterText[K]) {
     const before = typing.current?.last === poster ? typing.current.before : file;
     const original = before.steps[before.index].poster;
-    if (value === original.text[field]) {
+    const unchanged =
+      typeof value === 'string'
+        ? value === original.text[field]
+        : value.fontSize === original.text.font.fontSize &&
+          value.fontWeight === original.text.font.fontWeight &&
+          value.letterSpacing === original.text.font.letterSpacing;
+    if (unchanged) {
       typing.current = null;
       update({ steps: before.steps, index: before.index });
       return;
@@ -206,26 +219,54 @@ function PosterFields({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>)
     update({ steps: [...before.steps.slice(0, index), step], index });
   }
 
+  return { poster, write, endEdit };
+}
+
+function PosterFields(props: Pick<WorkspaceProps, 'file' | 'update'>) {
+  const { poster, write, endEdit } = useTextEdit(props);
+  const stack = layers(poster);
+  const locked = (id: string) => stack.some((layer) => layer.id === id && layer.locked);
+
   return (
-    <PropertyInspector
-      aria-label="Poster text"
-      summary="Poster text"
-      onBlur={() => (typing.current = null)}
-    >
+    <PropertyInspector aria-label="Poster text" summary="Poster text" onBlur={endEdit}>
       <Stack gap="small" style={{ padding: '0 var(--s2g-space-4) var(--s2g-space-4)' }}>
-        {textFields.map(([field, label]) => {
-          const id = field === 'title' ? 'title' : 'billing';
-          const locked = stack.some((layer) => layer.id === id && layer.locked);
-          return (
-            <InspectorField
-              key={field}
-              label={label}
-              values={[poster.text[field]]}
-              disabled={locked}
-              onValueChange={(value) => write(field, label, value)}
-            />
-          );
-        })}
+        <InspectorField
+          label="Title"
+          values={[poster.text.title]}
+          disabled={locked('title')}
+          onValueChange={(value) => write('title', 'Title', value)}
+        />
+        <svg
+          className="poster-title-preview"
+          aria-hidden="true"
+          viewBox="-24 -20 480 168"
+          fill={inks[poster.art.title.ink]}
+          style={{ background: inks[poster.art.paper.ink] }}
+        >
+          {poster.art.title.art}
+        </svg>
+        <FontControls
+          aria-label="Title typography"
+          value={poster.text.font}
+          ranges={titleRanges}
+          disabled={locked('title')}
+          onKeyDown={(event) => {
+            if (event.ctrlKey || event.metaKey) endEdit();
+          }}
+          onPointerDown={endEdit}
+          onPointerUp={endEdit}
+          onPointerCancel={endEdit}
+          onChange={(font, property) => write('font', fontLabels[property], font)}
+        />
+        {textFields.map(([field, label]) => (
+          <InspectorField
+            key={field}
+            label={label}
+            values={[poster.text[field]]}
+            disabled={locked('billing')}
+            onValueChange={(value) => write(field, label, value)}
+          />
+        ))}
       </Stack>
     </PropertyInspector>
   );
@@ -284,7 +325,7 @@ function Workspace({ name, file, update }: WorkspaceProps) {
       className="poster-workspace"
       onKeyDown={(event) => {
         if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
-        if (event.target instanceof HTMLInputElement) return;
+        if (event.target instanceof HTMLInputElement && event.target.type !== 'range') return;
         const key = event.key.toLowerCase();
         if (key === 's') {
           event.preventDefault();
@@ -450,6 +491,11 @@ export function PosterEditor() {
   return (
     <Stack>
       <style>{`
+        .poster-workspace {container: poster / inline-size;}
+        .poster-title-preview {width: 100%; max-height: 7rem;}
+        @container poster (width >= 43rem) {
+          .poster-title-preview {display: none;}
+        }
         .poster-view {--s2g-zoomable-canvas-height: clamp(20rem, 70vw, 36rem);}
         .poster-view .s2g-zoomable-canvas-artwork {overflow: visible;}
         .poster-workspace:has(.s2g-property-inspector:focus-within)

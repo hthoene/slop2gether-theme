@@ -1,5 +1,10 @@
-import type { ReactNode } from 'react';
-import type { AlignmentCommand, LayerListState, SelectionBox } from '@slop2gether/react';
+import { useEffect, useState, type ReactNode } from 'react';
+import type {
+  AlignmentCommand,
+  FontSettings,
+  LayerListState,
+  SelectionBox,
+} from '@slop2gether/react';
 
 import { extent } from './poster-geometry';
 
@@ -22,6 +27,7 @@ export type Plate = SelectionBox & {
 };
 export type Artwork = Record<string, Plate>;
 export type PosterText = {
+  font: FontSettings;
   title: string;
   artist: string;
   venue: string;
@@ -30,23 +36,35 @@ export type PosterText = {
 };
 export type Poster = LayerListState & { art: Artwork; text: PosterText };
 
-function Headline({ title }: { title: string }) {
+export const titleRanges = {
+  fontSize: { min: 36, max: 156, step: 1 },
+  letterSpacing: { min: -2, max: 8, step: 0.5 },
+};
+
+const titleFont = `900 ${titleRanges.fontSize.max}px "Mona Sans", sans-serif`;
+
+function Headline({ title, font }: Pick<PosterText, 'title' | 'font'>) {
+  const [loaded, setLoaded] = useState(() => document.fonts.check(titleFont));
+  useEffect(() => {
+    if (!loaded) void document.fonts.ready.then(() => setLoaded(true));
+  }, [loaded]);
+
+  // Fit the largest setting for this title so resizing and tracking remain independent.
   const context = document.createElement('canvas').getContext('2d')!;
-  context.font = '900 156px "Mona Sans", sans-serif';
+  const size = titleRanges.fontSize.max;
+  context.font = titleFont;
   const {
     actualBoundingBoxAscent: top,
     actualBoundingBoxDescent: bottom,
     width,
   } = context.measureText(title);
-  const scale = Math.min(1, 116 / (top + bottom || 1), 640 / (width || 1));
+  const widest = width + Array.from(title).length * titleRanges.letterSpacing.max;
+  const scale = Math.min(1, 116 / (top + bottom || 1), 425 / (widest || 1));
   return (
     <text
-      y={64 + ((top - bottom) * scale) / 2}
-      fontSize={156 * scale}
-      fontWeight="900"
-      letterSpacing="0"
-      textLength={Math.min(425, width * 1.35)}
-      lengthAdjust="spacingAndGlyphs"
+      transform={`translate(0 64) scale(${scale})`}
+      y={((top - bottom) * font.fontSize) / (2 * size)}
+      {...font}
     >
       {title}
     </text>
@@ -94,12 +112,16 @@ function billing({ artist, venue, date, time }: PosterText) {
   );
 }
 
-export function changeText(poster: Poster, field: keyof PosterText, value: string) {
+export function changeText<K extends keyof PosterText>(
+  poster: Poster,
+  field: K,
+  value: PosterText[K],
+) {
   const text = { ...poster.text, [field]: value };
-  const id = field === 'title' ? 'title' : 'billing';
+  const id = field === 'title' || field === 'font' ? 'title' : 'billing';
   const plate = {
     ...poster.art[id],
-    art: id === 'title' ? <Headline title={value} /> : billing(text),
+    art: id === 'title' ? <Headline title={text.title} font={text.font} /> : billing(text),
   };
   return updateArtwork({ ...poster, text }, { ...poster.art, [id]: plate }, [id]);
 }
@@ -133,6 +155,7 @@ function moon(label: string, x: number, y: number, radius: number): Plate {
 function concert(orbit: boolean): Poster {
   const ink = orbit ? 'Carbon' : 'Cream';
   const text = {
+    font: { fontSize: titleRanges.fontSize.max, fontWeight: 900, letterSpacing: 0 },
     title: orbit ? 'Orbit' : 'Drift',
     artist: orbit ? 'Ada Sola Trio' : 'Tess Vale Quartet',
     venue: 'SILT HALL / SPRING SERIES',
@@ -152,7 +175,7 @@ function concert(orbit: boolean): Poster {
       y: 20,
       width: 432,
       height: 128,
-      art: <Headline title={text.title} />,
+      art: <Headline title={text.title} font={text.font} />,
     },
     billing: {
       label: 'Show details',
