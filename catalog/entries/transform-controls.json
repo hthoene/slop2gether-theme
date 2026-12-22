@@ -1,0 +1,6 @@
+{
+  "name": "TransformControls",
+  "useWhen": "Set the center position, proportional dimensions and rotation angle of a selection in a graphics editor.",
+  "selector": ".s2g-transform-controls",
+  "spec": "transform-controls.md"
+}

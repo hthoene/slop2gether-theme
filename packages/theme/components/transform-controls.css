@@ -1,0 +1,31 @@
+@import './number-field.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-transform-controls {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--s2g-transform-controls-gap, var(--s2g-space-2));
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+
+  & > span,
+  & label {
+    font-size: var(--s2g-font-size-sm);
+    color: var(--s2g-text-secondary);
+  }
+
+  & > div {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--s2g-space-1);
+    align-items: center;
+
+    @container (width >= 17rem) {
+      grid-template-columns: minmax(0, 1fr) minmax(12rem, 2fr);
+    }
+  }
+
+  & input {
+    text-align: end;
+    padding-inline: var(--s2g-space-2);
+  }
+}
