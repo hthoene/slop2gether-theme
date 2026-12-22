@@ -5,6 +5,8 @@ import {
   TimecodeField,
   InspectorField,
   PropertyInspector,
+  keyframeValue,
+  type KeyframeTrack,
   type CaptionCue,
   type TimelineMarker,
   type TimelineTrack,
@@ -40,7 +42,7 @@ export type Clip = {
   title: string;
   hold: number | 'all';
   monochrome: boolean;
-  scale: string;
+  scale: KeyframeTrack;
 };
 
 export const initialClips: Clip[] = sources.map((source, index) => ({
@@ -52,7 +54,7 @@ export const initialClips: Clip[] = sources.map((source, index) => ({
   markers: [],
   captions: [],
   monochrome: false,
-  scale: '100',
+  scale: { base: 100, keyframes: [] },
   hold: 4 * frameRate,
 }));
 
@@ -89,12 +91,27 @@ export function trimCaptions(clip: Clip, frames: number) {
     .map((cue) => ({ ...cue, end: Math.min(cue.end, frames) }));
 }
 
+export function sliceScale(track: KeyframeTrack, start: number, end: number) {
+  const { base, keyframes } = track;
+  if (!keyframes.length) return track;
+  const kept = keyframes.filter(({ frame }) => frame >= start && frame < end);
+  // Pin the first and last retained samples only where the cut removes a neighbour.
+  if (keyframes[0].frame < start && kept[0]?.frame !== start) {
+    kept.unshift({ frame: start, value: keyframeValue(track, start) });
+  }
+  if (keyframes.at(-1)!.frame >= end && kept.at(-1)?.frame !== end - 1) {
+    kept.push({ frame: end - 1, value: keyframeValue(track, end - 1) });
+  }
+  return { base, keyframes: kept.map((point) => ({ ...point, frame: point.frame - start })) };
+}
+
 export function splitClip(clips: Clip[], index: number, offset: number, id: string) {
   const clip = clips[index];
   if (offset <= 0 || offset >= clip.frames) return;
   const first: Clip = {
     ...clip,
     frames: offset,
+    scale: sliceScale(clip.scale, 0, offset),
     captions: trimCaptions(clip, offset),
     markers: clip.markers.filter((marker) => marker.position < offset),
     hold: clip.hold === 'all' ? clip.hold : Math.min(clip.hold, offset),
@@ -103,6 +120,7 @@ export function splitClip(clips: Clip[], index: number, offset: number, id: stri
     ...clip,
     id,
     frames: clip.frames - offset,
+    scale: sliceScale(clip.scale, offset, clip.frames),
     audioOffset: clip.audioOffset + offset,
     captions: clip.captions
       .filter((cue) => cue.end > offset)
@@ -193,7 +211,7 @@ export function Monitor({ clip, elapsed }: { clip: Clip; elapsed: number }) {
     <div className="cut-monitor" role="group" aria-label={'Preview of ' + clip.source.name}>
       <div
         style={{
-          scale: clip.scale + '%',
+          scale: keyframeValue(clip.scale, elapsed) + '%',
           filter: clip.monochrome ? 'grayscale(1)' : undefined,
         }}
       >
@@ -233,6 +251,8 @@ export function ClipProperties({
   const summary = clips.length ? clips.length + ' selected' : 'At playhead';
   const disabled = !clips.length;
   const values = disabled ? [current] : clips;
+  const animated = values.some((clip) => clip.scale.keyframes.length);
+  const scales = values.map((clip) => String(clip.scale.base));
   return (
     <PropertyInspector
       summary={
@@ -269,10 +289,18 @@ export function ClipProperties({
         <InspectorField
           label="Scale"
           type="select"
-          disabled={disabled}
-          values={values.map((clip) => clip.scale)}
-          options={['100', '110', '125', '150'].map((value) => ({ value, label: value + '%' }))}
-          onValueChange={(scale) => edit('Scale', { scale })}
+          disabled={disabled || animated}
+          values={animated ? ['animated'] : scales}
+          options={
+            animated
+              ? [{ value: 'animated', label: 'Keyframed' }]
+              : [...new Set(['100', '110', '125', '150', ...scales])]
+                  .sort((a, b) => Number(a) - Number(b))
+                  .map((value) => ({ value, label: value + '%' }))
+          }
+          onValueChange={(value) =>
+            edit('Scale', { scale: { base: Number(value), keyframes: [] } })
+          }
         />
         <InspectorField
           label="Mono"
