@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, Dialog, LapTimes, formatLapTime } from '@slop2gether/react';
+import { Button, Dialog, LapTimes, Notice, formatLapTime } from '@slop2gether/react';
+import { RunHistory, useRunHistory } from './run-history';
 import { LapTarget } from './lap-target';
 
 const styles = `
@@ -57,7 +58,8 @@ const styles = `
   .bendline-current span { color: var(--s2g-text-secondary); }
   .bendline-actions {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: var(--s2g-space-3);
     margin-block-start: var(--s2g-space-6);
   }
@@ -81,8 +83,12 @@ const styles = `
     overflow: hidden;
     clip-path: inset(50%);
   }
-  @container (width < 16rem) {
-    .bendline-actions .s2g-button { padding-inline: var(--s2g-space-1); }
+  @container (width < 19rem) {
+    .bendline-actions { gap: var(--s2g-space-1); }
+    .bendline-actions .s2g-button { font-size: 0.875rem; padding-inline: var(--s2g-space-1); }
+  }
+  @container (width < 13rem) {
+    .bendline-actions { grid-auto-flow: row; }
   }
 `;
 
@@ -133,6 +139,8 @@ export function MobileStopwatch() {
   const running = clock.started !== null;
   const paused = !running && session !== null;
   const last = laps.at(-1);
+  const { runs, save, remove } = useRunHistory();
+  const saved = paused && runs.find((run) => run.laps === laps && run.elapsed === clock.elapsed);
 
   function toggleClock() {
     const now = performance.now();
@@ -170,6 +178,7 @@ export function MobileStopwatch() {
       </header>
       <div className="bendline-status" role="status">
         {running ? 'Running' : paused ? 'Paused' : 'Ready'}
+        {saved && (saved.temporary ? ' · Saved for now' : ' · Saved on this device')}
         <span className="bendline-announcement">
           {last !== undefined && ` Lap ${laps.length} in ${formatLapTime(last, laps.at(-2))}`}
         </span>
@@ -182,21 +191,37 @@ export function MobileStopwatch() {
         >
           {paused ? 'Reset' : 'Lap'}
         </Button>
+        {paused && (
+          <Button
+            aria-disabled={!!saved}
+            onClick={() => save({ elapsed: clock.elapsed, laps, targetMs })}
+          >
+            {saved ? 'Saved' : 'Save run'}
+          </Button>
+        )}
         <Button ref={toggle} variant="primary" onClick={toggleClock}>
           {running ? 'Pause' : paused ? 'Resume' : 'Start'}
         </Button>
       </div>
+      {runs.some((run) => run.temporary) && (
+        <Notice role="alert" variant="warning" label="Browser storage unavailable">
+          Temporary runs disappear when you leave this example or reload the page.
+        </Notice>
+      )}
       <LapTarget targetMs={targetMs} onChange={setTargetMs} />
       {laps.length ? (
         <LapTimes ref={results} label="Completed laps" totalsMs={laps} targetMs={targetMs} />
       ) : (
         <p className="bendline-empty">Tap Lap each time you cross the finish line.</p>
       )}
+      <RunHistory runs={runs} remove={remove} />
       <Dialog ref={dialog} aria-labelledby={title}>
         <h3 id={title} className="s2g-dialog-title">
           Reset stopwatch?
         </h3>
-        <p className="s2g-dialog-description">This clears the timer and all recorded laps.</p>
+        <p className="s2g-dialog-description">
+          This clears the timer and current laps. Saved runs stay in your history.
+        </p>
         <div className="s2g-dialog-actions">
           <Button onClick={() => dialog.current?.close()}>Cancel</Button>
           <Button variant="destructive" onClick={reset}>
