@@ -1,0 +1,7 @@
+{
+  "name": "PreviousNext",
+  "aliases": ["pager", "sequence navigation", "next article"],
+  "useWhen": "Continue to the previous or next chapter, entry or search result by name, with the position in the sequence.",
+  "selector": ".s2g-previous-next",
+  "spec": "previous-next.md"
+}
