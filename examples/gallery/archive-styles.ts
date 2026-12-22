@@ -255,6 +255,16 @@ export const archiveStyles = `
     & small { display: block; color: var(--s2g-text-secondary); }
   }
 }
+.atlas-undo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2g-space-2);
+  padding: var(--s2g-space-2);
+  border-block-start: var(--line);
+  font-size: var(--s2g-font-size-sm);
+  & > div { flex: 1 1 10rem; }
+}
 .atlas-status {
   border-block-start: var(--line);
   font-size: var(--s2g-font-size-sm);
