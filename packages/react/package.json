@@ -2,6 +2,20 @@
   "name": "@slop2gether/react",
   "version": "0.1.0",
   "private": true,
+  "description": "React components with TypeScript types for the Slop2gether theme.",
+  "keywords": [
+    "design-system",
+    "react",
+    "components",
+    "accessibility"
+  ],
+  "homepage": "https://github.com/hthoene/slop2gether-theme/tree/main/packages/react#readme",
+  "bugs": "https://github.com/hthoene/slop2gether-theme/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hthoene/slop2gether-theme.git",
+    "directory": "packages/react"
+  },
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,

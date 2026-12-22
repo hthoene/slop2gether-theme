@@ -30,6 +30,37 @@ repository, use `node tools/find-component.mjs`, `node tools/component-imports.m
 
 ## Set up a project
 
+### Install and update
+
+Every [release](https://github.com/hthoene/slop2gether-theme/releases) contains both packages in
+one fixed version. For React 18 or 19, install them together.
+
+```sh
+npm install --allow-remote=root \
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.0/slop2gether-theme-0.1.0.tgz \
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.0/slop2gether-react-0.1.0.tgz
+```
+
+For plain HTML or another framework, the theme is enough.
+
+```sh
+npm install --allow-remote=root \
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.0/slop2gether-theme-0.1.0.tgz
+```
+
+npm 12 and later only install from web addresses if you allow it. Add this line to the `.npmrc` of
+the project, so that `npm ci` and later installs work too. It covers only addresses in your own
+`package.json`.
+
+```ini
+allow-remote=root
+```
+
+To update, read the notes of the new release and run its install command. Always move both packages
+to the same version. Before 1.0, a new minor version such as 0.2.0 can change existing components.
+
+### Load the styles
+
 Set the theme on `html` and load the styles once. `daylight` is paper white, `keynote` is dark.
 
 ```html

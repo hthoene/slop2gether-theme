@@ -3,6 +3,15 @@
 React 18 and 19 components for the [Slop2gether theme](../theme/README.md). Its guide covers setup,
 search, colors and modes. This one adds what is specific to React.
 
+Install both packages in the same version. The theme guide covers
+[npm 12 and updates](../theme/README.md#install-and-update).
+
+```sh
+npm install --allow-remote=root \
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.0/slop2gether-theme-0.1.0.tgz \
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.0/slop2gether-react-0.1.0.tgz
+```
+
 ```css
 @import '@slop2gether/theme';
 ```

@@ -1,6 +1,8 @@
 // Use the packed packages like another project would. Nothing may come from this checkout.
+// Pass a directory to keep the archives once they pass.
 import { execFile, execFileSync } from 'node:child_process';
 import {
+  copyFileSync,
   existsSync,
   globSync,
   mkdirSync,
@@ -11,7 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { promisify } from 'node:util';
 import { build } from 'esbuild';
 import { components } from '../components.mjs';
@@ -20,6 +22,7 @@ const root = join(import.meta.dirname, '../..');
 const project = mkdtempSync(join(tmpdir(), 's2g-packages-'));
 const modules = join(project, 'node_modules');
 const scope = join(modules, '@slop2gether');
+const [output] = process.argv.slice(2);
 const slugs = components.map(({ spec }) => spec.slice(0, -3));
 
 function report(message) {
@@ -35,6 +38,13 @@ function install(name) {
   mkdirSync(target, { recursive: true });
   const archive = join(project, filename);
   execFileSync('tar', ['-xzf', archive, '-C', target, '--strip-components=1']);
+}
+
+function keepArchives() {
+  mkdirSync(output, { recursive: true });
+  for (const archive of globSync(join(project, '*.tgz'))) {
+    copyFileSync(archive, join(output, basename(archive)));
+  }
 }
 
 function linkDependencies() {
@@ -199,6 +209,7 @@ try {
   checkLinks();
   const css = checkTools();
   await Promise.all([checkClientBundles(css), checkServerModules(), checkTypes()]);
+  if (output && !process.exitCode) keepArchives();
   if (!process.exitCode) console.log(`OK packages in ${relative(tmpdir(), project)}`);
 } finally {
   rmSync(project, { recursive: true, force: true });
