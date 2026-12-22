@@ -151,6 +151,11 @@
     }
   }
 
+  &:where(:not([data-journey])) > label:has(:checked) i {
+    background: var(--s2g-accent);
+    border-color: var(--s2g-accent-text);
+  }
+
   &[data-journey] {
     & > label > strong > small {
       display: block;
@@ -178,10 +183,5 @@
         border-color: var(--s2g-text);
       }
     }
-  }
-
-  &:not([data-journey]) > label:has(:checked) i {
-    background: var(--s2g-accent);
-    border-color: var(--s2g-accent-text);
   }
 }
