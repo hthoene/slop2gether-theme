@@ -8,7 +8,7 @@ import {
   type TreeViewItem,
 } from '@slop2gether/react';
 import { Kingfisher } from './kingfisher';
-import { LocalDiscussion } from './local-discussion';
+import { discussion, DiscussionEditor, type Discussion } from './local-discussion';
 import { NorthPoint } from './north-point';
 import type { Proof } from './proof-comments';
 
@@ -248,23 +248,35 @@ export function ArchiveSources({ entries, items }: { entries: Entry[]; items: En
   );
 }
 
-const clockQuestion = [
-  {
-    id: 'clock',
-    author: 'Mara',
-    text: 'Was the recorder two minutes fast, or did we first see the bird at 05:14?',
-  },
-];
+export const fieldThreads: Record<number, Discussion> = {
+  1: discussion([
+    {
+      id: 'clock',
+      author: 'Mara',
+      text: 'Was the recorder two minutes fast, or did we first see the bird at 05:14?',
+    },
+  ]),
+};
 
-export function FieldNotes() {
+export function FieldNotes({
+  threads,
+  onChangeThread,
+  revision,
+}: {
+  threads: typeof fieldThreads;
+  onChangeThread: (change: number, value: Discussion) => void;
+  revision: number;
+}) {
   const [decisions, onChange] = useState<TextDiffDecisions>({});
   return (
     <TextDiff
+      key={revision}
       review={{ decisions, onChange }}
       renderDiscussion={(change) => (
-        <LocalDiscussion
+        <DiscussionEditor
           label={`Field note change ${change}`}
-          initial={change === 1 ? clockQuestion : undefined}
+          value={threads[change] ?? discussion()}
+          onChange={(value) => onChangeThread(change, value)}
         />
       )}
       label="Kingfisher sightings along the west bank"

@@ -5,7 +5,7 @@ import { ArchiveEditor, type Edit } from './archive-editor';
 import {
   ArchiveDetails,
   ArchiveSources,
-  FieldNotes,
+  glyph,
   atlas,
   entryIcon,
   folderTree,
@@ -13,7 +13,7 @@ import {
   sorted,
   type Entry,
 } from './coast-atlas';
-import { ProofComments, type Proof } from './proof-comments';
+import { ArchiveDiscussions, type ReviewDialogs } from './archive-discussions';
 import { archiveStyles } from './archive-styles';
 import { ArchiveColumns, ArchiveRow, useArchiveSelection } from './archive-selection';
 import { ArchiveTools, trashIcon } from './archive-tools';
@@ -37,8 +37,7 @@ export function FileManager() {
   const renameDrafts = useRef(new Map<string, BatchRenameRule>());
   const drafts = useRef(new Map<string, string>());
   const folders = useRef<HTMLDialogElement>(null);
-  const reviews = useRef<Partial<Record<Proof, HTMLDialogElement | null>>>({});
-  const comparison = useRef<HTMLDialogElement>(null);
+  const reviews = useRef<ReviewDialogs>({});
   const details = useRef<HTMLDialogElement>(null);
   const inspector = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -143,7 +142,7 @@ export function FileManager() {
         entries={entries}
         item={selected[0]}
         review={(proof) => reviews.current[proof]?.showModal()}
-        compare={() => comparison.current?.showModal()}
+        compare={() => reviews.current.survey?.showModal()}
       />
     ) : null;
 
@@ -180,6 +179,9 @@ export function FileManager() {
               }
             }}
           />
+          <Button aria-haspopup="dialog" onClick={() => reviews.current.list?.showModal()}>
+            {glyph('M2 3h16v11H8l-5 4v-4H2z M6 7h8 M6 10h5')} Discussions
+          </Button>
           <Button onClick={toggleTrash}>
             {inTrash ? (
               'Back to files'
@@ -339,37 +341,7 @@ export function FileManager() {
           <Button onClick={() => details.current?.close()}>Close</Button>
         </div>
       </Dialog>
-      {(['bird', 'light'] as const).map((proof) => (
-        <Dialog
-          key={proof}
-          ref={(node) => {
-            reviews.current[proof] = node;
-          }}
-          aria-label="Review print"
-          style={{ '--s2g-dialog-width': '64rem' }}
-        >
-          <div className="s2g-dialog-header">
-            <strong className="s2g-dialog-title">
-              <bdi>{entries.find((item) => item.id === proof)?.name}</bdi>
-            </strong>
-            <Button onClick={() => reviews.current[proof]?.close()}>Close</Button>
-          </div>
-          <ProofComments proof={proof} />
-        </Dialog>
-      ))}
-      <Dialog
-        ref={comparison}
-        aria-label="Compare field notes"
-        style={{ '--s2g-dialog-width': '58rem' }}
-      >
-        <div className="s2g-dialog-header">
-          <strong className="s2g-dialog-title">
-            <bdi>{entries.find((item) => item.id === 'survey')?.name}</bdi>
-          </strong>
-          <Button onClick={() => comparison.current?.close()}>Close</Button>
-        </div>
-        <FieldNotes />
-      </Dialog>
+      <ArchiveDiscussions entries={entries} dialogs={reviews} />
       {restoreItems.length > 0 && (
         <RestoreDialog
           entries={entries}
