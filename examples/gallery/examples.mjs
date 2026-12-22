@@ -112,6 +112,7 @@ if (import.meta.main) {
   const dist = join(import.meta.dirname, 'dist');
   mkdirSync(dist, { recursive: true });
   cpSync(join(import.meta.dirname, 'earthrise'), join(dist, 'earthrise'), { recursive: true });
+  cpSync(join(import.meta.dirname, 'last-car.mp3'), join(dist, 'last-car.mp3'));
   writeFileSync(
     join(dist, 'examples.ts'),
     [

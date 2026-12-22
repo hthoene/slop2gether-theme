@@ -1,0 +1,6 @@
+{
+  "name": "MiniPlayer",
+  "useWhen": "Pause or resume audio above mobile navigation and open the full player while browsing other sections.",
+  "selector": ".s2g-mini-player",
+  "spec": "mini-player.md"
+}
