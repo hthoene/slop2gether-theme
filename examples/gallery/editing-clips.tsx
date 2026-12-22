@@ -7,6 +7,7 @@ import {
   PropertyInspector,
   keyframeValue,
   type KeyframeTrack,
+  type FocalPoint,
   type CaptionCue,
   type TimelineMarker,
   type TimelineTrack,
@@ -43,6 +44,7 @@ export type Clip = {
   hold: number | 'all';
   monochrome: boolean;
   scale: KeyframeTrack;
+  focus: FocalPoint;
 };
 
 export const initialClips: Clip[] = sources.map((source, index) => ({
@@ -54,6 +56,7 @@ export const initialClips: Clip[] = sources.map((source, index) => ({
   markers: [],
   captions: [],
   monochrome: false,
+  focus: { x: 50, y: 50 },
   scale: { base: 100, keyframes: [] },
   hold: 4 * frameRate,
 }));
@@ -210,7 +213,9 @@ export function Monitor({ clip, elapsed }: { clip: Clip; elapsed: number }) {
   return (
     <div className="cut-monitor" role="group" aria-label={'Preview of ' + clip.source.name}>
       <div
+        className="cut-art"
         style={{
+          transformOrigin: clip.focus.x + '% ' + clip.focus.y + '%',
           scale: keyframeValue(clip.scale, elapsed) + '%',
           filter: clip.monochrome ? 'grayscale(1)' : undefined,
         }}

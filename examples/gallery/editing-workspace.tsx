@@ -4,6 +4,7 @@ import {
   CaptionEditor,
   type CaptionCue,
   formatTimecode,
+  FocalPointPicker,
   IconButton,
   KeyframeEditor,
   MediaBrowser,
@@ -410,6 +411,26 @@ export function EditingWorkspace() {
           <>
             <Stack className="cut-viewer">
               <Monitor clip={current} elapsed={position - current.start} />
+              <FocalPointPicker
+                label="Zoom target"
+                value={current.focus}
+                onFocus={pause}
+                onPointerDownCapture={pause}
+                onChange={(focus) =>
+                  record(
+                    'Zoom target · ' + current.source.name,
+                    (base) => ({
+                      ...base,
+                      clips: base.clips.map((clip) =>
+                        clip.id === current.id ? { ...clip, focus } : clip,
+                      ),
+                    }),
+                    'focus',
+                  )
+                }
+              >
+                <div className="cut-art">{current.source.thumbnail}</div>
+              </FocalPointPicker>
               <KeyframeEditor
                 label={'Zoom · ' + current.source.name}
                 min={100}
@@ -712,12 +733,17 @@ const styles = `
     background: var(--s2g-page);
   }
 
-  .cut-monitor > div {
-    position: absolute;
+  .cut-art {
+    position: relative;
+    aspect-ratio: 3 / 2;
     width: 100%;
+    overflow: hidden;
   }
 
-  .cut-monitor svg {
+  .cut-art svg {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
     display: block;
     width: 100%;
   }

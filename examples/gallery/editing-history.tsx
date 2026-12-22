@@ -85,13 +85,18 @@ export function useClipHistory(pause: () => void) {
   }
 
   function finishAdjustment() {
-    if (group.current?.kind === 'trim' || group.current?.kind === 'zoom') finish();
+    if (
+      group.current?.kind === 'trim' ||
+      group.current?.kind === 'zoom' ||
+      group.current?.kind === 'focus'
+    )
+      finish();
   }
 
   function record(
     label: string,
     change: (base: Snapshot) => Snapshot,
-    kind?: 'trim' | 'title' | 'caption' | 'zoom',
+    kind?: 'trim' | 'title' | 'caption' | 'zoom' | 'focus',
   ) {
     pause();
     if (!kind || group.current?.kind !== kind) finish();
@@ -103,6 +108,9 @@ export function useClipHistory(pause: () => void) {
       kind &&
       after.clips.every((clip, i) => {
         const original = before.clips[i];
+        if (kind === 'focus') {
+          return clip.focus.x === original.focus.x && clip.focus.y === original.focus.y;
+        }
         if (kind === 'zoom') {
           const { base, keyframes } = clip.scale;
           return (
