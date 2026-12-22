@@ -1,0 +1,6 @@
+{
+  "name": "WeeklyRepeat",
+  "useWhen": "Choose one or more weekdays and an inclusive end date for a weekly recurring event.",
+  "selector": ".s2g-weekly-repeat",
+  "spec": "weekly-repeat.md"
+}

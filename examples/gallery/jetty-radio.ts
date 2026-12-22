@@ -1,7 +1,51 @@
-import type { DayViewEvent } from '@slop2gether/react';
+import type { DayViewEvent, WeeklyRepeatValue } from '@slop2gether/react';
+import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
 import { getTimeRangeDetails } from '@slop2gether/theme/components/time-field.mjs';
 
 export type Booking = DayViewEvent & { date: string; room: string; notes: string };
+
+export type BookingDraft = Booking & { weekly?: boolean; repeat?: WeeklyRepeatValue };
+
+function daysAfter(date: string, count: number) {
+  const end = new Date(date);
+  end.setUTCDate(end.getUTCDate() + count);
+  return end.getUTCFullYear() > 9999 ? '9999-12-31' : end.toISOString().slice(0, 10);
+}
+
+export function defaultRepeat(date: string): WeeklyRepeatValue {
+  if (!isCalendarDate(date)) return { weekdays: [], until: '' };
+  return { weekdays: [new Date(date).getUTCDay()], until: daysAfter(date, 21) };
+}
+
+export function weeklyPlan(start: string, { weekdays, until }: WeeklyRepeatValue) {
+  const dates: string[] = [];
+  if (!isCalendarDate(start)) return { dates, error: 'Enter a valid start date.' };
+  const max = daysAfter(start, 364);
+  if (!isCalendarDate(until) || until < start || until > max || !weekdays.length) {
+    return { dates, max };
+  }
+  const day = new Date(start);
+  const end = Date.parse(until);
+  while (day.getTime() <= end) {
+    if (weekdays.includes(day.getUTCDay())) dates.push(day.toISOString().slice(0, 10));
+    day.setUTCDate(day.getUTCDate() + 1);
+  }
+  const error = dates.length
+    ? undefined
+    : 'Choose a weekday within these dates or extend the series.';
+  return { dates, max, error };
+}
+
+const dayFormat = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+export function bookingDay(date: string) {
+  return dayFormat.format(new Date(date));
+}
 
 function minutes(time: string) {
   return Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
@@ -12,14 +56,15 @@ function clock(value: number) {
   return `${hours}:${String(value % 60).padStart(2, '0')}`;
 }
 
-export function roomConflict(draft: Booking, bookings: Booking[]) {
+export function roomConflict(draft: Booking, bookings: Booking[], dates: string[]) {
   const { durationMs } = getTimeRangeDetails({ ...draft, minMinutes: 1 });
   if (!durationMs) return;
 
   const start = minutes(draft.start);
   const duration = durationMs / 60000;
+  const planned = new Set(dates);
   const busy = bookings
-    .filter((item) => item.date === draft.date && item.room === draft.room && item.id !== draft.id)
+    .filter((item) => planned.has(item.date) && item.room === draft.room && item.id !== draft.id)
     .sort((a, b) => minutes(a.start) - minutes(b.start));
   const conflicts = busy.filter(
     (item) => minutes(item.start) < start + duration && minutes(item.end) > start,
@@ -33,7 +78,7 @@ export function roomConflict(draft: Booking, bookings: Booking[]) {
   }
 
   let earlier = start;
-  for (const item of busy.reverse()) {
+  for (const item of busy.sort((a, b) => minutes(b.end) - minutes(a.end))) {
     if (minutes(item.end) <= earlier) break;
     earlier = Math.min(earlier, minutes(item.start) - duration);
   }
@@ -41,6 +86,7 @@ export function roomConflict(draft: Booking, bookings: Booking[]) {
   const alternatives = [earlier, later]
     .filter((value) => value >= 0 && value + duration <= minutes('23:59'))
     .map((value) => ({ start: clock(value), end: clock(value + duration) }));
+  conflicts.sort((a, b) => a.date.localeCompare(b.date));
   return { conflicts, alternatives };
 }
 

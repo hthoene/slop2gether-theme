@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   Button,
+  Checkbox,
   DateField,
   Dialog,
   FormField,
@@ -11,17 +12,25 @@ import {
   Textarea,
   TextField,
   TimeRangeField,
+  WeeklyRepeat,
 } from '@slop2gether/react';
 import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
-import { roomConflict, type Booking } from './jetty-radio';
+import {
+  bookingDay,
+  defaultRepeat,
+  roomConflict,
+  weeklyPlan,
+  type Booking,
+  type BookingDraft,
+} from './jetty-radio';
 
 type BookingEditorProps = {
   bookings: Booking[];
-  initial: Booking;
+  initial: BookingDraft;
   saved?: Booking;
-  onClose: (draft: Booking) => void;
+  onClose: (draft: BookingDraft) => void;
   onDiscard: () => void;
-  onSave: (booking: Booking) => void;
+  onSave: (booking: Booking, dates: string[]) => void;
   onRemove: () => void;
 };
 
@@ -38,7 +47,11 @@ export function BookingEditor({
   const editor = useRef<HTMLDialogElement>(null);
   const confirmation = useRef<HTMLDialogElement>(null);
   const time = useRef<HTMLFieldSetElement>(null);
-  const conflict = roomConflict(draft, bookings);
+  const { weekly, repeat, ...booking } = draft;
+  const plan = weekly && repeat ? weeklyPlan(draft.date, repeat) : undefined;
+  const dates = plan?.dates ?? [draft.date];
+  const conflict = roomConflict(booking, bookings, dates);
+  const blocked = !!conflict || !dates.length;
   const conflictId = useId();
   const titleId = useId();
   const confirmId = useId();
@@ -47,7 +60,7 @@ export function BookingEditor({
     editor.current?.showModal();
   }, []);
 
-  function update(fields: Partial<Booking>) {
+  function update(fields: Partial<BookingDraft>) {
     setDraft((current) => ({ ...current, ...fields }));
   }
 
@@ -58,14 +71,17 @@ export function BookingEditor({
           className="s2g-dialog-form"
           onSubmit={(event) => {
             event.preventDefault();
-            if (conflict) return;
+            if (blocked) return;
             editor.current?.close();
-            onSave({
-              ...draft,
-              title: draft.title.trim(),
-              start: draft.start.slice(0, 5),
-              end: draft.end.slice(0, 5),
-            });
+            onSave(
+              {
+                ...booking,
+                title: draft.title.trim(),
+                start: draft.start.slice(0, 5),
+                end: draft.end.slice(0, 5),
+              },
+              dates,
+            );
           }}
         >
           <h2 className="s2g-dialog-title" id={titleId}>
@@ -84,7 +100,10 @@ export function BookingEditor({
               />
             </FormField>
             <ResponsiveGrid style={{ '--s2g-grid-min-width': '10rem' }}>
-              <FormField label="Date" error={getDateLimits({}).error(draft.date)}>
+              <FormField
+                label={weekly ? 'Start date' : 'Date'}
+                error={getDateLimits({}).error(draft.date)}
+              >
                 <DateField
                   required
                   lang="en-GB"
@@ -115,9 +134,34 @@ export function BookingEditor({
               value={{ start: draft.start, end: draft.end }}
               onValueChange={update}
             />
+            {!saved && (
+              <label className="s2g-choice">
+                <Checkbox
+                  checked={!!weekly}
+                  onChange={(event) =>
+                    update({
+                      weekly: event.currentTarget.checked,
+                      repeat: repeat ?? defaultRepeat(draft.date),
+                    })
+                  }
+                />
+                Repeat weekly
+              </label>
+            )}
+            {plan && repeat && (
+              <WeeklyRepeat
+                legend="Repeat on"
+                value={repeat}
+                onValueChange={(repeat) => update({ repeat })}
+                min={draft.date}
+                max={plan.max}
+                error={plan.error}
+              />
+            )}
             {conflict && (
               <BookingConflict
                 id={conflictId}
+                weekly={weekly}
                 {...conflict}
                 onChoose={(range) => {
                   update(range);
@@ -125,6 +169,7 @@ export function BookingEditor({
                 }}
               />
             )}
+            {plan && dates.length > 0 && <SessionDates dates={dates} />}
             <FormField label="Production notes">
               <Textarea
                 rows={2}
@@ -151,8 +196,10 @@ export function BookingEditor({
             >
               Cancel
             </Button>
-            <Button type="submit" variant="primary" disabled={!!conflict}>
-              Save
+            <Button type="submit" variant="primary" disabled={blocked}>
+              {weekly && dates.length
+                ? `Save ${dates.length} ${dates.length === 1 ? 'session' : 'sessions'}`
+                : 'Save'}
             </Button>
           </div>
         </form>
@@ -185,22 +232,43 @@ export function BookingEditor({
   );
 }
 
+export function SessionDates({ dates }: { dates: string[] }) {
+  return (
+    <Stack gap="small">
+      <strong role="status">
+        {dates.length} {dates.length === 1 ? 'session' : 'sessions'}
+      </strong>
+      <ResponsiveGrid
+        style={{ '--s2g-grid-min-width': '7rem', '--s2g-grid-gap': 'var(--s2g-space-1)' }}
+      >
+        {dates.map((date) => (
+          <time key={date} dateTime={date}>
+            {bookingDay(date)}
+          </time>
+        ))}
+      </ResponsiveGrid>
+    </Stack>
+  );
+}
+
 type TimeRange = Pick<Booking, 'start' | 'end'>;
 
 type BookingConflictProps = {
   id: string;
+  weekly?: boolean;
   conflicts: Booking[];
   alternatives: TimeRange[];
   onChoose: (range: TimeRange) => void;
 };
 
-function BookingConflict({ id, conflicts, alternatives, onChoose }: BookingConflictProps) {
+function BookingConflict({ id, weekly, conflicts, alternatives, onChoose }: BookingConflictProps) {
   return (
     <Notice id={id} role="alert" variant="warning" label={`${conflicts[0].room} is booked`}>
       <Stack gap="small">
         <div>
           {conflicts.map((item) => (
             <div key={item.id}>
+              {weekly && <time dateTime={item.date}>{bookingDay(item.date)} · </time>}
               <bdi dir="ltr">
                 {item.start}–{item.end}
               </bdi>{' '}
@@ -210,7 +278,7 @@ function BookingConflict({ id, conflicts, alternatives, onChoose }: BookingConfl
         </div>
         {alternatives.length ? (
           <Stack direction="row" gap="small">
-            Free times
+            {weekly ? 'Free on every date' : 'Free times'}
             <Stack direction="row" gap="small">
               {alternatives.map((range) => (
                 <Button key={range.start} dir="ltr" onClick={() => onChoose(range)}>
