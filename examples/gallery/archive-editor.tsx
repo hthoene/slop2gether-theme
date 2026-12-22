@@ -12,7 +12,7 @@ type EditorProps = Edit & {
   onSave: (entries: Entry[], items: Entry[], message: string) => void;
 };
 
-function key(name: string) {
+export function nameKey(name: string) {
   return name.normalize().toLowerCase();
 }
 
@@ -21,13 +21,14 @@ function nameProblem(entries: Entry[], item: Entry, parent: string, name: string
   if (/[\\/]/.test(name)) return 'Remove the slash or backslash from the name.';
   if (
     entries.some(
-      (other) => other.parent === parent && other.id !== item.id && key(other.name) === key(name),
+      (other) =>
+        other.parent === parent && other.id !== item.id && nameKey(other.name) === nameKey(name),
     )
   )
     return 'That name is already in use in this folder.';
 }
 
-function moveRoots(entries: Entry[], items: Entry[]) {
+export function moveRoots(entries: Entry[], items: Entry[]) {
   const selected = new Set(items.map((item) => item.id));
   return items.filter(
     (item) => !pathTo(entries, item.parent).some((folder) => selected.has(folder.id)),
@@ -40,13 +41,13 @@ function moveProblem(entries: Entry[], roots: Entry[], parent: string) {
   if (cycle) return 'Cannot move “' + cycle.name + '” into itself or one of its subfolders.';
   const names = new Set<string>();
   for (const item of roots) {
-    if (names.has(key(item.name)))
+    if (names.has(nameKey(item.name)))
       return 'Two selected items are named “' + item.name + '”. Rename one first.';
-    names.add(key(item.name));
+    names.add(nameKey(item.name));
   }
   const unchanged = roots.find((item) => item.parent === parent);
   if (unchanged) return '“' + unchanged.name + '” is already here. Choose a different folder.';
-  const conflict = entries.find((item) => item.parent === parent && names.has(key(item.name)));
+  const conflict = entries.find((item) => item.parent === parent && names.has(nameKey(item.name)));
   if (conflict) return 'This folder already contains “' + conflict.name + '”.';
 }
 
@@ -88,7 +89,8 @@ export function ArchiveEditor(props: EditorProps) {
   const input = useRef<HTMLInputElement>(null);
   const moving = operation === 'move';
   const creating = operation === 'create';
-  const [value, setValue] = useState(draft ?? (creating ? '' : moving ? item.parent : item.name));
+  const destination = draft && pathTo(entries, draft)[0]?.id === 'atlas' ? draft : item.parent;
+  const [value, setValue] = useState(moving ? destination : (draft ?? (creating ? '' : item.name)));
   const [submitted, setSubmitted] = useState(false);
   const parent = creating ? item.id : moving ? value : item.parent;
   const name = moving

@@ -325,10 +325,11 @@ const templateCards = [
     id: 'example-file-manager',
     fullWidth: true,
     selector:
-      'FileManager desktop project archive folders TreeView Toolbar SearchField ContextMenu Checkbox bulk move',
+      'FileManager desktop project archive folders TreeView Toolbar ' +
+      'SearchField ContextMenu Checkbox bulk move trash restore',
     useWhen:
       'Browse the Coast atlas, search across folders and inspect print proofs. ' +
-      'Create folders, rename entries or move a selection. Shift-click to select a range.',
+      'Shift-click to select a range. Move files to Trash and restore them to their original folders.',
     icon: 'M2 5h8l2 2h10v13H2z M2 10h20',
     render: FileManager,
   },

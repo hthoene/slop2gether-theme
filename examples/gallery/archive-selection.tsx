@@ -78,6 +78,8 @@ type RowProps = {
   inspect: (item: Entry) => void;
   navigate: (folder: string, selection?: string[]) => void;
   edit: (change: Edit) => void;
+  trash: (items: Entry[]) => void;
+  restore: (items: Entry[], choose?: boolean) => void;
 };
 
 function rowKeys(event: KeyboardEvent<HTMLButtonElement | HTMLInputElement>, props: RowProps) {
@@ -85,7 +87,7 @@ function rowKeys(event: KeyboardEvent<HTMLButtonElement | HTMLInputElement>, pro
   if (event.altKey) return;
   const multiple = event.ctrlKey || event.metaKey;
   const checkbox = event.currentTarget instanceof HTMLInputElement;
-  if (event.key === 'F2' && !multiple && !event.shiftKey) {
+  if (!item.original && event.key === 'F2' && !multiple && !event.shiftKey) {
     event.preventDefault();
     selection.select([item.id]);
     edit({ operation: 'rename', item });
@@ -124,10 +126,11 @@ function rowKeys(event: KeyboardEvent<HTMLButtonElement | HTMLInputElement>, pro
 
 export function ArchiveRow(props: RowProps) {
   const { item, entries, selection, query, inspect, navigate, edit } = props;
-  const folder = item.bytes === undefined;
+  const folder = !item.original && item.bytes === undefined;
   const selected = selection.items.includes(item);
   const moving = selected ? selection.items : [item];
-  const label = item.name + (query ? ' in ' + locationOf(entries, item.parent) : '');
+  const location = item.original?.location ?? (query ? locationOf(entries, item.parent) : '');
+  const label = item.name + (location ? ' in ' + location : '');
   const start = selection.items.find((entry) => entry.id === selection.anchor);
   return (
     <li data-selected={selected}>
@@ -149,15 +152,32 @@ export function ArchiveRow(props: RowProps) {
         label={'Actions for ' + label}
         items={[
           { value: 'details', label: 'Details' },
-          ...(query ? [{ value: 'reveal', label: 'Show in folder' }] : []),
+          ...(query && !item.original ? [{ value: 'reveal', label: 'Show in folder' }] : []),
           ...(start && start !== item
             ? [{ value: 'range', label: 'Select from “' + start.name + '” to here' }]
             : []),
-          { value: 'rename', label: 'Rename' },
-          {
-            value: 'move',
-            label: moving.length > 1 ? 'Move ' + moving.length + ' items to…' : 'Move to…',
-          },
+          ...(item.original
+            ? [
+                {
+                  value: 'restore',
+                  label: moving.length > 1 ? 'Restore ' + moving.length + ' items' : 'Restore',
+                },
+                { value: 'destination', label: 'Restore to…' },
+              ]
+            : [
+                { value: 'rename', label: 'Rename' },
+                {
+                  value: 'move',
+                  label: moving.length > 1 ? 'Move ' + moving.length + ' items to…' : 'Move to…',
+                },
+                {
+                  value: 'trash',
+                  label:
+                    moving.length > 1
+                      ? 'Move ' + moving.length + ' items to Trash'
+                      : 'Move to Trash',
+                },
+              ]),
         ]}
         onAction={(action) => {
           if (action === 'details') inspect(item);
@@ -167,6 +187,9 @@ export function ArchiveRow(props: RowProps) {
             selection.select([item.id]);
             edit({ operation: action, item });
           }
+          if (action === 'trash') props.trash(moving);
+          if (action === 'restore' || action === 'destination')
+            props.restore(moving, action === 'destination');
           if (action === 'move') {
             if (!selected) selection.select([item.id]);
             edit({ operation: action, items: moving });
@@ -195,7 +218,12 @@ export function ArchiveRow(props: RowProps) {
               <bdi>
                 <Highlight query={query}>{item.name}</Highlight>
               </bdi>
-              {query && <small>{locationOf(entries, item.parent)}</small>}
+              {location && (
+                <small>
+                  {item.original && 'From '}
+                  {location}
+                </small>
+              )}
             </span>
           </span>
           <time dateTime={item.modified}>{dateLabel(item)}</time>
