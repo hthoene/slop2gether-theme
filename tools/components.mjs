@@ -75,10 +75,10 @@ if (import.meta.main) {
   // Check the required pair at compile time and include additional public helpers and types.
   const exports = modules.flatMap((slug, index) => {
     const { name } = components[index];
-    return [
-      `export { ${name}, type ${name}Props } from './${slug}.js';`,
-      `export * from './${slug}.js';`,
-    ];
+    const source = `'./${slug}.js'`;
+    const named = `export { ${name}, type ${name}Props } from ${source};`;
+    const wrapped = `export {\n  ${name},\n  type ${name}Props,\n} from ${source};`;
+    return [named.length > 100 ? wrapped : named, `export * from ${source};`];
   });
   writeCatalog();
   writeFileSync(
