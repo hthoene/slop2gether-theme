@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
+  type SyntheticEvent,
 } from 'react';
 import { Button } from './button.js';
 import { useCanvasGuides, type CanvasGuides } from './canvas-guides.js';
@@ -151,6 +152,13 @@ function usePointers(move: CanvasView['move']) {
   };
 }
 
+function overflow(start: number, end: number, min: number, max: number) {
+  const gap = 12;
+  if (end - start > max - min) return 0;
+  if (start < min) return min - start + gap;
+  return end > max ? max - end - gap : 0;
+}
+
 function useNavigation({ viewport, move, fit, actual }: CanvasView) {
   const pointers = usePointers(move);
 
@@ -185,7 +193,19 @@ function useNavigation({ viewport, move, fit, actual }: CanvasView) {
     commands[event.key]();
   }
 
-  return { ...pointers, onKeyDown };
+  // The clipped viewport cannot scroll, so pan controls inside the artwork into view.
+  function reveal(event: SyntheticEvent<HTMLDivElement>) {
+    const { target, currentTarget } = event;
+    if (!(target instanceof HTMLElement) || target === currentTarget) return;
+    if (!target.matches(':focus-visible')) return;
+    const frame = currentTarget.getBoundingClientRect();
+    const rect = target.getBoundingClientRect();
+    const x = overflow(rect.left, rect.right, frame.left, frame.right);
+    const y = overflow(rect.top, rect.bottom, frame.top, frame.bottom);
+    if (x || y) move(1, center, { x, y });
+  }
+
+  return { ...pointers, onKeyDown, onFocus: reveal, onKeyUp: reveal };
 }
 
 function canvasControls(
