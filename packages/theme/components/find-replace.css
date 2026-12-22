@@ -46,7 +46,16 @@
     }
 
     @container (width < 27rem) {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: fit-content(30%) minmax(0, 1fr);
+
+      & > label {
+        grid-column: auto;
+        line-height: var(--s2g-line-height-tight);
+      }
+
+      & > div:not(.s2g-search-field) {
+        grid-column: 1 / -1;
+      }
 
       & > div:last-child > .s2g-button {
         flex: 1 0 auto;
@@ -55,6 +64,10 @@
       & [role='status'] {
         text-align: start;
       }
+    }
+
+    @container (width < 15rem) {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     @container (width < 12rem) {

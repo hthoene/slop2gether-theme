@@ -97,7 +97,7 @@
       gap: var(--s2g-space-2);
     }
 
-    &:has(button:nth-of-type(4)) {
+    &:has(> div > button:nth-of-type(4)) {
       @container (inline-size < 26em) {
         grid-template-columns: auto minmax(0, 1fr);
 
@@ -162,7 +162,8 @@
     color: var(--s2g-on-accent);
   }
 
-  & button {
+  &:where(:not([data-variant='plain'])) button,
+  & > li > div > button {
     display: grid;
     place-items: center;
     box-sizing: border-box;
@@ -202,13 +203,36 @@
     }
   }
 
+  &[data-variant='plain'] {
+    gap: var(--s2g-reorderable-list-gap, 0px);
+
+    & > li {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--s2g-space-1);
+      padding: 0;
+      border-color: transparent;
+      font-weight: inherit;
+
+      & > span:first-child {
+        background: none;
+        color: var(--s2g-text-muted);
+        font-weight: inherit;
+      }
+
+      & > div {
+        grid-column: auto;
+      }
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     & .s2g-reorderable-list-grip {
       transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
     }
 
     & > li,
-    & button {
+    &:where(:not([data-variant='plain'])) button,
+    & > li > div > button {
       transition-property: border-color, background-color;
       transition-duration: var(--s2g-motion-duration-fast);
       transition-timing-function: var(--s2g-motion-easing);

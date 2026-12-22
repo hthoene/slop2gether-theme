@@ -31,10 +31,12 @@ import { MobileAddressBook } from './mobile-address-book';
 import { MobileAudioPlayer } from './mobile-audio-player';
 import { MobileBillSplitter } from './mobile-bill-splitter';
 import { MobileDocumentScanner } from './mobile-document-scanner';
+import { MobileHandover } from './mobile-handover';
 import { MobileInbox } from './mobile-inbox';
 import { MobileMessenger } from './mobile-messenger';
 import { MobilePhotoEditor } from './mobile-photo-editor';
 import { MobileReader } from './mobile-reader';
+import { resetHandover } from './bass-storage';
 import { resetReading } from './reading-position';
 import { resetRuns } from './run-history';
 import { MobileStopwatch } from './mobile-stopwatch';
@@ -56,6 +58,7 @@ import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
 import { Theater } from './theater';
 import { WebsiteHomepage } from './website-homepage';
+import { WritingApp } from './writing-app';
 import { WorkshopWorkbook } from './workshop-workbook';
 import {
   CodeExamples,
@@ -268,6 +271,21 @@ const templateCards = [
       'Draw shapes, edit inks and type, arrange layers and export a poster as SVG or scaled PNG.',
     icon: 'M4 3h16v18H4z M7 17l4-7 3 4 2-2 2 5z M8 7h3',
     render: PosterEditor,
+  },
+  {
+    name: 'Writing app',
+    group: 'Templates',
+    id: 'example-writing-app',
+    fullWidth: true,
+    selector:
+      'WritingApp RichTextEditor FindReplace ReorderableList SidebarItem ActionMenu StatusBar Toast ' +
+      'MobileAppBar Textarea book chapters manuscript word processor long text outline word count',
+    useWhen:
+      'Write a book chapter by chapter. Drag chapters into order or press Alt+↑ and Alt+↓ on a name. ' +
+      'Find and replace across the whole book with Ctrl+F or Command+F. ' +
+      'Changes stay until you reset the example or reload the page.',
+    icon: 'M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z',
+    render: WritingApp,
   },
   {
     name: 'Workspace settings',
@@ -528,6 +546,21 @@ const templateCards = [
       'Adjust four corners, turn the straightened page upright and download it as a PNG.',
     icon: 'M8 3H3v5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M8 7h8v10H8Z M6 12h12',
     render: MobileDocumentScanner,
+  },
+  {
+    name: 'Mobile instrument handover',
+    group: 'Templates',
+    id: 'example-mobile-handover',
+    fullWidth: true,
+    selector:
+      'MobileHandover smartphone Tollgate Low Strings double bass loan checklist condition photo ' +
+      'signature print record SignatureField ImageComments MobileNavigationStack Checkbox',
+    useWhen:
+      'Check a borrowed double bass against its last record, mark a difference with a photo, ' +
+      'sign together and download the record.',
+    icon: 'M6 2h12v20H6z M9 7l1.5 1.5L13 6 M9 13h6 M9 18c2 0 2-3 3-3s0 3 1 3 1-1 2-1',
+    render: MobileHandover,
+    onReset: resetHandover,
   },
   {
     name: 'Mobile inbox',

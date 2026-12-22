@@ -6,7 +6,7 @@
     "node": "^24.15.0"
   },
   "scripts": {
-    "check": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* layout",
+    "check": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* layout paste",
     "check:layout": "node tools/components.mjs && node --run layout",
     "check:quick": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* render",
     "format:check": "prettier --ignore-path .prettierignore --check . --cache --cache-strategy content",
@@ -17,6 +17,7 @@
     "build": "cd packages/react && node --run build",
     "example": "node tools/components.mjs && node --run render",
     "layout": "node --run render && node tools/layout/index.mjs",
+    "paste": "node tools/paste/index.mjs",
     "render": "node tools/checks/build-example.mjs && run-p --node-run --continue-on-error bundle:*",
     "bundle:newsletters": "node examples/newsletters/render.mjs",
     "bundle:gallery": "node examples/gallery/examples.mjs && node examples/gallery/bundle.mjs",
