@@ -1,5 +1,5 @@
 import { globSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { dirname, join, normalize, relative, sep } from 'node:path';
 import ts from 'typescript';
 import { readExamples } from '../../packages/theme/bin/search.mjs';
 import { stylesheetImports } from '../../packages/theme/bin/stylesheet-imports.mjs';
@@ -18,9 +18,54 @@ export function exampleNames() {
     .sort();
 }
 
-function templateComponents(file, source) {
-  const names = new Set();
+function checkTemplateCards(templates) {
+  const file = join(import.meta.dirname, 'gallery.tsx');
+  const source = readFileSync(file, 'utf8');
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
+  const cards = tree.statements
+    .filter(ts.isVariableStatement)
+    .flatMap((statement) => statement.declarationList.declarations)
+    .find(({ name }) => name.getText(tree) === 'templateCards')?.initializer;
+  if (!cards || !ts.isArrayLiteralExpression(cards)) {
+    throw new Error('Expected a templateCards array in gallery.tsx.');
+  }
+  const missing = [];
+  for (const card of cards.elements) {
+    const name = card.properties?.find(
+      (field) => ts.isPropertyAssignment(field) && field.name.text === 'name',
+    )?.initializer;
+    if (!name || !ts.isStringLiteral(name)) {
+      throw new Error('Expected a literal name for each template card in gallery.tsx.');
+    }
+    if (!Object.hasOwn(templates, name.text)) missing.push(name.text);
+  }
+  if (missing.length) throw new Error(`Missing gallery template sources: ${missing.join(', ')}.`);
+}
+
+function templateExample(entry) {
+  const files = new Set([join(import.meta.dirname, entry)]);
+  const react = [];
+  const imports = new Set();
+  for (const file of files) {
+    const source = readFileSync(file, 'utf8');
+    react.push(source);
+    const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
+    for (const statement of tree.statements) {
+      if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
+      const path = statement.moduleSpecifier?.text;
+      if (!path?.startsWith('.')) continue;
+      const options = { moduleResolution: ts.ModuleResolutionKind.Bundler };
+      const { resolvedModule } = ts.resolveModuleName(path, file, options, ts.sys);
+      if (!resolvedModule) throw new Error(`Cannot resolve ${path} from ${file}.`);
+      const target = normalize(resolvedModule.resolvedFileName);
+      if (target.startsWith(import.meta.dirname + sep) && /\.tsx?$/.test(target)) files.add(target);
+    }
+    collectTemplateComponents(tree, imports);
+  }
+  return { html: [], variables: [], react, imports: [...imports].sort() };
+}
+
+function collectTemplateComponents(tree, names) {
   for (const statement of tree.statements) {
     if (!ts.isImportDeclaration(statement)) continue;
     const { importClause, moduleSpecifier } = statement;
@@ -45,7 +90,6 @@ function templateComponents(file, source) {
     }
     ts.forEachChild(node, visit);
   });
-  return [...names];
 }
 
 if (import.meta.main) {
@@ -80,122 +124,46 @@ if (import.meta.main) {
     }
   }
   const templates = {
-    'Presentation editor': [
-      'presentation-editor.tsx',
-      'meridian-slides.tsx',
-      'meridian-layouts.tsx',
-      'meridian-handouts.tsx',
-      'meridian-photo.tsx',
-      'meridian-rehearsal.tsx',
-    ],
-    'Poster editor': [
-      'poster-editor.tsx',
-      'poster-art.tsx',
-      'poster-canvas.tsx',
-      'poster-geometry.ts',
-      'poster-export.tsx',
-    ],
-    'Workshop workbook': [
-      'workshop-workbook.tsx',
-      'workshop-budgets.tsx',
-      'workshop-materials.ts',
-      'workshop-import.tsx',
-      'workshop-csv.ts',
-    ],
+    'Presentation editor': 'presentation-editor.tsx',
+    'Poster editor': 'poster-editor.tsx',
+    'Workshop workbook': 'workshop-workbook.tsx',
     'Workspace settings': 'settings-page.tsx',
-    'Website homepage': ['website-homepage.tsx', 'north-point.tsx'],
-    'Portfolio page': ['portfolio-page.tsx', 'quilt-studies.tsx'],
+    'Website homepage': 'website-homepage.tsx',
+    'Portfolio page': 'portfolio-page.tsx',
     'Activity history': 'activity-history.tsx',
     'Benchmark comparison': 'benchmark-comparison.tsx',
-    'Calendar app': ['calendar-app.tsx', 'studio-booking.tsx', 'jetty-radio.ts'],
-    'Editing workspace': [
-      'editing-workspace.tsx',
-      'editing-clips.tsx',
-      'editing-downloads.tsx',
-      'editing-history.tsx',
-      'editing-markers.tsx',
-      'editing-playback.tsx',
-      'editing-soundtrack.tsx',
-      'north-point.tsx',
-      'kingfisher.tsx',
-      'canal-portraits.tsx',
-    ],
-    'Event website': ['event-website.tsx', 'kingfisher.tsx', 'canal-portraits.tsx'],
-    'File manager': [
-      'file-manager.tsx',
-      'coast-atlas.tsx',
-      'archive-editor.tsx',
-      'archive-rename.tsx',
-      'archive-selection.tsx',
-      'archive-trash.tsx',
-      'archive-tools.tsx',
-      'archive-styles.ts',
-      'kingfisher.tsx',
-      'north-point.tsx',
-    ],
+    'Calendar app': 'calendar-app.tsx',
+    'Editing workspace': 'editing-workspace.tsx',
+    'Event website': 'event-website.tsx',
+    'File manager': 'file-manager.tsx',
     'File upload': 'file-upload.tsx',
     'Interrupted save': 'interrupted-save.tsx',
     'Keyboard shortcuts': 'keyboard-shortcuts.tsx',
     'List and detail': 'list-detail.tsx',
     'Magazine feature': 'magazine-feature.tsx',
     'Metrics dashboard': 'metrics-dashboard.tsx',
-    'Mobile address book': ['mobile-address-book.tsx', 'contact-editor.tsx', 'orchard-crew.ts'],
+    'Mobile address book': 'mobile-address-book.tsx',
     'Mobile bill splitter': 'mobile-bill-splitter.tsx',
-    'Mobile inbox': ['mobile-inbox.tsx', 'cinema-mail.tsx', 'cinema-compose.tsx'],
-    'Mobile messenger': [
-      'mobile-messenger.tsx',
-      'poll-editor.tsx',
-      'voice-recording.tsx',
-      'audio-file.tsx',
-      'file-peaks.ts',
-      'soundcheck.tsx',
-      'new-chat.tsx',
-      'festival-chats.tsx',
-      'chat-reply.tsx',
-      'chat-reactions.ts',
-    ],
-    'Mobile audio player': [
-      'mobile-audio-player.tsx',
-      'audio-loop.tsx',
-      'cue-deck.ts',
-      'night-tram.tsx',
-    ],
-    'Mobile photo editor': [
-      'mobile-photo-editor.tsx',
-      'lunar-proofs.tsx',
-      'photo-tools.tsx',
-      'photo-histogram.tsx',
-      'photo-export.ts',
-    ],
-    'Mobile reader': ['mobile-reader.tsx', 'reading-position.ts', 'the-bell-below.ts'],
-    'Mobile stopwatch': ['mobile-stopwatch.tsx', 'lap-target.tsx', 'run-history.tsx'],
-    'Mobile transit planner': [
-      'mobile-transit.tsx',
-      'transit-fields.tsx',
-      'transit-network.tsx',
-      'brinewick.ts',
-    ],
-    'Mobile weather': ['mobile-weather.tsx', 'gullmere.ts'],
-    'Mobile world clock': ['mobile-world-clock.tsx', 'nightjar.ts'],
+    'Mobile inbox': 'mobile-inbox.tsx',
+    'Mobile messenger': 'mobile-messenger.tsx',
+    'Mobile audio player': 'mobile-audio-player.tsx',
+    'Mobile photo editor': 'mobile-photo-editor.tsx',
+    'Mobile reader': 'mobile-reader.tsx',
+    'Mobile stopwatch': 'mobile-stopwatch.tsx',
+    'Mobile transit planner': 'mobile-transit.tsx',
+    'Mobile weather': 'mobile-weather.tsx',
+    'Mobile world clock': 'mobile-world-clock.tsx',
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
     'Page not found': 'page-not-found.tsx',
     'Searchable list': 'searchable-list.tsx',
     'Sign-in form': 'sign-in-form.tsx',
     'Team invitations': 'team-invitations.tsx',
-    'Theater seating': ['theater.tsx', 'lantern-yard.ts'],
+    'Theater seating': 'theater.tsx',
   };
-  for (const [name, files] of Object.entries(templates)) {
-    const paths = [files].flat();
-    const react = paths.map((file) => readFileSync(join(import.meta.dirname, file), 'utf8'));
-    examples[name] = {
-      html: [],
-      variables: [],
-      react,
-      imports: [
-        ...new Set(react.flatMap((source, i) => templateComponents(paths[i], source))),
-      ].sort(),
-    };
+  checkTemplateCards(templates);
+  for (const [name, entry] of Object.entries(templates)) {
+    examples[name] = templateExample(entry);
   }
   const dist = join(import.meta.dirname, 'dist');
   mkdirSync(dist, { recursive: true });
