@@ -1,0 +1,83 @@
+@import './icon-button.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-filmstrip {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+
+  & > .s2g-icon-button {
+    --s2g-control-height: 2.75rem;
+
+    background: transparent;
+    border-color: transparent;
+
+    &:hover {
+      background: var(--s2g-surface-sunken);
+    }
+
+    &:dir(rtl) svg {
+      transform: scaleX(-1);
+    }
+  }
+
+  &:not([data-overflow]) > .s2g-icon-button {
+    display: none;
+  }
+
+  & > .s2g-filmstrip-track {
+    display: flex;
+    flex: 1;
+    min-inline-size: 0;
+    justify-content: safe center;
+    gap: var(--s2g-space-2);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    scroll-padding-inline: calc(var(--s2g-focus-offset) + var(--s2g-focus-width));
+    padding: calc(var(--s2g-focus-offset) + var(--s2g-focus-width));
+  }
+
+  & .s2g-filmstrip-track > button {
+    box-sizing: border-box;
+    flex: none;
+    inline-size: var(--s2g-filmstrip-size, var(--s2g-space-12));
+    block-size: var(--s2g-filmstrip-size, var(--s2g-space-12));
+    padding: var(--s2g-focus-offset);
+    border: var(--s2g-focus-width) solid transparent;
+    border-radius: var(--s2g-radius-sm);
+    background: transparent;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--s2g-border-control);
+    }
+
+    &[aria-current='true'] {
+      border-color: var(--s2g-accent);
+    }
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: var(--s2g-focus-offset);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: border-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+
+    & > :first-child {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: var(--s2g-radius-xs);
+      background: var(--s2g-surface-sunken);
+      overflow: clip;
+      object-fit: cover;
+    }
+  }
+
+  &[aria-disabled='true'] button {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
