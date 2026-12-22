@@ -1,0 +1,6 @@
+{
+  "name": "MediaBrowser",
+  "useWhen": "Search project files by name or metadata and keep a multi-selection while switching between a thumbnail grid and a detailed list.",
+  "selector": ".s2g-media-browser",
+  "spec": "media-browser.md"
+}
