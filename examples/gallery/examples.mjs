@@ -85,6 +85,7 @@ if (import.meta.main) {
       'poster-geometry.ts',
       'poster-export.tsx',
     ],
+    'Workshop workbook': ['workshop-workbook.tsx', 'workshop-materials.ts'],
     'Workspace settings': 'settings-page.tsx',
     'Website homepage': ['website-homepage.tsx', 'north-point.tsx'],
     'Portfolio page': ['portfolio-page.tsx', 'quilt-studies.tsx'],
