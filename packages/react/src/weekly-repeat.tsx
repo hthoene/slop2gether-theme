@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, type ReactNode } from 'react';
 import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
 import { Button } from './button.js';

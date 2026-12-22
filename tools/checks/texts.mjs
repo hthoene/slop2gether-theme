@@ -51,6 +51,7 @@ function isExempt(node, isScript) {
     if (/^(TS(?!As|NonNull|Satisfies)|Import|Export(All|Named)Decl)/.test(parent.type)) {
       return parent.declaration == null;
     }
+    if (parent.directive) return true;
     if (isScript && parent.type === 'AssignmentPattern') return true;
     if (parent.type === 'NewExpression' && /Error$/.test(parent.callee.name)) return true;
     if (

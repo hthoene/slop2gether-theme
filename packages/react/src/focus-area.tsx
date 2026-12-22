@@ -1,3 +1,5 @@
+'use client';
+
 import { useLayoutEffect, useRef, type ComponentPropsWithoutRef } from 'react';
 
 /**

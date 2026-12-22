@@ -1,5 +1,6 @@
 {
   "name": "SiteHeader",
+  "aliases": ["navbar", "top navigation"],
   "useWhen": "Pair a website’s brand with its main navigation. Mark the current page and move the links into a menu when they no longer fit.",
   "selector": ".s2g-site-header",
   "spec": "site-header.md"

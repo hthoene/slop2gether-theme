@@ -1,11 +1,46 @@
 # Slop2gether React components
 
-React 18 and 19 components for the [Slop2gether theme](../theme/README.md). Load the theme's styles
-in your app and import components one by one or from the package root.
+React 18 and 19 components for the [Slop2gether theme](../theme/README.md). Its guide covers setup,
+search, colors and modes. This one adds what is specific to React.
+
+```css
+@import '@slop2gether/theme';
+```
 
 ```tsx
 import { Button } from '@slop2gether/react/button';
+import { PageLayout } from '@slop2gether/react/page-layout';
+
+export function App() {
+  return (
+    <PageLayout data-s2g-theme="daylight">
+      <Button variant="primary">Save draft</Button>
+    </PageLayout>
+  );
+}
 ```
+
+Import from `@slop2gether/react/<name>` or from the package root. Bundlers drop what you don't use
+from production builds either way. Single imports keep the development server faster.
+
+Most components take native attributes, handlers, `className`, `style` and a ref for their main
+element. Set component variables with `style={{ '--s2g-card-padding': '1.25rem' }}`.
+
+## Use Next.js and other server renderers
+
+Components work in server and client components. Those with state, effects or handlers carry
+`'use client'`. Content components such as Hero, Section, Prose and Card render on the server and
+add no JavaScript.
+
+- Import the theme CSS in `app/layout.tsx`, after `globals.css`, and set `data-s2g-theme` on `html`.
+- Server components can't pass functions to client components. Put handlers, `format…` props and
+  translations with functions into your own file that starts with `'use client'`.
+- For [switching modes without a flash](../theme/README.md#switch-between-light-and-dark), place the
+  script in `head` with `dangerouslySetInnerHTML` and add `suppressHydrationWarning` to `html`.
+- Pass `timeZone` and `locale` to dates so that server and browser render the same text. A
+  `LanguageProvider` sets the locale for everything inside.
+- Links are plain `a` elements and load the page. To keep navigation in the client, wrap the page in
+  an element whose `onClick` calls your router for links to the same site.
 
 ## Use another language
 
@@ -13,6 +48,8 @@ Every component has English texts of its own. Set another language once with `La
 `locale` controls dates, numbers, units and lists. `texts` is grouped by component.
 
 ```tsx
+'use client';
+
 import type { PropsWithChildren } from 'react';
 import { LanguageProvider, type PartialTexts } from '@slop2gether/react/language';
 

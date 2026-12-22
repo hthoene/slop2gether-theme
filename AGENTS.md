@@ -83,7 +83,7 @@ with matching `@types/react` for TypeScript.
 npm install /path/to/checkout/slop2gether-theme-0.1.0.tgz /path/to/checkout/slop2gether-react-0.1.0.tgz
 ```
 
-In the consuming project, [search the installed theme offline](packages/theme/README.md).
+In the consuming project, [search the installed theme offline](packages/theme/README.md#start-here).
 Use `--list` for the full catalog and `--spec` to read one entry.
 Only gallery examples link back to GitHub.
 
@@ -100,7 +100,7 @@ npm exec --offline -- s2g-find-token border control
 npm exec --offline -- s2g-find-token --component Card
 ```
 
-For [structured results](packages/theme/README.md), pass `--json` after the command name in
+For [structured results](packages/theme/SEARCH.md), pass `--json` after the command name in
 either project. In this repository, use `node tools/find-component.mjs --json choose several`
 or `node tools/find-token.mjs --json border control`.
 

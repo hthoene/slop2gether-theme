@@ -1,3 +1,5 @@
+'use client';
+
 import { useId } from 'react';
 import { Button } from './button.js';
 import type { GanttChartItem, ganttChartTexts } from './gantt-chart.js';

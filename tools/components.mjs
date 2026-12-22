@@ -62,10 +62,13 @@ function writeCatalog() {
   writeFileSync(join(output, 'manifest.json'), manifest);
   for (const spec of specs) {
     const source = readFileSync(join(root, 'catalog', spec), 'utf8');
-    const packaged = source.replaceAll(
-      '](../examples/',
-      '](https://github.com/hthoene/slop2gether-theme/blob/main/examples/',
-    );
+    const packaged = source
+      .replaceAll(
+        '](../examples/',
+        '](https://github.com/hthoene/slop2gether-theme/blob/main/examples/',
+      )
+      .replaceAll('](../packages/theme/', '](../')
+      .replaceAll('](../packages/react/', '](../../react/');
     writeFileSync(join(output, spec), packaged);
   }
 }

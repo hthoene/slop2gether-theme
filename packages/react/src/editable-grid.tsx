@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { clipboardTexts, prepare, useGridClipboard, type Point } from './grid-clipboard.js';

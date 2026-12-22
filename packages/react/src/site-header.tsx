@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { connectSiteHeader } from '@slop2gether/theme/components/site-header.mjs';
 import { Button } from './button.js';

@@ -1,3 +1,5 @@
+'use client';
+
 import { type ReactElement, useRef, useState } from 'react';
 
 export type FilterDisclosureOptions = {

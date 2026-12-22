@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { spokenKey, type KeyCombination, type ShortcutLabels } from './shortcut-hint.js';

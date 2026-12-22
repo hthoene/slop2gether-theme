@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import { SliderMarks } from './slider-marks.js';
 import type { ControlProps } from './control.js';

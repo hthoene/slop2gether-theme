@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { Radio } from './radio.js';

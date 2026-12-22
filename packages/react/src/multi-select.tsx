@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { ActiveFilters, type ActiveFiltersProps } from './active-filters.js';
 import { Combobox, type ComboboxOption, type ComboboxProps } from './combobox.js';

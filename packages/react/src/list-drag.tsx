@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useLayoutEffect, useState, type PointerEvent } from 'react';
 
 const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;

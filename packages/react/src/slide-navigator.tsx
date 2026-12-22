@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';

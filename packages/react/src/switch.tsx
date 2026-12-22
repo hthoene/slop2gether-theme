@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { classes, lockedChoiceProps, type ControlProps } from './control.js';
 

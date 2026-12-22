@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   createHighlightMatcher,

@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import {
   commitTime,

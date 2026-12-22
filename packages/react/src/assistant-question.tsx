@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, useState } from 'react';
 import { Button } from './button.js';
 import { ChoiceCard } from './choice-card.js';

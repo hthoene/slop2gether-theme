@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';

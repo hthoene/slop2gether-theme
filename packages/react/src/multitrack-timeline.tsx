@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ClipMenus, useClipMove } from './timeline-reorder.js';
 import { classes, type ControlProps } from './control.js';

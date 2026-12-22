@@ -1,3 +1,5 @@
+'use client';
+
 import { useId } from 'react';
 import { Button, type ButtonProps } from './button.js';
 import { Stack } from './stack.js';

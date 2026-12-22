@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useRef, useState, type ReactNode } from 'react';
 import { answerPlainText, assistantAnswerTexts } from './assistant-answer.js';
 import { Button } from './button.js';

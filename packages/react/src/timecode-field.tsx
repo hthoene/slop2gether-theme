@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, useState } from 'react';
 import { formatTimecode, parseTimecode } from '@slop2gether/theme/components/timecode-field.mjs';
 import { classes, selectText, type ControlProps } from './control.js';

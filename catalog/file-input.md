@@ -9,14 +9,7 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
     <div class="s2g-form-field">
       <label for="attachments">Attachments</label>
       <div class="s2g-file-input">
-        <input
-          id="attachments"
-          name="attachments"
-          type="file"
-          multiple
-          aria-describedby="types attachments-count"
-        />
-        <span class="s2g-file-error" id="attachments-count" role="status"></span>
+        <input id="attachments" name="attachments" type="file" multiple aria-describedby="types" />
       </div>
       <div class="s2g-form-field-hint" id="types">
         Choose up to 3 files or tab to the field and paste them.
@@ -25,108 +18,17 @@ Load `components/file-input.css` and [FormField](form-field.md) styles with the 
   </form>
 </div>
 <script type="module">
-  import {
-    clearFileSelection,
-    formatFileSize,
-    getDuplicateFileIndices,
-    getFileCountError,
-    pasteFileSelection,
-  } from '@slop2gether/theme/components/file-input.mjs';
+  import { connectFileInput } from '@slop2gether/theme/components/file-input.mjs';
 
-  const picker = document.getElementById('attachments');
-  const countError = document.getElementById('attachments-count');
-  const names = document.createElement('ul');
-  names.setAttribute('role', 'list');
-  names.setAttribute('aria-live', 'polite');
-  countError.after(names);
-
-  const clearAll = document.createElement('button');
-  clearAll.type = 'button';
-  clearAll.className = 's2g-button';
-  clearAll.textContent = 'Clear all attachments';
-  clearAll.addEventListener('click', () => clearFileSelection(picker));
-
-  function removeFile(index) {
-    if (picker.matches(':disabled')) return;
-    const remaining = new DataTransfer();
-    Array.from(picker.files).forEach((file, position) => {
-      if (position !== index) remaining.items.add(file);
-    });
-    picker.files = remaining.files;
-    picker.dispatchEvent(new Event('input', { bubbles: true }));
-    picker.dispatchEvent(new Event('change', { bubbles: true }));
-    const buttons = names.querySelectorAll('button');
-    (buttons[index] ?? buttons[index - 1] ?? picker).focus();
-  }
-
-  function clearPreviews() {
-    for (const image of names.querySelectorAll('img')) URL.revokeObjectURL(image.src);
-  }
-
-  function showNames() {
-    const message = getFileCountError(picker.files.length, 3);
-    countError.textContent = message;
-    picker.setCustomValidity(message);
-    if (message) picker.setAttribute('aria-invalid', 'true');
-    else picker.removeAttribute('aria-invalid');
-
-    if (picker.multiple && picker.files.length) {
-      clearAll.disabled = picker.disabled;
-      names.before(clearAll);
-    } else {
-      clearAll.remove();
-    }
-    clearPreviews();
-    const duplicates = getDuplicateFileIndices(picker.files);
-    names.replaceChildren(
-      ...Array.from(picker.files, (file, index) => {
-        const item = document.createElement('li');
-        const name = document.createElement('bdi');
-        name.textContent = file.name;
-        if (file.type.startsWith('image/')) {
-          const image = new Image();
-          image.alt = '';
-          image.onerror = () => {
-            URL.revokeObjectURL(image.src);
-            image.remove();
-          };
-          image.src = URL.createObjectURL(file);
-          item.append(image);
-        }
-        const details = document.createElement('span');
-        const size = document.createElement('bdi');
-        size.className = 's2g-file-size';
-        size.lang = 'en-US';
-        size.textContent = formatFileSize(file.size, size.lang);
-        details.append(name, ' ', size);
-        item.append(details);
-        if (picker.multiple) {
-          const remove = document.createElement('button');
-          remove.type = 'button';
-          remove.className = 's2g-button s2g-icon-button';
-          remove.disabled = picker.disabled;
-          remove.setAttribute('aria-label', `Remove ${file.name}`);
-          if (duplicates.has(index)) {
-            const hint = document.createElement('span');
-            hint.id = `${picker.id}-duplicate-${index}`;
-            hint.className = 's2g-file-duplicate';
-            hint.textContent = 'Possible duplicate';
-            details.append(hint);
-            remove.setAttribute('aria-describedby', hint.id);
-          }
-          remove.textContent = '×';
-          remove.addEventListener('click', () => removeFile(index));
-          item.append(remove);
-        }
-        return item;
-      }),
-    );
-  }
-  picker.addEventListener('paste', (event) => pasteFileSelection(picker, event));
-  picker.addEventListener('change', showNames);
-  picker.form.addEventListener('reset', () => setTimeout(showNames, 0));
+  const disconnect = connectFileInput(document.querySelector('#attachments'), { maxFiles: 3 });
 </script>
 ```
+
+`connectFileInput` lists the chosen files with sizes, image previews and remove buttons, accepts
+pasted files, flags possible duplicates and reports too many files. Pass `dropLabel`, such as
+`Drop files here or choose files`, for a larger drop zone. Call the returned function before
+removing the field. Set `clearAllLabel`, `duplicateHint`, `removeLabel` and `fileCountError` as
+options, or once for the page with `registerTexts`. Use the functions below to build your own list.
 
 - **Selection** — Omit `multiple` for one file. Use `accept` to suggest formats, describe them in
   the hint and validate files before processing. Selection alone does not upload anything.
@@ -187,17 +89,14 @@ formatting the absolute difference. On reset, remove the total and show the full
 
 ## Local image previews
 
-The example uses a local object URL for each file with an `image/*` MIME type. Keep the filename
-visible and use empty alt text for the thumbnail. If decoding fails or the type is missing,
-omit the thumbnail. Preview availability does not affect validation or form data.
-
-Call `clearPreviews()` before removing the example from the page. Omit the image block for a
-text-only list. Set `--s2g-file-preview-size` on the wrapper to change the square thumbnail size
+`connectFileInput` shows a thumbnail for each file with an `image/*` MIME type and leaves it out if
+decoding fails. Previews do not affect validation or form data. Set `--s2g-file-preview-size` on the wrapper to change the square thumbnail size
 (default `var(--s2g-space-12)`). The whole image fits inside the square without cropping.
 
 ## Paste files
 
-Attach `pasteFileSelection(picker, event)` to the picker's own `paste` event. Tab to the field
+`connectFileInput` handles pasting. For your own list, attach `pasteFileSelection(picker, event)` to
+the picker's `paste` event. Tab to the field
 and press Ctrl+V or Command+V to paste a copied file or screenshot. Only files supplied by the
 event are used. Plain text, canceled events and disabled or unfocused fields leave the selection
 unchanged. Keep the picker available for browsers that do not expose copied files.
@@ -208,28 +107,10 @@ and form submission apply.
 
 ## Drop zone
 
-For a larger target, insert the prompt between the input and the list in the example above.
-The transparent input covers the whole prompt. Clicking or tapping anywhere on it opens the
-picker. The browser handles file drops, updates `input.files` and fires the same change event.
-Keep the prompt free of links and buttons. Give each prompt a unique ID.
-
-```js
-const dropLabel = document.createElement('span');
-dropLabel.className = 's2g-file-drop';
-dropLabel.id = 'attachments-drop';
-dropLabel.textContent = 'Drop files here or choose files';
-picker.after(dropLabel);
-picker.setAttribute('aria-describedby', 'attachments-drop types attachments-count');
-picker.addEventListener('dragenter', (event) => {
-  if (event.dataTransfer.types.includes('Files')) picker.dataset.dragging = '';
-});
-for (const type of ['dragleave', 'drop']) {
-  picker.addEventListener(type, () => delete picker.dataset.dragging);
-}
-```
+Pass `dropLabel` to `connectFileInput`. The transparent input then covers the whole prompt.
+Clicking or tapping anywhere on it opens the picker, and dropped files fire the same change event.
 
 Leave the native drop action enabled. Each new selection replaces the previous one.
-Use an optional decorative SVG with `aria-hidden="true"` before the prompt text.
 
 ## Per-file errors
 

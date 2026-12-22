@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { useCharacterCount, type CharacterCountProps } from './character-count.js';
 import { classes, isTextReadOnly, type ControlProps } from './control.js';

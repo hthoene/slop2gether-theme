@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { classes, type ControlProps } from './control.js';
 import {

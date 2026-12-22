@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useId, useRef, useState } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';

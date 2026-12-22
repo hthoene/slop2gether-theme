@@ -1,3 +1,5 @@
+'use client';
+
 import { FormField } from './form-field.js';
 import { portKey, type EditorNode, type Graph, type NodePort } from './node-graph.js';
 import { Select } from './select.js';

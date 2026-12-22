@@ -1,3 +1,5 @@
+'use client';
+
 import { Plugin, PluginKey, TextSelection } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';

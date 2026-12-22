@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ActionMenu } from './action-menu.js';
 import type { TimelineTrack } from './multitrack-timeline.js';

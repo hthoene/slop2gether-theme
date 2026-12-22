@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import { calendarMonth, type CalendarOptions } from '@slop2gether/theme/components/calendar.mjs';
 import { classes, type ControlProps } from './control.js';
