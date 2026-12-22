@@ -1,16 +1,14 @@
 import { useContext, useLayoutEffect, useRef, useState } from 'react';
-import {
-  Badge,
-  Button,
-  Checkbox,
-  CopyButton,
-  Disclosure,
-  Highlight,
-  Pagination,
-  SearchField,
-  Select,
-  Stack,
-} from '@slop2gether/react';
+import { Badge } from '@slop2gether/react/badge';
+import { Button } from '@slop2gether/react/button';
+import { Checkbox } from '@slop2gether/react/checkbox';
+import { CopyButton } from '@slop2gether/react/copy-button';
+import { Disclosure } from '@slop2gether/react/disclosure';
+import { Highlight } from '@slop2gether/react/highlight';
+import { Pagination } from '@slop2gether/react/pagination';
+import { SearchField } from '@slop2gether/react/search-field';
+import { Select } from '@slop2gether/react/select';
+import { Stack } from '@slop2gether/react/stack';
 import { AccentContext, accentStyle } from './gallery-accent';
 
 const pageSize = 6;

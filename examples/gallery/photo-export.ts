@@ -3,11 +3,9 @@ import { photoFilter } from './photo-tools';
 
 type Adjustments = Record<string, number>;
 
-declare const cropPhotos: Record<string, string>;
-
 export async function loadPhoto(src: string) {
   const image = new Image();
-  image.src = typeof cropPhotos === 'undefined' ? src : (cropPhotos[src] ?? src);
+  image.src = src;
   await image.decode();
   return image;
 }

@@ -3,8 +3,6 @@ import { Button, PhotoCrop, originalCrop, type PhotoCropValue } from '@slop2geth
 import type { Example } from './gallery';
 import { downloadCrop } from './photo-export';
 
-declare const cropPhotos: Record<string, string>;
-
 const width = 1041;
 const height = 1000;
 
@@ -49,7 +47,7 @@ function CoverEditor() {
         </Button>
       </div>
       <PhotoCrop
-        src={cropPhotos['earthrise/apollo8.jpg']}
+        src="earthrise/apollo8.jpg"
         alt="Earth above the lunar horizon, photographed by the Apollo 8 crew"
         width={width}
         height={height}

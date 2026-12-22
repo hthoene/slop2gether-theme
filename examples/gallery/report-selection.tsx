@@ -1,12 +1,10 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
-import {
-  ActiveFilters,
-  Button,
-  CopyButton,
-  Disclosure,
-  SelectionActions,
-  Stack,
-} from '@slop2gether/react';
+import { ActiveFilters } from '@slop2gether/react/active-filters';
+import { Button } from '@slop2gether/react/button';
+import { CopyButton } from '@slop2gether/react/copy-button';
+import { Disclosure } from '@slop2gether/react/disclosure';
+import { SelectionActions } from '@slop2gether/react/selection-actions';
+import { Stack } from '@slop2gether/react/stack';
 import { reports } from './reports';
 
 export const disabledIds = new Set(

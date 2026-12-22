@@ -1,23 +1,23 @@
 import { useRef, useState, type RefObject } from 'react';
+import { ActiveFilters } from '@slop2gether/react/active-filters';
+import { Button } from '@slop2gether/react/button';
 import {
-  ActiveFilters,
-  Button,
   DataTable,
-  EmptyState,
   ExpandableTableRow,
-  FormField,
-  Highlight,
-  Pagination,
-  SearchField,
-  SegmentedControl,
-  Select,
-  SettingRow,
   SortableHeader,
-  Switch,
   TableColumnPicker,
   TableSelectionCell,
   type SortDirection,
-} from '@slop2gether/react';
+} from '@slop2gether/react/data-table';
+import { EmptyState } from '@slop2gether/react/empty-state';
+import { FormField } from '@slop2gether/react/form-field';
+import { Highlight } from '@slop2gether/react/highlight';
+import { Pagination } from '@slop2gether/react/pagination';
+import { SearchField } from '@slop2gether/react/search-field';
+import { SegmentedControl } from '@slop2gether/react/segmented-control';
+import { Select } from '@slop2gether/react/select';
+import { SettingRow } from '@slop2gether/react/setting-row';
+import { Switch } from '@slop2gether/react/switch';
 import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
 import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 import { disabledIds, ReportSelection, type ReportSelectionProps } from './report-selection';
