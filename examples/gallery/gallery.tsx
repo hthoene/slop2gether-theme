@@ -32,6 +32,7 @@ import { MobileAudioPlayer } from './mobile-audio-player';
 import { MobileInbox } from './mobile-inbox';
 import { MobileMessenger } from './mobile-messenger';
 import { MobilePhotoEditor } from './mobile-photo-editor';
+import { MobileReader } from './mobile-reader';
 import { MobileTransit } from './mobile-transit';
 import { MobileWeather } from './mobile-weather';
 import { MultiStepForm } from './multi-step-form';
@@ -468,6 +469,20 @@ const templateCards = [
       'Messages, votes, reactions and files stay on this page until reset or reload.',
     icon: 'M6 2h12v20H6z M3 6h12v8H8l-5 3z M9 18h6l6 3V10',
     render: MobileMessenger,
+  },
+  {
+    name: 'Mobile reader',
+    group: 'Templates',
+    id: 'example-mobile-reader',
+    fullWidth: true,
+    selector:
+      'MobileReader smartphone ebook The Bell Below book chapters table of contents typography ' +
+      'ReadingSettings text size line spacing width Button IconButton Dialog',
+    useWhen:
+      'Read The Bell Below. Open Aa to adjust the type or choose a chapter from the contents. ' +
+      'Each chapter keeps your place until reset or reload.',
+    icon: 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+    render: MobileReader,
   },
   {
     name: 'Mobile transit planner',
