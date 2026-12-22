@@ -30,7 +30,10 @@ with the [Button](button.md) and [TextField](text-field.md) styles used below.
   <p role="status" id="delivery">Delivery is active.</p>
 </div>
 <script type="module">
+  import { connectDialog } from '@slop2gether/theme/components/dialog.mjs';
+
   const dialog = document.querySelector('#confirm');
+  connectDialog(dialog);
   document.querySelector('#pause').onclick = () => dialog.showModal();
   document.querySelector('#cancel').onclick = () => dialog.requestClose();
   document.querySelector('#accept').onclick = () => {
@@ -50,6 +53,8 @@ with the [Button](button.md) and [TextField](text-field.md) styles used below.
 - **Closing** — Use `closedby="any"` (the React default) so a click or tap on the backdrop requests
   cancellation like Escape. The gesture must start and end outside the dialog. Clicking its padding
   or dragging out from the content keeps it open. Include a visible button using `requestClose()`.
+  `connectDialog()` adds both to browsers without them and lets Safari return focus to the
+  button that opened the dialog. React calls it for you.
   Run the action only from its own button or form submission. The `close` event also fires after
   cancellation.
 - **Layout** — By default the dialog scrolls as a unit and actions wrap in reading order. Where supported,

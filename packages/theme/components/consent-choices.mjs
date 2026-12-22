@@ -2,6 +2,8 @@ import { findTexts } from './language.mjs';
 
 /* global AbortController, document, ResizeObserver, window */
 
+import { connectDialog } from './dialog.mjs';
+
 export function isConsentPending(purposes, value) {
   return purposes.some((id) => typeof value[id] !== 'boolean');
 }
@@ -118,6 +120,7 @@ export function connectConsentChoices({
       { signal },
     );
   }
+  const disconnectDialog = connectDialog(dialog);
   render();
 
   return {
@@ -127,6 +130,7 @@ export function connectConsentChoices({
       render();
     },
     disconnect() {
+      disconnectDialog();
       events.abort();
       release?.();
     },

@@ -1,0 +1,7 @@
+{
+  "name": "StoryTeaser",
+  "aliases": ["news teaser", "headline", "article preview", "story card", "ranked story"],
+  "useWhen": "Announce one article with a weight that matches its importance: lead, major, standard or brief. Works with and without a picture.",
+  "selector": ".s2g-story-teaser",
+  "spec": "story-teaser.md"
+}

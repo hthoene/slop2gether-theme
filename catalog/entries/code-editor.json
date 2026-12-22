@@ -1,0 +1,16 @@
+{
+  "name": "CodeEditor",
+  "aliases": [
+    "source editor",
+    "syntax highlighting",
+    "CodeMirror",
+    "Monaco",
+    "config file",
+    "IDE",
+    "YAML editor",
+    "JSON editor"
+  ],
+  "useWhen": "Edit code or configuration files with syntax colors, line numbers, folding, search, suggestions and problems shown at the line. Use CodeBlock to show code and Textarea for plain text.",
+  "selector": ".s2g-code-editor",
+  "spec": "code-editor.md"
+}

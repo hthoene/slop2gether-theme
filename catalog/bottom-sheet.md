@@ -41,7 +41,10 @@ Load `base.css` and `components/bottom-sheet.css`. The latter imports Dialog and
   </dialog>
 </div>
 <script type="module">
+  import { connectDialog } from '@slop2gether/theme/components/dialog.mjs';
+
   const sheet = document.querySelector('#sheet');
+  connectDialog(sheet);
   const header = sheet.querySelector('.s2g-bottom-sheet-header');
   const size = document.querySelector('#size');
   function resize(expanded) {

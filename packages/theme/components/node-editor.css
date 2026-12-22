@@ -101,6 +101,7 @@
       & > [data-content] {
         padding: var(--s2g-space-3);
         user-select: text;
+        -webkit-user-select: text;
       }
     }
   }

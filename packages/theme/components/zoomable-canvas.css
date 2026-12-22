@@ -17,6 +17,7 @@
     background: var(--s2g-zoomable-canvas-background, var(--s2g-surface-sunken));
     touch-action: none;
     user-select: none;
+    -webkit-user-select: none;
     cursor: grab;
 
     &[data-page-scroll] {

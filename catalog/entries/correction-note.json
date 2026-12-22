@@ -1,0 +1,7 @@
+{
+  "name": "CorrectionNote",
+  "aliases": ["correction", "erratum", "clarification", "editor's note"],
+  "useWhen": "Tell readers when a published text was corrected, clarified or updated, and exactly what changed.",
+  "selector": ".s2g-correction-note",
+  "spec": "correction-note.md"
+}

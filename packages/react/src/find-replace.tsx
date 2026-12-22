@@ -21,13 +21,14 @@ export const findReplaceTexts = {
 export type FindReplaceProps = Omit<ControlProps<'div'>, 'children'> & {
   query: string;
   onQueryChange: (query: string) => void;
-  replacement: string;
-  onReplacementChange: (replacement: string) => void;
+  replacement?: string;
+  onReplacementChange?: (replacement: string) => void;
   matchCount: number;
   activeIndex: number;
   onActiveIndexChange: (index: number) => void;
-  onReplace: () => void;
-  onReplaceAll: () => void;
+  /** Leave out `onReplace` to only search, for example in read-only text. */
+  onReplace?: () => void;
+  onReplaceAll?: () => void;
   findLabel?: string;
   clearLabel?: string;
   replacementLabel?: string;
@@ -57,7 +58,7 @@ export const FindReplace = forwardRef<HTMLDivElement, FindReplaceProps>(function
   {
     query,
     onQueryChange,
-    replacement,
+    replacement = '',
     onReplacementChange,
     matchCount,
     activeIndex,
@@ -101,7 +102,7 @@ export const FindReplace = forwardRef<HTMLDivElement, FindReplaceProps>(function
     if (event.key !== 'Enter' || event.nativeEvent.isComposing || event.defaultPrevented) return;
     event.preventDefault();
     if (event.currentTarget.type === 'search') move(event.shiftKey ? -1 : 1);
-    else if (canReplace && !event.repeat) onReplace();
+    else if (canReplace && !event.repeat) onReplace?.();
   }
 
   return (
@@ -144,22 +145,26 @@ export const FindReplace = forwardRef<HTMLDivElement, FindReplaceProps>(function
             <Arrow />
           </IconButton>
         </div>
-        <label htmlFor={id + '-replacement'}>{texts.replacementLabel}</label>
-        <TextField
-          id={id + '-replacement'}
-          value={replacement}
-          onChange={(event) => onReplacementChange(event.currentTarget.value)}
-          onKeyDown={handleEnter}
-          autoComplete="off"
-        />
-        <div>
-          <Button variant="primary" aria-disabled={!canReplace} onClick={onReplace}>
-            {texts.replaceLabel}
-          </Button>
-          <Button aria-disabled={!count} onClick={onReplaceAll}>
-            {texts.replaceAllLabel}
-          </Button>
-        </div>
+        {onReplace && (
+          <>
+            <label htmlFor={id + '-replacement'}>{texts.replacementLabel}</label>
+            <TextField
+              id={id + '-replacement'}
+              value={replacement}
+              onChange={(event) => onReplacementChange?.(event.currentTarget.value)}
+              onKeyDown={handleEnter}
+              autoComplete="off"
+            />
+            <div>
+              <Button variant="primary" aria-disabled={!canReplace} onClick={onReplace}>
+                {texts.replaceLabel}
+              </Button>
+              <Button aria-disabled={!count} onClick={onReplaceAll}>
+                {texts.replaceAllLabel}
+              </Button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

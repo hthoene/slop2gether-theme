@@ -19,7 +19,7 @@ import {
   type ResultLabels,
   type ResultsSnapshot,
 } from './combobox-options.js';
-import { classes, type ControlProps } from './control.js';
+import { classes, keepSelection, type ControlProps } from './control.js';
 import { trackPopup } from './field-popup.js';
 import { KeyboardShortcut } from './keyboard-shortcut.js';
 import { TextField, type TextFieldProps } from './text-field.js';
@@ -235,6 +235,9 @@ function SearchInput({ controls, field }: { controls: Controls; field: TextField
       onFocus={(event) => {
         event.currentTarget.select();
         field.onFocus?.(event);
+      }}
+      onMouseUp={(event) => {
+        if (!open) keepSelection(event.nativeEvent);
       }}
       onClick={() => {
         if (!field.readOnly && !open) show();

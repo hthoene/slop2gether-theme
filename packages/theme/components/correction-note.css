@@ -1,0 +1,37 @@
+@import './text-link.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-correction-note {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: var(--s2g-correction-note-max-width, 42rem);
+  padding-block: var(--s2g-correction-note-padding, var(--s2g-space-3));
+  border-block: var(--s2g-border-width) solid var(--s2g-border-control);
+  color: var(--s2g-text);
+  font-size: var(--s2g-font-size-body);
+  line-height: var(--s2g-line-height);
+  overflow-wrap: anywhere;
+
+  & + .s2g-correction-note {
+    border-block-start: 0;
+  }
+
+  & > p {
+    margin: 0;
+    text-wrap: pretty;
+
+    & + p {
+      margin-block-start: var(--s2g-space-1);
+    }
+
+    & > time {
+      display: inline-block;
+      max-inline-size: 100%;
+      margin-inline-start: var(--s2g-space-2);
+      color: var(--s2g-text-muted);
+    }
+  }
+
+  @media print {
+    break-inside: avoid;
+  }
+}

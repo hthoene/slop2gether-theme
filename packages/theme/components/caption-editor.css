@@ -32,6 +32,8 @@
     border-radius: var(--s2g-radius-sm);
     background: transparent;
     color: inherit;
+    font: inherit;
+    font-size: var(--s2g-font-size-body);
     text-align: start;
     cursor: pointer;
 
