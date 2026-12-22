@@ -1,0 +1,6 @@
+{
+  "name": "AudioWaveform",
+  "useWhen": "Seek to a passage in an audio recording and follow playback across its waveform.",
+  "selector": ".s2g-audio-waveform",
+  "spec": "audio-waveform.md"
+}
