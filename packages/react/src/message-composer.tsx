@@ -188,7 +188,10 @@ export function MessageComposer({
           onClick={() => picker.current?.click()}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L14 3a3.5 3.5 0 0 1 5 5l-9.5 9.5a1.5 1.5 0 0 1-2-2L16 7" />
+            <path
+              transform="rotate(45 12 12)"
+              d="M17.9 5.5V17a5.4 5.4 0 0 1-10.8 0V5.5a3.6 3.6 0 0 1 7.2 0V17a1.8 1.8 0 0 1-3.6 0V8.5"
+            />
           </svg>
         </IconButton>
         <Textarea
