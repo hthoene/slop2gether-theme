@@ -89,6 +89,7 @@ if (import.meta.main) {
     'Portfolio page': ['portfolio-page.tsx', 'quilt-studies.tsx'],
     'Activity history': 'activity-history.tsx',
     'Benchmark comparison': 'benchmark-comparison.tsx',
+    'Calendar app': ['calendar-app.tsx', 'studio-booking.tsx', 'jetty-radio.ts'],
     'Editing workspace': [
       'editing-workspace.tsx',
       'editing-clips.tsx',

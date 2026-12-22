@@ -16,6 +16,7 @@ import componentAliases from '../../packages/theme/bin/component-aliases.json';
 import { componentImportPaths } from '../../packages/theme/bin/format-imports.mjs';
 import { ActivityHistoryDemo } from './activity-history';
 import { BenchmarkComparison } from './benchmark-comparison';
+import { CalendarApp } from './calendar-app';
 import { EditingWorkspace } from './editing-workspace';
 import { EventWebsite } from './event-website';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
@@ -347,6 +348,20 @@ const templateCards = [
       'Choose 6 Mar and switch between UTC, Berlin and New York to see which events fall on that day.',
     icon: 'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2',
     render: ActivityHistoryDemo,
+  },
+  {
+    name: 'Calendar app',
+    group: 'Templates',
+    id: 'example-calendar-app',
+    fullWidth: true,
+    selector:
+      'Jetty Radio desktop smartphone appointments schedule Calendar DayView WeekView ' +
+      'SegmentedControl DateField TimeRangeField Dialog',
+    useWhen:
+      'Move the live set to another date or add a studio booking. ' +
+      'Day and week share your schedule until reset or reload.',
+    icon: 'M3 5h18v16H3z M3 9h18 M7 3v4 M17 3v4 M7 13h4v4H7z M14 13h3 M14 17h3',
+    render: CalendarApp,
   },
   {
     name: 'Mobile inbox',
