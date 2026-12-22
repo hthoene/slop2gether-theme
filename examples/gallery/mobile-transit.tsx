@@ -1,6 +1,8 @@
 import { Fragment, useId, useState, type CSSProperties } from 'react';
 import {
   Button,
+  DateField,
+  FormField,
   IconButton,
   JourneyTimeline,
   MobileNavigationStack,
@@ -10,8 +12,10 @@ import {
   TimeField,
   Typography,
 } from '@slop2gether/react';
+import { localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
+import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
 import { getTimeError } from '@slop2gether/theme/components/time-field.mjs';
-import { clock, connections, stops, weekday, type Connection } from './brinewick';
+import { clock, connections, stops, travelDate, type Connection } from './brinewick';
 
 const border = 'var(--s2g-border-width) solid var(--s2g-border)';
 const padding = 'clamp(var(--s2g-space-2), 3.2%, var(--s2g-space-3))';
@@ -81,6 +85,12 @@ function changeCount({ legs }: Connection) {
   return legs.length === 1 ? '0 changes' : '1 change';
 }
 
+function travelDays({ departure, arrival }: Connection) {
+  const start = travelDate(departure);
+  const end = travelDate(arrival);
+  return start === end ? start : `${start} → ${end}`;
+}
+
 function Departure({
   trip,
   arriveBy,
@@ -91,9 +101,8 @@ function Departure({
   open: () => void;
 }) {
   const { departure, arrival, duration, legs } = trip;
-  const leaves = `${weekday(departure)} ${clock(departure)}`;
-  const arrives = `${weekday(arrival)} ${clock(arrival)}`;
-  const showDays = weekday(departure) !== 'Wed' || weekday(arrival) !== 'Wed';
+  const leaves = `${travelDate(departure)} ${clock(departure)}`;
+  const arrives = `${travelDate(arrival)} ${clock(arrival)}`;
   const lines = legs.map((leg) => leg.id).join(' → ');
   return (
     <Button
@@ -113,50 +122,54 @@ function Departure({
       {[departure, arrival].map((time, index) => (
         <span key={index}>
           {index === (arriveBy ? 1 : 0) ? <strong>{clock(time)}</strong> : clock(time)}
-          {showDays && (
-            <Typography as="span" variant="caption" style={{ display: 'block' }}>
-              {weekday(time)}
-            </Typography>
-          )}
         </span>
       ))}
       <span style={{ textAlign: 'end' }}>{duration}</span>
       <span style={{ textAlign: 'end' }}>{legs.length - 1}</span>
-      <Typography
-        as="span"
-        variant="caption"
-        style={{
-          gridColumn: '1 / -1',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
-        {lines}
-        <svg
-          aria-hidden="true"
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        >
-          <path d="m6 3 5 5-5 5" />
-        </svg>
+      <Typography as="span" variant="caption" style={{ gridColumn: '1 / -1' }}>
+        {travelDays(trip)}
       </Typography>
+      <ServiceLine lines={lines} />
     </Button>
+  );
+}
+
+function ServiceLine({ lines }: { lines: string }) {
+  return (
+    <Typography
+      as="span"
+      variant="caption"
+      style={{
+        gridColumn: '1 / -1',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+      }}
+    >
+      {lines}
+      <svg
+        aria-hidden="true"
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
+        <path d="m6 3 5 5-5 5" />
+      </svg>
+    </Typography>
   );
 }
 
 function Timetable({ route, open }: { route: Route; open: (trip: Connection) => void }) {
   const [from, to] = route;
   const [arriveBy, setArriveBy] = useState(false);
+  const [date, setDate] = useState(localCalendarDate);
   const [time, setTime] = useState('08:00');
-  const errorId = useId();
-  const timeId = useId();
-  const error = time ? getTimeError(time, {}) : 'Enter a time, such as 08:00.';
-  const trips = error ? [] : connections(from, to, time, arriveBy);
+  const dateError = date ? getDateLimits({}).error(date) : 'Enter a travel date.';
+  const timeError = time ? getTimeError(time, {}) : 'Enter a time, such as 08:00.';
+  const trips = dateError || timeError ? [] : connections(from, to, date, time, arriveBy);
   return (
     <>
       <Stack gap="small" style={{ paddingInline: padding, paddingBlockEnd: padding }}>
@@ -169,34 +182,26 @@ function Timetable({ route, open }: { route: Route; open: (trip: Connection) => 
           value={arriveBy ? 'arrival' : 'departure'}
           onValueChange={(value) => setArriveBy(value === 'arrival')}
         />
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr minmax(8rem, 1fr)',
-            alignItems: 'center',
-            gap: 'var(--s2g-space-2)',
-          }}
-        >
-          <label htmlFor={timeId}>Wednesday</label>
-          <TimeField
-            id={timeId}
-            required
-            inputMode="numeric"
-            maxLength={5}
-            aria-label={
-              arriveBy ? 'Latest arrival on Wednesday' : 'Earliest departure on Wednesday'
-            }
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? errorId : undefined}
-            value={time}
-            onChange={(event) => setTime(event.currentTarget.value)}
-          />
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--s2g-space-2)' }}>
+          <FormField label="Date" error={dateError} style={{ flex: '2 1 10.5rem' }}>
+            <DateField
+              required
+              lang="en-GB"
+              value={date}
+              onChange={(event) => setDate(event.currentTarget.value)}
+            />
+          </FormField>
+          <FormField label="Time" error={timeError} style={{ flex: '1 1 8rem' }}>
+            <TimeField
+              required
+              inputMode="numeric"
+              maxLength={5}
+              value={time}
+              onChange={(event) => setTime(event.currentTarget.value)}
+            />
+          </FormField>
         </div>
-        {!trips.length && (
-          <Typography role="status" id={errorId}>
-            {error || 'Choose two different stops.'}
-          </Typography>
-        )}
+        {from === to && <Typography role="status">Choose two different stops.</Typography>}
       </Stack>
       {trips.length > 0 && <Results route={route} trips={trips} arriveBy={arriveBy} open={open} />}
     </>
@@ -248,6 +253,23 @@ function Results({
   );
 }
 
+function JourneyDetails({ trip }: { trip: Connection }) {
+  return (
+    <div style={{ padding: 'var(--s2g-space-4)' }}>
+      <Typography style={{ marginBlockEnd: 'var(--s2g-space-4)' }}>
+        {travelDays(trip)}
+        <br />
+        {trip.duration} · {changeCount(trip)}
+      </Typography>
+      <JourneyTimeline
+        legs={trip.legs}
+        aria-label="Journey details"
+        style={{ '--s2g-journey-time-width': '12ch', fontSize: 'var(--s2g-font-size-sm)' }}
+      />
+    </div>
+  );
+}
+
 export function MobileTransit() {
   const [route, setRoute] = useState<Route>([0, stops.length - 1]);
   const [selected, select] = useState<Connection>();
@@ -270,18 +292,7 @@ export function MobileTransit() {
               {
                 id: 'journey',
                 heading: `${clock(selected.departure)} – ${clock(selected.arrival)}`,
-                children: (
-                  <div style={{ padding: 'var(--s2g-space-4)' }}>
-                    <Typography style={{ marginBlockEnd: 'var(--s2g-space-4)' }}>
-                      {selected.duration} · {changeCount(selected)}
-                    </Typography>
-                    <JourneyTimeline
-                      legs={selected.legs}
-                      aria-label="Journey details"
-                      style={{ '--s2g-journey-time-width': '10ch' }}
-                    />
-                  </div>
-                ),
+                children: <JourneyDetails trip={selected} />,
               },
             ]
           : []

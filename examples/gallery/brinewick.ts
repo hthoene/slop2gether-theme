@@ -1,4 +1,5 @@
 import type { JourneyLeg } from '@slop2gether/react';
+import { localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
 
 export const stops = [
   'West Dunes',
@@ -12,18 +13,29 @@ export const stops = [
 const market = stops.indexOf('Fish Market');
 const last = stops.length - 1;
 const interval = 20;
-const day = 24 * 60;
+const minute = 60_000;
+const longDate = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC',
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+const shortDate = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'short',
+});
 const bus = { name: 'Bus 16', minutes: 6, inbound: 2, outbound: 2, end: last };
 const tram = { name: 'Tram 4', minutes: 3, inbound: 9, outbound: 15, end: market };
 const ferry = { name: 'Ferry F2', minutes: 4, inbound: 10, outbound: 14, end: last };
 
-export function weekday(time: number) {
-  return time < 0 ? 'Tue' : time >= day ? 'Thu' : 'Wed';
+export function travelDate(time: number) {
+  return longDate.format(time * minute);
 }
 
 export function clock(time: number) {
-  const minutes = ((time % day) + day) % day;
-  return [Math.floor(minutes / 60), minutes % 60].map((n) => String(n).padStart(2, '0')).join(':');
+  return new Date(time * minute).toISOString().split('T')[1].slice(0, 5);
 }
 
 function ride(line: typeof bus, from: number, to: number, earliest: number) {
@@ -40,8 +52,9 @@ function ride(line: typeof bus, from: number, to: number, earliest: number) {
     stops: Array.from({ length: Math.abs(to - from) + 1 }, (_, index) => {
       const name = stops[from + index * step];
       const time = start + index * line.minutes;
-      const dateTime = clock(time);
-      return { id: name, name, dateTime, time: `${weekday(time)} ${dateTime}` };
+      const dateTime = new Date(time * minute).toISOString().split('.')[0];
+      const date = shortDate.format(time * minute).replace(' ', '\u00a0');
+      return { id: name, name, dateTime, time: `${clock(time)} ${date}` };
     }),
   };
   return { leg, start, end: start + duration };
@@ -68,10 +81,16 @@ function trip(from: number, to: number, earliest: number, local: boolean) {
   };
 }
 
-export function connections(from: number, to: number, time = '08:00', arriveBy = false) {
+export function connections(
+  from: number,
+  to: number,
+  date = localCalendarDate(),
+  time = '08:00',
+  arriveBy = false,
+) {
   if (from === to) return [];
-  const [hours, minutes] = time.split(':').map(Number);
-  const limit = hours * 60 + minutes;
+  // Use UTC arithmetic for the repeating local timetable, independent of the device time zone.
+  const limit = Date.parse(`${date}T${time}Z`) / minute;
   const direction = arriveBy ? -1 : 1;
   return [true, false]
     .flatMap((local) => {
