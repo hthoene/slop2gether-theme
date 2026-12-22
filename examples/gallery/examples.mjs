@@ -162,7 +162,12 @@ if (import.meta.main) {
       'photo-histogram.tsx',
       'photo-export.ts',
     ],
-    'Mobile transit planner': ['mobile-transit.tsx', 'transit-fields.tsx', 'brinewick.ts'],
+    'Mobile transit planner': [
+      'mobile-transit.tsx',
+      'transit-fields.tsx',
+      'transit-network.tsx',
+      'brinewick.ts',
+    ],
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
     'Page not found': 'page-not-found.tsx',

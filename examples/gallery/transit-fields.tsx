@@ -1,6 +1,15 @@
 import { Fragment, useId } from 'react';
-import { Button, DateField, FormField, IconButton, Select, TimeField } from '@slop2gether/react';
-import { stops } from './brinewick';
+import {
+  Button,
+  Checkbox,
+  DateField,
+  FormField,
+  IconButton,
+  Select,
+  TimeField,
+  Typography,
+} from '@slop2gether/react';
+import { stopAccess, stops } from './brinewick';
 
 export const padding = 'clamp(var(--s2g-space-2), 3.2%, var(--s2g-space-3))';
 type Route = [number] | [number, number];
@@ -109,5 +118,47 @@ export function TravelFields({
         />
       </FormField>
     </div>
+  );
+}
+
+export function StepFreeFilter({
+  route,
+  checked,
+  change,
+  empty,
+}: {
+  route: [number, number];
+  checked: boolean;
+  change: (checked: boolean) => void;
+  empty: boolean;
+}) {
+  return (
+    <>
+      <label
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 'var(--s2g-space-2)',
+          minBlockSize: 'var(--s2g-control-height)',
+        }}
+      >
+        <Checkbox checked={checked} onChange={(event) => change(event.currentTarget.checked)} />
+        Step-free journeys only
+      </label>
+      {checked && empty && (
+        <Typography role="status">
+          <strong>No confirmed step-free journeys.</strong>
+          {route
+            .map((index) => stops[index])
+            .filter((name) => stopAccess(name) !== 'Step-free')
+            .map((name) => (
+              <span key={name} style={{ display: 'block' }}>
+                {name} · {stopAccess(name)}
+              </span>
+            ))}
+          Change a stop or clear the filter above to see all journeys.
+        </Typography>
+      )}
+    </>
   );
 }

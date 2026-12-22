@@ -1,15 +1,27 @@
 import type { JourneyLeg } from '@slop2gether/react';
 import { localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
 
-export const stops = [
-  'West Dunes',
-  'Net Works',
-  'Ropewalk',
-  'Fish Market',
-  'Dry Dock',
-  'East Pier',
-  'Seal Point',
-];
+type Access = 'Step-free' | 'Stairs required' | 'Access unknown';
+
+const access = new Map<string, Access>([
+  ['West Dunes', 'Step-free'],
+  ['Net Works', 'Stairs required'],
+  ['Ropewalk', 'Step-free'],
+  ['Fish Market', 'Step-free'],
+  ['Dry Dock', 'Access unknown'],
+  ['East Pier', 'Step-free'],
+  ['Seal Point', 'Step-free'],
+]);
+export const stops = [...access.keys()];
+
+export function stopAccess(name: string): Access {
+  return access.get(name) ?? 'Access unknown';
+}
+
+// Both platforms have level street entrances, but the connecting footbridge has stairs.
+const marketTransfer: Access = 'Stairs required';
+export const transferNote = `${marketTransfer} between tram stop A and berth B`;
+
 const market = stops.indexOf('Fish Market');
 const last = stops.length - 1;
 const interval = 20;
@@ -98,15 +110,26 @@ function* rides(line: typeof bus, from: number, to: number, limit: number, backw
 
 type Ride = ReturnType<typeof ride>;
 
+function journeyAccess(legs: JourneyLeg[]): Access {
+  const required = legs.flatMap(({ stops }) => [
+    stopAccess(stops[0].id),
+    stopAccess(stops[stops.length - 1].id),
+  ]);
+  if (legs.length > 1) required.push(marketTransfer);
+  if (required.includes('Stairs required')) return 'Stairs required';
+  return required.every((value) => value === 'Step-free') ? 'Step-free' : 'Access unknown';
+}
+
 function trip(first: Ride, next?: Ride) {
   const legs = [first.leg];
   if (next) {
     const walk = next.leg.id === ferry.name ? 'Walk to berth B' : 'Walk to tram stop A';
-    first.leg.transferAfter = `${next.start - first.end} min to change · ${walk}`;
+    first.leg.transferAfter = `${next.start - first.end} min to change · ${walk} · ${marketTransfer}`;
     legs.push(next.leg);
   }
   const final = next ?? first;
   return {
+    access: journeyAccess(legs),
     departure: first.start,
     arrival: final.end,
     plannedDeparture: first.planned,
@@ -135,6 +158,7 @@ export function connections(
   date = localCalendarDate(),
   time = '08:00',
   arriveBy = false,
+  stepFree = false,
 ) {
   const limit = localMinutes(date, time);
   if (from === to || !Number.isFinite(limit)) return [];
@@ -153,11 +177,13 @@ export function connections(
       if (++count === 6) break;
     }
   }
-  return trips.sort((a, b) =>
-    arriveBy
-      ? b.arrival - a.arrival || b.departure - a.departure
-      : a.departure - b.departure || a.arrival - b.arrival,
-  );
+  return trips
+    .filter((trip) => !stepFree || trip.access === 'Step-free')
+    .sort((a, b) =>
+      arriveBy
+        ? b.arrival - a.arrival || b.departure - a.departure
+        : a.departure - b.departure || a.arrival - b.arrival,
+    );
 }
 
 export function departures(from: number, date: string, time: string) {

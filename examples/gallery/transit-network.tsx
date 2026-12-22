@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Stack, TransitMap, Typography } from '@slop2gether/react';
-import { lines, stops, type Connection } from './brinewick';
+import { lines, stopAccess, stops, transferNote, type Connection } from './brinewick';
 import { padding } from './transit-fields';
 
 const routes = lines.map(({ name }) => ({ id: name, label: name }));
@@ -9,6 +9,15 @@ const stations = stops.map((label, index) => ({
   label,
   lines: lines.filter(({ start, end }) => start <= index && index <= end).map(({ name }) => name),
 }));
+
+function StopAccess({ name }: { name: string }) {
+  return (
+    <Typography as="span" variant="caption" style={{ display: 'block' }}>
+      {stopAccess(name)}
+      {name === 'Fish Market' && ` from street · ${transferNote}`}
+    </Typography>
+  );
+}
 
 export function Network({
   initialStop,
@@ -37,10 +46,11 @@ export function Network({
           paddingBlockStart: padding,
         }}
       >
-        <Typography>
+        <Typography role="status">
           <strong>{station.label}</strong>
           <br />
           {station.lines.join(' · ')}
+          <StopAccess name={station.label} />
         </Typography>
         <Button variant="primary" onClick={() => departures(stop)}>
           Departures
@@ -96,6 +106,7 @@ export function JourneyMap({ trip }: { trip: Connection }) {
             {line} · <time dateTime={call.dateTime}>{call.time}</time>
           </span>
         ))}
+        <StopAccess name={stop} />
       </Typography>
     </Stack>
   );
