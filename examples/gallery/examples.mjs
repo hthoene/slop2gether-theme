@@ -99,7 +99,7 @@ if (import.meta.main) {
     'Magazine feature': 'magazine-feature.tsx',
     'Metrics dashboard': 'metrics-dashboard.tsx',
     'Mobile inbox': ['mobile-inbox.tsx', 'cinema-mail.tsx'],
-    'Mobile photo editor': ['mobile-photo-editor.tsx', 'photo-tools.tsx'],
+    'Mobile photo editor': ['mobile-photo-editor.tsx', 'lunar-proofs.tsx', 'photo-tools.tsx'],
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
     'Page not found': 'page-not-found.tsx',
