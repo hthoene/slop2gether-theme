@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from './button.js';
 import { IconButton } from './icon-button.js';
 import type { NightAvailabilityUnit, NightDay, NightTexts } from './night-plan.js';

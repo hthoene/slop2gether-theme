@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, useImperativeHandle, useRef } from 'react';
 import { TextField, type TextFieldProps } from './text-field.js';
 import { useTexts } from './language.js';

@@ -1,18 +1,106 @@
 # Slop2gether React components
 
-React 18 and 19 components for the [Slop2gether theme](../theme/README.md). Load the theme's styles
-in your app and import components one by one or from the package root.
+React 18 and 19 components for the [Slop2gether theme](../theme/README.md). Its guide covers setup,
+search, colors and modes. This one adds what is specific to React.
+
+```css
+@import '@slop2gether/theme';
+```
 
 ```tsx
 import { Button } from '@slop2gether/react/button';
+import { PageLayout } from '@slop2gether/react/page-layout';
+
+export function App() {
+  return (
+    <PageLayout data-s2g-theme="daylight">
+      <Button variant="primary">Save draft</Button>
+    </PageLayout>
+  );
+}
 ```
+
+Import from `@slop2gether/react/<name>` or from the package root. Bundlers drop what you don't use
+from production builds either way. Single imports keep the development server faster.
+
+Most components take native attributes, handlers, `className`, `style` and a ref for their main
+element. Set component variables with `style={{ '--s2g-card-padding': '1.25rem' }}`.
+
+## Use Next.js and other server renderers
+
+Components work in server and client components. Those with state, effects or handlers carry
+`'use client'`. Content components such as Hero, Section, Prose and Card render on the server and
+add no JavaScript.
+
+- Import the theme CSS in `app/layout.tsx`, after `globals.css`, and set `data-s2g-theme` on `html`.
+- Server components can't pass functions to client components. Put handlers, `format…` props and
+  translations with functions into your own file that starts with `'use client'`.
+- For [switching modes without a flash](../theme/README.md#switch-between-light-and-dark), place the
+  script in `head` with `dangerouslySetInnerHTML` and add `suppressHydrationWarning` to `html`.
+- Pass `timeZone` and `locale` to dates so that server and browser render the same text. A
+  `LanguageProvider` sets the locale for everything inside.
+- Links are plain `a` elements and load the page. To keep navigation in the client, wrap the page in
+  an element whose `onClick` calls your router for links to the same site.
 
 ## Use another language
 
-Every component has English texts of its own. Set another language once with `LanguageProvider`.
+Every component has English texts of its own. German texts are included. Wrap the app once:
+
+```tsx
+import { GermanProvider } from '@slop2gether/react/languages/de-provider';
+import type { PropsWithChildren } from 'react';
+
+export default function RootLayout({ children }: PropsWithChildren) {
+  return (
+    <html lang="de">
+      <body>
+        <GermanProvider>{children}</GermanProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+This also works in a server component, such as a Next.js layout. Dates, numbers and lists follow
+German formats. Pass `locale="de-AT"` or `locale="de-CH"` for another region. The texts never address
+the reader, so they suit products that use “Sie” as well as those that use “du”.
+
+To replace some texts, for example to address the reader, nest a `LanguageProvider` in a module that
+starts with `'use client'`:
+
+```tsx
+<GermanProvider>
+  <LanguageProvider texts={{ AssistantQuestion: { answered: 'Deine Antwort' } }}>
+    {children}
+  </LanguageProvider>
+</GermanProvider>
+```
+
+All German texts take about 14 KB compressed and load only where you import them. To ship just the
+components you use, export their texts from a module and pass that instead:
+
+```ts
+// german-texts.ts
+export { Calendar, DateField, SearchField } from '@slop2gether/react/languages/de';
+```
+
+```tsx
+import { LanguageProvider } from '@slop2gether/react/language';
+import * as texts from './german-texts';
+
+<LanguageProvider locale="de" texts={texts}>
+```
+
+Include shared parts such as `Calendar` for DateField. TypeScript can't tell which texts a page needs,
+and anything you leave out stays English.
+
+### Write another language
+
 `locale` controls dates, numbers, units and lists. `texts` is grouped by component.
 
 ```tsx
+'use client';
+
 import type { PropsWithChildren } from 'react';
 import { LanguageProvider, type PartialTexts } from '@slop2gether/react/language';
 
@@ -58,11 +146,11 @@ reports missing entries, also after an update. For only the components you use, 
 ```ts
 import type { ComponentTexts } from '@slop2gether/react/component-texts';
 
-export const german = {
+export const dutch = {
   SearchField: {
-    clearLabel: 'Suche leeren',
-    loadingMessage: 'Suche läuft …',
-    formatResults: (count: number) => (count === 1 ? '1 Treffer' : `${count} Treffer`),
+    clearLabel: 'Zoekopdracht wissen',
+    loadingMessage: 'Zoeken…',
+    formatResults: (count: number) => (count === 1 ? '1 resultaat' : `${count} resultaten`),
   },
 } satisfies Pick<ComponentTexts, 'SearchField'>;
 ```

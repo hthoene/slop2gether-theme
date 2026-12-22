@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useCallback, type ClipboardEvent } from 'react';
 import { useCharacterCount, type CountFormatter } from './character-count.js';
 import { classes, type ControlProps } from './control.js';

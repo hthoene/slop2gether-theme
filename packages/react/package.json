@@ -8,8 +8,10 @@
   "files": [
     "dist/*.js",
     "dist/*.d.ts",
-    "dist/public/*.js",
-    "dist/public/*.d.ts"
+    "dist/languages/**/*.js",
+    "dist/languages/**/*.d.ts",
+    "dist/public/**/*.js",
+    "dist/public/**/*.d.ts"
   ],
   "exports": {
     ".": {

@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useRef } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { MiniPlayer, type MiniPlayerProps } from './mini-player.js';

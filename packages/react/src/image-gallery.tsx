@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { bindImageGallery } from '@slop2gether/theme/components/image-gallery.mjs';
 import { classes, type ControlProps } from './control.js';

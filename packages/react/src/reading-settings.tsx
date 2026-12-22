@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, type CSSProperties } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { Slider } from './slider.js';

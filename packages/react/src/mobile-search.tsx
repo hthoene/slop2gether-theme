@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { classes } from './control.js';
 import { Dialog, type DialogProps } from './dialog.js';

@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { CommandMenu, useMenu } from './command-menu.js';
 import { classes, type ControlProps } from './control.js';

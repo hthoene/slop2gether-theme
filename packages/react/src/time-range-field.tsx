@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, useState, type ReactNode } from 'react';
 import { formatDuration } from '@slop2gether/theme/components/duration.mjs';
 import {

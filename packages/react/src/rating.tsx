@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, useRef } from 'react';
 import { Button } from './button.js';
 import { classes, lockedChoiceProps } from './control.js';

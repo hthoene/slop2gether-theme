@@ -8,48 +8,48 @@ on:
 permissions:
   contents: read
 
+env:
+  CHROME_BIN: /usr/bin/google-chrome
+
+# Together these jobs run everything in "npm run check". The run passes only if all of them do.
 jobs:
-  check:
+  static:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - name: Identify check inputs
-        id: build
-        shell: bash
-        run: |
-          echo "prefix=checks-$RUNNER_OS-${{ hashFiles('package-lock.json') }}-" >> "$GITHUB_OUTPUT"
-          {
-            git ls-files packages/react/src 'examples/newsletters/*.tsx'
-            sha256sum {packages/react,examples/newsletters}/{package,tsconfig}.json
-          } | LC_ALL=C sort > "$RUNNER_TEMP/inputs"
+      - uses: ./.github/actions/setup
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
-          path: |
-            packages/react/dist
-            examples/newsletters/dist
-            node_modules/.cache/prettier
-            node_modules/.cache/typescript-sources
-          key: ${{ steps.build.outputs.prefix }}${{ github.sha }}
-          restore-keys: ${{ steps.build.outputs.prefix }}
-      - name: Discard TypeScript outputs after configuration changes or source removals
-        shell: bash
-        run: |
-          export LC_ALL=C
-          sources=node_modules/.cache/typescript-sources
-          mkdir -p node_modules/.cache
-          touch "$sources"
-          comm -23 "$sources" "$RUNNER_TEMP/inputs" > "$RUNNER_TEMP/removed"
-          if [[ ! -s $sources || -s $RUNNER_TEMP/removed ]]; then
-            rm -rf packages/react/dist examples/newsletters/dist
-          fi
-          mv "$RUNNER_TEMP/inputs" "$sources"
-      - run: node --run check
-        env:
-          CHROME_BIN: /usr/bin/google-chrome
+          path: node_modules/.cache/prettier
+          key: format-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: format-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      - run: node --run check:static
+
+  layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/render
+        with:
+          save: true
+      - run: npx run-p --node-run --continue-on-error probe:layout paste packages
+
+  accessibility:
+    runs-on: ubuntu-latest
+    strategy:
+      # Report the findings of every shard.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/render
+      - run: node tools/accessibility/index.mjs --shard ${{ matrix.shard }}/${{ strategy.job-total }}

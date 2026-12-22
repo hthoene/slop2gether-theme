@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { classes, lockedLinkProps, type ControlProps } from './control.js';
 import { Popover } from './popover.js';

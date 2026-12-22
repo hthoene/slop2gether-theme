@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, type CSSProperties, type KeyboardEvent } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { minutes, placeEvents, revealTime, type DayViewEvent } from './hour-grid.js';

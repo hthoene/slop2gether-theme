@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, type Ref } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { SegmentedControl } from './segmented-control.js';

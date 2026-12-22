@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   useTreeExpansion,

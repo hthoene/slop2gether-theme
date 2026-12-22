@@ -9,6 +9,7 @@ import {
   normalizeComponentName,
   suggestComponentNames,
 } from './component-names.mjs';
+import { findGuides } from './guides.mjs';
 import {
   formatStylesheetImports,
   stylesheetImporters,
@@ -50,9 +51,10 @@ function printUsage(print, command, usage, example, allowExamples) {
     print(`Usage: ${command} [--json] --linked-by <ComponentName>`);
     print('List components whose catalog entries link to this one and when to use them.');
     print(`Example: ${command} --linked-by Metric`);
-    print(`Usage: ${command} [--json] --spec <ComponentName>`);
-    print(`Example: ${command} --spec Button`);
-    print(`Usage: ${command} [--json] --example <html|react> <ComponentName>`);
+    print(`Usage: ${command} [--json] --spec [--for <html|react>] <ComponentName...>`);
+    print('Add --for to leave out sections and code for the other language.');
+    print(`Example: ${command} --spec --for react Button TextField`);
+    print(`Usage: ${command} [--json] --example <html|react> <ComponentName...>`);
     print(`Example: ${command} --example react Button`);
   } else {
     printTokenUsage(print, command);
@@ -83,6 +85,17 @@ function printTokenUsage(print, command) {
   print(`Example: ${command} --shared Button TextField`);
   print('Use --include-imports to follow direct and indirect imports and show sources.');
   print('Add --differences to keep tokens that differ between modes. This implies --theme.');
+}
+
+function readLanguage(args) {
+  const index = args.indexOf('--for');
+  if (index === -1) return;
+  const language = args.splice(index, 2)[1];
+  if (!['html', 'react'].includes(language) || !args.includes('--spec')) {
+    console.error('Use --for html or --for react with --spec and component names.');
+    process.exit(2);
+  }
+  return language;
 }
 
 function readCatalogFormat(args) {
@@ -221,6 +234,7 @@ function readQuery(command, usage, example, allowExamples = false) {
     const token = tokenName(names[0]);
     return { token, json, includeImports };
   }
+  const language = allowExamples ? readLanguage(args) : undefined;
   const format = allowExamples ? readCatalogFormat(args) : undefined;
   const { scope, lines } = allowExamples ? readCatalogSearch(args, format) : {};
   const tokenOptions = allowExamples ? {} : readTokenOptions(args);
@@ -246,7 +260,8 @@ function readQuery(command, usage, example, allowExamples = false) {
     process.exit(input ? 0 : 2);
   }
   const query = format || tokenOptions.byComponent ? input : lower;
-  return { query, json, format, scope, lines, ...tokenOptions };
+  const names = args.filter((arg) => arg !== '--json');
+  return { query, names, json, format, language, scope, lines, ...tokenOptions };
 }
 
 function printMatches(matches, json, noMatches, format) {
@@ -325,21 +340,55 @@ function catalogBacklinks(component, components, directory, json) {
   return matches;
 }
 
-function printCatalogEntry(component, markdown, format, json) {
-  const { name, spec } = component;
+// Leave out code and sections written for the other language. Shared rules stay.
+function markdownFor(markdown, language) {
+  if (!language) return markdown;
+  const otherCode = language === 'react' ? /^```(html|js)\b/ : /^```(tsx|ts)\b/;
+  const otherSection = language === 'react' ? /^#+ (plain )?html$/i : /^#+ react$/i;
+  const kept = [];
+  let skippedLevel = 0;
+  let inFence = false;
+  let skippedFence = false;
+  for (const line of markdown.split('\n')) {
+    if (line.startsWith('```')) {
+      inFence = !inFence;
+      if (inFence) skippedFence = otherCode.test(line);
+      if (!skippedFence && !skippedLevel) kept.push(line);
+      if (!inFence) skippedFence = false;
+      continue;
+    }
+    const level = inFence ? 0 : (/^#+(?= )/.exec(line)?.[0].length ?? 0);
+    if (level && (!skippedLevel || level <= skippedLevel)) {
+      skippedLevel = otherSection.test(line.trim()) ? level : 0;
+    }
+    if (!skippedLevel && !skippedFence) kept.push(line);
+  }
+  return (
+    kept
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trimEnd() + '\n'
+  );
+}
+
+function printCatalogEntries(entries, format, language, json) {
   if (format === 'markdown') {
-    if (json) console.log(JSON.stringify([{ ...component, markdown }]));
-    else process.stdout.write(markdown);
+    const texts = entries.map((entry) => markdownFor(entry.markdown, language));
+    if (json) {
+      console.log(JSON.stringify(entries.map((entry, i) => ({ ...entry, markdown: texts[i] }))));
+    } else process.stdout.write(texts.join('\n'));
     return;
   }
-  const examples = extractExamples(markdown)[format];
   const label = format === 'html' ? 'HTML' : 'React';
-  printMatches(
-    examples.length ? [{ ...component, examples }] : [],
-    json,
-    `No ${label} examples for ${name} in ${spec}.`,
-    (match) => match.examples.join('\n\n'),
-  );
+  const matches = [];
+  const missing = [];
+  for (const { markdown, ...component } of entries) {
+    const examples = extractExamples(markdown)[format];
+    if (examples.length) matches.push({ ...component, examples });
+    else missing.push(`No ${label} examples for ${component.name} in ${component.spec}.`);
+  }
+  if (matches.length && missing.length) console.error(missing.join('\n'));
+  printMatches(matches, json, missing.join('\n'), (match) => match.examples.join('\n\n'));
 }
 
 function resolveComponent(components, query, json, example) {
@@ -353,6 +402,23 @@ function resolveComponent(components, query, json, example) {
   return component;
 }
 
+// "data table" is one name, "Button TextField" are two.
+function resolveComponents(components, query, names, json) {
+  if (lookupComponent(components, query)) return [lookupComponent(components, query)];
+  if (names.length < 2) {
+    const component = resolveComponent(components, query, json, 'Button');
+    return component && [component];
+  }
+  const found = names.map((name) => lookupComponent(components, name));
+  const unknown = names.filter((_, index) => !found[index]);
+  if (!unknown.length) return [...new Set(found)];
+  const hints = unknown.map((name) =>
+    suggestComponentNames(normalizeComponentName(name), components),
+  );
+  const hint = hints.filter(Boolean).join(' ') || 'Search by purpose to find the exact name.';
+  printMatches([], json, `Unknown component: ${unknown.join(', ')}. ${hint}`);
+}
+
 function matchingLines({ text: source, line }, terms) {
   return source.split(/\r?\n/).flatMap((text, index) => {
     const lower = text.toLowerCase();
@@ -360,34 +426,77 @@ function matchingLines({ text: source, line }, terms) {
   });
 }
 
+const fillers = new Set(['a', 'an', 'and', 'for', 'in', 'of', 'or', 'the', 'to', 'with']);
+
+// Accept a plural or a word people write as one, such as "datepicker" for "date picker".
+function matchesTerm({ text, joined }, term) {
+  if (text.includes(term)) return true;
+  if (term.length > 3 && term.endsWith('s') && text.includes(term.slice(0, -1))) return true;
+  return term.length > 5 && joined.some((name) => name.includes(term));
+}
+
+function startsWord(text, term) {
+  return (` ${text}`.match(/[\s.“(/-]\S*/g) ?? []).some((word) => word.slice(1).startsWith(term));
+}
+
+function closestComponents(fields, terms) {
+  const weights = terms.map((term) => {
+    const count = fields.filter(({ text }) => startsWord(text, term)).length;
+    return count ? 1 / count : 0;
+  });
+  return fields
+    .map(({ component, text }) => ({
+      component,
+      score: weights.reduce((sum, weight, i) => sum + (startsWord(text, terms[i]) ? weight : 0), 0),
+    }))
+    .filter(({ score }) => score)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 6)
+    .map(({ component }) => component);
+}
+
 function searchComponents(components, input, catalogDirectory, scope, lines) {
   const byProps = scope ? undefined : lookupPropsComponent(components, input);
   const query = byProps?.name.toLowerCase() ?? input;
-  const terms = query.split(/\s+/);
+  const words = query.split(/\s+/);
+  const meaningful = words.filter((word) => !fillers.has(word));
+  const terms = scope || !meaningful.length ? words : meaningful;
+  const stems = terms.map((term) => (term.length > 3 ? term.replace(/s$/, '') : term));
   const target = normalizeComponentName(query);
   const codeOnly = scope === 'html' || scope === 'react';
 
-  function rank({ name, aliases }) {
+  function rank({ name, aliases = [], useWhen }) {
     const lower = name.toLowerCase();
     if (lower === target) return 0;
-    if (terms.every((term) => lower.includes(term))) return 1;
-    return aliases?.some((alias) => normalizeComponentName(alias) === target) ? 2 : 3;
+    const parts = name.replace(/\B(?=[A-Z])/g, ' ').toLowerCase();
+    if (stems.every((term) => startsWord(parts, term))) return 1;
+    const names = aliases.map(normalizeComponentName);
+    if (names.some((alias) => alias === target || `${alias}s` === target)) return 2;
+    const text = [...aliases, useWhen].join(' ').toLowerCase();
+    return stems.every((term) => startsWord(text, term)) ? 3 : 4;
   }
 
-  return components
-    .flatMap((component) => {
-      const { name, aliases = [], selector, useWhen, spec } = component;
-      const markdown = scope ? readFileSync(join(catalogDirectory, spec), 'utf8') : '';
-      const blocks = codeOnly
-        ? exampleBlocks(markdown).filter(({ format }) => format === scope)
-        : [{ text: markdown, line: 1 }];
-      const fields = codeOnly ? [] : [name, selector, useWhen, ...aliases];
-      const text = [...fields, ...blocks.map((block) => block.text)].join(' ').toLowerCase();
-      if (!terms.every((term) => text.includes(term))) return [];
-      if (!lines) return component;
-      return { ...component, lines: blocks.flatMap((block) => matchingLines(block, terms)) };
-    })
+  const fields = components.map((component) => {
+    const { name, aliases = [], selector, useWhen, spec } = component;
+    const markdown = scope ? readFileSync(join(catalogDirectory, spec), 'utf8') : '';
+    const blocks = codeOnly
+      ? exampleBlocks(markdown).filter(({ format }) => format === scope)
+      : [{ text: markdown, line: 1 }];
+    const names = codeOnly ? [] : [name, selector, useWhen, ...aliases];
+    const text = [...names, ...blocks.map((block) => block.text)].join(' ').toLowerCase();
+    const joined = codeOnly ? [] : [name, ...aliases].map(normalizeComponentName);
+    return { component, blocks, text, joined };
+  });
+  const matches = fields
+    .filter((field) => terms.every((term) => matchesTerm(field, term)))
+    .map(({ component, blocks }) =>
+      lines
+        ? { ...component, lines: blocks.flatMap((block) => matchingLines(block, terms)) }
+        : component,
+    )
     .sort((a, b) => rank(a) - rank(b));
+  if (matches.length || scope) return { matches };
+  return { matches: closestComponents(fields, terms), closest: true };
 }
 
 function tokenName(query) {
@@ -422,15 +531,23 @@ function searchByToken(components, directory, token, includeImports) {
 }
 
 export function findComponent(command, components, catalog, root = '.') {
-  const { query, json, format, scope, lines, list, token, includeImports } = readQuery(
-    command,
-    'name or purpose',
-    'choose several',
-    true,
-  );
+  const { query, names, json, format, language, scope, lines, list, token, includeImports } =
+    readQuery(command, 'name or purpose', 'choose several', true);
 
   function describe({ name, selector, spec, useWhen, lines, sources }) {
     return { name, selector, spec: join(catalog, spec), useWhen, lines, sources };
+  }
+
+  if (['markdown', 'html', 'react'].includes(format)) {
+    const entries = [];
+    for (const component of resolveComponents(components, query, names, json) ?? []) {
+      const entry = describe(component);
+      const markdown = readCatalogMarkdown(entry, json, root);
+      if (markdown === undefined) return;
+      entries.push({ ...entry, markdown });
+    }
+    if (entries.length) printCatalogEntries(entries, format, language, json);
+    return;
   }
 
   if (format) {
@@ -455,13 +572,9 @@ export function findComponent(command, components, catalog, root = '.') {
     const entry = describe(component);
     const markdown = readCatalogMarkdown(entry, json, root);
     if (markdown === undefined) return;
-    if (format === 'related') {
-      const matches = relatedComponents(markdown, component, components);
-      const hint = `No related components for ${entry.name}.`;
-      printMatches(matches.map(describe), json, hint, formatComponent);
-    } else {
-      printCatalogEntry(entry, markdown, format, json);
-    }
+    const related = relatedComponents(markdown, component, components);
+    const hint = `No related components for ${entry.name}.`;
+    printMatches(related.map(describe), json, hint, formatComponent);
     return;
   }
 
@@ -470,9 +583,19 @@ export function findComponent(command, components, catalog, root = '.') {
   if (token) {
     ({ matches, hint } = searchByToken(components, join(root, catalog), token, includeImports));
   } else if (!list) {
-    matches = searchComponents(components, query, join(root, catalog), scope, lines);
+    const found = searchComponents(components, query, join(root, catalog), scope, lines);
+    matches = found.matches;
+    const terms = query.split(/\s+/).filter((term) => !fillers.has(term));
+    const topics = scope || !terms.length ? [] : findGuides(terms);
+    for (const { title, path } of topics) {
+      console.error(`Guide: ${title}\t${join(catalog, path)}`);
+    }
+    if (found.closest && topics.length) return json ? console.log('[]') : undefined;
+    if (found.closest && matches.length) {
+      console.error('No component matches every word. These come closest:');
+    }
   }
-  printMatches(matches.map(describe), json, hint, formatComponent);
+  printMatches(matches.map(describe), json, hint, list ? formatListItem : formatComponent);
 }
 
 function formatSources(sources) {
@@ -482,6 +605,11 @@ function formatSources(sources) {
       return `${prefix}${component} (${relation})`;
     })
     .join(', ');
+}
+
+// Keep the whole catalog short enough to read in one go. --json has every field.
+function formatListItem({ name, useWhen }) {
+  return `${name}\t${useWhen.split(/(?<=[.!?]) (?=[A-Z])/)[0]}`;
 }
 
 function formatComponent({ name, selector, spec, useWhen, lines = [], sources }) {

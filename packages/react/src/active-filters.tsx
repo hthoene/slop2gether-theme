@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, type RefObject, useRef } from 'react';
 import { useFilterDisclosure, type FilterDisclosureOptions } from './filter-disclosure.js';
 import { classes, type ControlProps } from './control.js';

@@ -297,7 +297,7 @@ export const treadleStyles = `
       flex-wrap: nowrap;
       margin: var(--s2g-space-2);
     }
-    .treadle-areas > * {
+    .treadle-window .treadle-areas > * {
       flex: 1 1 auto;
       padding-inline: var(--s2g-space-1);
       white-space: nowrap;

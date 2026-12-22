@@ -1,0 +1,210 @@
+# Search components and tokens
+
+Run these commands from the project that installed `@slop2gether/theme`. Both searches use
+only the local package and match all query words regardless of case.
+The component search accepts plurals and skips words such as “with”. If no component matches every
+word, it prints the closest ones and says so on stderr. Questions about the theme itself, such as
+`dark mode`, point to the matching guide, also on stderr.
+
+```sh
+npm exec --offline -- s2g-find-component --list
+npm exec --offline -- s2g-find-component choose several
+npm exec --offline -- s2g-find-component --full-text --lines maxVisible
+npm exec --offline -- s2g-find-component --code html --lines s2g-tag-input data-editing
+npm exec --offline -- s2g-find-component --code react --lines ArticleTags maxVisible --json
+npm exec --offline -- s2g-find-token --list
+npm exec --offline -- s2g-find-token --differences accent
+npm exec --offline -- s2g-find-token --values "var(--s2g-accent)"
+```
+
+- Use `s2g-find-component --list` to see every component and the first sentence of its purpose in
+  catalog order. `--json` has the full purpose, selector and path.
+  Or search by name, alias, CSS selector or purpose. Try `modal` for Dialog or `color picker`
+  for ColorField. Add `--full-text` to include the full Markdown entries and code examples.
+  Use `--code html` or `--code react` to search only HTML or React (TSX) examples. All words
+  must occur in the selected code for one component, even if they span several blocks.
+  Each matching component appears once. Use `--spec` with a matching name to read its entry.
+- Use `s2g-find-token --list` to see every public theme variable in declaration order.
+  Or search by name with or without the `--s2g-` prefix. Results show shared and mode-specific
+  defaults and any conditions that apply. Use `--component` for component-specific variables.
+
+Add `--json` after either command name to get a JSON array in the same order as the text results.
+Each component has `name`, `selector`, `spec` (relative to the working directory) and `useWhen`.
+Add `--lines` to `--full-text` or `--code` to include a `lines` array of `{ line, text }` objects.
+Line numbers start at 1 in the Markdown file. Each searched line containing any term appears
+once in file order. With `--full-text`, matches found only in component metadata have an empty array.
+
+Each token has a `name` and a `values` array. Each value includes its `scope` (`Shared`, `Keynote`
+or `Daylight`), a `conditions` array of enclosing CSS at-rules and the CSS `value`.
+
+Use `--help` for usage. The exit code is 0 for matches or help, 1 for no matches and 2
+for invalid arguments or a missing required query. With no matches, JSON mode prints `[]`
+and sends the hint to stderr.
+
+## Identify a component
+
+For `--spec`, `--example`, `--related`, `--linked-by`, `--imports`, `--imported-by`, `--component`, `--shared` and
+`s2g-component-imports`, use a catalog name, a unique CSS class (with or without the dot) or an
+exact CSS or React import path. For example, these commands all select `TextField`.
+
+```sh
+npm exec --offline -- s2g-find-component --spec @slop2gether/react/text-field
+npm exec --offline -- s2g-find-token --component @slop2gether/theme/components/text-field.css
+npm exec --offline -- s2g-component-imports .s2g-text-field
+```
+
+Paths are case-sensitive and must match a component in the catalog. Package roots, shared
+stylesheets such as `base.css` and local file paths do not identify a component.
+
+## Find components that use a CSS variable
+
+Pass one public variable name to `--token`, with or without the `--s2g-` prefix.
+
+```sh
+npm exec --offline -- s2g-find-component --token --s2g-surface
+npm exec --offline -- s2g-find-component --json --token card-background
+npm exec --offline -- s2g-find-component --token divider-color --include-imports
+```
+
+Results follow catalog order and match the full name of a theme token or documented component
+variable. By default, only declarations and `var()` references in each component's own stylesheet
+count, including nested fallbacks. To trace an indirect dependency such
+as Button’s `--s2g-primary`, first find references to the accent with
+`s2g-find-token --values "var(--s2g-accent)"`, then search for `--token --s2g-primary`.
+
+Add `--include-imports` to include components that load a matching stylesheet. Each result appears
+once. The last column lists every matching source, also available in JSON as `sources` with
+`component` and `relation` fields. For example, Divider uses `--s2g-divider-color` itself (`self`),
+ActionMenu imports Divider (`direct`) and PageHeader loads it through ActionMenu (`indirect`).
+
+## Find the defaults for a component
+
+Pass one catalog name to list the public variables used in that component's own stylesheet.
+
+```sh
+npm exec --offline -- s2g-find-token --component Card
+npm exec --offline -- s2g-find-token --component Card --s2g-card-background
+npm exec --offline -- s2g-find-token --json --component Card --local padding space
+npm exec --offline -- s2g-find-token --component Card --theme surface raised
+npm exec --offline -- s2g-find-token --component Card --differences --json
+npm exec --offline -- s2g-find-token --component PageHeader --include-imports --local
+```
+
+Add words after the component name to filter by variable name or CSS default, as in the
+gallery. Every word must match somewhere in the same variable's name or values. For example,
+`padding space` finds `--s2g-card-padding` because its default is `var(--s2g-space-4)`.
+Each match keeps all its defaults and its position in the original order.
+
+By default, the command lists both groups in this order. Choose one flag to narrow the results.
+
+- `--local` lists documented component variables, including inputs without a CSS default.
+  For example, `--s2g-card-background` defaults to `var(--s2g-surface-raised)`.
+- `--theme` lists shared and mode-specific tokens referenced in the component's stylesheet.
+  The `--s2g-surface-raised` result gives the color in each mode.
+
+Add `--include-imports` to search the selected component and all components its CSS imports.
+Each variable appears once, with all contributing components in the last column. JSON adds a
+`sources` array with a `component` name and a `relation` for each source. For PageHeader, these
+include PageHeader (`self`), ActionMenu (`direct`) and Divider (`indirect`). Direct imports take
+precedence when a component loads through multiple paths. The same filters apply across imports.
+
+Use `--differences` to keep only referenced theme tokens whose declared CSS values
+differ between Keynote and Daylight. It implies `--theme` and cannot be combined with `--local`.
+As with any component search, words match both names and values automatically.
+
+For local variables, `scope` is the component name and `conditions` can include nested selectors.
+Values preserve CSS declarations and `var()` fallbacks. An input without a CSS default has an
+empty `values` array. Unknown components and components with no variables return exit code 1.
+
+## Find theme tokens shared by several components
+
+Pass at least two distinct components to `--shared`, one argument per component. Quote names
+with spaces. Results include only theme tokens used by every component, in theme declaration
+order with all defaults. Add `--differences` to keep only tokens that differ between modes.
+
+```sh
+npm exec --offline -- s2g-find-token --shared Button TextField
+npm exec --offline -- s2g-find-token --shared PageHeader Button Divider --include-imports --json
+```
+
+With `--include-imports`, each component also counts its direct and indirect CSS imports.
+Each entry in `sources` adds `forComponent` to identify the requested component. For example,
+Divider can be an indirect source for PageHeader and a direct match in its own stylesheet.
+
+## Inspect imported stylesheets
+
+Use `--imports` with a component name or a unique CSS class to follow local `@import` rules
+in the installed component stylesheets.
+
+```sh
+npm exec --offline -- s2g-find-component --imports PageHeader
+npm exec --offline -- s2g-find-component --imports .s2g-page-header --json
+```
+
+PageHeader imports ActionMenu directly and Button through ActionMenu. With `--json`, the
+component result includes its own `stylesheet` and two arrays of package-relative paths,
+`direct` and `indirect`. Each imported file appears once, with direct imports taking precedence.
+A component without imports returns two empty arrays.
+
+Run `npm exec --offline -- s2g-find-component --imported-by Button` to see which components
+load Button's stylesheet. With `--json`, `direct` and `indirect` contain component names
+such as `ActionMenu` and `PageHeader`, respectively. Each name appears once, with direct
+imports taking precedence.
+
+## Find related components
+
+Run `npm exec --offline -- s2g-find-component --related Metric` to see when to use
+DescriptionList, Sparkline and FormattedNumber. The search follows only direct links in the
+catalog entry's prose. Each other component appears once, in order of first mention, even if
+several links point to different sections of its entry.
+
+Run `npm exec --offline -- s2g-find-component --linked-by Metric` to find entries that link
+directly to Metric, including FormattedNumber and Sparkline. Each appears once in catalog
+order. Both commands include the component's purpose in the `useWhen` field with `--json`.
+
+## Read a complete catalog entry
+
+Pass one or more catalog names to `--spec` to print the full Markdown, including rules and examples.
+Names ignore case, spaces and hyphens. Add `--for react` or `--for html` to leave out sections and
+code for the other language.
+
+```sh
+npm exec --offline -- s2g-find-component --spec --for react Button TextField
+npm exec --offline -- s2g-find-component --json --spec data-table
+```
+
+With `--json`, each component in the result array includes its text in `markdown`.
+The `spec` field still gives the file path.
+
+## Read code examples offline
+
+Pass one or more component names and choose HTML or React (TSX).
+
+```sh
+npm exec --offline -- s2g-find-component --example html Button
+npm exec --offline -- s2g-find-component --example react DataTable --json
+```
+
+The command prints all matching code blocks in catalog order, separated by a blank line.
+With `--json`, the component result includes an `examples` array of code strings.
+An unknown name or missing example returns exit code 1 with a message on stderr and
+`[]` in JSON mode. An invalid format or missing name returns exit code 2.
+
+## Generate CSS and React imports
+
+Pass each component as a separate argument. Name matching ignores case, hyphens and whitespace,
+so `TextField`, `textfield`, `text-field` and `"text field"` all select the same component.
+
+```sh
+npm exec --offline -- s2g-component-imports Button TextField
+npm exec --offline -- s2g-component-imports --css --no-base Button TextField
+npm exec --offline -- s2g-component-imports --json Button TextField
+```
+
+Copy the first block into your stylesheet and the second into your React module. The command
+lists each selected component once in catalog order and includes the base stylesheet by default.
+If your project already loads `base.css`, use `--no-base` to omit that import from the CSS block.
+Use `--css` for the stylesheet imports alone or `--react` for the module imports alone.
+Use `--html` for stylesheet links and an import map on a page without a bundler.
+With `--json`, the object contains only the requested keys (`css` and `react` by default).
+Unknown names are listed on stderr with exit code 1 and no partial output.

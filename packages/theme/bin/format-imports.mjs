@@ -17,3 +17,12 @@ export function formatComponentImports(components, includeBase = true, includePr
   }
   return { css: css.join('\n'), react: react.join('\n') };
 }
+
+/** Stylesheet links and the import map that plain pages need for the package's scripts. */
+export function formatHtmlImports(components, root, includeBase = true) {
+  const files = components.map(({ spec }) => `components/${spec.replace(/\.md$/, '')}.css`);
+  if (includeBase) files.unshift('base.css');
+  const links = files.map((file) => `<link rel="stylesheet" href="${root}${file}" />`);
+  const map = JSON.stringify({ imports: { '@slop2gether/theme/': root } });
+  return [...links, `<script type="importmap">${map}</script>`].join('\n');
+}

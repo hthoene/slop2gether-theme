@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { getRangeSliderBounds } from '@slop2gether/theme/components/range-slider.mjs';
 import { classes, type ControlProps } from './control.js';

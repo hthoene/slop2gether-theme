@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useState, type ReactNode } from 'react';
 import { Checkbox } from './checkbox.js';
 import { classes, type ControlProps } from './control.js';

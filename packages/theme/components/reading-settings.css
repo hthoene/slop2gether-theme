@@ -18,7 +18,7 @@
     }
 
     @container s2g-reading-settings (inline-size >= 14rem) {
-      grid-template-columns: 6.5em minmax(0, 1fr) 3em;
+      grid-template-columns: 7.25em minmax(0, 1fr) 3em;
 
       & > span:nth-child(2) {
         grid-column: 3;

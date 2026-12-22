@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
 import { day, dependencies, type Task } from './gantt-dependencies.js';

@@ -1,3 +1,5 @@
+'use client';
+
 import { useLayoutEffect, useState, type RefObject } from 'react';
 import type { CanvasMode } from './node-canvas.js';
 import type { Point, Pull } from './node-drag.js';

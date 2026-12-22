@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { useLocale, useTexts } from './language.js';
@@ -9,7 +11,8 @@ export const activityTimelineTexts = {
 export type ActivityTimelineItem = {
   id: string;
   dateTime: string;
-  time: string;
+  /** Replaces the formatted date and time. Not used with `groupByDay`. */
+  time?: string;
   event: ReactNode;
   details?: ReactNode;
   isNew?: boolean;
@@ -90,6 +93,11 @@ export const ActivityTimeline = forwardRef<HTMLOListElement, ActivityTimelinePro
     const texts = useTexts('ActivityTimeline', activityTimelineTexts, { newLabel });
     const locale = useLocale(ownLocale);
     if (!items.length) return null;
+    const instant = new Intl.DateTimeFormat(locale, {
+      timeZone,
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
 
     return (
       <ol
@@ -101,7 +109,13 @@ export const ActivityTimeline = forwardRef<HTMLOListElement, ActivityTimelinePro
       >
         {groupByDay
           ? renderDays(items, texts.newLabel, headingAs, locale, timeZone)
-          : renderEvents(items, texts.newLabel)}
+          : renderEvents(
+              items.map((item) => ({
+                ...item,
+                time: item.time ?? instant.format(new Date(item.dateTime)),
+              })),
+              texts.newLabel,
+            )}
       </ol>
     );
   },

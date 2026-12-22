@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, useState } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { NumberField } from './number-field.js';

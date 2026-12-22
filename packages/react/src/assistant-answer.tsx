@@ -1,3 +1,5 @@
+'use client';
+
 import { createElement, forwardRef, Fragment, useMemo, type ReactNode } from 'react';
 import {
   citedSources,

@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { calendarMonth } from '@slop2gether/theme/components/calendar.mjs';
 import { nextStay, type Stay } from '@slop2gether/theme/components/night-availability.mjs';
