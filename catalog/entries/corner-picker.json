@@ -1,0 +1,6 @@
+{
+  "name": "CornerPicker",
+  "useWhen": "Mark four document corners on a photo for a perspective crop using drag handles, buttons or arrow keys.",
+  "selector": ".s2g-corner-picker",
+  "spec": "corner-picker.md"
+}

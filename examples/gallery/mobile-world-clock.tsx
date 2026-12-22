@@ -3,6 +3,7 @@ import {
   DateField,
   FormField,
   FormGroup,
+  NumberField,
   SegmentedControl,
   Select,
   TimeField,
@@ -38,6 +39,7 @@ const styles = `
     margin-block: var(--s2g-space-4);
   }
   .nightjar [data-schedule] > :first-child,
+  .nightjar [data-schedule] > :last-child,
   .nightjar [data-schedule] > fieldset {
     grid-column: 1 / -1;
   }
@@ -52,7 +54,13 @@ export function MobileWorldClock() {
   const [zone, setZone] = useState('UTC');
   const [choice, setChoice] = useState<number>();
   const [date, setDate] = useState('2027-03-19');
-  const [time, setTime] = useState('19:30');
+  const [time, setTime] = useState('18:15');
+  const [duration, setDuration] = useState('45');
+  const minutes = Number(duration);
+  const durationError =
+    Number.isInteger(minutes) && minutes >= 1 && minutes <= 1440
+      ? ''
+      : 'Enter a whole number from 1 to 1440 minutes.';
   const dateError = date ? getDateLimits({}).error(date) : 'Enter a soundcheck date.';
   const timeError = time ? getTimeError(time, {}) : 'Enter a time, such as 19:30.';
   const { matches, error } =
@@ -97,7 +105,7 @@ export function MobileWorldClock() {
             }}
           />
         </FormField>
-        <FormField label="Time" error={timeError || error} aria-live="polite">
+        <FormField label="Start time" error={timeError || error} aria-live="polite">
           <TimeField
             required
             value={time}
@@ -121,12 +129,24 @@ export function MobileWorldClock() {
             />
           </FormGroup>
         )}
+        <FormField label="Duration (minutes)" error={durationError} aria-live="polite">
+          <NumberField
+            required
+            min={1}
+            max={1440}
+            value={duration}
+            decreaseLabel="Decrease duration"
+            increaseLabel="Increase duration"
+            onChange={(event) => setDuration(event.currentTarget.value)}
+          />
+        </FormField>
       </div>
       <div aria-live="polite" aria-atomic="true">
-        {instant !== undefined && (
+        {instant !== undefined && !durationError && (
           <WorldClock
             label="Local soundcheck times"
             value={instant}
+            durationMinutes={minutes}
             referenceTimeZone={zone}
             places={studios}
           />

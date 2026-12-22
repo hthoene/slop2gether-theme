@@ -1,6 +1,6 @@
 {
   "name": "WorldClock",
-  "useWhen": "Compare a meeting across time zones with local times, UTC offsets and calendar dates for each city.",
+  "useWhen": "Compare an instant or a meeting duration across time zones with local start and end times, UTC offsets and dates for each city.",
   "selector": ".s2g-world-clock",
   "spec": "world-clock.md"
 }

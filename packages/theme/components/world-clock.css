@@ -44,4 +44,27 @@
     color: var(--s2g-text);
     font-weight: var(--s2g-weight-semibold);
   }
+
+  &:has(dd > bdi) {
+    container-type: inline-size;
+
+    & > div {
+      grid-template-columns: minmax(0, 1fr) fit-content(58%);
+    }
+
+    & dd {
+      font-size: var(
+        --s2g-world-clock-size,
+        clamp(var(--s2g-font-size-lg), 7cqi, var(--s2g-font-size-xl))
+      );
+    }
+
+    & dd strong {
+      display: block;
+    }
+
+    & time {
+      white-space: nowrap;
+    }
+  }
 }

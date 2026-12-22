@@ -30,6 +30,7 @@ import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MobileAddressBook } from './mobile-address-book';
 import { MobileAudioPlayer } from './mobile-audio-player';
 import { MobileBillSplitter } from './mobile-bill-splitter';
+import { MobileDocumentScanner } from './mobile-document-scanner';
 import { MobileInbox } from './mobile-inbox';
 import { MobileMessenger } from './mobile-messenger';
 import { MobilePhotoEditor } from './mobile-photo-editor';
@@ -46,6 +47,7 @@ import { PosterEditor } from './poster-editor';
 import { PresentationEditor } from './presentation-editor';
 import { PageNotFoundDemo } from './page-not-found';
 import { PortfolioPage } from './portfolio-page';
+import { ReedbankPool } from './reedbank-pool';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
@@ -330,6 +332,20 @@ const templateCards = [
     render: () => <EventWebsite embedded />,
   },
   {
+    name: 'Reedbank Pool',
+    group: 'Templates',
+    id: 'example-reedbank-pool',
+    fullWidth: true,
+    selector:
+      'ReedbankPool SiteHeader Hero Section Heatmap SiteFooter swimming website opening hours ' +
+      'admission prices occupancy quiet times directions',
+    useWhen: 'Plan a swim, check entry prices and find quieter hours across the week.',
+    icon:
+      'M6 14V5a2 2 0 0 1 4 0 M14 14V5a2 2 0 0 1 4 0 M6 8h8 M6 12h8 ' +
+      'M2 16q2-2 5 0t5 0 5 0 5 0 M2 20q2-2 5 0t5 0 5 0 5 0',
+    render: () => <ReedbankPool embedded />,
+  },
+  {
     name: 'Portfolio page',
     group: 'Templates',
     id: 'example-portfolio-page',
@@ -457,6 +473,20 @@ const templateCards = [
     render: MobileBillSplitter,
   },
   {
+    name: 'Mobile document scanner',
+    group: 'Templates',
+    id: 'example-mobile-document-scanner',
+    fullWidth: true,
+    selector:
+      'MobileDocumentScanner smartphone Spindle Cycle Works repair receipt perspective crop ' +
+      'portrait landscape CornerPicker FileInput Button Notice',
+    useWhen:
+      'Open a photo on your device or try the workshop receipt. ' +
+      'Adjust four corners and preview the straightened page without uploading it.',
+    icon: 'M8 3H3v5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M8 7h8v10H8Z M6 12h12',
+    render: MobileDocumentScanner,
+  },
+  {
     name: 'Mobile inbox',
     group: 'Templates',
     id: 'example-mobile-inbox',
@@ -511,10 +541,12 @@ const templateCards = [
     id: 'example-mobile-stopwatch',
     fullWidth: true,
     selector:
-      'MobileStopwatch smartphone Bendline track training running timer split history LapTimes Button Dialog',
+      'MobileStopwatch smartphone Bendline track training running timer split history compare runs ' +
+      'LapTimes Button Dialog',
     useWhen:
       'Start a track session and tap Lap at each crossing. Compare each split with a lap target. ' +
-      'Pause to save a run in this browser. Open a saved run to review its laps and target or delete it.',
+      'Pause to save a run in this browser. Compare two runs by lap and total time, ' +
+      'or open one to review its target or delete it.',
     onReset: resetRuns,
     icon: 'M9 2h6m-3 0v3m6 2 2-2M12 9v5l3 2M21 14a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
     render: MobileStopwatch,
@@ -555,10 +587,10 @@ const templateCards = [
     fullWidth: true,
     selector:
       'MobileWorldClock smartphone Nightjar Radio meeting time zones daylight saving ' +
-      'WorldClock FormField Select DateField TimeField SegmentedControl',
+      'WorldClock FormField Select DateField TimeField NumberField SegmentedControl',
     useWhen:
-      'Set a soundcheck in UTC or a studio’s local time and compare all five studios. ' +
-      'Switch studios to see the same soundcheck in another time zone.',
+      'Set a soundcheck start and duration in UTC or a studio’s local time. ' +
+      'Compare start and end times, date changes and UTC offsets across five studios.',
     icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18 M12 7v5l4 2',
     render: MobileWorldClock,
   },
