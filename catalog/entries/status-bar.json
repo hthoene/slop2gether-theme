@@ -1,0 +1,6 @@
+{
+  "name": "StatusBar",
+  "useWhen": "Show document status, background activity, the current selection and zoom at the edge of an editor workspace.",
+  "selector": ".s2g-status-bar",
+  "spec": "status-bar.md"
+}
