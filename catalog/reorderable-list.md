@@ -150,6 +150,9 @@ export function SectionOrder() {
 }
 ```
 
+Use `renderLabel(item, index)` to place custom inline content or actions inside the label span.
+Keep a plain text `label` for move controls and announcements. The index is zero-based.
+
 Set `fixed: true` to keep an item at its current index. The row shows “Fixed position” instead of
 move controls. Set `fixedLabel` on the list to translate that text. In this example, moving Studio
 news down takes it from position 1 to 3 while Workshops stays at 2.
