@@ -53,18 +53,26 @@ For optional [sortable headings](data-table.md#optional-column-sorting), sort ea
 of siblings independently, including the top level. Move each row with its descendants
 and keep the same branches open. Set `aria-sort` only on the active column header.
 
+For optional branch selection, span the first column heading across two columns with
+`colspan="2"`. Prepend a `td.s2g-table-selection` with a label wrapping a named
+[Checkbox](checkbox.md) to each body row. Set its native `indeterminate` property when
+some, but not all, leaves below the row are checked. Include collapsed descendants.
+
 ## React
 
 ```tsx
+import { useState } from 'react';
 import { TreeTable } from '@slop2gether/react/tree-table';
 
 export function SoundArchive() {
+  const [selectedLeafIds, setSelectedLeafIds] = useState(new Set<string>());
   return (
     <TreeTable
       caption="Glass Reef sound archive"
       rowHeading="Folder"
       sortableRowHeading
       columns={[{ id: 'files', label: 'Files', numeric: true, sortable: true }]}
+      selection={{ selectedLeafIds, onSelectionChange: setSelectedLeafIds }}
       defaultExpandedIds={['sound']}
       items={[
         {
@@ -97,6 +105,15 @@ export function SoundArchive() {
   directly from `cells.files`. Equal values retain their original order.
 - Start with `defaultExpandedIds` or control the open branches with `expandedIds`
   and `onExpansionChange(nextSet)`. Use `aria-disabled="true"` to lock the current view.
+- Omit `selection` for a table without checkboxes. With selection enabled, Tab to a
+  checkbox and press Space, click or tap to toggle a row independently of expansion.
+  A partial check selects the remaining leaves. A full check clears that branch.
+  Both sorting and folding preserve the selection.
+- Store only IDs of rows without children in `selection.selectedLeafIds`. The table derives
+  parent states from those leaves and sends a new Set to `selection.onSelectionChange`.
+  For a live totals row, pass `selection.summary` with a `label` and `cells` keyed by
+  column ID. Sum the selected leaves once, excluding parent totals. If a folder also
+  contains loose files, represent them as a separate leaf.
 - Tab between branch buttons. Click, tap or press Enter or Space to toggle.
   Up and Down move between visible buttons, Home and End reach the first and last.
   Right opens a branch. Left closes it or focuses its parent when already closed.

@@ -1,6 +1,6 @@
 {
   "name": "TreeTable",
-  "useWhen": "Compare nested rows with parent totals and optionally sort siblings by name or value, such as folder sizes and file counts in a project archive.",
+  "useWhen": "Compare nested rows, sort siblings by name or value and optionally select whole branches or individual leaves to total folder sizes and file counts.",
   "selector": ".s2g-tree-table",
   "spec": "tree-table.md"
 }
