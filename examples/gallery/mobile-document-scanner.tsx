@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import {
   Button,
   CornerPicker,
@@ -221,13 +221,59 @@ function ScanEditor({
           </Button>
         )}
         <Button
-          variant="primary"
+          variant={preview ? 'secondary' : 'primary'}
           aria-disabled={!isValidPage(corners)}
           onClick={() => setPreview(!preview)}
         >
           {preview ? 'Adjust corners' : 'Preview scan'}
         </Button>
+        {preview && (
+          <ScanDownload result={result} filename={image ? 'scan.png' : 'spindle-repair-0418.png'} />
+        )}
       </div>
+    </>
+  );
+}
+
+function ScanDownload({
+  result,
+  filename,
+}: {
+  result: RefObject<HTMLCanvasElement | null>;
+  filename: string;
+}) {
+  const [status, setStatus] = useState<'encoding' | 'error'>();
+  const encoding = status === 'encoding';
+
+  function download() {
+    const canvas = result.current;
+    if (!canvas) return;
+    setStatus('encoding');
+    canvas.toBlob((blob) => {
+      if (canvas !== result.current) return;
+      if (!blob) {
+        setStatus('error');
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      setStatus(undefined);
+    }, 'image/png');
+  }
+
+  return (
+    <>
+      <Button variant="primary" aria-busy={encoding} aria-disabled={encoding} onClick={download}>
+        Download PNG
+      </Button>
+      {status === 'error' && (
+        <Notice role="alert" variant="error" label="Couldn’t create the PNG">
+          Your scan is unchanged. Try downloading it again.
+        </Notice>
+      )}
     </>
   );
 }
