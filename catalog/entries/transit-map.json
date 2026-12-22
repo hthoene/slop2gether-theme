@@ -1,0 +1,6 @@
+{
+  "name": "TransitMap",
+  "useWhen": "Trace transit lines, see where they connect and choose a stop on a schematic network map.",
+  "selector": ".s2g-transit-map",
+  "spec": "transit-map.md"
+}

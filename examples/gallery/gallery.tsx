@@ -472,11 +472,11 @@ const templateCards = [
     fullWidth: true,
     selector:
       'MobileTransit smartphone Brinewick bus tram ferry timetable connections transfers stops delays cancellations ' +
-      'DepartureBoard JourneyTimeline MobileNavigationStack FormField DateField TimeField SegmentedControl ' +
-      'Select Stack IconButton Button Typography',
+      'TransitMap DepartureBoard JourneyTimeline MobileNavigationStack FormField DateField TimeField ' +
+      'SegmentedControl Select Stack IconButton Button Typography',
     useWhen:
       'Find Brinewick trips by expected departure or arrival, including time to change. ' +
-      'Open Departures to check delays, cancellations and onward stops.',
+      'Choose a stop on the map for departures, delays, cancellations and onward stops.',
     icon: 'M5 17V6Q5 3 8 3h8q3 0 3 3v11H5z M5 11h14 M8 14h1 M15 14h1 M8 17l-3 4 M16 17l3 4',
     render: MobileTransit,
   },
