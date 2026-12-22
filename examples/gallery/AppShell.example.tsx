@@ -99,7 +99,14 @@ function AppShellDemo() {
                   {name}
                 </Button>
               ))}
-              {!matches.length && <EmptyState compact headingAs="h4" heading="No boat matches" />}
+              {!matches.length && (
+                <EmptyState
+                  compact
+                  headingAs="h4"
+                  heading="No boat matches"
+                  description="Search by boat name or work."
+                />
+              )}
             </Stack>
             <Stack>
               <strong>{boat.name}</strong>
