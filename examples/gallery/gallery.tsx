@@ -33,6 +33,7 @@ import { MobileInbox } from './mobile-inbox';
 import { MobileMessenger } from './mobile-messenger';
 import { MobilePhotoEditor } from './mobile-photo-editor';
 import { MobileTransit } from './mobile-transit';
+import { MobileWeather } from './mobile-weather';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
 import { PosterEditor } from './poster-editor';
@@ -482,6 +483,20 @@ const templateCards = [
       'Check access on the map or choose a stop for departures, delays and cancellations.',
     icon: 'M5 17V6Q5 3 8 3h8q3 0 3 3v11H5z M5 11h14 M8 14h1 M15 14h1 M8 17l-3 4 M16 17l3 4',
     render: MobileTransit,
+  },
+  {
+    name: 'Mobile weather',
+    group: 'Templates',
+    id: 'example-mobile-weather',
+    fullWidth: true,
+    selector:
+      'MobileWeather smartphone Gullmere Bay weekly forecast rain wind temperature ' +
+      'HourlyForecast SegmentedControl Stack Typography',
+    useWhen:
+      'Choose a day for a coastal walk. Compare rain chances, temperatures and wind by hour ' +
+      'and switch days without losing your place.',
+    icon: 'M12 3v2M4 6l2 2M2 13h2M20 6l-2 2M7 13a5 5 0 0 1 10-1 M7 20a3 3 0 0 1 0-6 5 5 0 0 1 10 0 3 3 0 0 1 0 6Z',
+    render: MobileWeather,
   },
   {
     name: 'Theater seating',
