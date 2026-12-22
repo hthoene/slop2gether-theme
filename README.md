@@ -3,26 +3,143 @@
 Studio is a modular design system for websites and web apps. It pairs framework-independent CSS
 with optional React components, TypeScript types and an offline catalog for coding agents.
 
-<p align="center">
-  <img src="examples/studio-keynote.png" width="368" alt="Weekly report in dark Keynote with Graphite selected, a checked summary option and a white reset button." />
-  <img src="examples/studio-daylight.png" width="368" alt="The same report in paper-white Daylight with a Bordeaux selection, checkbox and reset button. Scheduled stays green." />
-</p>
+[Try Studio](#try-studio) · [HTML](#html-and-css) · [React](#react-and-typescript) · [Catalog](#search-the-catalog)
+
+<picture>
+  <source media="(max-width: 640px)" srcset="examples/print-room-mobile.webp" />
+  <img src="examples/print-room.webp" alt="North Pier Print Room in Daylight. An ink selector controls a linocut of a red sun reflected in the sea below a blue lighthouse." />
+</picture>
+
+[Full print room page](examples/print-room.webp) · [Page source](examples/gallery/website-homepage.tsx) · [Linocut](examples/gallery/north-point.tsx)
+
+**North Pier Print Room** teaches visitors how a two-colour print comes together. In the
+[gallery](#try-studio), open **Website homepage** and choose **Red** to leave just the sun and
+its reflection. The `SegmentedControl` changes the illustration inside `Hero`. Below it, the
+workshop date, free admission and calendar download stay together, followed by opening hours and directions.
+
+## A textile portfolio in Keynote
+
+<picture>
+  <source media="(max-width: 640px)" srcset="examples/quilt-portfolio-mobile.webp" />
+  <img src="examples/quilt-portfolio.webp" alt="Nell Ward’s three wall quilts on a dark background. A yellow cross marks a stop on the red route across the wide blue Night Bus quilt." />
+</picture>
+
+[Full portfolio](examples/quilt-portfolio.webp) · [Page source](examples/gallery/portfolio-page.tsx) · [Quilt illustrations](examples/gallery/quilt-studies.tsx)
+
+**Nell Ward** shows three finished quilts before telling the story of one stitch. Follow
+**Making Night Bus** to see how two belt loops mark a bus stop, then **Commissions** to find
+out what to send the artist.
+
+To reuse the layout, set each project's `weight` in `PortfolioSection` to its image width divided
+by its height. The 60 × 80 cm quilt gets `0.75` and the 180 × 120 cm quilt gets `1.5`. Their
+captions line up on a wide screen. On a phone, the wider piece gets a row of its own.
+
+## Where did the extra orders come from?
+
+<picture>
+  <source media="(max-width: 640px)" srcset="examples/store-dashboard-mobile.webp" />
+  <img src="examples/store-dashboard.webp" alt="Online store dashboard comparing May and June orders from search and email. Search gained 112 orders while email lost 66." />
+</picture>
+
+[Full dashboard](examples/store-dashboard.webp) · [Source and data](examples/gallery/metrics-dashboard.tsx)
+
+In **Metrics dashboard**, select **Search** and **Email**, then turn on **Compare sources with
+May**. Together they brought in 468 orders in June, up 46. The paired bars show why the total
+rose even as email orders fell. Sort by **Orders change** to reorder both the table and chart.
+
+Pass months to `MetricsDashboard` in chronological order. Keep the same `source` name across
+months so the chart can match each channel to its earlier value.
 
 ## Try Studio
 
-In a local copy of this repository, open `examples/index.html` in your browser. No build or
-server required. Select **Bordeaux** to see the controls change while **Scheduled** stays green.
+Open `examples/index.html` in a local checkout to compare dark **Keynote** and paper-white
+**Daylight** without a build. Select **Bordeaux** to see actions and selections change together
+while status colors stay fixed.
 
-Try different widths, compare colors and copy code in the [component gallery](examples/gallery/).
+To explore the three fictional projects above, run these commands from the repository root
+with Node.js 24.x (24.15 or later) and npm.
+
+```sh
+npm ci --ignore-scripts
+npm --prefix examples/gallery run build
+```
+
+Open `examples/gallery/dist/index.html` and choose **Templates**. Try a narrow width, switch
+modes or open **Code examples** to copy a template. The [gallery guide](examples/gallery/README.md)
+lists the files to keep together and the sample data to replace.
 
 ## Use Studio in your project
 
-- **[CSS](packages/theme/README.md#use-studio)** — Load `base.css` and individual styles.
-  Set `data-s2g-theme` to `keynote` or `daylight`.
-- **[React](AGENTS.md#install-local-packages)** — Install both packages locally and try the
-  [newsletter settings example](examples/newsletters/).
-- **[Coding agents](AGENTS.md#use-the-theme)** — Search by task, generate imports and
-  [choose a layout](UX.md).
+### HTML and CSS
+
+Save this as an HTML file at the repository root and open it in a browser. The workshop note
+uses native `details` and needs just [the base styles](packages/theme/README.md#use-studio)
+and one component stylesheet.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Coastal linocut workshop</title>
+    <link rel="stylesheet" href="packages/theme/base.css" />
+    <link rel="stylesheet" href="packages/theme/components/disclosure.css" />
+  </head>
+  <body>
+    <main data-s2g-theme="daylight">
+      <details class="s2g-disclosure">
+        <summary>What should I bring to the workshop?</summary>
+        <div>Bring a sketch of the coast. We provide tools, inks and paper.</div>
+      </details>
+    </main>
+  </body>
+</html>
+```
+
+Change `daylight` to `keynote` to switch modes. To customize just this area, set
+[`--s2g-accent` on the theme container](AGENTS.md#use-one-component-and-adjust-it-locally).
+
+### React and TypeScript
+
+[Install both local packages](AGENTS.md#install-local-packages) in a React 18 or 19 app.
+With a bundler that handles CSS imports, start with the order total from the dashboard.
+
+```tsx
+import '@slop2gether/theme/base.css';
+import '@slop2gether/theme/components/metric.css';
+import { Metric } from '@slop2gether/react/metric';
+
+export function JuneOrders() {
+  return (
+    <section data-s2g-theme="keynote">
+      <Metric
+        label="June orders from search and email"
+        value={468}
+        comparison={{ direction: 'up', text: 'Up 46 from May' }}
+      />
+    </section>
+  );
+}
+```
+
+Use `value={null}` when the count is unavailable. `Metric` shows **No data** and hides the
+comparison, so readers can distinguish a missing report from zero orders.
+
+### Search the catalog
+
+From the repository root, look up a component, read its usage rules and generate the imports
+for a page. These commands work offline.
+
+```sh
+node tools/find-component.mjs portfolio
+node tools/find-component.mjs --spec PortfolioSection
+node tools/component-imports.mjs SiteHeader PortfolioSection StorySection SiteFooter
+```
+
+See the [agent guide](AGENTS.md#use-the-theme) for code-only examples and JSON output, the
+[UX guide](UX.md) for layout choices and the [newsletter example](examples/newsletters/)
+for a form that preserves edits while switching views.
 
 ## Development
 
