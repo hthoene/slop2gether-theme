@@ -94,7 +94,9 @@ function Transport({
           <path d="M18 5h2v14h-2zM4 5v14l12-7Z" />
         </svg>
       </IconButton>
-      <Button onClick={playRange}>Play In–Out</Button>
+      <Button onClick={playRange}>
+        <span>Play In–Out</span>
+      </Button>
       <Stack direction="row" justify="center" gap="small">
         <Button aria-label="Split clip at playhead" aria-disabled={!canSplit} onClick={split}>
           <svg
@@ -108,7 +110,7 @@ function Transport({
             <circle cx="6" cy="18" r="3" />
             <path d="M8 8l13 13M8 16 21 3" />
           </svg>
-          Split clip
+          <span>Split clip</span>
         </Button>
         <Button
           aria-disabled={!selectedCount}
@@ -116,7 +118,7 @@ function Transport({
           onKeyDown={(event) => removeShortcut(event, remove)}
           onClick={remove}
         >
-          {selectedCount > 1 ? 'Remove ' + selectedCount + ' clips' : 'Remove clip'}
+          <span>{selectedCount > 1 ? 'Remove ' + selectedCount + ' clips' : 'Remove clip'}</span>
         </Button>
       </Stack>
     </Stack>
@@ -681,6 +683,10 @@ const styles = `
 
   .cut-viewer { grid-area: viewer; }
   .cut-project .s2g-timecode-field { margin-inline: auto; }
+  .cut-transport .s2g-button:not(.s2g-icon-button) > span {
+    text-box: trim-both cap alphabetic;
+    padding-block-end: 0.08em;
+  }
 
   @container cut (width < 22rem) {
     .cut-viewer .cut-transport { column-gap: var(--s2g-space-1); }
