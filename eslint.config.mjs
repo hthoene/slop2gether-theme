@@ -36,7 +36,7 @@ export default defineConfig([
   },
   {
     // These modules run in the checked page.
-    files: ['tools/accessibility/{announcements,keyboard,page,probe}.mjs'],
+    files: ['tools/accessibility/{announcements,keyboard,order,page,probe}.mjs'],
     languageOptions: { globals: globals.browser },
   },
   {

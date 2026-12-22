@@ -34,7 +34,10 @@
   & > .s2g-time-picker {
     width: var(--s2g-popover-width, 16rem);
     padding: min(var(--s2g-space-3), 3vi);
-    gap: var(--s2g-space-2);
+
+    &:popover-open {
+      gap: var(--s2g-space-2);
+    }
 
     &:has(> div > :nth-child(3)) {
       width: var(--s2g-popover-width, 20rem);

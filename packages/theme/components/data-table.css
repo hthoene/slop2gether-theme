@@ -386,14 +386,12 @@
 
   & > thead > tr > th:nth-child(1 of :not(.s2g-table-selection)),
   & > :is(tbody, tfoot) > tr > th[scope='row'] {
-    --_s2g-header-width: min(45cqi, 10rem);
-
     position: sticky;
     inset-inline-start: 0;
     z-index: 1;
     box-sizing: border-box;
-    inline-size: var(--_s2g-header-width);
-    min-inline-size: var(--_s2g-header-width);
+    inline-size: var(--_s2g-header-width, min(45cqi, 10rem));
+    min-inline-size: var(--_s2g-header-width, min(45cqi, 10rem));
     border-inline-end: var(--s2g-border-width) solid var(--s2g-border);
 
     & > button {

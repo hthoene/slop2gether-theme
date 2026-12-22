@@ -224,6 +224,7 @@ covers every component demo, every template and the complete HTML examples in th
 
 - runs [axe-core](https://github.com/dequelabs/axe-core) in Keynote and Daylight, at rest and in every
   menu, dialog, picker and error it opens
+- finds component styles that change with the order of the CSS imports
 - follows the Tab order and reports traps, invisible focus and stops without a name
 - changes fields and presses controls with the keyboard, then reports lost focus, popups that
   Escape does not close and live regions that repeat themselves

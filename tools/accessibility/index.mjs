@@ -4,13 +4,14 @@ import { parseArgs } from 'node:util';
 import { build } from 'esbuild';
 import { SandboxUnavailableError, temporaryRoot, withChromium } from '../browser/chromium.mjs';
 import { appPage, withPage } from '../browser/page.mjs';
+import { componentRules } from './cascade.mjs';
 import { markupExamples, markupPage } from './markup.mjs';
 
 const help = `Usage: node tools/accessibility/index.mjs [name...] [options]
 
 Check every gallery example, template and plain HTML example of the catalog in both modes.
-Runs axe-core, follows the Tab order, changes every field and activates every control with the
-keyboard. Build the gallery first with "npm run example".
+Runs axe-core, finds styles that depend on the import order, follows the Tab order, changes every
+field and activates every control with the keyboard. Build the gallery first with "npm run example".
 
   name             Only examples whose name starts with this, such as Dialog or catalog/dialog
   --depth N        1 uses two controls of each kind, such as table rows (default). 2 and more use
@@ -169,7 +170,9 @@ async function run(options) {
     minify: true,
     logLevel: 'warning',
   });
-  const visit = (browser) => checkAll(browser, outputFiles[0].text, options);
+  const script = `globalThis.componentRules = ${JSON.stringify(componentRules())};
+${outputFiles[0].text}`;
+  const visit = (browser) => checkAll(browser, script, options);
   const temp = temporaryRoot();
   try {
     return await withChromium(temp, options.noSandbox, visit, process.env.CHROME_BIN);

@@ -94,8 +94,11 @@
   & > .s2g-popover {
     --s2g-popover-width: 22rem;
 
-    gap: var(--s2g-space-1);
     padding: min(var(--s2g-space-3), 3vi);
+
+    &:popover-open {
+      gap: var(--s2g-space-1);
+    }
 
     & .s2g-calendar > dl:focus-visible {
       outline: var(--s2g-focus-width) solid var(--s2g-accent-text);

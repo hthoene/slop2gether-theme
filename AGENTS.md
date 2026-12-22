@@ -202,6 +202,12 @@ additional classes or `style={{ '--s2g-card-padding': '1.25rem' }}` on a Card fo
   The skill holds lasting design methods and points to these sources. Describe a component's
   purpose in `useWhen` and add common synonyms as `aliases` in its catalog entry.
 - Keep the CSS framework independent and use the same token names in both modes.
+- Let a component look the same in every import order. When several stylesheets import a shared one,
+  its last copy wins over rules of the same specificity. To change a shared value on the component's
+  own class, set a private variable that the shared rule reads, such as `--_s2g-field-padding` in
+  [Textarea](packages/theme/components/textarea.css). This keeps the single class that projects can
+  override. For parts inside a component, repeat the shared class or state in the selector so that
+  the rule is more specific. The accessibility check reports what still depends on the order.
 - Where `:has()` sits on a component that holds other content, such as panels or tabs, let it style
   only that component. Styling its children from there makes Chrome check everything inside again
   after each change. Select the children through their own attributes or siblings.
