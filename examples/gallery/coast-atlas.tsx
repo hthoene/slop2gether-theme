@@ -10,6 +10,7 @@ import {
 import { Kingfisher } from './kingfisher';
 import { LocalDiscussion } from './local-discussion';
 import { NorthPoint } from './north-point';
+import type { Proof } from './proof-comments';
 
 export type Entry = {
   id: string;
@@ -296,9 +297,14 @@ Sketch the broken tip of the willow for plate 07.`}
   );
 }
 
-type DetailsProps = { entries: Entry[]; item: Entry; compare?: () => void };
+type DetailsProps = {
+  entries: Entry[];
+  item: Entry;
+  compare?: () => void;
+  review?: (proof: Proof) => void;
+};
 
-export function ArchiveDetails({ entries, item, compare }: DetailsProps) {
+export function ArchiveDetails({ entries, item, compare, review }: DetailsProps) {
   return (
     <div className="atlas-details">
       <strong>
@@ -307,6 +313,14 @@ export function ArchiveDetails({ entries, item, compare }: DetailsProps) {
       {item.id === 'bird' && <Kingfisher />}
       {item.id === 'light' && <NorthPoint ink="both" />}
       {(item.id === 'blue' || item.id === 'red') && <NorthPoint ink={item.id} />}
+      {(item.id === 'bird' || item.id === 'light') && review && (
+        <Button
+          aria-haspopup="dialog"
+          onClick={() => review(item.id === 'bird' ? 'bird' : 'light')}
+        >
+          Review print
+        </Button>
+      )}
       {item.note && <p>{item.note}</p>}
       {item.id === 'survey' && compare && (
         <Button aria-haspopup="dialog" onClick={compare}>

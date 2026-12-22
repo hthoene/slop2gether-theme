@@ -8,22 +8,38 @@ export function LocalDiscussion({
   label: string;
   initial?: ThreadComment[];
 }) {
-  const [comments, setComments] = useState(initial);
-  const [draft, setDraft] = useState('');
-  const [resolved, setResolved] = useState(false);
+  const [value, setValue] = useState({ comments: initial, draft: '', resolved: false });
+  return <DiscussionEditor label={label} value={value} onChange={setValue} />;
+}
 
+export type Discussion = { comments: ThreadComment[]; draft: string; resolved: boolean };
+
+export function DiscussionEditor({
+  label,
+  value,
+  onChange,
+  defaultWriting,
+}: {
+  label: string;
+  value: Discussion;
+  onChange: (value: Discussion) => void;
+  defaultWriting?: boolean;
+}) {
+  const { comments } = value;
   return (
     <CommentThread
       label={label}
-      comments={comments}
-      draft={draft}
-      onDraftChange={setDraft}
-      resolved={resolved}
-      onResolvedChange={setResolved}
-      onPost={(text) => {
-        setComments([...comments, { id: String(comments.length), author: 'You', text }]);
-        setDraft('');
-      }}
+      {...value}
+      defaultWriting={defaultWriting}
+      onDraftChange={(draft) => onChange({ ...value, draft })}
+      onResolvedChange={(resolved) => onChange({ ...value, resolved })}
+      onPost={(text) =>
+        onChange({
+          ...value,
+          comments: [...comments, { id: String(comments.length), author: 'You', text }],
+          draft: '',
+        })
+      }
     />
   );
 }

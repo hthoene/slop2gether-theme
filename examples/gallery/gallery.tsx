@@ -331,9 +331,9 @@ const templateCards = [
     fullWidth: true,
     selector:
       'FileManager desktop project archive folders TreeView Toolbar ' +
-      'SearchField ContextMenu Checkbox BatchRename TextDiff CommentThread bulk move trash restore',
+      'SearchField ContextMenu Checkbox BatchRename TextDiff CommentThread ImageComments bulk move trash restore',
     useWhen:
-      'Search for Reed beds.txt in Coast atlas. Compare versions to review and discuss edits. ' +
+      'Review print details on Kingfisher.svg or compare versions of Reed beds.txt. ' +
       'Shift-click to select a range. Preview batch renames, move files to Trash or restore them.',
     icon: 'M2 5h8l2 2h10v13H2z M2 10h20',
     render: FileManager,

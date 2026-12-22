@@ -24,6 +24,7 @@ export type CommentThreadProps = Omit<ControlProps<'div'>, 'children'> & {
   label: string;
   comments: readonly ThreadComment[];
   draft: string;
+  defaultWriting?: boolean;
   resolved: boolean;
   onDraftChange: (draft: string) => void;
   onPost: (text: string) => void;
@@ -36,6 +37,7 @@ export const CommentThread = forwardRef<HTMLDivElement, CommentThreadProps>(func
     label,
     comments,
     draft,
+    defaultWriting = false,
     resolved,
     onDraftChange,
     onPost,
@@ -47,7 +49,7 @@ export const CommentThread = forwardRef<HTMLDivElement, CommentThreadProps>(func
   ref,
 ) {
   const copy = { ...defaults, ...labels };
-  const [writing, setWriting] = useState(false);
+  const [writing, setWriting] = useState(defaultWriting);
   const start = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const started = comments.length > 0;

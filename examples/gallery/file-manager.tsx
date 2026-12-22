@@ -13,6 +13,7 @@ import {
   sorted,
   type Entry,
 } from './coast-atlas';
+import { ProofComments, type Proof } from './proof-comments';
 import { archiveStyles } from './archive-styles';
 import { ArchiveColumns, ArchiveRow, useArchiveSelection } from './archive-selection';
 import { ArchiveTools, trashIcon } from './archive-tools';
@@ -36,6 +37,7 @@ export function FileManager() {
   const renameDrafts = useRef(new Map<string, BatchRenameRule>());
   const drafts = useRef(new Map<string, string>());
   const folders = useRef<HTMLDialogElement>(null);
+  const reviews = useRef<Partial<Record<Proof, HTMLDialogElement | null>>>({});
   const comparison = useRef<HTMLDialogElement>(null);
   const details = useRef<HTMLDialogElement>(null);
   const inspector = useRef<HTMLDivElement>(null);
@@ -140,6 +142,7 @@ export function FileManager() {
       <ArchiveDetails
         entries={entries}
         item={selected[0]}
+        review={(proof) => reviews.current[proof]?.showModal()}
         compare={() => comparison.current?.showModal()}
       />
     ) : null;
@@ -336,6 +339,24 @@ export function FileManager() {
           <Button onClick={() => details.current?.close()}>Close</Button>
         </div>
       </Dialog>
+      {(['bird', 'light'] as const).map((proof) => (
+        <Dialog
+          key={proof}
+          ref={(node) => {
+            reviews.current[proof] = node;
+          }}
+          aria-label="Review print"
+          style={{ '--s2g-dialog-width': '64rem' }}
+        >
+          <div className="s2g-dialog-header">
+            <strong className="s2g-dialog-title">
+              <bdi>{entries.find((item) => item.id === proof)?.name}</bdi>
+            </strong>
+            <Button onClick={() => reviews.current[proof]?.close()}>Close</Button>
+          </div>
+          <ProofComments proof={proof} />
+        </Dialog>
+      ))}
       <Dialog
         ref={comparison}
         aria-label="Compare field notes"

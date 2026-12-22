@@ -58,7 +58,8 @@ export function MarketEntrance() {
 }
 ```
 
-Keep a separate state per item, for example per change in a [TextDiff](text-diff.md).
+Set `defaultWriting` when creating a new [image pin](image-comments.md) to start with the
+empty composer open and focused. Keep a separate state per item, for example per change in a [TextDiff](text-diff.md).
 Give each group a descriptive `label` and each comment a stable unique ID within the
 thread. The application owns the history, draft and resolution. Posting passes trimmed
 text to `onPost`. For remote storage, clear only the submitted draft after success.
