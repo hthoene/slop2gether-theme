@@ -174,20 +174,22 @@ function Balance({ remaining, automatic, shares }: Split) {
 
 function Receipt({ added, total }: Split) {
   return (
-    <dl role="status" aria-atomic="true">
-      <div>
-        <dt>Tip</dt>
-        <dd>+ {dollars(added)}</dd>
-      </div>
-      <div data-total="">
-        <dt>
-          <strong>Total</strong>
-        </dt>
-        <dd>
-          <strong>{dollars(total)}</strong>
-        </dd>
-      </div>
-    </dl>
+    <div role="status" aria-atomic="true">
+      <dl>
+        <div>
+          <dt>Tip</dt>
+          <dd>+ {dollars(added)}</dd>
+        </div>
+        <div data-total="">
+          <dt>
+            <strong>Total</strong>
+          </dt>
+          <dd>
+            <strong>{dollars(total)}</strong>
+          </dd>
+        </div>
+      </dl>
+    </div>
   );
 }
 

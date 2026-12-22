@@ -16,7 +16,7 @@ for save state separate from frequent selection changes.
   data-s2g-theme="keynote"
   style="display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100dvh"
 >
-  <main style="overflow: auto" tabindex="0">Breakwater prints</main>
+  <main style="overflow: auto" tabindex="0" aria-label="Prints">Breakwater prints</main>
   <div class="s2g-status-bar" role="group" aria-label="Workspace status">
     <div class="s2g-status-bar-document">
       <div role="status">Saved</div>

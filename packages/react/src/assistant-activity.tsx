@@ -55,7 +55,7 @@ export const AssistantActivity = forwardRef<HTMLDivElement, AssistantActivityPro
         data-active={activity !== undefined || undefined}
         className={classes('s2g-assistant-activity', className)}
       >
-        <div>{activity ?? children}</div>
+        {activity === undefined ? <FocusArea>{children}</FocusArea> : <div>{activity}</div>}
         {activity !== undefined && onStop && (
           <FocusArea>
             <Button onClick={onStop}>

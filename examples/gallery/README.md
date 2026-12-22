@@ -349,7 +349,7 @@ export default {
 Write every field except `render` as a plain value or a constant in the same file. The build reads
 them without running the demo. Keep state inside the demo and use public package exports. Run the
 gallery build to discover new files. They appear in filename order after the existing demos in
-`gallery.tsx`. Leave that list unchanged. It loads with the overview, so its files import each component from its own module,
+`component-examples.tsx`. Leave that list unchanged. It loads with the overview, so its files import each component from its own module,
 such as `@slop2gether/react/button`. Your demo loads separately and can use `@slop2gether/react`.
 The gallery reads component descriptions from the manifest.
 

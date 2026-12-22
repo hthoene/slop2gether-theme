@@ -141,7 +141,7 @@ export function MobileWorldClock() {
           />
         </FormField>
       </div>
-      <div aria-live="polite" aria-atomic="true">
+      <div aria-live="polite">
         {instant !== undefined && !durationError && (
           <WorldClock
             label="Local soundcheck times"

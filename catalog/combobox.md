@@ -51,7 +51,7 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
       <div role="status">2 of 3 available</div>
       <div role="listbox" id="airports" aria-label="Destination airports">
         <div role="group" aria-labelledby="london">
-          <h3 id="london">London</h3>
+          <h3 role="presentation" id="london">London</h3>
           <div role="option" id="city" aria-selected="false">
             <span>London City<small>LCY · East London</small></span>
           </div>

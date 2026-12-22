@@ -27,23 +27,25 @@ function ApolloFrames() {
           borderRadius: 'var(--s2g-radius-md)',
         }}
       />
-      <figcaption
-        role="status"
-        aria-atomic="true"
-        style={{
-          display: 'flex',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-          gap: 'var(--s2g-space-2)',
-          marginBlock: 'var(--s2g-space-2)',
-        }}
-      >
-        <span>
-          <strong>{photo.title}</strong> · NASA Apollo {src.startsWith('earthrise/') ? 8 : 11}
-        </span>
-        <span style={{ whiteSpace: 'nowrap' }}>
-          {index + 1} / {frames.length}
-        </span>
+      <figcaption>
+        <div
+          role="status"
+          aria-atomic="true"
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            gap: 'var(--s2g-space-2)',
+            marginBlock: 'var(--s2g-space-2)',
+          }}
+        >
+          <span>
+            <strong>{photo.title}</strong> · NASA Apollo {src.startsWith('earthrise/') ? 8 : 11}
+          </span>
+          <span style={{ whiteSpace: 'nowrap' }}>
+            {index + 1} / {frames.length}
+          </span>
+        </div>
       </figcaption>
       <Filmstrip
         label="Apollo photographs"

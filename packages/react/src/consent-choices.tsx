@@ -139,6 +139,7 @@ export const ConsentChoices = forwardRef<HTMLElement, ConsentChoicesProps>(funct
   ref,
 ) {
   const notice = useRef<HTMLElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
   const [answered, setAnswered] = useState(false);
   const title = useId();
   const labels = useTexts('ConsentChoices', consentChoicesTexts, customLabels);
@@ -159,6 +160,8 @@ export const ConsentChoices = forwardRef<HTMLElement, ConsentChoicesProps>(funct
 
   function answer(allowed: boolean) {
     setAnswered(true);
+    // The notice disappears with the focused button. Focus the empty status before it speaks.
+    status.current?.focus({ preventScroll: true });
     decide(() => allowed);
   }
 
@@ -179,17 +182,25 @@ export const ConsentChoices = forwardRef<HTMLElement, ConsentChoicesProps>(funct
             <div data-actions="">
               <Button onClick={() => answer(false)}>{labels.decline}</Button>
               <Button onClick={() => answer(true)}>{labels.accept}</Button>
-              <Button onClick={() => onOpenChange(true)}>{labels.choose}</Button>
+              <Button aria-haspopup="dialog" onClick={() => onOpenChange(true)}>
+                {labels.choose}
+              </Button>
             </div>
           </div>
         </section>
       )}
-      <p className="s2g-consent-status" role="status">
+      <p ref={status} className="s2g-consent-status" role="status" tabIndex={-1}>
         {answered && !pending && !open && state}
       </p>
       <ConsentSettings
-        {...{ purposes, value, onValueChange, open, onOpenChange, settingsDescription }}
-        {...{ labels, state }}
+        {...{ purposes, value, onValueChange, open, settingsDescription, labels, state }}
+        onOpenChange={(next) => {
+          onOpenChange(next);
+          // The button that opened the settings can be gone together with the notice.
+          if (document.activeElement === document.body) {
+            status.current?.focus({ preventScroll: true });
+          }
+        }}
         onDecide={decide}
       />
     </>

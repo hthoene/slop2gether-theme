@@ -21,7 +21,7 @@ export function useFilterDisclosure(
       items.splice(
         limit,
         0,
-        <li key="toggle" role="none">
+        <li key="toggle">
           <button
             type="button"
             ref={toggle}

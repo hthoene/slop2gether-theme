@@ -72,7 +72,8 @@ function connectSearch(root, region, parts, labels, { rows, reveal, onChange, si
   function mark() {
     for (const row of rows()) row.toggleAttribute('data-match', row === matches[current]);
     const found = matches.length ? labels.matches(current + 1, matches.length) : labels.noMatches;
-    status.textContent = input.value.trim() ? found : '';
+    const message = input.value.trim() ? found : '';
+    if (status.textContent !== message) status.textContent = message;
     previous.disabled = next.disabled = !matches.length;
   }
 

@@ -225,7 +225,7 @@ function UploadRow({
       aria-describedby={errorId}
     >
       <div>
-        <div role="status" aria-atomic="true">
+        <div role="status" aria-live={term ? 'off' : undefined} aria-atomic="true">
           <bdi id={id}>
             {term ? (
               <Highlight query={term} ignoreAccents={ignoreAccents}>
@@ -409,7 +409,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   if (!items.length) {
     return (
       <ul role="list" {...listProps} ref={ref}>
-        <li role="presentation">{undo}</li>
+        <li>{undo}</li>
       </ul>
     );
   }
@@ -456,7 +456,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   return (
     <ul role="list" {...listProps} ref={ref}>
       {(progressLabel || byteLabel || showSizeSummary) && (
-        <li role="presentation">
+        <li>
           {progressLabel && (
             <Progress
               label={progressLabel}
@@ -487,7 +487,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
         </li>
       )}
       {showSearch && (
-        <li role="presentation">
+        <li>
           <FormField label={searchLabel} aria-disabled={false}>
             <SearchField
               ref={search}
@@ -511,7 +511,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
         onClearCompleted ||
         onClearCanceled ||
         undo) && (
-        <li role="presentation">
+        <li>
           {showSort && (
             <Button
               aria-disabled={false}

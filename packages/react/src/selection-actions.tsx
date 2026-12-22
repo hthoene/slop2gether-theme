@@ -1,6 +1,7 @@
-import { forwardRef, type MouseEvent, type ReactNode } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useHeldFocus } from './held-focus.js';
 import { useTexts } from './language.js';
 
 export const selectionActionsTexts = {
@@ -17,25 +18,19 @@ export type SelectionActionsProps = ControlProps<'fieldset'> & {
   onClear: () => void;
 };
 
-function preventActivation(event: MouseEvent<HTMLFieldSetElement>) {
-  event.preventDefault();
-  event.stopPropagation();
-}
-
 export const SelectionActions = forwardRef<HTMLFieldSetElement, SelectionActionsProps>(
   function SelectionActions(
     { count, countLabel, children, clearLabel, onClear, disabled, className, ...props },
     ref,
   ) {
     const texts = useTexts('SelectionActions', selectionActionsTexts, { countLabel, clearLabel });
-    const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+    const held = useHeldFocus({ ...props, disabled: disabled || count === 0 });
     return (
       <fieldset
         {...props}
+        {...held}
         ref={ref}
         className={classes('s2g-selection-actions', className)}
-        disabled={disabled || count === 0}
-        onClickCapture={locked ? preventActivation : props.onClickCapture}
       >
         <span dir="auto" aria-live="polite" aria-atomic="true">
           {texts.countLabel(count)}

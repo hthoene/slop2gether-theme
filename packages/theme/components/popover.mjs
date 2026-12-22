@@ -63,6 +63,8 @@ export function connectPopover(trigger, panel, anchor = trigger) {
     win.visualViewport?.addEventListener('resize', update);
     win.visualViewport?.addEventListener('scroll', update);
   }
+  // A live region around the trigger would otherwise read everything that appears in the panel.
+  if (!panel.hasAttribute('aria-live')) panel.setAttribute('aria-live', 'off');
   // Safari does not focus clicked buttons. Focus has to be inside for closing to return it.
   function focusButton({ target }) {
     if (!doc.activeElement?.contains(panel)) return;

@@ -17,7 +17,7 @@ function TranscriptDemo() {
         label="Transcript"
         cues={cues}
         chapters={chapters}
-        headingAs="h4"
+        headingAs="h3"
         media={video}
         style={{ '--s2g-transcript-height': '18rem' }}
       />

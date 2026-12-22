@@ -178,7 +178,7 @@ with [individual entries](catalog/entries/).
 
 The quick check runs Prettier, ESLint, Stylelint, source line and agent skill checks and a strict
 TypeScript build in parallel. Run `npm run build` for the packages without linting.
-The full check (`npm run check`) also runs the layout and paste checks in Chromium. CI runs it on
+The full check (`npm run check`) also runs the layout, accessibility and paste checks in Chromium. CI runs it on
 pull requests and pushes to `main`. To fix formatting, run `npx prettier --write <path>` on your own files.
 
 - Write UTF-8 with LF, a final newline and two spaces. Prettier prefers single quotes
@@ -187,6 +187,27 @@ pull requests and pushes to `main`. To fix formatting, run `npx prettier --write
   import paths are discounted. Markdown and catalog data have no hard line limit.
 - Review files over 300 lines and JavaScript or TypeScript functions over 50 lines. These are warnings.
 - Use semantic tokens for component colors. Define literal colors in the token layer.
+
+</details>
+
+<details>
+<summary>Accessibility checks</summary>
+
+Run `npm run check:accessibility` with Chromium installed as `chromium` or set `CHROME_BIN`. It
+covers every component demo, every template and the complete HTML examples in the catalog. For each one it
+
+- runs [axe-core](https://github.com/dequelabs/axe-core) in Keynote and Daylight, at rest and in every
+  menu, dialog, picker and error it opens
+- follows the Tab order and reports traps, invisible focus and stops without a name
+- changes fields and presses controls with the keyboard, then reports lost focus, popups that
+  Escape does not close and live regions that repeat themselves
+
+After a build, check single examples with `node tools/accessibility/index.mjs Dialog catalog/dialog`.
+Add `--spoken` to read what live regions announce, or `--depth 2` to use every control, also inside
+popups. Fix a finding at its source. An exception in
+[tools/accessibility/probe.mjs](tools/accessibility/probe.mjs) names one rule, one selector and the reason.
+The check cannot replace a test with a real screen reader. Open `example.html` in the
+[gallery](examples/gallery/) to try one example without the overview.
 
 </details>
 

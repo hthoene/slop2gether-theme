@@ -46,13 +46,13 @@ Here, Accessibility is required and Typography is optional. Implement the popup 
         <div role="status">2 of 3 available</div>
         <div role="listbox" id="topics" aria-label="Workshop topics">
           <div role="group" aria-labelledby="visual">
-            <h3 id="visual">Visual design</h3>
+            <h3 role="presentation" id="visual">Visual design</h3>
             <div role="option" id="color" aria-selected="false">
               <span>Color theory<small>Beginner workshop</small></span>
             </div>
           </div>
           <div role="group" aria-labelledby="interaction">
-            <h3 id="interaction">Interaction</h3>
+            <h3 role="presentation" id="interaction">Interaction</h3>
             <div role="option" id="animation" aria-disabled="true" aria-selected="false">
               Animation <small aria-hidden="true">Full</small>
             </div>
@@ -86,7 +86,7 @@ Here, Accessibility is required and Typography is optional. Implement the popup 
             </svg>
           </button>
         </li>
-        <li role="none">
+        <li>
           <button type="button" data-clear-all>Clear optional topics</button>
         </li>
       </ul>

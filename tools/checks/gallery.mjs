@@ -6,7 +6,7 @@ export const galleryCoverage = {
     let registry;
 
     return {
-      'Program > VariableDeclaration > VariableDeclarator[id.name="examples"]'(node) {
+      'Program > ExportNamedDeclaration > VariableDeclaration > [id.name="examples"]'(node) {
         registry = node.init;
       },
       'Program:exit'(program) {

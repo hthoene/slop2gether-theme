@@ -31,13 +31,23 @@ export type PhotoAdjustmentsProps = Omit<ControlProps<'div'>, 'onChange'> & {
   labels?: Partial<typeof photoAdjustmentsTexts>;
 };
 
-function ToolLabel({ tool, changed }: { tool: PhotoAdjustment; changed: string }) {
+function ToolLabel({
+  tool,
+  changed,
+  live,
+}: {
+  tool: PhotoAdjustment;
+  changed: string;
+  live: boolean;
+}) {
   const { number } = useNumbers();
   return (
     <>
       {tool.icon && <span aria-hidden="true">{tool.icon}</span>}
       <span>{tool.label}</span>
-      <bdi aria-live="polite">{tool.formatValue?.(tool.value) ?? number(tool.value)}</bdi>
+      <bdi aria-live={live ? 'polite' : 'off'}>
+        {tool.formatValue?.(tool.value) ?? number(tool.value)}
+      </bdi>
       {tool.value !== tool.neutral && <i role="img" aria-label={changed} />}
     </>
   );
@@ -73,9 +83,10 @@ function Action({
 type RangeProps = Pick<PhotoAdjustmentsProps, 'onValueChange'> & {
   labels: typeof photoAdjustmentsTexts;
   tool: PhotoAdjustment;
+  onSlide: (sliding: boolean) => void;
 };
 
-function AdjustmentRange({ tool, labels, onValueChange }: RangeProps) {
+function AdjustmentRange({ tool, labels, onValueChange, onSlide }: RangeProps) {
   const input = useRef<HTMLInputElement>(null);
   const { id, label, value, min, max, step = 1, neutral, formatValue } = tool;
   const change = (next: number) => onValueChange(id, next);
@@ -106,6 +117,8 @@ function AdjustmentRange({ tool, labels, onValueChange }: RangeProps) {
         value={value}
         formatValue={formatValue}
         marks={[neutral]}
+        onFocus={() => onSlide(true)}
+        onBlur={() => onSlide(false)}
         onChange={(event) => change(event.currentTarget.valueAsNumber)}
       />
       <Action
@@ -131,6 +144,8 @@ export const PhotoAdjustments = forwardRef<HTMLDivElement, PhotoAdjustmentsProps
   ) {
     const labels = useTexts('PhotoAdjustments', photoAdjustmentsTexts, customLabels);
     const [selected, select] = useState(tools[0]?.id);
+    // The slider reads its own value. The buttons beside it need the live label.
+    const [sliding, setSliding] = useState(false);
     const active = tools.find((tool) => tool.id === selected) ?? tools[0];
 
     return (
@@ -144,10 +159,15 @@ export const PhotoAdjustments = forwardRef<HTMLDivElement, PhotoAdjustmentsProps
               onValueChange={select}
               items={tools.map((tool) => ({
                 value: tool.id,
-                label: <ToolLabel tool={tool} changed={labels.changed} />,
+                label: <ToolLabel tool={tool} changed={labels.changed} live={!sliding} />,
               }))}
             />
-            <AdjustmentRange tool={active} labels={labels} onValueChange={onValueChange} />
+            <AdjustmentRange
+              tool={active}
+              labels={labels}
+              onValueChange={onValueChange}
+              onSlide={setSliding}
+            />
           </>
         )}
       </div>

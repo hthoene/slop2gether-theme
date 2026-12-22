@@ -62,9 +62,10 @@ uses a case-sensitive search and marks the active occurrence in a paragraph.
       mark.textContent = find.value;
       draft.replaceChildren(text.slice(0, start), mark, text.slice(start + find.value.length));
     }
-    tools.querySelector('[role=status]').textContent = count
-      ? `${active + 1} of ${count}`
-      : find.value && 'No matches';
+    const status = tools.querySelector('[role=status]');
+    const message = count ? `${active + 1} of ${count}` : find.value && 'No matches';
+    // Setting the same text again would announce it again.
+    if (status.textContent !== message) status.textContent = message;
     previous.disabled = next.disabled = count < 2;
     replace.disabled = all.disabled = !count;
   }

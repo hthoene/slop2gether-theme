@@ -47,7 +47,8 @@ check `--s2g-on-danger` against both `--s2g-danger` and `--s2g-danger-hover` in 
 ## Loading
 
 Set `disabled` and `aria-busy="true"` together while an action is pending. Native disabling blocks
-repeat activation. The indicator covers the original content, so the accessible name, width and
+repeat activation, but browsers drop the focus of a button that becomes disabled. If the button has
+the focus, set `aria-disabled="true"` instead and cancel clicks until the focus moves on. The indicator covers the original content, so the accessible name, width and
 wrapped height stay the same. Keep the label and icons in place. The ring stays still with reduced
 motion.
 
@@ -64,9 +65,8 @@ Keep a status region mounted outside the busy button and update its text for ann
 after focus leaves. Guard the action itself if other controls can trigger it. On success or failure,
 clear the busy state, restore the previous disabled state and report the outcome.
 
-To keep focus during loading, [LoadMore](load-more.md) uses `aria-disabled="true"` with
-`aria-busy="true"` for the same indicator. In plain HTML, cancel clicks explicitly because
-ARIA alone does not block activation.
+[LoadMore](load-more.md) always uses `aria-disabled="true"` with `aria-busy="true"` for the same
+indicator. ARIA alone does not block activation, so cancel clicks explicitly in plain HTML.
 
 ## React
 
@@ -84,7 +84,8 @@ export function SaveButton({ saving }: { saving: boolean }) {
 
 Defaults to `variant="secondary"` and `type="button"`. Pass text and icons as children.
 Set `loading` from the form's pending state. While true it sets both `disabled` and `aria-busy`.
-When false or omitted, the supplied native attributes apply.
+When false or omitted, the supplied native attributes apply. If `loading` or `disabled` turns on while
+the button has the focus, React uses `aria-disabled` and blocks clicks until the focus moves on.
 
 Use `aria-disabled={true}` to keep an unavailable command in the tab order, for example after
 removing the last item. The React button blocks clicks from the pointer, Enter and Space before

@@ -87,10 +87,21 @@ export function connectConsentChoices({
     onValueChange(value);
   }
 
-  const all = (allowed) => change(Object.fromEntries(purposes.map((id) => [id, allowed])));
+  /** The notice can disappear with the focused button. Continue from its place in the page. */
+  function keepFocus() {
+    if (!status) return;
+    status.tabIndex = -1;
+    status.focus({ preventScroll: true });
+  }
+
+  function answer(allowed) {
+    if (!notice.hidden && !dialog.open) keepFocus();
+    change(Object.fromEntries(purposes.map((id) => [id, allowed])));
+  }
+
   const actions = {
-    decline: () => all(false),
-    accept: () => all(true),
+    decline: () => answer(false),
+    accept: () => answer(true),
     choose: () => dialog.showModal(),
     done() {
       if (isConsentPending(purposes, value)) {
@@ -113,6 +124,13 @@ export function connectConsentChoices({
       { signal },
     );
   }
+  dialog.addEventListener(
+    'close',
+    () => {
+      if (document.activeElement === document.body) keepFocus();
+    },
+    { signal },
+  );
   for (const control of switches) {
     control.addEventListener(
       'change',

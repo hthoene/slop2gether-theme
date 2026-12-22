@@ -26,10 +26,10 @@ const pickup = [
   { id: 'return', label: 'Return', value: 'Leave the empty crates at the kiln door by 17:00.' },
 ];
 
-function PickupAddress({ as }: { as: 'h3' | 'h4' }) {
+function PickupAddress() {
   return (
     <>
-      <Typography as={as} variant="heading">
+      <Typography as="h3" variant="heading">
         Kiln Lane Pottery
       </Typography>
       <p>10:40–11:00 · 18 Reed Street</p>
@@ -51,7 +51,7 @@ function PickupDemo() {
     <Stack align="start">
       <Stack gap="small">
         <Typography variant="caption">Market pickups · Stop 4 of 7</Typography>
-        <PickupAddress as="h4" />
+        <PickupAddress />
         <p role="status">{note || 'No driver note.'}</p>
       </Stack>
       <Button
@@ -72,7 +72,7 @@ function PickupDemo() {
         }
       >
         <Stack gap="small">
-          <PickupAddress as="h3" />
+          <PickupAddress />
         </Stack>
         <FormField label="Driver note" hint="Closing keeps your draft until you leave this page.">
           <Textarea

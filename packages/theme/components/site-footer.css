@@ -18,6 +18,12 @@
     min-inline-size: 0;
   }
 
+  /* Links on lines of their own need a target of at least 24 pixels. */
+  & > div > .s2g-text-link {
+    display: inline-block;
+    padding-block: max(0px, (1.5rem - 1lh) / 2);
+  }
+
   & > nav {
     flex: 2 1 26rem;
     min-inline-size: 0;

@@ -72,7 +72,9 @@ function connectPlayback(video, parts, labels, signal) {
     if (time.textContent !== text) time.textContent = text;
     const chapter = chapterAt(at)?.text ?? marks[0]?.text ?? '';
     if (chapterName.textContent !== chapter) chapterName.textContent = chapter;
-    if (chapter) chapterButton.setAttribute('aria-label', labels.currentChapter(chapter));
+    // The video can start before its first chapter.
+    const name = chapter ? labels.currentChapter(chapter) : labels.chapters;
+    if (chapterButton.ariaLabel !== name) chapterButton.ariaLabel = name;
     // A focused slider would read every second aloud while the video plays.
     if (video.paused || doc.activeElement !== seek) speak();
   }

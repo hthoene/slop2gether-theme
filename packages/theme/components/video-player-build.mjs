@@ -127,7 +127,11 @@ export function buildPlayer(root, video, { labels, silent, speeds, signal }) {
   const play = iconButton('play', 'k');
   const time = create('bdi', { 'data-time': '', dir: 'ltr' });
   const chapterName = create('span');
-  const chapterButton = create('button', { type: 'button', class: 's2g-button' }, chapterName);
+  const chapterButton = create(
+    'button',
+    { type: 'button', class: 's2g-button', 'aria-label': labels.chapters },
+    chapterName,
+  );
   chapterButton.insertAdjacentHTML('beforeend', chevron);
   const chapterMenu = create('div', { class: 's2g-action-menu', 'data-chapters': '' });
   chapterMenu.append(chapterButton);

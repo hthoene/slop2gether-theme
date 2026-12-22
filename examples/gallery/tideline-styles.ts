@@ -62,7 +62,7 @@ export const styles = `
 .tideline-modes { gap: var(--s2g-space-2); }
 .tideline-count {
   margin-inline-start: var(--s2g-space-1);
-  opacity: 0.75;
+  opacity: 0.85;
 }
 
 .tideline .tideline-rating {
