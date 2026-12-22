@@ -1,0 +1,87 @@
+@import './button.css';
+@import './meter.css';
+@import './slider.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-audio-mixer {
+  container-type: inline-size;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+
+  & > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, min(30%, 4rem));
+    align-items: center;
+    gap: var(--s2g-space-1) var(--s2g-space-2);
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+    padding-block: var(--s2g-space-3);
+  }
+
+  & .s2g-button {
+    padding-inline: var(--s2g-space-1);
+    font-size: var(--s2g-font-size-sm);
+    min-inline-size: 0;
+
+    &[aria-pressed='true'] {
+      border-color: transparent;
+      color: var(--s2g-on-accent);
+      background: var(--s2g-accent);
+      font-weight: var(--s2g-weight-semibold);
+
+      &:hover {
+        background: var(--s2g-accent-hover);
+      }
+
+      @media (forced-colors: active) {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  & :is(.s2g-slider, .s2g-meter) {
+    grid-column: 1 / -1;
+    grid-template-columns: min(25%, 3.5rem) minmax(0, 1fr) min(36%, 5rem);
+    align-items: center;
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-medium);
+  }
+
+  & .s2g-slider > :is(input, [data-marks]),
+  & .s2g-meter > meter {
+    grid-area: 1 / 2;
+  }
+
+  & .s2g-slider > [aria-hidden='true']:not([data-marks]),
+  & .s2g-meter > strong {
+    grid-area: 1 / 3;
+    text-align: end;
+    background: transparent;
+    padding: 0;
+    color: var(--s2g-text);
+  }
+
+  & .s2g-meter {
+    --s2g-meter-fill: var(--s2g-audio-mixer-level, var(--s2g-success));
+
+    & > small {
+      display: none;
+    }
+  }
+
+  @container (min-width: 35rem) {
+    & > div {
+      grid-template-columns: minmax(0, 1fr) repeat(2, 4rem) minmax(0, 2.5fr);
+      row-gap: 0;
+    }
+
+    & > div > :is(strong, button) {
+      grid-row: 1 / 3;
+    }
+
+    & :is(.s2g-slider, .s2g-meter) {
+      grid-column: 4;
+      margin-inline-start: var(--s2g-space-3);
+    }
+  }
+}
