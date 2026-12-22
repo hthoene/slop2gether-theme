@@ -148,6 +148,7 @@ export function PierCut() {
   return (
     <MultitrackTimeline
       label="Pier cut"
+      zoomable
       duration={8}
       position={position}
       selection={selection}
@@ -191,6 +192,20 @@ Use short track names and concise clip labels. A decorative, noninteractive `pre
 a waveform can fill the space below the clip label. Translate readouts and track kinds with
 `labels`. Adjust `--s2g-timeline-video`, `--s2g-timeline-audio` and `--s2g-timeline-height`
 on the root for clip colors and minimum track height.
+
+## Zoom and navigation
+
+Enable `zoomable` for a scroll bar, zoom buttons and a one-step return to the whole sequence.
+Use + or − to center the view on the playhead, keeping the view inside the sequence.
+Zoom in down to four units to separate adjacent frames. Drag or tap the scroll bar to pan,
+or focus it and use arrows for single steps and Home or End for the first or last window.
+Fit restores the full view. Translate the controls with `labels.zoomIn`, `zoomOut`, `pan` and `fit`.
+
+The view stays local to the timeline. Panning and zooming preserve the playhead, selection,
+clip lengths and edit history. Marker jumps and playback bring an offscreen playhead into view.
+Keep all callbacks and time values in absolute sequence units. For plain HTML, keep the native
+sliders on the full axis and project a time onto the visible ruler as
+`100 * (time - offset) / visibleDuration` percent. Clip the result at the viewport edges.
 
 ## Named markers
 
