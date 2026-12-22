@@ -1,0 +1,7 @@
+{
+  "name": "SyncStatus",
+  "aliases": ["sync state", "upload state", "saved offline", "pending change"],
+  "useWhen": "Show whether one record is only on this device, being sent, sent, not sent or needs a decision.",
+  "selector": ".s2g-sync-status",
+  "spec": "sync-status.md"
+}

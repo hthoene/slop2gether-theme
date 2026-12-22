@@ -1,0 +1,65 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-sync-status {
+  --_s2g-sync-color: var(--s2g-text-secondary);
+
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--s2g-space-1);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--_s2g-sync-color);
+  font-size: var(--s2g-font-size-sm);
+  line-height: var(--s2g-line-height);
+  overflow-wrap: anywhere;
+
+  &[data-state='failed'] {
+    font-weight: var(--s2g-weight-semibold);
+    --_s2g-sync-color: var(--s2g-danger);
+  }
+
+  &[data-state='conflict'] {
+    font-weight: var(--s2g-weight-semibold);
+    --_s2g-sync-color: var(--s2g-attention-text);
+  }
+
+  & > svg {
+    flex: none;
+    inline-size: var(--s2g-sync-status-icon-size, var(--s2g-icon-size));
+    block-size: var(--s2g-sync-status-icon-size, var(--s2g-icon-size));
+    margin-block: calc((1lh - var(--s2g-sync-status-icon-size, var(--s2g-icon-size))) / 2);
+  }
+
+  & > span {
+    min-inline-size: 0;
+  }
+
+  & > span + span {
+    color: var(--s2g-text-secondary);
+    font-weight: var(--s2g-weight-normal);
+
+    &::before {
+      content: '· ';
+    }
+  }
+
+  &[data-compact='true'] > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &[data-state='sending'] > svg {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: s2g-sync-sending 1400ms var(--s2g-motion-easing) infinite alternate;
+    }
+  }
+}
+
+@keyframes s2g-sync-sending {
+  to {
+    opacity: 0.45;
+  }
+}

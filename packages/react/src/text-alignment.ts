@@ -13,7 +13,7 @@ function scores(a: string[], b: string[]) {
 }
 
 // Split at a shared boundary so alignment needs no full matrix of line pairs.
-function sharedLines(a: string[], b: string[]): string[] {
+export function sharedLines(a: string[], b: string[]): string[] {
   if (!a.length || !b.length) return [];
   if (a.length === 1) return b.includes(a[0]) ? a : [];
   const middle = Math.floor(a.length / 2);

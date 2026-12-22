@@ -1,0 +1,266 @@
+@import './button.css';
+@import './radio.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-conflict-review {
+  --_s2g-rule: var(--s2g-border-width) solid var(--s2g-border);
+
+  container: s2g-conflict-review / inline-size;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+
+  & strong {
+    font-weight: var(--s2g-weight-semibold);
+  }
+
+  & small {
+    font-size: var(--s2g-font-size-sm);
+    color: var(--s2g-text-secondary);
+  }
+
+  & img {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 14rem;
+    inline-size: auto;
+    block-size: auto;
+  }
+
+  & .s2g-conflict-review-head,
+  & .s2g-conflict-review-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @container s2g-conflict-review (width >= 40rem) {
+      grid-template-columns: 9rem repeat(2, minmax(0, 1fr));
+    }
+
+    & > :not(:first-child, [data-side='mine'], [data-side='both']),
+    & > [data-side='theirs'] {
+      border-inline-start: var(--_s2g-rule);
+    }
+  }
+
+  & .s2g-conflict-review-head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    border-block-end: var(--s2g-border-width) solid var(--s2g-border-strong);
+    background: var(--s2g-conflict-review-background, var(--s2g-page));
+    line-height: var(--s2g-line-height-tight);
+
+    @media (height < 30rem) {
+      position: static;
+    }
+
+    & > div {
+      display: grid;
+      align-content: start;
+      gap: var(--s2g-space-1);
+      min-inline-size: 0;
+      padding: var(--s2g-space-3);
+
+      @container s2g-conflict-review (width >= 40rem) {
+        &:first-child {
+          grid-column: 2;
+          border-inline-start: var(--_s2g-rule);
+        }
+      }
+
+      & > span {
+        color: var(--s2g-text-secondary);
+        font-size: var(--s2g-font-size-sm);
+      }
+
+      & > b {
+        color: var(--s2g-danger);
+        font-weight: var(--s2g-weight-semibold);
+      }
+    }
+  }
+
+  & .s2g-conflict-review-row {
+    border-block-end: var(--_s2g-rule);
+
+    & > strong {
+      grid-column: 1 / -1;
+      padding: var(--s2g-space-2) var(--s2g-space-3);
+      background: var(--s2g-surface);
+
+      @container s2g-conflict-review (width >= 40rem) {
+        grid-column: 1;
+        grid-row: 1;
+        padding-block: var(--s2g-space-3);
+      }
+    }
+
+    &:has(> [data-side='both']) > strong {
+      @container s2g-conflict-review (width >= 40rem) {
+        grid-row: 1 / span 2;
+      }
+    }
+
+    & > :is(label, div) {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--s2g-space-2);
+      box-sizing: border-box;
+      min-inline-size: 0;
+      min-block-size: calc(var(--s2g-control-height) + var(--s2g-space-1));
+      padding: var(--s2g-space-3);
+
+      & > input {
+        margin-block-start: calc((1lh - var(--s2g-space-5)) / 2);
+      }
+
+      & > span {
+        min-inline-size: 0;
+        white-space: pre-line;
+
+        & > small {
+          display: block;
+        }
+      }
+    }
+
+    & > label {
+      cursor: pointer;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+
+      &:hover {
+        background: var(--s2g-surface-sunken);
+      }
+
+      &:has(> :checked) {
+        background: var(--s2g-accent-soft);
+        box-shadow: inset 0 0 0 var(--s2g-border-width) var(--s2g-accent-text);
+      }
+    }
+
+    & > div {
+      color: var(--s2g-text-secondary);
+
+      &[data-empty] {
+        background: var(--s2g-surface);
+      }
+    }
+
+    & > [data-side='both'] {
+      grid-column: 1 / -1;
+      border-block-start: var(--_s2g-rule);
+
+      @container s2g-conflict-review (width >= 40rem) {
+        grid-column: 2 / -1;
+        border-inline-start: var(--_s2g-rule);
+      }
+    }
+
+    @container s2g-conflict-review (width >= 40rem) {
+      & > [data-side='mine'] {
+        border-inline-start: var(--_s2g-rule);
+      }
+    }
+
+    & > [data-side] > span > .s2g-conflict-review-version {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    /* Long text needs the full width of a phone. Each version then names itself. */
+    &[data-long] {
+      @container s2g-conflict-review (width < 40rem) {
+        & > [data-side] {
+          grid-column: 1 / -1;
+          border-inline-start: 0;
+        }
+
+        & > [data-side='theirs'] {
+          border-block-start: var(--_s2g-rule);
+        }
+
+        & > [data-empty] {
+          display: none;
+        }
+
+        & > [data-side] > span > .s2g-conflict-review-version {
+          position: static;
+          inline-size: auto;
+          block-size: auto;
+          clip-path: none;
+        }
+      }
+    }
+
+    & mark {
+      padding-inline: 0.15em;
+      margin-inline: -0.15em;
+      border-radius: var(--s2g-radius-xs);
+      background: color-mix(in srgb, var(--s2g-attention) 24%, transparent);
+      color: var(--s2g-text);
+      font-weight: var(--s2g-weight-semibold);
+      box-decoration-break: clone;
+    }
+  }
+
+  & .s2g-conflict-review-settled {
+    padding: var(--s2g-space-4) var(--s2g-space-3);
+
+    & > dl {
+      display: grid;
+      gap: var(--s2g-space-2);
+      margin: var(--s2g-space-2) 0 0;
+
+      & > div {
+        display: grid;
+        grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+        gap: var(--s2g-space-3);
+      }
+
+      & dt {
+        color: var(--s2g-text-secondary);
+      }
+
+      & dd {
+        margin: 0;
+      }
+
+      & dd > small {
+        display: block;
+      }
+    }
+  }
+
+  & .s2g-conflict-review-actions {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s2g-space-2);
+    padding: var(--s2g-space-3);
+    border-block-start: var(--_s2g-rule);
+    background: var(--s2g-conflict-review-background, var(--s2g-page));
+
+    @media (height < 30rem) {
+      position: static;
+    }
+
+    & > [role='status'] {
+      flex: 1 1 6rem;
+      min-inline-size: 0;
+      font-weight: var(--s2g-weight-medium);
+
+      @container s2g-conflict-review (width < 22rem) {
+        flex-basis: 100%;
+      }
+    }
+  }
+}

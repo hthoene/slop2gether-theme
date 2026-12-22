@@ -3,7 +3,8 @@
 Review two short text drafts in reading order. Matching lines share a row. A minus marks
 removed text and a plus marks inserted text. A pair marks a revision. Below 38rem of
 available width, show the earlier line directly above its replacement and show shared
-text only once. Keep the date or version name with each change.
+text only once. Keep the date or version name with each change. When two people changed the
+same record, use [ConflictReview](conflict-review.md).
 
 Load the base and `components/text-diff.css`, which imports [IconButton](icon-button.md).
 This static excerpt shows one change. For navigation, add previous and next icon buttons

@@ -1,0 +1,7 @@
+{
+  "name": "SyncSummary",
+  "aliases": ["offline banner", "connection status", "sync bar", "pending changes"],
+  "useWhen": "Tell people in an offline-capable app whether they are connected and how many changes still wait on this device.",
+  "selector": ".s2g-sync-summary",
+  "spec": "sync-summary.md"
+}

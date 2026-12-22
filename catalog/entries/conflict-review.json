@@ -1,0 +1,7 @@
+{
+  "name": "ConflictReview",
+  "aliases": ["merge conflict", "sync conflict", "resolve conflict", "keep mine or theirs"],
+  "useWhen": "Compare two versions of a record that two people changed and choose one side for each field or for the whole record.",
+  "selector": ".s2g-conflict-review",
+  "spec": "conflict-review.md"
+}
