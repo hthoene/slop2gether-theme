@@ -224,7 +224,7 @@
     },
     {
       "name": "DataTable",
-      "aliases": ["data grid"],
+      "aliases": ["data grid", "comparison table"],
       "useWhen": "Fit more data with compact rows. Resize columns or lock sorting and resizing by column. Show or hide optional columns individually or together, or lock column visibility. Keep headings, row labels and totals in view with sticky headers and a sticky footer. Sort rows, restore the original order, expand or lock row details and select individual rows or a page while skipping locked rows.",
       "selector": ".s2g-data-table",
       "spec": "data-table.md"

@@ -31,7 +31,7 @@ Derive navigation and footer links from likely next questions, such as access or
 
 ## Which type works at the size people will read?
 
-Keep Mona Sans as the Studio default for controls and prose. Test real content at its final
+Keep the typeface that the project or its theme already uses. Test real content at its final
 size. Where a project permits another typeface, compare the same samples in each candidate.
 
 - **Interface.** Try “Move booking”, “İpek Müller” and the reference `Il1-O0` in the narrowest
@@ -41,8 +41,8 @@ size. Where a project permits another typeface, compare the same samples in each
 - **Reading.** Read several paragraphs of the bindery story on a phone. Check whether the eye
   finds the next line easily and whether italics and headings remain distinct. Adjust size,
   line spacing and measure first. If an editorial brief calls for a serif, compare a text face
-  such as Source Serif 4 with Mona Sans in that passage. A headline sample hides spacing
-  problems that become tiring over a page.
+  with the current one in that passage. A headline sample hides spacing problems that become
+  tiring over a page.
 
 ## Which differences matter?
 

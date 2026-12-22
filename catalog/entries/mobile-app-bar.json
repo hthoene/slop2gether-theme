@@ -1,5 +1,6 @@
 {
   "name": "MobileAppBar",
+  "aliases": ["top app bar", "navigation bar"],
   "useWhen": "Keep a mobile screen title, back navigation and actions within reach, including a selection count and commands for selected items.",
   "selector": ".s2g-mobile-app-bar",
   "spec": "mobile-app-bar.md"

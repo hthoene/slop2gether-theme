@@ -1,6 +1,6 @@
 {
   "name": "ScatterPlot",
-  "aliases": ["scatter chart", "scatter diagram", "XY chart"],
+  "aliases": ["scatter chart", "scatter diagram", "XY chart", "correlation chart"],
   "useWhen": "Compare two numeric measurements for each item to spot relationships, clusters and outliers.",
   "selector": ".s2g-scatter-plot",
   "spec": "scatter-plot.md"

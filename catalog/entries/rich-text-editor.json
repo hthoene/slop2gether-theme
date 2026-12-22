@@ -1,6 +1,6 @@
 {
   "name": "RichTextEditor",
-  "aliases": ["WYSIWYG", "formatted text", "text editor", "contenteditable"],
+  "aliases": ["WYSIWYG", "formatted text", "text editor", "contenteditable", "word processor"],
   "useWhen": "Write and edit articles or documents with headings, bold, italic, lists, quotations and links. The text looks like the published result. Use Textarea for plain text.",
   "selector": ".s2g-rich-text-editor",
   "spec": "rich-text-editor.md"

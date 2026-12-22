@@ -1,10 +1,44 @@
-# Search the installed Slop2gether theme
+# Slop2gether theme
+
+This guide, the catalog and the search tools describe the version you have in front of you.
+
+## Start here
+
+Run these commands from the project that installed `@slop2gether/theme`. They work offline.
+
+```sh
+npm exec --offline -- s2g-find-component choose several
+npm exec --offline -- s2g-find-component --spec Button
+npm exec --offline -- s2g-component-imports Button TextField
+npm exec --offline -- s2g-find-token --component Button
+```
+
+1. Search by purpose or name. Every word must match, so try fewer words or a synonym if nothing
+   comes up. Use `--list` to browse all components with their purpose.
+2. Read the full entry with `--spec` before writing markup. It covers variants, React props,
+   keyboard behavior, related components and any JavaScript helper that plain HTML needs.
+   Every prop type is in `dist/<name>.d.ts` of the installed `@slop2gether/react` package.
+   Use the entry's filename without `.md` as the name.
+3. Generate the imports, then look up the CSS variables you want to adjust.
+4. Follow the [Studio guidelines](#studio-guidelines) when you combine components.
+
+Add `--help` to any command for all its options. Without npm, run the same tools with Node, such
+as `node node_modules/@slop2gether/theme/bin/find-component.mjs --help`. You can also read
+`catalog/manifest.json` and the Markdown entries beside it directly.
+
+In a checkout of the repository, use `node tools/find-component.mjs`,
+`node tools/component-imports.mjs` and `node tools/find-token.mjs` from its root.
 
 ## Use Studio
 
 Import `@slop2gether/theme` or load `@slop2gether/theme/base.css` and individual component
-styles. Keep `fonts/` next to `base.css` when serving the files directly. The base loads
-Mona Sans with tabular figures.
+styles. HTML and React use the same styles, and the React components leave loading them to the app.
+The base loads Mona Sans with tabular figures.
+
+On a static server, serve this package's directory intact and link `index.css`, or `base.css`
+with the files you need from `components/`. Keep `fonts/` and `modes/` in place.
+Menus, pickers and some other controls also need a JavaScript helper in plain HTML. Their entries
+show how to connect it and how to disconnect it before removing the element.
 
 Set `data-s2g-theme="keynote"` for dark surfaces or `data-s2g-theme="daylight"` for paper
 white. Both use Graphite by default. To use Bordeaux in a section, put the class and theme
@@ -22,6 +56,27 @@ attribute on the same container.
 
 This changes primary actions, selections and focus together. Check primary text on hover
 as well as at rest in each mode. Status colors have separate tokens.
+
+### Studio guidelines
+
+- Start with Graphite. Keynote uses light controls on dark surfaces. Daylight uses dark
+  controls on paper white. Give pages, sections and cards their own level with `--s2g-page`,
+  `--s2g-surface` and `--s2g-surface-raised`. Separate them with fine borders (`--s2g-border`)
+  and spacing. Keep logos and mode icons on plain backgrounds without gradients.
+- Load `base.css` with its local Mona Sans font and license in `fonts/`. Use Typography for
+  heading levels and captions. Keep tabular figures. Use Stack and ResponsiveGrid for spacing
+  and wrapping. Keep the compact button corners and the larger touch targets from the theme.
+- Use one primary action per group. Set `--s2g-accent` on the element that declares the mode.
+  Primary actions, selected segments, softer selections and focus indicators derive from it.
+  A nested theme container starts with its own defaults. Check `--s2g-on-primary` against both
+  `--s2g-primary` and `--s2g-primary-hover` in each mode. Keep status colors independent.
+- Use Notice for messages. Keep the surface neutral with a fine border and four equally
+  rounded corners. Pair the status icon with a clear text label. Avoid colored side stripes
+  and folded corners.
+- Use themed menus and pickers. Dismiss dialogs on Escape or backdrop activation while
+  preserving drafts. Keep actions in place during loading. For custom transitions use
+  `--s2g-motion-duration-fast` and `--s2g-motion-easing` under
+  `@media (prefers-reduced-motion: no-preference)`.
 
 ## Search components and tokens
 
