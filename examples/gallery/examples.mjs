@@ -99,6 +99,7 @@ if (import.meta.main) {
     'Magazine feature': 'magazine-feature.tsx',
     'Metrics dashboard': 'metrics-dashboard.tsx',
     'Mobile inbox': ['mobile-inbox.tsx', 'cinema-mail.tsx'],
+    'Mobile photo editor': ['mobile-photo-editor.tsx', 'photo-tools.tsx'],
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
     'Page not found': 'page-not-found.tsx',
@@ -120,6 +121,7 @@ if (import.meta.main) {
   }
   const dist = join(import.meta.dirname, 'dist');
   mkdirSync(dist, { recursive: true });
+  cpSync(join(import.meta.dirname, 'apollo'), join(dist, 'apollo'), { recursive: true });
   // A file URL taints the export canvas when the gallery is opened directly from disk.
   const cropSource = readFileSync(join(import.meta.dirname, 'earthrise/apollo8.jpg'), 'base64');
   cpSync(join(import.meta.dirname, 'earthrise'), join(dist, 'earthrise'), { recursive: true });

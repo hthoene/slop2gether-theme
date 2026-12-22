@@ -54,6 +54,21 @@ The two local photographs are by Bill Anders / NASA, from
 [Apollo 8 Earthrise](https://www.nasa.gov/image-article/apollo-8-earthrise/) and
 [Earthrise Revisited](https://science.nasa.gov/earth/earth-observatory/earthrise-revisited-82693/).
 
+## Mobile photo editor template
+
+Open `#example-mobile-photo-editor` and choose a frame in **Lunar proofs**. Adjust light,
+contrast or color, then choose **Compare** to slide between the original and the edit.
+Use the filmstrip to switch photos in either view. Each frame keeps its adjustments in memory
+until the example resets or the page reloads.
+
+Copy [MobilePhotoEditor](mobile-photo-editor.tsx) and [photo-tools](photo-tools.tsx) into
+your themed React app. Serve [earthrise](earthrise/) and [apollo](apollo/) beside the page.
+The Apollo 8 photographs are credited above. NASA supplied the Apollo 11 photographs of
+[Aldrin](https://science.nasa.gov/resource/apollo-11-mission-image-astronaut-edwin-aldrin/),
+[the bootprint](https://science.nasa.gov/resource/apollo-11-bootprint/),
+[Eagle](https://science.nasa.gov/earth/earth-observatory/apollo-11-landing-site-39408/) and
+[Earth from orbit](https://science.nasa.gov/resource/apollo-11-mission-image-view-of-moon-limb-with-earth-on-the-horizon/).
+
 ## Event website template
 
 Choose **Templates** or open `#example-event-website`. Follow **Programme** to find each
