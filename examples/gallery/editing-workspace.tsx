@@ -5,6 +5,7 @@ import {
   IconButton,
   MediaBrowser,
   MultitrackTimeline,
+  SegmentedControl,
   Stack,
   TimecodeField,
   Typography,
@@ -15,12 +16,14 @@ import {
   sequence,
   frameRate,
   initialClips,
+  insertClips,
   sources,
   splitClip,
   tracks,
   titleFrames,
   type Clip,
 } from './editing-clips';
+import { MarkerEditor } from './editing-markers';
 import { removeClips, useClipHistory } from './editing-history';
 
 function timelineTime(frame: number) {
@@ -113,12 +116,14 @@ function Transport({
 
 export function EditingWorkspace() {
   const root = useRef<HTMLDivElement>(null);
-  const nextSplit = useRef(0);
+  const markerName = useRef<HTMLInputElement>(null);
+  const serial = useRef(initialClips.length);
+  const nextId = () => 'clip-' + serial.current++;
   const [playback, setPlayback] = useState<{ start: number; end: number }>();
   const { present, setPresent, record, controls, focusUndo, events } = useClipHistory(() =>
     setPlayback(undefined),
   );
-  const { clips, position, selected, range, pending = [] } = present;
+  const { clips, position, selected, range, pending = [], insertIds } = present;
   const cut = useMemo(() => sequence(clips), [clips]);
   const { items, duration, remaining } = cut;
   const index = clipIndex(items, position);
@@ -138,13 +143,17 @@ export function EditingWorkspace() {
   }
 
   function select(sourceIds: string[]) {
+    setPlayback(undefined);
+    if (insertIds) {
+      setPresent({ ...present, insertIds: sourceIds });
+      return;
+    }
     const selection = sourceIds.flatMap((id) => {
       const match =
         selectedClips.find((clip) => clip.source.id === id) ??
         (current?.source.id === id ? current : items.find((clip) => clip.source.id === id));
       return match ? [match] : [];
     });
-    setPlayback(undefined);
     const latest = selection.at(-1);
     setPresent({
       ...present,
@@ -156,18 +165,27 @@ export function EditingWorkspace() {
     });
   }
 
-  const addedFrames = pending.reduce((total, clip) => total + clip.frames, 0);
+  const additions = insertIds
+    ? initialClips.filter(({ source }) => insertIds.includes(source.id))
+    : pending;
+  const addedFrames = additions.reduce((total, clip) => total + clip.frames, 0);
 
   function add() {
-    record(
-      'Add · ' + (pending.length === 1 ? pending[0].source.name : pending.length + ' clips'),
-      () => ({
-        clips: [...clips, ...pending],
-        selected: pending.map((clip) => clip.id),
-        position: duration + addedFrames - pending.at(-1)!.frames,
-        range: range.end === duration ? { start: range.start, end: duration + addedFrames } : range,
-      }),
-    );
+    const copies = additions.map((clip) => ({ ...clip, id: nextId() }));
+    const subject = copies.length === 1 ? copies[0].source.name : copies.length + ' clips';
+    const at = insertIds ? position : duration;
+    record((insertIds ? 'Insert · ' : 'Add · ') + subject, () => ({
+      clips:
+        insertIds && current
+          ? insertClips(clips, index, at - current.start, copies, nextId)
+          : [...clips, ...copies],
+      selected: insertIds ? [copies[0].id] : copies.map((clip) => clip.id),
+      position: insertIds ? at : at + addedFrames - copies.at(-1)!.frames,
+      range: {
+        start: at < range.start ? range.start + addedFrames : range.start,
+        end: at < range.end || range.end === duration ? range.end + addedFrames : range.end,
+      },
+    }));
     focusUndo();
   }
 
@@ -179,7 +197,7 @@ export function EditingWorkspace() {
   }
 
   function split() {
-    const next = splitClip(clips, index, position - current.start, 'split-' + nextSplit.current++);
+    const next = splitClip(clips, index, position - current.start, nextId());
     if (!next) return;
     record('Split · ' + current.source.name, () => ({
       ...present,
@@ -206,6 +224,21 @@ export function EditingWorkspace() {
     );
   }
 
+  function changeMarker(label?: string) {
+    const offset = position - current.start;
+    const existing = current.markers.find((marker) => marker.position === offset);
+    const markers = current.markers.filter((marker) => marker !== existing);
+    if (label) {
+      markers.push({ id: existing?.id ?? 'marker-' + serial.current++, position: offset, label });
+      markers.sort((a, b) => a.position - b.position);
+    }
+    const action = !label ? 'Remove marker' : existing ? 'Rename marker' : 'Add marker';
+    record(action + ' · ' + (label ?? existing!.label), () => ({
+      ...present,
+      clips: clips.map((clip) => (clip.id === current.id ? { ...clip, markers } : clip)),
+    }));
+  }
+
   function trim(id: string, frames: number) {
     const clip = items.find((item) => item.id === id)!;
     const total = duration + frames - clip.frames;
@@ -219,7 +252,15 @@ export function EditingWorkspace() {
           selected: [id],
           position:
             clip.start + (offset >= 0 && offset < length ? Math.min(offset, frames - 1) : 0),
-          clips: base.clips.map((item) => (item.id === id ? { ...item, frames } : item)),
+          clips: base.clips.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  frames,
+                  markers: item.markers.filter((marker) => marker.position < frames),
+                }
+              : item,
+          ),
           range: {
             start: Math.min(base.range.start, total - 1),
             end: base.range.end === original.duration ? total : Math.min(base.range.end, total),
@@ -288,19 +329,42 @@ export function EditingWorkspace() {
       </Stack>
       <div className="cut-layout" data-empty={!current}>
         <Stack className="cut-media">
+          <SegmentedControl
+            label="Artwork selection"
+            items={[
+              { value: 'edit', label: 'Edit clips' },
+              { value: 'insert', label: 'Insert clips' },
+            ]}
+            value={insertIds ? 'insert' : 'edit'}
+            onValueChange={(mode) => {
+              setPlayback(undefined);
+              setPresent({ ...present, insertIds: mode === 'insert' ? [] : undefined });
+            }}
+          />
           <MediaBrowser
             items={sources.map((source) =>
               available.includes(source) ? { ...source, duration: 'Unused' } : source,
             )}
-            selectedIds={[...selectedClips, ...pending].map((clip) => clip.source.id)}
+            selectedIds={insertIds ?? [...selectedClips, ...pending].map((clip) => clip.source.id)}
             onSelectionChange={select}
             labels={{ search: 'Search artwork' }}
           />
-          {pending.length > 0 && (
-            <Button aria-disabled={addedFrames > remaining} onClick={add}>
-              Add {pending.length === 1 ? pending[0].source.name : pending.length + ' unused files'}{' '}
-              to sequence
+          {insertIds ? (
+            <Button
+              variant="primary"
+              aria-disabled={!addedFrames || addedFrames > remaining}
+              onClick={add}
+            >
+              Insert at {formatTimecode(position, frameRate)}
             </Button>
+          ) : (
+            pending.length > 0 && (
+              <Button aria-disabled={addedFrames > remaining} onClick={add}>
+                Add{' '}
+                {pending.length === 1 ? pending[0].source.name : pending.length + ' unused files'}{' '}
+                to sequence
+              </Button>
+            )
           )}
         </Stack>
         {controls}
@@ -340,26 +404,48 @@ export function EditingWorkspace() {
               clips={selectedClips}
               edit={edit}
             />
-            <MultitrackTimeline
-              label="Ink on Water sequence"
-              tracks={tracks(cut, trim)}
-              formatTime={timelineTime}
-              position={position}
-              selection={range}
-              duration={duration}
-              onPositionChange={seek}
-              onSelectionChange={(value) => {
-                setPlayback(undefined);
-                setPresent({ ...present, range: value });
-              }}
-              onKeyDown={(event) => {
-                if ((event.target as HTMLElement).matches('input')) removeShortcut(event, remove);
-                if (event.key === ' ') {
-                  event.preventDefault();
-                  if (!event.repeat) toggle();
-                }
-              }}
-            />
+            <Stack className="cut-timeline" gap="small">
+              <MultitrackTimeline
+                markers={cut.markers}
+                label="Ink on Water sequence"
+                tracks={tracks(cut, trim)}
+                formatTime={timelineTime}
+                position={position}
+                selection={range}
+                duration={duration}
+                onPositionChange={seek}
+                onSelectionChange={(value) => {
+                  setPlayback(undefined);
+                  setPresent({ ...present, range: value });
+                }}
+                onKeyDown={(event) => {
+                  const target = event.target as HTMLElement;
+                  if (
+                    event.key.toLowerCase() === 'm' &&
+                    !event.altKey &&
+                    !event.ctrlKey &&
+                    !event.metaKey
+                  ) {
+                    event.preventDefault();
+                    markerName.current?.focus();
+                    markerName.current?.select();
+                  }
+                  if (target.closest('button')) return;
+                  if (target.matches('input')) removeShortcut(event, remove);
+                  if (event.key === ' ') {
+                    event.preventDefault();
+                    if (!event.repeat) toggle();
+                  }
+                }}
+              />
+              <MarkerEditor
+                input={markerName}
+                marker={cut.markers.find((marker) => marker.position === position)}
+                position={position}
+                pause={() => setPlayback(undefined)}
+                change={changeMarker}
+              />
+            </Stack>
           </>
         ) : (
           <Stack className="cut-viewer" gap="small" role="status">
@@ -394,7 +480,27 @@ const styles = `
   }
   .cut-media { grid-area: media; }
   .cut-layout > .s2g-property-inspector { grid-area: properties; }
-  .cut-layout > .s2g-multitrack-timeline { grid-area: timeline; }
+  .cut-timeline { grid-area: timeline; }
+  .cut-marker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2g-space-2);
+  }
+  .cut-marker label {
+    display: flex;
+    flex: 1 1 20rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2g-space-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .cut-marker input { flex: 1 1 11rem; }
+  .cut-marker .s2g-button { min-inline-size: 8rem; }
+  @container cut (width < 38rem) {
+    .cut-marker label { flex-basis: 100%; }
+    .cut-marker .s2g-button { min-inline-size: 0; flex: 1; align-self: stretch; }
+  }
 
   .cut-viewer { grid-area: viewer; }
   .cut-project .s2g-timecode-field { margin-inline: auto; }
@@ -418,8 +524,8 @@ const styles = `
       grid-template-areas: "media viewer properties" "history viewer properties" "timeline timeline timeline";
       grid-template-rows: auto 1fr auto;
     }
-    .cut-layout .s2g-edit-history ol {
-      block-size: calc(3 * var(--s2g-control-height));
+    .cut-media:not(:has(> .s2g-button)) + .s2g-edit-history ol {
+      block-size: calc(3 * var(--s2g-control-height) + var(--s2g-space-3));
     }
   }
 

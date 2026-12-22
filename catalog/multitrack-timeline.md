@@ -37,6 +37,8 @@ track. Use [RangeSlider](range-slider.md) for a pair of limits without media.
         ><span style="left: 75%">0:06</span><span style="left: 87.5%">0:07</span
         ><span style="left: 100%">0:08</span>
       </div>
+      <span data-marker aria-hidden="true" style="left: 25%"></span>
+      <span data-marker aria-hidden="true" style="left: 75%"></span>
       <div data-track="video" role="group" aria-label="Video V1">
         <span data-name aria-hidden="true">V1</span>
         <span data-clip style="left: 0; width: 100%">
@@ -65,6 +67,10 @@ track. Use [RangeSlider](range-slider.md) for a pair of limits without media.
         <input type="range" min="3" max="8" value="6" aria-label="Out" aria-valuetext="0:06" />
       </div>
     </div>
+    <div data-markers role="group" aria-label="Markers">
+      <button type="button" value="2"><span dir="ltr">0:02</span><bdi>First chime</bdi></button>
+      <button type="button" value="6"><span dir="ltr">0:06</span><bdi>Boat departs</bdi></button>
+    </div>
   </div>
 </div>
 <script>
@@ -72,9 +78,13 @@ track. Use [RangeSlider](range-slider.md) for a pair of limits without media.
   const scale = timeline.querySelector('[data-scale]');
   const [head, lower, upper] = scale.querySelectorAll('input');
   const duration = Number(head.max);
+  const markers = timeline.querySelectorAll('[data-markers] button');
   function update() {
     const values = [head, lower, upper].map((input) => input.valueAsNumber);
-    const [bell, setBell] = useState(5);
+    markers.forEach((button) => {
+      if (button.value === head.value) button.setAttribute('aria-current', 'time');
+      else button.removeAttribute('aria-current');
+    });
     const [position, start, end] = values;
     lower.max = end - 1;
     upper.min = start + 1;
@@ -89,6 +99,12 @@ track. Use [RangeSlider](range-slider.md) for a pair of limits without media.
       input.setAttribute('aria-valuetext', times[index]),
     );
   }
+  markers.forEach((button) => {
+    button.addEventListener('click', () => {
+      head.value = button.value;
+      update();
+    });
+  });
   scale.addEventListener('input', update);
   head.addEventListener('keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -137,6 +153,10 @@ export function PierCut() {
       selection={selection}
       onPositionChange={setPosition}
       onSelectionChange={setSelection}
+      markers={[
+        { id: 'bell', label: 'First chime', position: 2 },
+        { id: 'boat', label: 'Boat departs', position: 6 },
+      ]}
       tracks={[
         {
           id: 'camera',
@@ -171,6 +191,22 @@ Use short track names and concise clip labels. A decorative, noninteractive `pre
 a waveform can fill the space below the clip label. Translate readouts and track kinds with
 `labels`. Adjust `--s2g-timeline-video`, `--s2g-timeline-audio` and `--s2g-timeline-height`
 on the root for clip colors and minimum track height.
+
+## Named markers
+
+Pass optional `markers` in chronological order. Each `TimelineMarker` has a stable `id`, a
+descriptive `label` and an integer `position` in the same units as the playhead. For a video
+with frame counts, mark frames from zero through `duration - 1`. Translate the button group
+with `labels.markers`.
+
+Diamonds show the positions on the ruler. Use the separate time and name buttons to jump
+even when two marks are only one frame apart. Tap or use Tab and Enter or Space. This calls
+`onPositionChange` without changing the selection. The matching button has `aria-current="time"`.
+
+Keep names and edit history in the application. For markers that follow footage, store offsets
+within each clip and add its start for display. On split, move markers at or after the cut to
+the second clip and subtract the split offset. Restore removed frames and their markers together
+on undo.
 
 ## Clip duration
 

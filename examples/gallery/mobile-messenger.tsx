@@ -7,7 +7,9 @@ import {
   SegmentedControl,
   Typography,
   type MessageDraft,
+  type MessageReaction,
 } from '@slop2gether/react';
+import { reactionOptions, reactTo } from './chat-reactions';
 import {
   ChatRow,
   festivalChats,
@@ -98,11 +100,12 @@ type ConversationProps = {
   selection?: Selection;
   back: (read: boolean) => void;
   showQuote: (id: string) => void;
+  react: (id: string, reactions: MessageReaction[]) => void;
   edit: (draft: MessageDraft) => void;
   send: (draft: MessageDraft) => void;
 };
 
-function Conversation({ chat, selection, back, showQuote, edit, send }: ConversationProps) {
+function Conversation({ chat, selection, back, showQuote, react, edit, send }: ConversationProps) {
   const active = !!selection;
   const screen = useRef<HTMLDivElement>(null);
   const { name, posts, draft, unread } = chat;
@@ -146,6 +149,11 @@ function Conversation({ chat, selection, back, showQuote, edit, send }: Conversa
         messages={posts}
         highlightedId={selection?.postId}
         onQuoteClick={showQuote}
+        reactions={{
+          options: reactionOptions,
+          label: ({ sender, time }) => `React to ${sender} at ${time}`,
+          onChange: react,
+        }}
         replyLabel={({ sender, time }) => `Reply to ${sender} at ${time}`}
         onReply={(id) => {
           const { sender, text } = posts.find((post) => post.id === id)!;
@@ -245,6 +253,7 @@ export function MobileMessenger() {
           showQuote={(postId) =>
             setSelected({ chatId: chat.id, fromSearch: selected?.fromSearch, postId })
           }
+          react={(id, value) => update({ ...chat, posts: reactTo(chat.posts, id, value) })}
           edit={(draft) => update({ ...chat, draft })}
           send={(draft) => send(chat, draft)}
         />

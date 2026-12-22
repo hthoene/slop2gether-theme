@@ -1,0 +1,6 @@
+{
+  "name": "MessageReactions",
+  "useWhen": "Add or remove emoji reactions on a message and show counts and your own selections.",
+  "selector": ".s2g-message-reactions",
+  "spec": "message-reactions.md"
+}

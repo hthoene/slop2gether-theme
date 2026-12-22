@@ -98,6 +98,70 @@
     }
   }
 
+  & [data-marker] {
+    position: absolute;
+    top: calc(var(--rail) - var(--s2g-space-2));
+    transform: translate(-50%, -50%) rotate(45deg);
+    width: var(--s2g-space-2);
+    height: var(--s2g-space-2);
+    background: var(--s2g-accent);
+    outline: var(--s2g-border-width) solid var(--s2g-surface);
+  }
+
+  & [data-markers] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2g-space-1);
+    padding: var(--s2g-space-2);
+    border-top: var(--line);
+
+    & button {
+      display: flex;
+      align-items: center;
+      gap: var(--s2g-space-2);
+      min-width: 0;
+      min-height: var(--rail);
+      padding: var(--s2g-space-1) var(--s2g-space-3);
+      border: 0;
+      border-radius: var(--s2g-radius-sm);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      text-align: start;
+
+      @media (prefers-reduced-motion: no-preference) {
+        &:hover:not([aria-current]) {
+          transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+        }
+      }
+
+      & [dir='ltr'] {
+        white-space: nowrap;
+        font-weight: var(--s2g-weight-semibold);
+      }
+
+      &:hover {
+        background: var(--s2g-surface-sunken);
+      }
+
+      &[aria-current] {
+        background: var(--s2g-accent);
+        color: var(--s2g-on-accent);
+        @media (forced-colors: active) {
+          outline: 2px solid Highlight;
+        }
+      }
+
+      &:focus-visible {
+        outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+        outline-offset: var(--s2g-focus-width);
+      }
+    }
+  }
+
   & [data-track] {
     --ink: var(--s2g-timeline-video, oklch(from var(--s2g-success) l c calc(h + 100)));
 
@@ -366,6 +430,7 @@
   }
 
   @media (forced-colors: active) {
+    & [data-marker],
     & [data-clip],
     & [data-playhead] {
       outline: 1px solid CanvasText;

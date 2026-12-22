@@ -5,7 +5,7 @@ import {
   type SelectionFrameProps,
   type CanvasGuide,
 } from '@slop2gether/react';
-import { inks, layers, thumbnail, selectionBounds, type Ink, type Poster } from './poster-art';
+import { inks, layers, updateArtwork, selectionBounds, type Ink, type Poster } from './poster-art';
 
 export type Tool = 'Move' | 'Select' | 'Fill' | 'Sample' | 'Pan';
 
@@ -28,16 +28,7 @@ type Props = {
 function fill(poster: Poster, ids: string[], ink: Ink) {
   const art = { ...poster.art };
   for (const id of ids) art[id] = { ...art[id], ink };
-  function update(items: Poster['items']): Poster['items'] {
-    return items.map((item) =>
-      item.children
-        ? { ...item, children: update(item.children) }
-        : ids.includes(item.id)
-          ? { ...item, thumbnail: thumbnail(art[item.id]) }
-          : item,
-    );
-  }
-  return { ...poster, art, items: update(poster.items) };
+  return updateArtwork(poster, art, ids);
 }
 
 function move(poster: Poster, ids: string[], dx: number, dy: number) {

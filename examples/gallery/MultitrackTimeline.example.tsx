@@ -78,6 +78,12 @@ function FerryEdit() {
       <MultitrackTimeline
         label="Night ferry"
         tracks={[details, ...tracks]}
+        markers={[
+          { id: 'horn', label: 'Fog signal', position: 2 },
+          { id: 'lamp', label: 'Lamp flicker', position: 13 },
+          { id: 'bell', label: 'First chime', position: 14 },
+          { id: 'wash', label: 'Water at the pier', position: 18 },
+        ]}
         duration={24}
         position={position}
         selection={selection}
@@ -85,8 +91,8 @@ function FerryEdit() {
         onSelectionChange={setSelection}
       />
       <span>
-        Drag the right edge of Lamp or Rope, or focus it and use the arrow keys. Scrub across the
-        tracks and press I or O on the playhead to mark the range.
+        Jump to a sound cue by name. Drag the right edge of Lamp or Rope, or focus it and use the
+        arrow keys. Scrub across the tracks and press I or O on the playhead to mark the range.
       </span>
     </Stack>
   );

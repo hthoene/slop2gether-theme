@@ -93,6 +93,7 @@ if (import.meta.main) {
       'editing-workspace.tsx',
       'editing-clips.tsx',
       'editing-history.tsx',
+      'editing-markers.tsx',
       'north-point.tsx',
       'kingfisher.tsx',
       'canal-portraits.tsx',
@@ -105,7 +106,12 @@ if (import.meta.main) {
     'Magazine feature': 'magazine-feature.tsx',
     'Metrics dashboard': 'metrics-dashboard.tsx',
     'Mobile inbox': ['mobile-inbox.tsx', 'cinema-mail.tsx', 'cinema-compose.tsx'],
-    'Mobile messenger': ['mobile-messenger.tsx', 'festival-chats.tsx', 'chat-reply.tsx'],
+    'Mobile messenger': [
+      'mobile-messenger.tsx',
+      'festival-chats.tsx',
+      'chat-reply.tsx',
+      'chat-reactions.ts',
+    ],
     'Mobile photo editor': [
       'mobile-photo-editor.tsx',
       'lunar-proofs.tsx',

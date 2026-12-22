@@ -7,6 +7,7 @@ type Snapshot = {
   position: number;
   selected: string[];
   pending?: Clip[];
+  insertIds?: string[];
   range: { start: number; end: number };
 };
 
@@ -37,7 +38,18 @@ export function removeClips({ clips, position, selected, range }: Snapshot): Sna
 
 const { items } = sequence(initialClips);
 const initial: Snapshot = {
-  clips: initialClips,
+  clips: initialClips.map((clip, index) => {
+    if (index === 0) {
+      return {
+        ...clip,
+        markers: [{ id: 'title', label: 'Title clears', position: 4 * frameRate }],
+      };
+    }
+    if (index === 3) {
+      return { ...clip, markers: [{ id: 'portrait', label: 'Cut to Idris', position: 0 }] };
+    }
+    return clip;
+  }),
   position: items[2].start + frameRate,
   selected: [items[2].id],
   range: { start: items[1].start, end: items[2].end },
@@ -96,7 +108,8 @@ export function useClipHistory(pause: () => void) {
   function shortcut(event: KeyboardEvent<HTMLDivElement>) {
     if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
     const target = event.target as HTMLElement;
-    if (target.closest('input[type="search"], .s2g-timecode-field input')) return;
+    if (target.closest('input[type="search"], .s2g-timecode-field input, .cut-marker input'))
+      return;
     const key = event.key.toLowerCase();
     if (key !== 'z' && !(event.ctrlKey && !event.shiftKey && key === 'y')) return;
     event.preventDefault();

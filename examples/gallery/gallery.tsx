@@ -223,9 +223,10 @@ const templateCards = [
     fullWidth: true,
     selector:
       'PosterEditor desktop graphics app rulers guides ZoomableCanvas DocumentTabs Toolbar ' +
-      'SelectionMarquee SelectionFrame ObjectAlignment LayerList EditHistory StatusBar',
+      'SelectionMarquee SelectionFrame FontControls PropertyInspector ' +
+      'ObjectAlignment LayerList EditHistory StatusBar',
     useWhen:
-      'Drag around layers, rotate or scale together, snap to guides and export the poster as SVG.',
+      'Style the title, edit show details, arrange layers, snap to guides and export the poster as SVG.',
     icon: 'M4 3h16v18H4z M7 17l4-7 3 4 2-2 2 5z M8 7h3',
     render: PosterEditor,
   },
@@ -250,7 +251,8 @@ const templateCards = [
       'EditingWorkspace MediaBrowser MultitrackTimeline PropertyInspector InspectorField TimecodeField video editor',
     useWhen:
       'Drag a V1 clip’s right edge or enter its duration. Later clips move with the cut. ' +
-      'Check files to edit them together. On the timeline use Space to play or pause, I and O to mark a range.',
+      'Check files to edit them together. On the timeline use Space to play or pause, ' +
+      'I and O for a range, M to name a marker.',
     icon: 'M3 4h18v16H3z M3 15h18 M8 4v11 M16 4v11 M10 8v4l4-2z',
     render: EditingWorkspace,
   },
@@ -364,10 +366,12 @@ const templateCards = [
     id: 'example-mobile-messenger',
     selector:
       'MobileMessenger smartphone conversations chat messages unread drafts attachments quotes mentions ' +
-      'MobileAppBar MobileSearch SegmentedControl Avatar MessageHistory MessageComposer AttachmentPreview Typography',
+      'MobileAppBar MobileSearch SegmentedControl Avatar MessageHistory MessageReactions ' +
+      'MessageComposer AttachmentPreview Typography',
     useWhen:
       'Search for “piano” or type @ in River stage. Reply with the curved arrow and tap a quote to revisit it. ' +
-      'Tap a photo before or after sending to enlarge it. Messages and files stay on this page until reset or reload.',
+      'Tap a reaction to toggle it or the smiley to choose an emoji. Tap a photo to enlarge it. ' +
+      'Messages, reactions and files stay on this page until reset or reload.',
     icon: 'M6 2h12v20H6z M3 6h12v8H8l-5 3z M9 18h6l6 3V10',
     render: MobileMessenger,
   },
@@ -415,7 +419,7 @@ const templateCards = [
     fullWidth: true,
     selector:
       'MobilePhotoEditor PhotoCrop PhotoAdjustments ImageComparison MobileAppBar FileInput ' +
-      'photo library filmstrip histogram smartphone local',
+      'photo library favorites filmstrip histogram smartphone local',
     useWhen: 'Open a photo from your device, crop and adjust it, compare and save a PNG copy.',
     icon: 'M6 2h12v20H6z M6 16l4-5 3 3 2-2 3 4 M10 19h4 M13 7a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
     render: MobilePhotoEditor,

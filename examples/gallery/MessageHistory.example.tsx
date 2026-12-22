@@ -7,6 +7,7 @@ import {
   type HistoryMessage,
   type MessageDraft,
 } from '@slop2gether/react';
+import { reactionOptions, reactTo, thumbsUp } from './chat-reactions';
 import { chatReply } from './chat-reply';
 import type { Example } from './gallery';
 
@@ -33,6 +34,7 @@ const shoot = [
   id: String(index),
   sender,
   content,
+  reactions: index === 8 ? [{ ...thumbsUp, count: 1 }] : undefined,
   outgoing: sender === 'You',
   time: <time>18:{30 + index}</time>,
 }));
@@ -101,6 +103,11 @@ function NightShoot() {
       <MessageHistory
         label="Film crew"
         messages={messages}
+        reactions={{
+          options: reactionOptions,
+          label: ({ sender }) => `React to ${sender}’s message`,
+          onChange: (id, value) => setMessages(reactTo(messages, id, value)),
+        }}
         initialFirstUnreadId="8"
         style={{ flex: 1 }}
       />

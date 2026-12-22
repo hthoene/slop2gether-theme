@@ -70,6 +70,12 @@ into the sent message. Pass `onQuoteClick(id)` to make previews interactive and 
 destination separate so Back still returns to the results. Translate `replyLabel(message)`
 and `quoteLabel(quote)`. Include a timestamp in reply labels to distinguish repeated senders.
 
+Enable [MessageReactions](message-reactions.md) with the history's `reactions` prop.
+Supply `options` (emoji and label pairs), `label(message)` for the picker trigger and
+`onChange(id, value)` to replace only that message's `reactions` array. Use the same ID
+and keep the history mounted to retain the reading position. In HTML, place the reactions
+group last inside `.s2g-message-line`, after the body and optional reply button.
+
 Set `--s2g-message-history-height` to change the default 24rem or let the history fill the
 remaining space in a bounded flex column with `flex: 1`.
 

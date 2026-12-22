@@ -1,5 +1,12 @@
 import type { PhotoAdjustment } from '@slop2gether/react';
 
+export const proofPresets = {
+  Neutral: { brightness: 0, contrast: 0, saturate: 0 },
+  Vivid: { brightness: -15, contrast: 12, saturate: 45 },
+  Fade: { brightness: 18, contrast: -22, saturate: -35 },
+  Mono: { brightness: 8, contrast: 28, saturate: -100 },
+};
+
 const tools = [
   {
     id: 'brightness',
