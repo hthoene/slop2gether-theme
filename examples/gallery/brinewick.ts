@@ -38,52 +38,93 @@ export function clock(time: number) {
   return new Date(time * minute).toISOString().split('T')[1].slice(0, 5);
 }
 
-function ride(line: typeof bus, from: number, to: number, earliest: number) {
+// Each line runs every 20 minutes. Identify the same vehicle at every stop by
+// its scheduled time at Fish Market, even if it reaches the next stop tomorrow.
+function deviation(line: typeof bus, marketTime: number) {
+  const slot = new Date(marketTime * minute).getUTCMinutes();
+  if (line === tram && (slot === 29 || slot === 55)) return 'Cancelled';
+  if (line === tram && slot === 9) return 6;
+  if (line === ferry && slot === 54) return 7;
+  if (line === bus && slot === 22) return 5;
+  if (line === bus && slot === 42) return 'Cancelled';
+  return 0;
+}
+
+function stamp(time: number, withDate: boolean) {
+  const date = shortDate.format(time * minute).replace(' ', '\u00a0');
+  return {
+    dateTime: new Date(time * minute).toISOString().split('.')[0],
+    time: withDate ? `${clock(time)} ${date}` : clock(time),
+  };
+}
+
+function ride(line: typeof bus, from: number, to: number, planned: number) {
   const step = Math.sign(to - from);
-  const distance = (from - market) * step;
-  const phase = (distance < 0 ? line.inbound : line.outbound) + distance * line.minutes;
-  const start = phase + Math.ceil((earliest - phase) / interval) * interval;
+  const change = deviation(line, planned + (market - from) * step * line.minutes);
+  const cancelledLabel = typeof change === 'string' ? change : undefined;
+  const delay = typeof change === 'number' ? change : 0;
+  const start = planned + delay;
   const duration = Math.abs(to - from) * line.minutes;
   const terminus = step > 0 ? line.end : line.start;
   const leg: JourneyLeg = {
     id: line.name,
     service: `${line.name} to ${stops[terminus]}`,
-    detail: `${duration} min`,
+    detail: delay ? `${delay} min late · ${duration} min ride` : `${duration} min`,
+    cancelledLabel,
     stops: Array.from({ length: Math.abs(to - from) + 1 }, (_, index) => {
       const name = stops[from + index * step];
       const time = start + index * line.minutes;
-      const dateTime = new Date(time * minute).toISOString().split('.')[0];
-      const date = shortDate.format(time * minute).replace(' ', '\u00a0');
-      return { id: name, name, dateTime, time: `${clock(time)} ${date}` };
+      const scheduled = delay
+        ? stamp(time - delay, travelDate(time) !== travelDate(time - delay))
+        : undefined;
+      return { id: name, name, ...stamp(time, true), scheduled };
     }),
   };
-  return { leg, start, end: start + duration };
+  return { leg, start, end: start + duration, planned };
 }
 
-function trip(from: number, to: number, earliest: number, local: boolean) {
-  const crosses = !local && (from - market) * (to - market) < 0;
-  const line = local ? bus : Math.min(from, to) < market ? tram : ferry;
-  const first = ride(line, from, crosses ? market : to, earliest);
-  const legs = [first.leg];
-  let end = first.end;
-  if (crosses) {
-    const next = ride(line === tram ? ferry : tram, market, to, end + 4);
-    const walk = line === tram ? 'Walk to berth B' : 'Walk to tram stop A';
-    first.leg.transferAfter = `${next.start - end} min to change · ${walk}`;
-    legs.push(next.leg);
-    end = next.end;
+function* rides(line: typeof bus, from: number, to: number, limit: number, backwards = false) {
+  const distance = (from - market) * Math.sign(to - from);
+  const phase = (distance < 0 ? line.inbound : line.outbound) + distance * line.minutes;
+  // Delays are shorter than the headway. Include the previous departure, which may still be due.
+  const base = phase + Math.floor((limit - phase) / interval) * interval;
+  for (let planned = base; ; planned += backwards ? -interval : interval) {
+    const run = ride(line, from, to, planned);
+    if (backwards ? run.end <= limit : run.start >= limit) yield run;
   }
+}
+
+type Ride = ReturnType<typeof ride>;
+
+function trip(first: Ride, next?: Ride) {
+  const legs = [first.leg];
+  if (next) {
+    const walk = next.leg.id === ferry.name ? 'Walk to berth B' : 'Walk to tram stop A';
+    first.leg.transferAfter = `${next.start - first.end} min to change · ${walk}`;
+    legs.push(next.leg);
+  }
+  const final = next ?? first;
   return {
     departure: first.start,
-    arrival: end,
-    duration: `${end - first.start} min`,
+    arrival: final.end,
+    plannedDeparture: first.planned,
+    plannedArrival: final.planned + final.end - final.start,
+    duration: `${final.end - first.start} min`,
     legs,
   };
 }
 
+export type Connection = ReturnType<typeof trip>;
+
 function localMinutes(date: string, time: string) {
   // Use UTC arithmetic for the repeating local timetable, independent of the device time zone.
   return Date.parse(`${date}T${time}Z`) / minute;
+}
+
+function onwardRide(line: typeof bus, to: number, arrival: number) {
+  for (const run of rides(line, market, to, arrival + 4)) {
+    if (!run.leg.cancelledLabel) return run;
+  }
 }
 
 export function connections(
@@ -93,45 +134,51 @@ export function connections(
   time = '08:00',
   arriveBy = false,
 ) {
-  if (from === to) return [];
   const limit = localMinutes(date, time);
-  const direction = arriveBy ? -1 : 1;
-  return [true, false]
-    .flatMap((local) => {
-      // Each itinerary repeats every 20 minutes, including the transfer at Fish Market.
-      const first = trip(from, to, limit, local);
-      const shift = arriveBy ? Math.ceil((first.arrival - limit) / interval) : 0;
-      return Array.from({ length: 6 }, (_, index) =>
-        trip(from, to, first.departure + (direction * index - shift) * interval, local),
-      );
-    })
-    .sort((a, b) =>
-      arriveBy
-        ? b.arrival - a.arrival || b.departure - a.departure
-        : a.departure - b.departure || a.arrival - b.arrival,
-    );
+  if (from === to || !Number.isFinite(limit)) return [];
+  const crosses = (from - market) * (to - market) < 0;
+  const firstLine = from < market || (from === market && to < market) ? tram : ferry;
+  const trips: Connection[] = [];
+  for (const line of [bus, firstLine]) {
+    const transfer = line !== bus && crosses;
+    let count = 0;
+    for (const first of rides(line, from, transfer ? market : to, limit, arriveBy)) {
+      if (first.leg.cancelledLabel) continue;
+      const next = transfer ? onwardRide(line === tram ? ferry : tram, to, first.end) : undefined;
+      const journey = trip(first, next);
+      if (arriveBy && journey.arrival > limit) continue;
+      trips.push(journey);
+      if (++count === 6) break;
+    }
+  }
+  return trips.sort((a, b) =>
+    arriveBy
+      ? b.arrival - a.arrival || b.departure - a.departure
+      : a.departure - b.departure || a.arrival - b.arrival,
+  );
 }
-
-export type Connection = ReturnType<typeof trip>;
 
 export function departures(from: number, date: string, time: string) {
   const limit = localMinutes(date, time);
+  if (!Number.isFinite(limit)) return [];
   const rows = [];
   for (const line of [bus, tram, ferry]) {
     if (from < line.start || from > line.end) continue;
     for (const to of [line.start, line.end]) {
       if (from === to) continue;
-      for (let index = 0; index < 6; index++) {
-        const journey = trip(from, to, limit + index * interval, line === bus);
+      let count = 0;
+      for (const run of rides(line, from, to, limit)) {
         rows.push({
-          id: `${line.name}-${to}-${journey.departure}`,
-          date: travelDate(journey.departure),
-          dateTime: journey.legs[0].stops[0].dateTime,
-          time: clock(journey.departure),
+          id: `${line.name}-${to}-${run.planned}`,
+          date: travelDate(run.start),
+          ...stamp(run.start, false),
+          scheduled: run.leg.stops[0].scheduled,
+          cancelledLabel: run.leg.cancelledLabel,
           line: line.name,
           direction: stops[to],
-          trip: journey,
+          trip: trip(run),
         });
+        if (++count === 6) break;
       }
     }
   }

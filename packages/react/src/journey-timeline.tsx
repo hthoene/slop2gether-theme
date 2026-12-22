@@ -6,35 +6,54 @@ export type JourneyStop = {
   name: ReactNode;
   dateTime: string;
   time?: string;
+  scheduled?: { time: string; dateTime: string };
 };
 
 export type JourneyLeg = {
   id: string;
   service: ReactNode;
   detail?: ReactNode;
+  cancelledLabel?: string;
   stops: readonly JourneyStop[];
   transferAfter?: ReactNode;
 };
 
 export type JourneyTimelineProps = Omit<ControlProps<'ol'>, 'children'> & {
+  scheduledLabel?: string;
   legs: readonly JourneyLeg[];
 };
 
 export const JourneyTimeline = forwardRef<HTMLOListElement, JourneyTimelineProps>(
-  function JourneyTimeline({ legs, className, ...props }, ref) {
+  function JourneyTimeline({ legs, scheduledLabel = 'Scheduled', className, ...props }, ref) {
     if (!legs.length) return null;
     return (
       <ol role="list" {...props} ref={ref} className={classes('s2g-journey-timeline', className)}>
-        {legs.map(({ id, service, detail, stops, transferAfter }, index) => (
+        {legs.map(({ id, service, detail, cancelledLabel, stops, transferAfter }, index) => (
           <li key={id}>
             <div>
               <strong>{service}</strong>
-              {detail != null && <span>{detail}</span>}
+              {cancelledLabel ? (
+                <strong data-cancelled="">{cancelledLabel}</strong>
+              ) : (
+                detail != null && <span>{detail}</span>
+              )}
             </div>
             <ol role="list">
               {stops.map((stop) => (
                 <li key={stop.id}>
-                  <time dateTime={stop.dateTime}>{stop.time ?? stop.dateTime}</time>
+                  <div>
+                    <time dateTime={stop.dateTime}>{stop.time ?? stop.dateTime}</time>
+                    {!cancelledLabel && stop.scheduled && (
+                      <s>
+                        <time
+                          dateTime={stop.scheduled.dateTime}
+                          aria-label={`${scheduledLabel} ${stop.scheduled.time}`}
+                        >
+                          {stop.scheduled.time}
+                        </time>
+                      </s>
+                    )}
+                  </div>
                   <span>{stop.name}</span>
                 </li>
               ))}

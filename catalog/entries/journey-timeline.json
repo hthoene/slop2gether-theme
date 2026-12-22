@@ -1,6 +1,6 @@
 {
   "name": "JourneyTimeline",
-  "useWhen": "Follow a transit journey by line and direction, with timed stops and transfer instructions between legs.",
+  "useWhen": "Follow a journey with scheduled and expected stop times, cancellations and transfer instructions.",
   "selector": ".s2g-journey-timeline",
   "spec": "journey-timeline.md"
 }
