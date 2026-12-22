@@ -31,6 +31,7 @@ function archiveRow({ name, bytes, files, children }: Folder): TreeTableItem {
   return {
     id: name,
     label: name,
+    sortValues: { size: bytes },
     cells: {
       size: (
         <span className="film-archive-size">
@@ -51,9 +52,10 @@ function FilmArchive() {
     <TreeTable
       caption="Glass Reef · Film archive"
       rowHeading="Folder"
+      sortableRowHeading
       columns={[
-        { id: 'size', label: 'Size', numeric: true },
-        { id: 'files', label: 'Files', numeric: true },
+        { id: 'size', label: 'Size', numeric: true, sortable: true },
+        { id: 'files', label: 'Files', numeric: true, sortable: true },
       ]}
       items={[archiveRow(archive)]}
       defaultExpandedIds={['All media', 'Dive reels']}

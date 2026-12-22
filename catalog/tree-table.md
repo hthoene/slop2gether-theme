@@ -49,6 +49,10 @@ Connect each button to your expansion state. Update `aria-expanded` and hide all
 of a closed row. Restore open subfolders when reopening a parent. Keep focus on the button.
 Use plain text in a span for rows without children.
 
+For optional [sortable headings](data-table.md#optional-column-sorting), sort each group
+of siblings independently, including the top level. Move each row with its descendants
+and keep the same branches open. Set `aria-sort` only on the active column header.
+
 ## React
 
 ```tsx
@@ -59,7 +63,8 @@ export function SoundArchive() {
     <TreeTable
       caption="Glass Reef sound archive"
       rowHeading="Folder"
-      columns={[{ id: 'files', label: 'Files', numeric: true }]}
+      sortableRowHeading
+      columns={[{ id: 'files', label: 'Files', numeric: true, sortable: true }]}
       defaultExpandedIds={['sound']}
       items={[
         {
@@ -82,6 +87,14 @@ export function SoundArchive() {
   Compute totals from source records once per data change, including collapsed rows.
   The [film archive](../examples/gallery/TreeTable.example.tsx) sums bytes before
   formatting with [FileSize](file-size.md). Each bar uses the entire archive as its scale.
+- Enable `sortableRowHeading` to sort by label and `sortable: true` on individual columns.
+  Click, tap or press Enter or Space on a heading to sort ascending, then again to reverse.
+  Without these options the headers stay plain and rows keep their input order.
+  Translate the next action with `sortHints` as for [DataTable](data-table.md#optional-column-sorting).
+- Use numbers for numeric sorting or strings for text sorting throughout a column.
+  For formatted cells supply the raw value in `item.sortValues` under the same column ID.
+  The film archive uses `sortValues: { size: bytes }` for the size bar and reads file counts
+  directly from `cells.files`. Equal values retain their original order.
 - Start with `defaultExpandedIds` or control the open branches with `expandedIds`
   and `onExpansionChange(nextSet)`. Use `aria-disabled="true"` to lock the current view.
 - Tab between branch buttons. Click, tap or press Enter or Space to toggle.
