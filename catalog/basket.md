@@ -91,7 +91,8 @@ in a `div` with `class="s2g-basket-options"` directly after the item.
 To offer undo, keep a removed line in place. Set `data-removed="true"` on the `li`, `inert` on
 its options and `disabled` on the quantity controls. Replace the price in the `small` with nothing
 and write “Removed” into a second `<small role="status"></small>` that is present from the start.
-Wrap the amount in `del`, turn the same button into “Undo” and leave the line out of the total.
+Wrap the amount in `del`, turn the same button into “Undo”
+with the accessible name “Undo removing Red Russian kale” and leave the line out of the total.
 
 ## React
 
