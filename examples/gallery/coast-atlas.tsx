@@ -217,6 +217,25 @@ export function dateLabel(item: Entry) {
   });
 }
 
+export function ArchiveSources({ entries, items }: { entries: Entry[]; items: Entry[] }) {
+  const sources = [...new Set(items.map((item) => item.parent))];
+  return (
+    <DescriptionList
+      items={sources.map((parent) => ({
+        id: parent,
+        label: locationOf(entries, parent),
+        value: items
+          .filter((item) => item.parent === parent)
+          .map((item) => (
+            <div key={item.id}>
+              <bdi>{item.name}</bdi>
+            </div>
+          )),
+      }))}
+    />
+  );
+}
+
 export function ArchiveDetails({ entries, item }: { entries: Entry[]; item: Entry }) {
   return (
     <div className="atlas-details">

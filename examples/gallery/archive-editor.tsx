@@ -1,68 +1,89 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Button, Dialog, FormField, TextField, TreeView } from '@slop2gether/react';
-import { folderTree, locationOf, pathTo, type Entry } from './coast-atlas';
+import { ArchiveSources, folderTree, locationOf, pathTo, type Entry } from './coast-atlas';
 
-export type Operation = 'create' | 'rename' | 'move';
+export type Edit =
+  { operation: 'create' | 'rename'; item: Entry } | { operation: 'move'; items: Entry[] };
 
-type EditorProps = {
+type EditorProps = Edit & {
   entries: Entry[];
-  item: Entry;
-  operation: Operation;
   draft?: string;
   onDismiss: (draft?: string) => void;
-  onSave: (entries: Entry[], item: Entry, message: string) => void;
+  onSave: (entries: Entry[], items: Entry[], message: string) => void;
 };
 
-function problem(
-  entries: Entry[],
-  item: Entry,
-  operation: Operation,
-  parent: string,
-  name: string,
-) {
-  if (operation === 'move') {
-    if (parent === item.parent) return 'Choose a different folder.';
-    if (pathTo(entries, parent).some((folder) => folder.id === item.id))
-      return 'A folder cannot move into itself or one of its subfolders.';
-  }
+function key(name: string) {
+  return name.normalize().toLowerCase();
+}
+
+function nameProblem(entries: Entry[], item: Entry, parent: string, name: string) {
   if (!name || name === '.' || name === '..') return 'Enter a name other than “.” or “..”.';
   if (/[\\/]/.test(name)) return 'Remove the slash or backslash from the name.';
   if (
     entries.some(
-      (other) =>
-        other.parent === parent &&
-        other.id !== item.id &&
-        other.name.normalize().toLowerCase() === name.normalize().toLowerCase(),
+      (other) => other.parent === parent && other.id !== item.id && key(other.name) === key(name),
     )
   )
     return 'That name is already in use in this folder.';
 }
 
+function moveRoots(entries: Entry[], items: Entry[]) {
+  const selected = new Set(items.map((item) => item.id));
+  return items.filter(
+    (item) => !pathTo(entries, item.parent).some((folder) => selected.has(folder.id)),
+  );
+}
+
+function moveProblem(entries: Entry[], roots: Entry[], parent: string) {
+  const path = pathTo(entries, parent);
+  const cycle = roots.find((item) => path.includes(item));
+  if (cycle) return 'Cannot move “' + cycle.name + '” into itself or one of its subfolders.';
+  const names = new Set<string>();
+  for (const item of roots) {
+    if (names.has(key(item.name)))
+      return 'Two selected items are named “' + item.name + '”. Rename one first.';
+    names.add(key(item.name));
+  }
+  const unchanged = roots.find((item) => item.parent === parent);
+  if (unchanged) return '“' + unchanged.name + '” is already here. Choose a different folder.';
+  const conflict = entries.find((item) => item.parent === parent && names.has(key(item.name)));
+  if (conflict) return 'This folder already contains “' + conflict.name + '”.';
+}
+
 function applyChange(
   entries: Entry[],
-  item: Entry,
-  operation: Operation,
+  roots: Entry[],
+  operation: Edit['operation'],
   name: string,
   parent: string,
 ) {
   const modified = new Date().toISOString();
   const next =
     operation === 'create'
-      ? { id: 'folder-' + entries.length, parent, name, modified }
-      : { ...item, parent, name, modified };
+      ? [{ id: 'folder-' + entries.length, parent, name, modified }]
+      : roots.map((item) => ({
+          ...item,
+          parent,
+          modified,
+          name: operation === 'rename' ? name : item.name,
+        }));
+  const parents = new Set([parent]);
+  if (operation === 'move') roots.forEach((item) => parents.add(item.parent));
   const updated = entries.map((other) => {
-    if (other.id === next.id) return next;
-    if (other.id === parent || (operation === 'move' && other.id === item.parent))
-      return { ...other, modified };
-    return other;
+    const changed = next.find((item) => item.id === other.id);
+    if (changed) return changed;
+    return parents.has(other.id) ? { ...other, modified } : other;
   });
-  if (operation === 'create') updated.push(next);
+  if (operation === 'create') updated.push(...next);
   return { updated, next };
 }
 
 const commands = { create: 'Create folder', rename: 'Rename', move: 'Move here' };
 
-export function ArchiveEditor({ entries, item, operation, draft, onDismiss, onSave }: EditorProps) {
+export function ArchiveEditor(props: EditorProps) {
+  const { entries, operation, draft, onDismiss, onSave } = props;
+  const roots = operation === 'move' ? moveRoots(entries, props.items) : [props.item];
+  const item = roots[0];
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const moving = operation === 'move';
@@ -70,9 +91,15 @@ export function ArchiveEditor({ entries, item, operation, draft, onDismiss, onSa
   const [value, setValue] = useState(draft ?? (creating ? '' : moving ? item.parent : item.name));
   const [submitted, setSubmitted] = useState(false);
   const parent = creating ? item.id : moving ? value : item.parent;
-  const name = moving ? item.name : value.trim();
-  const error = problem(entries, item, operation, parent, name);
-  const title = creating ? 'New folder' : moving ? 'Move ' + item.name : 'Rename';
+  const name = moving
+    ? props.items.length > 1
+      ? props.items.length + ' items'
+      : item.name
+    : value.trim();
+  const error = moving
+    ? moveProblem(entries, roots, parent)
+    : nameProblem(entries, item, parent, name);
+  const title = creating ? 'New folder' : moving ? 'Move ' + name : 'Rename';
   useLayoutEffect(() => {
     dialog.current?.showModal();
     input.current?.select();
@@ -84,7 +111,7 @@ export function ArchiveEditor({ entries, item, operation, draft, onDismiss, onSa
       input.current?.focus();
       return;
     }
-    const { updated, next } = applyChange(entries, item, operation, name, parent);
+    const { updated, next } = applyChange(entries, roots, operation, name, parent);
     const verb = creating ? 'Created' : moving ? 'Moved' : 'Renamed to';
     dialog.current?.close();
     onSave(updated, next, verb + ' ' + name);
@@ -109,15 +136,19 @@ export function ArchiveEditor({ entries, item, operation, draft, onDismiss, onSa
         <strong className="s2g-dialog-title">{title}</strong>
         <div className="s2g-dialog-body">
           {moving ? (
-            <TreeView
-              aria-label="Destination"
-              items={folderTree(entries)}
-              defaultExpandedIds={entries
-                .filter((entry) => entry.bytes === undefined)
-                .map((entry) => entry.id)}
-              selectedId={parent}
-              onSelectionChange={(folder) => setValue(folder.id)}
-            />
+            <>
+              {props.items.length > 1 && <ArchiveSources entries={entries} items={roots} />}
+              {roots.length < props.items.length && <p>Selected contents stay in their folders.</p>}
+              <TreeView
+                aria-label="Destination"
+                items={folderTree(entries)}
+                defaultExpandedIds={entries
+                  .filter((entry) => entry.bytes === undefined)
+                  .map((entry) => entry.id)}
+                selectedId={parent}
+                onSelectionChange={(folder) => setValue(folder.id)}
+              />
+            </>
           ) : (
             <FormField
               label={creating ? 'Folder name' : 'New name'}
