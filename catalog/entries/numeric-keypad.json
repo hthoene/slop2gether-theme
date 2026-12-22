@@ -1,0 +1,6 @@
+{
+  "name": "NumericKeypad",
+  "useWhen": "Enter and correct a decimal amount using a touch number pad or hardware keyboard.",
+  "selector": ".s2g-numeric-keypad",
+  "spec": "numeric-keypad.md"
+}

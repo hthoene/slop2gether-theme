@@ -1,0 +1,31 @@
+@import './button.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-numeric-keypad {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2g-space-3);
+
+  & > [data-keys] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s2g-numeric-keypad-gap, var(--s2g-space-2));
+
+    & > .s2g-button {
+      min-block-size: max(var(--s2g-control-height), var(--s2g-numeric-keypad-height, 3rem));
+      padding-inline: var(--s2g-space-1);
+      font-size: var(--s2g-font-size-lg);
+      font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
+
+      & > svg {
+        inline-size: 1.25em;
+        block-size: 1.25em;
+      }
+
+      &:enabled:active {
+        background: var(--s2g-accent-soft);
+      }
+    }
+  }
+}

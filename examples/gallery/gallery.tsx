@@ -29,6 +29,7 @@ import { MagazineFeature } from './magazine-feature';
 import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MobileAddressBook } from './mobile-address-book';
 import { MobileAudioPlayer } from './mobile-audio-player';
+import { MobileBillSplitter } from './mobile-bill-splitter';
 import { MobileInbox } from './mobile-inbox';
 import { MobileMessenger } from './mobile-messenger';
 import { MobilePhotoEditor } from './mobile-photo-editor';
@@ -436,6 +437,20 @@ const templateCards = [
       'New contacts, edits and drafts stay here until reset or reload.',
     icon: 'M6 3h14v18H6z M3 7h5 M3 12h5 M3 17h5 M16 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M9 18a4 4 0 0 1 8 0',
     render: MobileAddressBook,
+  },
+  {
+    name: 'Mobile bill splitter',
+    group: 'Templates',
+    id: 'example-mobile-bill-splitter',
+    fullWidth: true,
+    selector:
+      'MobileBillSplitter smartphone Table Tally calculator restaurant check tip percentage cents ' +
+      'NumericKeypad SegmentedControl Button IconButton Stack',
+    useWhen:
+      'Select the bill or tip and type or tap a new value. Adjust the party size to see who ' +
+      'covers each extra cent. No payments are made.',
+    icon: 'M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8M8 12h3M14 12h2M8 16h8',
+    render: MobileBillSplitter,
   },
   {
     name: 'Mobile inbox',
