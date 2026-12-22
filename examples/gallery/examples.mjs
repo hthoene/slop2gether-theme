@@ -42,13 +42,19 @@ function checkTemplateCards(templates) {
   if (missing.length) throw new Error(`Missing gallery template sources: ${missing.join(', ')}.`);
 }
 
+function galleryPath(file) {
+  return relative(import.meta.dirname, file).replaceAll(sep, '/');
+}
+
 function templateExample(entry) {
   const files = new Set([join(import.meta.dirname, entry)]);
   const react = [];
+  const reactFiles = [];
   const imports = new Set();
   for (const file of files) {
     const source = readFileSync(file, 'utf8');
     react.push(source);
+    reactFiles.push(galleryPath(file));
     const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
     for (const statement of tree.statements) {
       if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
@@ -62,7 +68,7 @@ function templateExample(entry) {
     }
     collectTemplateComponents(tree, imports);
   }
-  return { html: [], variables: [], react, imports: [...imports].sort() };
+  return { html: [], variables: [], react, reactFiles, imports: [...imports].sort() };
 }
 
 function collectTemplateComponents(tree, names) {
@@ -198,9 +204,7 @@ function copyMedia(dist) {
   for (const file of files) {
     if (!file.isFile() || /\.(?:tsx?|mjs|css|html|json|md)$/.test(file.name)) continue;
     const path = join(file.parentPath, file.name);
-    const name = relative(import.meta.dirname, path)
-      .split(sep)
-      .join('/');
+    const name = galleryPath(path);
     if (name.startsWith('dist/') && /\.(?:js|txt|woff2)$/.test(name)) continue;
     if (!Object.hasOwn(media, name.replace(/^dist\//, ''))) {
       throw new Error(`Unreviewed gallery file: ${name}`);

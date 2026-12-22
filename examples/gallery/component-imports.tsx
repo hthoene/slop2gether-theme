@@ -23,6 +23,7 @@ declare const catalogExamples: Record<
   {
     html: string[];
     react: string[];
+    reactFiles?: string[];
     variables: CSSVariable[];
     imports?: string[];
     related?: string[];
@@ -261,7 +262,7 @@ function StylesheetGroups({ name, stylesheetCards, onVisit }: StylesheetProps) {
 }
 
 export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
-  const { html, react } = catalogExamples[name];
+  const { html, react, reactFiles } = catalogExamples[name];
   const [open, setOpen] = useState(false);
   const [selection, setSelection] = useState<string>();
   const languages = Object.entries(codeMatches)
@@ -292,8 +293,12 @@ export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
       )}
       {open &&
         snippets.map((text, index) => {
+          const file =
+            language === 'React' && snippets.length > 1 ? reactFiles?.[index] : undefined;
           const number = snippets.length > 1 ? ` ${index + 1} of ${snippets.length}` : '';
-          const label = `${name} · ${language}${number}`;
+          const label = file
+            ? `${file} (${index + 1}/${snippets.length})`
+            : `${name} · ${language}${number}`;
           return (
             <CodeBlock
               key={label}
@@ -301,7 +306,7 @@ export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
               text={text}
               highlightQuery={language === 'HTML' ? codeMatches.HTML : codeMatches.React}
               copyButtonProps={{
-                'aria-label': `Copy ${language} example${number} for ${name}`,
+                'aria-label': `Copy ${file ?? `${language} example${number}`} for ${name}`,
                 errorMessage: 'Copy failed',
               }}
             />
