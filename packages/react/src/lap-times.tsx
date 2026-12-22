@@ -4,7 +4,10 @@ import { classes, type ControlProps } from './control.js';
 export type LapTimesProps = Omit<ControlProps<'div'>, 'children'> & {
   label: string;
   totalsMs: readonly number[];
-  labels?: Partial<Record<'lap' | 'split' | 'total' | 'best', string>>;
+  targetMs?: number;
+  labels?: Partial<
+    Record<'lap' | 'split' | 'total' | 'best' | 'faster' | 'slower' | 'onTarget', string>
+  >;
 };
 
 function twoDigits(value: number) {
@@ -22,11 +25,18 @@ export function formatLapTime(totalMs: number, previousMs = 0) {
   return `${minutes}:${seconds}.${twoDigits(ticks % 100)}`;
 }
 
+function difference(ticks: number, labels: LapTimesProps['labels']) {
+  if (ticks === 0) return labels?.onTarget ?? 'On target';
+  const direction = ticks < 0 ? (labels?.faster ?? 'faster') : (labels?.slower ?? 'slower');
+  return `${(Math.abs(ticks) / 100).toFixed(2)}\u00a0s ${direction}`;
+}
+
 export const LapTimes = forwardRef<HTMLDivElement, LapTimesProps>(function LapTimes(
-  { label, totalsMs, labels, className, ...props },
+  { label, totalsMs, targetMs, labels, className, ...props },
   ref,
 ) {
   if (!totalsMs.length) return null;
+  const target = hundredths(targetMs ?? 0, 0);
   const rows = totalsMs.map((total, index) => {
     const previous = totalsMs[index - 1] ?? 0;
     return { lap: index + 1, total, previous, duration: hundredths(total, previous) };
@@ -57,7 +67,12 @@ export const LapTimes = forwardRef<HTMLDivElement, LapTimesProps>(function LapTi
                 {lap}
                 {showBest && duration === fastest && <span> {labels?.best ?? 'Best'}</span>}
               </th>
-              <td>{formatLapTime(total, previous)}</td>
+              <td>
+                {formatLapTime(total, previous)}
+                {target > 0 && Number.isFinite(target) && (
+                  <small>{difference(duration - target, labels)}</small>
+                )}
+              </td>
               <td>{formatLapTime(total)}</td>
             </tr>
           ))}

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Dialog, LapTimes, formatLapTime } from '@slop2gether/react';
+import { LapTarget } from './lap-target';
 
 const styles = `
   .bendline {
@@ -58,7 +59,14 @@ const styles = `
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--s2g-space-3);
-    margin-block: var(--s2g-space-6);
+    margin-block-start: var(--s2g-space-6);
+  }
+  .bendline > .s2g-button {
+    inline-size: 100%;
+    margin-block: var(--s2g-space-2);
+    border-color: transparent;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.875rem;
   }
   .bendline-empty {
     text-align: center;
@@ -116,6 +124,7 @@ function Readout({ clock, laps }: { clock: Clock; laps: number[] }) {
 export function MobileStopwatch() {
   const [session, setSession] = useState<Clock | null>(null);
   const clock = session ?? initial;
+  const [targetMs, setTargetMs] = useState<number>();
   const [laps, setLaps] = useState<number[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -177,8 +186,9 @@ export function MobileStopwatch() {
           {running ? 'Pause' : paused ? 'Resume' : 'Start'}
         </Button>
       </div>
+      <LapTarget targetMs={targetMs} onChange={setTargetMs} />
       {laps.length ? (
-        <LapTimes ref={results} label="Completed laps" totalsMs={laps} />
+        <LapTimes ref={results} label="Completed laps" totalsMs={laps} targetMs={targetMs} />
       ) : (
         <p className="bendline-empty">Tap Lap each time you cross the finish line.</p>
       )}

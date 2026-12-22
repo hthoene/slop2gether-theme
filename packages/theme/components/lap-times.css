@@ -21,6 +21,7 @@
   & :is(th, td) {
     padding: var(--s2g-space-3) var(--s2g-space-2);
     text-align: end;
+    vertical-align: top;
     border-block-end: var(--s2g-border-width) solid var(--s2g-border);
   }
 
@@ -45,6 +46,15 @@
   & td {
     inline-size: 36%;
     white-space: nowrap;
+  }
+
+  & td small {
+    display: block;
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-normal);
+    color: var(--s2g-text-secondary);
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   & th span {
