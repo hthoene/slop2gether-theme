@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, Dialog, SearchField, Toolbar, TreeView } from '@slop2gether/react';
+import { Button, Dialog, SearchField, TreeView } from '@slop2gether/react';
 import { ArchiveEditor, type Edit } from './archive-editor';
 import {
   ArchiveDetails,
@@ -7,60 +7,25 @@ import {
   atlas,
   entryIcon,
   folderTree,
-  glyph,
   pathTo,
   sorted,
   type Entry,
 } from './coast-atlas';
 import { archiveStyles } from './archive-styles';
 import { ArchiveColumns, ArchiveRow, useArchiveSelection } from './archive-selection';
+import { ArchiveTools, trashIcon } from './archive-tools';
+import { planRestore, RestoreDialog, trashSelection } from './archive-trash';
 
-type ToolsProps = {
-  current: Entry;
-  selected: Entry[];
-  searching: boolean;
-  edit: (change: Edit) => void;
-};
-
-function ArchiveTools({ current, selected, searching, edit }: ToolsProps) {
-  return (
-    <Toolbar
-      label="File actions"
-      groups={[
-        {
-          id: 'organize',
-          label: 'Organize',
-          items: [
-            {
-              id: 'create',
-              label: 'New folder',
-              icon: glyph('M2 4h6l2 2h8v10H2z M8 11h4m-2-2v4'),
-              disabled: searching,
-              onClick: () => edit({ operation: 'create', item: current }),
-            },
-            {
-              id: 'rename',
-              label: 'Rename',
-              icon: glyph('M3 13 14 2l4 4L7 17l-5 1z M11 5l4 4'),
-              disabled: selected.length !== 1,
-              onClick: () => edit({ operation: 'rename', item: selected[0] }),
-            },
-            {
-              id: 'move',
-              label: 'Move to',
-              icon: glyph('M2 10h15m-6-6 6 6-6 6'),
-              disabled: !selected.length,
-              onClick: () => edit({ operation: 'move', items: selected }),
-            },
-          ],
-        },
-      ]}
-    />
-  );
+function selectionKey(action: string, items: Entry[]) {
+  const ids = items.map((item) => item.id).sort();
+  return action + '-' + ids.join(',');
 }
 
 export function FileManager() {
   const [entries, setEntries] = useState(atlas);
+  const [inTrash, setInTrash] = useState(false);
+  const [restoreItems, setRestoreItems] = useState<Entry[]>([]);
+  const [trashSearch, setTrashSearch] = useState('');
   const [folder, setFolder] = useState('proofs');
   const [expanded, setExpanded] = useState(new Set(['atlas', 'proofs', 'field']));
   const [search, setSearch] = useState('');
@@ -72,25 +37,28 @@ export function FileManager() {
   const inspector = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const query = search.trim();
+  const query = (inTrash ? trashSearch : search).trim();
+  const searchLabel = inTrash ? 'Search Trash' : 'Search Coast atlas';
+  const changeSearch = inTrash ? setTrashSearch : setSearch;
+  const trashed = entries.filter((item) => item.original);
+  const visible = inTrash
+    ? trashed
+    : entries.filter((item) => pathTo(entries, item.id)[0].id === 'atlas');
   const path = pathTo(entries, folder);
   const current = path.at(-1)!;
   const rows = sorted(
-    entries.filter((item) =>
+    visible.filter((item) =>
       query
         ? item.parent && item.name.toLowerCase().includes(query.toLowerCase())
-        : item.parent === folder,
+        : inTrash || item.parent === folder,
     ),
   );
   const selection = useArchiveSelection(rows, () => setNotice(''));
   const selected = selection.items;
+  const restoreKey = selectionKey('restore', restoreItems);
   const draftKey =
     edit?.operation === 'move'
-      ? 'move-' +
-        edit.items
-          .map((item) => item.id)
-          .sort()
-          .join(',')
+      ? selectionKey('move', edit.items)
       : edit
         ? edit.operation + '-' + edit.item.id
         : '';
@@ -108,10 +76,44 @@ export function FileManager() {
   function navigate(id: string, ids: string[] = [], data = entries, focus = true) {
     folders.current?.close();
     setExpanded((old) => new Set([...old, ...pathTo(data, id).map((item) => item.id)]));
+    setInTrash(false);
     setFolder(id);
     setSearch('');
     selection.select(ids);
     if (focus) focusEntry(ids[0]);
+  }
+
+  function toggleTrash() {
+    setInTrash(!inTrash);
+    selection.select([]);
+    focusEntry();
+  }
+
+  function finishTransfer(updated: Entry[], items: Entry[]) {
+    const remaining = rows.filter((item) =>
+      inTrash ? !items.includes(item) : pathTo(updated, item.id)[0].id === 'atlas',
+    );
+    const index = rows.findIndex((item) => items.includes(item));
+    setEntries(updated);
+    selection.select([]);
+    focusEntry((remaining[index] ?? remaining.at(-1))?.id);
+    const label = items.length === 1 ? items[0].name : items.length + ' items';
+    setNotice(inTrash ? 'Restored ' + label : 'Moved ' + label + ' to Trash');
+  }
+
+  function trash(items: Entry[]) {
+    const { updated, roots } = trashSelection(entries, items);
+    if (pathTo(updated, folder)[0].id !== 'atlas') setFolder('atlas');
+    finishTransfer(updated, roots);
+  }
+
+  function restore(items: Entry[], choose = false) {
+    const { updated, review } = planRestore(entries, items);
+    if (choose || review) setRestoreItems(items);
+    else {
+      drafts.current.delete(selectionKey('restore', items));
+      finishTransfer(updated, items);
+    }
   }
 
   function inspect(item: Entry) {
@@ -123,7 +125,7 @@ export function FileManager() {
     <TreeView
       aria-label="Project folders"
       items={folderTree(entries)}
-      selectedId={query ? null : folder}
+      selectedId={inTrash || query ? null : folder}
       expandedIds={expanded}
       onExpansionChange={setExpanded}
       onSelectionChange={(item) => navigate(item.id, [], entries, !!folders.current?.open)}
@@ -136,26 +138,45 @@ export function FileManager() {
     <div className="atlas-manager">
       <style>{archiveStyles}</style>
       <div className="atlas-bar">
-        <ArchiveTools current={current} selected={selected} searching={!!query} edit={setEdit} />
-        <SearchField
-          ref={input}
-          aria-label="Search Coast atlas"
-          placeholder="Search Coast atlas"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            selection.select([]);
-          }}
-          onKeyDown={(event) => {
-            if (
-              (event.key === 'ArrowDown' || event.key === 'Enter') &&
-              !event.nativeEvent.isComposing
-            ) {
-              event.preventDefault();
-              focusEntry();
-            }
-          }}
+        <ArchiveTools
+          current={current}
+          selected={selected}
+          searching={!!query}
+          edit={setEdit}
+          inTrash={inTrash}
+          trash={trash}
+          restore={restore}
         />
+        <div className="atlas-search">
+          <SearchField
+            ref={input}
+            aria-label={searchLabel}
+            placeholder={searchLabel}
+            value={inTrash ? trashSearch : search}
+            onChange={(event) => {
+              changeSearch(event.target.value);
+              selection.select([]);
+            }}
+            onKeyDown={(event) => {
+              if (
+                (event.key === 'ArrowDown' || event.key === 'Enter') &&
+                !event.nativeEvent.isComposing
+              ) {
+                event.preventDefault();
+                focusEntry();
+              }
+            }}
+          />
+          <Button onClick={toggleTrash}>
+            {inTrash ? (
+              'Back to files'
+            ) : (
+              <>
+                {trashIcon} Trash ({trashed.length})
+              </>
+            )}
+          </Button>
+        </div>
       </div>
       <div className="atlas-body">
         <div className="atlas-tree">
@@ -173,21 +194,25 @@ export function FileManager() {
               {entryIcon(current)}
               <span>Folders</span>
             </Button>
-            {(query ? path.slice(0, 1) : path).map((item) => (
-              <span key={item.id}>
-                {item.parent && <span aria-hidden="true">/</span>}
-                {item === current && !query ? (
-                  <strong aria-current="location">
-                    <bdi>{item.name}</bdi>
-                  </strong>
-                ) : (
-                  <button type="button" onClick={() => navigate(item.id)}>
-                    <bdi>{item.name}</bdi>
-                  </button>
-                )}
-              </span>
-            ))}
-            {query && (
+            {inTrash ? (
+              <strong aria-current="location">Trash</strong>
+            ) : (
+              (query ? path.slice(0, 1) : path).map((item) => (
+                <span key={item.id}>
+                  {item.parent && <span aria-hidden="true">/</span>}
+                  {item === current && !query ? (
+                    <strong aria-current="location">
+                      <bdi>{item.name}</bdi>
+                    </strong>
+                  ) : (
+                    <button type="button" onClick={() => navigate(item.id)}>
+                      <bdi>{item.name}</bdi>
+                    </button>
+                  )}
+                </span>
+              ))
+            )}
+            {!inTrash && query && (
               <span>
                 <span aria-hidden="true">/</span>
                 <strong aria-current="location">Search results</strong>
@@ -197,7 +222,7 @@ export function FileManager() {
           <div
             ref={list}
             tabIndex={-1}
-            aria-label={query ? 'Search results' : current.name}
+            aria-label={inTrash ? 'Trash' : query ? 'Search results' : current.name}
             role="region"
             onKeyDown={(event) => {
               if (event.defaultPrevented || (event.target as Element).closest('[role=menu]'))
@@ -205,6 +230,23 @@ export function FileManager() {
               if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
                 event.preventDefault();
                 selection.all();
+              }
+              if (
+                !inTrash &&
+                !event.altKey &&
+                !event.shiftKey &&
+                ((!event.ctrlKey && !event.metaKey && event.key === 'Delete') ||
+                  (event.metaKey && event.key === 'Backspace'))
+              ) {
+                event.preventDefault();
+                if (event.repeat) return;
+                const target = event.target as Element;
+                const id = target
+                  .closest('li')
+                  ?.querySelector<HTMLButtonElement>('.atlas-entry')?.value;
+                const focused = rows.find((item) => item.id === id);
+                if (selected.length) trash(selected);
+                else if (focused) trash([focused]);
               }
               if (event.key === 'Escape' && selected.length) {
                 event.preventDefault();
@@ -221,6 +263,8 @@ export function FileManager() {
                   entries={entries}
                   selection={selection}
                   query={query}
+                  trash={trash}
+                  restore={restore}
                   inspect={inspect}
                   navigate={navigate}
                   edit={setEdit}
@@ -233,7 +277,7 @@ export function FileManager() {
                   No matches for “<bdi>{query}</bdi>”.{' '}
                   <Button
                     onClick={() => {
-                      setSearch('');
+                      changeSearch('');
                       input.current?.focus();
                     }}
                   >
@@ -241,7 +285,7 @@ export function FileManager() {
                   </Button>
                 </p>
               ) : (
-                <p>This folder is empty.</p>
+                <p>{inTrash ? 'Trash is empty.' : 'This folder is empty.'}</p>
               ))}
           </div>
         </div>
@@ -254,7 +298,9 @@ export function FileManager() {
             </div>
           ) : (
             (preview ??
-            (query ? (
+            (inTrash ? (
+              <p>Select an item to see its original location and details.</p>
+            ) : query ? (
               <p>Select a result to see its details.</p>
             ) : (
               <ArchiveDetails entries={entries} item={current} />
@@ -264,8 +310,8 @@ export function FileManager() {
       </div>
       <div className="atlas-status" role="status">
         <span>
-          {notice || (query ? 'Matches in Coast atlas' : current.name)} · {rows.length}{' '}
-          {rows.length === 1 ? 'item' : 'items'}
+          {notice || (inTrash ? 'Trash' : query ? 'Matches in Coast atlas' : current.name)} ·{' '}
+          {rows.length} {rows.length === 1 ? 'item' : 'items'}
         </span>
         <span>Sample files · Changes reset on reload</span>
       </div>
@@ -280,6 +326,23 @@ export function FileManager() {
           <Button onClick={() => details.current?.close()}>Close</Button>
         </div>
       </Dialog>
+      {restoreItems.length > 0 && (
+        <RestoreDialog
+          entries={entries}
+          items={restoreItems}
+          draft={drafts.current.get(restoreKey)}
+          onDismiss={(value) => {
+            if (value === undefined) drafts.current.delete(restoreKey);
+            else drafts.current.set(restoreKey, value);
+            setRestoreItems([]);
+          }}
+          onRestore={(updated) => {
+            drafts.current.delete(restoreKey);
+            finishTransfer(updated, restoreItems);
+            setRestoreItems([]);
+          }}
+        />
+      )}
       {edit && (
         <ArchiveEditor
           {...edit}

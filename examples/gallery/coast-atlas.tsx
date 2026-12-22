@@ -9,6 +9,7 @@ export type Entry = {
   modified: string;
   bytes?: number;
   note?: string;
+  original?: { parent: string; location: string };
 };
 
 function folder(id: string, parent: string, name: string, modified: string): Entry {
@@ -218,14 +219,15 @@ export function dateLabel(item: Entry) {
 }
 
 export function ArchiveSources({ entries, items }: { entries: Entry[]; items: Entry[] }) {
-  const sources = [...new Set(items.map((item) => item.parent))];
+  const source = (item: Entry) => item.original?.location ?? locationOf(entries, item.parent);
+  const sources = [...new Set(items.map(source))];
   return (
     <DescriptionList
       items={sources.map((parent) => ({
         id: parent,
-        label: locationOf(entries, parent),
+        label: parent,
         value: items
-          .filter((item) => item.parent === parent)
+          .filter((item) => source(item) === parent)
           .map((item) => (
             <div key={item.id}>
               <bdi>{item.name}</bdi>
@@ -256,8 +258,8 @@ export function ArchiveDetails({ entries, item }: { entries: Entry[]; item: Entr
           { id: 'modified', label: 'Modified', value: dateLabel(item) },
           {
             id: 'location',
-            label: 'Location',
-            value: locationOf(entries, item.parent) || 'Project root',
+            label: item.original ? 'Original location' : 'Location',
+            value: item.original?.location ?? (locationOf(entries, item.parent) || 'Project root'),
           },
         ]}
       />
