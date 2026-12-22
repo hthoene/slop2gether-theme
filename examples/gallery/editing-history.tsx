@@ -1,0 +1,119 @@
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { EditHistory } from '@slop2gether/react';
+import { frameRate, initialClips, sequence, type Clip } from './editing-clips';
+
+type Snapshot = {
+  clips: Clip[];
+  position: number;
+  selected: string[];
+  range: { start: number; end: number };
+};
+
+const { items } = sequence(initialClips);
+const initial: Snapshot = {
+  clips: initialClips,
+  position: items[2].start + frameRate,
+  selected: [items[2].id],
+  range: { start: items[1].start, end: items[2].end },
+};
+
+type Step = { id: string; label: string; before: Snapshot; after: Snapshot };
+const opening: Step = { id: '0', label: 'Open trailer', before: initial, after: initial };
+
+export function useClipHistory(pause: () => void) {
+  const panel = useRef<HTMLDivElement>(null);
+  const [present, setPresent] = useState(initial);
+  const [history, setHistory] = useState({ steps: [opening], index: 0 });
+  const { steps, index } = history;
+  const group = useRef<{ kind: string; before: Snapshot; history: typeof history } | null>(null);
+
+  function finish() {
+    group.current = null;
+  }
+
+  function finishTrim() {
+    if (group.current?.kind === 'trim') finish();
+  }
+
+  function record(label: string, change: (base: Snapshot) => Snapshot, kind?: 'trim' | 'title') {
+    pause();
+    if (!kind || group.current?.kind !== kind) finish();
+    if (kind) group.current ??= { kind, before: present, history };
+    const base = group.current?.history ?? history;
+    const before = group.current?.before ?? present;
+    const after = change(before);
+    if (
+      kind &&
+      after.clips.every((clip, i) => {
+        const original = before.clips[i];
+        return clip.title === original.title && clip.frames === original.frames;
+      })
+    ) {
+      setHistory(base);
+      setPresent(before);
+      return;
+    }
+    const next = base.index + 1;
+    const step = { id: String(next), label, before, after };
+    setHistory({ steps: [...base.steps.slice(0, next), step], index: next });
+    setPresent(after);
+  }
+
+  function restore(target: number) {
+    if (!steps[target] || target === index) return;
+    finish();
+    pause();
+    setHistory({ steps, index: target });
+    setPresent(target < index ? steps[target + 1].before : steps[target].after);
+  }
+
+  function shortcut(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    const target = event.target as HTMLElement;
+    if (target.closest('input[type="search"], .s2g-timecode-field input')) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'z' && !(event.ctrlKey && !event.shiftKey && key === 'y')) return;
+    event.preventDefault();
+    restore(index + (event.shiftKey || key === 'y' ? 1 : -1));
+  }
+
+  useLayoutEffect(() => {
+    const current = panel.current?.querySelector<HTMLElement>('[aria-current="step"]');
+    const list = current?.closest('ol');
+    if (!current || !list) return;
+    const reveal = () => {
+      const row = current.getBoundingClientRect();
+      const area = list.getBoundingClientRect();
+      if (row.bottom > area.bottom) list.scrollTop += row.bottom - area.bottom;
+      if (row.top < area.top) list.scrollTop += row.top - area.top;
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [index]);
+
+  const controls = (
+    <EditHistory
+      ref={panel}
+      aria-label="Ink on Water history"
+      steps={steps}
+      currentId={steps[index].id}
+      onChange={(id) => restore(Number(id))}
+    />
+  );
+  return {
+    present,
+    setPresent,
+    record,
+    controls,
+    events: {
+      onKeyDown: shortcut,
+      onClick: finishTrim,
+      onBlur: finish,
+      onKeyUp: finishTrim,
+      onPointerUp: finishTrim,
+      onLostPointerCapture: finishTrim,
+    },
+  };
+}

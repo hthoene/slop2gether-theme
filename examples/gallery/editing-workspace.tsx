@@ -14,13 +14,13 @@ import {
   Monitor,
   sequence,
   frameRate,
-  initialClips,
   sources,
   splitClip,
   tracks,
   titleFrames,
   type Clip,
 } from './editing-clips';
+import { useClipHistory } from './editing-history';
 
 function timelineTime(frame: number) {
   const code = formatTimecode(frame, frameRate);
@@ -93,22 +93,21 @@ function Transport({
 
 export function EditingWorkspace() {
   const root = useRef<HTMLDivElement>(null);
-  const [clips, setClips] = useState(initialClips);
+  const [playback, setPlayback] = useState<{ start: number; end: number }>();
+  const { present, setPresent, record, controls, events } = useClipHistory(() =>
+    setPlayback(undefined),
+  );
+  const { clips, position, selected, range } = present;
   const cut = useMemo(() => sequence(clips), [clips]);
   const { items, duration, remaining } = cut;
-  const [position, setPosition] = useState(items[2].start + frameRate);
   const index = clipIndex(items, position);
   const current = items[index];
-  const [selected, setSelected] = useState([current.id]);
   const selectedClips = selected.map((id) => items.find((item) => item.id === id)!);
-  const [range, setRange] = useState({ start: items[1].start, end: items[2].end });
-  const [playback, setPlayback] = useState<{ start: number; end: number }>();
 
   function seek(frame: number) {
     const time = Math.min(frame, duration - 1);
     setPlayback(undefined);
-    setPosition(time);
-    setSelected([items[clipIndex(items, time)].id]);
+    setPresent({ ...present, position: time, selected: [items[clipIndex(items, time)].id] });
   }
 
   function select(sourceIds: string[]) {
@@ -118,52 +117,75 @@ export function EditingWorkspace() {
         (current.source.id === id ? current : items.find((clip) => clip.source.id === id)!),
     );
     setPlayback(undefined);
-    setSelected(selection.map((clip) => clip.id));
     const latest = selection.at(-1);
-    if (latest && latest.id !== current.id) setPosition(latest.start);
+    setPresent({
+      ...present,
+      selected: selection.map((clip) => clip.id),
+      position: latest && latest.id !== current.id ? latest.start : position,
+    });
   }
 
   function split() {
     const next = splitClip(clips, index, position - current.start);
     if (!next) return;
-    setPlayback(undefined);
-    setClips(next.clips);
-    setSelected([next.selected]);
+    record('Split · ' + current.source.name, () => ({
+      ...present,
+      clips: next.clips,
+      selected: [next.selected],
+    }));
   }
 
-  function edit(patch: Partial<Clip>) {
-    setPlayback(undefined);
-    if (
-      patch.title !== undefined &&
-      current.hold !== 0 &&
-      position >= current.start + titleFrames(current)
-    ) {
-      setPosition(current.start);
-    }
-    setClips(clips.map((clip) => (selected.includes(clip.id) ? { ...clip, ...patch } : clip)));
+  function edit(label: string, patch: Partial<Clip>) {
+    const title = patch.title !== undefined;
+    const subject = selected.length > 1 ? selected.length + ' clips' : current.source.name;
+    record(
+      label + ' · ' + subject,
+      () => ({
+        ...present,
+        position:
+          title && current.hold !== 0 && position >= current.start + titleFrames(current)
+            ? current.start
+            : position,
+        clips: clips.map((clip) => (selected.includes(clip.id) ? { ...clip, ...patch } : clip)),
+      }),
+      title ? 'title' : undefined,
+    );
   }
 
   function trim(id: string, frames: number) {
     const clip = items.find((item) => item.id === id)!;
     const total = duration + frames - clip.frames;
-    setPlayback(undefined);
-    setSelected([id]);
-    setPosition(clip.start + (id === current.id ? Math.min(position - clip.start, frames - 1) : 0));
-    setClips(clips.map((item) => (item.id === id ? { ...item, frames } : item)));
-    setRange({
-      start: Math.min(range.start, total - 1),
-      end: range.end === duration ? total : Math.min(range.end, total),
-    });
+    record(
+      'Duration · ' + clip.source.name,
+      (base) => {
+        const original = sequence(base.clips);
+        const offset = base.position - clip.start;
+        const length = original.items.find((item) => item.id === id)!.frames;
+        return {
+          selected: [id],
+          position:
+            clip.start + (offset >= 0 && offset < length ? Math.min(offset, frames - 1) : 0),
+          clips: base.clips.map((item) => (item.id === id ? { ...item, frames } : item)),
+          range: {
+            start: Math.min(base.range.start, total - 1),
+            end: base.range.end === original.duration ? total : Math.min(base.range.end, total),
+          },
+        };
+      },
+      'trim',
+    );
   }
 
   function move(offset: number) {
     const next = [...clips];
     next.splice(index, 1);
     next.splice(index + offset, 0, clips[index]);
-    setClips(next);
-    setPlayback(undefined);
-    setSelected([current.id]);
-    setPosition(sequence(next).items[index + offset].start + position - current.start);
+    record('Move · ' + current.source.name, () => ({
+      ...present,
+      clips: next,
+      selected: [current.id],
+      position: sequence(next).items[index + offset].start + position - current.start,
+    }));
   }
 
   function play(start: number, end: number) {
@@ -190,17 +212,15 @@ export function EditingWorkspace() {
       if (start + elapsed >= end) setPlayback(undefined);
       const next = Math.min(start + elapsed, end - 1);
       if (next === previous) return;
-      if (clipIndex(items, next) !== clipIndex(items, previous)) {
-        setSelected([items[clipIndex(items, next)].id]);
-      }
+      const id = items[clipIndex(items, next)].id;
       previous = next;
-      setPosition(next);
+      setPresent((state) => ({ ...state, position: next, selected: [id] }));
     }, 1000 / frameRate);
     return () => window.clearInterval(timer);
-  }, [items, playback]);
+  }, [items, playback, setPresent]);
 
   return (
-    <Stack ref={root} className="cut-project">
+    <Stack ref={root} className="cut-project" {...events}>
       <style>{styles}</style>
       <Stack direction="row" justify="space-between">
         <Typography as="h3" variant="heading">
@@ -217,6 +237,7 @@ export function EditingWorkspace() {
           onSelectionChange={select}
           labels={{ search: 'Search artwork' }}
         />
+        {controls}
         <Stack className="cut-viewer">
           <Monitor clip={current} elapsed={position - current.start} />
           <TimecodeField
@@ -259,7 +280,7 @@ export function EditingWorkspace() {
           onPositionChange={seek}
           onSelectionChange={(value) => {
             setPlayback(undefined);
-            setRange(value);
+            setPresent({ ...present, range: value });
           }}
           onKeyDown={(event) => {
             if (event.key === ' ') {
@@ -284,10 +305,15 @@ const styles = `
     display: grid;
     gap: var(--s2g-space-4);
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "viewer" "timeline" "properties" "media";
+    grid-template-areas: "viewer" "history" "timeline" "properties" "media";
     align-items: start;
   }
 
+  .cut-layout > .s2g-edit-history { grid-area: history; }
+  .cut-layout .s2g-edit-history ol {
+    block-size: calc(2 * var(--s2g-control-height));
+    overflow: auto;
+  }
   .cut-layout > .s2g-media-browser { grid-area: media; }
   .cut-layout > .s2g-property-inspector { grid-area: properties; }
   .cut-layout > .s2g-multitrack-timeline { grid-area: timeline; }
@@ -299,14 +325,18 @@ const styles = `
     .cut-viewer { align-self: center; }
     .cut-layout {
       grid-template-columns: minmax(0, 1fr) 18rem;
-      grid-template-areas: "viewer properties" "timeline timeline" "media media";
+      grid-template-areas: "viewer properties" "history properties" "timeline timeline" "media media";
     }
   }
 
   @container cut (width >= 62rem) {
     .cut-layout {
       grid-template-columns: 18.5rem minmax(0, 1fr) 17rem;
-      grid-template-areas: "media viewer properties" "timeline timeline timeline";
+      grid-template-areas: "media viewer properties" "history viewer properties" "timeline timeline timeline";
+      grid-template-rows: auto 1fr auto;
+    }
+    .cut-layout .s2g-edit-history ol {
+      block-size: calc(3 * var(--s2g-control-height));
     }
   }
 

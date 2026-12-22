@@ -151,7 +151,7 @@ type PropertiesProps = {
   trim: Trim;
   pause: () => void;
   move: (offset: number) => void;
-  edit: (patch: Partial<Clip>) => void;
+  edit: (label: string, patch: Partial<Clip>) => void;
 };
 
 export function ClipProperties({
@@ -207,14 +207,14 @@ export function ClipProperties({
           disabled={disabled}
           values={values.map((clip) => clip.scale)}
           options={['100', '110', '125', '150'].map((value) => ({ value, label: value + '%' }))}
-          onValueChange={(scale) => edit({ scale })}
+          onValueChange={(scale) => edit('Scale', { scale })}
         />
         <InspectorField
           label="Mono"
           type="checkbox"
           disabled={disabled}
           values={values.map((clip) => clip.monochrome)}
-          onValueChange={(monochrome) => edit({ monochrome })}
+          onValueChange={(monochrome) => edit('Monochrome', { monochrome })}
         />
       </FormGroup>
       <FormGroup legend="Title overlay">
@@ -222,7 +222,7 @@ export function ClipProperties({
           label="Text"
           disabled={disabled}
           values={values.map((clip) => clip.title)}
-          onValueChange={(title) => edit({ title })}
+          onValueChange={(title) => edit('Edit title', { title })}
         />
         <InspectorField
           label="Show for"
@@ -230,7 +230,9 @@ export function ClipProperties({
           disabled={disabled}
           values={values.map((clip) => String(clip.hold))}
           options={holdOptions(current.hold)}
-          onValueChange={(hold) => edit({ hold: hold === 'all' ? hold : Number(hold) })}
+          onValueChange={(hold) =>
+            edit('Title duration', { hold: hold === 'all' ? hold : Number(hold) })
+          }
         />
       </FormGroup>
     </PropertyInspector>
