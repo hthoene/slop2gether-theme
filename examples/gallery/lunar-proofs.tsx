@@ -112,10 +112,70 @@ export function usePhotoLibrary(onOpen: () => void) {
   return { photo, photos, open, openFile, status };
 }
 
-export const neutral: Edit = {
+const neutral: Edit = {
   values: { brightness: 0, contrast: 0, saturate: 0 },
   crop: originalCrop,
 };
+
+type History = { steps: Edit[]; index: number };
+const original: History = { steps: [neutral], index: 0 };
+
+function matches(a: Record<string, number>, b: Record<string, number>) {
+  return Object.keys(a).every((key) => a[key] === b[key]);
+}
+
+export function usePhotoHistory(src: string) {
+  const [histories, setHistories] = useState<Record<string, History>>({
+    'earthrise/apollo8.jpg': {
+      steps: [neutral, { ...neutral, values: { brightness: -15, contrast: 12, saturate: 45 } }],
+      index: 1,
+    },
+  });
+  const history = histories[src] ?? original;
+  const gesture = useRef<History | null>(null);
+
+  function current(source: string) {
+    const { steps, index } = histories[source] ?? original;
+    return steps[index];
+  }
+
+  function begin() {
+    gesture.current = history;
+  }
+
+  function end() {
+    gesture.current = null;
+  }
+
+  function change(edit: Edit) {
+    // Rebuild from the start of the gesture so returning to it also restores the redo steps.
+    const base = gesture.current ?? history;
+    const { steps, index } = base;
+    const before = steps[index];
+    const next =
+      matches(before.values, edit.values) && matches(before.crop, edit.crop)
+        ? base
+        : { steps: [...steps.slice(0, index + 1), edit], index: index + 1 };
+    setHistories((all) => ({ ...all, [src]: next }));
+  }
+
+  function move(delta: number) {
+    end();
+    const index = history.index + delta;
+    if (!history.steps[index]) return;
+    setHistories((all) => ({ ...all, [src]: { ...history, index } }));
+  }
+
+  return {
+    current,
+    begin,
+    end,
+    change,
+    move,
+    canUndo: history.index > 0,
+    canRedo: history.index < history.steps.length - 1,
+  };
+}
 
 export function isEdited({ values, crop }: Edit) {
   return (
