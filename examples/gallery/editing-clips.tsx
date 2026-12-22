@@ -2,6 +2,7 @@ import {
   Button,
   FormGroup,
   Stack,
+  TimecodeField,
   InspectorField,
   PropertyInspector,
   type TimelineTrack,
@@ -11,7 +12,7 @@ import { Kingfisher } from './kingfisher';
 import { NorthPoint } from './north-point';
 
 export const frameRate = 24;
-export const clipFrames = 6 * frameRate;
+const maxTimecode = 360000 * frameRate - 1;
 export const sources = [
   { id: 'Point', thumbnail: <NorthPoint ink="both" />, title: 'Ink on Water' },
   { id: 'Ruth', thumbnail: <Ruth />, title: 'Ruth Dale · Woodcuts' },
@@ -25,26 +26,49 @@ export const sources = [
   format: 'SVG',
   details: 'Vector artwork',
   duration: 'Still',
+  frames: 6 * frameRate,
   monochrome: false,
   scale: '100',
   hold: '4',
 }));
 
 export type Clip = (typeof sources)[number];
-export const duration = clipFrames * sources.length;
 
-export function tracks(clips: Clip[]): TimelineTrack[] {
-  const frames = clips.map(({ id, name, thumbnail }, index) => ({
+export function sequence(clips: Clip[]) {
+  let duration = 0;
+  const items = clips.map((clip) => {
+    const start = duration;
+    duration += clip.frames;
+    return { ...clip, start, end: duration };
+  });
+  return { items, duration, remaining: maxTimecode - duration };
+}
+
+type Sequence = ReturnType<typeof sequence>;
+type Trim = (id: string, frames: number) => void;
+
+export function titleFrames(clip: Clip) {
+  return clip.hold === 'all' ? clip.frames : Math.min(clip.frames, Number(clip.hold) * frameRate);
+}
+
+export function tracks({ items, remaining }: Sequence, trim: Trim): TimelineTrack[] {
+  const frames = items.map(({ id, name, thumbnail, start, end, frames }) => ({
     id,
     label: name,
-    start: index * clipFrames,
-    end: (index + 1) * clipFrames,
+    start,
+    end,
     preview: <span className="cut-thumbnail">{thumbnail}</span>,
+    trim: {
+      label: name + ' duration',
+      maxDuration: frames + remaining,
+      onDurationChange: (value: number) => trim(id, value),
+    },
   }));
-  const titles = clips.flatMap(({ id, title, hold }, index) => {
-    const start = index * clipFrames;
-    return title.trim() && Number(hold)
-      ? [{ id: id + '-title', label: title, start, end: start + Number(hold) * frameRate }]
+  const titles = items.flatMap((clip) => {
+    const { id, title, start } = clip;
+    const length = titleFrames(clip);
+    return title.trim() && length
+      ? [{ id: id + '-title', label: title, start, end: start + length }]
       : [];
   });
   return [
@@ -64,9 +88,7 @@ export function Monitor({ clip, elapsed }: { clip: Clip; elapsed: number }) {
       >
         {clip.thumbnail}
       </div>
-      {clip.title.trim() && elapsed < Number(clip.hold) * frameRate && (
-        <strong>{clip.title}</strong>
-      )}
+      {clip.title.trim() && elapsed < titleFrames(clip) && <strong>{clip.title}</strong>}
     </div>
   );
 }
@@ -75,11 +97,23 @@ type PropertiesProps = {
   clips: Clip[];
   current: Clip;
   index: number;
+  remaining: number;
+  trim: Trim;
+  pause: () => void;
   move: (offset: number) => void;
   edit: (patch: Partial<Clip>) => void;
 };
 
-export function ClipProperties({ clips, current, index, move, edit }: PropertiesProps) {
+export function ClipProperties({
+  clips,
+  current,
+  index,
+  move,
+  edit,
+  remaining,
+  trim,
+  pause,
+}: PropertiesProps) {
   const summary = clips.length ? clips.length + ' selected' : 'At playhead';
   const disabled = !clips.length;
   const values = disabled ? [current] : clips;
@@ -91,6 +125,19 @@ export function ClipProperties({ clips, current, index, move, edit }: Properties
           : summary + ' · ' + current.name
       }
     >
+      <FormGroup legend={clips.length > 1 ? current.name + ' duration' : 'Clip duration'}>
+        <TimecodeField
+          key={current.id}
+          label="Clip duration"
+          labels={{ previous: 'Shorten by one frame', next: 'Extend by one frame' }}
+          frame={current.frames}
+          frameRate={frameRate}
+          minFrame={1}
+          maxFrame={current.frames + remaining}
+          onFocus={pause}
+          onFrameChange={(frames) => trim(current.id, frames)}
+        />
+      </FormGroup>
       <FormGroup legend={clips.length > 1 ? 'Move ' + current.name : 'Move clip'}>
         <Stack direction="row" gap="small">
           <Button style={{ flex: 1 }} aria-disabled={!index} onClick={() => move(-1)}>
@@ -139,7 +186,7 @@ export function ClipProperties({ clips, current, index, move, edit }: Properties
             { value: '0', label: 'Off' },
             { value: '2', label: '2 seconds' },
             { value: '4', label: '4 seconds' },
-            { value: '6', label: 'Entire clip' },
+            { value: 'all', label: 'Entire clip' },
           ]}
           onValueChange={(hold) => edit({ hold })}
         />

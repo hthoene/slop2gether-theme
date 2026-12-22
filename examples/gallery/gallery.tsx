@@ -246,8 +246,8 @@ const templateCards = [
     selector:
       'EditingWorkspace MediaBrowser MultitrackTimeline PropertyInspector InspectorField TimecodeField video editor',
     useWhen:
-      'Enter a timecode or scrub to a frame. Check several files to edit them together. ' +
-      'On the timeline, press Space to play or pause and I or O to mark a range.',
+      'Drag a V1 clip’s right edge or enter its duration. Later clips move with the cut. ' +
+      'Check files to edit them together. On the timeline use Space to play or pause, I and O to mark a range.',
     icon: 'M3 4h18v16H3z M3 15h18 M8 4v11 M16 4v11 M10 8v4l4-2z',
     render: EditingWorkspace,
   },

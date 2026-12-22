@@ -10,20 +10,23 @@ export type TimecodeFieldProps = Omit<ControlProps<'div'>, 'children'> & {
   label: string;
   frameRate: number;
   frame: number;
+  minFrame?: number;
   maxFrame: number;
   onFrameChange: (frame: number) => void;
   labels?: Partial<Record<'previous' | 'next' | 'invalid', string>>;
 };
 
 export const TimecodeField = forwardRef<HTMLDivElement, TimecodeFieldProps>(function TimecodeField(
-  { label, frameRate, frame, maxFrame, onFrameChange, labels, className, ...root },
+  { label, frameRate, frame, minFrame = 0, maxFrame, onFrameChange, labels, className, ...root },
   ref,
 ) {
   const errorId = useId();
   const [draft, setDraft] = useState<string>();
   const [invalid, setInvalid] = useState(false);
+  const first = formatTimecode(minFrame, frameRate);
   const last = formatTimecode(maxFrame, frameRate);
   const value = formatTimecode(frame, frameRate);
+  if (frame < minFrame) throw new RangeError('Frame is below minFrame.');
   if (frame > maxFrame) throw new RangeError('Frame exceeds maxFrame.');
 
   function reset() {
@@ -33,13 +36,13 @@ export const TimecodeField = forwardRef<HTMLDivElement, TimecodeFieldProps>(func
 
   function commit(step: number, blur = false) {
     const target = draft === undefined ? frame : parseTimecode(draft, frameRate);
-    if (target === null || target > maxFrame) {
+    if (target === null || target < minFrame || target > maxFrame) {
       if (blur) reset();
       else setInvalid(true);
       return;
     }
     reset();
-    const next = Math.max(0, Math.min(maxFrame, target + step));
+    const next = Math.max(minFrame, Math.min(maxFrame, target + step));
     if (next !== frame) onFrameChange(next);
   }
 
@@ -48,7 +51,7 @@ export const TimecodeField = forwardRef<HTMLDivElement, TimecodeFieldProps>(func
       <div dir="ltr">
         <IconButton
           label={labels?.previous ?? 'Previous frame'}
-          aria-disabled={frame === 0}
+          aria-disabled={frame === minFrame}
           onClick={() => commit(-1)}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -92,7 +95,7 @@ export const TimecodeField = forwardRef<HTMLDivElement, TimecodeFieldProps>(func
       <span role="alert" id={errorId}>
         {invalid &&
           (labels?.invalid ??
-            `Use HH:MM:SS:FF up to ${last}. Frames run from 00 to ${frameRate - 1}.`)}
+            `Use HH:MM:SS:FF from ${first} to ${last}. Frames run from 00 to ${frameRate - 1}.`)}
       </span>
     </div>
   );

@@ -91,7 +91,8 @@ export function OpeningTitle() {
 ```
 
 Pass the inclusive `maxFrame` (frame count minus one) and a whole `frame` from zero through
-that limit. Use a constant integer `frameRate` from 1 to 100 and durations up to 100 hours.
+that limit. For clip durations, set the optional inclusive `minFrame` to 1 to exclude zero.
+Use a constant integer `frameRate` from 1 to 100 and durations up to 100 hours.
 Fractional rates and drop-frame codes are unsupported. Invalid configuration throws a RangeError.
 Native div props and the ref target the wrapper. Pause playback on focus and seek in
 `onFrameChange`. Translate the input `label` and `labels.previous`, `labels.next`, `labels.invalid`.

@@ -11,6 +11,7 @@
   border-radius: var(--s2g-radius-md);
   font-size: var(--s2g-font-size-sm);
   color: var(--s2g-text);
+  font-variant-numeric: tabular-nums;
 
   & dl {
     display: grid;
@@ -61,6 +62,10 @@
       white-space: nowrap;
     }
 
+    & span:last-child {
+      transform: translateX(calc(-100% + var(--s2g-space-4)));
+    }
+
     &::before {
       content: '';
       position: absolute;
@@ -74,19 +79,19 @@
       border-right: var(--s2g-border-width) solid var(--s2g-border-control);
     }
 
-    @container (width < 36rem) {
+    @container (width < 48rem) {
       & span:nth-child(even):not(:last-child) {
         display: none;
       }
     }
 
-    @container (width < 20rem) {
+    @container (width < 25rem) {
       & span:nth-child(4n + 3):not(:last-child) {
         display: none;
       }
     }
 
-    @container (width < 10rem) {
+    @container (width < 14rem) {
       & span:nth-child(5):not(:last-child) {
         display: none;
       }
@@ -168,6 +173,10 @@
       color: var(--ink);
       overflow: hidden;
     }
+  }
+
+  & [data-clip]:has(+ [data-trim]) :is(bdi, [data-preview]) {
+    margin-right: var(--s2g-space-4);
   }
 
   & [data-selection],
@@ -302,6 +311,57 @@
       width: calc(100% - var(--in) + var(--thumb));
       padding-left: var(--step);
       clip-path: inset(0 0 0 var(--half));
+    }
+  }
+
+  & [data-duration] {
+    display: none;
+    position: absolute;
+    z-index: 3;
+    bottom: 100%;
+    pointer-events: none;
+    width: 8em;
+    padding-block: var(--s2g-space-1);
+    text-align: center;
+    background: var(--s2g-text);
+    color: var(--s2g-surface);
+    border-radius: var(--s2g-radius-sm);
+  }
+
+  & [data-trim] {
+    position: absolute;
+    z-index: 2;
+    inset-block: var(--s2g-space-1);
+    width: var(--s2g-space-6);
+    transform: translateX(-75%);
+    cursor: ew-resize;
+    touch-action: none;
+    display: grid;
+    place-items: center;
+    color: var(--s2g-text);
+    border-radius: var(--s2g-radius-sm);
+
+    &::before {
+      content: '';
+      height: 45%;
+      width: var(--s2g-space-1);
+      border-inline: 2px solid currentColor;
+      box-sizing: content-box;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: height var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+    }
+
+    &:is(:hover, :focus-visible, :active)::before {
+      height: 70%;
+    }
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid currentColor;
+    }
+
+    &:is(:hover, :focus-visible, :active) + [data-duration] {
+      display: block;
     }
   }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
   formatTimecode,
@@ -11,40 +11,37 @@ import {
 } from '@slop2gether/react';
 import {
   ClipProperties,
-  duration,
   Monitor,
-  clipFrames,
+  sequence,
   frameRate,
   sources,
   tracks,
+  titleFrames,
   type Clip,
 } from './editing-clips';
 
 function timelineTime(frame: number) {
   const code = formatTimecode(frame, frameRate);
-  return frame % frameRate ? code.slice(4) : code.slice(4, 8);
+  if (frame >= 3600 * frameRate) return code;
+  return frame % frameRate ? code.slice(3) : code.slice(3, 8);
 }
 
-function clipIndex(position: number) {
-  return Math.min(Math.floor(position / clipFrames), sources.length - 1);
+function clipIndex(items: { end: number }[], position: number) {
+  return items.findIndex((clip) => position < clip.end);
 }
 
 type TransportProps = {
   index: number;
   playing: boolean;
-  seek: (time: number) => void;
+  navigate: (index: number) => void;
   toggle: () => void;
   playRange: () => void;
 };
 
-function Transport({ index, playing, seek, toggle, playRange }: TransportProps) {
+function Transport({ index, playing, navigate, toggle, playRange }: TransportProps) {
   return (
     <Stack direction="row" justify="center" gap="small">
-      <IconButton
-        label="Previous clip"
-        aria-disabled={!index}
-        onClick={() => seek((index - 1) * clipFrames)}
-      >
+      <IconButton label="Previous clip" aria-disabled={!index} onClick={() => navigate(index - 1)}>
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M4 5h2v14H4zM20 5v14L8 12Z" />
         </svg>
@@ -57,7 +54,7 @@ function Transport({ index, playing, seek, toggle, playRange }: TransportProps) 
       <IconButton
         label="Next clip"
         aria-disabled={index === sources.length - 1}
-        onClick={() => seek((index + 1) * clipFrames)}
+        onClick={() => navigate(index + 1)}
       >
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M18 5h2v14h-2zM4 5v14l12-7Z" />
@@ -71,18 +68,20 @@ function Transport({ index, playing, seek, toggle, playRange }: TransportProps) 
 export function EditingWorkspace() {
   const root = useRef<HTMLDivElement>(null);
   const [clips, setClips] = useState(sources);
-  const [position, setPosition] = useState(13 * frameRate);
-  const [selected, setSelected] = useState([sources[clipIndex(position)].id]);
-  const [range, setRange] = useState({ start: clipFrames, end: 3 * clipFrames });
+  const cut = useMemo(() => sequence(clips), [clips]);
+  const { items, duration, remaining } = cut;
+  const [position, setPosition] = useState(items[2].start + frameRate);
+  const index = clipIndex(items, position);
+  const current = items[index];
+  const [selected, setSelected] = useState([current.id]);
+  const [range, setRange] = useState({ start: items[1].start, end: items[2].end });
   const [playback, setPlayback] = useState<{ start: number; end: number }>();
-  const index = clipIndex(position);
-  const current = clips[index];
 
   function seek(frame: number) {
     const time = Math.min(frame, duration - 1);
     setPlayback(undefined);
     setPosition(time);
-    setSelected([clips[clipIndex(time)].id]);
+    setSelected([items[clipIndex(items, time)].id]);
   }
 
   function select(ids: string[]) {
@@ -90,7 +89,7 @@ export function EditingWorkspace() {
     setSelected(ids);
     const latest = ids.at(-1);
     if (latest && latest !== current.id) {
-      setPosition(clips.findIndex((clip) => clip.id === latest) * clipFrames);
+      setPosition(items.find((clip) => clip.id === latest)!.start);
     }
   }
 
@@ -99,21 +98,34 @@ export function EditingWorkspace() {
     if (
       patch.title !== undefined &&
       current.hold !== '0' &&
-      position >= index * clipFrames + Number(current.hold) * frameRate
+      position >= current.start + titleFrames(current)
     ) {
-      setPosition(index * clipFrames);
+      setPosition(current.start);
     }
     setClips(clips.map((clip) => (selected.includes(clip.id) ? { ...clip, ...patch } : clip)));
+  }
+
+  function trim(id: string, frames: number) {
+    const clip = items.find((item) => item.id === id)!;
+    const total = duration + frames - clip.frames;
+    setPlayback(undefined);
+    setSelected([id]);
+    setPosition(clip.start + (id === current.id ? Math.min(position - clip.start, frames - 1) : 0));
+    setClips(clips.map((item) => (item.id === id ? { ...item, frames } : item)));
+    setRange({
+      start: Math.min(range.start, total - 1),
+      end: range.end === duration ? total : Math.min(range.end, total),
+    });
   }
 
   function move(offset: number) {
     const next = [...clips];
     next.splice(index, 1);
-    next.splice(index + offset, 0, current);
+    next.splice(index + offset, 0, clips[index]);
     setClips(next);
     setPlayback(undefined);
     setSelected([current.id]);
-    setPosition((index + offset) * clipFrames);
+    setPosition(sequence(next).items[index + offset].start + position - current.start);
   }
 
   function play(start: number, end: number) {
@@ -138,14 +150,16 @@ export function EditingWorkspace() {
       }
       const elapsed = Math.floor(((performance.now() - origin) * frameRate) / 1000);
       if (start + elapsed >= end) setPlayback(undefined);
-      const next = Math.min(start + elapsed, end, duration - 1);
+      const next = Math.min(start + elapsed, end - 1);
       if (next === previous) return;
-      if (clipIndex(next) !== clipIndex(previous)) setSelected([clips[clipIndex(next)].id]);
+      if (clipIndex(items, next) !== clipIndex(items, previous)) {
+        setSelected([items[clipIndex(items, next)].id]);
+      }
       previous = next;
       setPosition(next);
     }, 1000 / frameRate);
     return () => window.clearInterval(timer);
-  }, [clips, playback]);
+  }, [items, playback]);
 
   return (
     <Stack ref={root} className="cut-project">
@@ -155,7 +169,7 @@ export function EditingWorkspace() {
           Ink on Water · Exhibition trailer
         </Typography>
         <Typography variant="caption">
-          4 stills · {duration / frameRate} seconds · {frameRate} fps · Silent
+          {items.length} stills · {formatTimecode(duration, frameRate)} · {frameRate} fps · Silent
         </Typography>
       </Stack>
       <div className="cut-layout">
@@ -166,7 +180,7 @@ export function EditingWorkspace() {
           labels={{ search: 'Search artwork' }}
         />
         <Stack className="cut-viewer">
-          <Monitor clip={current} elapsed={position - index * clipFrames} />
+          <Monitor clip={current} elapsed={position - current.start} />
           <TimecodeField
             label="Playhead timecode"
             frame={position}
@@ -178,7 +192,7 @@ export function EditingWorkspace() {
           <Transport
             index={index}
             playing={!!playback}
-            seek={seek}
+            navigate={(next) => seek(items[next].start)}
             toggle={toggle}
             playRange={() => play(range.start, range.end)}
           />
@@ -186,13 +200,16 @@ export function EditingWorkspace() {
         <ClipProperties
           index={index}
           current={current}
+          remaining={remaining}
+          trim={trim}
+          pause={() => setPlayback(undefined)}
           move={move}
           clips={clips.filter((clip) => selected.includes(clip.id))}
           edit={edit}
         />
         <MultitrackTimeline
           label="Ink on Water sequence"
-          tracks={tracks(clips)}
+          tracks={tracks(cut, trim)}
           formatTime={timelineTime}
           position={position}
           selection={range}
@@ -234,7 +251,7 @@ const styles = `
   .cut-layout > .s2g-multitrack-timeline { grid-area: timeline; }
 
   .cut-viewer { grid-area: viewer; }
-  .cut-viewer > .s2g-timecode-field { align-self: center; }
+  .cut-project .s2g-timecode-field { margin-inline: auto; }
 
   @container cut (width >= 40rem) {
     .cut-viewer { align-self: center; }
