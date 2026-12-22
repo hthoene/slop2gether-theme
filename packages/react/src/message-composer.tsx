@@ -1,10 +1,17 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { FileSize } from './file-size.js';
 import { IconButton } from './icon-button.js';
 import { Textarea } from './textarea.js';
 
+export type MessageQuote = {
+  id: string;
+  sender: string;
+  text: string;
+};
+
 export type MessageDraft = {
+  quote?: MessageQuote;
   text: string;
   files: readonly File[];
 };
@@ -20,6 +27,8 @@ export type MessageComposerProps = Omit<ControlProps<'div'>, 'children' | 'onCha
   locale?: string;
   attachLabel?: string;
   sendLabel?: string;
+  replyingLabel?: (sender: string) => string;
+  removeQuoteLabel?: string;
   removeLabel?: (file: File, index: number) => string;
 };
 
@@ -46,6 +55,7 @@ function useComposerField(text: string) {
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(row);
+    observer.observe(row.parentElement!);
     viewport?.addEventListener('resize', fit);
     return () => {
       observer.disconnect();
@@ -70,11 +80,14 @@ export function MessageComposer({
   locale,
   attachLabel = 'Attach files',
   sendLabel = 'Send message',
+  replyingLabel = (sender) => `Replying to ${sender}`,
+  removeQuoteLabel = 'Remove quote',
   removeLabel = (file) => `Remove ${file.name}`,
   className,
   ...props
 }: MessageComposerProps) {
   const field = useComposerField(draft.text);
+  const quoteId = useId();
   const picker = useRef<HTMLInputElement>(null);
   const attach = useRef<HTMLButtonElement>(null);
   const ready = !disabled && Boolean(draft.text.trim() || draft.files.length);
@@ -87,6 +100,26 @@ export function MessageComposer({
 
   return (
     <div {...props} className={classes('s2g-message-composer', className)}>
+      {draft.quote && (
+        <div className="s2g-message-reply">
+          <div id={quoteId} role="status">
+            <strong>{replyingLabel(draft.quote.sender)}</strong>
+            <div dir="auto">{draft.quote.text}</div>
+          </div>
+          <IconButton
+            label={removeQuoteLabel}
+            disabled={disabled}
+            onClick={() => {
+              field.current?.focus();
+              onChange({ ...draft, quote: undefined });
+            }}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </IconButton>
+        </div>
+      )}
       <ul role="list" aria-live="polite">
         {draft.files.map((file, index) => (
           <li key={index}>
@@ -140,6 +173,7 @@ export function MessageComposer({
           rows={1}
           autoGrow
           aria-label={label}
+          aria-describedby={draft.quote ? quoteId : undefined}
           placeholder={placeholder}
           disabled={disabled}
           value={draft.text}

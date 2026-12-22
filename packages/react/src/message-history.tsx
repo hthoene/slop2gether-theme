@@ -1,8 +1,11 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { IconButton } from './icon-button.js';
+import type { MessageQuote } from './message-composer.js';
 
 export type HistoryMessage = {
+  quote?: MessageQuote;
   id: string;
   sender: string;
   time?: ReactNode;
@@ -18,6 +21,10 @@ export type MessageHistoryProps = Omit<ControlProps<'div'>, 'children'> & {
   unreadLabel?: (count: number) => string;
   firstUnreadLabel?: string;
   latestLabel?: string;
+  onReply?: (id: string) => void;
+  replyLabel?: (message: HistoryMessage) => string;
+  onQuoteClick?: (id: string) => void;
+  quoteLabel?: (quote: MessageQuote) => string;
 };
 
 type Anchor = { row: HTMLElement; offset: number };
@@ -124,15 +131,54 @@ function useUnread(messages: readonly HistoryMessage[], initial?: string, highli
   return { ...position, first, count };
 }
 
+function MessageBody({
+  item,
+  onQuoteClick,
+  quoteLabel = ({ sender, text }) => `Show original message from ${sender}: ${text}`,
+}: Pick<MessageHistoryProps, 'onQuoteClick' | 'quoteLabel'> & { item: HistoryMessage }) {
+  const { quote, content } = item;
+  const preview = quote && (
+    <>
+      <strong>
+        <bdi>{quote.sender}</bdi>
+      </strong>
+      <span dir="auto">{quote.text}</span>
+    </>
+  );
+  return (
+    <div className="s2g-message-body" dir={quote ? undefined : 'auto'}>
+      {quote &&
+        (onQuoteClick ? (
+          <button
+            type="button"
+            className="s2g-message-quote"
+            aria-label={quoteLabel(quote)}
+            onClick={() => onQuoteClick(quote.id)}
+          >
+            {preview}
+          </button>
+        ) : (
+          <div className="s2g-message-quote">{preview}</div>
+        ))}
+      {quote ? <div dir="auto">{content}</div> : content}
+    </div>
+  );
+}
+
 function Message({
   item,
   divider,
   highlighted,
-}: {
+  onReply,
+  replyLabel = ({ sender }) => `Reply to ${sender}`,
+  ...quoteProps
+}: Pick<MessageHistoryProps, 'onReply' | 'replyLabel' | 'onQuoteClick' | 'quoteLabel'> & {
   item: HistoryMessage;
   divider?: string;
   highlighted: boolean;
 }) {
+  const body = <MessageBody item={item} {...quoteProps} />;
+  const label = onReply ? replyLabel(item) : '';
   return (
     <li tabIndex={-1} data-outgoing={item.outgoing} aria-current={highlighted || undefined}>
       {divider && <div className="s2g-message-divider">{divider}</div>}
@@ -140,9 +186,25 @@ function Message({
         <bdi>{item.sender}</bdi>
         {item.time}
       </div>
-      <div className="s2g-message-body" dir="auto">
-        {item.content}
-      </div>
+      {onReply ? (
+        <div className="s2g-message-line">
+          {body}
+          <IconButton label={label} title={label} onClick={() => onReply(item.id)}>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M10 5 3 12l7 7M3 12h10q8 0 8 8" />
+            </svg>
+          </IconButton>
+        </div>
+      ) : (
+        body
+      )}
     </li>
   );
 }
@@ -166,6 +228,10 @@ export function MessageHistory({
   unreadLabel = (count) => `${count} unread`,
   firstUnreadLabel = 'Jump to first unread message',
   latestLabel = 'Latest',
+  onReply,
+  replyLabel,
+  onQuoteClick,
+  quoteLabel,
   className,
   ...props
 }: MessageHistoryProps) {
@@ -174,6 +240,14 @@ export function MessageHistory({
     initialFirstUnreadId,
     highlightedId,
   );
+  function showQuote(id: string) {
+    if (id === highlightedId) {
+      const index = messages.findIndex((message) => message.id === id);
+      if (index >= 0) jump(index);
+    }
+    onQuoteClick?.(id);
+  }
+
   return (
     <div {...props} className={classes('s2g-message-history', className)}>
       <div ref={viewport} role="log" aria-label={label} tabIndex={0} onScroll={track}>
@@ -182,6 +256,10 @@ export function MessageHistory({
             <Message
               key={item.id}
               item={item}
+              onReply={onReply}
+              replyLabel={replyLabel}
+              onQuoteClick={onQuoteClick && showQuote}
+              quoteLabel={quoteLabel}
               highlighted={item.id === highlightedId}
               divider={index === first ? unreadLabel(count) : undefined}
             />

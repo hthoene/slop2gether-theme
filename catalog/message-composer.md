@@ -75,9 +75,17 @@ export function Reply({
 ```
 
 Keep the parent mounted across conversations. Key the composer by conversation to isolate
-file pickers. Drafts contain text and local File objects. The [rehearsal example](../examples/gallery/MessageComposer.example.tsx)
+file pickers. Drafts contain text, local File objects and an optional quote. The [rehearsal example](../examples/gallery/MessageComposer.example.tsx)
 only adds text and file names to the local log. For asynchronous delivery, disable the pending
 composer with `disabled` and clear the corresponding draft only after success.
+
+To quote a message, set `draft.quote` to `{ id, sender, text }` with the original ID and a
+plain text preview. Include file names for attachment-only messages. Keep the quote when
+editing text or files. The remove button clears just the quote and focuses the field.
+Translate `replyingLabel(sender)` and `removeQuoteLabel`. In HTML, place a
+`.s2g-message-reply` before the file list with a status div containing a strong label and a
+text div, followed by a remove icon button. Reference the status ID with `aria-describedby`
+on the textarea. A quote alone cannot be sent.
 
 Enter inserts a line break. Ctrl+Enter or Command+Enter sends, as does the arrow button.
 Files alone are enough. Translate `label`, `placeholder`, `attachLabel`, `sendLabel`,
