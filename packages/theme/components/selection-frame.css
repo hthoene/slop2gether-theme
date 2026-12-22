@@ -1,0 +1,113 @@
+@import './text-field.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-selection-frame {
+  --_s2g-zoom: var(--s2g-selection-frame-zoom, var(--s2g-zoomable-canvas-scale, 1));
+  --_s2g-edge: var(--s2g-selection-frame-color, var(--s2g-accent));
+
+  position: absolute;
+  pointer-events: none;
+
+  &::before {
+    content: '';
+    box-sizing: border-box;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% * var(--_s2g-zoom));
+    height: calc(100% * var(--_s2g-zoom));
+    transform-origin: top left;
+    scale: calc(1 / var(--_s2g-zoom));
+    border: var(--s2g-border-width) solid var(--_s2g-edge);
+    outline: var(--s2g-border-width) solid var(--s2g-on-accent);
+  }
+
+  & > [data-corner] {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: var(--s2g-space-8);
+    height: var(--s2g-space-8);
+    scale: calc(1 / var(--_s2g-zoom));
+    translate: -50% -50%;
+    touch-action: none;
+    user-select: none;
+    cursor: nwse-resize;
+
+    &::before {
+      content: '';
+      box-sizing: border-box;
+      width: var(--s2g-space-3);
+      height: var(--s2g-space-3);
+      background: var(--s2g-on-accent);
+      border: var(--s2g-focus-width) solid var(--_s2g-edge);
+      outline: var(--s2g-border-width) solid var(--s2g-on-accent);
+      border-radius: var(--s2g-radius-xs);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      translate: var(--_s2g-x) var(--_s2g-y);
+      pointer-events: auto;
+    }
+
+    &:is(:hover, :active, :focus-visible)::before {
+      background: var(--_s2g-edge);
+    }
+
+    &[data-corner='ne'],
+    &[data-corner='sw'] {
+      cursor: nesw-resize;
+    }
+
+    &[data-corner^='n'] {
+      --_s2g-y: -30%;
+      top: 0;
+    }
+
+    &[data-corner^='s'] {
+      --_s2g-y: 30%;
+      top: 100%;
+    }
+
+    &[data-corner$='w'] {
+      --_s2g-x: -30%;
+      left: 0;
+    }
+
+    &[data-corner$='e'] {
+      --_s2g-x: 30%;
+      left: 100%;
+    }
+  }
+}
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-selection-size {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2g-space-8);
+  font-size: var(--s2g-font-size-sm);
+  color: var(--s2g-text-secondary);
+
+  & > svg {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50% 0;
+    width: var(--s2g-icon-size);
+    height: var(--s2g-control-height);
+  }
+
+  & > label {
+    display: grid;
+    align-content: end;
+    min-inline-size: 0;
+    gap: var(--s2g-space-1);
+  }
+}

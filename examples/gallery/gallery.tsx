@@ -223,9 +223,9 @@ const templateCards = [
     fullWidth: true,
     selector:
       'PosterEditor desktop graphics app rulers guides ZoomableCanvas DocumentTabs Toolbar ' +
-      'ObjectAlignment LayerList EditHistory StatusBar',
+      'SelectionFrame ObjectAlignment LayerList EditHistory StatusBar',
     useWhen:
-      'Zoom in, drag guides from the rulers and align or recolor poster layers. Export the artwork as SVG.',
+      'Scale layers together, snap them to guides, align or recolor them and export the poster as SVG.',
     icon: 'M4 3h16v18H4z M7 17l4-7 3 4 2-2 2 5z M8 7h3',
     render: PosterEditor,
   },
