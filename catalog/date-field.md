@@ -5,7 +5,7 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
 [FormField](form-field.md) styles.
 
 ```html
-<div data-s2g-theme="daylight">
+<div data-s2g-theme="daylight" lang="en-US">
   <div class="s2g-form-field">
     <label for="visit">Visit date</label>
     <div class="s2g-date-control">
@@ -13,7 +13,6 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
         class="s2g-text-field s2g-date-field"
         id="visit"
         name="visit"
-        placeholder="YYYY-MM-DD"
         autocomplete="off"
         value="2027-06-12"
         min="2027-06-01"
@@ -22,7 +21,7 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
       />
     </div>
     <div class="s2g-form-field-hint" id="visit-hint">
-      June 1–30, 2027 except June 16 (YYYY-MM-DD). A bar marks the opening day.
+      June 1–30, 2027 except June 16. A bar marks the opening day.
     </div>
   </div>
 </div>
@@ -46,13 +45,36 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
 </script>
 ```
 
-- Type `YYYY-MM-DD` or activate the calendar button by click, tap, Enter or Space.
+## Keyboard and calendar
+
+- Type a date or activate the calendar button by click, tap, Enter or Space.
   Alt+Down opens it from the input. Focus starts on the selected day or today, clamped
   to the limits. Activate the heading to pick a year and month without changing the input.
   Escape closes this chooser first. In the day grid, use arrows for days and weeks,
   Page Up/Down for months, Shift with Page Up/Down for years and Home/End for week edges.
   Click, tap, Enter or Space selects.
   Use Close calendar, Escape, Tab out or tap outside to keep even a partial draft.
+
+## Date format
+
+- The field shows and reads the usual notation of the language: `24.12.2027` for `de`,
+  `12/24/2027` for `en-US`. The language comes from the closest `lang` in HTML, and from `lang`
+  or the nearest `LanguageProvider` in React. Order, separators and the letters in the placeholder
+  come from the browser's language data. `en` alone means the US notation, so set `en-GB` where
+  people write the day first. Without a language, the field uses `YYYY-MM-DD`.
+- `input.value`, change handlers, `min`, `max`, callbacks and submitted data always use
+  `YYYY-MM-DD`, as with a native date input. Set `value` in the same form. While an entry is
+  incomplete or wrong, `value` holds the typed text, which never looks like a valid date.
+- Short forms such as `3.5.2027`, eight digits such as `03052027` and pasted `YYYY-MM-DD` dates
+  work in every language. They take the full form when focus leaves. The year needs four
+  digits. Other separators, two-digit years and digits that could be read in two ways stay as
+  typed with an error that names the format.
+- To choose the notation yourself, set `format="DD/MM/YYYY"` or `dateFormat` on `LanguageProvider`
+  in React, or `data-s2g-date-format="DD/MM/YYYY"` on the input or any element around it in HTML.
+  Use `YYYY`, `MM` or `M`, and `DD` or `D` once each. Leave out `placeholder` so that it matches.
+
+## Rules and hints
+
 - To focus a specific day when the input is empty, pass `getEmptyFocusDate` as a React prop
   or in the fourth argument to `connectDateField`. Return an available `YYYY-MM-DD` date
   on opening. Missing, invalid or unavailable dates keep the default focus. Moving focus
@@ -67,7 +89,7 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   Provide the matching text in `rangeLimitMessages` under `tooShort` or `tooLong`. Only
   ordered, available endpoints show the hint, which replaces the highlight and count.
   To explain a blocked range, return `{ disabledDate }` for the first unavailable date
-  between valid endpoints and pass `rangeConflict(date, reason)` to format the hint.
+  between valid endpoints and pass `rangeConflict(date, reason, shown)` to format the hint.
   The reason is the trimmed `disabledReason(date)` or `undefined` when absent or blank.
   Enable `dayCount` to count both endpoints below the grid during a valid preview.
   For a localized label, pass a function receiving the day count and a preview flag.
@@ -95,12 +117,14 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   Invalid or incomplete dates block submission. Leave optional dates empty or set `required`.
   Use `readonly` to submit a fixed date or `disabled` to exclude it.
 - Pass `validationMessages` as a React prop or in the fourth argument to `connectDateField`.
-  The optional `DateValidationMessages` entries are strings for `invalidFormat` and `unavailable`,
-  and functions `min(min)`, `max(max)` and `step(step, base)` returning complete messages.
-  Dates use `YYYY-MM-DD` and the step is a number of days. Missing or blank messages keep
-  the English defaults. For an inline `FormField` error, pass the same limits and callbacks to
-  `getDateLimits(limits, isDateDisabled, validationMessages, disabledReason).error(value)`.
-  Include `min`, `max`, `step` and `defaultValue` in `limits` when set.
+  The optional `DateValidationMessages` entries return complete messages: `invalidFormat(format, example)`,
+  `min(min, shown)`, `max(max, shown)` and `step(step, base, shown)`. `unavailable` is a string,
+  and `invalidFormat` can be one. The first date is `YYYY-MM-DD`, `shown` is the same date as it
+  appears in the field. Missing or blank messages keep the texts for the language.
+- For an inline `FormField` error in React, call `useDateLimits(rules).error(value)` with the same
+  rules as the field, including `lang` and `format` when set. In HTML, read `input.validationMessage`.
+  `getDateLimits(limits, isDateDisabled, validationMessages, disabledReason)` checks dates outside
+  a page. Give it `locale` or `format` in `limits` for messages in that notation.
 - Pass `isDateDisabled` as the third argument to `connectDateField` or as a React prop.
   Return `true` for unavailable `YYYY-MM-DD` dates. The rule runs after format, range and
   step checks. Crossed-out days are marked `aria-disabled` and remain reachable with arrow
@@ -116,7 +140,7 @@ Type a calendar day or open the themed [Calendar](calendar.md). Load the base,
   the button and calendar and validates the text input on edits and form reset. After
   programmatic changes call `validateDateField(input)` from the same module. Call `disconnect()`
   on removal or before reconnecting with translated labels.
-- Set `lang` on the input for the calendar locale and control language. Supply the accessible
+- Set `lang` on the input for the date format, calendar locale and control language. Supply the accessible
   name of the opening button and dialog as the second argument to `connectDateField`
   (`pickerLabel` in React). Set `closeLabel` in the fourth argument or as a React prop for the
   close button. The defaults are “Open calendar for” followed by the field label and “Close calendar”.
@@ -155,11 +179,14 @@ export function VisitDate() {
 ```
 
 For controlled editing, pass `value` and store `event.currentTarget.value` in `onChange`,
-including partial drafts and the empty string. Only submit valid dates. The ref and native
+including partial drafts and the empty string. Complete dates arrive as `YYYY-MM-DD` in every language. Only submit valid dates. The ref and native
 attributes target the text input. Use `validationError` for an additional submission error.
 Changing `lang`, `pickerLabel`, `closeLabel` or `validationMessages` keeps the draft intact.
 Callbacks and message objects can be created inline. An open calendar stays open and uses the
 latest ones from the next month change or opening.
+
+Server-rendered HTML contains the `YYYY-MM-DD` value, so a form sent before the script loads is still
+correct. The visible text changes to the format of the language once React takes over.
 
 Set `aria-disabled={true}` or `aria-disabled="true"` to keep the input focusable and include
 its value in form submissions. The input becomes read-only, the calendar closes and the

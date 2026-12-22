@@ -2,16 +2,16 @@
 
 import { forwardRef, useId, type ReactNode } from 'react';
 import {
-  getDateLimits,
   isCalendarDate,
   type DateFieldCalendarOptions,
 } from '@slop2gether/theme/components/date-field.mjs';
 import { calendarTexts } from './calendar.js';
 import { classes } from './control.js';
-import { DateField, dateFieldTexts, type DateFieldProps } from './date-field.js';
+import { DateField, useDateLimits, type DateFieldProps } from './date-field.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
 import { RangeActions } from './range-actions.js';
+import { useFieldFormat } from './field-format.js';
 import { useTexts } from './language.js';
 
 const defaultErrorTexts = 'Choose a range without unavailable dates.';
@@ -20,14 +20,15 @@ export const dateRangeFieldTexts = {
   startLabel: 'Start date',
   endLabel: 'End date',
   orderError: 'Choose an end date on or after the start date.',
-  disabledDateError: defaultErrorTexts as
-    string | ((date: string, reason: string | undefined) => string),
+  disabledDateError: defaultErrorTexts as string | RangeConflict,
   minDaysError: (days: number) => `Choose at least ${days} calendar days, including both dates.`,
   maxDaysError: (days: number) =>
     days === 1
       ? 'Choose the same start and end date.'
       : `Choose up to ${days} calendar days, including both dates.`,
 };
+
+type RangeConflict = (date: string, reason: string | undefined, shown: string) => string;
 
 export type DateRange = { start: string; end: string };
 
@@ -60,7 +61,9 @@ export type DateRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     max?: string;
     isDateDisabled?: DateFieldProps['isDateDisabled'];
     checkInteriorDates?: boolean;
-    disabledDateError?: string | ((date: string, reason: string | undefined) => string);
+    disabledDateError?: string | RangeConflict;
+    /** Own notation such as `DD/MM/YYYY`. Values stay `YYYY-MM-DD`. */
+    format?: string;
   };
 
 type RangeRules = Pick<
@@ -134,6 +137,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       showWeekNumbers,
       checkInteriorDates,
       disabledDateError,
+      format,
       className,
       ...group
     },
@@ -145,7 +149,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       orderError,
       disabledDateError,
     });
-    const messages = useTexts('DateField', dateFieldTexts, validationMessages);
+    const { show } = useFieldFormat('date', group.lang, format);
     const { dayCount: formatDays } = useTexts('Calendar', calendarTexts);
     const messageId = useId();
     const rules = { min, max, minDays, maxDays, isDateDisabled, checkInteriorDates };
@@ -176,6 +180,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       dayCount: value.start || value.end ? dayCount : undefined,
       form: group.form,
       lang: group.lang,
+      format,
       'aria-disabled': ariaDisabled,
       min,
       max,
@@ -191,6 +196,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       weekStartsOn,
       showWeekNumbers,
     };
+    const { error: fieldError } = useDateLimits(fieldProps);
     let error = '';
     if (issue === 'order') error = texts.orderError;
     if (issue === 'tooShort' || issue === 'tooLong') error = limitMessages[issue];
@@ -199,18 +205,14 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
         error = texts.disabledDateError;
       } else {
         const reason = disabledReason?.(disabledDate)?.trim() || undefined;
-        error = texts.disabledDateError(disabledDate, reason).trim() || defaultErrorTexts;
+        error =
+          texts.disabledDateError(disabledDate, reason, show(disabledDate)).trim() ||
+          defaultErrorTexts;
       }
     }
-    const { error: fieldError } = getDateLimits(
-      { min, max },
-      isDateDisabled,
-      messages,
-      disabledReason,
-    );
     const endError = fieldError(value.end);
-    const format = typeof dayCount === 'function' ? dayCount : formatDays;
-    const message = dayCount && days !== undefined ? format(days, false) : endError ? '' : error;
+    const describe = typeof dayCount === 'function' ? dayCount : formatDays;
+    const message = dayCount && days !== undefined ? describe(days, false) : endError ? '' : error;
 
     return (
       <FormGroup {...group} ref={ref} className={classes('s2g-date-range-field', className)}>

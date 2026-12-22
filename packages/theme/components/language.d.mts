@@ -4,6 +4,7 @@ import type { dateFieldTexts } from './date-field.mjs';
 import type { fileInputTexts } from './file-input.mjs';
 import type { footnotesTexts } from './footnotes.mjs';
 import type { liveReportTexts } from './live-report.mjs';
+import type { numberFieldTexts } from './number-field.mjs';
 import type { timeFieldTexts } from './time-field.mjs';
 import type { TranscriptTexts } from './transcript.mjs';
 import type { VideoPlayerTexts } from './video-player.mjs';
@@ -16,6 +17,7 @@ export type ThemeTexts = {
   FileInput: typeof fileInputTexts;
   Footnotes: typeof footnotesTexts;
   LiveReport: typeof liveReportTexts;
+  NumberField: typeof numberFieldTexts;
   TimeField: typeof timeFieldTexts;
   Transcript: TranscriptTexts;
   VideoPlayer: VideoPlayerTexts;

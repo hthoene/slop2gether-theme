@@ -6,6 +6,7 @@ import {
   type TimeRangeFieldProps,
 } from '@slop2gether/react';
 import { TimeField, TimeRangeField } from '@slop2gether/react/languages/de';
+import { getFieldFormat } from '@slop2gether/theme/components/field-format.mjs';
 
 type PickerTranslation = {
   pickerLabel: string;
@@ -60,14 +61,16 @@ const translations: Partial<Record<string, PickerTranslation>> = {
       orderError: 'اختر وقت انتهاء لا يسبق وقت البدء.',
       minMinutesError: 'اختر مناوبة لا تقل عن 4 ساعات.',
       maxMinutesError: 'اختر مناوبة لا تزيد على 8 ساعات.',
-      rangeConflict: (time, reason) => `أول تعارض · ${reason ?? time}`,
-      disabledTimeError: (time, reason) => `${reason ?? time}. اختر مناوبة لا تتداخل مع هذا الوقت.`,
+      rangeConflict: (_, reason, shown) => `أول تعارض · ${reason ?? shown}`,
+      disabledTimeError: (_, reason, shown) =>
+        `${reason ?? shown}. اختر مناوبة لا تتداخل مع هذا الوقت.`,
     },
     validationMessages: {
-      invalidFormat: 'أدخل الوقت بنظام 24 ساعة، مثل 09:30.',
-      min: (min) => `اختر وقتًا يبدأ من ${min}.`,
-      max: (max) => `اختر وقتًا لا يتجاوز ${max}.`,
-      range: (min, max) => `اختر وقتًا من ${min} إلى ${max}.`,
+      invalidFormat: (_, example) => `أدخل الوقت مثل ${example}.`,
+      missingPeriod: (am, pm) => `أضف ${am} أو ${pm} إلى الوقت.`,
+      min: (_, shown) => `اختر وقتًا يبدأ من ${shown}.`,
+      max: (_, shown) => `اختر وقتًا لا يتجاوز ${shown}.`,
+      range: (_min, _max, min, max) => `اختر وقتًا من ${min} إلى ${max}.`,
       step: (seconds) => `اختر وقتًا بفواصل قدرها ${seconds / 60} دقيقة.`,
       unavailable: 'هذا الوقت غير متاح. اختر وقتًا آخر.',
     },
@@ -80,25 +83,27 @@ const translations: Partial<Record<string, PickerTranslation>> = {
       minutes: 'الدقائق',
       seconds: 'الثواني',
       milliseconds: 'مللي ثانية',
-      confirm: (time) => `اعتماد ${time}`,
+      confirm: (_, shown) => `اعتماد ${shown}`,
       empty: 'لا توجد أوقات متاحة.',
     },
   },
 };
 
 export function useTimePickerLanguage() {
-  const [language, setLanguage] = useState('en');
+  const [language, setLanguage] = useState('en-US');
+  const { show } = getFieldFormat('time', { locale: language });
   const control = (
     <SegmentedControl
-      label="Picker and validation language"
+      label="Language and time format"
       value={language}
       onValueChange={setLanguage}
       items={[
-        { value: 'en', label: 'English' },
+        { value: 'en-US', label: 'US English' },
+        { value: 'en-GB', label: 'UK English' },
         { value: 'de', label: 'Deutsch' },
         { value: 'ar', label: 'العربية' },
       ]}
     />
   );
-  return { control, ...translations[language] };
+  return { control, lang: language, show, ...translations[language] };
 }

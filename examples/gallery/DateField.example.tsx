@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { DateField, FormField, Switch } from '@slop2gether/react';
-import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
+import { DateField, FormField, Switch, useDateLimits } from '@slop2gether/react';
 import { useDatePickerLanguage } from './date-picker-language';
 import { useDatePickerWeeks } from './date-picker-weeks';
 import type { Example } from './gallery';
@@ -49,7 +48,7 @@ function germanClosureReason(date: string) {
 }
 
 function DateFieldDemo() {
-  const { german, control, options } = useDatePickerLanguage();
+  const { german, control, format, options } = useDatePickerLanguage();
   const weeks = useDatePickerWeeks();
   const [date, setDate] = useState('2027-06-11');
   const [locked, setLocked] = useState(false);
@@ -63,7 +62,14 @@ function DateFieldDemo() {
   };
   const isDateDisabled = excludeClosed ? isClosed : undefined;
   const reason = german ? germanClosureReason : closureReason;
-  const { error } = getDateLimits(limits, isDateDisabled, options.validationMessages, reason);
+  const { lang, validationMessages } = options;
+  const { error } = useDateLimits({
+    ...limits,
+    lang,
+    validationMessages,
+    isDateDisabled,
+    disabledReason: reason,
+  });
   const presets = (german ? germanVisits : visitDates).map(({ label, date }) => {
     let disabledReason;
     if (limits.max && date > limits.max) {
@@ -75,17 +81,20 @@ function DateFieldDemo() {
     }
     return { label, date, disabledReason };
   });
-  const period = german ? '1.–30. Juni 2027 (JJJJ-MM-TT).' : 'June 1–30, 2027 (YYYY-MM-DD).';
+  const period = german
+    ? `1.–30. Juni 2027 (${format.label}).`
+    : `June 1–30, 2027 (${format.label}).`;
   const prompt = german
-    ? 'JJJJ-MM-TT eingeben oder den Kalender öffnen.'
-    : 'Type YYYY-MM-DD or open the calendar.';
-  const format = limited ? period : prompt;
+    ? `${format.label} eingeben oder den Kalender öffnen.`
+    : `Type ${format.label} or open the calendar.`;
+  const entry = limited ? period : prompt;
+  const closedDay = format.show('2027-06-16');
   const lockedHint = german
     ? 'Das gesperrte Datum lässt sich markieren und kopieren.'
     : 'You can select and copy the locked date.';
   const closed = german
-    ? 'Gib 2027-06-16 ein, um den Sperrgrund zu sehen.'
-    : 'Type 2027-06-16 to see why it is unavailable.';
+    ? `Gib ${closedDay} ein, um den Sperrgrund zu sehen.`
+    : `Type ${closedDay} to see why it is unavailable.`;
 
   return (
     <div className="field-demo">
@@ -98,7 +107,7 @@ function DateFieldDemo() {
       <FormField
         lang={options.lang}
         label={german ? 'Besuchsdatum' : 'Visit date'}
-        hint={locked ? lockedHint : excludeClosed ? `${format} ${closed}` : format}
+        hint={locked ? lockedHint : excludeClosed ? `${entry} ${closed}` : entry}
         error={error(date)}
       >
         <DateField

@@ -22,7 +22,8 @@ export const ConsentChoices = {
 export const DateField = {
   pickerLabel: (field) => `Kalender für „${field}“ öffnen`,
   closeLabel: 'Kalender schließen',
-  invalidFormat: 'Ein gültiges Datum im Format JJJJ-MM-TT eingeben.',
+  invalidFormat: (format, example) =>
+    `Ein gültiges Datum im Format ${format} eingeben, zum Beispiel ${example}.`,
   min: (min) => `Ein Datum ab ${min} wählen.`,
   max: (max) => `Ein Datum bis einschließlich ${max} wählen.`,
   step: (days, base) => `Ab ${base} ein Datum in Schritten von ${number(days)} Tagen wählen.`,
@@ -47,8 +48,14 @@ export const LiveReport = {
   waiting: (count) => (count === 1 ? '1 neuer Eintrag' : `${number(count)} neue Einträge`),
 };
 
+export const NumberField = {
+  invalidFormat: (example) => `Eine Zahl eingeben, zum Beispiel ${example}.`,
+};
+
 export const TimeField = {
-  invalidFormat: 'Die Uhrzeit im 24-Stunden-Format eingeben, zum Beispiel 09:30.',
+  invalidFormat: (format, example) =>
+    `Die Uhrzeit im Format ${format} eingeben, zum Beispiel ${example}.`,
+  missingPeriod: (am, pm) => `Die Uhrzeit um ${am} oder ${pm} ergänzen.`,
   min: (min) => `Eine Uhrzeit ab ${min} wählen.`,
   max: (max) => `Eine Uhrzeit bis einschließlich ${max} wählen.`,
   range: (min, max) => `Eine Uhrzeit von ${min} bis ${max} wählen.`,

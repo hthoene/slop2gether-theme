@@ -1,10 +1,9 @@
 'use client';
 
 import { forwardRef, type ReactNode } from 'react';
-import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
 import { Button } from './button.js';
 import { classes } from './control.js';
-import { DateField, type DateFieldProps } from './date-field.js';
+import { DateField, useDateLimits, type DateFieldProps } from './date-field.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
 import { useLocale, useTexts } from './language.js';
@@ -55,7 +54,7 @@ export const WeeklyRepeat = forwardRef<HTMLFieldSetElement, WeeklyRepeatProps>(
     const { weekdays, until } = value;
     const short = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' });
     const long = new Intl.DateTimeFormat(lang, { weekday: 'long', timeZone: 'UTC' });
-    const limits = getDateLimits({ min, max }, undefined, validationMessages);
+    const limits = useDateLimits({ min, max, lang, validationMessages });
 
     return (
       <FormGroup

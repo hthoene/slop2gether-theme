@@ -124,6 +124,12 @@ before you connect the component scripts.
 </html>
 ```
 
+Date, time and number fields always follow the closest `lang`, also without registered texts. They
+show and read `24.12.2027`, `9:30 PM` or `1,75`, while `input.value` and submitted data stay
+`YYYY-MM-DD`, 24-hour time and plain numbers. `lang="en"` means the US notation, so prefer `en-GB`
+where people write the day first. Set `data-s2g-date-format="DD/MM/YYYY"` or
+`data-s2g-time-format="24"` on the page or an area for a notation of your own.
+
 Scripts use the closest `lang` around an element. Texts for `de` also apply to `de-AT`, and
 `de-AT` can override some of them. Once a language has texts, the scripts format dates and numbers
 for it too. Texts passed to a script come first, and anything missing stays English. `language.d.mts`
