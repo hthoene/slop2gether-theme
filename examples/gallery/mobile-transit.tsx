@@ -8,10 +8,10 @@ import {
   SegmentedControl,
   Stack,
   Typography,
+  useDateLimits,
+  useTimeError,
 } from '@slop2gether/react';
 import { localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
-import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
-import { getTimeError } from '@slop2gether/theme/components/time-field.mjs';
 import {
   clock,
   connections,
@@ -165,8 +165,10 @@ function Timetable({
   const [from, to] = route;
   const [arriveBy, setArriveBy] = useState(false);
   const [stepFree, setStepFree] = useState(false);
-  const dateError = date ? getDateLimits({}).error(date) : 'Enter a travel date.';
-  const timeError = time ? getTimeError(time, {}) : 'Enter a time, such as 08:00.';
+  const limits = useDateLimits({ lang: 'en-GB' });
+  const checkTime = useTimeError({ lang: 'en-GB' });
+  const dateError = date ? limits.error(date) : 'Enter a travel date.';
+  const timeError = time ? checkTime(time) : 'Enter a time, such as 08:00.';
   const valid = !dateError && !timeError;
   const trips =
     valid && to !== undefined ? connections(from, to, date, time, arriveBy, stepFree) : [];
