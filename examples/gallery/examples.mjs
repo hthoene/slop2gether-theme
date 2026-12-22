@@ -132,6 +132,7 @@ if (import.meta.main) {
   const templates = {
     'Presentation editor': 'presentation-editor.tsx',
     'Poster editor': 'poster-editor.tsx',
+    'Writing app': 'writing-app.tsx',
     'Workshop workbook': 'workshop-workbook.tsx',
     'Workspace settings': 'settings-page.tsx',
     'Website homepage': 'website-homepage.tsx',

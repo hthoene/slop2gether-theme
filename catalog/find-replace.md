@@ -3,6 +3,7 @@
 Step through a document and change one occurrence or all of them. Use
 [SearchField](search-field.md) alone for filtering. Keep matching, highlighting, scrolling
 and undo in the editor so the bar also works with rich text and virtualized documents.
+[RichTextEditor](rich-text-editor.md#find-and-replace) marks matches and replaces them.
 Load `base.css` and `components/find-replace.css` for the bar and `components/highlight.css`
 for the document.
 
@@ -182,5 +183,6 @@ export function Chapter() {
 - **Localization** — Set `aria-label`, `findLabel`, `clearLabel`, `replacementLabel`,
   `previousLabel`, `nextLabel`, `replaceLabel` and `replaceAllLabel`.
   `formatCount(position, count)` gets a one-based position or zero for no matches.
-- **Layout** — The fields stack above their actions when space runs short. Set
+- **Layout** — The fields sit above their actions when space runs short. On phones the labels stay
+  beside the fields to leave room for the text. Set
   `--s2g-find-replace-gap` and `--s2g-find-replace-padding` on the group to adjust spacing.

@@ -1,4 +1,11 @@
-import { forwardRef, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { classes, type ControlProps } from './control.js';
 import { DragGrip, useListDrag } from './list-drag.js';
 
@@ -29,6 +36,8 @@ export type ReorderableListProps = Omit<ControlProps<'ol'>, 'children' | 'start'
   onReorder: (items: ReorderableListItem[]) => void;
   renderLabel?: (item: ReorderableListItem, index: number) => ReactNode;
   fixedLabel?: string;
+  variant?: 'framed' | 'plain';
+  showMoveButtons?: boolean;
   showBoundaryButtons?: boolean;
   boundaryLabel?: (item: ReorderableListItem, boundary: Boundary) => string;
   moveLabel?: (item: ReorderableListItem, direction: Direction) => string;
@@ -43,7 +52,7 @@ function useReorder(
   message: ReorderableListProps['moveMessage'],
 ) {
   const status = useRef<HTMLSpanElement>(null);
-  const pending = useRef<{ button?: HTMLButtonElement; id: string; to: number } | null>(null);
+  const pending = useRef<{ button?: HTMLElement; id: string; to: number } | null>(null);
 
   useFocusEffect(() => {
     const move = pending.current;
@@ -58,7 +67,7 @@ function useReorder(
       `${item.label} moved to position ${position} of ${items.length}.`;
   }, [items, message]);
 
-  function move(from: number, to: number, button?: HTMLButtonElement) {
+  function move(from: number, to: number, button?: HTMLElement) {
     const movable = items.filter((item) => !item.fixed);
     const source = movable.indexOf(items[from]);
     const target = movable.indexOf(items[to]);
@@ -133,7 +142,7 @@ function MoveButton({
   direction: Direction | Boundary;
   label: string;
   unavailable: boolean;
-  onMove: (action: Direction | Boundary, button: HTMLButtonElement) => void;
+  onMove: (button: HTMLButtonElement) => void;
 }) {
   return (
     <button
@@ -141,14 +150,7 @@ function MoveButton({
       aria-label={label}
       aria-disabled={unavailable}
       aria-keyshortcuts={shortcuts[direction]}
-      onClick={(event) => onMove(direction, event.currentTarget)}
-      onKeyDown={(event) => {
-        if (event.defaultPrevented || !event.altKey) return;
-        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-        event.preventDefault();
-        onMove(event.key === 'ArrowUp' ? 'up' : 'down', event.currentTarget);
-      }}
+      onClick={(event) => onMove(event.currentTarget)}
     >
       <svg
         aria-hidden="true"
@@ -195,11 +197,6 @@ function MoveButtons({
     ? (['top', 'up', 'down', 'bottom'] as const)
     : (['up', 'down'] as const);
 
-  function onMove(action: Direction | Boundary, button: HTMLButtonElement) {
-    const to = targets[action];
-    if (to !== undefined && to !== index) move?.(index, to, button);
-  }
-
   return directions.map((direction) => {
     const to = targets[direction] ?? index;
     const label =
@@ -212,10 +209,20 @@ function MoveButtons({
         direction={direction}
         label={label}
         unavailable={!move || to === index}
-        onMove={onMove}
+        onMove={(button) => to !== index && move?.(index, to, button)}
       />
     );
   });
+}
+
+function moveWithKeys(event: KeyboardEvent<HTMLElement>, move: (to: Direction) => void) {
+  if (event.defaultPrevented || !event.altKey) return;
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+  if (!(event.target instanceof Element)) return;
+  if (event.target.closest('input, textarea, select, [popover]')) return;
+  event.preventDefault();
+  move(event.key === 'ArrowUp' ? 'up' : 'down');
 }
 
 export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps>(
@@ -225,6 +232,8 @@ export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps
       onReorder,
       renderLabel,
       fixedLabel = 'Fixed position',
+      variant = 'framed',
+      showMoveButtons = true,
       showBoundaryButtons,
       boundaryLabel,
       moveLabel,
@@ -243,15 +252,28 @@ export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps
 
     return (
       <>
-        <ol {...props} className={classes('s2g-reorderable-list', className)} role="list" ref={ref}>
+        <ol
+          {...props}
+          className={classes('s2g-reorderable-list', className)}
+          data-variant={variant}
+          role="list"
+          ref={ref}
+        >
           {items.map((item, index) => {
             const destinations = targets.get(index);
+            const step = (direction: Direction, control: HTMLElement) => {
+              const to = destinations?.[direction];
+              if (to !== undefined) move?.(index, to, control);
+            };
             return (
               <li
                 key={item.id}
                 data-fixed={item.fixed || undefined}
                 data-dragging={drag.from?.index === index || undefined}
                 data-drop={drag.target === index ? drag.drop : undefined}
+                onKeyDown={(event) =>
+                  moveWithKeys(event, (direction) => step(direction, event.target as HTMLElement))
+                }
               >
                 <span>{index + 1}</span>
                 <span>{renderLabel?.(item, index) ?? item.label}</span>
@@ -264,10 +286,12 @@ export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps
                         drag={drag}
                       />
                     )}
-                    <MoveButtons
-                      targets={destinations}
-                      {...{ item, index, move, showBoundaryButtons, boundaryLabel, moveLabel }}
-                    />
+                    {showMoveButtons && (
+                      <MoveButtons
+                        targets={destinations}
+                        {...{ item, index, move, showBoundaryButtons, boundaryLabel, moveLabel }}
+                      />
+                    )}
                   </div>
                 ) : (
                   <span>{fixedLabel}</span>

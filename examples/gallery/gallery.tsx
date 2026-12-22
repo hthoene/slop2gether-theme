@@ -56,6 +56,7 @@ import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
 import { Theater } from './theater';
 import { WebsiteHomepage } from './website-homepage';
+import { WritingApp } from './writing-app';
 import { WorkshopWorkbook } from './workshop-workbook';
 import {
   CodeExamples,
@@ -268,6 +269,21 @@ const templateCards = [
       'Draw shapes, edit inks and type, arrange layers and export a poster as SVG or scaled PNG.',
     icon: 'M4 3h16v18H4z M7 17l4-7 3 4 2-2 2 5z M8 7h3',
     render: PosterEditor,
+  },
+  {
+    name: 'Writing app',
+    group: 'Templates',
+    id: 'example-writing-app',
+    fullWidth: true,
+    selector:
+      'WritingApp RichTextEditor FindReplace ReorderableList SidebarItem ActionMenu StatusBar Toast ' +
+      'MobileAppBar Textarea book chapters manuscript word processor long text outline word count',
+    useWhen:
+      'Write a book chapter by chapter. Drag chapters into order or press Alt+↑ and Alt+↓ on a name. ' +
+      'Find and replace across the whole book with Ctrl+F or Command+F. ' +
+      'Changes stay until you reset the example or reload the page.',
+    icon: 'M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z',
+    render: WritingApp,
   },
   {
     name: 'Workspace settings',
