@@ -13,6 +13,7 @@ import { localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
 import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
 import { getTimeError } from '@slop2gether/theme/components/time-field.mjs';
 import { clock, connections, departures, stops, travelDate, type Connection } from './brinewick';
+import { Network } from './transit-network';
 import { padding, StopFields, TravelFields, type Search } from './transit-fields';
 
 const border = 'var(--s2g-border-width) solid var(--s2g-border)';
@@ -144,10 +145,12 @@ function ServiceLine({ lines }: { lines: string }) {
 function Timetable({
   search,
   change,
+  openMap,
   open,
 }: {
   search: Search;
   change: (search: Search) => void;
+  openMap?: () => void;
   open: (trip: Connection) => void;
 }) {
   const { route, date, time } = search;
@@ -160,7 +163,11 @@ function Timetable({
   const rows = valid && to === undefined ? departures(from, date, time) : [];
   return (
     <>
-      <StopFields route={route} change={(route) => change({ ...search, route })} />
+      <StopFields
+        openMap={openMap}
+        route={route}
+        change={(route) => change({ ...search, route })}
+      />
       <Stack gap="small" style={{ paddingInline: padding, paddingBlockEnd: padding }}>
         {to !== undefined && (
           <SegmentedControl
@@ -258,7 +265,14 @@ function JourneyDetails({ trip }: { trip: Connection }) {
   );
 }
 
-export function MobileTransit({ boardOnly = false }: { boardOnly?: boolean }) {
+export function MobileTransit({
+  boardOnly = false,
+  showMap = false,
+}: {
+  boardOnly?: boolean;
+  showMap?: boolean;
+}) {
+  const [mapStop, setMapStop] = useState(showMap ? stops.indexOf('Fish Market') : undefined);
   const [search, setSearch] = useState<Search>(() => ({
     route: [0, stops.length - 1],
     date: localCalendarDate(),
@@ -280,7 +294,31 @@ export function MobileTransit({ boardOnly = false }: { boardOnly?: boolean }) {
           Departures
         </button>
       ),
-      children: <Timetable search={search} change={setSearch} open={select} />,
+      children: (
+        <Timetable
+          openMap={() => setMapStop(search.route[0])}
+          search={search}
+          change={setSearch}
+          open={select}
+        />
+      ),
+    });
+  }
+  if (mapStop !== undefined) {
+    screens.push({
+      id: 'map',
+      heading: 'Brinewick network',
+      children: (
+        <Network
+          initialStop={mapStop}
+          departures={(stop) => setBoard({ ...search, route: [stop] })}
+          applyStop={(stop, as) => {
+            const [from, to] = search.route;
+            setSearch({ ...search, route: as === 'from' ? [stop, to ?? from] : [from, stop] });
+            setMapStop(undefined);
+          }}
+        />
+      ),
     });
   }
   if (board) {
@@ -302,7 +340,11 @@ export function MobileTransit({ boardOnly = false }: { boardOnly?: boolean }) {
       headingAs="h3"
       root={screens[0]}
       path={screens.slice(1)}
-      onBack={() => (selected ? select(undefined) : setBoard(undefined))}
+      onBack={() => {
+        if (selected) select(undefined);
+        else if (board) setBoard(undefined);
+        else setMapStop(undefined);
+      }}
       style={{
         '--s2g-mobile-navigation-height': 'clamp(16rem, 80dvh, 40rem)',
         '--s2g-control-height': '2.75rem',

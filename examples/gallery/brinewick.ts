@@ -30,6 +30,8 @@ const bus = { name: 'Bus 16', minutes: 6, inbound: 2, outbound: 2, start: 0, end
 const tram = { name: 'Tram 4', minutes: 3, inbound: 9, outbound: 15, start: 0, end: market };
 const ferry = { name: 'Ferry F2', minutes: 4, inbound: 10, outbound: 14, start: market, end: last };
 
+export const lines = [tram, bus, ferry];
+
 export function travelDate(time: number) {
   return longDate.format(time * minute);
 }
@@ -162,7 +164,7 @@ export function departures(from: number, date: string, time: string) {
   const limit = localMinutes(date, time);
   if (!Number.isFinite(limit)) return [];
   const rows = [];
-  for (const line of [bus, tram, ferry]) {
+  for (const line of lines) {
     if (from < line.start || from > line.end) continue;
     for (const to of [line.start, line.end]) {
       if (from === to) continue;

@@ -1,12 +1,20 @@
 import { Fragment, useId } from 'react';
-import { DateField, FormField, IconButton, Select, TimeField } from '@slop2gether/react';
+import { Button, DateField, FormField, IconButton, Select, TimeField } from '@slop2gether/react';
 import { stops } from './brinewick';
 
 export const padding = 'clamp(var(--s2g-space-2), 3.2%, var(--s2g-space-3))';
 type Route = [number] | [number, number];
 export type Search = { route: Route; date: string; time: string };
 
-export function StopFields({ route, change }: { route: Route; change: (route: Route) => void }) {
+export function StopFields({
+  route,
+  change,
+  openMap,
+}: {
+  route: Route;
+  change: (route: Route) => void;
+  openMap?: () => void;
+}) {
   const id = useId();
   return (
     <div
@@ -50,12 +58,21 @@ export function StopFields({ route, change }: { route: Route; change: (route: Ro
           label="Swap stops"
           title="Swap stops"
           onClick={() => change([route[1], route[0]])}
-          style={{ gridColumn: 3, gridRow: '1 / 3' }}
+          style={{ gridColumn: 3, gridRow: 1 }}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M7 20V4m-5 5 5-5 5 5m5-5v16m-5-5 5 5 5-5" />
           </svg>
         </IconButton>
+      )}
+      {openMap && (
+        <Button
+          aria-label="Map of transit lines"
+          style={{ gridColumn: 3, gridRow: 2, paddingInline: 'var(--s2g-space-2)' }}
+          onClick={openMap}
+        >
+          Map
+        </Button>
       )}
     </div>
   );
