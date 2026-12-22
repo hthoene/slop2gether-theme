@@ -49,13 +49,19 @@ export function useScore(clip?: { end?: number; onEnd: () => void }) {
     const { end, onEnd } = clip;
     let timer: number;
     function checkEnd() {
+      clearTimeout(timer);
       if (media.paused) return;
       const remaining = end - media.currentTime;
       if (remaining <= 0) onEnd();
       else timer = window.setTimeout(checkEnd, remaining * 1000);
     }
     checkEnd();
-    return () => clearTimeout(timer);
+    // A short loop can seek back before the next timeupdate changes React state.
+    media.addEventListener('seeked', checkEnd);
+    return () => {
+      clearTimeout(timer);
+      media.removeEventListener('seeked', checkEnd);
+    };
   }, [clip, playing]);
 
   function seek(seconds: number) {
@@ -90,5 +96,6 @@ export function useScore(clip?: { end?: number; onEnd: () => void }) {
       }}
     />
   );
-  return { media, playing, position, failed, seek, play, pause };
+  const currentTime = () => audio.current!.currentTime;
+  return { media, playing, position, currentTime, failed, seek, play, pause };
 }

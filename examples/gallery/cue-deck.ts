@@ -144,49 +144,91 @@ export function useRecordings() {
   return { files, opening, skipped, open };
 }
 
-export function useDeck(files: Recording[]) {
-  const [current, setCurrent] = useState(samples[0]);
-  const [queue, setQueue] = useState<PlaybackQueueItem[]>(samples.slice(1));
-  const { start, duration } = current;
-  const { media, playing, position, failed, seek, play, pause } = useScore({
-    end: samples.includes(current) ? start + duration : undefined,
+export function usePassage(
+  { start, duration, source, file }: Pick<Recording, 'start' | 'duration' | 'source' | 'file'>,
+  advance?: () => void,
+) {
+  const [a, setA] = useState<number>();
+  const [b, setB] = useState<number>();
+  const region = a !== undefined && b !== undefined ? { start: a, end: b } : undefined;
+  const score = useScore({
+    end: region ? start + region.end : file ? undefined : start + duration,
     onEnd() {
-      if (queue.length) select(queue[0].id);
+      if (region) score.play(start + region.start);
+      else if (advance) advance();
       else {
-        pause();
-        seek(start);
+        score.pause();
+        score.seek(start);
+        clear();
       }
     },
   });
-  const elapsed = Math.max(0, Math.min(duration, position - start));
+  const relative = (seconds: number) => Math.max(0, Math.min(duration, seconds - start));
+  const elapsed = relative(score.position);
+  const mark = (seconds: number) =>
+    duration < 1 ? seconds : Math.min(duration, Math.round(seconds * 10) / 10);
+
+  function clear() {
+    setA(undefined);
+    setB(undefined);
+  }
+
+  function markStart() {
+    const point = mark(relative(score.currentTime()));
+    if (point >= duration) return;
+    setA(point);
+    setB(undefined);
+  }
+
+  function markEnd() {
+    const point = mark(relative(score.currentTime()));
+    if (a === undefined || point <= a) return;
+    setB(point);
+    score.seek(start + a);
+  }
+
+  function resume() {
+    const reset = score.failed || elapsed >= (region?.end ?? duration);
+    score.play(reset ? start + (region?.start ?? 0) : undefined, source);
+  }
+
+  function seek(seconds: number) {
+    const target = region ? Math.max(region.start, Math.min(region.end, seconds)) : seconds;
+    score.seek(start + target);
+  }
+
+  return {
+    ...score,
+    duration,
+    elapsed,
+    resume,
+    seek,
+    region,
+    a,
+    markStart,
+    markEnd,
+    canStart: mark(elapsed) < duration,
+    canEnd: a !== undefined && mark(elapsed) > a,
+    clear,
+  };
+}
+
+export function useDeck(files: Recording[]) {
+  const [current, setCurrent] = useState(samples[0]);
+  const [queue, setQueue] = useState<PlaybackQueueItem[]>(samples.slice(1));
+  const passage = usePassage(current, queue.length ? () => select(queue[0].id) : undefined);
 
   function select(id: string) {
     const track = [...files, ...samples].find((item) => item.id === id)!;
     setCurrent(track);
     remove(id);
-    play(track.start, track.source);
+    passage.clear();
+    passage.play(track.start, track.source);
   }
 
   function remove(id: string) {
     setQueue(queue.filter((entry) => entry.id !== id));
   }
 
-  function resume() {
-    play(failed || elapsed === duration ? start : undefined, current.source);
-  }
-
-  return {
-    media,
-    current,
-    playing,
-    elapsed,
-    failed,
-    pause,
-    resume,
-    select,
-    seek: (seconds: number) => seek(start + seconds),
-    queue,
-    setQueue,
-    remove,
-  };
+  return { ...passage, current, select, queue, setQueue, remove };
 }

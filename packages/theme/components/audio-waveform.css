@@ -17,6 +17,14 @@
     font-weight: var(--s2g-weight-semibold);
   }
 
+  & > [data-region] {
+    grid-area: 1 / 1 / 2 / -1;
+    background: var(--s2g-accent-soft);
+    border-inline: var(--s2g-border-width) solid var(--s2g-accent-text);
+    border-block-start: var(--s2g-focus-width) solid var(--s2g-accent-text);
+    pointer-events: none;
+  }
+
   & > [data-peaks] {
     grid-area: 1 / 1 / 2 / -1;
     display: flex;

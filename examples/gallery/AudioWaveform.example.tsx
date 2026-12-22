@@ -1,6 +1,8 @@
-import { AudioWaveform, Button, Notice, Stack, Typography } from '@slop2gether/react';
+import { Button, Notice, Stack, Typography } from '@slop2gether/react';
+import { AudioLoop } from './audio-loop';
+import { usePassage } from './cue-deck';
 import type { Example } from './gallery';
-import { Cover, sceneLength, scenes, useScore } from './night-tram';
+import { Cover, sceneLength, scenes } from './night-tram';
 import { tramPeaks } from './tram-peaks';
 
 const duration = sceneLength * scenes.length;
@@ -9,7 +11,8 @@ const peaks = tramPeaks.flatMap((scene) =>
 );
 
 function ScoreWaveform() {
-  const { media, playing, position, failed, seek, play, pause } = useScore();
+  const passage = usePassage({ start: 0, duration, source: 'last-car.mp3' });
+  const { media, playing, failed, resume, pause } = passage;
   return (
     <Stack style={{ maxInlineSize: '30rem', marginInline: 'auto' }}>
       {media}
@@ -23,18 +26,9 @@ function ScoreWaveform() {
           </Typography>
           <Typography variant="caption">Ida Bell · Night Tram</Typography>
         </div>
-        <Button onClick={playing ? pause : () => play(position >= duration ? 0 : position)}>
-          {playing ? 'Pause' : 'Play'}
-        </Button>
+        <Button onClick={playing ? pause : resume}>{playing ? 'Pause' : 'Play'}</Button>
       </Stack>
-      <AudioWaveform
-        label="Position"
-        duration={duration}
-        amplitudes={peaks}
-        value={position}
-        step={0.1}
-        onChange={(event) => seek(event.currentTarget.valueAsNumber)}
-      />
+      <AudioLoop passage={passage} amplitudes={peaks} />
       {failed && (
         <Notice variant="error" role="alert" label="Audio unavailable">
           Check your connection and press Play to retry.
