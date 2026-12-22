@@ -35,6 +35,8 @@ function connectPeek({ timeline, rail, seek, peek }, video, chapterAt, signal) {
 function connectHealth(root, video, { error, retry, status, play, bar }, labels, signal) {
   let timer;
   let resume = 0;
+  const message = document.createElement('p');
+  message.textContent = labels.error;
 
   function loading(value) {
     clearTimeout(timer);
@@ -50,34 +52,55 @@ function connectHealth(root, video, { error, retry, status, play, bar }, labels,
     }, 300);
   }
 
+  function setBusy(value) {
+    for (const name of ['aria-busy', 'aria-disabled']) {
+      if (value) retry.setAttribute(name, 'true');
+      else retry.removeAttribute(name);
+    }
+  }
+
   function fail() {
-    if ('failed' in root.dataset) return;
+    if ('failed' in root.dataset && !retry.ariaBusy) return;
     loading(false);
+    setBusy(false);
     resume = video.currentTime || resume;
     const focused = bar.contains(document.activeElement) || document.activeElement === root;
     root.dataset.failed = '';
     bar.inert = true;
-    const message = document.createElement('p');
-    message.textContent = labels.error;
-    error.replaceChildren(message, retry);
+    message.removeAttribute('aria-hidden');
+    error.prepend(message);
+    if (!retry.isConnected) error.append(retry);
     if (focused) retry.focus({ preventScroll: true });
   }
 
+  /* The controls return once the video loads. Until then a key could hit the wrong button. */
   function again() {
-    delete root.dataset.failed;
-    bar.inert = false;
-    error.replaceChildren();
-    play.focus({ preventScroll: true });
+    if (retry.ariaBusy) return;
+    setBusy(true);
+    // The message returns to screen readers if this attempt fails too.
+    message.ariaHidden = 'true';
+    retry.focus({ preventScroll: true });
     loading(true);
     video.load();
     if (resume) video.currentTime = resume;
     video.play().catch(() => {});
   }
 
+  function recover() {
+    if (!('failed' in root.dataset)) return;
+    const focused = error.contains(document.activeElement);
+    setBusy(false);
+    delete root.dataset.failed;
+    bar.inert = false;
+    error.replaceChildren();
+    if (focused) play.focus({ preventScroll: true });
+  }
+
   video.addEventListener('waiting', () => loading(!video.paused), { signal });
   for (const type of ['playing', 'canplay', 'pause', 'ended', 'emptied']) {
     video.addEventListener(type, () => loading(false), { signal });
   }
+  video.addEventListener('loadedmetadata', recover, { signal });
   video.addEventListener('error', fail, { signal });
   // Sources report their own errors without bubbling. The last one leaves nothing to try.
   video.addEventListener('error', ({ target }) => target.matches('source:last-of-type') && fail(), {
