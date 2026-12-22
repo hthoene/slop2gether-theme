@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
   Button,
+  Checkbox,
   DocumentTabs,
   EditHistory,
   LayerList,
@@ -42,6 +43,7 @@ function openPoster(name: string, poster = concerts[name]) {
     tool: 'Move' as Tool,
     ink: 'Cobalt' as Ink,
     guides: [] as CanvasGuide[],
+    snapping: true,
   };
 }
 
@@ -167,6 +169,7 @@ function History({ name, file, update }: WorkspaceProps) {
 
 function Workspace({ name, file, update }: WorkspaceProps) {
   const canvas = useRef<SVGSVGElement>(null);
+  const [snap, setSnap] = useState('');
   const { steps, index, tool, ink } = file;
   const { poster } = steps[index];
   const selection = selectionBounds(poster);
@@ -237,6 +240,16 @@ function Workspace({ name, file, update }: WorkspaceProps) {
           }}
         >
           <div style={{ flex: '2 1 23rem', minWidth: 0 }}>
+            <div className="poster-snapping">
+              <label className="s2g-choice">
+                <Checkbox
+                  checked={file.snapping}
+                  onChange={(event) => update({ snapping: event.currentTarget.checked })}
+                />
+                Snap to guides
+              </label>
+              <output aria-label="Snapped at">{snap}</output>
+            </div>
             <ZoomableCanvas
               className="poster-view"
               width={480}
@@ -257,6 +270,8 @@ function Workspace({ name, file, update }: WorkspaceProps) {
                 name={name}
                 poster={poster}
                 selection={selection}
+                guides={file.snapping ? file.guides : []}
+                onSnap={setSnap}
                 tool={tool}
                 ink={ink}
                 sample={(color) => update({ ink: color, tool: 'Fill' })}
@@ -322,6 +337,16 @@ export function PosterEditor() {
     <Stack>
       <style>{`
         .poster-view {--s2g-zoomable-canvas-height: clamp(20rem, 70vw, 36rem);}
+        .poster-snapping {
+          display: grid;
+          grid-template-columns: auto 14ch;
+          justify-content: space-between;
+          align-items: center;
+          gap: var(--s2g-space-2);
+          font-size: var(--s2g-font-size-sm);
+          font-variant-numeric: tabular-nums;
+        }
+        .poster-snapping output {text-align: end;}
         .poster-tools {container-type: inline-size;}
         @container (width < 24rem) {
           .poster-tools > [role="group"]:first-child {flex: 1 1 100%;}
