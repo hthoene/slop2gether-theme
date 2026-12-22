@@ -31,17 +31,84 @@ const editorStyles = `
     gap: var(--s2g-space-1);
   }
 
+  .lunar-picker > div {
+    position: relative;
+    min-inline-size: 0;
+  }
+
   .lunar-picker .lunar-title {
+    align-self: stretch;
+    display: grid;
+    align-content: center;
+    min-block-size: 2.75rem;
+    padding-inline-end: calc(2.75rem + var(--s2g-space-1));
+    text-align: start;
+  }
+
+  .lunar-title > span {
     display: flex;
-    max-inline-size: 100%;
-    padding-block-end: var(--s2g-space-2);
+    min-inline-size: 0;
     gap: var(--s2g-space-1);
   }
 
-  .lunar-title > :first-child {
+  .lunar-title bdi {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  .lunar-title > small {
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+  }
+
+  .lunar-picker .s2g-icon-button {
+    position: absolute;
+    inset-inline-end: var(--s2g-space-1);
+    inset-block-end: var(--s2g-space-1);
+    background: var(--s2g-surface);
+    border-color: transparent;
+  }
+
+  .lunar-picker .s2g-icon-button:hover {
+    background: var(--s2g-surface-sunken);
+  }
+
+  .lunar-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2g-space-2);
+    margin: var(--s2g-space-2);
+  }
+
+  .lunar-filter .s2g-segmented-control {
+    flex: 1 1 auto;
+  }
+
+  .lunar-filter label {
+    min-block-size: 2.75rem;
+    padding-inline: var(--s2g-space-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lunar-filter .s2g-icon-button,
+  .lunar-picker .s2g-icon-button {
+    --s2g-control-height: 2.75rem;
+  }
+
+  .lunar-editor .s2g-filmstrip-track > button:has(.lunar-mark) {
+    position: relative;
+  }
+
+  .lunar-mark {
+    position: absolute;
+    inset-inline-end: var(--s2g-focus-offset);
+    inset-block-end: var(--s2g-focus-offset);
+    inline-size: var(--s2g-space-3);
+    color: var(--s2g-text);
+    background: var(--s2g-surface);
+    border-radius: var(--s2g-radius-xs);
   }
 
   .lunar-editor .s2g-mobile-app-bar-actions {
@@ -53,6 +120,11 @@ const editorStyles = `
   }
 
   @container (width < 21rem) {
+    .lunar-picker .lunar-title,
+    .lunar-filter {
+      font-size: var(--s2g-font-size-sm);
+    }
+
     .lunar-editor .s2g-mobile-app-bar {
       flex-wrap: wrap;
     }
@@ -79,7 +151,8 @@ const editorStyles = `
     }
   }
 
-  .lunar-picker > button {
+  .lunar-picker > div > :first-child {
+    inline-size: 100%;
     min-inline-size: 0;
     padding: var(--s2g-focus-offset);
     flex-direction: column;
@@ -201,6 +274,7 @@ const editorStyles = `
   }
 
   .lunar-transfer button > span,
+  .lunar-filter label > span,
   .lunar-tools > label > span,
   .lunar-editor .s2g-mobile-app-bar-actions button > span {
     text-box: trim-both cap alphabetic;
@@ -209,64 +283,136 @@ const editorStyles = `
 
 type PhotoHistory = ReturnType<typeof usePhotoHistory>;
 
+type Library = ReturnType<typeof usePhotoLibrary>;
+
+function Heart({ filled, className }: { filled: boolean; className?: string }) {
+  return (
+    <svg
+      className={className}
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill={filled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    >
+      <path d="M12 21 3.8 13A5.9 5.9 0 0 1 12 4.5 5.9 5.9 0 0 1 20.2 13Z" />
+    </svg>
+  );
+}
+
+function FavoriteButton({ library, photo }: { library: Library; photo: Photo }) {
+  const { favorites, filtered, toggleFavorite } = library;
+  const active = favorites.has(photo.src);
+  return (
+    <IconButton
+      label={`Favorite ${photo.title}`}
+      title={active ? 'Remove from favorites' : 'Add to favorites'}
+      aria-pressed={active}
+      onClick={({ currentTarget }) => {
+        const card = currentTarget.parentElement;
+        if (
+          filtered &&
+          favorites.size > 1 &&
+          card?.parentElement?.classList.contains('lunar-picker')
+        ) {
+          const neighbor = card.nextElementSibling ?? card.previousElementSibling;
+          neighbor?.querySelector<HTMLButtonElement>('[aria-pressed]')?.focus();
+        }
+        toggleFavorite(photo);
+      }}
+      {...useSliderTap()}
+    >
+      <Heart filled={active} />
+    </IconButton>
+  );
+}
+
+function PhotoTitle({ title, edited }: { title: string; edited: boolean }) {
+  const [name, suffix] = title.split(/ (\(\d+\))$/);
+  return (
+    <span className="lunar-title">
+      <span title={title}>
+        <bdi>{name}</bdi>
+        {suffix}
+      </span>
+      {edited && <small>Edited</small>}
+    </span>
+  );
+}
+
 function PhotoPicker({
-  photos,
+  library,
   getEdit,
-  current,
   filmstrip,
-  open,
 }: {
-  photos: Photo[];
+  library: Library;
   getEdit: (src: string) => Edit;
-  current: Photo;
   filmstrip: boolean;
-  open: (photo: Photo) => void;
 }) {
-  const items = photos.map((photo) => {
+  const { visible, total, photo: current, open, favorites, filtered, filter } = library;
+  const items = visible.map((photo) => {
     const edit = getEdit(photo.src);
     const edited = isEdited(edit);
+    const favorite = favorites.has(photo.src);
     return {
       photo,
       edited,
       value: photo.src,
-      label: photo.title + (edited ? ', edited' : ''),
-      preview: <Proof photo={photo} edit={edit} lazy />,
+      label: photo.title + (edited ? ', edited' : '') + (favorite ? ', favorite' : ''),
+      preview: (
+        <>
+          <Proof photo={photo} edit={edit} lazy />
+          {filmstrip && !filtered && favorite && <Heart className="lunar-mark" filled />}
+        </>
+      ),
     };
   });
 
-  if (filmstrip) {
-    return (
-      <Filmstrip
-        label="Filmstrip"
-        items={items}
-        value={current.src}
-        onValueChange={(src) => open(photos.find((photo) => photo.src === src)!)}
-        style={{ margin: 'var(--s2g-space-1)' }}
-      />
-    );
-  }
-
   return (
-    <div role="group" aria-label="Photo library" className="lunar-picker">
-      {items.map(({ photo, edited, label, preview }) => (
-        <Button
-          key={photo.src}
-          onClick={() => open(photo)}
-          data-current={photo === current || undefined}
-          aria-label={label}
-        >
-          {preview}
-          <span className="lunar-title">
-            <span title={photo.title}>{photo.title}</span>
-            {edited && (
-              <span style={{ color: 'var(--s2g-text-secondary)', whiteSpace: 'nowrap' }}>
-                · Edited
-              </span>
-            )}
-          </span>
-        </Button>
-      ))}
-    </div>
+    <>
+      <div className="lunar-filter">
+        <SegmentedControl
+          label="Filter photos"
+          items={[
+            { value: 'all', label: <span>All ({total})</span> },
+            {
+              value: 'favorites',
+              label: <span>Favorites ({favorites.size})</span>,
+              disabled: !favorites.size,
+            },
+          ]}
+          value={filtered ? 'favorites' : 'all'}
+          onValueChange={(value) => filter(value === 'favorites')}
+        />
+        {filmstrip && <FavoriteButton library={library} photo={current} />}
+      </div>
+      {filmstrip ? (
+        <Filmstrip
+          label="Filmstrip"
+          items={items}
+          value={current.src}
+          onValueChange={(src) => open(visible.find((photo) => photo.src === src)!)}
+          style={{ margin: 'var(--s2g-space-1)' }}
+        />
+      ) : (
+        <div role="group" aria-label="Photo library" className="lunar-picker">
+          {items.map(({ photo, edited, label, preview }) => (
+            <div key={photo.src}>
+              <Button
+                onClick={() => open(photo)}
+                data-current={photo === current || undefined}
+                aria-label={label}
+              >
+                {preview}
+                <PhotoTitle title={photo.title} edited={edited} />
+              </Button>
+              <FavoriteButton library={library} photo={photo} />
+            </div>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -458,9 +604,10 @@ function PhotoDetail({
 export function MobilePhotoEditor() {
   const [view, setView] = useState<'library' | 'edit' | 'compare'>('library');
   const file = useRef<HTMLInputElement>(null);
-  const { photo, photos, open, openFiles, status } = usePhotoLibrary(() => {
+  const collection = usePhotoLibrary(() => {
     if (view === 'library') setView('edit');
   });
+  const { photo, openFiles, status } = collection;
   const previous = useRef(view);
   const app = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -599,13 +746,7 @@ export function MobilePhotoEditor() {
           )}
         </>
       )}
-      <PhotoPicker
-        photos={photos}
-        getEdit={history.current}
-        current={photo}
-        filmstrip={!library}
-        open={open}
-      />
+      <PhotoPicker library={collection} getEdit={history.current} filmstrip={!library} />
       {!library && <PhotoDetail photo={photo} edit={edit} compare={compare} history={history} />}
       <div
         style={{

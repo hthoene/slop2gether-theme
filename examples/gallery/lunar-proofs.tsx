@@ -105,6 +105,9 @@ const idle: ImportStatus = { opening: false, added: 0, failed: [] };
 export function usePhotoLibrary(onOpen: () => void) {
   const [photo, setPhoto] = useState(samples[0]);
   const [photos, setPhotos] = useState(samples);
+  const [favorites, setFavorites] = useState(new Set<string>());
+  const [filtered, setFiltered] = useState(false);
+  const visible = filtered ? photos.filter(({ src }) => favorites.has(src)) : photos;
   const [status, setStatus] = useState(idle);
   const urls = useRef(new Set<string>());
   const pending = useRef(new Set<string>());
@@ -116,6 +119,27 @@ export function usePhotoLibrary(onOpen: () => void) {
       release(active);
     };
   }, []);
+
+  function filter(onlyFavorites: boolean) {
+    if (onlyFavorites && !favorites.has(photo.src)) {
+      const first = photos.find(({ src }) => favorites.has(src));
+      if (!first) return;
+      setPhoto(first);
+    }
+    setFiltered(onlyFavorites);
+  }
+
+  function toggleFavorite(item: Photo) {
+    const next = new Set(favorites);
+    if (!next.delete(item.src)) next.add(item.src);
+    setFavorites(next);
+    if (!filtered) return;
+    if (!next.size) setFiltered(false);
+    else if (item === photo) {
+      const index = visible.indexOf(item);
+      setPhoto(visible[index + 1] ?? visible[index - 1]);
+    }
+  }
 
   function open(photo: Photo) {
     release(pending.current);
@@ -136,12 +160,26 @@ export function usePhotoLibrary(onOpen: () => void) {
 
     batch.forEach((url) => urls.current.add(url));
     batch.clear();
-    if (added.length) setPhotos((list) => [...added, ...list]);
+    if (added.length) {
+      setFiltered(false);
+      setPhotos((list) => [...added, ...list]);
+    }
     if (files.length === 1 && added.length) open(added[0]);
     else setStatus({ opening: false, added: added.length, failed });
   }
 
-  return { photo, photos, open, openFiles, status };
+  return {
+    photo,
+    visible,
+    total: photos.length,
+    open,
+    openFiles,
+    status,
+    favorites,
+    filtered,
+    filter,
+    toggleFavorite,
+  };
 }
 
 const neutral: Edit = {
