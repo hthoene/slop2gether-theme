@@ -21,7 +21,101 @@ export type Plate = SelectionBox & {
   art: ReactNode;
 };
 export type Artwork = Record<string, Plate>;
-export type Poster = LayerListState & { art: Artwork };
+export type PosterText = {
+  title: string;
+  artist: string;
+  venue: string;
+  date: string;
+  time: string;
+};
+export type Poster = LayerListState & { art: Artwork; text: PosterText };
+
+function Headline({ title }: { title: string }) {
+  const context = document.createElement('canvas').getContext('2d')!;
+  context.font = '900 156px "Mona Sans", sans-serif';
+  const {
+    actualBoundingBoxAscent: top,
+    actualBoundingBoxDescent: bottom,
+    width,
+  } = context.measureText(title);
+  const scale = Math.min(1, 116 / (top + bottom || 1), 640 / (width || 1));
+  return (
+    <text
+      y={64 + ((top - bottom) * scale) / 2}
+      fontSize={156 * scale}
+      fontWeight="900"
+      letterSpacing="0"
+      textLength={Math.min(425, width * 1.35)}
+      lengthAdjust="spacingAndGlyphs"
+    >
+      {title}
+    </text>
+  );
+}
+
+function ShowLine({ left, right, small }: { left: string; right: string; small?: boolean }) {
+  const size = small ? 15 : 24;
+  const spacing = small ? 2 : 0;
+  const context = document.createElement('canvas').getContext('2d')!;
+  context.font = `700 ${size}px "Mona Sans", sans-serif`;
+  const measure = (value: string) => context.measureText(value).width + spacing * value.length;
+  const widths = [measure(left), measure(right)];
+  // Reserve a 16-unit gap and let the longer entry use any space its neighbour leaves.
+  const available = left && right ? 408 : 424;
+  return (
+    <g fontWeight="700" letterSpacing={spacing}>
+      {[left, right].map((value, i) => {
+        const limit = available - Math.min(available / 2, widths[1 - i]);
+        const width = Math.min(widths[i], limit);
+        return (
+          <text
+            key={i}
+            x={i ? 424 - width : 0}
+            y={small ? 55 : 29}
+            fontSize={size * Math.max(0.65, width / (widths[i] || 1))}
+            textLength={width}
+            lengthAdjust="spacingAndGlyphs"
+          >
+            {value}
+          </text>
+        );
+      })}
+    </g>
+  );
+}
+
+function billing({ artist, venue, date, time }: PosterText) {
+  return (
+    <g>
+      <path d="M0 0h424v3H0z" />
+      <ShowLine left={artist} right={date} />
+      <ShowLine left={venue} right={time} small />
+    </g>
+  );
+}
+
+export function changeText(poster: Poster, field: keyof PosterText, value: string) {
+  const text = { ...poster.text, [field]: value };
+  const id = field === 'title' ? 'title' : 'billing';
+  const plate = {
+    ...poster.art[id],
+    art: id === 'title' ? <Headline title={value} /> : billing(text),
+  };
+  return updateArtwork({ ...poster, text }, { ...poster.art, [id]: plate }, [id]);
+}
+
+export function updateArtwork(poster: Poster, art: Artwork, ids: string[]) {
+  function update(items: Poster['items']): Poster['items'] {
+    return items.map((item) =>
+      item.children
+        ? { ...item, children: update(item.children) }
+        : ids.includes(item.id)
+          ? { ...item, thumbnail: thumbnail(art[item.id]) }
+          : item,
+    );
+  }
+  return { ...poster, art, items: update(poster.items) };
+}
 
 function moon(label: string, x: number, y: number, radius: number): Plate {
   return {
@@ -38,6 +132,13 @@ function moon(label: string, x: number, y: number, radius: number): Plate {
 
 function concert(orbit: boolean): Poster {
   const ink = orbit ? 'Carbon' : 'Cream';
+  const text = {
+    title: orbit ? 'Orbit' : 'Drift',
+    artist: orbit ? 'Ada Sola Trio' : 'Tess Vale Quartet',
+    venue: 'SILT HALL / SPRING SERIES',
+    date: orbit ? '08 MAY' : '15 MAY',
+    time: '20:00',
+  };
   const art: Artwork = {
     ...(orbit && {
       io: moon('Io', 52, 200, 21),
@@ -51,18 +152,7 @@ function concert(orbit: boolean): Poster {
       y: 20,
       width: 432,
       height: 128,
-      art: (
-        <text
-          y="121"
-          fontSize="156"
-          fontWeight="900"
-          letterSpacing="0"
-          textLength="425"
-          lengthAdjust="spacingAndGlyphs"
-        >
-          {orbit ? 'Orbit' : 'Drift'}
-        </text>
-      ),
+      art: <Headline title={text.title} />,
     },
     billing: {
       label: 'Show details',
@@ -71,23 +161,7 @@ function concert(orbit: boolean): Poster {
       y: 558,
       width: 424,
       height: 58,
-      art: (
-        <g fontWeight="700">
-          <path d="M0 0h424v3H0z" />
-          <text y="33" fontSize="24">
-            {orbit ? 'Ada Sola Trio' : 'Tess Vale Quartet'}
-          </text>
-          <text y="33" x="424" textAnchor="end" fontSize="24">
-            {orbit ? '08 MAY' : '15 MAY'}
-          </text>
-          <text y="57" fontSize="15" letterSpacing="2">
-            SILT HALL / SPRING SERIES
-          </text>
-          <text x="424" y="57" textAnchor="end" fontSize="15" letterSpacing="2">
-            20:00
-          </text>
-        </g>
-      ),
+      art: billing(text),
     },
     lines: orbit
       ? {
@@ -145,6 +219,7 @@ function concert(orbit: boolean): Poster {
   };
   return {
     art,
+    text,
     items: Object.entries(art).map(([id, plate]) => ({
       id,
       label: plate.label,
@@ -155,7 +230,7 @@ function concert(orbit: boolean): Poster {
   };
 }
 
-export function thumbnail({ width, height, ink, art, scale = 1 }: Plate) {
+function thumbnail({ width, height, ink, art, scale = 1 }: Plate) {
   return (
     <svg
       viewBox={`0 0 ${width / scale} ${height / scale}`}
