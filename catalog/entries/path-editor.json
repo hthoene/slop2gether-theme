@@ -1,0 +1,14 @@
+{
+  "name": "PathEditor",
+  "aliases": [
+    "pen tool",
+    "vector editor",
+    "bezier editor",
+    "node tool",
+    "anchor points",
+    "svg path"
+  ],
+  "useWhen": "Draw vector outlines with a pen and adjust their points and curve handles by mouse, touch or keyboard, with exact coordinate fields and SVG path data in and out.",
+  "selector": ".s2g-path-editor",
+  "spec": "path-editor.md"
+}

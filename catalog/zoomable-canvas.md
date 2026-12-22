@@ -81,6 +81,14 @@ export function RailProof() {
   `--s2g-zoomable-canvas-background`. Leave page space around touch canvases for scrolling
   or set `pageScroll` to scroll the page with one finger and move the canvas with two.
 
+## Tools in the artwork
+
+Set `artworkGestures` when people draw or select in the artwork, for example with
+[PathEditor](path-editor.md). Clicks and drags with one pointer then belong to the artwork,
+which may extend past its edges. Pan with two fingers, the middle mouse button, a drag with
+Space held or the arrow keys. Pinch, the wheel and the zoom buttons work as before. Tools
+cancel their own gesture on `lostpointercapture`, which arrives when a second finger lands.
+
 ## Optional rulers and guides
 
 Pass `guides` to show pixel rulers and edit horizontal and vertical lines. Store the array
