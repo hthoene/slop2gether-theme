@@ -1,0 +1,95 @@
+@import './icon-button.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-slide-navigator {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--s2g-space-2);
+  font-size: var(--s2g-font-size-sm);
+  font-variant-numeric: tabular-nums;
+
+  & > [data-slides] {
+    display: flex;
+    flex-direction: var(--s2g-slide-direction, column);
+    align-items: start;
+    gap: var(--s2g-space-2);
+    max-block-size: var(--s2g-slide-height, 26rem);
+    padding: calc(var(--s2g-focus-offset) + var(--s2g-focus-width));
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  & [data-slides] > button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s2g-space-2);
+    align-items: center;
+    flex: none;
+    inline-size: min(100%, var(--s2g-slide-width, 11rem));
+    min-block-size: 2.75rem;
+    box-sizing: border-box;
+    background: transparent;
+    border: var(--s2g-focus-width) solid transparent;
+    border-radius: var(--s2g-radius-sm);
+    padding: var(--s2g-space-1);
+    color: var(--s2g-text-secondary);
+    font: inherit;
+    cursor: pointer;
+
+    & > span {
+      pointer-events: none;
+    }
+
+    & > span:last-child {
+      display: block;
+      overflow: clip;
+      text-align: start;
+      border-radius: var(--s2g-radius-xs);
+      background: var(--s2g-surface-sunken);
+      color: var(--s2g-text);
+    }
+
+    & img {
+      display: block;
+      inline-size: 100%;
+    }
+
+    &:hover {
+      border-color: var(--s2g-border-control);
+    }
+
+    &[aria-current='true'] {
+      border-color: var(--s2g-accent);
+      color: var(--s2g-accent-text);
+      background: var(--s2g-accent-soft);
+    }
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: var(--s2g-focus-offset);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: border-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+  }
+
+  &[aria-disabled='true'] [data-slides] > button {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  & [data-moves] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s2g-space-2);
+    align-items: center;
+
+    & svg {
+      rotate: var(--s2g-slide-rotation, 0deg);
+    }
+  }
+}
