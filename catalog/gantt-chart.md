@@ -1,8 +1,8 @@
 # GanttChart
 
 Plan up to a month of work on a shared day scale. Compare overlapping tasks and
-mark single dates with diamonds. Show dependencies and flag early starts without
-moving any other task. Use [ResourceView](resource-view.md) to compare
+mark single dates with diamonds. Flag early starts and compare proposed dates
+before moving dependent tasks together. Use [ResourceView](resource-view.md) to compare
 bookings within a day or [MonthView](month-view.md) for a calendar grid.
 
 ## HTML
@@ -61,6 +61,12 @@ for example `<span>After Hang prints</span>` and `<span>Earliest 6 May</span>`.
 If the start is too early, use `<span data-conflict>Conflict · Earliest 6 May</span>`.
 List direct successors in a paragraph after the controls inside the predecessor's details.
 
+For batch changes, append a `footer` to the section after the rows. Include a table
+with column headers for affected work, current dates and proposed dates. Give each
+affected item a row header and two date cells. Keep both ranges visible at narrow
+widths. Mark proposed cells beyond the window with `data-overflow`, explain the
+limit in a `span` with `role="status"` and disable the entire apply button.
+
 ## React
 
 ```tsx
@@ -76,8 +82,9 @@ function PrintInstallation() {
     <GanttChart
       label="Print installation"
       start="2027-05-04"
-      end="2027-05-06"
+      end="2027-05-07"
       items={items}
+      onReschedule={setItems}
       onItemChange={(next) => setItems(items.map((item) => (item.id === next.id ? next : item)))}
     />
   );
@@ -95,6 +102,12 @@ function PrintInstallation() {
   on its own date. The latest release sets the earliest start. Each release includes
   delays from earlier links in the chain, even beyond the displayed window. An early
   start shows a conflict. Dates and bars stay where scheduled.
+- Pass `onReschedule` to preview all conflicting items at their earliest valid starts.
+  In the example, extend Hang prints by one day to see the new preview date.
+  Applying calls `onReschedule` once with the complete ordered schedule, preserving
+  durations and all unaffected items. Save the previous array for one-step undo.
+  No batch can be applied during a drag or if even one proposed date falls outside
+  the window. Adjust the dates or extend the window to fit the complete plan.
 - Click or tap a row, or Tab to it and press Enter or Space. Use the start and duration
   buttons to adjust one day at a time. Moving preserves duration. Resizing keeps the
   start fixed and stops at one day. Milestones can only move.
@@ -104,7 +117,8 @@ function PrintInstallation() {
   activation. The application owns the schedule, dependencies, persistence and undo.
 - Set `locale` (default `en-GB`) for dates and day counts. Translate `labels` keys
   `milestone`, `start`, `duration`, `earlier`, `later`, `shorter`, `longer`, `after`, `next`,
-  `earliest` and `conflict` as needed.
+  `earliest`, `conflict`, `affected`, `current`, `proposed`, `apply` and `blocked` as needed.
+  The required end date follows `blocked`.
   Dense scales skip some day numbers. Each row always gives the full range.
 - Native attributes and the ref target the section. Adjust `--s2g-gantt-label-width`
   (default `16rem`, capped at 40%) and `--s2g-gantt-bar` (default `--s2g-accent`).
