@@ -1,0 +1,6 @@
+{
+  "name": "SelectionMarquee",
+  "useWhen": "Drag a rectangle around multiple objects to preview and select fully enclosed layers.",
+  "selector": ".s2g-selection-marquee",
+  "spec": "selection-marquee.md"
+}
