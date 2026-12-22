@@ -1,36 +1,41 @@
 # Further reading by question
 
-These optional links explain the reasoning behind the local guides. Use published criteria for
-accessibility requirements and treat design examples as starting points for judgment.
+Use these optional sources for general design decisions. For Studio components, styles and
+tokens, use [Studio integration](studio.md) and the catalog for the project's version.
 
 ## Where does the current flow cost effort?
 
 - [Nielsen Norman Group's usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/)
   help diagnose hidden system state, memory demands and missing ways back during a walkthrough.
-- [GOV.UK on moderated usability testing](https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing)
-  helps turn a suspected obstacle into a realistic task without telling participants where to click.
+- [NN/g on comparison tables](https://www.nngroup.com/articles/comparison-tables/)
+  helps decide which attributes to align when people switch between options to compare them.
+- [Web Vitals](https://web.dev/articles/vitals) distinguishes slow loading, delayed responses
+  and shifting content. Use field data to see which problem affects visitors.
 
 ## Why does this page feel interchangeable?
 
 - [Anthropic on generated frontend design](https://claude.com/blog/improving-frontend-design-through-skills)
-  explains why broad prompts produce familiar defaults. Use it when the visual direction lacks
-  a connection to the subject. Appearance alone cannot establish how a page was made.
-- [USWDS on cards](https://designsystem.digital.gov/components/card/) helps decide whether each item stands
-  alone when repeated panels make a list hard to scan.
+  explains why broad prompts produce familiar defaults. Consult it when refining a vague brief.
+- [Impeccable's visual examples](https://impeccable.style/slop/) help spot patterns such as
+  a decorative badge above every headline. Treat these as review prompts. Appearance alone
+  cannot establish whether AI produced a page.
+- [OpenAI on frontend design](https://developers.openai.com/blog/designing-delightful-frontends-with-gpt-5-4/)
+  helps specify the subject, composition and role of imagery when a generic opening obscures
+  what the page offers.
 
-## Should people switch views or see both options?
+## Which type works for this content?
 
-- [GOV.UK on tabs](https://design-system.service.gov.uk/components/tabs/) helps decide whether
-  hiding a panel will force readers to remember values.
-- [GOV.UK on tables](https://design-system.service.gov.uk/components/table/) shows how to
-  label and align comparable values when readers scan across options.
+- [Google Fonts Knowledge on choosing type](https://fonts.google.com/knowledge/choosing_type)
+  offers a starting point for comparing typefaces against the job the text must do.
+- [Practical Typography](https://practicaltypography.com/typography-in-ten-minutes.html)
+  helps tune the relationship between type size, line spacing and column width in long passages.
+- [Responsive typography on web.dev](https://web.dev/learn/design/typography) helps adapt those
+  choices to small screens, wide windows and readers' preferred text sizes.
 
-## How can people act and recover?
+## How can people recover from a form error?
 
-- [USWDS on buttons](https://designsystem.digital.gov/components/button/) helps choose between a
-  command and a destination and give the action an informative label.
-- [GOV.UK on error messages](https://design-system.service.gov.uk/components/error-message/)
-  shows how to explain a correctable field error and connect it to the input.
+- [W3C on error suggestions](https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html)
+  explains when to offer a specific correction after detecting invalid input.
 - [W3C on redundant entry](https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html)
   explains when a multi-step form should reuse information and when fresh input is justified.
 
