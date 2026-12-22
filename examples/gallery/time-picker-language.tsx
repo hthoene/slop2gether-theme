@@ -5,6 +5,7 @@ import {
   type TimeValidationMessages,
   type TimeRangeFieldProps,
 } from '@slop2gether/react';
+import { TimeField, TimeRangeField } from '@slop2gether/react/languages/de';
 
 type PickerTranslation = {
   pickerLabel: string;
@@ -29,39 +30,24 @@ type PickerTranslation = {
 
 const translations: Partial<Record<string, PickerTranslation>> = {
   de: {
-    pickerLabel: 'Uhrzeit wählen',
-    requiredError: 'Gib eine vollständige Uhrzeit ein.',
+    pickerLabel: TimeField.pickerLabel,
+    requiredError: 'Eine vollständige Uhrzeit eingeben.',
     range: {
-      startLabel: 'Beginn',
-      endLabel: 'Ende',
-      overnightHint: 'Endet am Folgetag.',
+      startLabel: TimeRangeField.startLabel,
+      endLabel: TimeRangeField.endLabel,
+      overnightHint: TimeRangeField.overnightHint,
       duration: (ms) => `Dauer: ${ms / 60000} Min.`,
-      orderError: 'Das Ende darf nicht vor dem Beginn liegen.',
-      minMinutesError: 'Wähle eine Schicht von mindestens 4 Stunden.',
-      maxMinutesError: 'Wähle eine Schicht von höchstens 8 Stunden.',
+      orderError: TimeRangeField.orderError,
+      minMinutesError: 'Eine Schicht von mindestens 4 Stunden wählen.',
+      maxMinutesError: 'Eine Schicht von höchstens 8 Stunden wählen.',
       rangeConflict: (time, reason) => `Erste Sperre · ${reason ?? time}`,
       disabledTimeError: (time, reason) =>
-        `${reason ?? time}. Wähle eine Schicht außerhalb dieser Sperrzeit.`,
+        `${reason ?? time}. Eine Schicht außerhalb dieser Sperrzeit wählen.`,
     },
-    validationMessages: {
-      invalidFormat: 'Gib die Uhrzeit im 24-Stunden-Format ein, zum Beispiel 09:30.',
-      min: (min) => `Wähle eine Uhrzeit ab ${min} Uhr.`,
-      max: (max) => `Wähle eine Uhrzeit bis einschließlich ${max} Uhr.`,
-      range: (min, max) => `Wähle eine Uhrzeit von ${min} bis ${max} Uhr.`,
-      step: (seconds) => `Wähle die Uhrzeit in Schritten von ${seconds / 60} Minuten.`,
-      unavailable: 'Diese Uhrzeit ist nicht verfügbar. Wähle eine andere Uhrzeit.',
-    },
-    startPickerLabel: 'Beginn wählen',
-    endPickerLabel: 'Ende wählen',
-    pickerLabels: {
-      lang: 'de',
-      hours: 'Stunden',
-      minutes: 'Minuten',
-      seconds: 'Sekunden',
-      milliseconds: 'Millisek.',
-      confirm: (time) => `${time} Uhr übernehmen`,
-      empty: 'Keine Zeiten verfügbar.',
-    },
+    validationMessages: TimeField,
+    startPickerLabel: TimeRangeField.startPickerLabel,
+    endPickerLabel: TimeRangeField.endPickerLabel,
+    pickerLabels: { ...TimeField, lang: 'de' },
   },
   ar: {
     pickerLabel: 'اختر الوقت',

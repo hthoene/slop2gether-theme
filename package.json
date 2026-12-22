@@ -15,6 +15,7 @@
     "format:check": "prettier --ignore-path .prettierignore --check . --cache --cache-strategy content",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
+    "lint:languages": "node tools/checks/languages.mjs",
     "lint:lines": "node tools/checks/lines.mjs",
     "lint:skill": "node tools/checks/skill.mjs",
     "build": "cd packages/react && node --run build",

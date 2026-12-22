@@ -162,8 +162,15 @@ async function checkTypes() {
   const usage = [
     "import { Button } from '@slop2gether/react';",
     "import { LanguageProvider } from '@slop2gether/react/language';",
+    "import { SearchField } from '@slop2gether/react/languages/de';",
+    "import { GermanProvider } from '@slop2gether/react/languages/de-provider';",
+    "import { registerTexts } from '@slop2gether/theme/components/language.mjs';",
+    "import * as german from '@slop2gether/theme/languages/de.mjs';",
+    "registerTexts('de', german);",
     'export const app = (',
-    '  <LanguageProvider locale="de"><Button variant="primary">Sichern</Button></LanguageProvider>',
+    '  <GermanProvider locale="de-AT">',
+    '    <LanguageProvider texts={{ SearchField }}><Button>Sichern</Button></LanguageProvider>',
+    '  </GermanProvider>',
     ');',
   ];
   writeFileSync(join(project, 'app.tsx'), [...lines, ...usage].join('\n'));

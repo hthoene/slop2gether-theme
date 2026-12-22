@@ -44,7 +44,58 @@ add no JavaScript.
 
 ## Use another language
 
-Every component has English texts of its own. Set another language once with `LanguageProvider`.
+Every component has English texts of its own. German texts are included. Wrap the app once:
+
+```tsx
+import { GermanProvider } from '@slop2gether/react/languages/de-provider';
+import type { PropsWithChildren } from 'react';
+
+export default function RootLayout({ children }: PropsWithChildren) {
+  return (
+    <html lang="de">
+      <body>
+        <GermanProvider>{children}</GermanProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+This also works in a server component, such as a Next.js layout. Dates, numbers and lists follow
+German formats. Pass `locale="de-AT"` or `locale="de-CH"` for another region. The texts never address
+the reader, so they suit products that use “Sie” as well as those that use “du”.
+
+To replace some texts, for example to address the reader, nest a `LanguageProvider` in a module that
+starts with `'use client'`:
+
+```tsx
+<GermanProvider>
+  <LanguageProvider texts={{ AssistantQuestion: { answered: 'Deine Antwort' } }}>
+    {children}
+  </LanguageProvider>
+</GermanProvider>
+```
+
+All German texts take about 14 KB compressed and load only where you import them. To ship just the
+components you use, export their texts from a module and pass that instead:
+
+```ts
+// german-texts.ts
+export { Calendar, DateField, SearchField } from '@slop2gether/react/languages/de';
+```
+
+```tsx
+import { LanguageProvider } from '@slop2gether/react/language';
+import * as texts from './german-texts';
+
+<LanguageProvider locale="de" texts={texts}>
+```
+
+Include shared parts such as `Calendar` for DateField. TypeScript can't tell which texts a page needs,
+and anything you leave out stays English.
+
+### Write another language
+
 `locale` controls dates, numbers, units and lists. `texts` is grouped by component.
 
 ```tsx
@@ -95,11 +146,11 @@ reports missing entries, also after an update. For only the components you use, 
 ```ts
 import type { ComponentTexts } from '@slop2gether/react/component-texts';
 
-export const german = {
+export const dutch = {
   SearchField: {
-    clearLabel: 'Suche leeren',
-    loadingMessage: 'Suche läuft …',
-    formatResults: (count: number) => (count === 1 ? '1 Treffer' : `${count} Treffer`),
+    clearLabel: 'Zoekopdracht wissen',
+    loadingMessage: 'Zoeken…',
+    formatResults: (count: number) => (count === 1 ? '1 resultaat' : `${count} resultaten`),
   },
 } satisfies Pick<ComponentTexts, 'SearchField'>;
 ```

@@ -58,6 +58,12 @@
     & > :nth-child(3) {
       grid-column: 1 / -1;
     }
+
+    @container (inline-size < 18rem) {
+      & > .s2g-button {
+        padding-inline: var(--s2g-space-1);
+      }
+    }
   }
 
   @container (inline-size >= 48rem) {

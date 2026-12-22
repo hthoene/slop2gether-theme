@@ -30,11 +30,16 @@ function hundredths(totalMs: number, previousMs: number) {
   return Math.floor(totalMs / 10) - Math.floor(previousMs / 10);
 }
 
-export function formatLapTime(totalMs: number, previousMs = 0) {
+function decimalSeparator(locale: string) {
+  const parts = new Intl.NumberFormat(locale).formatToParts(0.1);
+  return parts.find(({ type }) => type === 'decimal')!.value;
+}
+
+export function formatLapTime(totalMs: number, previousMs = 0, locale?: string) {
   const ticks = hundredths(totalMs, previousMs);
   const minutes = twoDigits(Math.floor(ticks / 6000));
   const seconds = twoDigits(Math.floor(ticks / 100) % 60);
-  return `${minutes}:${seconds}.${twoDigits(ticks % 100)}`;
+  return `${minutes}:${seconds}${locale ? decimalSeparator(locale) : '.'}${twoDigits(ticks % 100)}`;
 }
 
 function difference(
@@ -87,12 +92,12 @@ export const LapTimes = forwardRef<HTMLDivElement, LapTimesProps>(function LapTi
                 {showBest && duration === fastest && <span> {labels.best}</span>}
               </th>
               <td>
-                {formatLapTime(total, previous)}
+                {formatLapTime(total, previous, locale)}
                 {target > 0 && Number.isFinite(target) && (
                   <small>{difference(duration - target, labels, seconds.format)}</small>
                 )}
               </td>
-              <td>{formatLapTime(total)}</td>
+              <td>{formatLapTime(total, 0, locale)}</td>
             </tr>
           ))}
         </tbody>

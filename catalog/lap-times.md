@@ -58,7 +58,8 @@ export function TrackSession() {
 Pass nonnegative cumulative milliseconds in chronological order, earliest first.
 An empty array renders nothing. The component subtracts adjacent totals after truncating
 each to hundredths so the displayed splits add up. Use `formatLapTime(totalMs, previousMs)`
-for a matching live split or omit the second argument for the total.
+for a matching live split or omit the second argument for the total. In another language, pass the
+locale as the third argument to match the decimal separator of the table.
 
 Pass `targetMs` in milliseconds to compare every displayed split with the same target,
 also truncated to hundredths. Omit it to hide the differences. Nonfinite targets and

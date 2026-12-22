@@ -22,6 +22,8 @@
     "components/*.mjs",
     "components/*.d.mts",
     "components/*.css",
+    "languages/*.mjs",
+    "languages/*.d.mts",
     "modes/*.css",
     "modes/*.mjs",
     "modes/*.d.mts"
@@ -36,7 +38,8 @@
     "./modes/*.css": "./modes/*.css",
     "./modes/system.mjs": "./modes/system.mjs",
     "./components/*.css": "./components/*.css",
-    "./components/*.mjs": "./components/*.mjs"
+    "./components/*.mjs": "./components/*.mjs",
+    "./languages/*.mjs": "./languages/*.mjs"
   },
   "scripts": {
     "prepack": "node ../../tools/components.mjs"

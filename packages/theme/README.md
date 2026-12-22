@@ -102,23 +102,24 @@ connect it and how to disconnect it before removing the element.
 
 ## Use another language
 
-Components come with English texts. In a project in another language, replace them once and pass
-texts to a single component only where it needs its own wording.
+Components come with English texts, and German is included. For any other language, replace them once.
+Pass texts to a single component only where it needs its own wording.
 
-In React, wrap the app or one area in `LanguageProvider`. The
-README in the `@slop2gether/react` package shows how to set it up and how to find missing
-translations. In plain HTML, register texts before you connect the component scripts.
+In React, wrap the app in `GermanProvider`. The README in the `@slop2gether/react` package shows this,
+how to replace single texts and how to write another language. In plain HTML, register the texts
+before you connect the component scripts.
 
 ```html
 <html lang="de">
   <script type="module">
     import { registerTexts } from '@slop2gether/theme/components/language.mjs';
     import { connectDateField } from '@slop2gether/theme/components/date-field.mjs';
+    import * as german from '@slop2gether/theme/languages/de.mjs';
 
-    registerTexts('de', {
-      DateField: { closeLabel: 'Kalender schließen' },
-    });
-    connectDateField(document.querySelector('#arrival'), 'Kalender für Anreise öffnen');
+    registerTexts('de', german);
+    // Optional: replace single texts afterwards.
+    registerTexts('de', { DateField: { closeLabel: 'Zurück zur Buchung' } });
+    connectDateField(document.querySelector('#arrival'), 'Kalender für „Anreise“ öffnen');
   </script>
 </html>
 ```
