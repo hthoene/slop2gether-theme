@@ -1,6 +1,48 @@
 import type { DayViewEvent } from '@slop2gether/react';
+import { getTimeRangeDetails } from '@slop2gether/theme/components/time-field.mjs';
 
 export type Booking = DayViewEvent & { date: string; room: string; notes: string };
+
+function minutes(time: string) {
+  return Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+}
+
+function clock(value: number) {
+  const hours = String(Math.floor(value / 60)).padStart(2, '0');
+  return `${hours}:${String(value % 60).padStart(2, '0')}`;
+}
+
+export function roomConflict(draft: Booking, bookings: Booking[]) {
+  const { durationMs } = getTimeRangeDetails({ ...draft, minMinutes: 1 });
+  if (!durationMs) return;
+
+  const start = minutes(draft.start);
+  const duration = durationMs / 60000;
+  const busy = bookings
+    .filter((item) => item.date === draft.date && item.room === draft.room && item.id !== draft.id)
+    .sort((a, b) => minutes(a.start) - minutes(b.start));
+  const conflicts = busy.filter(
+    (item) => minutes(item.start) < start + duration && minutes(item.end) > start,
+  );
+  if (!conflicts.length) return;
+
+  let later = start;
+  for (const item of busy) {
+    if (minutes(item.start) >= later + duration) break;
+    later = Math.max(later, minutes(item.end));
+  }
+
+  let earlier = start;
+  for (const item of busy.reverse()) {
+    if (minutes(item.end) <= earlier) break;
+    earlier = Math.min(earlier, minutes(item.start) - duration);
+  }
+
+  const alternatives = [earlier, later]
+    .filter((value) => value >= 0 && value + duration <= minutes('23:59'))
+    .map((value) => ({ start: clock(value), end: clock(value + duration) }));
+  return { conflicts, alternatives };
+}
 
 export function slot(
   date: string,

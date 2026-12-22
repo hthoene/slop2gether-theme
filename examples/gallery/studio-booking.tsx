@@ -4,16 +4,19 @@ import {
   DateField,
   Dialog,
   FormField,
+  Notice,
   ResponsiveGrid,
   Select,
+  Stack,
   Textarea,
   TextField,
   TimeRangeField,
 } from '@slop2gether/react';
 import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
-import type { Booking } from './jetty-radio';
+import { roomConflict, type Booking } from './jetty-radio';
 
 type BookingEditorProps = {
+  bookings: Booking[];
   initial: Booking;
   saved?: Booking;
   onClose: (draft: Booking) => void;
@@ -23,6 +26,7 @@ type BookingEditorProps = {
 };
 
 export function BookingEditor({
+  bookings,
   initial,
   saved,
   onClose,
@@ -33,6 +37,9 @@ export function BookingEditor({
   const [draft, setDraft] = useState(initial);
   const editor = useRef<HTMLDialogElement>(null);
   const confirmation = useRef<HTMLDialogElement>(null);
+  const time = useRef<HTMLFieldSetElement>(null);
+  const conflict = roomConflict(draft, bookings);
+  const conflictId = useId();
   const titleId = useId();
   const confirmId = useId();
 
@@ -51,6 +58,7 @@ export function BookingEditor({
           className="s2g-dialog-form"
           onSubmit={(event) => {
             event.preventDefault();
+            if (conflict) return;
             editor.current?.close();
             onSave({
               ...draft,
@@ -95,6 +103,10 @@ export function BookingEditor({
               </FormField>
             </ResponsiveGrid>
             <TimeRangeField
+              ref={time}
+              tabIndex={-1}
+              aria-invalid={conflict ? true : undefined}
+              aria-describedby={conflict ? conflictId : undefined}
               required
               legend="Studio time"
               duration
@@ -103,6 +115,16 @@ export function BookingEditor({
               value={{ start: draft.start, end: draft.end }}
               onValueChange={update}
             />
+            {conflict && (
+              <BookingConflict
+                id={conflictId}
+                {...conflict}
+                onChoose={(range) => {
+                  update(range);
+                  requestAnimationFrame(() => time.current?.focus());
+                }}
+              />
+            )}
             <FormField label="Production notes">
               <Textarea
                 rows={2}
@@ -129,7 +151,7 @@ export function BookingEditor({
             >
               Cancel
             </Button>
-            <Button type="submit" variant="primary">
+            <Button type="submit" variant="primary" disabled={!!conflict}>
               Save
             </Button>
           </div>
@@ -160,5 +182,47 @@ export function BookingEditor({
         </Dialog>
       )}
     </>
+  );
+}
+
+type TimeRange = Pick<Booking, 'start' | 'end'>;
+
+type BookingConflictProps = {
+  id: string;
+  conflicts: Booking[];
+  alternatives: TimeRange[];
+  onChoose: (range: TimeRange) => void;
+};
+
+function BookingConflict({ id, conflicts, alternatives, onChoose }: BookingConflictProps) {
+  return (
+    <Notice id={id} role="alert" variant="warning" label={`${conflicts[0].room} is booked`}>
+      <Stack gap="small">
+        <div>
+          {conflicts.map((item) => (
+            <div key={item.id}>
+              <bdi dir="ltr">
+                {item.start}–{item.end}
+              </bdi>{' '}
+              <bdi>{item.title}</bdi>
+            </div>
+          ))}
+        </div>
+        {alternatives.length ? (
+          <Stack direction="row" gap="small">
+            Free times
+            <Stack direction="row" gap="small">
+              {alternatives.map((range) => (
+                <Button key={range.start} dir="ltr" onClick={() => onChoose(range)}>
+                  {range.start}–{range.end}
+                </Button>
+              ))}
+            </Stack>
+          </Stack>
+        ) : (
+          <span>No free slot this long. Try another room or date.</span>
+        )}
+      </Stack>
+    </Notice>
   );
 }
