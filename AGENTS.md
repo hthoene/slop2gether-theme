@@ -194,6 +194,9 @@ additional classes or `style={{ '--s2g-card-padding': '1.25rem' }}` on a Card fo
   The skill holds lasting design methods and points to these sources. Describe a component's
   purpose in `useWhen` and add common synonyms as `aliases` in its catalog entry.
 - Keep the CSS framework independent and use the same token names in both modes.
+- Where `:has()` sits on a component that holds other content, such as panels or tabs, let it style
+  only that component. Styling its children from there makes Chrome check everything inside again
+  after each change. Select the children through their own attributes or siblings.
 - Update the matching spec and catalog entry with any public markup or behavior change. Keep
   examples self-contained and preserve native keyboard interactions and accessible names.
 - Keep built-in English texts in an exported `<component>Texts` object in the component's module and
