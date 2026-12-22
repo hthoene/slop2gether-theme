@@ -8,6 +8,7 @@ import {
   MobileAppBar,
   Notice,
   PlaybackQueue,
+  Slider,
   Stack,
   Typography,
 } from '@slop2gether/react';
@@ -204,7 +205,7 @@ function Player({ deck, visible }: { deck: Deck; visible: boolean }) {
     >
       <div
         style={{
-          width: 'min(100%, 24dvh, 12rem)',
+          width: 'min(100%, 12dvh, 6rem)',
           marginInline: 'auto',
           borderRadius: 'var(--s2g-radius-md)',
           overflow: 'hidden',
@@ -221,6 +222,33 @@ function Player({ deck, visible }: { deck: Deck; visible: boolean }) {
         </Typography>
       </div>
       <AudioLoop passage={deck} amplitudes={amplitudes} />
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1fr) auto',
+          alignItems: 'center',
+          gap: 'var(--s2g-space-3)',
+        }}
+      >
+        <Slider
+          label="Speed"
+          min={0.5}
+          max={2}
+          step={0.05}
+          marks={[1]}
+          value={deck.speed}
+          formatValue={(speed) => speed + '×'}
+          onChange={(event) => deck.setSpeed(event.currentTarget.valueAsNumber)}
+        />
+        <Button
+          aria-label="Reset speed to 1×"
+          aria-disabled={deck.speed === 1}
+          onClick={() => deck.setSpeed(1)}
+        >
+          <Icon path="M3 4v6h6M3 10a9 9 0 1 1 2 8" />
+          1×
+        </Button>
+      </div>
       <Stack direction="row" justify="center">
         <IconButton
           style={touch}
@@ -271,7 +299,13 @@ export function MobileAudioPlayer() {
   }, [page]);
   const mini = {
     track: deck.current.label,
-    subtitle: deck.region ? 'Looping · ' + deck.current.subtitle : deck.current.subtitle,
+    subtitle: [
+      deck.speed !== 1 && deck.speed + '×',
+      deck.region && 'Looping',
+      deck.current.subtitle,
+    ]
+      .filter(Boolean)
+      .join(' · '),
     artwork: <Artwork track={deck.current} />,
     playing: deck.playing,
     progress: deck.elapsed / deck.current.duration,

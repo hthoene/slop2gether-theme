@@ -150,8 +150,10 @@ export function usePassage(
 ) {
   const [a, setA] = useState<number>();
   const [b, setB] = useState<number>();
+  const [speed, setSpeed] = useState(1);
   const region = a !== undefined && b !== undefined ? { start: a, end: b } : undefined;
   const score = useScore({
+    speed,
     end: region ? start + region.end : file ? undefined : start + duration,
     onEnd() {
       if (region) score.play(start + region.start);
@@ -199,6 +201,8 @@ export function usePassage(
 
   return {
     ...score,
+    speed,
+    setSpeed,
     duration,
     elapsed,
     resume,
