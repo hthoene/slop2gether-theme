@@ -105,7 +105,7 @@
     }
   }
 
-  & .s2g-status-bar-zoom output {
+  & .s2g-status-bar .s2g-status-bar-zoom output {
     min-inline-size: 6ch;
   }
 

@@ -5,7 +5,7 @@
   --_s2g-status-color: var(--s2g-notice-color, var(--s2g-text-muted));
 
   padding: var(--s2g-notice-padding, var(--s2g-space-3) var(--s2g-space-4));
-  color: var(--s2g-text-secondary);
+  color: var(--_s2g-notice-text, var(--s2g-text-secondary));
 
   &[data-variant='warning'] {
     --_s2g-status-color: var(--s2g-notice-color, var(--s2g-attention-text));
@@ -28,7 +28,7 @@
       border-color: transparent;
       background: transparent;
 
-      &:enabled:not([aria-disabled='true']):hover {
+      &:enabled:where(:not([aria-disabled='true'])):hover {
         background: var(--s2g-page);
         border-color: var(--s2g-border-strong);
       }

@@ -30,15 +30,21 @@
   }
 
   & .s2g-textarea {
-    min-block-size: max(2.75rem, var(--s2g-control-height));
+    --_s2g-field-height: max(2.75rem, var(--s2g-control-height));
+
+    min-block-size: var(--_s2g-field-height);
     padding-inline: var(--s2g-space-2);
     font-size: max(1rem, var(--s2g-font-size-body));
-    max-block-size: min(
-      var(--s2g-textarea-max-height, 9rem),
-      var(--_s2g-visible-height, 100dvh) / 3
-    );
     overflow: auto;
     resize: none;
+
+    &,
+    &[data-auto-grow='true'] {
+      max-block-size: min(
+        var(--s2g-textarea-max-height, 9rem),
+        var(--_s2g-visible-height, 100dvh) / 3
+      );
+    }
   }
 
   & ul {

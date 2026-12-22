@@ -50,15 +50,15 @@
     border-block-start: 0;
   }
 
+  & .s2g-data-table[data-compact] > tbody > tr > :is(th, td) {
+    vertical-align: baseline;
+  }
+
   & .s2g-data-table > tbody > tr {
     & > th > span {
       display: flex;
       align-items: baseline;
       gap: var(--s2g-space-2);
-    }
-
-    & > :is(th, td) {
-      vertical-align: baseline;
     }
 
     & > td {

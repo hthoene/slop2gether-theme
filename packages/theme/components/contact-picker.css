@@ -28,7 +28,10 @@
 
     & button {
       min-block-size: var(--_s2g-target);
-      outline-offset: calc(-1 * var(--s2g-focus-width));
+
+      &:focus-visible {
+        outline-offset: calc(-1 * var(--s2g-focus-width));
+      }
     }
   }
 

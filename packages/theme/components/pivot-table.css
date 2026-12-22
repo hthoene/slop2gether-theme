@@ -92,8 +92,7 @@
       font-size: var(--s2g-font-size-sm);
 
       & > :is(thead, tbody, tfoot) > tr > th:first-child {
-        inline-size: min(25cqi, 6rem);
-        min-inline-size: min(25cqi, 6rem);
+        --_s2g-header-width: min(25cqi, 6rem);
       }
 
       & > :is(thead, tbody, tfoot) > tr > [data-numeric] {

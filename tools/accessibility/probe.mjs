@@ -1,4 +1,5 @@
 import axe from 'axe-core';
+import { orderConflicts } from './order.mjs';
 
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const extraRules = [
@@ -100,10 +101,22 @@ export class Probe {
     }
   }
 
+  checkOrder() {
+    for (const { element, detail } of orderConflicts()) {
+      this.issues.push({
+        state: this.state,
+        rule: 'import-order',
+        target: describe(element),
+        detail: `${detail} The one that loads last wins. AGENTS.md names two ways to fix it.`,
+      });
+    }
+  }
+
   /** Structure is the same in both modes, so only the colors are checked twice. */
   async axe(areas = [this.root]) {
     // A popup covers the controls below it only while it is open.
     const uncovered = !openPopups().length;
+    this.checkOrder();
     await this.run(uncovered ? rules : rules.filter((id) => id !== 'target-size'), areas);
     const { state } = this;
     switchModes();

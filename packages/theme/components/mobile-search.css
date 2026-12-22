@@ -15,9 +15,13 @@
   inline-size: var(--s2g-mobile-search-width, 34rem);
   block-size: min(38rem, calc(var(--_s2g-search-height) - 2 * var(--s2g-space-3)));
   max-block-size: none;
-  inset-block-end: var(--_s2g-dialog-bottom, 0px);
   padding: 0;
   background: var(--s2g-page);
+
+  &,
+  &:not([open]) {
+    inset-block-end: var(--_s2g-dialog-bottom, 0px);
+  }
 
   @media (width < 40rem), (height < 25rem) {
     inline-size: 100%;

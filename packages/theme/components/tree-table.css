@@ -71,7 +71,7 @@
       font-weight: var(--s2g-weight-semibold);
     }
 
-    & > .s2g-table-toggle > button {
+    & > th.s2g-table-toggle > button {
       &::before {
         box-sizing: border-box;
         transform: translateX(-20%) rotate(-45deg);

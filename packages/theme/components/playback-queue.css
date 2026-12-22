@@ -50,6 +50,11 @@
       border-block-start: var(--s2g-border-width) solid var(--s2g-border);
       border-radius: 0;
 
+      &:focus-within,
+      &[data-dragging] {
+        border-block-start-color: var(--s2g-border);
+      }
+
       & > span:first-child {
         display: none;
       }

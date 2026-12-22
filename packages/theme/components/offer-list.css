@@ -14,7 +14,10 @@
 
   & > .s2g-pricing-section {
     padding: 0;
-    gap: var(--s2g-space-3);
+
+    &:not([hidden]) {
+      gap: var(--s2g-space-3);
+    }
 
     & > header > .s2g-section-title {
       font-size: var(--s2g-font-size-lg);
