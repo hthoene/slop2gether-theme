@@ -5,6 +5,7 @@ import {
   TimecodeField,
   InspectorField,
   PropertyInspector,
+  type TimelineMarker,
   type TimelineTrack,
 } from '@slop2gether/react';
 import { Idris, Ruth } from './canal-portraits';
@@ -32,6 +33,7 @@ export type Clip = {
   id: string;
   source: (typeof sources)[number];
   frames: number;
+  markers: TimelineMarker[];
   title: string;
   hold: number | 'all';
   monochrome: boolean;
@@ -43,6 +45,7 @@ export const initialClips: Clip[] = sources.map((source, index) => ({
   source,
   title: source.title,
   frames: 6 * frameRate,
+  markers: [],
   monochrome: false,
   scale: '100',
   hold: 4 * frameRate,
@@ -55,7 +58,10 @@ export function sequence(clips: Clip[]) {
     duration += clip.frames;
     return { ...clip, start, end: duration };
   });
-  return { items, duration, remaining: maxTimecode - duration };
+  const markers = items.flatMap((clip) =>
+    clip.markers.map((marker) => ({ ...marker, position: clip.start + marker.position })),
+  );
+  return { items, markers, duration, remaining: maxTimecode - duration };
 }
 
 type Sequence = ReturnType<typeof sequence>;
@@ -71,12 +77,16 @@ export function splitClip(clips: Clip[], index: number, offset: number, id: stri
   const first: Clip = {
     ...clip,
     frames: offset,
+    markers: clip.markers.filter((marker) => marker.position < offset),
     hold: clip.hold === 'all' ? clip.hold : Math.min(clip.hold, offset),
   };
   const second: Clip = {
     ...clip,
     id,
     frames: clip.frames - offset,
+    markers: clip.markers
+      .filter((marker) => marker.position >= offset)
+      .map((marker) => ({ ...marker, position: marker.position - offset })),
     hold: clip.hold === 'all' ? clip.hold : Math.max(0, clip.hold - offset),
   };
   const next = [...clips];

@@ -21,18 +21,23 @@ export type TimelineTrack = {
   clips: readonly TimelineClip[];
 };
 
+export type TimelineMarker = { id: string; label: string; position: number };
+
 export type TimelineSelection = { start: number; end: number };
 
 export type MultitrackTimelineProps = Omit<ControlProps<'div'>, 'children'> & {
   label: string;
   tracks: readonly TimelineTrack[];
+  markers?: readonly TimelineMarker[];
   duration: number;
   position: number;
   selection: TimelineSelection;
   onPositionChange: (position: number) => void;
   onSelectionChange: (selection: TimelineSelection) => void;
   formatTime?: (value: number) => string;
-  labels?: Partial<Record<'position' | 'start' | 'end' | 'length' | 'audio' | 'video', string>>;
+  labels?: Partial<
+    Record<'position' | 'start' | 'end' | 'length' | 'audio' | 'video' | 'markers', string>
+  >;
 };
 
 const defaults = {
@@ -42,6 +47,7 @@ const defaults = {
   length: 'Selection',
   audio: 'Audio',
   video: 'Video',
+  markers: 'Markers',
 };
 
 function ClipEdge({
@@ -253,6 +259,7 @@ export const MultitrackTimeline = forwardRef<HTMLDivElement, MultitrackTimelineP
     {
       label,
       tracks,
+      markers = [],
       formatTime = clock,
       labels,
       className,
@@ -304,6 +311,14 @@ export const MultitrackTimeline = forwardRef<HTMLDivElement, MultitrackTimelineP
             ))}
             <span style={{ left: '100%' }}>{formatTime(duration)}</span>
           </div>
+          {markers.map((marker) => (
+            <span
+              key={marker.id}
+              data-marker=""
+              aria-hidden="true"
+              style={{ left: (100 * marker.position) / duration + '%' }}
+            />
+          ))}
           {tracks.map((track) => (
             <Track
               key={track.id}
@@ -315,6 +330,21 @@ export const MultitrackTimeline = forwardRef<HTMLDivElement, MultitrackTimelineP
           ))}
           <TimelineControls {...controls} formatTime={formatTime} names={names} />
         </div>
+        {markers.length > 0 && (
+          <div data-markers="" role="group" aria-label={names.markers}>
+            {markers.map((marker) => (
+              <button
+                key={marker.id}
+                type="button"
+                aria-current={marker.position === position ? 'time' : undefined}
+                onClick={() => onPositionChange(marker.position)}
+              >
+                <span dir="ltr">{formatTime(marker.position)}</span>
+                <bdi>{marker.label}</bdi>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     );
   },
