@@ -29,9 +29,10 @@ import {
   changePaint,
   changeText,
   concerts,
+  duplicateShapes,
+  editableShapes,
   layers,
   operations,
-  removableShapes,
   removeShapes,
   selectionBounds,
   shapePaint,
@@ -397,13 +398,18 @@ function Workspace({ name, file, update }: WorkspaceProps) {
       }
     : undefined;
   const commands = Object.keys(operations) as AlignmentCommand[];
-  const removable = removableShapes(poster);
+  const shapes = editableShapes(poster);
+  const subject = shapes.length === 1 ? poster.art[shapes[0]].label : 'shapes';
+  const scope = shapes.length > 1 ? 'shapes' : 'shape';
   const [id] = poster.selectedIds;
   const shape = poster.selectedIds.length === 1 && poster.art[id]?.shape;
+  function duplicate() {
+    if (!shapes.length) return;
+    edit('Duplicate ' + subject, duplicateShapes(poster, shapes), 'Move');
+  }
   function remove() {
-    if (!removable.length) return;
-    const label = removable.length === 1 ? poster.art[removable[0]].label : 'shapes';
-    edit('Remove ' + label, removeShapes(poster, removable));
+    if (!shapes.length) return;
+    edit('Remove ' + subject, removeShapes(poster, shapes));
   }
   function insert(box: SelectionBox) {
     if (!isShape(tool)) return;
@@ -429,7 +435,7 @@ function Workspace({ name, file, update }: WorkspaceProps) {
         if (
           event.key === 'Delete' &&
           !event.repeat &&
-          removable.length &&
+          shapes.length &&
           (event.target === canvas.current ||
             (event.target instanceof Element && event.target.closest('[data-layer]')))
         ) {
@@ -441,6 +447,11 @@ function Workspace({ name, file, update }: WorkspaceProps) {
         if (!(event.ctrlKey || event.metaKey)) return;
         if (event.target instanceof HTMLInputElement && event.target.type !== 'range') return;
         const key = event.key.toLowerCase();
+        if (key === 'd' && !event.shiftKey && shapes.length) {
+          event.preventDefault();
+          if (!event.repeat) duplicate();
+          canvas.current?.focus({ preventScroll: true });
+        }
         if (key === 's') {
           event.preventDefault();
           update({ saved: poster });
@@ -592,9 +603,24 @@ function Workspace({ name, file, update }: WorkspaceProps) {
               )}
               <Stack direction="row" align="center" justify="space-between">
                 <strong>Layers</strong>
-                <Button aria-disabled={!removable.length} onClick={remove}>
-                  {removable.length > 1 ? 'Remove shapes' : 'Remove shape'}
-                </Button>
+                <Stack direction="row" gap="small">
+                  <Button
+                    aria-label={'Duplicate ' + scope}
+                    aria-keyshortcuts="Control+D Meta+D"
+                    title="Duplicate selected shapes (Ctrl+D or ⌘D)"
+                    aria-disabled={!shapes.length}
+                    onClick={duplicate}
+                  >
+                    Duplicate
+                  </Button>
+                  <Button
+                    aria-label={'Remove ' + scope}
+                    aria-disabled={!shapes.length}
+                    onClick={remove}
+                  >
+                    Remove
+                  </Button>
+                </Stack>
               </Stack>
               <LayerList
                 aria-label={name + ' layers'}
