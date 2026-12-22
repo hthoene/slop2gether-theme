@@ -1,0 +1,6 @@
+{
+  "name": "DepartureBoard",
+  "useWhen": "Compare departures at one stop by time, line and direction, then open the remaining stops.",
+  "selector": ".s2g-departure-board",
+  "spec": "departure-board.md"
+}
