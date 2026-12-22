@@ -108,13 +108,11 @@ function useSheetDrag(
 }
 
 function SheetControls({
-  expanded,
   resizeLabel,
   closeLabel,
   onResize,
   onDismiss,
 }: {
-  expanded: boolean;
   resizeLabel: string;
   closeLabel: string;
   onResize: () => void;
@@ -123,16 +121,7 @@ function SheetControls({
   return (
     <>
       <Button onClick={onResize}>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        >
-          <path d={expanded ? 'M3 6l5 5 5-5' : 'M3 10l5-5 5 5'} />
-        </svg>
-        {resizeLabel}
+        <span className="s2g-bottom-sheet-label">{resizeLabel}</span>
       </Button>
       <IconButton label={closeLabel} onClick={onDismiss}>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -183,7 +172,6 @@ export const BottomSheet = forwardRef<HTMLDialogElement, BottomSheetProps>(funct
           {heading}
         </h2>
         <SheetControls
-          expanded={expanded}
           resizeLabel={expanded ? collapseLabel : expandLabel}
           closeLabel={closeLabel}
           onResize={() => setExpanded(!expanded)}
