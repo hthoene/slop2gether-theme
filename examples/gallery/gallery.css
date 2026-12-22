@@ -596,7 +596,7 @@ h1 {
   aspect-ratio: 1.65;
   background: #fff1d5;
 
-  & button {
+  & button[aria-pressed] {
     position: absolute;
     display: grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
