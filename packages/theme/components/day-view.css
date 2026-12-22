@@ -15,16 +15,6 @@
 
   font-variant-numeric: tabular-nums;
 
-  &.s2g-day-view > div:first-child,
-  &.s2g-week-view > div:first-child > div {
-    display: grid;
-    grid-auto-rows: calc(var(--_s2g-hour) / 60);
-    color: var(--s2g-text-secondary);
-    font-size: var(--s2g-font-size-sm);
-    line-height: 0;
-    direction: ltr;
-  }
-
   & > div:not(:first-child) > div {
     display: grid;
     grid-auto-rows: calc(var(--_s2g-hour) / 60);
@@ -35,6 +25,16 @@
       grid-column: 1;
       border-block-start: var(--s2g-border-width) solid var(--s2g-border);
     }
+  }
+
+  &.s2g-day-view > div:first-child,
+  &.s2g-week-view > div:first-child > div {
+    display: grid;
+    grid-auto-rows: calc(var(--_s2g-hour) / 60);
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    line-height: 0;
+    direction: ltr;
   }
 
   & button {
