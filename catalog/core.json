@@ -2,6 +2,7 @@
   "components": [
     {
       "name": "Dialog",
+      "aliases": ["modal", "drawer", "side sheet"],
       "useWhen": "Confirm an action, view details in a side panel or edit a draft in a bottom sheet. Preserve drafts on dismissal and keep the header or actions visible while scrolling.",
       "selector": ".s2g-dialog",
       "spec": "dialog.md"
@@ -26,18 +27,21 @@
     },
     {
       "name": "Progress",
+      "aliases": ["progress bar", "loading indicator"],
       "useWhen": "Show task progress with an optional label and a count, percentage or running status.",
       "selector": ".s2g-progress",
       "spec": "progress.md"
     },
     {
       "name": "Skeleton",
+      "aliases": ["loading placeholder"],
       "useWhen": "Reserve space for text, images and avatars while content loads.",
       "selector": ".s2g-skeleton",
       "spec": "skeleton.md"
     },
     {
       "name": "Notice",
+      "aliases": ["alert", "callout", "banner"],
       "useWhen": "Show information, a warning or an error inline. Keep the optional close button focusable when disabled.",
       "selector": ".s2g-notice",
       "spec": "notice.md"
@@ -56,48 +60,56 @@
     },
     {
       "name": "ActionMenu",
+      "aliases": ["dropdown menu", "overflow menu", "kebab menu"],
       "useWhen": "Group commands, toggles and radio options such as sort order in menus and submenus with multi-step shortcuts and reasons for disabled items. Optionally ignore accents during typeahead navigation or lock the menu while keeping its trigger focusable.",
       "selector": ".s2g-action-menu",
       "spec": "action-menu.md"
     },
     {
       "name": "TextField",
+      "aliases": ["text input", "textbox"],
       "useWhen": "Edit a single line of text. Count characters without a limit or show remaining space and warn near the limit. Lock editing with aria-disabled to keep the text available for copying and submission.",
       "selector": ".s2g-text-field",
       "spec": "text-field.md"
     },
     {
       "name": "PasswordField",
+      "aliases": ["password input"],
       "useWhen": "Show a password, hide it manually or on blur, check requirements or warn when Caps Lock is on. Lock the field to keep it masked and focusable.",
       "selector": ".s2g-password-field",
       "spec": "password-field.md"
     },
     {
       "name": "SearchField",
+      "aliases": ["search box", "search bar"],
       "useWhen": "Filter as you type, announce loading and result counts, and clear the query in place or lock it while keeping it focusable.",
       "selector": ".s2g-search-field",
       "spec": "search-field.md"
     },
     {
       "name": "FileInput",
+      "aliases": ["file upload", "dropzone"],
       "useWhen": "Choose, drop or paste files in one or more steps, preview images, flag possible duplicates, show the selected file count with or without a limit, localized decimal or binary file sizes, total size and remaining space, and clear a single file or remove some or all attachments. Undo the last removal. Lock a selection while keeping the field focusable and its files in the form. Check formats, file count, minimum and maximum file sizes and the total size limit. Search by file name and highlight matches, optionally ignoring accents. Show the largest files first without changing upload order. Filter by file errors or possible duplicates. Jump to the first visible invalid file or copy the names of all visible invalid files.",
       "selector": ".s2g-file-input",
       "spec": "file-input.md"
     },
     {
       "name": "Textarea",
+      "aliases": ["multiline input"],
       "useWhen": "Write multiple lines of text with optional auto-grow. Count characters without a limit or show remaining space and warn near the limit. Lock editing with aria-disabled to keep the text available for copying and submission.",
       "selector": ".s2g-textarea",
       "spec": "textarea.md"
     },
     {
       "name": "Select",
+      "aliases": ["dropdown", "drop down list"],
       "useWhen": "Choose from a predefined list in a compact themed dropdown. Optionally ignore accents when typing a prefix. Explain disabled options in the menu. A read-only selection stays focusable and submits with the form.",
       "selector": ".s2g-select",
       "spec": "select.md"
     },
     {
       "name": "Combobox",
+      "aliases": ["autocomplete", "typeahead", "searchable dropdown"],
       "useWhen": "Choose a single option from a long list or grouped search suggestions. Highlights matching text in suggestions. Use ignoreAccents for accent-insensitive local search and highlighting. Shows option descriptions in results and below the closed field. Supports local search keywords, optional multi-word search across groups, labels, descriptions and visible reasons for unavailability, a minimum search length, debounced requests, retry after a failed search, optional counts of matching and available suggestions, unavailable options, an optional clear button and a read-only state.",
       "selector": ".s2g-combobox",
       "spec": "combobox.md"
@@ -110,12 +122,14 @@
     },
     {
       "name": "FormGroup",
+      "aliases": ["fieldset"],
       "useWhen": "Give related controls a shared label, hint and one or more validation errors.",
       "selector": ".s2g-form-group",
       "spec": "form-group.md"
     },
     {
       "name": "FormSteps",
+      "aliases": ["stepper", "wizard"],
       "useWhen": "Show form progress, optional steps and errors. Allow returns to earlier steps or lock the step buttons while keeping them focusable.",
       "selector": ".s2g-form-steps",
       "spec": "form-steps.md"
@@ -128,36 +142,42 @@
     },
     {
       "name": "Switch",
+      "aliases": ["toggle"],
       "useWhen": "Toggle a setting immediately or show a read-only setting that still submits with the form.",
       "selector": ".s2g-switch",
       "spec": "switch.md"
     },
     {
       "name": "Slider",
+      "aliases": ["range input"],
       "useWhen": "Adjust a numeric setting on a filled track with a live value, optional tick marks and limit labels. Read-only and aria-disabled sliders stay focusable and submit their values.",
       "selector": ".s2g-slider",
       "spec": "slider.md"
     },
     {
       "name": "Checkbox",
+      "aliases": ["tick box"],
       "useWhen": "Confirm a choice, select all options or show a partial selection. Read-only choices retain their form values.",
       "selector": ".s2g-checkbox",
       "spec": "checkbox.md"
     },
     {
       "name": "Radio",
+      "aliases": ["radio button"],
       "useWhen": "Choose one option from a group of mutually exclusive choices. Read-only groups retain their form value.",
       "selector": ".s2g-radio",
       "spec": "radio.md"
     },
     {
       "name": "SegmentedControl",
+      "aliases": ["button group", "toggle group"],
       "useWhen": "Choose one of a few visible options, such as a date range. Explain disabled options inline. A separate form can submit read-only or locked selections.",
       "selector": ".s2g-segmented-control",
       "spec": "segmented-control.md"
     },
     {
       "name": "Breadcrumbs",
+      "aliases": ["navigation trail"],
       "useWhen": "Show the current page in a hierarchy and link to each parent. Collapse middle levels by width or parent limit and announce the hidden link count. Keep disabled parents focusable.",
       "selector": ".s2g-breadcrumbs",
       "spec": "breadcrumbs.md"
@@ -170,6 +190,7 @@
     },
     {
       "name": "Pagination",
+      "aliases": ["pager"],
       "useWhen": "Browse a list or table with links or buttons, jump to a page or change the page size. Lock both values without losing focus.",
       "selector": ".s2g-pagination",
       "spec": "pagination.md"
@@ -182,24 +203,28 @@
     },
     {
       "name": "Avatar",
+      "aliases": ["profile picture"],
       "useWhen": "Show a profile picture with fallback initials and custom availability labels (available, away or busy).",
       "selector": ".s2g-avatar",
       "spec": "avatar.md"
     },
     {
       "name": "Badge",
+      "aliases": ["chip", "tag", "pill"],
       "useWhen": "Label an item’s status or category in a list, table or detail view.",
       "selector": ".s2g-badge",
       "spec": "badge.md"
     },
     {
       "name": "ActiveFilters",
+      "aliases": ["filter chips"],
       "useWhen": "Show fixed, removable or read-only filters, lock removal, collapse long lists or clear optional filters.",
       "selector": ".s2g-active-filters",
       "spec": "active-filters.md"
     },
     {
       "name": "DataTable",
+      "aliases": ["data grid"],
       "useWhen": "Fit more data with compact rows. Resize columns or lock sorting and resizing by column. Show or hide optional columns individually or together, or lock column visibility. Keep headings, row labels and totals in view with sticky headers and a sticky footer. Sort rows, restore the original order, expand or lock row details and select individual rows or a page while skipping locked rows.",
       "selector": ".s2g-data-table",
       "spec": "data-table.md"

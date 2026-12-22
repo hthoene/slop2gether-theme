@@ -338,3 +338,32 @@ export default {
 Keep state inside the demo and use public package exports. Run the gallery build to discover
 new files. They appear in filename order after the existing demos in `gallery.tsx`. Leave that
 list unchanged. The gallery reads component descriptions from the manifest.
+
+## Add a template
+
+Build the page in its own files, then add `<slug>.template.tsx` beside them. The slug becomes
+the deep link, so `tide-table.template.tsx` opens at `#example-tide-table`.
+
+```tsx
+import type { Template } from './gallery';
+import { TideTable } from './tide-table';
+
+export default {
+  name: 'Tide table',
+  order: 145,
+  fullWidth: true,
+  selector: 'TideTable DataTable SegmentedControl harbor high water low water',
+  useWhen: 'Find the next high water and compare it with the rest of the week.',
+  icon: 'M2 9q5-4 10 0t10 0 M2 15q5-4 10 0t10 0',
+  render: TideTable,
+} satisfies Template;
+```
+
+Import the rendered component by name from its own file. **Code examples** starts with that file
+and follows its local imports. Write `name` as a plain string that no other card uses. List the
+page's components and further search terms in `selector`. Use `onReset` to clear browser storage.
+
+Choose an `order` between the templates it belongs with. Equal numbers follow filename order, and
+templates without one come last. Existing numbers leave gaps, so keep them unchanged.
+
+Put instructions for trying and copying the page in `<slug>.template.md` instead of this guide.

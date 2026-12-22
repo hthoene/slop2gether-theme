@@ -1,5 +1,6 @@
 {
   "name": "OneTimeCodeField",
+  "aliases": ["OTP", "verification code", "one time password", "2FA"],
   "useWhen": "Type, paste or autofill a numeric or alphanumeric one-time code. Show how many digits or characters are left. Convert Arabic-Indic, Persian and full-width digits while preserving leading zeros and letter case. Use aria-disabled in React to lock entry while keeping focus and form submission.",
   "selector": ".s2g-one-time-code-field",
   "spec": "one-time-code-field.md"

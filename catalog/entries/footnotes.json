@@ -1,5 +1,6 @@
 {
   "name": "Footnotes",
+  "aliases": ["endnotes", "references", "annotations"],
   "useWhen": "Add sources and asides to an article and read them without losing your place.",
   "selector": ".s2g-footnotes",
   "spec": "footnotes.md"

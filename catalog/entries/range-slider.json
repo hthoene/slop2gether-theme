@@ -1,5 +1,6 @@
 {
   "name": "RangeSlider",
+  "aliases": ["dual thumb slider"],
   "useWhen": "Choose a numeric range on one scale with optional reference marks and minimum or maximum span limits. Read-only and aria-disabled limits stay focusable and submit with the form.",
   "selector": ".s2g-range-slider",
   "spec": "range-slider.md"

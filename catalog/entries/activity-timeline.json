@@ -1,5 +1,6 @@
 {
   "name": "ActivityTimeline",
+  "aliases": ["activity feed", "event log"],
   "useWhen": "Show timestamps, formatted titles, details and new activity labels. Choose the time zone and day heading level.",
   "selector": ".s2g-activity-timeline",
   "spec": "activity-timeline.md"

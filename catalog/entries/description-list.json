@@ -1,5 +1,6 @@
 {
   "name": "DescriptionList",
+  "aliases": ["definition list", "key value pairs"],
   "useWhen": "Show labeled values for one record or align short values such as opening hours and prices in a compact list.",
   "selector": ".s2g-description-list",
   "spec": "description-list.md"
