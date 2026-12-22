@@ -1,0 +1,6 @@
+{
+  "name": "CaptionEditor",
+  "useWhen": "Add subtitles, jump to a caption and edit its text and timing frame by frame.",
+  "selector": ".s2g-caption-editor",
+  "spec": "caption-editor.md"
+}
