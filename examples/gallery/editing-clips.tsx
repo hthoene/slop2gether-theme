@@ -34,6 +34,7 @@ export type Clip = {
   id: string;
   source: (typeof sources)[number];
   frames: number;
+  audioOffset: number;
   markers: TimelineMarker[];
   captions: CaptionCue[];
   title: string;
@@ -47,6 +48,7 @@ export const initialClips: Clip[] = sources.map((source, index) => ({
   source,
   title: source.title,
   frames: 6 * frameRate,
+  audioOffset: 0,
   markers: [],
   captions: [],
   monochrome: false,
@@ -101,6 +103,7 @@ export function splitClip(clips: Clip[], index: number, offset: number, id: stri
     ...clip,
     id,
     frames: clip.frames - offset,
+    audioOffset: clip.audioOffset + offset,
     captions: clip.captions
       .filter((cue) => cue.end > offset)
       .map((cue) => ({

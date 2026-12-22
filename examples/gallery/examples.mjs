@@ -97,6 +97,8 @@ if (import.meta.main) {
       'editing-downloads.tsx',
       'editing-history.tsx',
       'editing-markers.tsx',
+      'editing-playback.tsx',
+      'editing-soundtrack.tsx',
       'north-point.tsx',
       'kingfisher.tsx',
       'canal-portraits.tsx',

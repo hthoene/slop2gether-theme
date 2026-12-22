@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   Button,
   CaptionEditor,
@@ -27,6 +27,8 @@ import {
   type Clip,
 } from './editing-clips';
 import { CaptionDownloads } from './editing-downloads';
+import { usePlayback } from './editing-playback';
+import { audioTracks } from './editing-soundtrack';
 import { MarkerEditor } from './editing-markers';
 import { moveClips, removeClips, useClipHistory } from './editing-history';
 
@@ -119,17 +121,15 @@ function Transport({
 }
 
 export function EditingWorkspace() {
-  const root = useRef<HTMLDivElement>(null);
   const markerName = useRef<HTMLInputElement>(null);
   const serial = useRef(initialClips.length);
   const nextId = () => 'clip-' + serial.current++;
   const [panel, setPanel] = useState('clip');
-  const [playback, setPlayback] = useState<{ start: number; end: number }>();
-  const { present, setPresent, record, controls, focusUndo, events } = useClipHistory(() =>
-    setPlayback(undefined),
-  );
+  const { recordings, playing, pause, play, controls: mixer } = usePlayback();
+  const { present, setPresent, record, controls, focusUndo, events } = useClipHistory(pause);
   const { clips, position, selected, range, pending = [], insertIds } = present;
   const cut = useMemo(() => sequence(clips), [clips]);
+  const audio = useMemo(() => audioTracks(cut, recordings), [cut, recordings]);
   const { items, duration, remaining } = cut;
   const index = clipIndex(items, position);
   const current = items[index];
@@ -138,7 +138,7 @@ export function EditingWorkspace() {
 
   function seek(frame: number) {
     const time = Math.min(frame, duration - 1);
-    setPlayback(undefined);
+    pause();
     setPresent({
       ...present,
       pending: [],
@@ -148,7 +148,7 @@ export function EditingWorkspace() {
   }
 
   function select(sourceIds: string[]) {
-    setPlayback(undefined);
+    pause();
     if (insertIds) {
       setPresent({ ...present, insertIds: sourceIds });
       return;
@@ -306,7 +306,7 @@ export function EditingWorkspace() {
   }
 
   function selectClips(ids: string[]) {
-    setPlayback(undefined);
+    pause();
     const latest = items.find((clip) => clip.id === ids.at(-1));
     setPresent({
       ...present,
@@ -336,39 +336,21 @@ export function EditingWorkspace() {
     };
   }
 
-  function play(start: number, end: number) {
+  function preview(start: number, end: number) {
     seek(start);
-    setPlayback({ start, end });
+    play(cut, start, end, (frame) => {
+      const id = items[clipIndex(items, frame)].id;
+      setPresent((state) => ({ ...state, pending: [], position: frame, selected: [id] }));
+    });
   }
 
   function toggle() {
-    if (playback) setPlayback(undefined);
-    else play(position === duration - 1 ? 0 : position, duration);
+    if (playing) pause();
+    else preview(position === duration - 1 ? 0 : position, duration);
   }
 
-  useEffect(() => {
-    if (!playback) return;
-    const { start, end } = playback;
-    const origin = performance.now();
-    let previous = start;
-    const timer = window.setInterval(() => {
-      if (root.current?.closest('[hidden]') || document.hidden) {
-        setPlayback(undefined);
-        return;
-      }
-      const elapsed = Math.floor(((performance.now() - origin) * frameRate) / 1000);
-      if (start + elapsed >= end) setPlayback(undefined);
-      const next = Math.min(start + elapsed, end - 1);
-      if (next === previous) return;
-      const id = items[clipIndex(items, next)].id;
-      previous = next;
-      setPresent((state) => ({ ...state, pending: [], position: next, selected: [id] }));
-    }, 1000 / frameRate);
-    return () => window.clearInterval(timer);
-  }, [items, playback, setPresent]);
-
   return (
-    <Stack ref={root} className="cut-project" {...events}>
+    <Stack className="cut-project" {...events}>
       <style>{styles}</style>
       <Stack direction="row" justify="space-between">
         <Typography as="h3" variant="heading">
@@ -376,7 +358,8 @@ export function EditingWorkspace() {
         </Typography>
         <Typography variant="caption">
           {items.length} {items.length === 1 ? 'clip' : 'clips'} ·{' '}
-          {formatTimecode(duration, frameRate)} · {frameRate} fps · Silent
+          {formatTimecode(duration, frameRate)} · {frameRate} fps ·{' '}
+          {current ? '2 audio tracks' : 'No audio'}
         </Typography>
       </Stack>
       <div className="cut-layout" data-empty={!current}>
@@ -389,7 +372,7 @@ export function EditingWorkspace() {
             ]}
             value={insertIds ? 'insert' : 'edit'}
             onValueChange={(mode) => {
-              setPlayback(undefined);
+              pause();
               setPresent({ ...present, insertIds: mode === 'insert' ? [] : undefined });
             }}
           />
@@ -429,7 +412,7 @@ export function EditingWorkspace() {
                 frame={position}
                 frameRate={frameRate}
                 maxFrame={duration - 1}
-                onFocus={() => setPlayback(undefined)}
+                onFocus={pause}
                 onFrameChange={seek}
               />
               <Transport
@@ -439,11 +422,14 @@ export function EditingWorkspace() {
                 remove={remove}
                 selectedCount={selected.length}
                 canSplit={position > current.start}
-                playing={!!playback}
+                playing={playing}
                 navigate={(next) => seek(items[next].start)}
                 toggle={toggle}
-                playRange={() => play(range.start, range.end)}
+                playRange={() => preview(range.start, range.end)}
               />
+            </Stack>
+            <Stack className="cut-mix" gap="small">
+              {mixer}
             </Stack>
             <Stack className="cut-properties" gap="small">
               <SegmentedControl
@@ -454,7 +440,7 @@ export function EditingWorkspace() {
                   { value: 'captions', label: 'Captions' },
                 ]}
                 onValueChange={(value) => {
-                  setPlayback(undefined);
+                  pause();
                   setPanel(value);
                 }}
               />
@@ -467,7 +453,7 @@ export function EditingWorkspace() {
                     duration={duration}
                     frameRate={frameRate}
                     cuts={items.map((item) => item.start)}
-                    onFocus={() => setPlayback(undefined)}
+                    onFocus={pause}
                     onSeek={seek}
                     onAdd={(start, end) =>
                       changeCaption(
@@ -496,7 +482,7 @@ export function EditingWorkspace() {
                   current={current}
                   remaining={remaining}
                   trim={trim}
-                  pause={() => setPlayback(undefined)}
+                  pause={pause}
                   earlier={step(-1)}
                   later={step(1)}
                   clips={selectedClips}
@@ -509,19 +495,22 @@ export function EditingWorkspace() {
                 zoomable
                 markers={cut.markers}
                 label="Ink on Water sequence"
-                tracks={tracks(cut, trim, {
-                  selectedIds: selected,
-                  onSelectionChange: selectClips,
-                  onMove: move,
-                })}
+                tracks={[
+                  ...tracks(cut, trim, {
+                    selectedIds: selected,
+                    onSelectionChange: selectClips,
+                    onMove: move,
+                  }),
+                  ...audio,
+                ]}
                 formatTime={timelineTime}
                 position={position}
                 selection={range}
                 duration={duration}
-                onPointerDownCapture={() => setPlayback(undefined)}
+                onPointerDownCapture={pause}
                 onPositionChange={seek}
                 onSelectionChange={(value) => {
-                  setPlayback(undefined);
+                  pause();
                   setPresent({ ...present, range: value });
                 }}
                 onKeyDown={(event) => {
@@ -549,7 +538,7 @@ export function EditingWorkspace() {
                 input={markerName}
                 marker={cut.markers.find((marker) => marker.position === position)}
                 position={position}
-                pause={() => setPlayback(undefined)}
+                pause={pause}
                 change={changeMarker}
               />
             </Stack>
@@ -576,7 +565,7 @@ const styles = `
     display: grid;
     gap: var(--s2g-space-4);
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "viewer" "history" "timeline" "properties" "media";
+    grid-template-areas: "viewer" "mix" "history" "timeline" "properties" "media";
     align-items: start;
   }
 
@@ -593,6 +582,14 @@ const styles = `
   @container cut (width >= 40rem) {
     .cut-properties:has(.s2g-caption-editor) {
       min-block-size: calc(17rem + 8 * var(--s2g-control-height));
+    }
+  }
+  .cut-mix { grid-area: mix; }
+  @container cut (width >= 72rem) {
+    .cut-mix .s2g-audio-mixer {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s2g-space-4);
     }
   }
   .cut-timeline { grid-area: timeline; }
@@ -629,15 +626,19 @@ const styles = `
     .cut-viewer { align-self: center; }
     .cut-layout {
       grid-template-columns: minmax(0, 1fr) 18rem;
-      grid-template-areas: "viewer properties" "history properties" "timeline timeline" "media media";
+      grid-template-areas: "viewer properties" "history properties" "mix mix" "timeline timeline" "media media";
     }
   }
 
   @container cut (width >= 62rem) {
     .cut-layout {
       grid-template-columns: 18.5rem minmax(0, 1fr) 17rem;
-      grid-template-areas: "media viewer properties" "history viewer properties" "timeline timeline timeline";
-      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "media viewer properties"
+        "history viewer properties"
+        "mix mix mix"
+        "timeline timeline timeline";
+      grid-template-rows: auto 1fr auto auto;
     }
     .cut-media:not(:has(> .s2g-button)) + .s2g-edit-history ol {
       block-size: calc(3 * var(--s2g-control-height) + var(--s2g-space-3));
