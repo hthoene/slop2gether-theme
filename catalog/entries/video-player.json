@@ -1,0 +1,7 @@
+{
+  "name": "VideoPlayer",
+  "aliases": ["film", "movie", "media player", "subtitles", "WebVTT", "video chapters"],
+  "useWhen": "Play a video in the page with captions in several languages, chapters, speed and full screen by mouse, keyboard or touch.",
+  "selector": ".s2g-video-player",
+  "spec": "video-player.md"
+}
