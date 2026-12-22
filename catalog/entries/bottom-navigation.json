@@ -1,5 +1,6 @@
 {
   "name": "BottomNavigation",
+  "aliases": ["tab bar", "bottom tabs", "mobile navigation"],
   "useWhen": "Switch between three to five main routes in a mobile app with labelled icons at the bottom of the screen.",
   "selector": ".s2g-bottom-navigation",
   "spec": "bottom-navigation.md"

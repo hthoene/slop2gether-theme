@@ -1,5 +1,6 @@
 {
   "name": "LapTimes",
+  "aliases": ["stopwatch"],
   "useWhen": "Show lap times and cumulative totals, with optional differences from a target lap time.",
   "selector": ".s2g-lap-times",
   "spec": "lap-times.md"

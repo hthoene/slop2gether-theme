@@ -1,5 +1,6 @@
 {
   "name": "PlaybackQueue",
+  "aliases": ["playlist"],
   "useWhen": "Show the current track and upcoming audio together. Play, remove or reorder the next tracks by touch or keyboard without interrupting playback.",
   "selector": ".s2g-playback-queue",
   "spec": "playback-queue.md"

@@ -1,5 +1,6 @@
 {
   "name": "AvatarGroup",
+  "aliases": ["avatar stack"],
   "useWhen": "Show members with availability labels. Open the count to search remaining members by name or team, combine words across both fields or ignore accents. Lock the list with aria-disabled without losing the search.",
   "selector": ".s2g-avatar-group",
   "spec": "avatar-group.md"

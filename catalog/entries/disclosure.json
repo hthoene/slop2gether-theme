@@ -1,5 +1,6 @@
 {
   "name": "Disclosure",
+  "aliases": ["collapsible panel"],
   "useWhen": "Toggle a section independently while keeping drafts and flagging unsaved changes and form errors. Lock the heading with aria-disabled while keeping it focusable.",
   "selector": ".s2g-disclosure",
   "spec": "disclosure.md"

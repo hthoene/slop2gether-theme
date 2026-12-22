@@ -1,5 +1,6 @@
 {
   "name": "TreeView",
+  "aliases": ["file tree", "folder tree"],
   "useWhen": "Search by name or path, or type a prefix to focus a visible item. Optionally ignore accents in both interactions. Highlight matches, jump between results and show counts. Open sibling branches, jump to the selection or restore a view while keeping focus on a visible ancestor. Keep the selection read-only while browsing or disable the tree to lock open branches and search as well.",
   "selector": ".s2g-tree-view",
   "spec": "tree-view.md"

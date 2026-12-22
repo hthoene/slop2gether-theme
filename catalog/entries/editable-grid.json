@@ -1,5 +1,6 @@
 {
   "name": "EditableGrid",
+  "aliases": ["spreadsheet", "cell editor"],
   "useWhen": "Edit spreadsheet cells, copy and paste ranges or fill down from the top row of a selection.",
   "selector": ".s2g-editable-grid",
   "spec": "editable-grid.md"

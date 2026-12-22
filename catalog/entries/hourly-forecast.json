@@ -1,5 +1,6 @@
 {
   "name": "HourlyForecast",
+  "aliases": ["weather chart"],
   "useWhen": "Compare hourly rain chances, temperature and wind with sunrise and sunset in a weather forecast.",
   "selector": ".s2g-hourly-forecast",
   "spec": "hourly-forecast.md"

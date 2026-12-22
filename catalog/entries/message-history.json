@@ -1,5 +1,6 @@
 {
   "name": "MessageHistory",
+  "aliases": ["chat bubbles", "conversation"],
   "useWhen": "Read a chat as messages arrive, react or reply to a message and jump to a quoted original, search result, first unread or latest message.",
   "selector": ".s2g-message-history",
   "spec": "message-history.md"

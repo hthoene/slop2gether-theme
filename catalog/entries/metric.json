@@ -1,5 +1,6 @@
 {
   "name": "Metric",
+  "aliases": ["statistic", "kpi"],
   "useWhen": "Show a figure with a comparison or a message for missing values and empty strings.",
   "selector": ".s2g-metric",
   "spec": "metric.md"

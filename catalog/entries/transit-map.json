@@ -1,5 +1,6 @@
 {
   "name": "TransitMap",
+  "aliases": ["subway map", "metro map", "route map"],
   "useWhen": "Choose a stop or trace a journey and its transfers on a schematic transit network.",
   "selector": ".s2g-transit-map",
   "spec": "transit-map.md"

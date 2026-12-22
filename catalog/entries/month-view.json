@@ -1,5 +1,6 @@
 {
   "name": "MonthView",
+  "aliases": ["event calendar"],
   "useWhen": "Scan a month of appointments by date and start time and open any event directly.",
   "selector": ".s2g-month-view",
   "spec": "month-view.md"

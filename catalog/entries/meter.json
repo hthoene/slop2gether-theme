@@ -1,5 +1,6 @@
 {
   "name": "Meter",
+  "aliases": ["gauge"],
   "useWhen": "Show a measurement on a known scale with optional distance to a threshold and status below, within or above a target range.",
   "selector": ".s2g-meter",
   "spec": "meter.md"

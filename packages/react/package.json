@@ -7,58 +7,18 @@
   "sideEffects": false,
   "files": [
     "dist/*.js",
-    "dist/*.d.ts"
+    "dist/*.d.ts",
+    "dist/public/*.js",
+    "dist/public/*.d.ts"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./index": null,
-    "./combobox-options": null,
-    "./field-popup": null,
-    "./message-mentions": null,
-    "./control": null,
-    "./hour-grid": null,
-    "./document-drag": null,
-    "./grid-clipboard": null,
-    "./dialog-viewport": null,
-    "./menu-bar-context": null,
-    "./command-menu": null,
-    "./menu-position": null,
-    "./slider-marks": null,
-    "./tree-expansion": null,
-    "./typeahead": null,
-    "./shortcut-hint": null,
-    "./field-messages": null,
-    "./field-reveal": null,
-    "./character-count": null,
-    "./tag-paste": null,
-    "./filter-disclosure": null,
-    "./field-actions": null,
-    "./range-actions": null,
-    "./layer-icon": null,
-    "./layer-stack": null,
-    "./canvas-guides": null,
-    "./rich-text-actions": null,
-    "./canvas-view": null,
-    "./rich-text-commands": null,
-    "./rich-text-dock": null,
-    "./rich-text-link": null,
-    "./rich-text-paste": null,
-    "./rich-text-ranges": null,
-    "./rich-text-schema": null,
-    "./node-canvas": null,
-    "./node-drag": null,
-    "./node-graph": null,
-    "./node-list": null,
-    "./node-wires": null,
-    "./place-groups": null,
-    "./place-list": null,
-    "./place-markers": null,
     "./*": {
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
+      "types": "./dist/public/*.d.ts",
+      "import": "./dist/public/*.js"
     }
   },
   "scripts": {

@@ -2,4 +2,5 @@ package-lock.json
 vendor/
 dist/
 coverage/
+/catalog/manifest.json
 /packages/theme/catalog/

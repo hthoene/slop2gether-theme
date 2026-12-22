@@ -1,5 +1,6 @@
 {
   "name": "TagInput",
+  "aliases": ["chip input"],
   "useWhen": "Add, edit or remove tags with per-tag errors, hidden error counts, shortcuts to the first error and matching duplicate tag, a focusable editing lock with aria-disabled, read-only mode, case-insensitive duplicate checks, limits, an optional tag counter with or without a limit, paste separators, feedback and undo for the last pasted list.",
   "selector": ".s2g-tag-input",
   "spec": "tag-input.md"

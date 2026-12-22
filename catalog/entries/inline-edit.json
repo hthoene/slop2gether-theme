@@ -1,5 +1,6 @@
 {
   "name": "InlineEdit",
+  "aliases": ["click to edit"],
   "useWhen": "Edit a single line or multiline text with paragraphs in place. Show a localized label for an empty saved value. Use an optional character limit and count. Save or cancel with buttons or keyboard shortcuts. Explain a temporary save restriction while editing stays available. Keep open drafts in read-only mode or lock editing with aria-disabled to keep actions focusable.",
   "selector": ".s2g-inline-edit",
   "spec": "inline-edit.md"
