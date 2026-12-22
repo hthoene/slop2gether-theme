@@ -1,10 +1,12 @@
-import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { globSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 import ts from 'typescript';
 import { readExamples } from '../../packages/theme/bin/search.mjs';
 import { stylesheetImports } from '../../packages/theme/bin/stylesheet-imports.mjs';
 import { componentTokens } from '../../packages/theme/bin/tokens.mjs';
 import { components } from '../../tools/components.mjs';
+import { reviewedFile } from '../../tools/notices.mjs';
+import media from './media.json' with { type: 'json' };
 
 const selectors = new Map(components.map(({ selector, name }) => [selector, name]));
 const suffix = '.example.tsx';
@@ -199,16 +201,7 @@ if (import.meta.main) {
     join(import.meta.dirname, '../../packages/theme/fonts/MonaSans.woff2'),
     'base64',
   );
-  const cropPhotos = {};
-  for (const folder of ['apollo', 'earthrise']) {
-    const directory = join(import.meta.dirname, folder);
-    cpSync(directory, join(dist, folder), { recursive: true });
-    for (const file of readdirSync(directory).filter((name) => name.endsWith('.jpg'))) {
-      const data = readFileSync(join(directory, file), 'base64');
-      cropPhotos[`${folder}/${file}`] = `data:image/jpeg;base64,${data}`;
-    }
-  }
-  cpSync(join(import.meta.dirname, 'last-car.mp3'), join(dist, 'last-car.mp3'));
+  const cropPhotos = copyMedia(dist);
   writeFileSync(
     join(dist, 'examples.ts'),
     [
@@ -221,4 +214,34 @@ if (import.meta.main) {
       '',
     ].join('\n'),
   );
+}
+
+function copyMedia(dist) {
+  const cropPhotos = {};
+  const files = globSync('**/*', {
+    cwd: import.meta.dirname,
+    exclude: ['node_modules'],
+    withFileTypes: true,
+  });
+  for (const file of files) {
+    if (!file.isFile() || /\.(?:tsx?|mjs|css|html|json|md)$/.test(file.name)) continue;
+    const path = join(file.parentPath, file.name);
+    const name = relative(import.meta.dirname, path)
+      .split(sep)
+      .join('/');
+    if (name.startsWith('dist/') && /\.(?:js|txt|woff2)$/.test(name)) continue;
+    if (!Object.hasOwn(media, name.replace(/^dist\//, ''))) {
+      throw new Error(`Unreviewed gallery file: ${name}`);
+    }
+  }
+  for (const name of Object.keys(media).sort()) {
+    const data = reviewedFile(join(import.meta.dirname, name), media[name].sha256);
+    const target = join(dist, name);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, data);
+    if (name.endsWith('.jpg')) {
+      cropPhotos[name] = `data:image/jpeg;base64,${data.toString('base64')}`;
+    }
+  }
+  return cropPhotos;
 }

@@ -1,0 +1,37 @@
+{
+  "apollo/aldrin.jpg": {
+    "credit": "Apollo 11, Edwin Aldrin with the solar wind experiment — NASA/JSC",
+    "source": "https://science.nasa.gov/resource/apollo-11-mission-image-astronaut-edwin-aldrin/",
+    "sha256": "2551b732fff78188516a2002cf9ca50bc2eebc46410ddaacfcaa29cda4dc8da5"
+  },
+  "apollo/bootprint.jpg": {
+    "credit": "Apollo 11, AS11-40-5878 — NASA/Edwin \"Buzz\" Aldrin",
+    "source": "https://science.nasa.gov/resource/apollo-11-bootprint/",
+    "sha256": "58083d8aac7ccd2e007b0ebd48abf3d2ff3121ebc709f25f8f705f8680f12767"
+  },
+  "apollo/eagle.jpg": {
+    "credit": "Apollo 11, AS11-40-5924 — courtesy NASA History Division",
+    "source": "https://science.nasa.gov/earth/earth-observatory/apollo-11-landing-site-39408/",
+    "sha256": "a2d152b29d731810de110c25767a3e23f951d8c7741daccf4230ff70c21b9414"
+  },
+  "apollo/horizon.jpg": {
+    "credit": "Apollo 11, Earth on the horizon — NASA/JSC",
+    "source": "https://science.nasa.gov/resource/apollo-11-mission-image-view-of-moon-limb-with-earth-on-the-horizon/",
+    "sha256": "0218ca4095a0cbbe14affa3b0bdda3d32d3b4b67a0f6cacef086cf8572194c46"
+  },
+  "earthrise/apollo8.jpg": {
+    "credit": "Apollo 8, Earthrise, AS08-14-2383 — Bill Anders / NASA",
+    "source": "https://www.nasa.gov/image-article/apollo-8-earthrise/",
+    "sha256": "a76a9bcc1c98cacdbf622084a9c5c7b9cb81f137a61c1dbcbdab816ad476ef70"
+  },
+  "earthrise/first-frame.jpg": {
+    "credit": "Apollo 8, AS08-13-2329 — Bill Anders / NASA",
+    "source": "https://science.nasa.gov/earth/earth-observatory/earthrise-revisited-82693/",
+    "sha256": "815a5a7df15fd5971ad532df81d64b082ffd2d71932106bbbbaac80e47e52eed"
+  },
+  "last-car.mp3": {
+    "credit": "Original Night Tram demo score. The names in the player are fictional.",
+    "source": "Synthesized for this project from sine waves and harmonics, without external samples.",
+    "sha256": "4bd2760aeeff8688cbac52d60536c94428e9c91759523a9e25a025826b1013b9"
+  }
+}

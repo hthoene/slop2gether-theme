@@ -6,3 +6,4 @@ coverage/
 /packages/react/src/index.ts
 /packages/theme/index.css
 /packages/theme/catalog/
+/packages/theme/THIRD_PARTY_NOTICES.txt
