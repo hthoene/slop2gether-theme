@@ -1,5 +1,6 @@
 {
   "name": "SeatMap",
+  "aliases": ["seating plan"],
   "useWhen": "Choose numbered theater seats, locate wheelchair spaces and companion seats, and compare row prices.",
   "selector": ".s2g-seat-map",
   "spec": "seat-map.md"

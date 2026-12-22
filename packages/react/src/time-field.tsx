@@ -48,6 +48,17 @@ function ClockIcon() {
   );
 }
 
+/** Keeps one object with the latest fields, so inline objects never reconnect an open picker. */
+function useLatestFields<T extends object>(fields?: T) {
+  const latest = useRef<Partial<T>>({});
+  useEffect(() => {
+    const target = latest.current;
+    for (const key of Object.keys(target) as (keyof T)[]) delete target[key];
+    Object.assign(target, fields);
+  }, [fields]);
+  return latest;
+}
+
 function useTimeField(field: TimeFieldProps) {
   const {
     presets,
@@ -67,6 +78,8 @@ function useTimeField(field: TimeFieldProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const pickerCallbacks = useRef({ getEmptyPickerTime, getPickerPreview, disabledReason });
+  const labels = useLatestFields(pickerLabels);
+  const messages = useLatestFields(validationMessages);
   const hasPreview = Boolean(getPickerPreview);
   const hasReasons = Boolean(disabledReason);
   useEffect(() => {
@@ -85,8 +98,8 @@ function useTimeField(field: TimeFieldProps) {
       trigger.current!,
       picker,
       track ? setDraft : undefined,
-      pickerLabels,
-      validationMessages,
+      labels.current,
+      messages.current,
       () => pickerCallbacks.current.getEmptyPickerTime?.(),
       hasPreview ? (time) => pickerCallbacks.current.getPickerPreview?.(time) ?? '' : undefined,
       hasReasons ? (block) => pickerCallbacks.current.disabledReason?.(block) : undefined,
@@ -103,10 +116,13 @@ function useTimeField(field: TimeFieldProps) {
     hasReasons,
     track,
     hasPreview,
-    pickerLabels,
-    validationMessages,
+    labels,
+    messages,
   ]);
-  useEffect(() => validateTime(input.current!), [value, validationError, disabledReason]);
+  useEffect(
+    () => validateTime(input.current!),
+    [value, validationError, validationMessages, disabledReason],
+  );
 
   function choose(value: string) {
     if (panel.current!.matches(':popover-open')) panel.current!.hidePopover();

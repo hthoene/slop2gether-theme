@@ -1,5 +1,6 @@
 {
   "name": "SignatureField",
+  "aliases": ["signature pad", "sign here", "e-signature"],
   "useWhen": "Collect a signature on screen by finger, pen or mouse, or as a typed name, for a handover, consent or receipt.",
   "selector": ".s2g-signature-field",
   "spec": "signature-field.md"

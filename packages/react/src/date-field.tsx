@@ -110,12 +110,18 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       rangeConflict,
       rangeLimitMessages,
       dayCount,
+      validationMessages,
+      isDateDisabled,
+      disabledReason,
+      dayMarker,
     };
     const calendar = useRef(options);
     useImperativeHandle(ref, () => input.current!, []);
+    // Reads the latest props, so inline callbacks and objects never close an open calendar.
+    const isBlocked = (date: string) => calendar.current.isDateDisabled?.(date) ?? false;
     useEffect(
       () =>
-        connectDateField(input.current!, pickerLabel, isDateDisabled, {
+        connectDateField(input.current!, pickerLabel, isBlocked, {
           getEmptyFocusDate: () => calendar.current.getEmptyFocusDate?.(),
           getRange: () => calendar.current.getRange?.(),
           getRangePreview: previewEnabled
@@ -130,11 +136,17 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
           get dayCount() {
             return calendar.current.dayCount;
           },
-          validationMessages,
+          get validationMessages() {
+            return calendar.current.validationMessages;
+          },
+          get disabledReason() {
+            return calendar.current.disabledReason;
+          },
+          get dayMarker() {
+            return calendar.current.dayMarker;
+          },
           closeLabel,
           todayLabel,
-          disabledReason,
-          dayMarker,
           showEventList,
           weekStartsOn,
           showWeekNumbers,
@@ -143,13 +155,9 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
         pickerLabel,
         previewEnabled,
         closeLabel,
-        validationMessages,
         props.lang,
         props.form,
-        isDateDisabled,
         todayLabel,
-        disabledReason,
-        dayMarker,
         showEventList,
         weekStartsOn,
         showWeekNumbers,

@@ -1,5 +1,6 @@
 {
   "name": "GanttChart",
+  "aliases": ["project timeline", "project schedule"],
   "useWhen": "Plan project tasks and milestones on a shared timeline, adjust dates or durations and compare and resolve dependency conflicts in one step.",
   "selector": ".s2g-gantt-chart",
   "spec": "gantt-chart.md"

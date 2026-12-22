@@ -1,5 +1,6 @@
 {
   "name": "KanbanBoard",
+  "aliases": ["task board"],
   "useWhen": "Group tasks by stage, add or edit cards and reorder them within or between columns by drag and drop, touch or keyboard.",
   "selector": ".s2g-kanban-board",
   "spec": "kanban-board.md"

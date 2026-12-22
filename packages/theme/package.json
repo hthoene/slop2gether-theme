@@ -10,7 +10,6 @@
   },
   "files": [
     "bin/*.mjs",
-    "bin/component-aliases.json",
     "*.css",
     "fonts/*",
     "THIRD_PARTY_NOTICES.txt",

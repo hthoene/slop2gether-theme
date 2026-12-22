@@ -10,6 +10,7 @@ import media from './media.json' with { type: 'json' };
 
 const selectors = new Map(components.map(({ selector, name }) => [selector, name]));
 const suffix = '.example.tsx';
+const templateSuffix = '.template.tsx';
 
 export function exampleNames() {
   return readdirSync(import.meta.dirname, { withFileTypes: true })
@@ -18,28 +19,38 @@ export function exampleNames() {
     .sort();
 }
 
-function checkTemplateCards(templates) {
-  const file = join(import.meta.dirname, 'gallery.tsx');
-  const source = readFileSync(file, 'utf8');
-  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
-  const cards = tree.statements
-    .filter(ts.isVariableStatement)
-    .flatMap((statement) => statement.declarationList.declarations)
-    .find(({ name }) => name.getText(tree) === 'templateCards')?.initializer;
-  if (!cards || !ts.isArrayLiteralExpression(cards)) {
-    throw new Error('Expected a templateCards array in gallery.tsx.');
-  }
-  const missing = [];
-  for (const card of cards.elements) {
-    const name = card.properties?.find(
-      (field) => ts.isPropertyAssignment(field) && field.name.text === 'name',
-    )?.initializer;
-    if (!name || !ts.isStringLiteral(name)) {
-      throw new Error('Expected a literal name for each template card in gallery.tsx.');
-    }
-    if (!Object.hasOwn(templates, name.text)) missing.push(name.text);
-  }
-  if (missing.length) throw new Error(`Missing gallery template sources: ${missing.join(', ')}.`);
+function templateFiles() {
+  return readdirSync(import.meta.dirname)
+    .filter((file) => file.endsWith(templateSuffix))
+    .sort();
+}
+
+function readTemplate(file) {
+  const path = join(import.meta.dirname, file);
+  const tree = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest);
+  let details = tree.statements.find(ts.isExportAssignment)?.expression;
+  if (details && ts.isSatisfiesExpression(details)) details = details.expression;
+  const field = (name) =>
+    details?.properties?.find((item) => ts.isPropertyAssignment(item) && item.name.text === name)
+      ?.initializer;
+  const name = field('name');
+  if (!name || !ts.isStringLiteral(name)) throw new Error(`Expected a literal name in ${file}.`);
+
+  // Start the code view at the module that provides the rendered component.
+  const rendered = new Set();
+  (function visit(node) {
+    if (!node) return;
+    if (ts.isIdentifier(node)) rendered.add(node.text);
+    ts.forEachChild(node, visit);
+  })(field('render'));
+  const entry = tree.statements.find(
+    (statement) =>
+      ts.isImportDeclaration(statement) &&
+      statement.moduleSpecifier.text.startsWith('./') &&
+      statement.importClause?.namedBindings?.elements?.some((item) => rendered.has(item.name.text)),
+  )?.moduleSpecifier.text;
+  if (!entry) throw new Error(`Render a component imported from its own file in ${file}.`);
+  return { name: name.text, entry: `${entry}.tsx` };
 }
 
 function galleryPath(file) {
@@ -129,55 +140,16 @@ if (import.meta.main) {
       }
     }
   }
-  const templates = {
-    'Presentation editor': 'presentation-editor.tsx',
-    'Poster editor': 'poster-editor.tsx',
-    'Writing app': 'writing-app.tsx',
-    'Workshop workbook': 'workshop-workbook.tsx',
-    'Workspace settings': 'settings-page.tsx',
-    'Website homepage': 'website-homepage.tsx',
-    'Portfolio page': 'portfolio-page.tsx',
-    'Activity history': 'activity-history.tsx',
-    'Benchmark comparison': 'benchmark-comparison.tsx',
-    'Calendar app': 'calendar-app.tsx',
-    'Editing workspace': 'editing-workspace.tsx',
-    'Event website': 'event-website.tsx',
-    'File manager': 'file-manager.tsx',
-    'File upload': 'file-upload.tsx',
-    'Interrupted save': 'interrupted-save.tsx',
-    'Keyboard shortcuts': 'keyboard-shortcuts.tsx',
-    'List and detail': 'list-detail.tsx',
-    'Magazine feature': 'magazine-feature.tsx',
-    'Metrics dashboard': 'metrics-dashboard.tsx',
-    'Mobile address book': 'mobile-address-book.tsx',
-    'Mobile bill splitter': 'mobile-bill-splitter.tsx',
-    'Mobile document scanner': 'mobile-document-scanner.tsx',
-    'Mobile instrument handover': 'mobile-handover.tsx',
-    'Mobile inbox': 'mobile-inbox.tsx',
-    'Mobile messenger': 'mobile-messenger.tsx',
-    'Mobile audio player': 'mobile-audio-player.tsx',
-    'Mobile photo editor': 'mobile-photo-editor.tsx',
-    'Mobile reader': 'mobile-reader.tsx',
-    'Mobile stopwatch': 'mobile-stopwatch.tsx',
-    'Mobile transit planner': 'mobile-transit.tsx',
-    'Mobile weather': 'mobile-weather.tsx',
-    'Mobile world clock': 'mobile-world-clock.tsx',
-    'Multi-step form': 'multi-step-form.tsx',
-    'Notification inbox': 'notification-inbox.tsx',
-    'Online shop': 'online-shop.tsx',
-    'Online handbook': 'sash-handbook.tsx',
-    'Page not found': 'page-not-found.tsx',
-    'Magazine recipe': 'magazine-recipe.tsx',
-    'Reedbank Pool': 'reedbank-pool.tsx',
-    'Searchable list': 'searchable-list.tsx',
-    'Sign-in form': 'sign-in-form.tsx',
-    'Team invitations': 'team-invitations.tsx',
-    'Theater seating': 'theater.tsx',
-  };
-  checkTemplateCards(templates);
-  for (const [name, entry] of Object.entries(templates)) {
+  const templates = templateFiles();
+  const templateEntries = templates.map((file, index) => {
+    const { name, entry } = readTemplate(file);
+    if (Object.hasOwn(examples, name))
+      throw new Error(`Duplicate gallery name ${name} in ${file}.`);
     examples[name] = templateExample(entry);
-  }
+    const id = 'example-' + file.slice(0, -templateSuffix.length);
+    imports.push(`import template${index} from ${JSON.stringify('../' + file.slice(0, -4))};`);
+    return `{ ...template${index}, id: ${JSON.stringify(id)} }`;
+  });
   const dist = join(import.meta.dirname, 'dist');
   mkdirSync(dist, { recursive: true });
   // A file URL taints the export canvas when the gallery is opened directly from disk.
@@ -194,6 +166,7 @@ if (import.meta.main) {
       `export const posterFont = 'data:font/woff2;base64,${font}';`,
       `export const cropPhotos: Record<string, string> = ${JSON.stringify(cropPhotos)};`,
       `export const extraExamples: Record<string, Example> = { ${entries.join(', ')} };`,
+      `export const templateExamples = [${templateEntries.join(', ')}];`,
       `export const catalogExamples = ${JSON.stringify(examples)};`,
       '',
     ].join('\n'),

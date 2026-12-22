@@ -4,6 +4,7 @@ coverage/
 *.tgz
 /catalog/manifest.json
 /packages/react/src/index.ts
+/packages/react/src/public/
 /packages/theme/index.css
 /packages/theme/catalog/
 /packages/theme/THIRD_PARTY_NOTICES.txt

@@ -22,6 +22,9 @@ The width menu caps each card at the chosen width. Cards shrink further when spa
 Reset all restores every example, including hidden ones. Reloading also clears the gallery
 settings except favorites.
 
+The sections below cover selected templates. For every template, **Code examples** shows all
+TypeScript files to copy together.
+
 ## Workspace settings template
 
 Choose **Templates** or open `#example-workspace-settings`. Edit **Profile** and **Alerts**,
@@ -44,12 +47,14 @@ the calendar times in UTC. On a standalone page use `h1` for the print and `h2` 
 ## Online shop template
 
 Choose **Templates** or open `#example-online-shop`. Compare six brooms on one scale, choose a
-head and handle, then change your basket and place a sample order. The basket and details stay
-in memory until you reset or reload. No payment details are requested and nothing is sent.
+head and handle, then change your basket and place a sample order. The basket and
+delivery details stay on this device, in the browser's local storage, until you order or reset.
+A reload drops products and options that are no longer available and says so. Without storage
+access the shop works in memory. No payment details are requested and nothing is sent.
 
 Copy [OnlineShop](online-shop.tsx) and the `shop-*` files it imports into your themed React app.
 Render `<OnlineShop />` for a standalone page. Replace the products, stock and delivery rules in
-[shop-brooms](shop-brooms.ts) and the generated drawings in [shop-drawings](shop-drawings.ts).
+[shop-brooms](shop-brooms.ts) and the generated drawings in [shop-drawings](shop-drawings.ts). Rename the storage key in [shop-storage](shop-storage.ts).
 A real shop must check prices and stock on the server and place the order there.
 
 ## Magazine feature template
@@ -79,8 +84,8 @@ In **Crop**, rotate the photo, choose a ratio and zoom in.
 Drag the image or use the sliders to position it. **Reset** affects only the crop and rotation or the
 selected adjustment. **Compare** shows the original beside the combined edit. Choose **Edit**
 to return to the same tool. **Save PNG** downloads the edited crop at source resolution
-in either view. The original stays unchanged. The library and filmstrip show each edit until
-reset or reload.
+while editing or in **Before & after**. The original stays unchanged. The library and filmstrip
+show each edit until reset or reload.
 
 Copy [MobilePhotoEditor](mobile-photo-editor.tsx), [lunar-proofs](lunar-proofs.tsx),
 [photo-tools](photo-tools.tsx), [photo-histogram](photo-histogram.tsx) and
@@ -322,19 +327,48 @@ to see the same states without transitions. To adjust the timing locally, overri
 ## Add a demo
 
 Create `<Name>.example.tsx` here using the exact component name from
-[its catalog entry](../../AGENTS.md#add-a-component). For example, a new `Rating` entry could use
-`Rating.example.tsx` with this default export alongside its demo function.
+[its catalog entry](../../AGENTS.md#add-a-component). For example, the `Rating` entry uses
+[Rating.example.tsx](Rating.example.tsx) with this default export alongside its demo function.
 
 ```tsx
 import type { Example } from './gallery';
 
 export default {
-  group: 'Fields',
+  group: 'Choices',
   render: RatingDemo,
-  icon: 'M12 3l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z',
+  icon: 'M12 2 15 8.5 22 9.5 17 14.5 18.2 21.5 12 18.2 5.8 21.5 7 14.5 2 9.5 9 8.5Z',
 } satisfies Example;
 ```
 
 Keep state inside the demo and use public package exports. Run the gallery build to discover
 new files. They appear in filename order after the existing demos in `gallery.tsx`. Leave that
 list unchanged. The gallery reads component descriptions from the manifest.
+
+## Add a template
+
+Build the page in its own files, then add `<slug>.template.tsx` beside them. The slug becomes
+the deep link, so `tide-table.template.tsx` opens at `#example-tide-table`.
+
+```tsx
+import type { Template } from './gallery';
+import { TideTable } from './tide-table';
+
+export default {
+  name: 'Tide table',
+  order: 145,
+  fullWidth: true,
+  selector: 'TideTable DataTable SegmentedControl harbor high water low water',
+  useWhen: 'Find the next high water and compare it with the rest of the week.',
+  icon: 'M2 9q5-4 10 0t10 0 M2 15q5-4 10 0t10 0',
+  render: TideTable,
+} satisfies Template;
+```
+
+Import the rendered component by name from its own file. **Code examples** starts with that file
+and follows its local imports. Write `name` as a plain string that no other card uses. List the
+page's components and further search terms in `selector`. Use `onReset` to clear browser storage.
+
+Choose an `order` between the templates it belongs with. Equal numbers follow filename order, and
+templates without one come last. Existing numbers leave gaps, so keep them unchanged.
+
+Put instructions for trying and copying the page in `<slug>.template.md` instead of this guide.

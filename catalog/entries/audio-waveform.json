@@ -1,5 +1,6 @@
 {
   "name": "AudioWaveform",
+  "aliases": ["audio player"],
   "useWhen": "Seek through a recording, highlight a passage and follow playback across the waveform.",
   "selector": ".s2g-audio-waveform",
   "spec": "audio-waveform.md"

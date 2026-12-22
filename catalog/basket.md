@@ -88,50 +88,46 @@ in a `div` with `class="s2g-basket-options"` directly after the item.
 </div>
 ```
 
+To offer undo, keep a removed line in place. Set `data-removed="true"` on the `li`, `inert` on
+its options and `disabled` on the quantity controls. Replace the price in the `small` with nothing
+and write “Removed” into a second `<small role="status"></small>` that is present from the start.
+Wrap the amount in `del`, turn the same button into “Undo” and leave the line out of the total.
+
 ## React
 
 ```tsx
 import { useState } from 'react';
-import { Basket, Toast } from '@slop2gether/react';
+import { Basket, type BasketItem } from '@slop2gether/react';
 
 const pounds = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
 
 export function SeedBasket() {
-  const [items, setItems] = useState([
+  const [items, setItems] = useState<BasketItem[]>([
     { id: 'kale', name: 'Red Russian kale', unitPrice: 260, quantity: 2, maxQuantity: 5 },
     { id: 'beans', name: 'Climbing French beans', unitPrice: 340, quantity: 1 },
   ]);
-  const [removed, setRemoved] = useState({ open: false, items });
-  const toast = (
-    <Toast
-      open={removed.open}
-      onDismiss={() => setRemoved({ ...removed, open: false })}
-      action={{ label: 'Undo', onClick: () => setItems(removed.items) }}
-    >
-      Seeds removed.
-    </Toast>
-  );
+  const change = (id: string, changes: Partial<BasketItem>) =>
+    setItems(items.map((item) => (item.id === id ? { ...item, ...changes } : item)));
 
-  if (!items.length) return toast;
   return (
-    <Basket
-      aria-label="Basket"
-      items={items}
-      charges={[{ id: 'post', label: 'Letter post', amount: 195, note: 'Arrives in 2 to 3 days' }]}
-      formatPrice={(pence) => pounds.format(pence / 100)}
-      onQuantityChange={(id, quantity) =>
-        setItems(items.map((item) => (item.id === id ? { ...item, quantity } : item)))
-      }
-      onRemove={(id) => {
-        setRemoved({ open: true, items });
-        setItems(items.filter((item) => item.id !== id));
-      }}
-      feedback={toast}
-    >
-      <a className="s2g-button" data-variant="primary" href="/delivery">
-        Enter delivery details
-      </a>
-    </Basket>
+    <>
+      <Basket
+        aria-label="Basket"
+        items={items}
+        charges={[
+          { id: 'post', label: 'Letter post', amount: 195, note: 'Arrives in 2 to 3 days' },
+        ]}
+        formatPrice={(pence) => pounds.format(pence / 100)}
+        onQuantityChange={(id, quantity) => change(id, { quantity })}
+        onRemove={(id) => change(id, { removed: true })}
+        onRestore={(id) => change(id, { removed: false })}
+      >
+        <a className="s2g-button" data-variant="primary" href="/delivery">
+          Enter delivery details
+        </a>
+      </Basket>
+      {items.every(({ removed }) => removed) && <a href="/seeds">Browse seeds</a>}
+    </>
   );
 }
 ```
@@ -141,15 +137,20 @@ export function SeedBasket() {
   for a discount and `0` for free delivery. Check prices again on the server.
 - **Lines** — Give each line an `id` that stays the same when its variant changes, so focus is
   kept. `variant` appears below the name and in control labels. Pass `options` to replace the
-  visible text with controls such as a [Select](select.md). Combine two lines that end up with
-  the same variant. `image` and `href` are optional.
+  visible text with controls such as a [Select](select.md). Disable variants that another line
+  already has. `image` and `href` are optional.
 - **Quantity** — `onQuantityChange` receives whole numbers from 1 to `maxQuantity`. An empty or
   invalid entry stays editable and returns to the last quantity on blur. A larger entry becomes
   the maximum. A note names the limit once it is reached.
-- **Remove** — Focus moves to the next line's Remove button, the previous one at the end or the
-  basket itself. Offer Undo in a [Toast](toast.md) through `feedback`. It floats above the total
-  and keeps the lines in place. An empty basket renders nothing, so show the next step and move
-  focus to its heading.
+- **Remove and undo** — Set `removed: true` on the item in `onRemove` and `false` in `onRestore`.
+  The line keeps its place and size, leaves the total and offers Undo where Remove was. Focus
+  stays on that button, the removal is announced and nothing covers other lines or the total.
+  Filter removed items out before you save, submit or show the order elsewhere, and drop them
+  when the visitor leaves the basket. With every item removed, only the lines with Undo stay.
+  Show the next step below them.
+- **Remove without undo** — Leave out `onRestore` and delete the item in `onRemove`. Focus moves
+  to the next line's Remove button, the previous one at the end or the basket itself. An empty
+  `items` list renders nothing, so move focus to the heading of the empty page.
 - **Total** — The total and the action in `children` stay at the bottom of the viewport while
   the lines scroll. Changes to the total are announced. An ancestor with `overflow: hidden`
   turns this off.

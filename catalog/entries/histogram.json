@@ -1,5 +1,6 @@
 {
   "name": "Histogram",
+  "aliases": ["distribution chart", "frequency chart"],
   "useWhen": "Show how often values fall into equal intervals, such as waiting times by the minute or the brightness of pixels in a photo.",
   "selector": ".s2g-histogram",
   "spec": "histogram.md"

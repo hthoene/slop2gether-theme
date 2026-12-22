@@ -1,5 +1,6 @@
 {
   "name": "Divider",
+  "aliases": ["separator", "horizontal rule"],
   "useWhen": "Separate groups of content with a horizontal or vertical line. Add an optional label to a horizontal separator.",
   "selector": ".s2g-divider",
   "spec": "divider.md"

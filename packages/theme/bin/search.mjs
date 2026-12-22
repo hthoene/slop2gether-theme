@@ -2,7 +2,6 @@ import console from 'node:console';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
-import aliases from './component-aliases.json' with { type: 'json' };
 import {
   componentNameHelp,
   lookupComponent,
@@ -368,21 +367,21 @@ function searchComponents(components, input, catalogDirectory, scope, lines) {
   const target = normalizeComponentName(query);
   const codeOnly = scope === 'html' || scope === 'react';
 
-  function rank({ name }) {
+  function rank({ name, aliases }) {
     const lower = name.toLowerCase();
     if (lower === target) return 0;
     if (terms.every((term) => lower.includes(term))) return 1;
-    return aliases[name]?.some((alias) => normalizeComponentName(alias) === target) ? 2 : 3;
+    return aliases?.some((alias) => normalizeComponentName(alias) === target) ? 2 : 3;
   }
 
   return components
     .flatMap((component) => {
-      const { name, selector, useWhen, spec } = component;
+      const { name, aliases = [], selector, useWhen, spec } = component;
       const markdown = scope ? readFileSync(join(catalogDirectory, spec), 'utf8') : '';
       const blocks = codeOnly
         ? exampleBlocks(markdown).filter(({ format }) => format === scope)
         : [{ text: markdown, line: 1 }];
-      const fields = codeOnly ? [] : [name, selector, useWhen, ...(aliases[name] ?? [])];
+      const fields = codeOnly ? [] : [name, selector, useWhen, ...aliases];
       const text = [...fields, ...blocks.map((block) => block.text)].join(' ').toLowerCase();
       if (!terms.every((term) => text.includes(term))) return [];
       if (!lines) return component;

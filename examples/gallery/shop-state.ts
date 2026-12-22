@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { brooms, describe, sameChoice, type Choice, type Delivery, type Line } from './shop-brooms';
+import {
+  emptyContent,
+  followShop,
+  loadShop,
+  newId,
+  saveShop,
+  type Content,
+  type Details,
+  type Row,
+} from './shop-storage';
 
 const prefix = '#marlpit-';
 export const shopLink = (view: string) => prefix + view;
 
-export const emptyDetails = { name: '', email: '', street: '', town: '', postcode: '' };
-export type Details = typeof emptyDetails;
 export type Order = { lines: readonly Line[]; delivery: Delivery; details: Details };
-
-type Message = { open: boolean; text: string; undo?: readonly Line[] };
 
 function viewFromHash(current: string) {
   const { hash } = window.location;
@@ -48,31 +54,69 @@ function useView() {
 
 const plural = (quantity: number, name: string) => (quantity > 1 ? `${quantity} × ${name}` : name);
 
-export function useShop() {
-  const [lines, setLines] = useState<readonly Line[]>([]);
-  const [message, setMessage] = useState<Message>({ open: false, text: '' });
-  const [delivery, setDelivery] = useState<Delivery>('post');
-  const [details, setDetails] = useState(emptyDetails);
-  const [order, setOrder] = useState<Order>();
-  const nextId = useRef(0);
-  const navigation = useView();
-  const { view } = navigation;
+function useContent() {
+  const [initial] = useState(loadShop);
+  const [content, setContent] = useState(initial.content);
+  const [problems, setProblems] = useState(initial.problems);
+  const stored = useRef(content);
 
   useEffect(() => {
-    setMessage((current) => (current.undo ? current : { ...current, open: false }));
-  }, [view]);
+    if (stored.current === content) return;
+    stored.current = content;
+    saveShop(content);
+  }, [content]);
+
+  // Brooms added in one tab also appear in the basket of another.
+  useEffect(
+    () =>
+      followShop((next) => {
+        stored.current = next;
+        setContent(next);
+      }),
+    [],
+  );
+
+  return {
+    ...content,
+    update: (changes: Partial<Content>) => setContent((current) => ({ ...current, ...changes })),
+    problems,
+    dismissProblems() {
+      setProblems([]);
+      saveShop(content);
+    },
+    clear() {
+      setProblems([]);
+      setContent(emptyContent);
+    },
+  };
+}
+
+export function useShop() {
+  const { update, clear, ...content } = useContent();
+  const { rows, delivery, details } = content;
+  const [message, setMessage] = useState({ open: false, text: '' });
+  const [order, setOrder] = useState<Order>();
+  const navigation = useView();
+  const { view } = navigation;
+  const lines = rows.filter(({ removed }) => !removed);
+
+  const [shownView, setShownView] = useState(view);
+  if (shownView !== view) {
+    setShownView(view);
+    setMessage({ ...message, open: false });
+    if (lines.length < rows.length) update({ rows: lines });
+  }
+
+  const edit = (id: string, changes: Partial<Row>) =>
+    update({ rows: rows.map((row) => (row.id === id ? { ...row, ...changes } : row)) });
 
   function add(choice: Choice, quantity: number) {
     const { broom } = choice;
     const existing = lines.find((line) => sameChoice(line, choice));
     const before = existing?.quantity ?? 0;
     const total = Math.min(broom.ready, before + quantity);
-    nextId.current += 1;
-    setLines(
-      existing
-        ? lines.map((line) => (line === existing ? { ...line, quantity: total } : line))
-        : [...lines, { ...choice, id: `line-${nextId.current}`, quantity: total }],
-    );
+    if (existing) edit(existing.id, { quantity: total });
+    else update({ rows: [...rows, { ...choice, id: newId(), quantity: total }] });
     const added = `${plural(total - before, broom.name)}, ${describe(choice)}, added.`;
     const limit = `${broom.ready} is the most we can send of this one.`;
     const capped = total < before + quantity;
@@ -87,64 +131,27 @@ export function useShop() {
     });
   }
 
-  function change(id: string, changes: Partial<Choice>) {
-    const line = lines.find((item) => item.id === id)!;
-    const changed = { ...line, ...changes };
-    const twin = lines.find((item) => item.id !== id && sameChoice(item, changed));
-    const quantity = Math.min(line.broom.ready, line.quantity + (twin?.quantity ?? 0));
-    setLines(
-      lines
-        .filter((item) => item !== twin)
-        .map((item) => (item === line ? { ...changed, quantity } : item)),
-    );
-    setMessage(
-      twin
-        ? {
-            open: true,
-            text: `Same size already in your basket. Now ${quantity} on one line.`,
-            undo: lines,
-          }
-        : { ...message, open: false },
-    );
-  }
-
-  function setQuantity(id: string, quantity: number) {
-    setLines(lines.map((line) => (line.id === id ? { ...line, quantity } : line)));
-    setMessage({ ...message, open: false });
-  }
-
-  function remove(id: string) {
-    const line = lines.find((item) => item.id === id)!;
-    setLines(lines.filter((item) => item !== line));
-    setMessage({ open: true, text: `${line.broom.name} removed.`, undo: lines });
-  }
-
   function place() {
     setOrder({ lines, delivery, details });
-    setLines([]);
-    setMessage({ open: false, text: '' });
+    clear();
     window.location.replace(shopLink('placed'));
   }
 
   return {
     ...navigation,
+    ...content,
     broom: brooms.find(({ id }) => id === view),
     lines,
     add,
-    change,
-    setQuantity,
-    remove,
-    delivery,
-    setDelivery,
-    details,
-    editDetails: (changes: Partial<Details>) => setDetails({ ...details, ...changes }),
+    edit,
+    setDelivery: (value: Delivery) => update({ delivery: value }),
+    editDetails: (changes: Partial<Details>) => update({ details: { ...details, ...changes } }),
     order,
     place,
     toast: {
       open: message.open,
       onDismiss: () => setMessage((current) => ({ ...current, open: false })),
       children: message.text,
-      action: message.undo && { label: 'Undo', onClick: () => setLines(message.undo!) },
     },
   };
 }

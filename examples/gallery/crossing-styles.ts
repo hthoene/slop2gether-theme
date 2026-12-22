@@ -39,7 +39,7 @@ export const crossingStyles = `
 
     @container (inline-size < 30rem) {
       & table {
-        --s2g-table-inset: clamp(0.125rem, 6cqi - 1rem, 0.375rem);
+        --s2g-table-inset: clamp(0.1875rem, 6cqi - 0.9rem, 0.375rem);
         --s2g-table-column-min: 5ch;
         font-size: var(--s2g-font-size-sm);
         overflow-wrap: break-word;

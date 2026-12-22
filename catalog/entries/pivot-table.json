@@ -1,5 +1,6 @@
 {
   "name": "PivotTable",
+  "aliases": ["cross tabulation"],
   "useWhen": "Compare counts or sums by row and column and inspect the records behind a value or total.",
   "selector": ".s2g-pivot-table",
   "spec": "pivot-table.md"

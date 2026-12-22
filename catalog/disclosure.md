@@ -23,7 +23,8 @@ Use [Tabs](tabs.md) when only one view should be visible at a time.
 ```
 
 - Make the first child a `summary` with a descriptive text label. Put all controls and links
-  in the following `div`. Long labels wrap and the chevron changes direction without animation.
+  in the following `div`. Long labels wrap. The chevron turns with a short transition, or without
+  one when reduced motion is preferred.
 - Click the summary or focus it with Tab and press Enter or Space. The browser handles focus,
   announces the expanded state and skips collapsed content in the tab order. Keep the native
   semantics and avoid extra key handlers.

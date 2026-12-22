@@ -1,5 +1,6 @@
 {
   "name": "SelectionActions",
+  "aliases": ["bulk actions"],
   "useWhen": "Show how many list items or table rows are selected, act on them together or clear the selection.",
   "selector": ".s2g-selection-actions",
   "spec": "selection-actions.md"

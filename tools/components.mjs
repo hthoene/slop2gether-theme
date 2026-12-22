@@ -70,6 +70,19 @@ function writeCatalog() {
   }
 }
 
+// Only modules in this folder have package subpaths, so other source files stay internal.
+function writePublicModules(modules) {
+  const output = join(root, 'packages/react/src/public');
+  mkdirSync(output, { recursive: true });
+  const files = new Set(modules.map((slug) => `${slug}.ts`));
+  for (const file of readdirSync(output)) {
+    if (!files.has(file)) rmSync(join(output, file));
+  }
+  for (const slug of modules) {
+    writeFileSync(join(output, `${slug}.ts`), `export * from '../${slug}.js';\n`);
+  }
+}
+
 if (import.meta.main) {
   const modules = moduleNames();
   const imports = modules.map((slug) => `@import './components/${slug}.css';`);
@@ -82,6 +95,7 @@ if (import.meta.main) {
     return [named.length > 100 ? wrapped : named, `export * from ${source};`];
   });
   writeCatalog();
+  writePublicModules(modules);
   writeThemeNotices();
   writeFileSync(
     join(root, 'packages/theme/index.css'),

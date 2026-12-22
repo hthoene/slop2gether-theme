@@ -1,5 +1,6 @@
 {
   "name": "ColorField",
+  "aliases": ["color picker", "colour picker"],
   "useWhen": "Choose a named color from a preset palette, adjust red, green and blue in a themed popover or type a three- or six-digit hex value with a live color preview. An aria-disabled field keeps the hex code available for copying and form submission.",
   "selector": ".s2g-color-field",
   "spec": "color-field.md"

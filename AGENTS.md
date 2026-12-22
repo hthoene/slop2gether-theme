@@ -25,7 +25,7 @@ component choices, examples, accessibility guidance, sources and a short deliver
 
 1. From the repository root, run `node tools/find-component.mjs choose several`. Replace
    `choose several` with a component name or words describing its purpose. The search matches
-   all words regardless of case across names, [aliases](packages/theme/bin/component-aliases.json),
+   all words regardless of case across names, `aliases` from the catalog entries,
    selectors and `useWhen`. Try `modal` for Dialog or `color picker` for ColorField in the CLI
    or gallery. Run `node tools/find-component.mjs --full-text maxVisible` to include all
    catalog text and code examples. To search only React examples with catalog line numbers,
@@ -192,7 +192,7 @@ additional classes or `style={{ '--s2g-card-padding': '1.25rem' }}` on a Card fo
 - Put theme facts such as component names, props, tokens and imports in the catalog or the
   [package guide](packages/theme/README.md), never in the [UI skill](skills/slop2gether-ui/SKILL.md).
   The skill holds lasting design methods and points to these sources. Describe a component's
-  purpose in `useWhen` and add common synonyms to its [aliases](packages/theme/bin/component-aliases.json).
+  purpose in `useWhen` and add common synonyms as `aliases` in its catalog entry.
 - Keep the CSS framework independent and use the same token names in both modes.
 - Update the matching spec and catalog entry with any public markup or behavior change. Keep
   examples self-contained and preserve native keyboard interactions and accessible names.
@@ -208,7 +208,14 @@ additional classes or `style={{ '--s2g-card-padding': '1.25rem' }}` on a Card fo
    Keep the existing order in `catalog/core.json`. New styles follow it in entry filename order.
 2. Export the component and props by name. Every named module export is also public at the
    React package root. Component subpaths are available automatically in both packages.
+   Any other file in `packages/react/src/` is internal and has no import path. It needs no
+   entry in `package.json`.
 3. Add a [gallery demo](examples/gallery/README.md#add-a-demo) and run `npm run check:quick`.
-   Builds and checks regenerate `catalog/manifest.json`, `packages/react/src/index.ts` and
-   `packages/theme/index.css`, plus the package catalog in `packages/theme/catalog/`. Keep these
-   generated files out of commits.
+   Builds and checks regenerate `catalog/manifest.json`, `packages/react/src/index.ts`,
+   `packages/react/src/public/` and `packages/theme/index.css`, plus the package catalog in
+   `packages/theme/catalog/`. Keep these generated files out of commits.
+
+### Add a template
+
+Add `examples/gallery/<slug>.template.tsx` beside the page it renders. The gallery finds it by
+its filename. See [Add a template](examples/gallery/README.md#add-a-template).

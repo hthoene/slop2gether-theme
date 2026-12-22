@@ -122,4 +122,5 @@ Translate `label`, `placeholder`, `attachLabel`, `sendLabel`,
 Keep the composer outside the scrolling [MessageHistory](message-history.md). Allow the page to scroll when the
 keyboard opens. In a fixed app shell, fit the shell to the visual viewport and reserve the
 bottom safe area. React brings the focused row into view on resize and caps field growth at
-one third of the visible height. Set `--s2g-textarea-max-height` for a smaller limit.
+9rem or one third of the visible height, whichever is smaller. Set `--s2g-textarea-max-height`
+to change the 9rem limit.

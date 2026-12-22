@@ -1,5 +1,6 @@
 {
   "name": "KeyboardShortcut",
+  "aliases": ["hotkey", "key binding"],
   "useWhen": "Show keys, combinations or multi-step shortcuts and search by symbol or spoken key name.",
   "selector": ".s2g-keyboard-shortcut",
   "spec": "keyboard-shortcut.md"

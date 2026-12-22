@@ -1,5 +1,6 @@
 {
   "name": "Heatmap",
+  "aliases": ["heat map chart"],
   "useWhen": "Compare values across two axes and spot patterns with a shared color scale.",
   "selector": ".s2g-heatmap",
   "spec": "heatmap.md"

@@ -15,7 +15,8 @@ import {
 } from '@slop2gether/react';
 import { arrival, formatPrice, postage, type Delivery } from './shop-brooms';
 import { ShopLines } from './shop-basket';
-import { headings, shopLink, type Details, type Order, type ViewProps } from './shop-state';
+import { headings, shopLink, type Order, type ViewProps } from './shop-state';
+import type { Details } from './shop-storage';
 
 const steps = ['basket', 'delivery', 'check'];
 const postcode = /^[a-z]{1,2}\d[a-z\d]? ?\d[a-z]{2}$/i;
@@ -127,7 +128,9 @@ export function ShopDelivery({ shop, embedded }: ViewProps) {
         <Typography as={title} variant="title" ref={shop.heading} tabIndex={-1}>
           Where should it go?
         </Typography>
-        <p>This is a sample shop. Made-up details are fine. They stay on this page.</p>
+        <p>
+          This is a sample shop. Made-up details are fine. They stay on this device until you order.
+        </p>
       </div>
       {errors.length > 0 && (
         <ErrorSummary
@@ -206,7 +209,7 @@ export function ShopCheck({ shop, embedded }: ViewProps) {
       <Notice label="Sample order">
         Nothing is sent, made or charged. The next page shows a confirmation.
       </Notice>
-      <ShopLines aria-label="Order" lines={lines} delivery={delivery}>
+      <ShopLines aria-label="Order" rows={lines} delivery={delivery}>
         <Button variant="primary" onClick={shop.place}>
           Place sample order
         </Button>
@@ -227,7 +230,7 @@ export function ShopPlaced({ shop, embedded, order }: ViewProps & { order: Order
         <p>{arrival(order.lines, order.delivery)}, if this were a real workshop.</p>
       </div>
       <Recipient delivery={order.delivery} details={order.details} />
-      <ShopLines aria-label="Placed order" lines={order.lines} delivery={order.delivery} />
+      <ShopLines aria-label="Placed order" rows={order.lines} delivery={order.delivery} />
       <TextLink href={shopLink('range')}>Back to all brooms</TextLink>
     </div>
   );
