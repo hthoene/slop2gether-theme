@@ -102,6 +102,12 @@ export function DrawingDesk(props: DeskProps) {
     save.current({ drawing });
   }, [drawing]);
 
+  // The page's tile or the dialog is gone now. From here arrows and tool keys work right away.
+  useEffect(() => {
+    const canvas = root.current?.querySelector<HTMLElement>('.s2g-zoomable-canvas-viewport');
+    canvas?.focus({ preventScroll: true });
+  }, []);
+
   function onKeyDown(event: KeyboardEvent) {
     const typing = (event.target as Element).closest(
       'input:not([type=range]), textarea, [popover]',
