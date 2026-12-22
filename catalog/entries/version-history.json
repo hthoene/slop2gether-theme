@@ -1,0 +1,6 @@
+{
+  "name": "VersionHistory",
+  "useWhen": "Select an earlier version to compare with the current one and optionally restore it as a new version.",
+  "selector": ".s2g-version-history",
+  "spec": "version-history.md"
+}

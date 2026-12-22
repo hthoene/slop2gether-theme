@@ -1,12 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Button, Dialog, SegmentedControl } from '@slop2gether/react';
-import { FieldNotes, fieldThreads, pathTo, type Entry } from './coast-atlas';
+import { pathTo, type Entry } from './coast-atlas';
+import { FieldNotes, pairName, useFieldNotes } from './field-notes';
 import type { Discussion } from './local-discussion';
 import { ProofEditor, useProof, type Proof } from './proof-comments';
 
 type Source = 'survey' | Proof;
 export type ReviewDialogs = Partial<Record<Source | 'list', HTMLDialogElement | null>>;
-type Thread = { file: Source; id: string; number: number; discussion: Discussion };
+type Thread =
+  | ReturnType<typeof useFieldNotes>['threads'][number]
+  | { file: Proof; id: string; number: number; discussion: Discussion };
 type Place = { key: string; index: number; offset: number };
 
 function proofThreads({ proof, spots }: ReturnType<typeof useProof>): Thread[] {
@@ -106,7 +109,7 @@ function DiscussionList({
               >
                 <strong>
                   <bdi>{entries.find((item) => item.id === file)?.name}</bdi> ·{' '}
-                  {file === 'survey' ? 'Change' : 'Pin'} {number}
+                  {thread.file === 'survey' ? pairName(thread.pair) + ' · Change' : 'Pin'} {number}
                 </strong>
                 <span>{discussion.resolved ? 'Resolved' : 'Open'}</span>
                 <span>
@@ -126,22 +129,19 @@ function DiscussionList({
 
 export function ArchiveDiscussions({
   entries,
+  onRestore,
   dialogs,
 }: {
   entries: Entry[];
+  onRestore: (modified: string, bytes: number) => void;
   dialogs: RefObject<ReviewDialogs>;
 }) {
-  const [notes, setNotes] = useState(fieldThreads);
+  const notes = useFieldNotes();
   const proofs = { bird: useProof('bird'), light: useProof('light') };
   const [jump, setJump] = useState<Thread>();
   const [revision, setRevision] = useState(0);
   const threads: Thread[] = [
-    ...Object.entries(notes).map(([id, discussion]) => ({
-      file: 'survey' as const,
-      id,
-      number: Number(id),
-      discussion,
-    })),
+    ...notes.threads,
     ...proofThreads(proofs.bird),
     ...proofThreads(proofs.light),
   ];
@@ -149,8 +149,10 @@ export function ArchiveDiscussions({
   function open(thread: Thread) {
     setJump(thread);
     // Start in Changes even when the previous visit ended in Preview.
-    if (thread.file === 'survey') setRevision((value) => value + 1);
-    else proofs[thread.file].select(thread.id);
+    if (thread.file === 'survey') {
+      notes.select(thread.pair);
+      setRevision((value) => value + 1);
+    } else proofs[thread.file].select(thread.id);
     dialogs.current[thread.file]?.showModal();
   }
 
@@ -184,8 +186,11 @@ export function ArchiveDiscussions({
             dialogs.current[file] = node;
           }}
           aria-label={file === 'survey' ? 'Compare field notes' : 'Review print'}
-          style={{ '--s2g-dialog-width': file === 'survey' ? '58rem' : '64rem' }}
-          onClose={() => setJump(undefined)}
+          style={{ '--s2g-dialog-width': file === 'survey' ? '70rem' : '64rem' }}
+          onClose={() => {
+            if (file === 'survey') notes.returnToCurrent();
+            setJump(undefined);
+          }}
         >
           <div className="s2g-dialog-header">
             <strong className="s2g-dialog-title">
@@ -196,11 +201,7 @@ export function ArchiveDiscussions({
             </Button>
           </div>
           {file === 'survey' ? (
-            <FieldNotes
-              revision={revision}
-              threads={notes}
-              onChangeThread={(change, value) => setNotes({ ...notes, [change]: value })}
-            />
+            <FieldNotes notes={notes} revision={revision} onRestore={onRestore} />
           ) : (
             <ProofEditor {...proofs[file]} />
           )}

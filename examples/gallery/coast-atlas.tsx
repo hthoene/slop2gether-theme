@@ -1,14 +1,5 @@
-import { useState } from 'react';
-import {
-  Button,
-  DescriptionList,
-  FileSize,
-  TextDiff,
-  type TextDiffDecisions,
-  type TreeViewItem,
-} from '@slop2gether/react';
+import { Button, DescriptionList, FileSize, type TreeViewItem } from '@slop2gether/react';
 import { Kingfisher } from './kingfisher';
-import { discussion, DiscussionEditor, type Discussion } from './local-discussion';
 import { NorthPoint } from './north-point';
 import type { Proof } from './proof-comments';
 
@@ -36,6 +27,19 @@ function file(
 ): Entry {
   return { id, parent, name, modified, bytes, note };
 }
+
+export const checkedNotes = `West bank, below the old eel trap
+05:14  One kingfisher on the willow snag.
+05:16  Dived twice in the lee of the bank.
+05:27  The snag is empty. Light rain begins.
+05:31  Single sharp call under the bridge.
+05:43  A fish flashes under the footbridge.
+05:48  Bird returns with a stickleback.
+06:02  Low flight along the drain.
+06:09  Perched on the second fence post.
+06:18  A boat nudges the reeds flat.
+06:25  Last call just above the weir.
+Sketch the broken tip of the willow for plate 07.`;
 
 export const atlas = [
   folder('atlas', '', 'Coast atlas', '2026-06-18'),
@@ -67,7 +71,7 @@ export const atlas = [
     'field',
     'Reed beds.txt',
     '2026-05-17',
-    8500,
+    new TextEncoder().encode(checkedNotes).length,
     'Kingfisher sightings along the west bank.',
   ),
   file(
@@ -219,7 +223,7 @@ export function extent(entries: Entry[], item: Entry) {
   return count === 1 ? '1 item' : count + ' items';
 }
 
-export function dateLabel(item: Entry) {
+export function dateLabel(item: Pick<Entry, 'modified'>) {
   return new Date(item.modified).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
@@ -244,67 +248,6 @@ export function ArchiveSources({ entries, items }: { entries: Entry[]; items: En
             </div>
           )),
       }))}
-    />
-  );
-}
-
-export const fieldThreads: Record<number, Discussion> = {
-  1: discussion([
-    {
-      id: 'clock',
-      author: 'Mara',
-      text: 'Was the recorder two minutes fast, or did we first see the bird at 05:14?',
-    },
-  ]),
-};
-
-export function FieldNotes({
-  threads,
-  onChangeThread,
-  revision,
-}: {
-  threads: typeof fieldThreads;
-  onChangeThread: (change: number, value: Discussion) => void;
-  revision: number;
-}) {
-  const [decisions, onChange] = useState<TextDiffDecisions>({});
-  return (
-    <TextDiff
-      key={revision}
-      review={{ decisions, onChange }}
-      renderDiscussion={(change) => (
-        <DiscussionEditor
-          label={`Field note change ${change}`}
-          value={threads[change] ?? discussion()}
-          onChange={(value) => onChangeThread(change, value)}
-        />
-      )}
-      label="Kingfisher sightings along the west bank"
-      labels={{ before: 'Notebook · 16 May', after: 'Checked against audio · 17 May' }}
-      before={`West bank, below the old eel trap
-05:12  One kingfisher on the willow snag.
-05:16  Dived twice in the lee of the bank.
-05:20  Second bird calling from the sluice?
-05:27  The snag is empty. Light rain begins.
-05:43  A fish flashes under the footbridge.
-05:48  Bird returns with a minnow.
-06:02  Low flight along the drain.
-06:09  Perched on the second fence post.
-06:18  A boat nudges the reeds flat.
-06:25  Last call just above the weir.
-Sketch the forked willow for plate 07.`}
-      after={`West bank, below the old eel trap
-05:14  One kingfisher on the willow snag.
-05:16  Dived twice in the lee of the bank.
-05:27  The snag is empty. Light rain begins.
-05:31  Single sharp call under the bridge.
-05:43  A fish flashes under the footbridge.
-05:48  Bird returns with a stickleback.
-06:02  Low flight along the drain.
-06:09  Perched on the second fence post.
-06:18  A boat nudges the reeds flat.
-06:25  Last call just above the weir.
-Sketch the broken tip of the willow for plate 07.`}
     />
   );
 }

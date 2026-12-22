@@ -69,6 +69,29 @@ export const archiveStyles = `
     }
   }
 }
+.atlas-versions, .atlas-versions > :first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2g-space-4);
+  align-items: start;
+}
+.atlas-versions > :first-child {
+  gap: var(--s2g-space-2);
+}
+.atlas-reviews {
+  display: flex;
+  gap: var(--s2g-space-2);
+  flex-wrap: wrap;
+  max-block-size: 10rem;
+  overflow: auto;
+  padding: var(--s2g-space-1);
+}
+@media (width >= 58rem) {
+  .atlas-versions {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    & > :first-child { padding-block-start: max(0px, (var(--s2g-control-height) - 1lh) / 2); }
+  }
+}
 .atlas-body {
   display: grid;
   grid-template-columns: 22% minmax(0, 1fr) 25%;
