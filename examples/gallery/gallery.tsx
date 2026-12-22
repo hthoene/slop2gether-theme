@@ -42,6 +42,7 @@ import { PortfolioPage } from './portfolio-page';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
+import { Theater } from './theater';
 import { WebsiteHomepage } from './website-homepage';
 import { WorkshopWorkbook } from './workshop-workbook';
 import {
@@ -480,6 +481,16 @@ const templateCards = [
       'Choose a stop on the map for departures, delays, cancellations and onward stops.',
     icon: 'M5 17V6Q5 3 8 3h8q3 0 3 3v11H5z M5 11h14 M8 14h1 M15 14h1 M8 17l-3 4 M16 17l3 4',
     render: MobileTransit,
+  },
+  {
+    name: 'Theater seating',
+    group: 'Templates',
+    id: 'example-theater-seating',
+    fullWidth: true,
+    selector: 'Theater theatre tickets stage Lantern Yard SeatMap Stack Typography',
+    useWhen: 'Pick seats for The Glass Tide and see which rows fit your budget.',
+    icon: 'M3 3h18v18H3z M10 3Q10 10 5 14L8 21 M14 3Q14 10 19 14L16 21',
+    render: Theater,
   },
   {
     name: 'Notification inbox',
