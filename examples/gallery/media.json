@@ -33,5 +33,125 @@
     "credit": "Original Night Tram demo score. The names in the player are fictional.",
     "source": "Synthesized for this project from sine waves and harmonics, without external samples.",
     "sha256": "4bd2760aeeff8688cbac52d60536c94428e9c91759523a9e25a025826b1013b9"
+  },
+  "tideline/dawn-1.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0001, pelican at sunrise — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0001",
+    "sha256": "ebeb93ee28205ae0ed90eed0f07419882da0d5118a35b306af28ad3bbc53e52e"
+  },
+  "tideline/dawn-2.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0021, pelican at sunrise — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0021",
+    "sha256": "2ba8f54ca1e7256689c6a56519a87a3a79b8f7d66cc2faee1ad87e01fcd78355"
+  },
+  "tideline/dock-1.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0007, pelicans on a dock — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0007",
+    "sha256": "861face3755f1c79be86102ce99bfd1b470c4a8e96b7c7830cef0ce57e8fcece"
+  },
+  "tideline/dock-2.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0010, pelicans on a dock — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0010",
+    "sha256": "141a144d013b85b311e0ef3b3445e0be1df2968e6f42e06c874b56cf48a4ee24"
+  },
+  "tideline/dock-3.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0019, pelicans on a dock — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0019",
+    "sha256": "7c35682f51299b3b833aa8432985887b8de5d033c5babecaef6906118f8f74a7"
+  },
+  "tideline/egret-1.jpg": {
+    "credit": "KSC-20190925-PH-GEB01_0010, egret fishing — NASA/Glenn Benson",
+    "source": "https://images.nasa.gov/details/KSC-20190925-PH-GEB01_0010",
+    "sha256": "806f0636ca5f3e8c3cfb87c659fd7f139ed23f9c1349fbf1e1428318ac62b4a2"
+  },
+  "tideline/egret-2.jpg": {
+    "credit": "KSC-20190925-PH-GEB01_0012, egret fishing — NASA/Glenn Benson",
+    "source": "https://images.nasa.gov/details/KSC-20190925-PH-GEB01_0012",
+    "sha256": "d537905710527d35d75739e1ff568051bb76ea963a4f11b01caba18c5f2f28d1"
+  },
+  "tideline/egret-3.jpg": {
+    "credit": "KSC-20190925-PH-GEB01_0013, egret fishing — NASA/Glenn Benson",
+    "source": "https://images.nasa.gov/details/KSC-20190925-PH-GEB01_0013",
+    "sha256": "f029223652bcd0cacdbacf5bb794a8a728584f4353c99e06b1d6a41df6f0125a"
+  },
+  "tideline/egret-4.jpg": {
+    "credit": "KSC-20190925-PH-GEB01_0014, egret fishing — NASA/Glenn Benson",
+    "source": "https://images.nasa.gov/details/KSC-20190925-PH-GEB01_0014",
+    "sha256": "a3d8e7bf65ce9f51e5db9033731ab2bf3b38b8fd31f70d44990b4dbcec074958"
+  },
+  "tideline/egret-5.jpg": {
+    "credit": "KSC-20190925-PH-GEB01_0016, egret fishing — NASA/Glenn Benson",
+    "source": "https://images.nasa.gov/details/KSC-20190925-PH-GEB01_0016",
+    "sha256": "a88d95900b9d1eb54c8fa8a3340a26720a8a90ececb599548269aa066f77e444"
+  },
+  "tideline/fishing-1.jpg": {
+    "credit": "KSC-20171214-PH_SWW01_0004, green heron — NASA/Bill White",
+    "source": "https://images.nasa.gov/details/KSC-20171214-PH_SWW01_0004",
+    "sha256": "fd30677d9e00a31a16cfc409969fb13bf4bc0f4ffbde243665dbe3fd743655da"
+  },
+  "tideline/fishing-2.jpg": {
+    "credit": "KSC-20171214-PH_SWW01_0006, green heron — NASA/Bill White",
+    "source": "https://images.nasa.gov/details/KSC-20171214-PH_SWW01_0006",
+    "sha256": "1d96fac5a8dfa47e00f00741971236495d907fcf13e55a875047c83254210e4e"
+  },
+  "tideline/heron-1.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0072, great blue heron — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0072",
+    "sha256": "2aa15fda66ecc9677f4ad359a5a3678d0e50c4ccfb67ffbc028285260648dda4"
+  },
+  "tideline/heron-2.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0073, great blue heron — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0073",
+    "sha256": "1396f283c0e8d8724988096eb7c1fe15c23475fad2bb65cdd323333b55e07814"
+  },
+  "tideline/osprey-1.jpg": {
+    "credit": "KSC-20190925-PH-GEB01_0005, osprey — NASA/Glenn Benson",
+    "source": "https://images.nasa.gov/details/KSC-20190925-PH-GEB01_0005",
+    "sha256": "b3920e8251a7f7c456b10edd3baeea73cfc4458f19e333b8a0cdde9691e40b7b"
+  },
+  "tideline/osprey-2.jpg": {
+    "credit": "KSC-20190925-PH-GEB01_0006, osprey — NASA/Glenn Benson",
+    "source": "https://images.nasa.gov/details/KSC-20190925-PH-GEB01_0006",
+    "sha256": "4fb84081982e21a2d29c928ae0495aefea7c50b59828573d6ba836c8595d5756"
+  },
+  "tideline/osprey-3.jpg": {
+    "credit": "KSC-20190925-PH-GEB01_0007, osprey — NASA/Glenn Benson",
+    "source": "https://images.nasa.gov/details/KSC-20190925-PH-GEB01_0007",
+    "sha256": "244e4d3fbbe1bc73aee584314c0e7207f69c64c801a90c0f2615e106377dace0"
+  },
+  "tideline/osprey-4.jpg": {
+    "credit": "KSC-20190925-PH-GEB01_0008, osprey — NASA/Glenn Benson",
+    "source": "https://images.nasa.gov/details/KSC-20190925-PH-GEB01_0008",
+    "sha256": "981d70644d1e072b94b3c5e12ef6d9ce8b6da1f0bc9ef71b90f9c8544a86bbdf"
+  },
+  "tideline/pelican-1.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0062, pelican in flight — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0062",
+    "sha256": "1bba41d2dd513a7421a137a6415f81445c2a43b74c20e65faef7808c681ae3c1"
+  },
+  "tideline/pelican-2.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0068, pelican in flight — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0068",
+    "sha256": "524a3ae131d69e609828980255231eae854c803baf3ea558a8d9740c727ed472"
+  },
+  "tideline/pelican-3.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0069, pelican in flight — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0069",
+    "sha256": "193f1d7a4e1d5721f21c61a29953c6290c32f92826ea017d549f0b0ff4d837e3"
+  },
+  "tideline/surf-1.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0038, sandpipers in the surf — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0038",
+    "sha256": "50b0a4dae7c0392599fef48ff42748cd03272ef25e2e060a67b5ee3063189a44"
+  },
+  "tideline/surf-2.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0046, sandpipers in the surf — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0046",
+    "sha256": "3d9283783e2f82977c6b7cd2b76a5118e19742fd7697218b797792a6d91c98f9"
+  },
+  "tideline/surf-3.jpg": {
+    "credit": "KSC-20210111-PH-JBS01_0058, sandpipers in the surf — NASA/Ben Smegelsky",
+    "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0058",
+    "sha256": "c7001ad30525cb32f5cd5df9fd0bfdb464df25cc07f5921c17da89d5614008bb"
   }
 }
