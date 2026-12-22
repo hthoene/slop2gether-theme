@@ -35,6 +35,7 @@ import { MobileMessenger } from './mobile-messenger';
 import { MobilePhotoEditor } from './mobile-photo-editor';
 import { MobileReader } from './mobile-reader';
 import { resetReading } from './reading-position';
+import { resetRuns } from './run-history';
 import { MobileStopwatch } from './mobile-stopwatch';
 import { MobileTransit } from './mobile-transit';
 import { MobileWeather } from './mobile-weather';
@@ -509,10 +510,11 @@ const templateCards = [
     id: 'example-mobile-stopwatch',
     fullWidth: true,
     selector:
-      'MobileStopwatch smartphone Bendline track training running timer split LapTimes Button Dialog',
+      'MobileStopwatch smartphone Bendline track training running timer split history LapTimes Button Dialog',
     useWhen:
       'Start a track session and tap Lap at each crossing. Compare each split with a lap target. ' +
-      'Change or remove the target at any time. Pause to resume later or reset the session.',
+      'Pause to save a run in this browser. Open a saved run to review its laps and target or delete it.',
+    onReset: resetRuns,
     icon: 'M9 2h6m-3 0v3m6 2 2-2M12 9v5l3 2M21 14a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
     render: MobileStopwatch,
   },
