@@ -137,6 +137,8 @@ export async function withPage(browser, page, options, visit) {
     deviceScaleFactor: 2,
     mobile: false,
   });
+  // Phones have a coarse pointer, which gives them the larger text and controls of the theme.
+  if (options.width < 640) await call('Emulation.setTouchEmulationEnabled', { enabled: true });
   if (options.motion) {
     await call('Emulation.setEmulatedMedia', {
       features: [{ name: 'prefers-reduced-motion', value: options.motion }],

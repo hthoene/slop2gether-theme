@@ -1,7 +1,7 @@
 # Button
 
 Use a button for a command. Use a [TextLink](text-link.md) to navigate to a URL.
-Studio buttons use compact corners and grow on touch screens and narrow viewports.
+Studio buttons use compact corners and grow on touch screens.
 See the [HTML overview](../examples/index.html) to try Graphite and Bordeaux in both modes.
 
 ```html

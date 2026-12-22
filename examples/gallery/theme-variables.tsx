@@ -368,11 +368,7 @@ export function ThemeVariables(props: ComparisonProps) {
     const pointer = window.matchMedia('(pointer: coarse)');
     update();
     pointer.addEventListener('change', update);
-    window.addEventListener('resize', update);
-    return () => {
-      pointer.removeEventListener('change', update);
-      window.removeEventListener('resize', update);
-    };
+    return () => pointer.removeEventListener('change', update);
   }, [open, accents]);
 
   return (
