@@ -7,6 +7,9 @@ in your app and import components one by one or from the package root.
 import { Button } from '@slop2gether/react/button';
 ```
 
+Prefer the single modules in pages that load on demand. When esbuild splits an app, each page that
+imports from the package root loads the modules of all other pages too.
+
 ## Use another language
 
 Every component has English texts of its own. Set another language once with `LanguageProvider`.

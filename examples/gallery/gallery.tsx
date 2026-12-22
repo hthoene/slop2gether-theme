@@ -1,5 +1,4 @@
-import { memo, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
-import { createRoot } from 'react-dom/client';
+import { memo, useCallback, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { Button } from '@slop2gether/react/button';
 import { Dialog } from '@slop2gether/react/dialog';
 import { EmptyState } from '@slop2gether/react/empty-state';
@@ -35,6 +34,7 @@ import {
 import {
   ExampleView,
   holdPosition,
+  holdSection,
   keepPosition,
   LoadFailure,
   part,
@@ -81,8 +81,7 @@ const templateCards = templateExamples
   .sort((a, b) => (a.order ?? Number.MAX_VALUE) - (b.order ?? Number.MAX_VALUE));
 
 function lazyExample(card: Loaded | LazyCard<Loaded>): LazyExample {
-  if ('load' in card) return part(card.load);
-  return { value: card, load: async () => card };
+  return part('load' in card ? card.load : async () => ({ default: card }));
 }
 
 function resolveComponents(names?: string[]) {
@@ -411,6 +410,8 @@ function useGalleryFilters() {
 }
 
 const resetIcon = 'M3 5v6h6 M3 11a9 9 0 1 1 2 7';
+const linkIcon =
+  'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2';
 
 type ExampleCardProps = {
   card: Card;
@@ -418,76 +419,17 @@ type ExampleCardProps = {
   direction: string;
 };
 
-function ExampleCard({ card, filters, direction }: ExampleCardProps) {
-  const { favorites, target, matches, visit, visitExample } = filters;
-  const onVisit = (id: string) => visitExample(card, id);
-  const current = target === card;
-  const terms = matches.has(card) ? filters.codeTerms : [];
+function CardDetails({ card, filters }: Pick<ExampleCardProps, 'card' | 'filters'>) {
+  const onVisit = (id: string) => filters.visitExample(card, id);
+  const terms = filters.matches.has(card) ? filters.codeTerms : [];
   const code = searchableCode(card, filters.codeSearch);
   const codeMatches = {
     HTML: terms.filter((term) => code.HTML.includes(term)),
     React: terms.filter((term) => code.React.includes(term)),
   };
-  const [reset, setReset] = useState(0);
-  const label = `Reset ${card.name} example`;
-  function resetExample() {
-    resetSavedState(card).then(
-      () => setReset((count) => count + 1),
-      // The card itself reports that it couldn’t load.
-      () => {},
-    );
-  }
-  function showAddress() {
-    if (card.routed || !filters.addressed.includes(card)) return;
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  }
 
   return (
-    <article
-      id={card.id}
-      tabIndex={-1}
-      hidden={!matches.has(card)}
-      data-full-width={card.fullWidth}
-    >
-      {current && visit?.destinationId === card.id && (
-        <a className="template-back" href={'#' + visit.source.id}>
-          ← Back to {visit.source.name}
-        </a>
-      )}
-      <div className="example-heading">
-        <h2>
-          <a
-            href={'#' + card.id}
-            title={`Link to ${card.name} example`}
-            aria-current={current ? 'location' : undefined}
-          >
-            <Icon path={card.icon} />
-            {card.name}
-            <Icon
-              path={
-                'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 ' +
-                'M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2'
-              }
-            />
-          </a>
-        </h2>
-        <div className="row">
-          <FavoriteButton name={card.name} state={favorites} />
-          <IconButton label={label} title={label} onClick={resetExample}>
-            <Icon path={resetIcon} />
-          </IconButton>
-        </div>
-      </div>
-      <p>{card.useWhen}</p>
-      <div dir={direction}>
-        <ExampleView
-          name={card.name}
-          example={card.example}
-          reset={reset}
-          wanted={current || filters.addressed.includes(card)}
-          onReady={showAddress}
-        />
-      </div>
+    <>
       <ExampleLinks
         name={card.name}
         links={card.links}
@@ -509,6 +451,78 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
       ) : (
         <CodeExamples name={card.name} codeMatches={codeMatches} />
       )}
+    </>
+  );
+}
+
+function ExampleCard({ card, filters, direction }: ExampleCardProps) {
+  const { favorites, target, matches, visit } = filters;
+  const current = target === card;
+  // Until a card comes close, it consists of its name and purpose. Hundreds of complete cards
+  // would take several times as long to lay out as the example a visitor came for.
+  const [shown, setShown] = useState(!!card.example.value);
+  const show = useCallback(() => setShown(true), []);
+  const [reset, setReset] = useState(0);
+  const label = `Reset ${card.name} example`;
+  function resetExample() {
+    resetSavedState(card).then(
+      () => setReset((count) => count + 1),
+      // The card itself reports that it couldn’t load.
+      () => {},
+    );
+  }
+  function showAddress() {
+    if (!filters.addressed.includes(card)) return;
+    if (!card.routed) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    const article = document.getElementById(card.id);
+    if (article) holdSection(article);
+  }
+
+  return (
+    <article
+      id={card.id}
+      tabIndex={-1}
+      hidden={!matches.has(card)}
+      data-full-width={card.fullWidth}
+    >
+      {current && visit?.destinationId === card.id && (
+        <a className="template-back" href={'#' + visit.source.id}>
+          ← Back to {visit.source.name}
+        </a>
+      )}
+      <div className="example-heading">
+        <h2>
+          <a
+            href={'#' + card.id}
+            title={`Link to ${card.name} example`}
+            aria-current={current ? 'location' : undefined}
+          >
+            {shown && <Icon path={card.icon} />}
+            {card.name}
+            {shown && <Icon path={linkIcon} />}
+          </a>
+        </h2>
+        {shown && (
+          <div className="row">
+            <FavoriteButton name={card.name} state={favorites} />
+            <IconButton label={label} title={label} onClick={resetExample}>
+              <Icon path={resetIcon} />
+            </IconButton>
+          </div>
+        )}
+      </div>
+      <p>{card.useWhen}</p>
+      <div dir={direction}>
+        <ExampleView
+          name={card.name}
+          example={card.example}
+          reset={reset}
+          wanted={current || filters.addressed.includes(card)}
+          onShow={show}
+          onReady={showAddress}
+        />
+      </div>
+      {shown && <CardDetails card={card} filters={filters} />}
     </article>
   );
 }
@@ -735,7 +749,7 @@ const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: Galler
   );
 });
 
-function Gallery() {
+export function Gallery() {
   const [mode, setMode] = useState('keynote');
   const [systemTheme, setSystemTheme] = useState<GalleryTheme>('keynote');
   const [accents, setAccents] = useState<Accents>({});
@@ -767,5 +781,3 @@ function Gallery() {
     </div>
   );
 }
-
-createRoot(document.getElementById('gallery')!).render(<Gallery />);

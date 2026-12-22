@@ -176,50 +176,51 @@
     align-content: start;
   }
 
+  /* Style the parts without going through :has(), so that changes in a panel stay cheap in Chrome. */
   &:has(> [role='tablist'][aria-orientation='vertical']) {
     container-type: inline-size;
     display: grid;
     grid-template-columns: fit-content(40%) minmax(0, 1fr);
     gap: var(--s2g-space-4);
+  }
 
-    & > [role='tablist'],
-    & > [role='tabpanel'] {
-      min-inline-size: 0;
-      margin-block-start: 0;
+  &.s2g-tabs > [role='tablist'][aria-orientation='vertical'],
+  & > [role='tablist'][aria-orientation='vertical'] ~ [role='tabpanel'] {
+    min-inline-size: 0;
+    margin-block-start: 0;
 
-      @container (inline-size < 25em) {
-        grid-column: 1 / -1;
-      }
+    @container (inline-size < 25em) {
+      grid-column: 1 / -1;
     }
+  }
 
-    & > [role='tablist'] {
-      flex-flow: column nowrap;
-      gap: var(--s2g-space-2);
-      padding-block-end: 0;
-      padding-inline-end: var(--s2g-space-2);
-      border-block-end: 0;
-      border-inline-end: var(--s2g-border-width) solid var(--s2g-border);
+  &.s2g-tabs > [role='tablist'][aria-orientation='vertical'] {
+    flex-flow: column nowrap;
+    gap: var(--s2g-space-2);
+    padding-block-end: 0;
+    padding-inline-end: var(--s2g-space-2);
+    border-block-end: 0;
+    border-inline-end: var(--s2g-border-width) solid var(--s2g-border);
 
-      & > [role='tab'] {
-        align-content: center;
-        justify-content: space-between;
+    & > [role='tab'] {
+      align-content: center;
+      justify-content: space-between;
+      text-align: start;
+
+      & > .s2g-tab-count {
+        justify-self: end;
+      }
+
+      & > small {
         text-align: start;
+      }
 
-        & > .s2g-tab-count {
-          justify-self: end;
-        }
-
-        & > small {
-          text-align: start;
-        }
-
-        &[aria-selected='true']::after {
-          inset-block: var(--s2g-space-2);
-          inset-inline-start: auto;
-          inset-inline-end: calc(-1 * (var(--s2g-space-2) + var(--s2g-border-width)));
-          border-block-end: 0;
-          border-inline-end: var(--s2g-focus-width) solid var(--s2g-accent-text);
-        }
+      &[aria-selected='true']::after {
+        inset-block: var(--s2g-space-2);
+        inset-inline-start: auto;
+        inset-inline-end: calc(-1 * (var(--s2g-space-2) + var(--s2g-border-width)));
+        border-block-end: 0;
+        border-inline-end: var(--s2g-focus-width) solid var(--s2g-accent-text);
       }
     }
   }

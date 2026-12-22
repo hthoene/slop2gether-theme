@@ -6,10 +6,12 @@
     "node": "^24.15.0"
   },
   "scripts": {
-    "check": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* probe paste",
+    "check": "node tools/components.mjs && run-p --node-run --continue-on-error static probe paste",
     "check:accessibility": "node tools/components.mjs && node --run render && node --run probe:accessibility",
     "check:layout": "node tools/components.mjs && node --run layout --",
-    "check:quick": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* render",
+    "check:quick": "node tools/components.mjs && run-p --node-run --continue-on-error static render",
+    "check:static": "node tools/components.mjs && node --run static",
+    "static": "run-p --node-run --continue-on-error format:check lint:*",
     "format:check": "prettier --ignore-path .prettierignore --check . --cache --cache-strategy content",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
