@@ -71,6 +71,9 @@ function connect(chrome, fail) {
   };
 }
 
+// Some fresh CI machines need almost 20 s from the launch to the first example.
+const slowStart = 60;
+
 async function runBrowser(chrome, noSandbox, run) {
   const failure = Promise.withResolvers();
   const closed = new Promise((resolve) => chrome.once('close', resolve));
@@ -79,16 +82,24 @@ async function runBrowser(chrome, noSandbox, run) {
     const hint = noSandbox ? '' : ' Check sandbox support. See --help for isolated containers.';
     failure.reject(new Error('Chromium exited unexpectedly.' + hint));
   });
-  const timer = setTimeout(() => {
-    failure.reject(new Error('Chromium timed out.'));
-    chrome.kill('SIGKILL');
-  }, 20000);
-  try {
+  let timer;
+  /** Name the next piece of work and give it its own time limit in seconds. */
+  function phase(name, limit = 20) {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      failure.reject(new Error(`Chromium timed out after ${limit} s while ${name}.`));
+      chrome.kill('SIGKILL');
+    }, limit * 1000);
+  }
+  async function start() {
     const browser = connect(chrome, failure.reject);
-    return await Promise.race([
-      failure.promise,
-      run({ ...browser, resetTimeout: () => timer.refresh() }),
-    ]);
+    await browser.call('Browser.getVersion');
+    phase('loading the page', slowStart);
+    return run({ ...browser, phase });
+  }
+  phase('starting', slowStart);
+  try {
+    return await Promise.race([failure.promise, start()]);
   } finally {
     chrome.kill();
     await closed;

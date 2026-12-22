@@ -121,7 +121,14 @@ async function checkAll(browser, script, options) {
       return visit(call);
     });
   const page = appPage(gallery, readFileSync(gallery, 'utf8'));
-  const names = await open(page, (call) => ask(call, 'exampleNames'));
+  const names = await open(page, (call) => {
+    browser.phase('listing the examples', 60);
+    return ask(call, 'exampleNames');
+  });
+  // Leave time for an example to reach its own limit and for a fresh page after it. Only answers
+  // of the browser count as progress, so a stuck browser is still reported.
+  const progress = () => browser.phase('checking the examples', limit / 1000 + 60);
+  progress();
   const selected = selection(names, options);
   const work = groups(names, depth, selected.names);
 
@@ -130,10 +137,12 @@ async function checkAll(browser, script, options) {
     let next = jobs.next();
     while (!next.done) {
       await open(page, async (call) => {
+        progress();
         for (; !next.done; next = jobs.next()) {
           const { name, call: request } = next.value;
           try {
             done(name, await within(limit, ask(call, ...request)));
+            progress();
           } catch (error) {
             const step = await within(1000, ask(call, 'currentStep')).catch(() => undefined);
             done(name, { error: `${error.message} Last step: ${step}` });
@@ -148,10 +157,7 @@ async function checkAll(browser, script, options) {
   async function worker() {
     for (const group of work) await drain(group);
   }
-  // Every example has its own limit, so the browser itself never counts as stuck.
-  const alive = setInterval(browser.resetTimeout, 5000);
-  const workers = Array.from({ length: pages }, worker);
-  await Promise.all(workers).finally(() => clearInterval(alive));
+  await Promise.all(Array.from({ length: pages }, worker));
   return selected;
 }
 

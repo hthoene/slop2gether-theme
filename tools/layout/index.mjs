@@ -38,8 +38,7 @@ async function checkPage(browser, page, options) {
   const label = `${file} ${width}x${height} motion=${motion}`;
   try {
     const visit = (call) => {
-      // Give the probe its own budget after Chromium startup and page loading.
-      browser.resetTimeout();
+      options.loaded();
       return measure(call, options);
     };
     const issues = await withPage(browser, page, { ...options, newWindow: true }, visit);
@@ -56,11 +55,15 @@ async function checkPage(browser, page, options) {
 
 async function checkWidth(browser, scenario, width) {
   const checks = [];
+  let loading = 0;
+  // Give the probes their own budget after Chromium startup and page loading.
+  const loaded = () => browser.phase(--loading ? 'loading the pages' : 'measuring the pages');
   for (const mode of ['keynote', 'daylight']) {
     const file = `${scenario.directory}/${mode}.html`;
     const page = localPage(file, scenario.bundle);
     for (const motion of ['no-preference', 'reduce']) {
-      checks.push(checkPage(browser, page, { ...scenario, file, width, mode, motion }));
+      loading++;
+      checks.push(checkPage(browser, page, { ...scenario, file, width, mode, motion, loaded }));
     }
   }
   await Promise.all(checks);
