@@ -1,6 +1,6 @@
 {
   "name": "EditableGrid",
-  "useWhen": "Edit text and numbers in place and move between spreadsheet cells with the arrow keys.",
+  "useWhen": "Edit text and numbers in place or copy and paste rectangular ranges of spreadsheet cells.",
   "selector": ".s2g-editable-grid",
   "spec": "editable-grid.md"
 }
