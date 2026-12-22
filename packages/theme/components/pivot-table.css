@@ -48,6 +48,44 @@
       white-space: nowrap;
     }
 
+    &:has(.s2g-pivot-value) > :is(tbody, tfoot) > tr > :is(th, td) {
+      vertical-align: middle;
+    }
+
+    & > :is(tbody, tfoot) > tr > td:has(> .s2g-pivot-value) {
+      padding: 0;
+    }
+
+    & .s2g-pivot-value {
+      box-sizing: border-box;
+      inline-size: 100%;
+      min-block-size: var(--s2g-control-height);
+      padding: var(--s2g-space-2) var(--s2g-table-inset, var(--s2g-space-3));
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      cursor: pointer;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+
+      &:is(:hover, :focus-visible) {
+        background: var(--s2g-accent-soft);
+        color: var(--s2g-accent-text);
+      }
+
+      &:focus-visible {
+        outline: var(--s2g-focus-width) solid currentColor;
+        outline-offset: calc(-1 * var(--s2g-focus-width));
+      }
+    }
+
     @container (inline-size < 29rem) {
       --s2g-table-inset: var(--s2g-space-1);
 

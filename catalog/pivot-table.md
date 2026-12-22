@@ -90,6 +90,10 @@ Show zero for unused combinations. Resolve missing data before grouping.
   with Enter or cancel with Escape. Use arrows to switch the
   [SegmentedControl](segmented-control.md). Focus the table region to scroll with arrows
   or swipe inside it. Keep row and column headers visible for large tables.
+- To inspect records, put a `<button type="button" class="s2g-pivot-value">` inside
+  each populated numeric cell, including totals. Use the formatted value as its text
+  and give it an accessible name with the action, both groups, value and measure.
+  Leave empty cells as text. A populated group can still sum to zero.
 - Set `--s2g-pivot-gap` to adjust spacing between fields and the table (default
   `--s2g-space-3`). Adjust the scroll region with `--s2g-table-max-height`.
 
@@ -130,3 +134,14 @@ Equal names merge in order of first appearance. Omit `amount` to count items or 
 a finite number to sum. A measure's optional `format` receives the final number for each
 cell and total. The selected measure label follows the caption. Translate the controls and
 totals with `labels.row`, `column`, `measure` and `total`.
+
+Provide `onCellSelect` to turn populated values and totals into buttons. Click, tap or
+press Enter or Space to receive a `PivotCell<T>` with the matching `items` in original
+order, numeric `total`, selected `measure` ID and displayed `row` and `column` group names.
+A row total has no `column`, a column total has no `row` and both are `undefined` for the
+grand total. Group functions must be pure because selection evaluates them again.
+Translate “Show details” with `labels.details`. Leave out `onCellSelect` for plain values.
+
+For a short breakdown, open a [Dialog](dialog.md) with the matching records and their
+amounts. Keep the table mounted and the selection unchanged so closing the dialog returns
+focus to the same value.
