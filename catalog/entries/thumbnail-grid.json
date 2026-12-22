@@ -1,0 +1,7 @@
+{
+  "name": "ThumbnailGrid",
+  "aliases": ["photo grid", "contact sheet", "light table", "icon view"],
+  "useWhen": "Select one or many pictures in groups with Shift, Ctrl, the keyboard or touch, then open one or act on the selection. Also works as a single row below an editor.",
+  "selector": ".s2g-thumbnail-grid",
+  "spec": "thumbnail-grid.md"
+}
