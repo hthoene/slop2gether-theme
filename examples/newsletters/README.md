@@ -9,7 +9,7 @@ the initial values if you haven't saved yet. Reloading the page clears both draf
 
 ## Reuse in a React app
 
-1. [Install the two packages](../../AGENTS.md#install-local-packages). Bring
+1. [Install the two packages](../../AGENTS.md#install-in-another-project). Bring
    [Newsletters.tsx](Newsletters.tsx) and
    [newsletters.css](newsletters.css) into your app. Import the stylesheet once through a bundler
    that resolves npm CSS imports. It loads `@slop2gether/theme`.

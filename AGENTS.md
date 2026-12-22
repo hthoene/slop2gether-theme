@@ -62,26 +62,19 @@ record. In the [newsletter example](examples/newsletters/Newsletters.tsx), switc
 drafts in memory until reload. The application owns durable storage and should confirm a save
 only after it succeeds.
 
-### Install local packages
+### Install in another project
 
-Both packages are local to this repository. From its root, use Node 24.15+ (24.x) and npm.
-The build generates the catalog, CSS entry point, React modules and type declarations.
-For static CSS alone, run `node tools/components.mjs` without installing dependencies.
-Individual stylesheets and `base.css` are ready to use directly.
+Install the packages from a [release](https://github.com/hthoene/slop2gether-theme/releases). For
+React, use a React 18 or 19 app with matching `@types/react` for TypeScript.
 
 ```sh
-npm ci --ignore-scripts
-npm run build
-npm pack --workspaces
+npm install --allow-remote=root \
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.0/slop2gether-theme-0.1.0.tgz \
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.0/slop2gether-react-0.1.0.tgz
 ```
 
-In the consuming project, replace the path with the checkout location. For plain HTML or other
-frameworks, install only the theme archive. For React, install both into a React 18 or 19 app
-with matching `@types/react` for TypeScript.
-
-```sh
-npm install /path/to/checkout/slop2gether-theme-0.1.0.tgz /path/to/checkout/slop2gether-react-0.1.0.tgz
-```
+For plain HTML or other frameworks, leave out the second address. The theme guide explains the
+[setting for npm 12 and how to update](packages/theme/README.md#install-and-update).
 
 In the consuming project, [search the installed theme offline](packages/theme/README.md#start-here).
 Use `--list` for the full catalog and `--spec` to read one entry.
@@ -103,6 +96,21 @@ npm exec --offline -- s2g-find-token --component Card
 For [structured results](packages/theme/SEARCH.md), pass `--json` after the command name in
 either project. In this repository, use `node tools/find-component.mjs --json choose several`
 or `node tools/find-token.mjs --json border control`.
+
+### Build local packages
+
+To try unreleased changes in another project, build and pack them here. Use Node 24.15+ (24.x) and
+npm from the repository root. The build generates the catalog, CSS entry point, React modules and
+type declarations. Then install the two `.tgz` files by path in the other project.
+
+```sh
+npm ci --ignore-scripts
+npm run build
+npm pack --workspaces
+```
+
+For static CSS alone, run `node tools/components.mjs` without installing dependencies.
+Individual stylesheets and `base.css` are ready to use directly.
 
 Inside this repository, npm links the workspaces directly. Run the build after changing React
 sources. Keep generated files and local archives out of commits.

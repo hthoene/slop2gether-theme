@@ -17,6 +17,8 @@
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
     "lint:lines": "node tools/checks/lines.mjs",
     "lint:skill": "node tools/checks/skill.mjs",
+    "lint:version": "node tools/version.mjs",
+    "set-version": "node tools/version.mjs",
     "build": "cd packages/react && node --run build",
     "example": "node tools/components.mjs && node --run render",
     "layout": "node --run render && node --run probe:layout",
