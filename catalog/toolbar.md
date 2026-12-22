@@ -94,6 +94,8 @@ Give each group and command a stable ID unique within the toolbar. Omit `pressed
 actions. Supply an `icon` alongside the label or set `iconOnly` to keep the label as the
 accessible name. Use `disabled` for unavailable commands. React sets `aria-disabled` and
 blocks activation so a command like Undo can retain focus when history runs out.
+Set `shortcut`, such as `Ctrl+B`, to show it after the label in the tooltip. The application
+handles the keys.
 
 Adjust `--s2g-toolbar-size` (minimum target size), `--s2g-toolbar-gap`,
 `--s2g-toolbar-group-gap`, `--s2g-toolbar-padding` and `--s2g-toolbar-background` locally.
