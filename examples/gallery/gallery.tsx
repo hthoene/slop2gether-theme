@@ -245,9 +245,9 @@ const templateCards = [
     id: 'example-editing-workspace',
     fullWidth: true,
     selector:
-      'EditingWorkspace MediaBrowser MultitrackTimeline PropertyInspector InspectorField video editor',
+      'EditingWorkspace MediaBrowser MultitrackTimeline PropertyInspector InspectorField TimecodeField video editor',
     useWhen:
-      'Scrub to edit one clip or check several files to edit them together. ' +
+      'Enter a timecode or scrub to a frame. Check several files to edit them together. ' +
       'On the timeline, press Space to play or pause and I or O to mark a range.',
     icon: 'M3 4h18v16H3z M3 15h18 M8 4v11 M16 4v11 M10 8v4l4-2z',
     render: EditingWorkspace,
