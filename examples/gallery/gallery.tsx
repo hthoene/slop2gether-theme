@@ -47,7 +47,9 @@ import { PosterEditor } from './poster-editor';
 import { PresentationEditor } from './presentation-editor';
 import { PageNotFoundDemo } from './page-not-found';
 import { PortfolioPage } from './portfolio-page';
+import { MagazineRecipe } from './magazine-recipe';
 import { ReedbankPool } from './reedbank-pool';
+import { SashHandbook } from './sash-handbook';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
@@ -320,6 +322,32 @@ const templateCards = [
     render: () => <MagazineFeature embedded />,
   },
   {
+    name: 'Online handbook',
+    group: 'Templates',
+    id: 'example-online-handbook',
+    fullWidth: true,
+    selector:
+      'SashHandbook SiteHeader TableOfContents Footnotes Prose Figure DataTable SiteFooter ' +
+      'manual guide chapters documentation print sash window repair',
+    useWhen:
+      'Find a fault on a sash window, follow the repair and look up weights. ' +
+      'Read notes in place and print a chapter.',
+    icon: 'M12 6q-4-3-9-2v14q5-1 9 2 4-3 9-2V4q-5-1-9 2v14',
+    render: () => <SashHandbook embedded />,
+  },
+  {
+    name: 'Magazine recipe',
+    group: 'Templates',
+    id: 'example-magazine-recipe',
+    fullWidth: true,
+    selector:
+      'MagazineRecipe SiteHeader Hero Section DescriptionList SegmentedControl IllustratedSteps ' +
+      'SiteFooter cooking website ingredients portions servings panzanella',
+    useWhen: 'Scale a tomato bread salad for your table and follow the quantities in each step.',
+    icon: 'M4 3v6a3 3 0 0 0 6 0V3 M7 3v18 M19 21V3q-5 2-5 10h5',
+    render: () => <MagazineRecipe embedded />,
+  },
+  {
     name: 'Event website',
     group: 'Templates',
     id: 'example-event-website',
@@ -374,11 +402,13 @@ const templateCards = [
     fullWidth: true,
     selector:
       'FileManager desktop project archive folders TreeView Toolbar ' +
-      'SearchField ContextMenu Checkbox BatchRename VersionHistory TextDiff CommentThread ' +
-      'ImageComments bulk move name conflicts trash restore back forward navigation history',
+      'SearchField SegmentedControl ContextMenu Checkbox BatchRename VersionHistory ' +
+      'TextDiff CommentThread ImageComments bulk move name conflicts trash restore ' +
+      'back forward navigation history filter file type images documents',
     useWhen:
       'Review print details on Kingfisher.svg or compare versions of Reed beds.txt. ' +
       'Shift-click to select a range. Preview batch renames, move files to Trash or restore them. ' +
+      'Choose Images, Documents or Folders to search the whole project by type. ' +
       'Search for Kingfisher, select both files and move them to Bindery to resolve a name conflict.',
     icon: 'M2 5h8l2 2h10v13H2z M2 10h20',
     render: FileManager,
@@ -479,10 +509,10 @@ const templateCards = [
     fullWidth: true,
     selector:
       'MobileDocumentScanner smartphone Spindle Cycle Works repair receipt perspective crop ' +
-      'portrait landscape download PNG CornerPicker FileInput Button Notice',
+      'portrait landscape rotate download PNG CornerPicker FileInput Button IconButton Notice',
     useWhen:
       'Open a photo on your device or try the workshop receipt. ' +
-      'Adjust four corners, preview the straightened page and download it as a PNG.',
+      'Adjust four corners, turn the straightened page upright and download it as a PNG.',
     icon: 'M8 3H3v5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M8 7h8v10H8Z M6 12h12',
     render: MobileDocumentScanner,
   },

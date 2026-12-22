@@ -1,17 +1,26 @@
 import { useRef, useState } from 'react';
-import { Button, Dialog, SearchField, TreeView, type BatchRenameRule } from '@slop2gether/react';
+import {
+  Button,
+  Dialog,
+  SearchField,
+  SegmentedControl,
+  TreeView,
+  type BatchRenameRule,
+} from '@slop2gether/react';
 import { recordMove, undoMove, undoProblem, type ArchiveMove } from './archive-move';
 import { ArchiveRename } from './archive-rename';
 import { ArchiveEditor, type Edit, type EditorDraft } from './archive-editor';
 import {
   ArchiveDetails,
   ArchiveSources,
+  archiveTypes,
   glyph,
   atlas,
   entryIcon,
   folderTree,
   pathTo,
-  sorted,
+  type ArchiveFilter,
+  type ArchiveType,
   type Entry,
 } from './coast-atlas';
 import { ArchiveDiscussions, type ReviewDialogs } from './archive-discussions';
@@ -46,18 +55,23 @@ export function FileManager() {
     list,
     expanded,
     setExpanded,
-    query,
+    filter,
     rows,
+    findRows,
     selection,
     visit,
     changeSort,
     changeSearch,
+    changeType,
     finishSearch,
     back,
     forward,
     resetFolder,
   } = useArchiveHistory(entries, () => setNotice(''));
-  const { inTrash, folder, search, trashSearch } = location;
+  const { inTrash, folder } = location;
+  const { query, type, filtered } = filter;
+  const typeLabel = archiveTypes.find((item) => item.value === type)!.label;
+  const resultsLabel = query || type === 'all' ? 'Search results' : typeLabel;
   const searchLabel = inTrash ? 'Search Trash' : 'Search Coast atlas';
   const trashed = entries.filter((item) => item.original);
   const path = pathTo(entries, folder);
@@ -84,10 +98,10 @@ export function FileManager() {
   function navigate(
     id: string,
     ids: string[] = [],
-    { data = entries, focus = true, term = '' } = {},
+    { data = entries, focus = true, files = { search: '', type: 'all' } as ArchiveFilter } = {},
   ) {
     folders.current?.close();
-    visit({ ...location, inTrash: false, folder: id, search: term }, ids, data);
+    visit({ ...location, inTrash: false, folder: id, files }, ids, data);
     if (focus) focusEntry(ids[0]);
   }
 
@@ -97,7 +111,10 @@ export function FileManager() {
     const ids = lastMove.changes.map((item) => item.id);
     setEntries(updated);
     setLastMove(undefined);
-    navigate(lastMove.changes[0].parent, ids, { data: updated, term: search || lastMove.search });
+    navigate(lastMove.changes[0].parent, ids, {
+      data: updated,
+      files: !inTrash && filtered ? location.files : lastMove.filter,
+    });
     setNotice(
       'Move undone for ' + (ids.length === 1 ? lastMove.changes[0].name : ids.length + ' items'),
     );
@@ -144,7 +161,7 @@ export function FileManager() {
     <TreeView
       aria-label="Project folders"
       items={folderTree(entries)}
-      selectedId={inTrash || query ? null : folder}
+      selectedId={inTrash || filtered ? null : folder}
       expandedIds={expanded}
       onExpansionChange={setExpanded}
       onSelectionChange={(item) => navigate(item.id, [], { focus: !!folders.current?.open })}
@@ -167,7 +184,7 @@ export function FileManager() {
         <ArchiveTools
           current={current}
           selected={selected}
-          searching={!!query}
+          searching={filtered}
           edit={setEdit}
           inTrash={inTrash}
           trash={trash}
@@ -178,7 +195,7 @@ export function FileManager() {
             ref={input}
             aria-label={searchLabel}
             placeholder={searchLabel}
-            value={inTrash ? trashSearch : search}
+            value={filter.search}
             onChange={(event) => changeSearch(event.target.value)}
             onBlur={finishSearch}
             onKeyDown={(event) => {
@@ -238,10 +255,10 @@ export function FileManager() {
               {inTrash ? (
                 <strong aria-current="location">Trash</strong>
               ) : (
-                (query ? path.slice(0, 1) : path).map((item) => (
+                (filtered ? path.slice(0, 1) : path).map((item) => (
                   <span key={item.id}>
                     {item.parent && <span aria-hidden="true">/</span>}
-                    {item === current && !query ? (
+                    {item === current && !filtered ? (
                       <strong aria-current="location">
                         <bdi>{item.name}</bdi>
                       </strong>
@@ -253,14 +270,21 @@ export function FileManager() {
                   </span>
                 ))
               )}
-              {!inTrash && query && (
+              {!inTrash && filtered && (
                 <span>
                   <span aria-hidden="true">/</span>
-                  <strong aria-current="location">Search results</strong>
+                  <strong aria-current="location">{resultsLabel}</strong>
                 </span>
               )}
             </div>
           </nav>
+          <SegmentedControl
+            className="atlas-types"
+            label="File type"
+            items={archiveTypes}
+            value={type}
+            onValueChange={(value) => changeType(value as ArchiveType)}
+          />
           {lastMove && (
             <div className="atlas-undo">
               <div role="status">
@@ -279,7 +303,7 @@ export function FileManager() {
           <div
             ref={list}
             tabIndex={-1}
-            aria-label={inTrash ? 'Trash' : query ? 'Search results' : current.name}
+            aria-label={inTrash ? 'Trash' : filtered ? resultsLabel : current.name}
             role="region"
             onKeyDown={(event) => {
               if (event.defaultPrevented || (event.target as Element).closest('[role=menu]'))
@@ -325,6 +349,7 @@ export function FileManager() {
                   entries={entries}
                   selection={selection}
                   query={query}
+                  filtered={filtered}
                   trash={trash}
                   restore={restore}
                   inspect={inspect}
@@ -334,18 +359,41 @@ export function FileManager() {
               ))}
             </ul>
             {!rows.length &&
-              (query ? (
-                <p>
-                  No matches for “<bdi>{query}</bdi>”.{' '}
-                  <Button
-                    onClick={() => {
-                      changeSearch('');
-                      input.current?.focus();
-                    }}
-                  >
-                    Clear search
-                  </Button>
-                </p>
+              (filtered ? (
+                <div className="atlas-empty">
+                  <p>
+                    {type === 'all' ? 'No matches' : 'No ' + typeLabel.toLowerCase()}
+                    {query ? (
+                      <>
+                        {' '}
+                        for “<bdi>{query}</bdi>”
+                      </>
+                    ) : (
+                      ' in ' + (inTrash ? 'Trash' : 'Coast atlas')
+                    )}
+                    .
+                  </p>
+                  {query && (
+                    <Button
+                      onClick={() => {
+                        changeSearch('');
+                        input.current?.focus();
+                      }}
+                    >
+                      Clear search
+                    </Button>
+                  )}
+                  {type !== 'all' && (
+                    <Button
+                      onClick={() => {
+                        changeType('all');
+                        focusEntry();
+                      }}
+                    >
+                      Show all types
+                    </Button>
+                  )}
+                </div>
               ) : (
                 <p>{inTrash ? 'Trash is empty.' : 'This folder is empty.'}</p>
               ))}
@@ -362,7 +410,7 @@ export function FileManager() {
             (preview ??
             (inTrash ? (
               <p>Select an item to see its original location and details.</p>
-            ) : query ? (
+            ) : filtered ? (
               <p>Select a result to see its details.</p>
             ) : (
               <ArchiveDetails entries={entries} item={current} />
@@ -372,8 +420,14 @@ export function FileManager() {
       </div>
       <div className="atlas-status" role="status">
         <span>
-          {notice || (inTrash ? 'Trash' : query ? 'Coast atlas' : current.name)} · {rows.length}{' '}
-          {query ? (rows.length === 1 ? 'match' : 'matches') : rows.length === 1 ? 'item' : 'items'}
+          {notice || (inTrash ? 'Trash' : filtered ? 'Coast atlas' : current.name)} · {rows.length}{' '}
+          {filtered
+            ? rows.length === 1
+              ? 'match'
+              : 'matches'
+            : rows.length === 1
+              ? 'item'
+              : 'items'}
           {selected.length > 0 && ' · ' + selected.length + ' selected'}
         </span>
         <span>Sample files · Changes reset on reload</span>
@@ -430,13 +484,7 @@ export function FileManager() {
             setEdit(undefined);
             setEntries(updated);
             const ids = new Set(edit.items.map((item) => item.id));
-            const remaining = sorted(
-              updated.filter(
-                (item) => ids.has(item.id) && item.name.toLowerCase().includes(query.toLowerCase()),
-              ),
-              location.sort,
-              updated,
-            );
+            const remaining = findRows(updated).filter((item) => ids.has(item.id));
             selection.select(remaining.map((item) => item.id));
             focusEntry(remaining[0]?.id);
             setNotice('Renamed ' + count + (count === 1 ? ' item' : ' items'));
@@ -463,7 +511,7 @@ export function FileManager() {
               { data: updated },
             );
             if (edit.operation === 'move') {
-              setLastMove(recordMove(entries, next, search, message));
+              setLastMove(recordMove(entries, next, location.files, message));
             } else setNotice(message);
           }}
         />

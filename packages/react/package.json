@@ -41,6 +41,10 @@
     "./layer-stack": null,
     "./canvas-guides": null,
     "./canvas-view": null,
+    "./rich-text-commands": null,
+    "./rich-text-dock": null,
+    "./rich-text-link": null,
+    "./rich-text-schema": null,
     "./node-canvas": null,
     "./node-drag": null,
     "./node-graph": null,
@@ -56,6 +60,16 @@
   },
   "scripts": {
     "build": "node ../../tools/components.mjs && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "prosemirror-commands": "^1.7.3",
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.26.0",
+    "prosemirror-schema-list": "^1.6.1",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.13.1",
+    "prosemirror-view": "^1.45.0"
   },
   "peerDependencies": {
     "@slop2gether/theme": "0.1.0",

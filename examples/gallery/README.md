@@ -91,6 +91,17 @@ Copy [EventWebsite](event-website.tsx), [Kingfisher](kingfisher.tsx) and the
 for a standalone page. Replace the sample day, hours, hosts, artwork, directions and email.
 Keep admission and access details visible even when the navigation collapses.
 
+## Online handbook template
+
+Open `#example-online-handbook` under **Templates**. Start from a fault or a part of the window,
+then use **In this chapter** to jump between sections. Open a note at its number and choose
+**Print this chapter** for a version on paper with all notes at the end.
+
+Copy [SashHandbook](sash-handbook.tsx) and its `sash-*` files into the same directory in your
+themed React app. Render `<SashHandbook />` for a standalone site. Replace the text, drawings
+and section list in [sash-contents](sash-contents.ts), and connect the chapters to your router
+so each has its own URL.
+
 ## Portfolio page template
 
 Open `#example-portfolio-page` under **Templates**. Compare three quilts, follow **Making
