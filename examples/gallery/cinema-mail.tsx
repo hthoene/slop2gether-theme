@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { Button, SwipeRow, Typography } from '@slop2gether/react';
+import { Button, Checkbox, SwipeRow, Typography } from '@slop2gether/react';
 
 export type Message = {
   id: string;
@@ -74,6 +74,9 @@ export const mail: Message[] = [
 type RowProps = {
   message: Message;
   drafts: boolean;
+  selecting: boolean;
+  checked: boolean;
+  select: () => void;
   moved: boolean;
   open: boolean;
   toggle: (next: boolean) => void;
@@ -81,10 +84,10 @@ type RowProps = {
   move: () => void;
 };
 
-function Summary({ message, drafts, read }: Pick<RowProps, 'message' | 'drafts' | 'read'>) {
+function Summary({ message, drafts }: Pick<RowProps, 'message' | 'drafts'>) {
   const { sender, time, subject, draft, unread, body } = message;
   return (
-    <button type="button" className="cinema-summary" onClick={read}>
+    <span className="cinema-summary">
       <span style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--s2g-space-2)' }}>
         <span
           style={{
@@ -107,35 +110,37 @@ function Summary({ message, drafts, read }: Pick<RowProps, 'message' | 'drafts' 
         {draft && <strong>Draft · </strong>}
         {draft || body}
       </span>
-    </button>
+    </span>
   );
 }
 
 export function MessageRow(props: RowProps) {
-  const { message, drafts, moved, open, toggle, move, read } = props;
+  const { message, drafts, moved, open, toggle, move, read, selecting, checked, select } = props;
   const { archived, subject } = message;
   const row = useRef<HTMLLIElement>(null);
   const start = useRef({ x: 0, y: 0 });
   const restore = useRef(false);
   useLayoutEffect(() => {
     if (restore.current) {
-      const target = moved ? 'button' : '[aria-expanded]';
-      row.current?.querySelector<HTMLButtonElement>(target)?.focus({ preventScroll: true });
+      const target = moved ? 'button' : selecting ? 'input' : '[aria-expanded]';
+      row.current?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
     }
     restore.current = false;
-  }, [moved]);
+  }, [moved, selecting]);
 
   function relocate() {
     restore.current = true;
     move();
   }
 
+  const summary = <Summary message={message} drafts={drafts} />;
+  const reader = (
+    <button type="button" className="cinema-read" onClick={read}>
+      {summary}
+    </button>
+  );
   if (drafts) {
-    return (
-      <li className="cinema-draft">
-        <Summary {...props} />
-      </li>
-    );
+    return <li className="cinema-draft">{reader}</li>;
   }
   if (moved) {
     return (
@@ -160,7 +165,10 @@ export function MessageRow(props: RowProps) {
       ref={row}
       actionsLabel={`Actions for ${subject}`}
       open={open}
-      onOpenChange={toggle}
+      data-selecting={selecting || undefined}
+      onOpenChange={(next) => {
+        if (!selecting) toggle(next);
+      }}
       actions={
         <Button variant="primary" aria-label={`${action} ${subject}`} onClick={relocate}>
           {action}
@@ -171,16 +179,31 @@ export function MessageRow(props: RowProps) {
       }}
       onClick={(event) => {
         // SwipeRow captures the pointer on its track. Forward taps only, never the click after a drag.
-        if (!(event.target instanceof Element) || event.target.closest('button')) return;
+        if (!(event.target instanceof Element) || event.target.closest('button, input')) return;
         const distance = Math.hypot(
           event.clientX - start.current.x,
           event.clientY - start.current.y,
         );
-        if (distance > 10) return;
-        row.current?.querySelector<HTMLButtonElement>('.cinema-summary')?.click();
+        if (distance > 10 && event.detail) {
+          event.preventDefault();
+          return;
+        }
+        if (event.target.closest('label')) return;
+        row.current?.querySelector<HTMLElement>(selecting ? 'input' : '.cinema-read')?.click();
       }}
     >
-      <Summary message={message} drafts={drafts} read={read} />
+      <label className="cinema-select" onPointerDown={(event) => event.stopPropagation()}>
+        <Checkbox
+          aria-label={`Select ${subject}`}
+          aria-description={[message.sender, message.unread && 'Unread', message.draft && 'Draft']
+            .filter(Boolean)
+            .join(' · ')}
+          checked={checked}
+          onChange={select}
+        />
+        {selecting && summary}
+      </label>
+      {!selecting && reader}
     </SwipeRow>
   );
 }
@@ -195,6 +218,62 @@ export const mailStyles = `
     border-radius: var(--s2g-radius-lg);
     overflow: clip;
 
+    & .s2g-mobile-app-bar { container-type: inline-size; }
+
+    @container (width < 17rem) {
+      & .s2g-selection-actions {
+        --s2g-selection-actions-gap: var(--s2g-space-1);
+        font-size: var(--s2g-font-size-sm);
+
+        & button { padding-inline: var(--s2g-space-2); }
+      }
+    }
+
+    & .s2g-mobile-app-bar:has(.s2g-selection-actions, .cinema-undo) {
+      & .s2g-mobile-app-bar-title { display: none; }
+      & .s2g-mobile-app-bar-actions { flex: 1; max-inline-size: 100%; }
+      & .s2g-selection-actions ~ button { display: none; }
+    }
+
+    & .s2g-selection-actions, & .cinema-undo {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--s2g-space-2);
+      border: 0;
+      background: none;
+    }
+
+    & .s2g-swipe-list { margin-block-start: var(--s2g-space-2); }
+
+    & .s2g-swipe-row-content, & .cinema-select {
+      display: flex;
+      align-items: center;
+    }
+
+    & .cinema-select {
+      cursor: pointer;
+      min-block-size: var(--s2g-control-height);
+    }
+
+    & .cinema-select input {
+      margin-inline: var(--s2g-space-3);
+    }
+
+    & [data-selecting] {
+      & .cinema-select { inline-size: 100%; padding-inline-end: var(--s2g-space-3); }
+      & .s2g-swipe-row-controls { display: none; }
+      &:has(input:checked) { background: var(--s2g-accent-soft); }
+    }
+
+    @container (width < 20rem) {
+      & .s2g-swipe-row-track:has([aria-expanded="true"]) {
+        & time, & .cinema-select { display: none; }
+        & .s2g-swipe-row-actions button { padding-inline: var(--s2g-space-2); }
+      }
+    }
+
     & .s2g-segmented-control > label {
       padding-inline: var(--s2g-space-1);
     }
@@ -206,9 +285,8 @@ export const mailStyles = `
       border-block-end: var(--s2g-border-width) solid var(--s2g-border);
     }
 
-    & .cinema-summary {
-      display: grid;
-      gap: var(--s2g-space-1);
+    & .cinema-read {
+      min-inline-size: 0;
       inline-size: 100%;
       padding: 0;
       border: 0;
@@ -217,6 +295,14 @@ export const mailStyles = `
       text-align: start;
       font: inherit;
       cursor: pointer;
+      &:focus-visible { outline: var(--s2g-focus-width) solid var(--s2g-accent-text); }
+    }
+
+    & .cinema-summary {
+      display: grid;
+      min-inline-size: 0;
+      inline-size: 100%;
+      gap: var(--s2g-space-1);
 
       & span, & time {
         overflow: hidden;
@@ -232,15 +318,20 @@ export const mailStyles = `
       & time { flex: none; }
       & strong { color: var(--s2g-accent-text); }
       & [role="img"] { font-size: var(--s2g-font-size-sm); }
-      &:focus-visible { outline: var(--s2g-focus-width) solid var(--s2g-accent-text); }
     }
 
-    & .s2g-swipe-row-track:has(.cinema-summary) {
+    & .s2g-swipe-row-track:has(.cinema-read) {
       cursor: pointer;
 
       /* Leave the entire summary available to SwipeRow's gesture handler. */
-      & .cinema-summary { pointer-events: none; }
+      & .cinema-read { pointer-events: none; }
       & [aria-expanded="false"] + .s2g-swipe-row-actions { display: none; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      & .s2g-swipe-row {
+        transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
     }
 
     @media (hover: hover) {

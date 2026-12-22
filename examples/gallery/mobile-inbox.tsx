@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   Button,
   FormField,
   MobileNavigationStack,
   MobileSearch,
   SegmentedControl,
+  SelectionActions,
   Stack,
   Textarea,
   Typography,
@@ -129,30 +130,96 @@ function SearchMail({ messages, read }: { messages: Message[]; read: (id: string
 export function MobileInbox() {
   const [messages, setMessages] = useState(mail);
   const [folder, setFolder] = useState('Inbox');
-  const [selected, setSelected] = useState<string>();
+  const [thread, setThread] = useState<string>();
   const [open, setOpen] = useState<string>();
   const [moved, setMoved] = useState<string>();
-  const active = messages.find(({ id }) => id === selected);
+  const [selection, setSelection] = useState<string[]>([]);
+  const [batch, setBatch] = useState<string[]>([]);
+  const listRef = useRef<HTMLUListElement>(null);
+  const undo = useRef<HTMLButtonElement>(null);
+  const active = messages.find(({ id }) => id === thread);
   const drafts = folder === 'Drafts';
   const visible = messages.filter((message) =>
     drafts ? message.draft : folderOf(message) === folder || message.id === moved,
   );
 
-  function update(id: string, changes: Partial<Message>) {
-    setMessages((items) => items.map((item) => (item.id === id ? { ...item, ...changes } : item)));
+  useLayoutEffect(() => {
+    if (batch.length) undo.current?.focus({ preventScroll: true });
+  }, [batch]);
+
+  function update(ids: string[], changes: Partial<Message>) {
+    setMessages((items) =>
+      items.map((item) => (ids.includes(item.id) ? { ...item, ...changes } : item)),
+    );
   }
 
   function read(id: string) {
     setOpen(undefined);
-    update(id, { unread: false });
-    setSelected(id);
+    update([id], { unread: false });
+    setThread(id);
   }
 
   function move({ id, archived }: Message) {
     setOpen(undefined);
+    setBatch([]);
     setMoved(moved === id ? undefined : id);
-    update(id, { archived: !archived });
+    update([id], { archived: !archived });
   }
+
+  function select(id: string) {
+    setOpen(undefined);
+    setBatch([]);
+    setSelection(
+      selection.includes(id) ? selection.filter((item) => item !== id) : [...selection, id],
+    );
+  }
+
+  function clearSelection() {
+    listRef.current?.querySelector<HTMLInputElement>('input:checked')?.focus();
+    setSelection([]);
+  }
+
+  function moveSelection() {
+    update(selection, { archived: folder === 'Inbox' });
+    setMoved(undefined);
+    setBatch(selection);
+    setSelection([]);
+  }
+
+  const actions = (
+    <>
+      {selection.length > 0 && (
+        <SelectionActions
+          aria-label="Selected messages"
+          count={selection.length}
+          clearLabel="Clear"
+          onClear={clearSelection}
+        >
+          <Button variant="primary" onClick={moveSelection}>
+            {folder === 'Inbox' ? 'Archive' : 'Restore'}
+          </Button>
+        </SelectionActions>
+      )}
+      {batch.length > 0 && (
+        <div className="cinema-undo">
+          <span role="status">
+            {batch.length} {folder === 'Inbox' ? 'archived' : 'restored'}
+          </span>
+          <Button
+            ref={undo}
+            onClick={() => {
+              update(batch, { archived: folder === 'Archive' });
+              setBatch([]);
+              listRef.current?.focus();
+            }}
+          >
+            Undo
+          </Button>
+        </div>
+      )}
+      <SearchMail messages={messages} read={read} />
+    </>
+  );
 
   const list = (
     <div style={{ padding: 'var(--s2g-space-3)' }}>
@@ -162,16 +229,21 @@ export function MobileInbox() {
         value={folder}
         onValueChange={(next) => {
           setFolder(next);
+          setSelection([]);
+          setBatch([]);
           setMoved(undefined);
           setOpen(undefined);
         }}
       />
-      <ul className="s2g-swipe-list" aria-label={folder}>
+      <ul ref={listRef} tabIndex={-1} className="s2g-swipe-list" aria-label={folder}>
         {visible.map((message) => (
           <MessageRow
             key={message.id}
             message={message}
             drafts={drafts}
+            selecting={selection.length > 0}
+            checked={selection.includes(message.id)}
+            select={() => select(message.id)}
             moved={moved === message.id}
             open={open === message.id}
             toggle={(next) => setOpen(next ? message.id : undefined)}
@@ -197,7 +269,7 @@ export function MobileInbox() {
         root={{
           id: 'mail',
           heading: 'Booth mail',
-          actions: <SearchMail messages={messages} read={read} />,
+          actions,
           children: list,
         }}
         path={
@@ -211,20 +283,28 @@ export function MobileInbox() {
                       type="button"
                       onClick={() => {
                         setMoved(undefined);
-                        update(active.id, { archived: !active.archived });
+                        setBatch([]);
+                        update([active.id], { archived: !active.archived });
                       }}
                     >
                       {active.archived ? 'Restore' : 'Archive'}
                     </button>
                   ),
                   children: (
-                    <Thread message={active} update={(changes) => update(active.id, changes)} />
+                    <Thread message={active} update={(changes) => update([active.id], changes)} />
                   ),
                 },
               ]
             : []
         }
-        onBack={() => setSelected(undefined)}
+        onKeyDown={(event) => {
+          if (selection.length && event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            clearSelection();
+          }
+        }}
+        onBack={() => setThread(undefined)}
       />
     </>
   );
