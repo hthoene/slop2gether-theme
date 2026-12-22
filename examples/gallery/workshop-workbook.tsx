@@ -8,6 +8,7 @@ import {
   Tabs,
   TextField,
 } from '@slop2gether/react';
+import { WorkshopImport } from './workshop-import';
 import {
   availableTitle,
   columns,
@@ -26,6 +27,8 @@ type SheetProps = Project & { update: UpdateMaterials; nextId: () => string };
 function MaterialSheet({ title, lines, update, nextId }: SheetProps) {
   const grid = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
+  const [importing, setImporting] = useState(false);
+  const importButton = useRef<HTMLButtonElement>(null);
   const focusRow = useRef<number | null>(null);
   const [removed, setRemoved] = useState<{ index: number; rows: Material[] }>();
 
@@ -65,6 +68,24 @@ function MaterialSheet({ title, lines, update, nextId }: SheetProps) {
     update(() => next);
   }
 
+  if (importing) {
+    return (
+      <WorkshopImport
+        title={title}
+        onClose={() => {
+          setImporting(false);
+          requestAnimationFrame(() => importButton.current?.focus());
+        }}
+        onAppend={(materials) => {
+          const added = materials.map((material) => ({ ...material, id: nextId() }));
+          focusRow.current = lines.length;
+          update((previous) => [...previous, ...added]);
+          setImporting(false);
+        }}
+      />
+    );
+  }
+
   return (
     <Stack gap="small">
       <div className="workshop-actions">
@@ -74,6 +95,9 @@ function MaterialSheet({ title, lines, update, nextId }: SheetProps) {
           </Button>
           <Button disabled={!lines.length} onClick={remove} aria-label="Remove rows in selection">
             Remove rows
+          </Button>
+          <Button ref={importButton} onClick={() => setImporting(true)}>
+            Import CSV
           </Button>
           {removed && <Button onClick={undo}>Undo removal</Button>}
         </Stack>
@@ -343,6 +367,19 @@ const workbookStyles = `
       }
     }
     & > [role="tabpanel"] { grid-area: 1 / 2 / 5; }
+  }
+  & .workshop-format {
+    font-size: var(--s2g-font-size-sm);
+    color: var(--s2g-text-secondary);
+  }
+  & .workshop-errors {
+    max-block-size: 8rem;
+    overflow: auto;
+  }
+  & .workshop-preview {
+    --s2g-table-column-min: 3ch;
+    --s2g-table-inset: var(--s2g-space-2);
+    & [aria-invalid="true"] { color: var(--s2g-danger); text-decoration: underline; }
   }
   & .workshop-sheets { grid-area: 4 / 1; }
   & .workshop-empty { grid-area: 2 / 1; padding-inline: var(--s2g-space-3); }
