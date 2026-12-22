@@ -1,0 +1,6 @@
+{
+  "name": "BottomSheet",
+  "useWhen": "Inspect an item or make a quick edit in a mobile modal bottom sheet. Drag the header or use buttons to resize or dismiss it without losing a draft.",
+  "selector": ".s2g-bottom-sheet",
+  "spec": "bottom-sheet.md"
+}
