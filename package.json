@@ -1,6 +1,7 @@
 {
   "name": "slop2gether-theme",
   "private": true,
+  "license": "Apache-2.0",
   "engines": {
     "node": "^24.15.0"
   },

@@ -201,3 +201,8 @@ Set the bundle, viewports, click target, stable selectors and state selectors. U
 for temporary states that must return to the ready selector within four seconds.
 
 </details>
+
+## License
+
+This project's original work is licensed under the [Apache License 2.0](LICENSE).
+Third-party code, fonts and media retain their respective licenses.
