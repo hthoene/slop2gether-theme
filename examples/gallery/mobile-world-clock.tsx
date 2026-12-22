@@ -1,8 +1,16 @@
 import { useState } from 'react';
-import { DateField, FormField, TimeField, WorldClock } from '@slop2gether/react';
+import {
+  DateField,
+  FormField,
+  FormGroup,
+  SegmentedControl,
+  Select,
+  TimeField,
+  WorldClock,
+} from '@slop2gether/react';
 import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
 import { getTimeError } from '@slop2gether/theme/components/time-field.mjs';
-import { studios } from './nightjar';
+import { references, resolveStudioTime, studios, studioTime } from './nightjar';
 
 const styles = `
   .nightjar {
@@ -11,7 +19,7 @@ const styles = `
     margin-inline: auto;
     --s2g-control-height: 2.75rem;
   }
-  .nightjar [aria-live]:empty {
+  .nightjar > [aria-live]:empty {
     min-block-size: 22rem;
   }
   .nightjar h3 {
@@ -29,6 +37,10 @@ const styles = `
     gap: var(--s2g-space-3);
     margin-block: var(--s2g-space-4);
   }
+  .nightjar [data-schedule] > :first-child,
+  .nightjar [data-schedule] > fieldset {
+    grid-column: 1 / -1;
+  }
   @container (width < 20rem) {
     .nightjar [data-schedule] {
       grid-template-columns: minmax(0, 1fr);
@@ -37,36 +49,85 @@ const styles = `
 `;
 
 export function MobileWorldClock() {
+  const [zone, setZone] = useState('UTC');
+  const [choice, setChoice] = useState<number>();
   const [date, setDate] = useState('2027-03-19');
   const [time, setTime] = useState('19:30');
   const dateError = date ? getDateLimits({}).error(date) : 'Enter a soundcheck date.';
   const timeError = time ? getTimeError(time, {}) : 'Enter a time, such as 19:30.';
+  const { matches, error } =
+    dateError || timeError ? { matches: [], error: '' } : resolveStudioTime(date, time, zone);
+  const instant =
+    matches.length === 1
+      ? matches[0].instant
+      : matches.find((match) => match.instant === choice)?.instant;
+
+  function changeZone(next: string) {
+    if (instant !== undefined) {
+      const local = studioTime(instant, next);
+      setDate(local.date);
+      setTime(local.time);
+      setChoice(instant);
+    }
+    setZone(next);
+  }
+
   return (
     <div className="nightjar">
       <style>{styles}</style>
       <h3>Nightjar Radio</h3>
       <p>Live soundcheck across five studios</p>
       <div data-schedule="">
-        <FormField label="Date (UTC)" error={dateError}>
+        <FormField label="Time zone">
+          <Select value={zone} onChange={(event) => changeZone(event.currentTarget.value)}>
+            {references.map(({ name, timeZone }) => (
+              <option key={timeZone} value={timeZone}>
+                {name}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        <FormField label="Date" error={dateError}>
           <DateField
             required
             value={date}
-            onChange={(event) => setDate(event.currentTarget.value)}
+            onChange={(event) => {
+              setDate(event.currentTarget.value);
+              setChoice(undefined);
+            }}
           />
         </FormField>
-        <FormField label="Time (UTC)" error={timeError}>
+        <FormField label="Time" error={timeError || error} aria-live="polite">
           <TimeField
             required
             value={time}
-            onChange={(event) => setTime(event.currentTarget.value)}
+            validationError={error}
+            onChange={(event) => {
+              setTime(event.currentTarget.value);
+              setChoice(undefined);
+            }}
           />
         </FormField>
+        {matches.length > 1 && (
+          <FormGroup legend={`${time} occurs twice. Choose a time.`}>
+            <SegmentedControl
+              label="Soundcheck occurrence"
+              items={matches.map(({ instant, offset }, index) => ({
+                value: String(instant),
+                label: `${index === 0 ? 'First' : 'Second'} · ${offset}`,
+              }))}
+              value={choice === undefined ? '' : String(choice)}
+              onValueChange={(value) => setChoice(Number(value))}
+            />
+          </FormGroup>
+        )}
       </div>
       <div aria-live="polite" aria-atomic="true">
-        {!dateError && !timeError && (
+        {instant !== undefined && (
           <WorldClock
             label="Local soundcheck times"
-            value={Date.parse(`${date}T${time}Z`)}
+            value={instant}
+            referenceTimeZone={zone}
             places={studios}
           />
         )}
