@@ -1,6 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Button, Dialog, FormField, TextField, TreeView } from '@slop2gether/react';
 import { ArchiveSources, folderTree, locationOf, pathTo, type Entry } from './coast-atlas';
+import { MoveConflicts, moveRoots, nameProblem, planMove, type MoveChoice } from './archive-move';
+
+export type EditorDraft = {
+  value: string;
+  choices: Map<string, MoveChoice>;
+  review: boolean;
+};
 
 export type Edit =
   | { operation: 'create' | 'rename'; item: Entry }
@@ -13,49 +20,10 @@ export function renameSelection(items: Entry[]): Edit {
 
 type EditorProps = Exclude<Edit, { operation: 'batch' }> & {
   entries: Entry[];
-  draft?: string;
-  onDismiss: (draft?: string) => void;
+  draft?: EditorDraft;
+  onDismiss: (draft?: EditorDraft) => void;
   onSave: (entries: Entry[], items: Entry[], message: string) => void;
 };
-
-export function nameKey(name: string) {
-  return name.normalize().toLowerCase();
-}
-
-function nameProblem(entries: Entry[], item: Entry, parent: string, name: string) {
-  if (!name || name === '.' || name === '..') return 'Enter a name other than “.” or “..”.';
-  if (/[\\/]/.test(name)) return 'Remove the slash or backslash from the name.';
-  if (
-    entries.some(
-      (other) =>
-        other.parent === parent && other.id !== item.id && nameKey(other.name) === nameKey(name),
-    )
-  )
-    return 'That name is already in use in this folder.';
-}
-
-export function moveRoots(entries: Entry[], items: Entry[]) {
-  const selected = new Set(items.map((item) => item.id));
-  return items.filter(
-    (item) => !pathTo(entries, item.parent).some((folder) => selected.has(folder.id)),
-  );
-}
-
-function moveProblem(entries: Entry[], roots: Entry[], parent: string) {
-  const path = pathTo(entries, parent);
-  const cycle = roots.find((item) => path.includes(item));
-  if (cycle) return 'Cannot move “' + cycle.name + '” into itself or one of its subfolders.';
-  const names = new Set<string>();
-  for (const item of roots) {
-    if (names.has(nameKey(item.name)))
-      return 'Two selected items are named “' + item.name + '”. Rename one first.';
-    names.add(nameKey(item.name));
-  }
-  const unchanged = roots.find((item) => item.parent === parent);
-  if (unchanged) return '“' + unchanged.name + '” is already here. Choose a different folder.';
-  const conflict = entries.find((item) => item.parent === parent && names.has(nameKey(item.name)));
-  if (conflict) return 'This folder already contains “' + conflict.name + '”.';
-}
 
 function applyChange(
   entries: Entry[],
@@ -85,6 +53,10 @@ function applyChange(
   return { updated, next };
 }
 
+function itemLabel(items: Entry[]) {
+  return items.length === 1 ? items[0].name : items.length + ' items';
+}
+
 const commands = { create: 'Create folder', rename: 'Rename', move: 'Move here' };
 
 export function ArchiveEditor(props: EditorProps) {
@@ -95,42 +67,70 @@ export function ArchiveEditor(props: EditorProps) {
   const input = useRef<HTMLInputElement>(null);
   const moving = operation === 'move';
   const creating = operation === 'create';
-  const destination = draft && pathTo(entries, draft)[0]?.id === 'atlas' ? draft : item.parent;
-  const [value, setValue] = useState(moving ? destination : (draft ?? (creating ? '' : item.name)));
+  const destination =
+    draft && pathTo(entries, draft.value)[0]?.id === 'atlas' ? draft.value : item.parent;
+  const [value, setValue] = useState(
+    moving ? destination : (draft?.value ?? (creating ? '' : item.name)),
+  );
+  const [choices, setChoices] = useState(draft?.choices ?? new Map<string, MoveChoice>());
+  const [review, setReview] = useState(draft?.review ?? false);
   const [submitted, setSubmitted] = useState(false);
   const parent = creating ? item.id : moving ? value : item.parent;
-  const name = moving
-    ? props.items.length > 1
-      ? props.items.length + ' items'
-      : item.name
-    : value.trim();
-  const error = moving
-    ? moveProblem(entries, roots, parent)
-    : nameProblem(entries, item, parent, name);
-  const title = creating ? 'New folder' : moving ? 'Move ' + name : 'Rename';
+  const name = moving ? itemLabel(props.items) : value.trim();
+  const plan = moving ? planMove(entries, roots, parent, choices) : undefined;
+  const error = plan ? plan.problem : nameProblem(entries, item, parent, name);
+  const reviewing = review && !!plan?.conflicts.length;
+  const invalid = reviewing && (!plan.next.length || plan.conflicts.some((row) => row.error));
+  const title = reviewing
+    ? 'Review conflicting names'
+    : creating
+      ? 'New folder'
+      : moving
+        ? 'Move ' + name
+        : 'Rename';
   useLayoutEffect(() => {
     dialog.current?.showModal();
     input.current?.select();
   }, []);
 
+  useLayoutEffect(() => {
+    if (!moving) return;
+    const selector = reviewing
+      ? '.atlas-conflict input:enabled'
+      : '[role="treeitem"][aria-selected="true"]';
+    dialog.current?.querySelector<HTMLElement>(selector)?.focus();
+  }, [moving, reviewing]);
+
   function save() {
+    if (invalid) return;
+    if (plan?.conflicts.length && !reviewing) {
+      setReview(true);
+      return;
+    }
     if (error) {
       setSubmitted(true);
       input.current?.focus();
       return;
     }
-    const { updated, next } = applyChange(entries, roots, operation, name, parent);
+    const { updated, next } = applyChange(entries, plan?.next ?? roots, operation, name, parent);
     const verb = creating ? 'Created' : moving ? 'Moved' : 'Renamed to';
     dialog.current?.close();
-    onSave(updated, next, verb + ' ' + name);
+    const skipped = roots.length - next.length;
+    const result = moving ? itemLabel(next) : name;
+    onSave(updated, next, verb + ' ' + result + (skipped ? ' · ' + skipped + ' skipped' : ''));
   }
 
   return (
     <Dialog
       ref={dialog}
       aria-label={title}
+      style={moving ? { '--s2g-dialog-width': '32rem' } : undefined}
       onClose={(event) =>
-        onDismiss(event.currentTarget.returnValue === 'cancel' ? undefined : value)
+        onDismiss(
+          event.currentTarget.returnValue === 'cancel'
+            ? undefined
+            : { value, choices, review: reviewing },
+        )
       }
       stickyActions
     >
@@ -143,7 +143,27 @@ export function ArchiveEditor(props: EditorProps) {
       >
         <strong className="s2g-dialog-title">{title}</strong>
         <div className="s2g-dialog-body">
-          {moving ? (
+          {reviewing ? (
+            <>
+              <div className="atlas-destination">
+                <strong>
+                  To <bdi>{locationOf(entries, parent)}</bdi>
+                </strong>
+                <Button onClick={() => setReview(false)}>Change folder</Button>
+              </div>
+              <MoveConflicts
+                entries={entries}
+                conflicts={plan.conflicts}
+                onChange={(id, choice) => setChoices(new Map(choices).set(id, choice))}
+              />
+              {plan.unchanged.length > 0 && (
+                <>
+                  <strong>Moving with original names</strong>
+                  <ArchiveSources entries={entries} items={plan.unchanged} />
+                </>
+              )}
+            </>
+          ) : moving ? (
             <>
               {props.items.length > 1 && <ArchiveSources entries={entries} items={roots} />}
               {roots.length < props.items.length && <p>Selected contents stay in their folders.</p>}
@@ -172,15 +192,23 @@ export function ArchiveEditor(props: EditorProps) {
           )}
         </div>
         <div className="s2g-dialog-actions">
-          {moving && (
+          {reviewing ? (
             <p role="status" style={{ flexBasis: '100%' }}>
-              To {locationOf(entries, parent)}
-              {error && ' · ' + error}
+              {plan.next.length} to move · {roots.length - plan.next.length} skipped
+              {plan.conflicts.some((row) => row.error) && ' · Check destination names'}
             </p>
+          ) : (
+            moving && (
+              <p role="status" style={{ flexBasis: '100%' }}>
+                To {locationOf(entries, parent)}
+                {error && ' · ' + error}
+                {!!plan?.conflicts.length && ' · Conflicting names'}
+              </p>
+            )
           )}
           <Button onClick={() => dialog.current?.close('cancel')}>Cancel</Button>
-          <Button variant="primary" type="submit" disabled={moving && !!error}>
-            {commands[operation]}
+          <Button variant="primary" type="submit" disabled={moving && (!!error || invalid)}>
+            {plan?.conflicts.length && !reviewing ? 'Review names' : commands[operation]}
           </Button>
         </div>
       </form>

@@ -125,6 +125,7 @@ if (import.meta.main) {
       'file-manager.tsx',
       'coast-atlas.tsx',
       'archive-editor.tsx',
+      'archive-move.tsx',
       'archive-rename.tsx',
       'archive-selection.tsx',
       'archive-trash.tsx',

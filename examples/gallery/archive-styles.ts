@@ -69,6 +69,38 @@ export const archiveStyles = `
     }
   }
 }
+.atlas-destination, .atlas-conflict > label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2g-space-2);
+}
+.atlas-destination {
+  justify-content: space-between;
+  & strong { flex: 1 1 12rem; }
+}
+.atlas-conflict {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s2g-space-2);
+  border-block-start: var(--line);
+  padding-block-start: var(--s2g-space-3);
+  column-gap: var(--s2g-space-4);
+  & .atlas-source {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s2g-space-1) var(--s2g-space-2);
+    & svg { inline-size: 1.25rem; align-self: center; }
+    & p { grid-column: 2; font-size: var(--s2g-font-size-sm); }
+  }
+  & .s2g-form-field { grid-column: 1 / -1; }
+  & > label {
+    min-block-size: var(--s2g-control-height);
+    padding-inline: var(--s2g-space-1);
+    cursor: pointer;
+  }
+}
 .atlas-versions, .atlas-versions > :first-child {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
