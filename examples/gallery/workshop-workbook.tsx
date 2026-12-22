@@ -26,13 +26,20 @@ import {
 
 type SheetProps = Project & { update: UpdateMaterials; nextId: () => string };
 
-function MaterialSheet({ title, lines, update, nextId }: SheetProps) {
+function MaterialSheet({ title, lines, update: setLines, nextId }: SheetProps) {
   const grid = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const [importing, setImporting] = useState(false);
   const importButton = useRef<HTMLButtonElement>(null);
   const focusRow = useRef<number | null>(null);
   const [removed, setRemoved] = useState<{ index: number; rows: Material[] }>();
+
+  const [beforeFill, setBeforeFill] = useState<Material[]>();
+
+  const update: UpdateMaterials = (change) => {
+    setBeforeFill(undefined);
+    setLines(change);
+  };
 
   useLayoutEffect(() => {
     const index = focusRow.current;
@@ -112,6 +119,8 @@ function MaterialSheet({ title, lines, update, nextId }: SheetProps) {
           caption={title + ' · Materials'}
           columns={columns}
           rows={materialRows(lines, update)}
+          onFillDown={() => setBeforeFill(lines)}
+          onUndoFill={beforeFill && (() => update(() => beforeFill))}
           renderSelection={(selected) => <SelectionSummary columns={materialSelection(selected)} />}
         />
       ) : (

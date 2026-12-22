@@ -4,6 +4,11 @@ import type { EditableGridCell, EditableGridProps } from './editable-grid.js';
 export const clipboardLabels = {
   copy: 'Copy',
   paste: 'Paste',
+  fillDown: 'Fill down',
+  filled: 'Filled down.',
+  fillRejected: 'Nothing filled.',
+  undoFill: 'Undo fill',
+  undone: 'Fill undone.',
   copied: 'Copied.',
   pasted: 'Pasted.',
   rejected: 'Nothing pasted.',
@@ -20,12 +25,16 @@ export type Point = { row: number; col: number };
 type Range = { start: Point; end: Point };
 type Feedback = { message: string; failed?: boolean; invalid?: Set<string> };
 
-export function prepare(cell: EditableGridCell, draft: string, text: Labels) {
+export function prepare(cell: EditableGridCell, source: string | number, text: Labels) {
+  const draft = String(source);
   if (!cell.onCommit) return text.readOnly;
   if (cell.type === 'number') {
     const decimal = draft.trim().replace(',', '.');
     const value = Number(decimal);
-    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(decimal) || !Number.isFinite(value)) {
+    if (
+      (typeof source !== 'number' && !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(decimal)) ||
+      !Number.isFinite(value)
+    ) {
       return text.number;
     }
     const error = cell.validate?.(value, draft);
@@ -71,8 +80,8 @@ function parse(source: string) {
   }
 }
 
-function applyBlock(
-  { rows, columns }: Grid,
+function paste(
+  grid: Grid,
   start: Point,
   source: string,
   text: Labels,
@@ -81,6 +90,22 @@ function applyBlock(
   const block = source && parse(source);
   if (!block) return { message: text.shape, failed: true };
   const end = { row: start.row + block.length - 1, col: start.col + block[0].length - 1 };
+  return applyBlock(
+    grid,
+    { start, end },
+    text,
+    (r, c) => block[r - start.row][c - start.col],
+    () => select(start, end),
+  );
+}
+
+function applyBlock(
+  { rows, columns }: Grid,
+  { start, end }: Range,
+  text: Labels,
+  valueAt: (r: number, c: number) => string | number,
+  onSuccess: (changed: boolean) => void,
+): Feedback {
   const issues: string[] = [];
   if (end.row >= rows.length || end.col >= columns.length) issues.push(text.outside);
   const invalid = new Set<string>();
@@ -90,7 +115,7 @@ function applyBlock(
     const name = cells[columns[0].id];
     for (let c = start.col; c <= end.col && c < columns.length; c++) {
       const column = columns[c];
-      const result = prepare(cells[column.id], block[r - start.row][c - start.col], text);
+      const result = prepare(cells[column.id], valueAt(r, c), text);
       if (typeof result === 'string') {
         invalid.add(r + ',' + c);
         issues.push(`${name.display ?? name.value} · ${column.label} — ${result}`);
@@ -101,7 +126,7 @@ function applyBlock(
     return { failed: true, invalid, message: [text.rejected, ...issues].join('\n') };
   }
   for (const commit of commits) commit();
-  select(start, end);
+  onSuccess(commits.length > 0);
   return { message: text.pasted };
 }
 
@@ -126,6 +151,30 @@ export function useGridClipboard(
     setFeedback(undefined);
   }
 
+  function fillDown(onFillDown?: () => void) {
+    const { start, end } = range;
+    if (start.row === end.row) return;
+    pending.current++;
+    const source = grid.rows[start.row].cells;
+    setFeedback(
+      applyBlock(
+        grid,
+        { start: { ...start, row: start.row + 1 }, end },
+        { ...text, pasted: text.filled, rejected: text.fillRejected },
+        (_, col) => source[grid.columns[col].id].value,
+        (changed) => {
+          if (changed) onFillDown?.();
+        },
+      ),
+    );
+  }
+
+  function undoFill(undo: () => void) {
+    pending.current++;
+    undo();
+    setFeedback({ message: text.undone });
+  }
+
   async function transfer(action: 'copy' | 'paste') {
     const request = ++pending.current;
     let source: string | undefined;
@@ -140,7 +189,7 @@ export function useGridClipboard(
     setFeedback(
       source === undefined
         ? { message: text.copied }
-        : applyBlock(grid, range.start, source, text, select),
+        : paste(grid, range.start, source, text, select),
     );
   }
 
@@ -155,8 +204,8 @@ export function useGridClipboard(
     event.preventDefault();
     pending.current++;
     const source = event.clipboardData.getData('text/plain');
-    setFeedback(applyBlock(grid, range.start, source, text, select));
+    setFeedback(paste(grid, range.start, source, text, select));
   }
 
-  return { feedback, clear, transfer, onCopy, onPaste };
+  return { feedback, clear, fillDown, undoFill, transfer, onCopy, onPaste };
 }

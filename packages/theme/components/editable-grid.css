@@ -145,11 +145,29 @@
 
       & > div {
         flex: 1 1 100%;
+
+        & > button {
+          padding-inline: var(--s2g-space-2);
+        }
       }
     }
 
     & .s2g-data-table[data-sticky-row-headers] > tbody > tr > :is(th, td) {
       scroll-margin-block-end: calc(var(--s2g-control-height) + 3lh);
+    }
+  }
+
+  @container (width < 24rem) {
+    & > .s2g-table-scroll + div > div > button {
+      flex-basis: 40%;
+    }
+
+    & > .s2g-table-scroll + div > div:has(> :nth-child(5)) > button {
+      flex-basis: 28%;
+    }
+
+    & .s2g-data-table[data-sticky-row-headers] > tbody > tr > :is(th, td) {
+      scroll-margin-block-end: calc(2 * var(--s2g-control-height) + 3lh);
     }
   }
 
