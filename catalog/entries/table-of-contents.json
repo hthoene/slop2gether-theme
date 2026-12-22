@@ -1,0 +1,6 @@
+{
+  "name": "TableOfContents",
+  "useWhen": "Jump between the headings of a long page and see which section you are reading.",
+  "selector": ".s2g-table-of-contents",
+  "spec": "table-of-contents.md"
+}

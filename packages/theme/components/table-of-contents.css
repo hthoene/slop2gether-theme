@@ -1,0 +1,163 @@
+@import './popover.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-table-of-contents {
+  --_s2g-contents-offset: var(--s2g-table-of-contents-offset, 0px);
+  --_s2g-contents-bar: 0px;
+
+  container-type: inline-size;
+  min-inline-size: 0;
+
+  &:has(> nav[data-compact]) {
+    --_s2g-contents-bar: calc(var(--s2g-control-height) + 2 * var(--s2g-space-1));
+  }
+
+  & > div {
+    display: flow-root;
+    min-inline-size: 0;
+
+    & :where([id]) {
+      scroll-margin-block-start: calc(
+        var(--_s2g-contents-offset) + var(--_s2g-contents-bar) + var(--s2g-space-4)
+      );
+    }
+  }
+
+  & > nav {
+    box-sizing: border-box;
+    margin-block-end: var(--s2g-space-6);
+    line-height: var(--s2g-line-height-tight);
+    overflow-wrap: anywhere;
+
+    & strong {
+      display: block;
+      padding: var(--s2g-space-2) var(--s2g-space-3);
+      font-weight: var(--s2g-weight-semibold);
+    }
+
+    & ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+
+      & ol {
+        padding-inline-start: var(--s2g-space-4);
+      }
+    }
+
+    & a {
+      display: block;
+      padding: var(--s2g-space-2) var(--s2g-space-3);
+      border-radius: var(--s2g-radius-sm);
+      color: var(--s2g-text-secondary);
+      text-decoration: none;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          color var(--s2g-motion-duration-fast) var(--s2g-motion-easing),
+          background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+
+      &:hover {
+        background: var(--s2g-surface-sunken);
+        color: var(--s2g-text);
+      }
+
+      &[aria-current] {
+        background: var(--s2g-accent-soft);
+        color: var(--s2g-accent-text);
+
+        @media (forced-colors: active) {
+          text-decoration: underline;
+        }
+      }
+
+      &:focus-visible {
+        outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+        outline-offset: calc(-1 * var(--s2g-focus-width));
+      }
+    }
+
+    & li:has(> ol [aria-current]) > a {
+      color: var(--s2g-text);
+    }
+
+    & > .s2g-button {
+      display: none;
+      inline-size: 100%;
+      justify-content: start;
+      text-align: start;
+
+      & > span:first-child {
+        flex: none;
+      }
+
+      & > span:last-child {
+        flex: 1;
+        min-inline-size: 0;
+        overflow: hidden;
+        color: var(--s2g-text-secondary);
+        font-weight: var(--s2g-weight-normal);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      &::after {
+        content: '';
+        flex: none;
+        inline-size: 0.4em;
+        block-size: 0.4em;
+        margin-inline: var(--s2g-space-1);
+        border: solid currentColor;
+        border-width: 0 var(--s2g-focus-width) var(--s2g-focus-width) 0;
+        transform: translateY(-25%) rotate(45deg);
+      }
+    }
+
+    &[data-compact] {
+      position: sticky;
+      inset-block-start: var(--_s2g-contents-offset);
+      z-index: 1;
+      padding-block: var(--s2g-space-1);
+      background: var(--s2g-table-of-contents-background, var(--s2g-page));
+
+      & > .s2g-button {
+        display: flex;
+        block-size: var(--s2g-control-height);
+      }
+
+      & > .s2g-popover {
+        width: 100cqi;
+        padding: var(--s2g-space-2);
+
+        & strong {
+          display: none;
+        }
+
+        & a {
+          align-content: center;
+          min-block-size: var(--s2g-control-height);
+          box-sizing: border-box;
+        }
+      }
+    }
+  }
+
+  /* The script reads this float to decide when the links move into the menu. */
+  @container (inline-size >= 44rem) {
+    & > nav {
+      position: sticky;
+      inset-block-start: calc(var(--_s2g-contents-offset) + var(--s2g-space-4));
+      float: inline-start;
+      inline-size: var(--s2g-table-of-contents-width, 14rem);
+      max-block-size: calc(100dvh - var(--_s2g-contents-offset) - 2 * var(--s2g-space-4));
+      margin-inline-end: var(--s2g-table-of-contents-gap, var(--s2g-space-10));
+      overflow-y: auto;
+    }
+  }
+
+  @media print {
+    & > nav {
+      display: none;
+    }
+  }
+}

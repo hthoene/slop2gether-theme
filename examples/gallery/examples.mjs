@@ -162,6 +162,7 @@ if (import.meta.main) {
     'Mobile world clock': 'mobile-world-clock.tsx',
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
+    'Online handbook': 'sash-handbook.tsx',
     'Page not found': 'page-not-found.tsx',
     'Magazine recipe': 'magazine-recipe.tsx',
     'Reedbank Pool': 'reedbank-pool.tsx',
