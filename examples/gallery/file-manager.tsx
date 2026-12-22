@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Button, Dialog, SearchField, TreeView } from '@slop2gether/react';
+import { Button, Dialog, SearchField, TreeView, type BatchRenameRule } from '@slop2gether/react';
+import { ArchiveRename } from './archive-rename';
 import { ArchiveEditor, type Edit } from './archive-editor';
 import {
   ArchiveDetails,
@@ -31,6 +32,7 @@ export function FileManager() {
   const [search, setSearch] = useState('');
   const [edit, setEdit] = useState<Edit>();
   const [notice, setNotice] = useState('');
+  const renameDrafts = useRef(new Map<string, BatchRenameRule>());
   const drafts = useRef(new Map<string, string>());
   const folders = useRef<HTMLDialogElement>(null);
   const details = useRef<HTMLDialogElement>(null);
@@ -57,8 +59,8 @@ export function FileManager() {
   const selected = selection.items;
   const restoreKey = selectionKey('restore', restoreItems);
   const draftKey =
-    edit?.operation === 'move'
-      ? selectionKey('move', edit.items)
+    edit && 'items' in edit
+      ? selectionKey(edit.operation, edit.items)
       : edit
         ? edit.operation + '-' + edit.item.id
         : '';
@@ -343,7 +345,33 @@ export function FileManager() {
           }}
         />
       )}
-      {edit && (
+      {edit?.operation === 'batch' && (
+        <ArchiveRename
+          items={edit.items}
+          entries={entries}
+          draft={renameDrafts.current.get(draftKey)}
+          onDismiss={(rule) => {
+            if (rule) renameDrafts.current.set(draftKey, rule);
+            else renameDrafts.current.delete(draftKey);
+            setEdit(undefined);
+          }}
+          onSave={(updated, count) => {
+            renameDrafts.current.delete(draftKey);
+            setEdit(undefined);
+            setEntries(updated);
+            const ids = new Set(edit.items.map((item) => item.id));
+            const remaining = sorted(
+              updated.filter(
+                (item) => ids.has(item.id) && item.name.toLowerCase().includes(query.toLowerCase()),
+              ),
+            );
+            selection.select(remaining.map((item) => item.id));
+            focusEntry(remaining[0]?.id);
+            setNotice('Renamed ' + count + (count === 1 ? ' item' : ' items'));
+          }}
+        />
+      )}
+      {edit && edit.operation !== 'batch' && (
         <ArchiveEditor
           {...edit}
           entries={entries}

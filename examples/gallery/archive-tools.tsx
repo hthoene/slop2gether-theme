@@ -1,6 +1,6 @@
 import { Toolbar } from '@slop2gether/react';
 import { glyph, type Entry } from './coast-atlas';
-import type { Edit } from './archive-editor';
+import { renameSelection, type Edit } from './archive-editor';
 
 export const trashIcon = glyph('M2 5h16M7 5V2h6v3M4 5l1 13h10l1-13M8 9v5m4-5v5');
 
@@ -59,8 +59,8 @@ export function ArchiveTools({
                   id: 'rename',
                   label: 'Rename',
                   icon: glyph('M3 13 14 2l4 4L7 17l-5 1z M11 5l4 4'),
-                  disabled: selected.length !== 1,
-                  onClick: () => edit({ operation: 'rename', item: selected[0] }),
+                  disabled: !selected.length,
+                  onClick: () => edit(renameSelection(selected)),
                 },
                 {
                   id: 'move',
