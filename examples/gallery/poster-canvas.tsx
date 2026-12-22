@@ -8,6 +8,7 @@ import {
 } from '@slop2gether/react';
 import {
   layers,
+  paintAttributes,
   updateArtwork,
   selectionBounds,
   shapeArt,
@@ -149,7 +150,7 @@ function ShapeDraft({
 
 function fill(poster: Poster, ids: string[], ink: Ink) {
   const art = { ...poster.art };
-  for (const id of ids) art[id] = { ...art[id], ink };
+  for (const id of ids) art[id] = { ...art[id], ink, unfilled: false };
   return updateArtwork(poster, art, ids);
 }
 
@@ -227,8 +228,14 @@ export function PosterCanvas({
 
   function apply(target: Poster, targets: string[]) {
     if (!targets.length) return;
-    if (tool === 'Sample') sample(target.art[targets[0]].ink);
-    if (tool === 'Fill' && targets.some((id) => target.art[id].ink !== ink)) {
+    if (tool === 'Sample') {
+      const plate = target.art[targets[0]];
+      sample(plate.unfilled && plate.stroke ? plate.stroke : plate.ink);
+    }
+    if (
+      tool === 'Fill' &&
+      targets.some((id) => target.art[id].unfilled || target.art[id].ink !== ink)
+    ) {
       const subject = targets.length === 1 ? target.art[targets[0]].label : 'selection';
       edit(`Fill ${subject} · ${ink}`, fill(target, targets, ink));
     }
@@ -361,15 +368,13 @@ export function PosterCanvas({
       }}
     >
       {visible.reverse().map(({ id, selected, locked }) => {
-        const { x, y, width, height, ink, stroke, art, scale, angle } = poster.art[id];
+        const { x, y, width, height, art, scale, angle } = poster.art[id];
         const tx = x + (selected && drag ? drag.dx : 0);
         const ty = y + (selected && drag ? drag.dy : 0);
         return (
           <g
             key={id}
-            color={poster.inks[ink]}
-            stroke={stroke && poster.inks[stroke]}
-            fill="currentColor"
+            {...paintAttributes(poster.art[id], poster.inks)}
             transform={
               `translate(${tx} ${ty})` +
               (angle ? ` rotate(${angle} ${width / 2} ${height / 2})` : '') +

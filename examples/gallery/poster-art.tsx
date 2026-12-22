@@ -4,6 +4,7 @@ import type {
   FontSettings,
   LayerListState,
   SelectionBox,
+  ShapePaint,
 } from '@slop2gether/react';
 
 import { extent } from './poster-geometry';
@@ -22,7 +23,9 @@ export type Shape = 'Rectangle' | 'Ellipse';
 export type Plate = SelectionBox & {
   label: string;
   ink: Ink;
+  unfilled?: boolean;
   stroke?: Ink;
+  strokeWidth?: number;
   round?: boolean;
   shape?: Shape;
   scale?: number;
@@ -265,14 +268,26 @@ function concert(orbit: boolean): Poster {
   };
 }
 
-function thumbnail({ width, height, ink, stroke, art, scale = 1 }: Plate, inks: Poster['inks']) {
+export function paintAttributes(plate: Plate, inks: Poster['inks']) {
+  const { ink, unfilled, stroke, strokeWidth, scale = 1 } = plate;
+  return {
+    color: inks[ink],
+    fill: unfilled ? 'none' : 'currentColor',
+    stroke: stroke && inks[stroke],
+    strokeWidth: stroke && strokeWidth ? strokeWidth / scale : undefined,
+  };
+}
+
+function thumbnail(plate: Plate, inks: Poster['inks']) {
+  const { width, height, ink, stroke, unfilled, art, scale = 1 } = plate;
+  const paint = paintAttributes(plate, inks);
+  const line = paint.strokeWidth ?? 0;
+  const background = (unfilled ? stroke : ink) === 'Carbon' ? inks.Cream : inks.Carbon;
   return (
     <svg
-      viewBox={`0 0 ${width / scale} ${height / scale}`}
-      color={inks[ink]}
-      stroke={stroke && inks[stroke]}
-      fill="currentColor"
-      style={{ background: ink === 'Carbon' ? inks.Cream : inks.Carbon }}
+      viewBox={[-line / 2, -line / 2, width / scale + line, height / scale + line].join(' ')}
+      {...paint}
+      style={{ background }}
     >
       {art}
     </svg>
@@ -321,6 +336,33 @@ export function addShape(poster: Poster, shape: Shape, ink: Ink, box: SelectionB
     items: [layer, ...poster.items],
     selectedIds: [id],
   };
+}
+
+export function shapePaint(plate: Plate): ShapePaint {
+  return {
+    fill: plate.unfilled ? null : plate.ink,
+    stroke: plate.stroke ?? null,
+    strokeWidth: plate.strokeWidth ?? 4,
+  };
+}
+
+export function changePaint(poster: Poster, id: string, value: ShapePaint) {
+  const plate = poster.art[id];
+  const before = shapePaint(plate);
+  if (
+    before.fill === value.fill &&
+    before.stroke === value.stroke &&
+    before.strokeWidth === value.strokeWidth
+  )
+    return poster;
+  const next = {
+    ...plate,
+    unfilled: value.fill === null,
+    ink: (value.fill ?? plate.ink) as Ink,
+    stroke: (value.stroke ?? undefined) as Ink | undefined,
+    strokeWidth: value.strokeWidth,
+  };
+  return updateArtwork(poster, { ...poster.art, [id]: next }, [id]);
 }
 
 export function removableShapes(poster: Poster) {
