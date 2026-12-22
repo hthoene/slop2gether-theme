@@ -9,6 +9,14 @@ import {
 } from 'react';
 import { Button } from './button.js';
 import { TextField, type TextFieldProps } from './text-field.js';
+import { useTexts } from './language.js';
+
+export const passwordFieldTexts = {
+  metLabel: 'Met',
+  pendingLabel: 'Pending',
+  showLabel: 'Show password',
+  hideLabel: 'Hide password',
+};
 
 export type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'characterCount'> & {
   showLabel?: string;
@@ -84,8 +92,9 @@ function useCapsLockHint(
 
 function usePasswordRequirements(
   input: { readonly current: HTMLInputElement | null },
-  { requirements, metLabel = 'Met', pendingLabel = 'Pending', ...inputProps }: PasswordFieldProps,
+  { requirements, metLabel, pendingLabel, ...inputProps }: PasswordFieldProps,
 ) {
+  const texts = useTexts('PasswordField', passwordFieldTexts, { metLabel, pendingLabel });
   const id = useId();
   const { value, defaultValue, form, 'aria-describedby': description } = inputProps;
   const controlled = value != null;
@@ -119,7 +128,10 @@ function usePasswordRequirements(
             <span aria-hidden="true" />
             <span>
               <bdi>{label}</bdi>
-              <span className="s2g-password-status"> {met ? metLabel : pendingLabel}</span>
+              <span className="s2g-password-status">
+                {' '}
+                {met ? texts.metLabel : texts.pendingLabel}
+              </span>
             </span>
           </li>
         );
@@ -130,22 +142,14 @@ function usePasswordRequirements(
 }
 
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
-  function PasswordField(
-    {
-      showLabel = 'Show password',
-      hideLabel = 'Hide password',
-      hideOnBlur,
-      capsLockHint,
-      ...props
-    },
-    ref,
-  ) {
+  function PasswordField({ showLabel, hideLabel, hideOnBlur, capsLockHint, ...props }, ref) {
+    const texts = useTexts('PasswordField', passwordFieldTexts, { showLabel, hideLabel });
     const ariaDisabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
     const locked = props.disabled || ariaDisabled;
     const { input, visible, toggle, hide } = usePasswordVisibility(locked);
     const hint = useCapsLockHint(input, capsLockHint, !locked && !props.readOnly);
     const { inputProps, list } = usePasswordRequirements(input, props);
-    const label = visible ? hideLabel : showLabel;
+    const label = visible ? texts.hideLabel : texts.showLabel;
     useImperativeHandle(ref, () => input.current!, []);
 
     return (

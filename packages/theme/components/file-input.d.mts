@@ -1,6 +1,11 @@
 export { formatFileSize } from './file-size.mjs';
 
-export function getFileCountError(count: number, maxFiles?: number, message?: string): string;
+export const fileInputTexts: { fileCountError: (count: number, limit: number) => string };
+export function getFileCountError(
+  count: number,
+  maxFiles?: number,
+  message?: string | ((count: number, limit: number) => string),
+): string;
 export function getDuplicateFileIndices(files: Iterable<File>): Set<number>;
 export function pasteFileSelection(
   field: HTMLInputElement,

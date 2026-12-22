@@ -10,7 +10,29 @@ import { classes, isTextReadOnly } from './control.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
 import { RangeActions } from './range-actions.js';
-import { TimeField, type TimeFieldProps } from './time-field.js';
+import { TimeField, timeFieldTexts, type TimeFieldProps } from './time-field.js';
+import { useLocale, useTexts } from './language.js';
+
+const defaultErrorTexts = 'Choose a range without unavailable times.';
+
+export const timeRangeFieldTexts = {
+  startLabel: 'Start time',
+  endLabel: 'End time',
+  startPickerLabel: 'Choose start time',
+  endPickerLabel: 'Choose end time',
+  disabledTimeError: defaultErrorTexts as string | RangeConflict,
+  minMinutesError: (minutes: number) =>
+    minutes === 1
+      ? 'Choose a range of at least 1 minute.'
+      : `Choose a range of at least ${minutes} minutes.`,
+  maxMinutesError: (minutes: number) =>
+    minutes === 1
+      ? 'Choose a range of 1 minute or less.'
+      : `Choose a range of ${minutes} minutes or less.`,
+  duration: (duration: string) => `Duration: ${duration}`,
+  orderError: 'Choose an end time at or after the start time.',
+  overnightHint: 'Ends the next day.',
+};
 
 export type TimeRange = { start: string; end: string };
 
@@ -55,14 +77,14 @@ export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     duration?: boolean | ((milliseconds: number) => string);
   };
 
-const defaultDisabledTimeError = 'Choose a range without unavailable times.';
-
-function durationLabel(milliseconds: number) {
-  if (!milliseconds) return 'Duration: 0 min';
+function durationLabel(milliseconds: number, locale: string) {
+  const unit = (value: number, unit: string) =>
+    new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'short' }).format(value);
+  if (!milliseconds) return unit(0, 'minute');
   const seconds = Math.floor(milliseconds / 1000);
   const remainder = milliseconds % 1000;
-  const label = seconds && formatDuration(seconds, { locale: 'en' }).label;
-  return ['Duration:', label, remainder && `${remainder} ms`].filter(Boolean).join(' ');
+  const label = seconds && formatDuration(seconds, { locale }).label;
+  return [label, remainder && unit(remainder, 'millisecond')].filter(Boolean).join(' ');
 }
 
 export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProps>(
@@ -72,23 +94,23 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       onValueChange,
       presets,
       clearLabel,
-      startLabel = 'Start time',
-      endLabel = 'End time',
-      startPickerLabel = 'Choose start time',
-      endPickerLabel = 'Choose end time',
+      startLabel,
+      endLabel,
+      startPickerLabel,
+      endPickerLabel,
       startName,
       endName,
       allowOvernight = false,
       checkInteriorTimes,
       rangeConflict,
       previewMinuteLimits,
-      disabledTimeError = defaultDisabledTimeError,
+      disabledTimeError,
       minMinutes,
-      minMinutesError = `Choose a range of at least ${minMinutes} ${minMinutes === 1 ? 'minute' : 'minutes'}.`,
+      minMinutesError,
       maxMinutes,
-      maxMinutesError = `Choose a range of ${maxMinutes} ${maxMinutes === 1 ? 'minute' : 'minutes'} or less.`,
-      orderError = 'Choose an end time at or after the start time.',
-      overnightHint = 'Ends the next day.',
+      maxMinutesError,
+      orderError,
+      overnightHint,
       duration,
       required,
       readOnly,
@@ -104,6 +126,17 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
     },
     ref,
   ) {
+    const texts = useTexts('TimeRangeField', timeRangeFieldTexts, {
+      startLabel,
+      endLabel,
+      startPickerLabel,
+      endPickerLabel,
+      disabledTimeError,
+      orderError,
+      overnightHint,
+    });
+    const messages = useTexts('TimeField', timeFieldTexts, validationMessages);
+    const locale = useLocale() ?? 'en';
     const messageId = useId();
     const limits = { min, max, step, disabledTimes };
     const fieldProps = {
@@ -128,27 +161,30 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
     const range = { ...value, ...rules };
     const details = getTimeRangeDetails({
       ...range,
-      disabledReason: typeof disabledTimeError === 'function' ? disabledReason : undefined,
+      disabledReason: typeof texts.disabledTimeError === 'function' ? disabledReason : undefined,
     });
     const { state, disabledTime } = details;
     const getEmptyPickerTime = () => getTimeRangeSuggestion(range);
     function limitError(state: typeof details.state) {
-      if (state === 'tooShort') return minMinutesError;
-      if (state === 'tooLong') return maxMinutesError;
+      if (state === 'tooShort') return minMinutesError ?? texts.minMinutesError(minMinutes!);
+      if (state === 'tooLong') return maxMinutesError ?? texts.maxMinutesError(maxMinutes!);
       return '';
     }
     let error = limitError(state);
-    if (state === 'orderError') error = orderError;
+    if (state === 'orderError') error = texts.orderError;
     if (disabledTime) {
       error =
-        typeof disabledTimeError === 'string'
-          ? disabledTimeError
-          : disabledTimeError(disabledTime, details.disabledReason).trim() ||
-            defaultDisabledTimeError;
+        typeof texts.disabledTimeError === 'string'
+          ? texts.disabledTimeError
+          : texts.disabledTimeError(disabledTime, details.disabledReason).trim() ||
+            defaultErrorTexts;
     }
     function describe({ state, durationMs }: typeof details) {
-      const format = typeof duration === 'function' ? duration : durationLabel;
-      const hint = state === 'overnight' ? overnightHint : '';
+      const format =
+        typeof duration === 'function'
+          ? duration
+          : (length: number) => texts.duration(durationLabel(length, locale));
+      const hint = state === 'overnight' ? texts.overnightHint : '';
       const label = duration && durationMs !== null ? format(durationMs) : '';
       return [hint, label].filter(Boolean).join(' ');
     }
@@ -171,11 +207,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       };
     }
     function fieldError(key: keyof TimeRange) {
-      return getTimeError(
-        value[key],
-        { ...fieldProps, stepBase: stepBase[key] },
-        validationMessages,
-      );
+      return getTimeError(value[key], { ...fieldProps, stepBase: stepBase[key] }, messages);
     }
     const endError = fieldError('end');
     const message = endError ? '' : error || describe(details);
@@ -193,24 +225,24 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
           isAvailable={(range) => getTimeRangeDetails({ ...range, ...rules }).durationMs !== null}
         />
         <div className="s2g-time-range-inputs">
-          <FormField label={startLabel} error={fieldError('start')}>
+          <FormField label={texts.startLabel} error={fieldError('start')}>
             <TimeField
               {...fieldProps}
               getEmptyPickerTime={getEmptyPickerTime}
               getPickerPreview={preview('start')}
               name={startName}
-              pickerLabel={startPickerLabel}
+              pickerLabel={texts.startPickerLabel}
               value={value.start}
               onChange={(event) => onValueChange({ ...value, start: event.currentTarget.value })}
             />
           </FormField>
-          <FormField label={endLabel} error={endError}>
+          <FormField label={texts.endLabel} error={endError}>
             <TimeField
               {...fieldProps}
               getEmptyPickerTime={getEmptyPickerTime}
               getPickerPreview={preview('end')}
               name={endName}
-              pickerLabel={endPickerLabel}
+              pickerLabel={texts.endPickerLabel}
               value={value.end}
               onChange={(event) => onValueChange({ ...value, end: event.currentTarget.value })}
               aria-invalid={error ? true : undefined}

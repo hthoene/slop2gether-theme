@@ -5,6 +5,7 @@ import { IconButton } from './icon-button.js';
 import { SegmentedControl } from './segmented-control.js';
 import { Select } from './select.js';
 import { TextField } from './text-field.js';
+import { useTexts } from './language.js';
 
 type Choice = { value: string; label: string };
 
@@ -19,7 +20,7 @@ export type FilterRule = { id: string; field: string; comparison: string; value:
 
 export type FilterGroup = { match: 'all' | 'any'; rules: readonly FilterRule[] };
 
-const defaultLabels = {
+export const filterEditorTexts = {
   match: 'Match rules',
   all: 'Match all',
   any: 'Match any',
@@ -37,7 +38,7 @@ export type FilterEditorProps = Omit<ControlProps<'div'>, 'children' | 'role'> &
   fields: readonly FilterField[];
   value: FilterGroup;
   onValueChange: (group: FilterGroup) => void;
-  labels?: Partial<typeof defaultLabels>;
+  labels?: Partial<typeof filterEditorTexts>;
   result?: ReactNode;
 };
 
@@ -90,7 +91,7 @@ type RuleProps = {
   rule: FilterRule;
   index: number;
   fields: readonly FilterField[];
-  labels: typeof defaultLabels;
+  labels: typeof filterEditorTexts;
   update: (rule: FilterRule) => void;
   remove: () => void;
 };
@@ -177,7 +178,7 @@ export const FilterEditor = forwardRef<HTMLDivElement, FilterEditorProps>(functi
   { fields, value, onValueChange, labels: overrides, result, className, ...props },
   ref,
 ) {
-  const labels = { ...defaultLabels, ...overrides };
+  const labels = useTexts('FilterEditor', filterEditorTexts, overrides);
   const { match, rules } = value;
   const { rows, add, addRule, removeRule, clear } = useRuleActions(fields, value, onValueChange);
   return (

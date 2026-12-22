@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ClipboardEvent } from 'react';
 import type { EditableGridCell, EditableGridProps } from './editable-grid.js';
 
-export const clipboardLabels = {
+export const clipboardTexts = {
   copy: 'Copy',
   paste: 'Paste',
   fillDown: 'Fill down',
@@ -19,7 +19,7 @@ export const clipboardLabels = {
   number: 'Enter a number using a decimal point or comma.',
 };
 
-type Labels = typeof clipboardLabels;
+type Labels = typeof clipboardTexts;
 type Grid = Pick<EditableGridProps, 'rows' | 'columns'>;
 export type Point = { row: number; col: number };
 type Range = { start: Point; end: Point };

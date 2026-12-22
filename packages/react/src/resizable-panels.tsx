@@ -11,6 +11,11 @@ import {
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { useFieldReveal } from './field-reveal.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const resizablePanelsTexts = {
+  unsavedLabel: 'Unsaved changes',
+};
 
 export type ResizablePanelsProps = Omit<ControlProps<'div'>, 'children'> & {
   children: [ReactNode, ReactNode];
@@ -156,6 +161,7 @@ function Separator(props: SeparatorProps) {
   const { firstId, label, size, minimum, maximum, stackBelow } = props;
   const { separator, stacked } = usePanelLayout(stackBelow);
   const controls = usePanelControls(stacked, props);
+  const { percent } = useNumbers();
 
   const handle = (
     <div
@@ -170,7 +176,7 @@ function Separator(props: SeparatorProps) {
       aria-valuemin={minimum}
       aria-valuemax={maximum}
       aria-valuenow={size}
-      aria-valuetext={size + '%'}
+      aria-valuetext={percent(size)}
     />
   );
   const { resetLabel, resetSize, change } = props;
@@ -222,6 +228,9 @@ function usePanelToggle(
   change: (size: number) => void,
   disabled: boolean,
 ) {
+  const { unsavedLabel } = useTexts('ResizablePanels', resizablePanelsTexts, {
+    unsavedLabel: option?.unsavedLabel,
+  });
   const [collapsedPanel, setCollapsedPanel] = useState<'first' | 'second'>();
   const restore = usePanelRestore(size, change);
   const atLimit = size === 0 || size === 100;
@@ -240,7 +249,7 @@ function usePanelToggle(
   if (!option) return { ...panels, toggle: undefined };
   if (atLimit) return { ...panels, toggle: null };
 
-  const { panel, collapseLabel, expandLabel, unsavedLabel = 'Unsaved changes' } = option;
+  const { panel, collapseLabel, expandLabel } = option;
   const label = collapsed ? expandLabel : collapseLabel;
   const dirty = collapsed ? option.dirty : undefined;
   const error = collapsed ? option.error?.trim() : undefined;

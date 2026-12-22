@@ -1,15 +1,31 @@
 import { forwardRef, useId, type ReactNode } from 'react';
-import { formatDayCount } from '@slop2gether/theme/components/calendar.mjs';
 import {
   getDateLimits,
   isCalendarDate,
   type DateFieldCalendarOptions,
 } from '@slop2gether/theme/components/date-field.mjs';
+import { calendarTexts } from './calendar.js';
 import { classes } from './control.js';
-import { DateField, type DateFieldProps } from './date-field.js';
+import { DateField, dateFieldTexts, type DateFieldProps } from './date-field.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
 import { RangeActions } from './range-actions.js';
+import { useTexts } from './language.js';
+
+const defaultErrorTexts = 'Choose a range without unavailable dates.';
+
+export const dateRangeFieldTexts = {
+  startLabel: 'Start date',
+  endLabel: 'End date',
+  orderError: 'Choose an end date on or after the start date.',
+  disabledDateError: defaultErrorTexts as
+    string | ((date: string, reason: string | undefined) => string),
+  minDaysError: (days: number) => `Choose at least ${days} calendar days, including both dates.`,
+  maxDaysError: (days: number) =>
+    days === 1
+      ? 'Choose the same start and end date.'
+      : `Choose up to ${days} calendar days, including both dates.`,
+};
 
 export type DateRange = { start: string; end: string };
 
@@ -51,7 +67,6 @@ type RangeRules = Pick<
 >;
 
 const dayMs = 86_400_000;
-const defaultDisabledDateError = 'Choose a range without unavailable dates.';
 
 function isDayLimit(days?: number): days is number {
   return days !== undefined && Number.isInteger(days) && days > 0;
@@ -88,22 +103,20 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       onValueChange,
       presets,
       clearLabel,
-      startLabel = 'Start date',
-      endLabel = 'End date',
+      startLabel,
+      endLabel,
       startPickerLabel,
       endPickerLabel,
       startName,
       endName,
-      orderError = 'Choose an end date on or after the start date.',
+      orderError,
       dayCount,
       rangeConflict,
       previewDayLimits,
       minDays,
-      minDaysError = `Choose at least ${minDays} calendar days, including both dates.`,
+      minDaysError,
       maxDays,
-      maxDaysError = maxDays === 1
-        ? 'Choose the same start and end date.'
-        : `Choose up to ${maxDays} calendar days, including both dates.`,
+      maxDaysError,
       required,
       readOnly,
       min,
@@ -118,18 +131,29 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       weekStartsOn,
       showWeekNumbers,
       checkInteriorDates,
-      disabledDateError = defaultDisabledDateError,
+      disabledDateError,
       className,
       ...group
     },
     ref,
   ) {
+    const texts = useTexts('DateRangeField', dateRangeFieldTexts, {
+      startLabel,
+      endLabel,
+      orderError,
+      disabledDateError,
+    });
+    const messages = useTexts('DateField', dateFieldTexts, validationMessages);
+    const { dayCount: formatDays } = useTexts('Calendar', calendarTexts);
     const messageId = useId();
     const rules = { min, max, minDays, maxDays, isDateDisabled, checkInteriorDates };
     const { issue, days, disabledDate } = getRangeDetails(value, rules);
     const pending = Boolean(value.start) !== Boolean(value.end);
     const ariaDisabled = group['aria-disabled'];
-    const limitMessages = { tooShort: minDaysError, tooLong: maxDaysError };
+    const limitMessages = {
+      tooShort: minDaysError ?? texts.minDaysError(minDays!),
+      tooLong: maxDaysError ?? texts.maxDaysError(maxDays!),
+    };
     const fieldProps = {
       getRange: () => (issue ? undefined : value),
       getRangePreview(date: string) {
@@ -166,24 +190,24 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
       showWeekNumbers,
     };
     let error = '';
-    if (issue === 'order') error = orderError;
+    if (issue === 'order') error = texts.orderError;
     if (issue === 'tooShort' || issue === 'tooLong') error = limitMessages[issue];
     if (disabledDate) {
-      if (typeof disabledDateError === 'string') {
-        error = disabledDateError;
+      if (typeof texts.disabledDateError === 'string') {
+        error = texts.disabledDateError;
       } else {
         const reason = disabledReason?.(disabledDate)?.trim() || undefined;
-        error = disabledDateError(disabledDate, reason).trim() || defaultDisabledDateError;
+        error = texts.disabledDateError(disabledDate, reason).trim() || defaultErrorTexts;
       }
     }
     const { error: fieldError } = getDateLimits(
       { min, max },
       isDateDisabled,
-      validationMessages,
+      messages,
       disabledReason,
     );
     const endError = fieldError(value.end);
-    const format = typeof dayCount === 'function' ? dayCount : formatDayCount;
+    const format = typeof dayCount === 'function' ? dayCount : formatDays;
     const message = dayCount && days !== undefined ? format(days, false) : endError ? '' : error;
 
     return (
@@ -199,7 +223,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
           isAvailable={(range) => getRangeDetails(range, rules).issue === undefined}
         />
         <div className="s2g-date-range-inputs">
-          <FormField label={startLabel} error={fieldError(value.start)}>
+          <FormField label={texts.startLabel} error={fieldError(value.start)}>
             <DateField
               name={startName}
               pickerLabel={startPickerLabel}
@@ -209,7 +233,7 @@ export const DateRangeField = forwardRef<HTMLFieldSetElement, DateRangeFieldProp
               onChange={(event) => onValueChange({ ...value, start: event.currentTarget.value })}
             />
           </FormField>
-          <FormField label={endLabel} error={endError}>
+          <FormField label={texts.endLabel} error={endError}>
             <DateField
               name={endName}
               pickerLabel={endPickerLabel}

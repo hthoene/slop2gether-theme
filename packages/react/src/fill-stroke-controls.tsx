@@ -2,6 +2,7 @@ import { forwardRef } from 'react';
 import { ColorSwatches, type ColorSwatchesProps } from './color-swatches.js';
 import { classes, type ControlProps } from './control.js';
 import { Slider } from './slider.js';
+import { useNumbers, useTexts } from './language.js';
 
 export type ShapePaint = {
   fill: string | null;
@@ -14,13 +15,19 @@ export type FillStrokeControlsProps = Omit<ControlProps<'div'>, 'onChange' | 'ch
   value: ShapePaint;
   onChange: (value: ShapePaint, property: keyof ShapePaint) => void;
   disabled?: boolean;
-  labels?: Partial<Record<keyof ShapePaint | 'none', string>>;
+  labels?: Partial<typeof fillStrokeControlsTexts>;
   range?: { min: number; max: number; step: number };
   formatWidth?: (width: number) => string;
 };
 
 const channels = ['fill', 'stroke'] as const;
-const defaults = { fill: 'Fill', stroke: 'Stroke', strokeWidth: 'Stroke width', none: 'None' };
+export const fillStrokeControlsTexts = {
+  label: 'Fill and stroke',
+  fill: 'Fill',
+  stroke: 'Stroke',
+  strokeWidth: 'Stroke width',
+  none: 'None',
+};
 
 export const FillStrokeControls = forwardRef<HTMLDivElement, FillStrokeControlsProps>(
   function FillStrokeControls(
@@ -31,17 +38,18 @@ export const FillStrokeControls = forwardRef<HTMLDivElement, FillStrokeControlsP
       disabled,
       labels,
       range = { min: 1, max: 24, step: 1 },
-      formatWidth = (width) => width + ' px',
+      formatWidth,
       className,
       ...props
     },
     ref,
   ) {
-    const names = { ...defaults, ...labels };
+    const names = useTexts('FillStrokeControls', fillStrokeControlsTexts, labels);
+    const { number } = useNumbers();
     return (
       <div
         role="group"
-        aria-label="Fill and stroke"
+        aria-label={names.label}
         {...props}
         ref={ref}
         className={classes('s2g-fill-stroke-controls', className)}
@@ -74,7 +82,7 @@ export const FillStrokeControls = forwardRef<HTMLDivElement, FillStrokeControlsP
           label={names.strokeWidth}
           {...range}
           value={value.strokeWidth}
-          formatValue={formatWidth}
+          formatValue={formatWidth ?? ((width) => number(width) + ' px')}
           disabled={disabled || value.stroke === null}
           onChange={(event) =>
             onChange({ ...value, strokeWidth: event.currentTarget.valueAsNumber }, 'strokeWidth')

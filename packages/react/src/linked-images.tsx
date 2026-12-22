@@ -23,6 +23,7 @@ import {
   type Point,
 } from './linked-view.js';
 import { StatusBar } from './status-bar.js';
+import { useNumbers, useTexts } from './language.js';
 
 export { fittedView, type LinkedImagesView };
 
@@ -36,7 +37,7 @@ export type LinkedImage = {
   caption?: ReactNode;
 };
 
-const defaults = {
+export const linkedImagesTexts = {
   instructions:
     'Click or press Enter to zoom in or fit. Drag or use arrow keys to pan. ' +
     'Pinch or press plus or minus to zoom. Press 0 to fit or 1 for 100%.',
@@ -56,7 +57,7 @@ export type LinkedImagesProps = Omit<ControlProps<'div'>, 'children' | 'role'> &
   view?: LinkedImagesView;
   onViewChange?: (view: LinkedImagesView) => void;
   tools?: ReactNode;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof linkedImagesTexts>;
 };
 
 const origin = { x: 0, y: 0 };
@@ -212,7 +213,8 @@ export const LinkedImages = forwardRef<HTMLDivElement, LinkedImagesProps>(functi
   { items, currentId, onCurrentChange, view, onViewChange, tools, labels, className, ...props },
   ref,
 ) {
-  const copy = { ...defaults, ...labels };
+  const copy = useTexts('LinkedImages', linkedImagesTexts, labels);
+  const { percent } = useNumbers();
   const root = useRef<HTMLDivElement>(null);
   const focused = useRef(false);
   const [localView, setLocalView] = useState(view ?? fittedView);
@@ -292,13 +294,13 @@ export const LinkedImages = forwardRef<HTMLDivElement, LinkedImagesProps>(functi
                 )}
                 <Button onClick={() => change(fittedView)}>{copy.fit}</Button>
                 <Button title={copy.actualSize} onClick={() => setZoom(range.actual)}>
-                  100%
+                  {percent(100)}
                 </Button>
               </>
             }
             zoom={{
               label: copy.zoom,
-              value: Math.round((value.zoom / range.actual) * 100) + '%',
+              value: percent(Math.round((value.zoom / range.actual) * 100)),
               controls: {
                 zoomInLabel: copy.zoomIn,
                 zoomOutLabel: copy.zoomOut,

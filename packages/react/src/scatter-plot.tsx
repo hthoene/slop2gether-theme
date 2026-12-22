@@ -1,5 +1,10 @@
 import { forwardRef, useId, useState, type PointerEvent } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const scatterPlotTexts = {
+  missingLabel: 'No data',
+};
 
 export type ScatterPlotItem = { label: string; x: number | null; y: number | null };
 
@@ -195,19 +200,10 @@ function Values(props: ValuesProps) {
 }
 
 export const ScatterPlot = forwardRef<HTMLElement, ScatterPlotProps>(function ScatterPlot(
-  {
-    label,
-    itemHeading,
-    items,
-    xAxis,
-    yAxis,
-    missingLabel = 'No data',
-    className,
-    onPointerLeave,
-    ...props
-  },
+  { label, itemHeading, items, xAxis, yAxis, missingLabel, className, onPointerLeave, ...props },
   ref,
 ) {
+  const texts = useTexts('ScatterPlot', scatterPlotTexts, { missingLabel });
   const labelId = useId();
   const [active, setActive] = useState<number>();
   if (!items.length) return null;
@@ -236,7 +232,7 @@ export const ScatterPlot = forwardRef<HTMLElement, ScatterPlotProps>(function Sc
         itemHeading={itemHeading}
         items={items}
         labelledBy={labelId}
-        missingLabel={missingLabel}
+        missingLabel={texts.missingLabel}
         activeNumbers={activeNumbers}
       />
     </figure>

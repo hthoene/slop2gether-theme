@@ -3,6 +3,7 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { NumberField } from './number-field.js';
 import { TextLink } from './text-link.js';
+import { useTexts } from './language.js';
 
 export type BasketItem = {
   id: string;
@@ -24,7 +25,7 @@ export type BasketCharge = {
   note?: string;
 };
 
-const defaultLabels = {
+export const basketTexts = {
   subtotal: 'Items',
   total: 'Total',
   each: (price: string) => `${price} each`,
@@ -40,7 +41,7 @@ const defaultLabels = {
   restoreItem: (item: string) => `Undo removing ${item}`,
 };
 
-export type BasketLabels = typeof defaultLabels;
+export type BasketLabels = typeof basketTexts;
 
 export type BasketProps = ControlProps<'div'> & {
   items: readonly BasketItem[];
@@ -183,8 +184,8 @@ export const Basket = forwardRef<HTMLDivElement, BasketProps>(function Basket(
   },
   ref,
 ) {
+  const labels = useTexts('Basket', basketTexts, customLabels);
   if (!items.length) return null;
-  const labels = { ...defaultLabels, ...customLabels };
   const ordered = items.filter(({ removed }) => !removed);
   const subtotal = ordered.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const total = charges.reduce((sum, charge) => sum + charge.amount, subtotal);

@@ -13,7 +13,7 @@ import {
   calendarRangeDays,
   calendarRangeDetails,
   calendarRangePart,
-  formatDayCount,
+  calendarTexts as themeTexts,
   localCalendarDate,
   type CalendarOptions,
   type CalendarRange,
@@ -22,6 +22,14 @@ import {
 } from '@slop2gether/theme/components/calendar.mjs';
 import { connectCalendarNavigation } from '@slop2gether/theme/components/calendar-navigation.mjs';
 import { classes, type ControlProps } from './control.js';
+import { useLocale, useTexts } from './language.js';
+
+export const calendarTexts = {
+  ...themeTexts,
+  minDaysError: (days: number) => `Choose at least ${days} calendar days.`,
+  maxDaysError: (days: number) =>
+    days === 1 ? 'Choose the same start and end date.' : `Choose up to ${days} calendar days.`,
+};
 
 type Selection<T> = {
   value?: T;
@@ -84,11 +92,12 @@ function CalendarView({
   showEventList,
   ...grid
 }: CalendarViewProps) {
+  const texts = useTexts('Calendar', calendarTexts);
   const { month, browse, range, dayCount } = grid;
   const showConflicts = grid.rangeConflict || grid.limitMessages;
   const cells = useCalendarCells(grid);
   const days = dayCount && range ? calendarRangeDays(cells.preview ?? range) : undefined;
-  const format = typeof dayCount === 'function' ? dayCount : formatDayCount;
+  const format = typeof dayCount === 'function' ? dayCount : texts.dayCount;
   const header = useRef<HTMLDivElement>(null);
   const todayButton = useRef<HTMLButtonElement>(null);
   useEffect(
@@ -206,12 +215,13 @@ type GridProps = ReturnType<typeof useCalendar> & {
 };
 
 function Weekdays({ month }: Pick<GridProps, 'month'>) {
+  const texts = useTexts('Calendar', calendarTexts);
   return (
     <thead>
       <tr>
         {month.weekNumbers && (
           <th scope="col" data-week-number="" aria-label={month.weekNumbers.label}>
-            W
+            {texts.weekHeading}
           </th>
         )}
         {month.weekdays.map(({ text, label }) => (
@@ -377,19 +387,18 @@ function CalendarGrid(props: GridProps & { cells: ReturnType<typeof useCalendarC
   );
 }
 
-function dayLimitMessages({ minDays, maxDays, minDaysError, maxDaysError }: RangeOptions) {
+function dayLimitMessages(
+  { minDays, maxDays, minDaysError, maxDaysError }: RangeOptions,
+  texts: typeof calendarTexts,
+) {
   if (
     ![minDays, maxDays].some((days) => days !== undefined && Number.isInteger(days) && days > 0)
   ) {
     return;
   }
   return {
-    tooShort: minDaysError ?? `Choose at least ${minDays} calendar days.`,
-    tooLong:
-      maxDaysError ??
-      (maxDays === 1
-        ? 'Choose the same start and end date.'
-        : `Choose up to ${maxDays} calendar days.`),
+    tooShort: minDaysError ?? texts.minDaysError(minDays!),
+    tooLong: maxDaysError ?? texts.maxDaysError(maxDays!),
   };
 }
 
@@ -409,6 +418,7 @@ function useCalendarSelection({
   disabledReason,
   ...props
 }: CalendarProps) {
+  const texts = useTexts('Calendar', calendarTexts);
   const [single, setSingle] = useState(mode === 'range' ? '' : (defaultValue ?? ''));
   const [dates, setDates] = useState(
     mode === 'range' && defaultValue ? defaultValue : { start: '', end: '' },
@@ -438,7 +448,7 @@ function useCalendarSelection({
     dayCount,
     rangeConflict,
     limitMessages: previewDayLimits
-      ? dayLimitMessages({ minDays, maxDays, minDaysError, maxDaysError })
+      ? dayLimitMessages({ minDays, maxDays, minDaysError, maxDaysError }, texts)
       : undefined,
     select,
     isDateDisabled,
@@ -457,7 +467,6 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     readOnly,
     dayMarker,
     showEventList,
-    locale,
     weekStartsOn,
     showWeekNumbers,
     min,
@@ -465,6 +474,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     className,
     ...group
   } = props;
+  const locale = useLocale(props.locale);
   const grid = useCalendar(selected, today, { locale, weekStartsOn, showWeekNumbers, min, max });
 
   const locked = group['aria-disabled'] === true || group['aria-disabled'] === 'true' || readOnly;

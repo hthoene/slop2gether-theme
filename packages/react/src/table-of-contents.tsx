@@ -2,6 +2,11 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, type ReactNode } fr
 import { connectTableOfContents } from '@slop2gether/theme/components/table-of-contents.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const tableOfContentsTexts = {
+  label: 'On this page',
+};
 
 export type TableOfContentsLink = { href: `#${string}`; label: ReactNode };
 
@@ -16,7 +21,8 @@ export type TableOfContentsProps = ControlProps<'div'> & {
 };
 
 export const TableOfContents = forwardRef<HTMLDivElement, TableOfContentsProps>(
-  function TableOfContents({ label = 'On this page', items, children, className, ...props }, ref) {
+  function TableOfContents({ label, items, children, className, ...props }, ref) {
+    const texts = useTexts('TableOfContents', tableOfContentsTexts, { label });
     const root = useRef<HTMLDivElement>(null);
     useImperativeHandle(ref, () => root.current!, []);
     const targets = items
@@ -26,13 +32,13 @@ export const TableOfContents = forwardRef<HTMLDivElement, TableOfContentsProps>(
 
     return (
       <div {...props} ref={root} className={classes('s2g-table-of-contents', className)}>
-        <nav aria-label={label}>
+        <nav aria-label={texts.label}>
           <Button>
-            <span>{label}</span>
+            <span>{texts.label}</span>
             <span />
           </Button>
           <div>
-            <strong>{label}</strong>
+            <strong>{texts.label}</strong>
             <ol>
               {items.map(({ href, label: text, items: nested }) => (
                 <li key={href}>

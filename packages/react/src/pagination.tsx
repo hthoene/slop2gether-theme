@@ -10,6 +10,7 @@ import {
 import { connectPageNumbers } from '@slop2gether/theme/components/pagination.mjs';
 import { classes, type ControlProps } from './control.js';
 import { Select } from './select.js';
+import { useTexts } from './language.js';
 
 type Direction = 'first' | 'previous' | 'next' | 'last';
 
@@ -31,27 +32,30 @@ export type PaginationProps = Omit<ControlProps<'nav'>, 'children'> & {
   };
 };
 
-const defaults = {
+export const paginationTexts = {
   first: 'First page',
   previous: 'Previous page',
   next: 'Next page',
   last: 'Last page',
   page: 'Page number, press Enter to go',
+  pageSize: 'Items per page',
+  pageLabel: (page: number) => `Page ${page}`,
+  rangeError: (pageCount: number) => `Enter a whole number from 1 to ${pageCount}.`,
 };
 
 function PageSize({
   size,
   locked,
-  label = 'Items per page',
+  texts,
 }: {
   locked: boolean;
   size: NonNullable<PaginationProps['pageSize']>;
-  label?: string;
+  texts: typeof paginationTexts;
 }) {
   const id = useId();
   return (
     <div className="s2g-pagination-size">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{texts.pageSize}</label>
       <Select
         id={id}
         aria-disabled={locked}
@@ -75,8 +79,11 @@ function PageNumber({
   page,
   pageCount,
   onPageChange,
-  labels,
-}: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange' | 'labels'> & { locked: boolean }) {
+  texts,
+}: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange'> & {
+  locked: boolean;
+  texts: typeof paginationTexts;
+}) {
   const [draft, setDraft] = useState<string>();
   const [invalid, setInvalid] = useState(false);
   const errorId = useId();
@@ -98,7 +105,7 @@ function PageNumber({
           required
           aria-disabled={locked}
           readOnly={locked}
-          aria-label={labels?.page ?? defaults.page}
+          aria-label={texts.page}
           aria-current="page"
           aria-invalid={invalid || undefined}
           aria-describedby={invalid ? errorId : undefined}
@@ -132,7 +139,7 @@ function PageNumber({
       <span id={errorId} className="s2g-pagination-error" aria-live="polite">
         {invalid && (
           <span className="s2g-notice" data-variant="error" dir="auto">
-            {labels?.rangeError?.(pageCount) ?? `Enter a whole number from 1 to ${pageCount}.`}
+            {texts.rangeError(pageCount)}
           </span>
         )}
       </span>
@@ -200,9 +207,10 @@ function PageNumbers({
   pageCount,
   onPageChange,
   pageHref,
-  pageLabel = (number) => `Page ${number}`,
-}: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange' | 'pageHref' | 'pageLabel'> & {
+  texts,
+}: Pick<PaginationProps, 'page' | 'pageCount' | 'onPageChange' | 'pageHref'> & {
   locked: boolean;
+  texts: typeof paginationTexts;
 }) {
   const pages = useRef<HTMLSpanElement>(null);
   useClientLayoutEffect(() => connectPageNumbers(pages.current!), [!!pageHref]);
@@ -216,7 +224,7 @@ function PageNumbers({
               target={item}
               current={item === page}
               unavailable={locked}
-              label={pageLabel(item)}
+              label={texts.pageLabel(item)}
               pageHref={pageHref}
               onPageChange={onPageChange}
             >
@@ -248,6 +256,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
   },
   ref,
 ) {
+  const texts = useTexts('Pagination', paginationTexts, { ...labels, pageLabel });
   if (!Number.isSafeInteger(pageCount) || pageCount < 1) return null;
   if (pageCount === 1 && !pageSize) return null;
   const current = Number.isSafeInteger(page) ? Math.min(pageCount, Math.max(1, page)) : 1;
@@ -261,7 +270,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
       <PageControl
         target={target}
         unavailable={locked || unavailable}
-        label={labels?.[direction] ?? defaults[direction]}
+        label={texts[direction]}
         pageHref={pageHref}
         onPageChange={onPageChange}
       >
@@ -291,7 +300,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
           page={current}
           pageCount={pageCount}
           onPageChange={onPageChange}
-          pageLabel={pageLabel}
+          texts={texts}
           pageHref={pageHref}
         />
       )}
@@ -300,7 +309,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
         page={current}
         pageCount={pageCount}
         onPageChange={onPageChange}
-        labels={labels}
+        texts={texts}
       />
       {arrow('next', current + 1)}
       {arrow('last', pageCount)}
@@ -309,7 +318,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
 
   return (
     <nav {...props} className={classes('s2g-pagination', className)} ref={ref}>
-      {pageSize && <PageSize locked={locked} size={pageSize} label={labels?.pageSize} />}
+      {pageSize && <PageSize locked={locked} size={pageSize} texts={texts} />}
       {pageCount > 1 &&
         (pageSize ? <div className="s2g-pagination-controls">{controls}</div> : controls)}
     </nav>

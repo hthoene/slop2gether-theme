@@ -8,22 +8,27 @@ import {
   useRef,
   type ReactNode,
 } from 'react';
-import { connectFootnotes } from '@slop2gether/theme/components/footnotes.mjs';
+import {
+  connectFootnotes,
+  footnotesTexts as themeTexts,
+} from '@slop2gether/theme/components/footnotes.mjs';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
 
 export type Footnote = { id: string; content: ReactNode };
 
-const defaultLabels = {
+export const footnotesTexts = {
   reference: (number: number) => `Note ${number}`,
   back: (number: number) => `Back to reference ${number}`,
-  notes: 'Go to notes',
+  ...themeTexts,
+  heading: 'Notes' as ReactNode,
 };
 
 export type FootnotesProps = ControlProps<'section'> & {
   notes: readonly Footnote[];
   heading?: ReactNode;
   headingAs?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
-  labels?: Partial<typeof defaultLabels>;
+  labels?: Partial<typeof footnotesTexts>;
   children: ReactNode;
 };
 
@@ -33,14 +38,14 @@ const FootnoteContext = createContext<{
 } | null>(null);
 
 export const Footnotes = forwardRef<HTMLElement, FootnotesProps>(function Footnotes(
-  { notes, heading = 'Notes', headingAs: Heading = 'h2', labels, children, className, ...props },
+  { notes, heading, headingAs: Heading = 'h2', labels, children, className, ...props },
   ref,
 ) {
   const headingId = useId();
   const section = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => section.current!, []);
   useEffect(() => connectFootnotes(section.current!), []);
-  const text = { ...defaultLabels, ...labels };
+  const text = useTexts('Footnotes', footnotesTexts, { ...labels, heading });
 
   return (
     <FootnoteContext.Provider value={{ notes, label: text.reference }}>
@@ -53,7 +58,7 @@ export const Footnotes = forwardRef<HTMLElement, FootnotesProps>(function Footno
         hidden={!notes.length || props.hidden}
         className={classes('s2g-footnotes', className)}
       >
-        <Heading id={headingId}>{heading}</Heading>
+        <Heading id={headingId}>{text.heading}</Heading>
         <ol>
           {notes.map(({ id, content }, index) => (
             <li key={id} id={id}>

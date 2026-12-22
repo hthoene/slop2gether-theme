@@ -12,6 +12,34 @@ import { classes, type ControlProps } from './control.js';
 import { useFilterDisclosure, type FilterDisclosureOptions } from './filter-disclosure.js';
 import { tagKey, useTagPaste, type TagPasteProps } from './tag-paste.js';
 import { TextField } from './text-field.js';
+import { useTexts } from './language.js';
+
+export const tagInputTexts = {
+  addLabel: 'Add',
+  duplicateMessage: 'This tag already exists.',
+  tagsLabel: 'Tags',
+  readOnlyLabel: 'Read only',
+  removeLabel: (tag: string) => `Remove ${tag}`,
+  editLabel: (tag: string) => `Edit ${tag}`,
+  saveLabel: 'Save',
+  cancelLabel: 'Cancel',
+  moreLabel: (count: number) => (count === 1 ? 'Show 1 more tag' : `Show ${count} more tags`),
+  moreWithErrorsLabel: (_count: number, errorCount: number, more: string) =>
+    `${more} (${errorCount} ${errorCount === 1 ? 'error' : 'errors'})`,
+  collapseLabel: 'Show fewer tags',
+  tagCount: (count: number, limit: number) =>
+    `${count} of ${limit} ${limit === 1 ? 'tag' : 'tags'}`,
+  unlimitedCountLabel: (count: number) => (count === 1 ? '1 tag' : `${count} tags`),
+  limitMessage: 'Tag limit reached. Remove a tag to add another.',
+  noTagsMessage: 'No tags allowed.',
+  pasted: (added: number, skipped: number) => {
+    const tags = added === 1 ? '1 tag added' : `${added} tags added`;
+    return skipped > 0 ? `${tags}, ${skipped} skipped` : tags;
+  },
+  duplicates: 'Duplicates',
+  tooLong: 'Too long',
+  overLimit: 'Over the limit',
+};
 
 export type { TagPasteResult } from './tag-paste.js';
 
@@ -73,16 +101,18 @@ export type TagInputProps = EditorProps &
     limitMessage?: string;
   };
 
-function formatTagCount(count: number, { maxTags, tagCount, unlimitedCountLabel }: TagCountProps) {
+function formatTagCount(
+  count: number,
+  { maxTags, tagCount, unlimitedCountLabel }: TagCountProps,
+  texts: typeof tagInputTexts,
+) {
   if (!tagCount) return;
   if (maxTags === undefined) {
     if (unlimitedCountLabel) return unlimitedCountLabel(count);
-    if (tagCount === true) return `${count} ${count === 1 ? 'tag' : 'tags'}`;
+    if (tagCount === true) return texts.unlimitedCountLabel(count);
     return;
   }
-  return typeof tagCount === 'function'
-    ? tagCount(count, maxTags)
-    : `${count} of ${maxTags} ${maxTags === 1 ? 'tag' : 'tags'}`;
+  return typeof tagCount === 'function' ? tagCount(count, maxTags) : texts.tagCount(count, maxTags);
 }
 
 function validateTag(
@@ -105,20 +135,20 @@ function TagEditor({
   input,
   value,
   onValueChange,
-  addLabel = 'Add',
-  duplicateMessage,
+  texts,
   duplicateAction,
   ignoreCase,
   remaining,
   locked,
   readOnly,
   ...field
-}: EditorProps &
+}: Omit<EditorProps, 'addLabel' | 'duplicateMessage'> &
   Pick<ControlProps<'input'>, 'onPaste' | 'onInput'> & {
     remaining: number;
     locked: boolean;
     duplicateAction: DuplicateAction;
     input: RefObject<HTMLInputElement | null>;
+    texts: typeof tagInputTexts;
   }) {
   const [draft, setDraft] = useState('');
   const duplicateId = useId();
@@ -163,13 +193,13 @@ function TagEditor({
       />
       {!readOnly && (
         <Button disabled={!canAdd} aria-disabled={locked || undefined} onClick={addTag}>
-          {addLabel}
+          {texts.addLabel}
         </Button>
       )}
       <div role="status">
         {duplicate && (
           <span id={duplicateId} dir="auto">
-            {duplicateMessage}
+            {texts.duplicateMessage}
           </span>
         )}
         {duplicate && duplicateAction(match)}
@@ -178,10 +208,11 @@ function TagEditor({
   );
 }
 
-type TagListProps = TagLabels &
-  Partial<FilterDisclosureOptions> &
+type TagListProps = Pick<TagLabels, 'firstErrorLabel' | 'goToDuplicateLabel' | 'tagError'> &
+  Pick<Partial<FilterDisclosureOptions>, 'maxVisible'> &
   TagRules &
-  Pick<EditorProps, 'onValueChange' | 'duplicateMessage' | 'readOnly'> & {
+  Pick<EditorProps, 'onValueChange' | 'readOnly'> & {
+    texts: typeof tagInputTexts;
     input: RefObject<HTMLInputElement | null>;
     locked: boolean;
     editable?: boolean;
@@ -205,8 +236,7 @@ function TagActions({
   locked,
   readOnly,
   error,
-  editLabel = (label) => `Edit ${label}`,
-  removeLabel = (label) => `Remove ${label}`,
+  texts,
   onRemove,
   onEdit,
 }: TagItemProps & { onEdit: () => void }) {
@@ -234,7 +264,7 @@ function TagActions({
       {editable && (
         <button
           type="button"
-          aria-label={editLabel(tag)}
+          aria-label={texts.editLabel(tag)}
           aria-describedby={description}
           aria-disabled={locked || undefined}
           onClick={locked ? undefined : onEdit}
@@ -247,7 +277,7 @@ function TagActions({
       )}
       <button
         type="button"
-        aria-label={removeLabel(tag)}
+        aria-label={texts.removeLabel(tag)}
         aria-describedby={description}
         aria-disabled={locked || undefined}
         onClick={locked ? undefined : onRemove}
@@ -262,15 +292,7 @@ function TagActions({
 }
 
 function TagItem(props: TagItemProps) {
-  const {
-    tag,
-    value,
-    locked,
-    maxLength,
-    editLabel,
-    saveLabel = 'Save',
-    cancelLabel = 'Cancel',
-  } = props;
+  const { tag, value, locked, maxLength, texts } = props;
   const [draft, setDraft] = useState<string | null>(null);
   const errorId = useId();
 
@@ -316,7 +338,7 @@ function TagItem(props: TagItemProps) {
   const next = draft.trim();
   const { match, canCommit: canSave } = validateTag(next, props, tag);
   const duplicate = match !== undefined;
-  const error = duplicate ? props.duplicateMessage : next && props.tagError?.(next);
+  const error = duplicate ? texts.duplicateMessage : next && props.tagError?.(next);
   const invalid = duplicate || Boolean(error);
   return (
     <li
@@ -337,7 +359,7 @@ function TagItem(props: TagItemProps) {
         aria-disabled={locked || undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId : undefined}
-        aria-label={editLabel?.(tag) ?? `Edit ${tag}`}
+        aria-label={texts.editLabel(tag)}
         autoComplete="off"
         maxLength={maxLength}
         value={draft}
@@ -349,10 +371,10 @@ function TagItem(props: TagItemProps) {
         disabled={!canSave}
         onClick={() => finish(next)}
       >
-        {saveLabel}
+        {texts.saveLabel}
       </button>
       <button type="button" aria-disabled={locked || undefined} onClick={() => finish(tag)}>
-        {cancelLabel}
+        {texts.cancelLabel}
       </button>
       {invalid && (
         <div>
@@ -366,19 +388,9 @@ function TagItem(props: TagItemProps) {
   );
 }
 
-function useTagList({
-  tagsLabel = 'Tags',
-  firstErrorLabel,
-  goToDuplicateLabel,
-  maxVisible,
-  moreLabel = (count) => (count === 1 ? 'Show 1 more tag' : `Show ${count} more tags`),
-  moreWithErrorsLabel = (count, errorCount) =>
-    `${moreLabel(count)} (${errorCount} ${errorCount === 1 ? 'error' : 'errors'})`,
-  collapseLabel = 'Show fewer tags',
-  ...props
-}: TagListProps) {
+function useTagList({ firstErrorLabel, goToDuplicateLabel, maxVisible, ...props }: TagListProps) {
   const focusTag = useRef<FocusTarget | null>(null);
-  const { value, input, onValueChange, tagError } = props;
+  const { value, input, onValueChange, tagError, texts } = props;
   const errors = tagError && value.map((tag) => tagError(tag));
   const firstError = firstErrorLabel && errors ? errors.findIndex(Boolean) : -1;
   const targets = useRef(new Map<string, HTMLElement>());
@@ -387,9 +399,10 @@ function useTagList({
     maxVisible,
     moreLabel(count) {
       const errorCount = errors?.slice(-count).filter(Boolean).length;
-      return errorCount ? moreWithErrorsLabel(count, errorCount) : moreLabel(count);
+      const more = texts.moreLabel(count);
+      return errorCount ? texts.moreWithErrorsLabel(count, errorCount, more) : more;
     },
-    collapseLabel,
+    collapseLabel: texts.collapseLabel,
   });
 
   function registerTarget(tag: string, item: HTMLLIElement | null) {
@@ -454,7 +467,7 @@ function useTagList({
       <ul
         className="s2g-active-filters"
         role="list"
-        aria-label={tagsLabel}
+        aria-label={texts.tagsLabel}
         data-editable={props.editable || undefined}
       >
         {withToggle(items)}
@@ -472,7 +485,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     firstErrorLabel,
     goToDuplicateLabel,
     tagError,
-    readOnlyLabel = 'Read only',
+    readOnlyLabel,
     removeLabel,
     editable,
     editLabel,
@@ -490,10 +503,9 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     moreLabel,
     moreWithErrorsLabel,
     collapseLabel,
-    duplicateMessage = 'This tag already exists.',
-    limitMessage = maxTags === 0
-      ? 'No tags allowed.'
-      : 'Tag limit reached. Remove a tag to add another.',
+    duplicateMessage,
+    limitMessage,
+    addLabel,
     name,
     'aria-disabled': ariaDisabled,
     className,
@@ -503,6 +515,20 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
   ref,
 ) {
   const locked = ariaDisabled === true || ariaDisabled === 'true';
+  const texts = useTexts('TagInput', tagInputTexts, {
+    addLabel,
+    duplicateMessage,
+    tagsLabel,
+    readOnlyLabel,
+    removeLabel,
+    editLabel,
+    saveLabel,
+    cancelLabel,
+    moreLabel,
+    moreWithErrorsLabel,
+    collapseLabel,
+  });
+  const limitText = maxTags === 0 ? texts.noTagsMessage : texts.limitMessage;
   const limitId = useId();
   const countId = useId();
   const remaining = (maxTags ?? Infinity) - value.length;
@@ -511,6 +537,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     value,
     onValueChange,
     remaining,
+    texts,
   );
   function updateTags(tags: string[]) {
     clearFeedback();
@@ -520,11 +547,11 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
   const undoTags = !field.readOnly && undoPasteLabel && beforePaste;
   const showLimit = !field.readOnly && remaining <= 0;
   const placeholder = field.readOnly
-    ? readOnlyLabel
+    ? texts.readOnlyLabel
     : showLimit
       ? `${value.length} / ${maxTags}`
       : field.placeholder;
-  const count = formatTagCount(value.length, { maxTags, tagCount, unlimitedCountLabel });
+  const count = formatTagCount(value.length, { maxTags, tagCount, unlimitedCountLabel }, texts);
   const descriptions = [
     field['aria-describedby'],
     count !== undefined && countId,
@@ -541,19 +568,11 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     readOnly: field.readOnly,
     locked,
     maxVisible,
-    moreLabel,
-    moreWithErrorsLabel,
-    collapseLabel,
     ignoreCase,
-    duplicateMessage,
     goToDuplicateLabel,
-    tagsLabel,
     firstErrorLabel,
     tagError,
-    removeLabel,
-    editLabel,
-    saveLabel,
-    cancelLabel,
+    texts,
   });
   return (
     <fieldset
@@ -567,7 +586,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         remaining={remaining}
         locked={locked}
         ignoreCase={ignoreCase}
-        duplicateMessage={duplicateMessage}
+        texts={texts}
         duplicateAction={duplicateAction}
         onPaste={locked || field.readOnly ? undefined : onPaste}
         onInput={locked || undoTags ? undefined : clearFeedback}
@@ -596,7 +615,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
       )}
       {maxTags !== undefined && (
         <div id={limitId} role="status" dir="auto">
-          {showLimit && limitMessage}
+          {showLimit && (limitMessage ?? limitText)}
         </div>
       )}
       {name &&

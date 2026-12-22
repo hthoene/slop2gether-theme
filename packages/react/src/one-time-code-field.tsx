@@ -1,6 +1,17 @@
 import { forwardRef, useCallback, type ClipboardEvent } from 'react';
 import { useCharacterCount, type CountFormatter } from './character-count.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const oneTimeCodeFieldTexts = {
+  remaining: (count: number, format: 'numeric' | 'alphanumeric') => {
+    if (count === 0) return 'Code complete';
+    const unit = format === 'alphanumeric' ? 'character' : 'digit';
+    const amount = Math.abs(count);
+    const units = `${amount} ${unit}${amount === 1 ? '' : 's'}`;
+    return count < 0 ? `${units} over the limit` : `${units} left`;
+  },
+};
 
 export type OneTimeCodeFieldProps = Omit<
   ControlProps<'input'>,
@@ -22,13 +33,6 @@ export type OneTimeCodeFieldProps = Omit<
 
 const nonDigit = /\D/g;
 const nonAlphanumeric = /[^A-Za-z0-9]/g;
-
-function formatRemaining(remaining: number, alphanumeric: boolean) {
-  if (remaining === 0) return 'Code complete';
-  const unit = alphanumeric ? 'character' : 'digit';
-  const count = Math.abs(remaining);
-  return `${count} ${unit}${count === 1 ? '' : 's'} ${remaining < 0 ? 'over the limit' : 'left'}`;
-}
 
 function normalizeDigits(text: string) {
   // Arabic-Indic, Persian and full-width digits all start at a multiple of 16.
@@ -71,6 +75,7 @@ export const OneTimeCodeField = forwardRef<HTMLInputElement, OneTimeCodeFieldPro
     { format = 'numeric', length = 6, characterCount, className, onChange, onPaste, ...props },
     ref,
   ) {
+    const texts = useTexts('OneTimeCodeField', oneTimeCodeFieldTexts);
     const size = Number.isSafeInteger(length) && length > 0 ? length : 6;
     const alphanumeric = format === 'alphanumeric';
     const invalid = alphanumeric ? nonAlphanumeric : nonDigit;
@@ -82,9 +87,7 @@ export const OneTimeCodeField = forwardRef<HTMLInputElement, OneTimeCodeFieldPro
     );
     const { attributes, counter } = useCharacterCount(
       ref,
-      characterCount === true
-        ? (remaining) => formatRemaining(remaining, alphanumeric)
-        : characterCount,
+      characterCount === true ? (remaining) => texts.remaining(remaining, format) : characterCount,
       { ...props, maxLength: size },
       { measure, announce: true },
     );

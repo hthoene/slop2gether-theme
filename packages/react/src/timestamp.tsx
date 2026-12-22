@@ -5,6 +5,7 @@ import {
   type TimestampOptions,
 } from '@slop2gether/theme/components/timestamp.mjs';
 import { classes, type ControlProps } from './control.js';
+import { useLocale } from './language.js';
 
 function useRefreshAt(nextUpdate?: number) {
   const [, refresh] = useReducer((tick: number) => tick + 1, 0);
@@ -21,9 +22,20 @@ export type TimestampProps = Omit<ControlProps<'time'>, 'children' | 'dateTime'>
   };
 
 export const Timestamp = forwardRef<HTMLTimeElement, TimestampProps>(function Timestamp(
-  { value, locale, timeZone, compact, relative, relativeStyle, now, className, ...props },
+  {
+    value,
+    locale: ownLocale,
+    timeZone,
+    compact,
+    relative,
+    relativeStyle,
+    now,
+    className,
+    ...props
+  },
   ref,
 ) {
+  const locale = useLocale(ownLocale);
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLSpanElement>(null);

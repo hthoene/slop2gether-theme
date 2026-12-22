@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ActionMenu } from './action-menu.js';
 import type { TimelineTrack } from './multitrack-timeline.js';
+import { useTexts } from './language.js';
+
+export const timelineReorderTexts = {
+  select: 'Select',
+  move: (count: number) => (count > 1 ? `Move ${count} clips` : 'Move clip'),
+  before: 'Before',
+  beforeClip: (before: string, clip: string) => `${before} ${clip}`,
+  end: 'At end',
+};
 
 type Cut = { time: number; index: number };
 
@@ -23,22 +32,24 @@ function destinations({ clips, reorder }: TimelineTrack) {
 
 export function ClipMenus({ track }: { track: TimelineTrack }) {
   const { clips, reorder } = track;
+  const labels = useTexts('TimelineReorder', timelineReorderTexts, reorder?.labels);
   if (!reorder || !clips.length) return null;
   const { selected, remaining, moving, current, move } = destinations(track);
-  const { selectedIds, onSelectionChange, labels } = reorder;
+  const { selectedIds, onSelectionChange } = reorder;
   const count = moving.length;
   const choices = clips.map(({ id, label }, i) => ({
     value: id,
     label: `${i + 1} · ${label}`,
     checked: selected.has(id),
   }));
-  const before = labels?.before ?? 'Before';
-  const targets = choices.filter((item) => !item.checked).map((item) => before + ' ' + item.label);
-  targets.push(labels?.end ?? 'At end');
+  const targets = choices
+    .filter((item) => !item.checked)
+    .map((item) => labels.beforeClip(labels.before, item.label));
+  targets.push(labels.end);
   return (
     <div data-reorder="" role="group" aria-label={track.label}>
       <ActionMenu
-        label={track.label + ' · ' + (labels?.select ?? 'Select')}
+        label={`${track.label} · ${labels.select}`}
         items={choices}
         onAction={(id) =>
           onSelectionChange(
@@ -47,7 +58,7 @@ export function ClipMenus({ track }: { track: TimelineTrack }) {
         }
       />
       <ActionMenu
-        label={labels?.move?.(count) ?? (count > 1 ? `Move ${count} clips` : 'Move clip')}
+        label={labels.move(count)}
         disabled={!count || !remaining.length}
         items={targets.map((label, index) => ({
           label,

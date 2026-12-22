@@ -1,7 +1,8 @@
 import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
 
-const defaults = {
+export const formStepsTexts = {
   completed: 'Completed',
   skipped: 'Skipped',
   current: 'Current',
@@ -18,7 +19,7 @@ export type FormStepsProps = Omit<ControlProps<'ol'>, 'children' | 'start' | 're
   skippedSteps?: readonly number[];
   errorSteps?: readonly number[];
   onStepChange?: (step: number) => void;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof formStepsTexts>;
 };
 
 function stepState(number: number, active: number, hasError: boolean, skipped: boolean) {
@@ -42,6 +43,7 @@ export const FormSteps = forwardRef<HTMLOListElement, FormStepsProps>(function F
   },
   ref,
 ) {
+  const texts = useTexts('FormSteps', formStepsTexts, labels);
   if (!steps.length) return null;
   const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
   const active = Number.isSafeInteger(current) ? Math.min(steps.length, Math.max(1, current)) : 1;
@@ -53,10 +55,10 @@ export const FormSteps = forwardRef<HTMLOListElement, FormStepsProps>(function F
         const onReturn = number < active ? onStepChange : undefined;
         const hasError = errorSteps?.includes(number) ?? false;
         const state = stepState(number, active, hasError, skippedSteps?.includes(number) ?? false);
-        const status = [labels?.[state] ?? defaults[state]];
-        if (hasError && state !== 'error') status.push(labels?.error ?? defaults.error);
+        const status = [texts[state]];
+        if (hasError && state !== 'error') status.push(texts.error);
         if (number >= active && optionalSteps?.includes(number)) {
-          status.push(labels?.optional ?? defaults.optional);
+          status.push(texts.optional);
         }
         const marker = state === 'completed' ? '✓' : state === 'error' ? '!' : number;
         const content = (

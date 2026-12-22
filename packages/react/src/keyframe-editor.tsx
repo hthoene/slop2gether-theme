@@ -3,6 +3,15 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
 import { Slider } from './slider.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const keyframeEditorTexts = {
+  position: 'Clip position',
+  previous: 'Previous keyframe',
+  remove: 'Remove keyframe',
+  add: 'Add keyframe',
+  next: 'Next keyframe',
+};
 
 export type KeyframeTrack = {
   base: number;
@@ -19,7 +28,7 @@ export type KeyframeEditorProps = Omit<ControlProps<'div'>, 'children' | 'onChan
   step?: number;
   formatValue?: (value: number) => string;
   formatFrame?: (frame: number) => string;
-  labels?: Partial<Record<'previous' | 'next' | 'add' | 'remove' | 'position', string>>;
+  labels?: Partial<typeof keyframeEditorTexts>;
   onSeek: (frame: number) => void;
   onChange: (track: KeyframeTrack, action: 'add' | 'remove' | 'adjust') => void;
 };
@@ -45,8 +54,8 @@ function Curve({
   onSeek,
 }: Pick<
   KeyframeEditorProps,
-  'frame' | 'duration' | 'min' | 'max' | 'track' | 'labels' | 'formatFrame' | 'onSeek'
->) {
+  'frame' | 'duration' | 'min' | 'max' | 'track' | 'formatFrame' | 'onSeek'
+> & { labels: typeof keyframeEditorTexts }) {
   const last = duration - 1;
   const x = (time: number) => (100 * time) / Math.max(1, last);
   const y = (value: number) => (100 * (max - value)) / (max - min);
@@ -71,7 +80,7 @@ function Curve({
         max={Math.max(1, last)}
         disabled={!last}
         value={frame}
-        aria-label={labels?.position ?? 'Clip position'}
+        aria-label={labels.position}
         aria-valuetext={formatFrame?.(frame)}
         onChange={(event) => onSeek(event.currentTarget.valueAsNumber)}
       />
@@ -91,12 +100,14 @@ export const KeyframeEditor = forwardRef<HTMLDivElement, KeyframeEditorProps>(
       step = 1,
       formatValue,
       formatFrame,
-      labels,
+      labels: customLabels,
       onChange,
       onSeek,
       className,
       ...rest
     } = props;
+    const labels = useTexts('KeyframeEditor', keyframeEditorTexts, customLabels);
+    const { number } = useNumbers();
     const { base, keyframes } = track;
     const value = keyframeValue(track, frame);
     const index = keyframes.findIndex((point) => point.frame >= frame);
@@ -133,12 +144,12 @@ export const KeyframeEditor = forwardRef<HTMLDivElement, KeyframeEditorProps>(
             max={max}
             step={step}
             value={value}
-            formatValue={formatValue ?? ((amount) => String(Number(amount.toFixed(2))))}
+            formatValue={formatValue ?? ((amount) => number(Number(amount.toFixed(2))))}
             onChange={(event) => update('adjust', event.currentTarget.valueAsNumber)}
           />
           <div>
             <IconButton
-              label={labels?.previous ?? 'Previous keyframe'}
+              label={labels.previous}
               aria-disabled={!previous}
               onClick={() => previous && onSeek(previous.frame)}
             >
@@ -156,10 +167,10 @@ export const KeyframeEditor = forwardRef<HTMLDivElement, KeyframeEditorProps>(
               >
                 <path d="m12 3 9 9-9 9-9-9Z" />
               </svg>
-              {active ? (labels?.remove ?? 'Remove keyframe') : (labels?.add ?? 'Add keyframe')}
+              {active ? labels.remove : labels.add}
             </Button>
             <IconButton
-              label={labels?.next ?? 'Next keyframe'}
+              label={labels.next}
               aria-disabled={!next}
               onClick={() => next && onSeek(next.frame)}
             >

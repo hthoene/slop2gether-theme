@@ -12,9 +12,29 @@ import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
 import { Highlight } from './highlight.js';
 import { IconButton } from './icon-button.js';
-import { KeyboardShortcut, type KeyboardShortcutProps } from './keyboard-shortcut.js';
+import {
+  KeyboardShortcut,
+  keyboardShortcutTexts,
+  type KeyboardShortcutProps,
+} from './keyboard-shortcut.js';
 import { SearchField } from './search-field.js';
 import { createShortcutSearch, shortcutSteps, type Shortcut } from './shortcut-hint.js';
+import { useTexts } from './language.js';
+
+export const commandPaletteTexts = {
+  pinnedLabel: 'Pinned',
+  formatPinLabel: (label: string, pinned: boolean) => `${pinned ? 'Unpin' : 'Pin'} ${label}`,
+  pinToolbarLabel: 'Command pins',
+  pinHint: 'Up and Down to move · Enter to toggle pin',
+  recentLabel: 'Recently used',
+  clearRecentLabel: 'Clear history',
+  searchLabel: 'Search actions',
+  closeLabel: 'Close',
+  emptyMessage: 'No actions found. Try a different search.',
+  unavailableLabel: 'Unavailable',
+  unavailableMessage: 'All matches are unavailable.',
+  hint: '↑ ↓ to navigate · Enter to run',
+};
 
 export type CommandPaletteItem = {
   value: string;
@@ -242,6 +262,7 @@ function useCommandPins(
   { groups, matches, active, restoreSelection, locked }: CommandControls['commands'],
   { pinnedValues = [], onPinnedValuesChange, formatPinLabel }: PinControls,
 ) {
+  const texts = useTexts('CommandPalette', commandPaletteTexts, { formatPinLabel });
   const [focusedPin, setFocusedPin] = useState<string>();
   // Share grid rows with the listbox while keeping buttons outside its accessibility tree.
   let rows = 0;
@@ -253,7 +274,7 @@ function useCommandPins(
     return actions.map(({ value, label }) => {
       rows++;
       const isPinned = pinned.has(value);
-      const action = formatPinLabel?.(label, isPinned) ?? (isPinned ? 'Unpin ' : 'Pin ') + label;
+      const action = texts.formatPinLabel(label, isPinned);
       return (
         <IconButton
           key={value}
@@ -409,29 +430,43 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       ignoreAccents,
       shortcutLabels,
       pinnedValues,
-      pinnedLabel = 'Pinned',
-      pinToolbarLabel = 'Command pins',
-      pinHint = 'Up and Down to move · Enter to toggle pin',
+      pinnedLabel,
+      pinToolbarLabel,
+      pinHint,
       onPinnedValuesChange,
       formatPinLabel,
       recentValues,
-      recentLabel = 'Recently used',
+      recentLabel,
       onClearRecent,
-      clearRecentLabel = 'Clear history',
-      searchLabel = 'Search actions',
+      clearRecentLabel,
+      searchLabel,
       clearLabel,
-      closeLabel = 'Close',
-      emptyMessage = 'No actions found. Try a different search.',
+      closeLabel,
+      emptyMessage,
       formatResults,
-      unavailableLabel = 'Unavailable',
-      unavailableMessage = 'All matches are unavailable.',
-      hint = '↑ ↓ to navigate · Enter to run',
+      unavailableLabel,
+      unavailableMessage,
+      hint,
       className,
       'aria-disabled': ariaDisabled,
       ...props
     },
     ref,
   ) {
+    const texts = useTexts('CommandPalette', commandPaletteTexts, {
+      pinnedLabel,
+      pinToolbarLabel,
+      pinHint,
+      recentLabel,
+      clearRecentLabel,
+      searchLabel,
+      closeLabel,
+      emptyMessage,
+      unavailableLabel,
+      unavailableMessage,
+      hint,
+    });
+    const shortcutTexts = useTexts('KeyboardShortcut', keyboardShortcutTexts, shortcutLabels);
     const id = useId();
     const locked = ariaDisabled === true || ariaDisabled === 'true';
     const commands = useCommands(
@@ -439,10 +474,10 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
         items,
         ignoreAccents,
         pinnedValues,
-        pinnedLabel,
+        pinnedLabel: texts.pinnedLabel,
         recentValues,
-        recentLabel,
-        shortcutLabels,
+        recentLabel: texts.recentLabel,
+        shortcutLabels: shortcutTexts,
       },
       onAction,
       locked,
@@ -465,18 +500,18 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
         <CommandSearch
           id={id}
           commands={commands}
-          searchLabel={searchLabel}
+          searchLabel={texts.searchLabel}
           clearLabel={clearLabel}
         />
         <CommandResults
           id={id}
           commands={commands}
-          emptyMessage={emptyMessage}
-          unavailableLabel={unavailableLabel}
+          emptyMessage={texts.emptyMessage}
+          unavailableLabel={texts.unavailableLabel}
           shortcutLabels={shortcutLabels}
           pinnedValues={pinnedValues}
-          pinToolbarLabel={pinToolbarLabel}
-          pinHint={pinHint}
+          pinToolbarLabel={texts.pinToolbarLabel}
+          pinHint={texts.pinHint}
           onPinnedValuesChange={onPinnedValuesChange}
           formatPinLabel={formatPinLabel}
         />
@@ -484,12 +519,12 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
           <span>
             <span aria-live="polite" aria-atomic="true">
               {formatResults && <span className="s2g-command-count">{summary}</span>}
-              {unavailable && <span id={id + '-hint'}>{unavailableMessage}</span>}
+              {unavailable && <span id={id + '-hint'}>{texts.unavailableMessage}</span>}
             </span>
             {!unavailable && matches.length > 0 && (
               <span className="s2g-command-hints">
-                <span id={id + '-hint'}>{hint}</span>
-                {onPinnedValuesChange && <span>{pinHint}</span>}
+                <span id={id + '-hint'}>{texts.hint}</span>
+                {onPinnedValuesChange && <span>{texts.pinHint}</span>}
               </span>
             )}
           </span>
@@ -501,10 +536,10 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
                 commands.search.current?.focus();
               }}
             >
-              {clearRecentLabel}
+              {texts.clearRecentLabel}
             </Button>
           )}
-          <Button onClick={() => dialog.current?.requestClose()}>{closeLabel}</Button>
+          <Button onClick={() => dialog.current?.requestClose()}>{texts.closeLabel}</Button>
         </div>
       </Dialog>
     );

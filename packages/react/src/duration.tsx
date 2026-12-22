@@ -1,6 +1,7 @@
 import { forwardRef } from 'react';
 import { formatDuration, type DurationOptions } from '@slop2gether/theme/components/duration.mjs';
 import { classes, type ControlProps } from './control.js';
+import { useLocale } from './language.js';
 
 export type DurationProps = Omit<ControlProps<'time'>, 'children' | 'dateTime'> &
   DurationOptions & {
@@ -8,9 +9,10 @@ export type DurationProps = Omit<ControlProps<'time'>, 'children' | 'dateTime'> 
   };
 
 export const Duration = forwardRef<HTMLTimeElement, DurationProps>(function Duration(
-  { seconds, locale, unitDisplay, className, ...props },
+  { seconds, locale: ownLocale, unitDisplay, className, ...props },
   ref,
 ) {
+  const locale = useLocale(ownLocale);
   const { dateTime, label, spokenLabel } = formatDuration(seconds, { locale, unitDisplay });
 
   return (

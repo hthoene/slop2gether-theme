@@ -3,12 +3,17 @@ import { classes, type ControlProps } from './control.js';
 import { NodeCanvas } from './node-canvas.js';
 import {
   createGraph,
-  defaultLabels,
+  nodeGraphTexts,
   type GraphOptions,
   type NodeEditorLabels,
 } from './node-graph.js';
 import { NodeList } from './node-list.js';
 import type { ZoomableCanvasProps } from './zoomable-canvas.js';
+import { useTexts } from './language.js';
+
+export const nodeEditorTexts = {
+  ...nodeGraphTexts,
+};
 
 export { createsLoop } from './node-graph.js';
 export type {
@@ -50,6 +55,7 @@ export const NodeEditor = forwardRef<HTMLDivElement, NodeEditorProps>(function N
   },
   ref,
 ) {
+  const texts = useTexts('NodeEditor', nodeEditorTexts, labels);
   const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => root.current!, []);
   const [compact, setCompact] = useState(false);
@@ -66,7 +72,7 @@ export const NodeEditor = forwardRef<HTMLDivElement, NodeEditorProps>(function N
 
   const graph = createGraph(
     { nodes, connections, connectionError, onConnectionsChange },
-    { ...defaultLabels, ...labels },
+    texts,
     (text) => setMessage(({ count }) => ({ text, count: count + 1 })),
   );
   const list = view === 'list' || (view === 'auto' && compact);

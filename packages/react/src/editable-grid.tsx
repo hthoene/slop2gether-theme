@@ -1,10 +1,11 @@
 import { forwardRef, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Button } from './button.js';
-import { clipboardLabels, prepare, useGridClipboard, type Point } from './grid-clipboard.js';
+import { clipboardTexts, prepare, useGridClipboard, type Point } from './grid-clipboard.js';
 import { classes, type ControlProps } from './control.js';
 import { DataTable } from './data-table.js';
 import { IconButton } from './icon-button.js';
 import { TextField } from './text-field.js';
+import { useTexts } from './language.js';
 
 type Value<T> = {
   value: T;
@@ -17,12 +18,13 @@ export type EditableGridCell =
   (Value<string> & { type?: 'text' }) | (Value<number> & { type: 'number' });
 export type EditableGridRow = { id: string; cells: Record<string, EditableGridCell> };
 
-const defaults = {
-  ...clipboardLabels,
+export const editableGridTexts = {
+  ...clipboardTexts,
   navigate: 'Tap again or press Enter to edit. Drag or use Shift + arrows to select.',
   extend: 'Extend',
   corner: 'Choose the opposite corner.',
   selected: 'Selected',
+  selection: (label: string, size: string) => `${label} ${size}`,
   edit: 'Enter to apply, Esc to cancel.',
   apply: 'Apply change',
   cancel: 'Cancel edit',
@@ -41,7 +43,7 @@ export type EditableGridProps = Omit<ControlProps<'div'>, 'children'> & {
   onFillDown?: () => void;
   onUndoFill?: () => void;
   renderSelection?: (columns: readonly EditableGridSelectionColumn[]) => ReactNode;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof editableGridTexts>;
 };
 
 type Address = { row: string; column: string };
@@ -75,7 +77,7 @@ export const EditableGrid = forwardRef<HTMLDivElement, EditableGridProps>(functi
   { caption, columns, rows, labels, renderSelection, onFillDown, onUndoFill, className, ...props },
   ref,
 ) {
-  const text = { ...defaults, ...labels };
+  const text = useTexts('EditableGrid', editableGridTexts, labels);
   const hint = useId();
   const replace = useRef(false);
   const body = useRef<HTMLTableSectionElement>(null);
@@ -264,7 +266,7 @@ export const EditableGrid = forwardRef<HTMLDivElement, EditableGridProps>(functi
   }
 
   const size = `${end.row - start.row + 1} × ${end.col - start.col + 1}`;
-  const selection = multiple ? `${text.selected} ${size}` : text.navigate;
+  const selection = multiple ? text.selection(text.selected, size) : text.navigate;
   const status = extending ? text.corner : (feedback?.message ?? selection);
   return (
     <div {...props} className={classes('s2g-editable-grid', className)} ref={ref}>

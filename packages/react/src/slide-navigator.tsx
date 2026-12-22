@@ -1,6 +1,12 @@
 import { forwardRef, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
+import { useTexts } from './language.js';
+
+export const slideNavigatorTexts = {
+  earlierLabel: 'Move slide earlier',
+  laterLabel: 'Move slide later',
+};
 
 export type SlideNavigatorItem = {
   value: string;
@@ -148,19 +154,10 @@ function MoveControls({
 
 export const SlideNavigator = forwardRef<HTMLDivElement, SlideNavigatorProps>(
   function SlideNavigator(
-    {
-      label,
-      items,
-      value,
-      onValueChange,
-      onMove,
-      earlierLabel = 'Move slide earlier',
-      laterLabel = 'Move slide later',
-      className,
-      ...props
-    },
+    { label, items, value, onValueChange, onMove, earlierLabel, laterLabel, className, ...props },
     ref,
   ) {
+    const texts = useTexts('SlideNavigator', slideNavigatorTexts, { earlierLabel, laterLabel });
     const index = Math.max(
       0,
       items.findIndex((item) => item.value === value),
@@ -222,8 +219,8 @@ export const SlideNavigator = forwardRef<HTMLDivElement, SlideNavigatorProps>(
             index={index}
             count={items.length}
             disabled={disabled}
-            earlierLabel={earlierLabel}
-            laterLabel={laterLabel}
+            earlierLabel={texts.earlierLabel}
+            laterLabel={texts.laterLabel}
             move={(to) => onMove(current.value, to)}
           />
         )}

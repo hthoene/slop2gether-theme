@@ -11,6 +11,11 @@ import {
 import { tabNavigationTarget } from '@slop2gether/theme/components/tabs.mjs';
 import { classes, type ControlProps } from './control.js';
 import { useFieldReveal } from './field-reveal.js';
+import { useTexts } from './language.js';
+
+export const tabsTexts = {
+  unsavedLabel: 'Unsaved changes',
+};
 
 export type TabItem = {
   value: string;
@@ -118,7 +123,8 @@ function tabHandlers(
 
 function TabList(props: TabListProps) {
   const { items, prefix, selected } = props;
-  const { label, orientation = 'horizontal', unsavedLabel = 'Unsaved changes' } = props;
+  const { label, orientation = 'horizontal', unsavedLabel } = props;
+  const texts = useTexts('Tabs', tabsTexts, { unsavedLabel });
   const { listProps, tabStop, setCursor } = useTabFocus(props);
   const handlers = tabHandlers(props, setCursor);
 
@@ -134,7 +140,7 @@ function TabList(props: TabListProps) {
         const reason = disabled ? disabledReason?.trim() : undefined;
         const message = error?.trim();
         const details = [message, reason].filter(Boolean).join(' ');
-        const description = [dirty && unsavedLabel, details].filter(Boolean).join('. ');
+        const description = [dirty && texts.unsavedLabel, details].filter(Boolean).join('. ');
         return (
           <button
             key={value}

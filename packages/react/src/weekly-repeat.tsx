@@ -5,6 +5,13 @@ import { classes } from './control.js';
 import { DateField, type DateFieldProps } from './date-field.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
+import { useLocale, useTexts } from './language.js';
+
+export const weeklyRepeatTexts = {
+  untilLabel: 'Repeat through',
+  emptyDaysError: 'Choose at least one weekday.',
+  emptyDateError: 'Choose an end date.',
+};
 
 export type WeeklyRepeatValue = { weekdays: number[]; until: string };
 
@@ -22,21 +29,27 @@ export const WeeklyRepeat = forwardRef<HTMLFieldSetElement, WeeklyRepeatProps>(
     {
       value,
       onValueChange,
-      untilLabel = 'Repeat through',
-      emptyDaysError = 'Choose at least one weekday.',
-      emptyDateError = 'Choose an end date.',
+      untilLabel,
+      emptyDaysError,
+      emptyDateError,
       min,
       max,
       weekStartsOn = 1,
       validationMessages,
       pickerLabel,
-      lang = 'en-GB',
+      lang: ownLang,
       error,
       className,
       ...props
     },
     ref,
   ) {
+    const texts = useTexts('WeeklyRepeat', weeklyRepeatTexts, {
+      untilLabel,
+      emptyDaysError,
+      emptyDateError,
+    });
+    const lang = useLocale(ownLang) ?? 'en-GB';
     const { weekdays, until } = value;
     const short = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' });
     const long = new Intl.DateTimeFormat(lang, { weekday: 'long', timeZone: 'UTC' });
@@ -48,7 +61,7 @@ export const WeeklyRepeat = forwardRef<HTMLFieldSetElement, WeeklyRepeatProps>(
         ref={ref}
         lang={lang}
         className={classes('s2g-weekly-repeat', className)}
-        error={weekdays.length ? error : emptyDaysError}
+        error={weekdays.length ? error : texts.emptyDaysError}
       >
         <div className="s2g-weekly-days">
           {Array.from({ length: 7 }, (_, index) => {
@@ -73,7 +86,10 @@ export const WeeklyRepeat = forwardRef<HTMLFieldSetElement, WeeklyRepeatProps>(
             );
           })}
         </div>
-        <FormField label={untilLabel} error={until ? limits.error(until) : emptyDateError}>
+        <FormField
+          label={texts.untilLabel}
+          error={until ? limits.error(until) : texts.emptyDateError}
+        >
           <DateField
             required
             min={min}

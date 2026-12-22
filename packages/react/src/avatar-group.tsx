@@ -3,11 +3,20 @@ import {
   createHighlightMatcher,
   type HighlightQuery,
 } from '@slop2gether/theme/components/highlight.mjs';
-import { Avatar, type AvatarProps } from './avatar.js';
+import { Avatar, avatarTexts, type AvatarProps } from './avatar.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Highlight } from './highlight.js';
 import { SearchField } from './search-field.js';
+import { useTexts } from './language.js';
+
+export const avatarGroupTexts = {
+  formatResults: (count: number) => {
+    if (!count) return 'No matches. Try another search.';
+    return count === 1 ? '1 match' : `${count} matches`;
+  },
+  moreLabel: (count: number) => (count === 1 ? '+1 more person' : `+${count} more people`),
+};
 
 type Person = Pick<AvatarProps, 'name' | 'initials' | 'src' | 'availability'> & {
   id: string;
@@ -69,15 +78,12 @@ function useAvatarCount(total: number, limit: number) {
   return { stack, more, count };
 }
 
-function defaultLabel(count: number) {
-  return `+${count} more ${count === 1 ? 'person' : 'people'}`;
-}
-
 type PeopleRowsProps = Pick<AvatarGroupProps, 'people' | 'availabilityLabels' | 'ignoreAccents'> & {
   query?: HighlightQuery;
 };
 
 function PeopleRows({ people, query, ignoreAccents, availabilityLabels }: PeopleRowsProps) {
+  const texts = useTexts('Avatar', avatarTexts);
   function highlight(text: string) {
     if (!query) return text;
     return (
@@ -102,17 +108,12 @@ function PeopleRows({ people, query, ignoreAccents, availabilityLabels }: People
         {detail && <bdi data-detail="">{highlight(detail)}</bdi>}
         {availability && (
           <small data-custom-label={availabilityLabels?.[availability] != null || undefined}>
-            {availabilityLabels?.[availability] ?? availability}
+            {availabilityLabels?.[availability] ?? texts[availability]}
           </small>
         )}
       </span>
     </li>
   ));
-}
-
-function resultMessage(count: number) {
-  if (!count) return 'No matches. Try another search.';
-  return count === 1 ? '1 match' : `${count} matches`;
 }
 
 function filterPeople(people: readonly Person[], query: HighlightQuery, ignoreAccents?: boolean) {
@@ -147,8 +148,9 @@ function PeopleSearch({
   searchMode,
   ignoreAccents,
   clearLabel,
-  formatResults = resultMessage,
+  formatResults,
 }: PeopleSearchProps) {
+  const texts = useTexts('AvatarGroup', avatarGroupTexts, { formatResults });
   const [value, setValue] = useState('');
   const list = useRef<HTMLUListElement>(null);
   const text = value.trim();
@@ -173,7 +175,7 @@ function PeopleSearch({
           if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault();
         }}
       />
-      <div role="status">{query && formatResults(results.length)}</div>
+      <div role="status">{query && texts.formatResults(results.length)}</div>
       {results.length > 0 && (
         <ul ref={list} tabIndex={0} aria-label={label}>
           <PeopleRows
@@ -194,7 +196,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
     people,
     availabilityLabels,
     maxVisible = 5,
-    moreLabel = defaultLabel,
+    moreLabel,
     searchLabel,
     searchMode,
     ignoreAccents,
@@ -205,6 +207,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
   },
   ref,
 ) {
+  const texts = useTexts('AvatarGroup', avatarGroupTexts, { moreLabel });
   const id = useId();
   const limit = Math.max(0, Math.floor(maxVisible));
   const { stack, more, count } = useAvatarCount(people.length, limit);
@@ -248,7 +251,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
           <Button
             ref={more}
             popoverTarget={id}
-            aria-label={moreLabel(remaining.length)}
+            aria-label={texts.moreLabel(remaining.length)}
             aria-disabled={props['aria-disabled']}
           >
             <bdi dir="ltr">+{remaining.length}</bdi>
@@ -266,7 +269,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(function
               formatResults={formatResults}
             />
           ) : (
-            <ul id={id} popover="auto" tabIndex={0} aria-label={moreLabel(remaining.length)}>
+            <ul id={id} popover="auto" tabIndex={0} aria-label={texts.moreLabel(remaining.length)}>
               <PeopleRows people={remaining} availabilityLabels={availabilityLabels} />
             </ul>
           )}

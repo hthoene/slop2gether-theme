@@ -4,6 +4,7 @@ import { Button } from '@slop2gether/react/button';
 import { Dialog } from '@slop2gether/react/dialog';
 import { EmptyState } from '@slop2gether/react/empty-state';
 import { IconButton } from '@slop2gether/react/icon-button';
+import { LanguageProvider, type LanguageProviderProps } from '@slop2gether/react/language';
 import { Notice } from '@slop2gether/react/notice';
 import { SearchField } from '@slop2gether/react/search-field';
 import { SegmentedControl } from '@slop2gether/react/segmented-control';
@@ -808,8 +809,14 @@ function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
 const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: GalleryTheme }) {
   const filters = useGalleryFilters();
   const [direction, setDirection] = useState('ltr');
+  const [language, setLanguage] = useState<LanguageProviderProps>();
   const [width, setWidth] = useState('auto');
   const [reset, setReset] = useState(0);
+
+  async function selectLanguage(value: string) {
+    // The list of all texts needs every component, so it loads on demand.
+    setLanguage(value === 'test' ? (await import('./test-language')).testLanguage : undefined);
+  }
 
   return (
     <>
@@ -826,6 +833,15 @@ const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: Galler
             items={[
               { value: 'ltr', label: 'LTR' },
               { value: 'rtl', label: 'RTL' },
+            ]}
+          />
+          <SegmentedControl
+            label="Built-in example texts"
+            value={language ? 'test' : 'en'}
+            onValueChange={(value) => void selectLanguage(value)}
+            items={[
+              { value: 'en', label: 'English' },
+              { value: 'test', label: 'Test language' },
             ]}
           />
           <Select
@@ -854,7 +870,9 @@ const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: Galler
         />
         <ThemePreview theme={theme} reset={reset} />
       </div>
-      <Results filters={filters} width={width} direction={direction} reset={reset} />
+      <LanguageProvider {...language}>
+        <Results filters={filters} width={width} direction={direction} reset={reset} />
+      </LanguageProvider>
     </>
   );
 });

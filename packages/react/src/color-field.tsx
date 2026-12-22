@@ -13,6 +13,15 @@ import { classes, type ControlProps } from './control.js';
 import { Button } from './button.js';
 import { Popover, type PopoverProps } from './popover.js';
 import { Slider } from './slider.js';
+import { useTexts } from './language.js';
+
+export const colorFieldTexts = {
+  pickerLabel: 'Choose color',
+  channelLabels: ['Red', 'Green', 'Blue'] as readonly [string, string, string],
+  doneLabel: 'Done',
+  hint: 'Pick a color or type #RGB or #RRGGBB.',
+  formatError: 'Use # followed by three or six digits (0–9, A–F).',
+};
 
 const shortHexColor = /^#[0-9a-f]{3}$/i;
 const hexColor = /^#[0-9a-f]{6}$/i;
@@ -83,10 +92,9 @@ function replaceChannel(color: string, index: number, level: number) {
   return (color.slice(0, offset) + hex + color.slice(offset + 2)).toLowerCase();
 }
 
-type ColorPickerProps = Pick<
-  ColorFieldProps,
-  'value' | 'onValueChange' | 'palette' | 'channelLabels' | 'doneLabel'
-> & {
+type ColorPickerProps = Pick<ColorFieldProps, 'value' | 'onValueChange' | 'palette'> & {
+  channelLabels: readonly string[];
+  doneLabel: string;
   triggerProps: NonNullable<PopoverProps['triggerProps']>;
 };
 
@@ -115,13 +123,7 @@ function ColorPalette({ palette, value, onValueChange, triggerProps }: ColorPick
 }
 
 function ColorPicker(props: ColorPickerProps) {
-  const {
-    value,
-    onValueChange,
-    triggerProps,
-    channelLabels = ['Red', 'Green', 'Blue'],
-    doneLabel = 'Done',
-  } = props;
+  const { value, onValueChange, triggerProps, channelLabels, doneLabel } = props;
   const panelId = useId();
   const swatch = <span className="s2g-color-swatch" style={{ backgroundColor: value }} />;
   return (
@@ -160,17 +162,24 @@ function useColorField({
   label,
   value,
   onValueChange,
-  pickerLabel = 'Choose color',
+  pickerLabel,
   palette,
   channelLabels,
   doneLabel,
-  hint = 'Pick a color or type #RGB or #RRGGBB.',
-  formatError = 'Use # followed by three or six digits (0–9, A–F).',
+  hint,
+  formatError,
   className,
   style,
   onBlur,
   ...props
 }: ColorFieldProps) {
+  const texts = useTexts('ColorField', colorFieldTexts, {
+    pickerLabel,
+    hint,
+    formatError,
+    channelLabels,
+    doneLabel,
+  });
   const base = useId();
   const labelId = `${base}-label`;
   const messageId = `${base}-message`;
@@ -183,15 +192,15 @@ function useColorField({
   const picker = {
     triggerProps: {
       className: 's2g-color-trigger',
-      'aria-label': pickerLabel,
+      'aria-label': texts.pickerLabel,
       'aria-disabled': props['aria-disabled'],
       'aria-describedby': labelId,
       disabled: props.disabled || props.readOnly,
       form: props.form,
     },
     palette,
-    channelLabels,
-    doneLabel,
+    channelLabels: texts.channelLabels,
+    doneLabel: texts.doneLabel,
     value,
     onValueChange: change,
   };
@@ -215,7 +224,7 @@ function useColorField({
       onBlur?.(event);
     },
   };
-  const message = invalid ? formatError : hint;
+  const message = invalid ? texts.formatError : texts.hint;
   const wrapper = { className: classes('s2g-form-field s2g-color-field', className), style };
   return { wrapper, label, labelId, picker, input, message, messageId, invalid };
 }

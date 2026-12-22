@@ -1,6 +1,15 @@
 import { forwardRef, useRef, useState, type PointerEvent } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { TextField } from './text-field.js';
+import { useTexts } from './language.js';
+
+export const selectionSizeTexts = {
+  group: 'Linked dimensions',
+  groupWithRotation: 'Size and rotation',
+  width: 'Width (px)',
+  height: 'Height (px)',
+  angle: 'Angle (°)',
+};
 
 export type SelectionBox = { x: number; y: number; width: number; height: number; angle?: number };
 
@@ -188,7 +197,7 @@ export const SelectionFrame = forwardRef<HTMLDivElement, SelectionFrameProps>(
 );
 
 export type SelectionSizeProps = ResizeProps & {
-  labels?: { width?: string; height?: string; angle?: string; group?: string };
+  labels?: Partial<Record<'width' | 'height' | 'angle' | 'group', string>>;
 };
 
 export function SelectionSize({
@@ -199,6 +208,7 @@ export function SelectionSize({
   onChange,
   labels,
 }: SelectionSizeProps) {
+  const texts = useTexts('SelectionSize', selectionSizeTexts, labels);
   const [draft, setDraft] = useState<{ side: string; value: string }>();
   const fields: ('width' | 'height' | 'angle')[] = ['width', 'height'];
   if (bounds.angle !== undefined) fields.push('angle');
@@ -208,7 +218,7 @@ export function SelectionSize({
       role="group"
       data-rotation={bounds.angle !== undefined || undefined}
       aria-label={
-        labels?.group ?? (bounds.angle === undefined ? 'Linked dimensions' : 'Size and rotation')
+        labels?.group ?? (bounds.angle === undefined ? texts.group : texts.groupWithRotation)
       }
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -230,8 +240,7 @@ export function SelectionSize({
         }
         return (
           <label key={side}>
-            {labels?.[side] ??
-              (side === 'width' ? 'Width (px)' : side === 'height' ? 'Height (px)' : 'Angle (°)')}
+            {texts[side]}
             <TextField
               type="number"
               required

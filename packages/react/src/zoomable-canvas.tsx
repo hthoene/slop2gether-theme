@@ -15,6 +15,19 @@ import { CanvasViewContext } from './canvas-view.js';
 import { useCanvasGuides, type CanvasGuides } from './canvas-guides.js';
 import { classes, type ControlProps } from './control.js';
 import { StatusBar } from './status-bar.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const zoomableCanvasTexts = {
+  controls: 'Canvas controls',
+  fit: 'Fit',
+  actualSize: 'Actual size',
+  zoom: 'Zoom',
+  zoomOut: 'Zoom out',
+  zoomIn: 'Zoom in',
+  instructions:
+    'Drag or use arrow keys to pan. Tap to center. Pinch or press plus or minus to zoom. ' +
+    'Press 0 to fit or 1 for 100%.',
+};
 
 export type { CanvasGuide, CanvasGuides } from './canvas-guides.js';
 
@@ -244,25 +257,26 @@ function useNavigation({ viewport, move, fit, actual }: CanvasView, pageScroll?:
 
 function canvasControls(
   { view, move, minScale, fit, actual }: CanvasView,
-  labels: ZoomableCanvasProps['labels'],
+  labels: typeof zoomableCanvasTexts,
+  format: (percent: number) => string,
 ) {
   const percent = Math.round(view.scale * 100);
   return {
-    'aria-label': labels?.controls ?? 'Canvas controls',
+    'aria-label': labels.controls,
     selection: (
       <>
-        <Button onClick={fit}>{labels?.fit ?? 'Fit'}</Button>
-        <Button onClick={actual} title={labels?.actualSize ?? 'Actual size'}>
-          100%
+        <Button onClick={fit}>{labels.fit}</Button>
+        <Button onClick={actual} title={labels.actualSize}>
+          {format(100)}
         </Button>
       </>
     ),
     zoom: {
-      label: labels?.zoom,
-      value: percent ? `${percent}%` : '<1%',
+      label: labels.zoom,
+      value: percent ? format(percent) : '<' + format(1),
       controls: {
-        zoomOutLabel: labels?.zoomOut,
-        zoomInLabel: labels?.zoomIn,
+        zoomOutLabel: labels.zoomOut,
+        zoomInLabel: labels.zoomIn,
         onZoomOut: view.scale > minScale ? () => move(0.8) : undefined,
         onZoomIn: view.scale < maxScale ? () => move(1.25) : undefined,
       },
@@ -270,14 +284,23 @@ function canvasControls(
   };
 }
 
-const instructions =
-  'Drag or use arrow keys to pan. Tap to center. Pinch or press plus or minus to zoom. Press 0 to fit or 1 for 100%.';
-
 export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
   function ZoomableCanvas(
-    { width, height, label, labels, guides, pageScroll, className, children, ...props },
+    {
+      width,
+      height,
+      label,
+      labels: customLabels,
+      guides,
+      pageScroll,
+      className,
+      children,
+      ...props
+    },
     ref,
   ) {
+    const labels = useTexts('ZoomableCanvas', zoomableCanvasTexts, customLabels);
+    const { percent } = useNumbers();
     const canvas = useCanvas({ width, height });
     const navigation = useNavigation(canvas, pageScroll);
     const { x, y, scale } = canvas.view;
@@ -291,7 +314,7 @@ export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
           className="s2g-zoomable-canvas-viewport"
           role="group"
           aria-label={label}
-          aria-description={labels?.instructions ?? instructions}
+          aria-description={labels.instructions}
           tabIndex={0}
           data-page-scroll={pageScroll || undefined}
           {...navigation}
@@ -312,7 +335,7 @@ export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
           {overlay?.lines}
         </div>
         {overlay?.fields}
-        <StatusBar documentStatus={label} {...canvasControls(canvas, labels)} />
+        <StatusBar documentStatus={label} {...canvasControls(canvas, labels, percent)} />
       </div>
     );
   },

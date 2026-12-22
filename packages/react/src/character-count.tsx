@@ -1,5 +1,6 @@
 import { useEffect, useId, useImperativeHandle, useRef, useState, type ForwardedRef } from 'react';
 import type { ControlProps } from './control.js';
+import { useTexts } from './language.js';
 
 export type CountFormatter = (remaining: number) => string;
 
@@ -23,12 +24,7 @@ type LengthProps = Pick<
   'value' | 'defaultValue' | 'maxLength' | 'form' | 'aria-describedby'
 >;
 
-function formatCharacters(length: number) {
-  return `${length} ${length === 1 ? 'character' : 'characters'}`;
-}
-
-function enteredCounter(id: string, length: number, entered: EnteredCount) {
-  const format = entered === true ? formatCharacters : entered;
+function enteredCounter(id: string, length: number, format: CountFormatter) {
   return (
     <span className="s2g-character-count" id={id} dir="auto" aria-live="off">
       {format(length)}
@@ -36,10 +32,16 @@ function enteredCounter(id: string, length: number, entered: EnteredCount) {
   );
 }
 
-function formatCount(remaining: number) {
-  if (remaining === 0) return 'Character limit reached';
-  return `${formatCharacters(Math.abs(remaining))} ${remaining < 0 ? 'over the limit' : 'left'}`;
-}
+const lengthTexts = (length: number) => (length === 1 ? '1 character' : `${length} characters`);
+
+export const characterCountTexts = {
+  entered: lengthTexts,
+  remaining: (count: number) => {
+    if (count === 0) return 'Character limit reached';
+    return `${lengthTexts(Math.abs(count))} ${count < 0 ? 'over the limit' : 'left'}`;
+  },
+  warning: 'Near limit',
+};
 
 function textLength(value: string) {
   return value.length;
@@ -77,6 +79,7 @@ export function useCharacterCount<T extends Field>(
   { measure = textLength, announce = false } = {},
 ) {
   const { maxLength, 'aria-describedby': description } = props;
+  const texts = useTexts('CharacterCount', characterCountTexts);
   const id = useId();
   const field = useRef<T>(null);
   useImperativeHandle(ref, () => field.current!, []);
@@ -89,12 +92,15 @@ export function useCharacterCount<T extends Field>(
   const describedBy = description ? `${description} ${id}` : id;
   const attributes = { ref: field, 'aria-describedby': active ? describedBy : description };
 
-  if (unlimited) return { attributes, counter: enteredCounter(id, length, enabled.entered) };
+  if (unlimited) {
+    const format = enabled.entered === true ? texts.entered : enabled.entered;
+    return { attributes, counter: enteredCounter(id, length, format) };
+  }
   if (!limited) return { attributes, counter: null };
 
   const remaining = maxLength - length;
   const options = typeof enabled === 'object' ? enabled : undefined;
-  const format = typeof enabled === 'function' ? enabled : (options?.format ?? formatCount);
+  const format = typeof enabled === 'function' ? enabled : (options?.format ?? texts.remaining);
   const message = format(remaining);
   const warning =
     options && Number.isInteger(options.warnAt) && remaining > 0 && remaining <= options.warnAt;
@@ -108,7 +114,7 @@ export function useCharacterCount<T extends Field>(
         data-limit={remaining <= 0 || undefined}
       >
         <span role="status" dir="auto">
-          {warning ? (options.warning ?? 'Near limit') : (announce || remaining <= 0) && message}
+          {warning ? (options.warning ?? texts.warning) : (announce || remaining <= 0) && message}
         </span>
         <span dir="auto" aria-live="off">
           {warning && ' · '}

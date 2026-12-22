@@ -10,6 +10,12 @@ import {
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Disclosure, type DisclosureProps } from './disclosure.js';
+import { useTexts } from './language.js';
+
+export const accordionTexts = {
+  expandAllLabel: 'Expand all',
+  collapseAllLabel: 'Collapse all',
+};
 
 export type AccordionItem = Omit<DisclosureProps, 'name'> & { id: string };
 
@@ -106,10 +112,8 @@ function useSectionFocus(
   };
 }
 
-function ExpansionControls({
-  expandAllLabel = 'Expand all',
-  collapseAllLabel = 'Collapse all',
-}: ExpansionOptions) {
+function ExpansionControls({ expandAllLabel, collapseAllLabel }: ExpansionOptions) {
+  const texts = useTexts('Accordion', accordionTexts, { expandAllLabel, collapseAllLabel });
   const actions = useRef<HTMLDivElement>(null);
   const [canExpand, setCanExpand] = useState(false);
   const [canCollapse, setCanCollapse] = useState(false);
@@ -139,10 +143,10 @@ function ExpansionControls({
   return (
     <div className="s2g-accordion-actions" ref={actions}>
       <Button aria-disabled={!canExpand} onClick={() => changeAll(true)}>
-        {expandAllLabel}
+        {texts.expandAllLabel}
       </Button>
       <Button aria-disabled={!canCollapse} onClick={() => changeAll(false)}>
-        {collapseAllLabel}
+        {texts.collapseAllLabel}
       </Button>
     </div>
   );

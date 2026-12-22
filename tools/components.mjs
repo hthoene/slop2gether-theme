@@ -70,6 +70,34 @@ function writeCatalog() {
   }
 }
 
+const helpers = ['component-texts', 'language'];
+
+// Collect every exported `<component>Texts` object, including those of shared parts.
+function writeComponentTexts() {
+  const source = join(root, 'packages/react/src');
+  const groups = readdirSync(source).flatMap((file) => {
+    if (!file.endsWith('.tsx')) return [];
+    const text = readFileSync(join(source, file), 'utf8');
+    return [...text.matchAll(/^export const (\w+)Texts\b/gm)].map(([, name]) => ({
+      name,
+      key: name[0].toUpperCase() + name.slice(1),
+      module: file.slice(0, -4),
+    }));
+  });
+  groups.sort((a, b) => (a.key < b.key ? -1 : 1));
+  const lines = [
+    ...groups.map(({ name, module }) => `import { ${name}Texts } from './${module}.js';`),
+    '',
+    '/** English defaults of every component, keyed by component name. */',
+    'export const componentTexts = {',
+    ...groups.map(({ name, key }) => `  ${key}: ${name}Texts,`),
+    '};',
+    '',
+    'export type ComponentTexts = typeof componentTexts;',
+  ];
+  writeFileSync(join(source, 'component-texts.ts'), [...lines, ''].join('\n'));
+}
+
 // Only modules in this folder have package subpaths, so other source files stay internal.
 function writePublicModules(modules) {
   const output = join(root, 'packages/react/src/public');
@@ -95,11 +123,15 @@ if (import.meta.main) {
     return [named.length > 100 ? wrapped : named, `export * from ${source};`];
   });
   writeCatalog();
-  writePublicModules(modules);
+  writePublicModules([...modules, ...helpers]);
+  writeComponentTexts();
   writeThemeNotices();
   writeFileSync(
     join(root, 'packages/theme/index.css'),
     ["@import './base.css';", ...imports, ''].join('\n'),
   );
-  writeFileSync(join(root, 'packages/react/src/index.ts'), [...exports, ''].join('\n'));
+  writeFileSync(
+    join(root, 'packages/react/src/index.ts'),
+    [...exports, ...helpers.map((slug) => `export * from './${slug}.js';`), ''].join('\n'),
+  );
 }

@@ -1,6 +1,11 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { classes, lockedLinkProps, type ControlProps } from './control.js';
 import { Popover } from './popover.js';
+import { useTexts } from './language.js';
+
+export const breadcrumbsTexts = {
+  moreLabel: 'More parent pages',
+};
 
 export type BreadcrumbLink = Omit<ControlProps<'a'>, 'children' | 'aria-current'> & {
   label: string;
@@ -133,12 +138,13 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(function Br
     current,
     maxVisibleParents = parents.length,
     fitToWidth = false,
-    moreLabel = 'More parent pages',
+    moreLabel,
     className,
     ...props
   },
   ref,
 ) {
+  const texts = useTexts('Breadcrumbs', breadcrumbsTexts, { moreLabel });
   const limit = Number.isSafeInteger(maxVisibleParents) ? maxVisibleParents : parents.length;
   const auto = fitToWidth && parents.length > 2 && limit > 2;
   const { list, measure, hidden } = usePathWidth(auto, parents, limit);
@@ -154,7 +160,9 @@ export const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(function Br
             <Popover
               triggerProps={{
                 'aria-label':
-                  typeof moreLabel === 'function' ? moreLabel(middle.length) : moreLabel,
+                  typeof texts.moreLabel === 'function'
+                    ? texts.moreLabel(middle.length)
+                    : texts.moreLabel,
               }}
               label={<MoreIcon />}
               onClick={(event) => {

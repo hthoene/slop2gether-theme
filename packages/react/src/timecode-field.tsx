@@ -3,6 +3,14 @@ import { formatTimecode, parseTimecode } from '@slop2gether/theme/components/tim
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
 import { TextField } from './text-field.js';
+import { useTexts } from './language.js';
+
+export const timecodeFieldTexts = {
+  previous: 'Previous frame',
+  next: 'Next frame',
+  invalid: (first: string, last: string, lastFrame: number) =>
+    `Use HH:MM:SS:FF from ${first} to ${last}. Frames run from 00 to ${lastFrame}.`,
+};
 
 export { formatTimecode, parseTimecode };
 
@@ -13,13 +21,28 @@ export type TimecodeFieldProps = Omit<ControlProps<'div'>, 'children'> & {
   minFrame?: number;
   maxFrame: number;
   onFrameChange: (frame: number) => void;
-  labels?: Partial<Record<'previous' | 'next' | 'invalid', string>>;
+  labels?: Partial<
+    Record<'previous' | 'next', string> & {
+      invalid: string | ((first: string, last: string, lastFrame: number) => string);
+    }
+  >;
 };
 
 export const TimecodeField = forwardRef<HTMLDivElement, TimecodeFieldProps>(function TimecodeField(
-  { label, frameRate, frame, minFrame = 0, maxFrame, onFrameChange, labels, className, ...root },
+  {
+    label,
+    frameRate,
+    frame,
+    minFrame = 0,
+    maxFrame,
+    onFrameChange,
+    labels: customLabels,
+    className,
+    ...root
+  },
   ref,
 ) {
+  const labels = useTexts('TimecodeField', timecodeFieldTexts, customLabels);
   const errorId = useId();
   const [draft, setDraft] = useState<string>();
   const [invalid, setInvalid] = useState(false);
@@ -50,7 +73,7 @@ export const TimecodeField = forwardRef<HTMLDivElement, TimecodeFieldProps>(func
     <div {...root} ref={ref} className={classes('s2g-timecode-field', className)}>
       <div dir="ltr">
         <IconButton
-          label={labels?.previous ?? 'Previous frame'}
+          label={labels.previous}
           aria-disabled={frame === minFrame}
           onClick={() => commit(-1)}
         >
@@ -83,7 +106,7 @@ export const TimecodeField = forwardRef<HTMLDivElement, TimecodeFieldProps>(func
           }}
         />
         <IconButton
-          label={labels?.next ?? 'Next frame'}
+          label={labels.next}
           aria-disabled={frame === maxFrame}
           onClick={() => commit(1)}
         >
@@ -94,8 +117,9 @@ export const TimecodeField = forwardRef<HTMLDivElement, TimecodeFieldProps>(func
       </div>
       <span role="alert" id={errorId}>
         {invalid &&
-          (labels?.invalid ??
-            `Use HH:MM:SS:FF from ${first} to ${last}. Frames run from 00 to ${frameRate - 1}.`)}
+          (typeof labels.invalid === 'string'
+            ? labels.invalid
+            : labels.invalid(first, last, frameRate - 1))}
       </span>
     </div>
   );

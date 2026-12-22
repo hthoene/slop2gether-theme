@@ -2,6 +2,7 @@ import { forwardRef, useId } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Radio } from './radio.js';
+import { useTexts } from './language.js';
 
 export type VersionHistoryItem = {
   id: string;
@@ -9,7 +10,7 @@ export type VersionHistoryItem = {
   detail?: string;
 };
 
-const defaults = {
+export const versionHistoryTexts = {
   current: 'Current',
   empty: 'No earlier versions',
   restore: 'Restore as new version',
@@ -21,7 +22,7 @@ export type VersionHistoryProps = Omit<ControlProps<'div'>, 'children'> & {
   selectedId: string | null;
   onSelectionChange: (id: string) => void;
   onRestore?: (id: string) => void;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof versionHistoryTexts>;
 };
 
 export const VersionHistory = forwardRef<HTMLDivElement, VersionHistoryProps>(
@@ -32,7 +33,7 @@ export const VersionHistory = forwardRef<HTMLDivElement, VersionHistoryProps>(
     const name = useId();
     const [current, ...earlier] = versions;
     const selected = earlier.find(({ id }) => id === selectedId);
-    const copy = { ...defaults, ...labels };
+    const copy = useTexts('VersionHistory', versionHistoryTexts, labels);
     return (
       <div {...props} className={classes('s2g-version-history', className)} ref={ref}>
         <strong id={name}>{label}</strong>

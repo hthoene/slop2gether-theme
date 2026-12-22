@@ -3,6 +3,12 @@ import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
 import { FileSize } from './file-size.js';
 import { IconButton } from './icon-button.js';
+import { useLocale, useTexts } from './language.js';
+
+export const attachmentPreviewTexts = {
+  previewLabel: (image: File) => `Preview ${image.name}`,
+  closeLabel: 'Close preview',
+};
 
 export type AttachmentPreviewProps = Omit<ControlProps<'div'>, 'children'> & {
   file: File;
@@ -61,13 +67,15 @@ function usePreview(file: File) {
 
 export function AttachmentPreview({
   file,
-  locale,
-  previewLabel = (image) => `Preview ${image.name}`,
-  closeLabel = 'Close preview',
+  locale: ownLocale,
+  previewLabel,
+  closeLabel,
   disabled,
   className,
   ...props
 }: AttachmentPreviewProps) {
+  const locale = useLocale(ownLocale);
+  const texts = useTexts('AttachmentPreview', attachmentPreviewTexts, { previewLabel, closeLabel });
   const url = usePreview(file);
   const dialog = useRef<HTMLDialogElement>(null);
   const sizeId = useId();
@@ -85,7 +93,7 @@ export function AttachmentPreview({
           <button
             type="button"
             disabled={disabled}
-            aria-label={previewLabel(file)}
+            aria-label={texts.previewLabel(file)}
             aria-describedby={sizeId}
             aria-haspopup="dialog"
             onClick={(event) => {
@@ -107,7 +115,7 @@ export function AttachmentPreview({
               <strong>
                 <bdi>{file.name}</bdi>
               </strong>
-              <IconButton label={closeLabel} onClick={() => dialog.current?.close()}>
+              <IconButton label={texts.closeLabel} onClick={() => dialog.current?.close()}>
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"

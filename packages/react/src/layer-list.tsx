@@ -10,10 +10,11 @@ import {
   type LayerListState,
 } from './layer-stack.js';
 import { LayerIcon } from './layer-icon.js';
+import { useTexts } from './language.js';
 
 export type { LayerListItem, LayerListState };
 
-const defaults = {
+export const layerListTexts = {
   visible: 'Visible',
   locked: 'Locked',
   expand: 'Contents',
@@ -31,7 +32,7 @@ export type LayerListProps = Omit<ControlProps<'div'>, 'children' | 'onChange'> 
     'aria-label': string;
     onChange: (state: LayerListState) => void;
     createGroup?: (members: readonly LayerListItem[]) => Pick<LayerListItem, 'id' | 'label'>;
-    labels?: Partial<typeof defaults>;
+    labels?: Partial<typeof layerListTexts>;
   };
 
 function focusLayer(event: KeyboardEvent<HTMLButtonElement>) {
@@ -51,7 +52,7 @@ export const LayerList = forwardRef<HTMLDivElement, LayerListProps>(function Lay
   { items, selectedIds, onChange, createGroup, labels, className, ...props },
   ref,
 ) {
-  const text = { ...defaults, ...labels };
+  const text = useTexts('LayerList', layerListTexts, labels);
   const [multiple, setMultiple] = useState(false);
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [message, setMessage] = useState('');

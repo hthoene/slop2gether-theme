@@ -5,6 +5,13 @@ import { Checkbox } from './checkbox.js';
 import { classes, type ControlProps } from './control.js';
 import { CopyButton, type CopyButtonProps } from './copy-button.js';
 import { Highlight, type HighlightProps } from './highlight.js';
+import { useTexts } from './language.js';
+
+export const codeBlockTexts = {
+  expandLabel: 'Show all lines',
+  collapseLabel: 'Show fewer lines',
+  wrapLabel: 'Wrap lines',
+};
 
 export type CodeBlockProps = Omit<ControlProps<'figure'>, 'children'> & {
   label: string;
@@ -68,21 +75,22 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
     label,
     text,
     previewLines = 0,
-    expandLabel = 'Show all lines',
+    expandLabel,
     hiddenMatchesLabel,
-    collapseLabel = 'Show fewer lines',
+    collapseLabel,
     lineNumbers,
     startLine,
     highlightLines,
     highlightQuery,
     defaultWrap,
-    wrapLabel = 'Wrap lines',
+    wrapLabel,
     copyButtonProps,
     className,
     ...props
   },
   ref,
 ) {
+  const texts = useTexts('CodeBlock', codeBlockTexts, { expandLabel, collapseLabel, wrapLabel });
   const labelId = useId();
   const codeId = useId();
   const ariaDisabled = props['aria-disabled'];
@@ -93,7 +101,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
   const lines = limit || styled ? text.split(/(?<=\n|\r(?!\n))/) : [text];
   const collapsible = limit > 0 && lines.length > limit;
   const visible = collapsible && !expanded ? lines.slice(0, limit) : lines;
-  let previewLabel = expandLabel;
+  let previewLabel = texts.expandLabel;
   if (collapsible && hiddenMatchesLabel && highlightQuery?.length) {
     const matcher = createHighlightMatcher(highlightQuery);
     let count = 0;
@@ -115,7 +123,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
           onClick={() => setExpanded(!expanded)}
         >
           <span aria-hidden={expanded}>{previewLabel}</span>
-          <span aria-hidden={!expanded}>{collapseLabel}</span>
+          <span aria-hidden={!expanded}>{texts.collapseLabel}</span>
         </Button>
       )}
       <label className="s2g-choice">
@@ -124,7 +132,7 @@ export const CodeBlock = forwardRef<HTMLElement, CodeBlockProps>(function CodeBl
           aria-describedby={labelId}
           aria-disabled={ariaDisabled}
         />
-        {wrapLabel}
+        {texts.wrapLabel}
       </label>
       <pre id={codeId} tabIndex={0} role="group" aria-labelledby={labelId} dir="ltr">
         {styled ? (

@@ -115,7 +115,7 @@ function PrintInstallation() {
   the preview. Dependencies update during the drag and on undo.
   `onItemChange` receives the updated item once on release or each button
   activation. The application owns the schedule, dependencies, persistence and undo.
-- Set `locale` (default `en-GB`) for dates and day counts. Translate `labels` keys
+- Set `locale` (from `LanguageProvider`, else `en-GB`) for dates and day counts. Translate `labels` keys
   `milestone`, `start`, `duration`, `earlier`, `later`, `shorter`, `longer`, `after`, `next`,
   `earliest`, `conflict`, `affected`, `current`, `proposed`, `apply` and `blocked` as needed.
   The required end date follows `blocked`.

@@ -36,6 +36,8 @@ export function isTimeAvailable(
 ): boolean;
 export function commitTime(input: HTMLInputElement, value: string): void;
 
+export const timeFieldTexts: Required<TimeValidationMessages & TimePickerLabels>;
+
 export type TimeValidationMessages = {
   invalidFormat?: string;
   min?: (min: string) => string;

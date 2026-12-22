@@ -1,5 +1,10 @@
 import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const departureBoardTexts = {
+  scheduledLabel: 'Scheduled',
+};
 
 export type BoardDeparture = {
   id: string;
@@ -19,16 +24,15 @@ export type DepartureBoardProps = Omit<ControlProps<'ol'>, 'children'> & {
 };
 
 export const DepartureBoard = forwardRef<HTMLOListElement, DepartureBoardProps>(
-  function DepartureBoard(
-    { departures, onOpen, scheduledLabel = 'Scheduled', className, ...props },
-    ref,
-  ) {
+  function DepartureBoard({ departures, onOpen, scheduledLabel, className, ...props }, ref) {
+    const texts = useTexts('DepartureBoard', departureBoardTexts, { scheduledLabel });
     if (!departures.length) return null;
     return (
       <ol role="list" {...props} ref={ref} className={classes('s2g-departure-board', className)}>
         {departures.map(
           ({ id, date, time, dateTime, line, direction, scheduled, cancelledLabel }, index) => {
-            const status = cancelledLabel || (scheduled && `${scheduledLabel} ${scheduled.time}`);
+            const status =
+              cancelledLabel || (scheduled && `${texts.scheduledLabel} ${scheduled.time}`);
             return (
               <li key={id}>
                 {date !== departures[index - 1]?.date && <div aria-hidden="true">{date}</div>}
@@ -45,7 +49,8 @@ export const DepartureBoard = forwardRef<HTMLOListElement, DepartureBoardProps>(
                   ) : (
                     scheduled && (
                       <span>
-                        {scheduledLabel} <time dateTime={scheduled.dateTime}>{scheduled.time}</time>
+                        {texts.scheduledLabel}{' '}
+                        <time dateTime={scheduled.dateTime}>{scheduled.time}</time>
                       </span>
                     )
                   )}

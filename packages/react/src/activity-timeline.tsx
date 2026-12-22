@@ -1,5 +1,10 @@
 import { forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useLocale, useTexts } from './language.js';
+
+export const activityTimelineTexts = {
+  newLabel: 'New',
+};
 
 export type ActivityTimelineItem = {
   id: string;
@@ -79,9 +84,11 @@ function renderDays(
 
 export const ActivityTimeline = forwardRef<HTMLOListElement, ActivityTimelineProps>(
   function ActivityTimeline(
-    { items, groupByDay, headingAs, newLabel = 'New', locale, timeZone, className, ...props },
+    { items, groupByDay, headingAs, newLabel, locale: ownLocale, timeZone, className, ...props },
     ref,
   ) {
+    const texts = useTexts('ActivityTimeline', activityTimelineTexts, { newLabel });
+    const locale = useLocale(ownLocale);
     if (!items.length) return null;
 
     return (
@@ -93,8 +100,8 @@ export const ActivityTimeline = forwardRef<HTMLOListElement, ActivityTimelinePro
         data-group-by-day={groupByDay || undefined}
       >
         {groupByDay
-          ? renderDays(items, newLabel, headingAs, locale, timeZone)
-          : renderEvents(items, newLabel)}
+          ? renderDays(items, texts.newLabel, headingAs, locale, timeZone)
+          : renderEvents(items, texts.newLabel)}
       </ol>
     );
   },

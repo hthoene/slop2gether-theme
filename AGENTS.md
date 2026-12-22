@@ -196,6 +196,11 @@ additional classes or `style={{ '--s2g-card-padding': '1.25rem' }}` on a Card fo
 - Keep the CSS framework independent and use the same token names in both modes.
 - Update the matching spec and catalog entry with any public markup or behavior change. Keep
   examples self-contained and preserve native keyboard interactions and accessible names.
+- Keep built-in English texts in an exported `<component>Texts` object in the component's module and
+  read it with `useTexts`. Pass counts and names to functions such as `(count) => string` so that
+  other languages can choose plural forms and word order. Take the locale from `useLocale` and
+  format numbers with `useNumbers`. ESLint reports fixed English texts and locales. Choose
+  **Test language** in the gallery to check longer texts on wide and narrow screens.
 - Use Node 24 and npm. Format with Prettier defaults plus single quotes and a print width of 100
   (two-space indentation). With the root lockfile and scripts present, run `npm ci --ignore-scripts`
   and `npm run check:quick` from the repository root.

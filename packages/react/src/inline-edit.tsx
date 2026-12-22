@@ -5,6 +5,13 @@ import { classes, type ControlProps } from './control.js';
 import { FormField } from './form-field.js';
 import { Textarea } from './textarea.js';
 import { TextField } from './text-field.js';
+import { useTexts } from './language.js';
+
+export const inlineEditTexts = {
+  editLabel: 'Edit',
+  saveLabel: 'Save',
+  cancelLabel: 'Cancel',
+};
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
@@ -79,11 +86,12 @@ function Editor({
   readOnly,
   saving,
   saveDisabledReason,
-  saveLabel = 'Save',
-  cancelLabel = 'Cancel',
+  saveLabel,
+  cancelLabel,
   input,
   ariaDisabled,
 }: EditorProps & { draft: string; input: { current: Field | null }; ariaDisabled?: boolean }) {
+  const texts = useTexts('InlineEdit', inlineEditTexts, { saveLabel, cancelLabel });
   const reasonId = useId();
   const description = saveDisabledReason ? reasonId : undefined;
   const field = {
@@ -121,14 +129,14 @@ function Editor({
           loading={saving}
           onClick={save}
         >
-          {saveLabel}
+          {texts.saveLabel}
         </Button>
         <Button
           disabled={readOnly || saving}
           aria-disabled={ariaDisabled}
           onClick={() => onDraftChange(null)}
         >
-          {cancelLabel}
+          {texts.cancelLabel}
         </Button>
       </div>
     </>
@@ -153,13 +161,14 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
       saving,
       saveDisabledReason,
       emptyLabel,
-      editLabel = 'Edit',
+      editLabel,
       saveLabel,
       cancelLabel,
       className,
       ...group
     } = props;
 
+    const texts = useTexts('InlineEdit', inlineEditTexts, { editLabel });
     const ariaDisabled = group['aria-disabled'] === true || group['aria-disabled'] === 'true';
     const locked = ariaDisabled || !!readOnly || !!saving;
     const reason = locked ? undefined : saveDisabledReason?.trim();
@@ -204,7 +213,7 @@ export const InlineEdit = forwardRef<HTMLDivElement, InlineEditProps>(
                 aria-disabled={ariaDisabled || undefined}
                 onClick={() => onDraftChange(value)}
               >
-                {editLabel}
+                {texts.editLabel}
               </Button>
             </div>
           </>
