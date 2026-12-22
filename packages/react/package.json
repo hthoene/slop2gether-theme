@@ -41,6 +41,7 @@
     "./layer-stack": null,
     "./canvas-guides": null,
     "./rich-text-actions": null,
+    "./canvas-view": null,
     "./rich-text-commands": null,
     "./rich-text-dock": null,
     "./rich-text-link": null,
@@ -52,6 +53,9 @@
     "./node-graph": null,
     "./node-list": null,
     "./node-wires": null,
+    "./place-groups": null,
+    "./place-list": null,
+    "./place-markers": null,
     "./*": {
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js"
