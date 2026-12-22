@@ -152,6 +152,15 @@
         }
       }
 
+      &[data-plain='true'] > .s2g-message-body {
+        inline-size: 100%;
+        max-inline-size: none;
+        padding: 0;
+        background: none;
+        color: inherit;
+        white-space: normal;
+      }
+
       &[data-outgoing='true'] {
         align-items: flex-end;
 
@@ -159,7 +168,7 @@
           flex-direction: row-reverse;
         }
 
-        & .s2g-message-body {
+        &:not([data-plain='true']) .s2g-message-body {
           background: var(--s2g-accent);
           color: var(--s2g-on-accent);
         }

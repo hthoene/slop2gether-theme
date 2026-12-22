@@ -26,11 +26,17 @@ export type HistoryMessage = {
   time?: ReactNode;
   content: ReactNode;
   outgoing?: boolean;
+  /** Show the content across the full width without a bubble. */
+  plain?: boolean;
 };
 
 export type MessageHistoryProps = Omit<ControlProps<'div'>, 'children'> & {
   label: string;
   messages: readonly HistoryMessage[];
+  /** Set to off when a separate status announces new content, as for text that is still arriving. */
+  live?: 'polite' | 'off';
+  /** Show each new outgoing message at the end, even while reading further up. */
+  followSent?: boolean;
   initialFirstUnreadId?: string;
   highlightedId?: string;
   unreadLabel?: (count: number) => string;
@@ -129,10 +135,19 @@ function useReadingPosition(firstUnread: number, clearUnread: () => void, highli
     jumpToMessage(viewport.current!, index);
     track();
   }
-  return { viewport, following, jump, track };
+  function follow() {
+    anchor.current = null;
+    restore();
+  }
+  return { viewport, following, jump, track, follow };
 }
 
-function useUnread(messages: readonly HistoryMessage[], initial?: string, highlightedId?: string) {
+function useUnread(
+  messages: readonly HistoryMessage[],
+  initial?: string,
+  highlightedId?: string,
+  followSent?: boolean,
+) {
   const [unread, setUnread] = useState(initial);
   const first = messages.findIndex((message) => message.id === unread);
   const position = useReadingPosition(first, () => setUnread(undefined), highlightedId);
@@ -140,12 +155,14 @@ function useUnread(messages: readonly HistoryMessage[], initial?: string, highli
   const previous = useRef(lastId);
 
   useLayoutEffect(() => {
-    if (!position.following && first < 0 && lastId !== previous.current) {
+    if (!position.following && lastId !== previous.current) {
       const after = messages.findIndex((message) => message.id === previous.current);
-      if (after >= 0) setUnread(messages.slice(after + 1).find((item) => !item.outgoing)?.id);
+      const added = after < 0 ? [] : messages.slice(after + 1);
+      if (followSent && added.some((item) => item.outgoing)) position.follow();
+      else if (added.length && first < 0) setUnread(added.find((item) => !item.outgoing)?.id);
     }
     previous.current = lastId;
-  }, [messages, first, lastId, position.following]);
+  }, [messages, first, lastId, position.following, followSent]);
 
   const count = first < 0 ? 0 : messages.slice(first).filter((item) => !item.outgoing).length;
   return { ...position, first, count };
@@ -206,7 +223,12 @@ function Message({
   const body = <MessageBody item={item} {...quoteProps} />;
   const label = onReply ? texts.replyLabel(item) : '';
   return (
-    <li tabIndex={-1} data-outgoing={item.outgoing} aria-current={highlighted || undefined}>
+    <li
+      tabIndex={-1}
+      data-outgoing={item.outgoing}
+      data-plain={item.plain}
+      aria-current={highlighted || undefined}
+    >
       {divider && <div className="s2g-message-divider">{divider}</div>}
       <div className="s2g-message-meta">
         <bdi>{item.sender}</bdi>
@@ -259,6 +281,8 @@ function Latest({ label, onClick }: { label: string; onClick: () => void }) {
 export function MessageHistory({
   label,
   messages,
+  live,
+  followSent,
   initialFirstUnreadId,
   highlightedId,
   unreadLabel,
@@ -281,6 +305,7 @@ export function MessageHistory({
     messages,
     initialFirstUnreadId,
     highlightedId,
+    followSent,
   );
   function showQuote(id: string) {
     if (id === highlightedId) {
@@ -292,7 +317,14 @@ export function MessageHistory({
 
   return (
     <div {...props} className={classes('s2g-message-history', className)}>
-      <div ref={viewport} role="log" aria-label={label} tabIndex={0} onScroll={track}>
+      <div
+        ref={viewport}
+        role="log"
+        aria-label={label}
+        aria-live={live}
+        tabIndex={0}
+        onScroll={track}
+      >
         <ol role="list">
           {messages.map((item, index) => (
             <Message

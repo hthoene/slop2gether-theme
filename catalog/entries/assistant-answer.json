@@ -1,0 +1,7 @@
+{
+  "name": "AssistantAnswer",
+  "aliases": ["ai answer", "llm response", "streaming text", "markdown", "copilot"],
+  "useWhen": "Show an AI assistant’s answer while it arrives, with safe formatting, sources, and ways to continue or start again.",
+  "selector": ".s2g-assistant-answer",
+  "spec": "assistant-answer.md"
+}

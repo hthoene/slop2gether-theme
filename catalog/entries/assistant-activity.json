@@ -1,0 +1,7 @@
+{
+  "name": "AssistantActivity",
+  "aliases": ["typing indicator", "stop generating", "ai status"],
+  "useWhen": "Show what an AI assistant is doing, stop it and announce the finished answer once.",
+  "selector": ".s2g-assistant-activity",
+  "spec": "assistant-activity.md"
+}

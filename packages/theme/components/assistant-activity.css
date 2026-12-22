@@ -1,0 +1,40 @@
+@import './button.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-assistant-activity {
+  display: flex;
+  align-items: center;
+  gap: var(--s2g-space-3);
+  min-inline-size: 0;
+  /* Room for the button, so that starting and stopping moves nothing. */
+  min-block-size: max(2.75rem, var(--s2g-control-height));
+  color: var(--s2g-text-secondary);
+  font-size: var(--s2g-font-size-sm);
+  overflow-wrap: anywhere;
+
+  &:focus-visible {
+    outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+    outline-offset: calc(-1 * var(--s2g-focus-width));
+  }
+
+  & > div:first-child {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  &[data-active] > div:first-child {
+    color: var(--s2g-text);
+    font-size: var(--s2g-font-size-body);
+  }
+
+  & .s2g-button {
+    min-block-size: max(2.75rem, var(--s2g-control-height));
+  }
+
+  & > [role='status'] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

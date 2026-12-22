@@ -1,0 +1,7 @@
+{
+  "name": "ActionApproval",
+  "aliases": ["human in the loop", "tool approval", "permission request", "confirm action"],
+  "useWhen": "Check, edit, approve or decline an action with consequences before an assistant carries it out.",
+  "selector": ".s2g-action-approval",
+  "spec": "action-approval.md"
+}
