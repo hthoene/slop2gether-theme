@@ -106,6 +106,7 @@ if (import.meta.main) {
       'file-manager.tsx',
       'coast-atlas.tsx',
       'archive-editor.tsx',
+      'archive-selection.tsx',
       'archive-styles.ts',
       'kingfisher.tsx',
       'north-point.tsx',

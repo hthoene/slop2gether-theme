@@ -1,121 +1,26 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
-import {
-  Button,
-  ContextMenu,
-  Dialog,
-  Highlight,
-  SearchField,
-  Toolbar,
-  TreeView,
-} from '@slop2gether/react';
-import { ArchiveEditor, type Operation } from './archive-editor';
+import { useRef, useState } from 'react';
+import { Button, Dialog, SearchField, Toolbar, TreeView } from '@slop2gether/react';
+import { ArchiveEditor, type Edit } from './archive-editor';
 import {
   ArchiveDetails,
+  ArchiveSources,
   atlas,
-  dateLabel,
   entryIcon,
-  extent,
   folderTree,
   glyph,
-  locationOf,
   pathTo,
   sorted,
   type Entry,
 } from './coast-atlas';
 import { archiveStyles } from './archive-styles';
+import { ArchiveColumns, ArchiveRow, useArchiveSelection } from './archive-selection';
 
-type Edit = { operation: Operation; item: Entry };
-type Commands = {
-  inspect: (item: Entry) => void;
-  navigate: (folder: string, selection?: string) => void;
+type ToolsProps = {
+  current: Entry;
+  selected: Entry[];
+  searching: boolean;
   edit: (change: Edit) => void;
-  select: (id: string) => void;
 };
-
-function rowKeys(event: KeyboardEvent<HTMLButtonElement>, item: Entry, commands: Commands) {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-  if (event.key === 'F2') {
-    event.preventDefault();
-    commands.select(item.id);
-    commands.edit({ operation: 'rename', item });
-    return;
-  }
-  const rows = Array.from(
-    event.currentTarget.closest('ul')!.querySelectorAll<HTMLButtonElement>('.atlas-entry'),
-  );
-  const index = rows.indexOf(event.currentTarget);
-  const target: Record<string, number> = {
-    ArrowDown: index + 1,
-    ArrowUp: index - 1,
-    Home: 0,
-    End: rows.length - 1,
-  };
-  if (Object.hasOwn(target, event.key)) {
-    event.preventDefault();
-    const next = rows[target[event.key]];
-    if (next) {
-      next.focus();
-      commands.select(next.value);
-    }
-  }
-}
-
-type RowProps = {
-  item: Entry;
-  entries: Entry[];
-  selected: boolean;
-  query: string;
-  commands: Commands;
-};
-
-function ArchiveRow({ item, entries, selected, query, commands }: RowProps) {
-  const folder = item.bytes === undefined;
-  return (
-    <li data-selected={selected}>
-      <ContextMenu
-        label={
-          'Actions for ' + item.name + (query ? ' in ' + locationOf(entries, item.parent) : '')
-        }
-        onOpen={() => commands.select(item.id)}
-        items={[
-          { value: 'details', label: 'Details' },
-          ...(query ? [{ value: 'reveal', label: 'Show in folder' }] : []),
-          { value: 'rename', label: 'Rename' },
-          { value: 'move', label: 'Move to…' },
-        ]}
-        onAction={(action) => {
-          if (action === 'details') commands.inspect(item);
-          if (action === 'reveal') commands.navigate(item.parent, item.id);
-          if (action === 'rename' || action === 'move') commands.edit({ operation: action, item });
-        }}
-      >
-        <button
-          className="atlas-entry"
-          value={item.id}
-          type="button"
-          aria-current={selected || undefined}
-          aria-description={folder ? 'Open folder' : 'View details'}
-          onKeyDown={(event) => rowKeys(event, item, commands)}
-          onClick={() => (folder ? commands.navigate(item.id) : commands.inspect(item))}
-        >
-          <span>
-            {entryIcon(item)}
-            <span>
-              <bdi>
-                <Highlight query={query}>{item.name}</Highlight>
-              </bdi>
-              {query && <small>{locationOf(entries, item.parent)}</small>}
-            </span>
-          </span>
-          <time dateTime={item.modified}>{dateLabel(item)}</time>
-          <span>{extent(entries, item)}</span>
-        </button>
-      </ContextMenu>
-    </li>
-  );
-}
-
-type ToolsProps = { current: Entry; selected?: Entry; searching: boolean; edit: Commands['edit'] };
 
 function ArchiveTools({ current, selected, searching, edit }: ToolsProps) {
   return (
@@ -137,15 +42,15 @@ function ArchiveTools({ current, selected, searching, edit }: ToolsProps) {
               id: 'rename',
               label: 'Rename',
               icon: glyph('M3 13 14 2l4 4L7 17l-5 1z M11 5l4 4'),
-              disabled: !selected,
-              onClick: () => selected && edit({ operation: 'rename', item: selected }),
+              disabled: selected.length !== 1,
+              onClick: () => edit({ operation: 'rename', item: selected[0] }),
             },
             {
               id: 'move',
               label: 'Move to',
               icon: glyph('M2 10h15m-6-6 6 6-6 6'),
-              disabled: !selected,
-              onClick: () => selected && edit({ operation: 'move', item: selected }),
+              disabled: !selected.length,
+              onClick: () => edit({ operation: 'move', items: selected }),
             },
           ],
         },
@@ -158,7 +63,6 @@ export function FileManager() {
   const [entries, setEntries] = useState(atlas);
   const [folder, setFolder] = useState('proofs');
   const [expanded, setExpanded] = useState(new Set(['atlas', 'proofs', 'field']));
-  const [selection, setSelection] = useState('bird');
   const [search, setSearch] = useState('');
   const [edit, setEdit] = useState<Edit>();
   const [notice, setNotice] = useState('');
@@ -178,35 +82,40 @@ export function FileManager() {
         : item.parent === folder,
     ),
   );
-  const selected = rows.find((item) => item.id === selection);
-  const draftKey = edit ? edit.operation + '-' + edit.item.id : '';
-
-  function select(id: string) {
-    setSelection(id);
-    setNotice('');
-  }
+  const selection = useArchiveSelection(rows, () => setNotice(''));
+  const selected = selection.items;
+  const draftKey =
+    edit?.operation === 'move'
+      ? 'move-' +
+        edit.items
+          .map((item) => item.id)
+          .sort()
+          .join(',')
+      : edit
+        ? edit.operation + '-' + edit.item.id
+        : '';
 
   function focusEntry(id?: string) {
     requestAnimationFrame(() => {
       const view = list.current;
       const row = view?.querySelector<HTMLButtonElement>(
-        id ? '.atlas-entry[aria-current]' : '.atlas-entry',
+        id ? '.atlas-entry[value="' + id + '"]' : '.atlas-entry',
       );
       (row ?? view)?.focus();
     });
   }
 
-  function navigate(id: string, next = '', data = entries, focus = true) {
+  function navigate(id: string, ids: string[] = [], data = entries, focus = true) {
     folders.current?.close();
     setExpanded((old) => new Set([...old, ...pathTo(data, id).map((item) => item.id)]));
     setFolder(id);
     setSearch('');
-    select(next);
-    if (focus) focusEntry(next);
+    selection.select(ids);
+    if (focus) focusEntry(ids[0]);
   }
 
   function inspect(item: Entry) {
-    select(item.id);
+    selection.select([item.id]);
     if (!inspector.current?.clientWidth) details.current?.showModal();
   }
 
@@ -217,10 +126,11 @@ export function FileManager() {
       selectedId={query ? null : folder}
       expandedIds={expanded}
       onExpansionChange={setExpanded}
-      onSelectionChange={(item) => navigate(item.id, '', entries, !!folders.current?.open)}
+      onSelectionChange={(item) => navigate(item.id, [], entries, !!folders.current?.open)}
     />
   );
-  const preview = selected ? <ArchiveDetails entries={entries} item={selected} /> : null;
+  const preview =
+    selected.length === 1 ? <ArchiveDetails entries={entries} item={selected[0]} /> : null;
 
   return (
     <div className="atlas-manager">
@@ -234,7 +144,7 @@ export function FileManager() {
           value={search}
           onChange={(event) => {
             setSearch(event.target.value);
-            select('');
+            selection.select([]);
           }}
           onKeyDown={(event) => {
             if (
@@ -289,21 +199,31 @@ export function FileManager() {
             tabIndex={-1}
             aria-label={query ? 'Search results' : current.name}
             role="region"
+            onKeyDown={(event) => {
+              if (event.defaultPrevented || (event.target as Element).closest('[role=menu]'))
+                return;
+              if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+                event.preventDefault();
+                selection.all();
+              }
+              if (event.key === 'Escape' && selected.length) {
+                event.preventDefault();
+                selection.select([]);
+              }
+            }}
           >
-            <div className="atlas-columns" aria-hidden="true">
-              <span>Name</span>
-              <span>Modified</span>
-              <span>Size</span>
-            </div>
+            <ArchiveColumns selection={selection} count={rows.length} />
             <ul role="list">
               {rows.map((item) => (
                 <ArchiveRow
                   key={item.id}
                   item={item}
                   entries={entries}
-                  selected={selected === item}
+                  selection={selection}
                   query={query}
-                  commands={{ inspect, navigate, edit: setEdit, select }}
+                  inspect={inspect}
+                  navigate={navigate}
+                  edit={setEdit}
                 />
               ))}
             </ul>
@@ -327,12 +247,19 @@ export function FileManager() {
         </div>
         <div className="atlas-inspector" ref={inspector}>
           <strong>Details</strong>
-          {preview ??
+          {selected.length > 1 ? (
+            <div className="atlas-details">
+              <strong>{selected.length} selected</strong>
+              <ArchiveSources entries={entries} items={selected} />
+            </div>
+          ) : (
+            (preview ??
             (query ? (
               <p>Select a result to see its details.</p>
             ) : (
               <ArchiveDetails entries={entries} item={current} />
-            ))}
+            )))
+          )}
         </div>
       </div>
       <div className="atlas-status" role="status">
@@ -367,7 +294,11 @@ export function FileManager() {
             drafts.current.delete(draftKey);
             setEdit(undefined);
             setEntries(updated);
-            navigate(next.parent, next.id, updated);
+            navigate(
+              next[0].parent,
+              next.map((item) => item.id),
+              updated,
+            );
             setNotice(message);
           }}
         />

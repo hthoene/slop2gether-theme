@@ -1,0 +1,207 @@
+import { useState, type KeyboardEvent } from 'react';
+import { Button, Checkbox, ContextMenu, Highlight } from '@slop2gether/react';
+import { dateLabel, entryIcon, extent, glyph, locationOf, type Entry } from './coast-atlas';
+import type { Edit } from './archive-editor';
+
+export function useArchiveSelection(rows: Entry[], onChange: () => void) {
+  const [{ ids, anchor }, setSelection] = useState({ ids: ['bird'], anchor: 'bird' });
+  const items = rows.filter((item) => ids.includes(item.id));
+
+  function select(next: string[], start = next[0]) {
+    setSelection({ ids: next, anchor: start ?? '' });
+    onChange();
+  }
+
+  function toggle(id: string) {
+    const next = ids.includes(id) ? ids.filter((key) => key !== id) : [...ids, id];
+    select(next, next.includes(id) ? id : next.at(-1));
+  }
+
+  function range(id: string, additive = false, from = id) {
+    const start = anchor || from;
+    const a = rows.findIndex((entry) => entry.id === start);
+    const b = rows.findIndex((entry) => entry.id === id);
+    const span = rows.slice(Math.min(a, b), Math.max(a, b) + 1).map((entry) => entry.id);
+    select(additive ? [...new Set([...ids, ...span])] : span, start);
+  }
+
+  function all() {
+    select(rows.map((item) => item.id));
+  }
+
+  return { items, anchor, select, toggle, range, all };
+}
+
+type Selection = ReturnType<typeof useArchiveSelection>;
+
+export function ArchiveColumns({ selection, count }: { selection: Selection; count: number }) {
+  const size = selection.items.length;
+  return (
+    <div className="atlas-heading">
+      <label className="atlas-check">
+        <Checkbox
+          aria-label="Select all items"
+          checked={size > 0 && size === count}
+          indeterminate={size > 0 && size < count}
+          disabled={!count}
+          onChange={() => (size === count ? selection.select([]) : selection.all())}
+        />
+      </label>
+      <div className="atlas-columns">
+        <span>
+          <span role="status">{size ? size + ' selected' : 'Name'}</span>
+          {size > 0 && (
+            <Button
+              aria-label="Clear selection"
+              title="Clear selection"
+              onClick={(event) => {
+                event.currentTarget.closest('.atlas-heading')?.querySelector('input')?.focus();
+                selection.select([]);
+              }}
+            >
+              {glyph('M5 5l10 10M5 15 15 5')}
+            </Button>
+          )}
+        </span>
+        <span>Modified</span>
+        <span>Size</span>
+      </div>
+    </div>
+  );
+}
+
+type RowProps = {
+  item: Entry;
+  entries: Entry[];
+  selection: Selection;
+  query: string;
+  inspect: (item: Entry) => void;
+  navigate: (folder: string, selection?: string[]) => void;
+  edit: (change: Edit) => void;
+};
+
+function rowKeys(event: KeyboardEvent<HTMLButtonElement | HTMLInputElement>, props: RowProps) {
+  const { item, selection, edit } = props;
+  if (event.altKey) return;
+  const multiple = event.ctrlKey || event.metaKey;
+  const checkbox = event.currentTarget instanceof HTMLInputElement;
+  if (event.key === 'F2' && !multiple && !event.shiftKey) {
+    event.preventDefault();
+    selection.select([item.id]);
+    edit({ operation: 'rename', item });
+    return;
+  }
+  if (event.key === ' ' && (!checkbox || event.shiftKey || multiple)) {
+    event.preventDefault();
+    if (event.repeat) return;
+    if (event.shiftKey) selection.range(item.id, multiple);
+    else selection.toggle(item.id);
+    return;
+  }
+  const rows = Array.from(
+    event.currentTarget
+      .closest('ul')!
+      .querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+        checkbox ? '.atlas-check input' : '.atlas-entry',
+      ),
+  );
+  const index = rows.indexOf(event.currentTarget);
+  const target: Record<string, number> = {
+    ArrowDown: index + 1,
+    ArrowUp: index - 1,
+    Home: 0,
+    End: rows.length - 1,
+  };
+  if (Object.hasOwn(target, event.key)) {
+    event.preventDefault();
+    const next = rows[target[event.key]];
+    if (!next) return;
+    next.focus();
+    if (event.shiftKey) selection.range(next.value, multiple, item.id);
+    else if (!multiple && !checkbox) selection.select([next.value]);
+  }
+}
+
+export function ArchiveRow(props: RowProps) {
+  const { item, entries, selection, query, inspect, navigate, edit } = props;
+  const folder = item.bytes === undefined;
+  const selected = selection.items.includes(item);
+  const moving = selected ? selection.items : [item];
+  const label = item.name + (query ? ' in ' + locationOf(entries, item.parent) : '');
+  const start = selection.items.find((entry) => entry.id === selection.anchor);
+  return (
+    <li data-selected={selected}>
+      <label className="atlas-check">
+        <Checkbox
+          aria-label={'Select ' + label}
+          checked={selected}
+          value={item.id}
+          onKeyDown={(event) => rowKeys(event, props)}
+          onChange={(event) => {
+            const click = event.nativeEvent;
+            if (click instanceof MouseEvent && click.shiftKey)
+              selection.range(item.id, click.ctrlKey || click.metaKey);
+            else selection.toggle(item.id);
+          }}
+        />
+      </label>
+      <ContextMenu
+        label={'Actions for ' + label}
+        items={[
+          { value: 'details', label: 'Details' },
+          ...(query ? [{ value: 'reveal', label: 'Show in folder' }] : []),
+          ...(start && start !== item
+            ? [{ value: 'range', label: 'Select from “' + start.name + '” to here' }]
+            : []),
+          { value: 'rename', label: 'Rename' },
+          {
+            value: 'move',
+            label: moving.length > 1 ? 'Move ' + moving.length + ' items to…' : 'Move to…',
+          },
+        ]}
+        onAction={(action) => {
+          if (action === 'details') inspect(item);
+          if (action === 'reveal') navigate(item.parent, [item.id]);
+          if (action === 'range') selection.range(item.id);
+          if (action === 'rename') {
+            selection.select([item.id]);
+            edit({ operation: action, item });
+          }
+          if (action === 'move') {
+            if (!selected) selection.select([item.id]);
+            edit({ operation: action, items: moving });
+          }
+        }}
+      >
+        <button
+          className="atlas-entry"
+          value={item.id}
+          type="button"
+          aria-description={
+            (selected ? 'Selected. ' : '') + (folder ? 'Open folder' : 'View details')
+          }
+          onKeyDown={(event) => rowKeys(event, props)}
+          onClick={(event) => {
+            const multiple = event.ctrlKey || event.metaKey;
+            if (event.shiftKey) selection.range(item.id, multiple);
+            else if (multiple) selection.toggle(item.id);
+            else if (folder) navigate(item.id);
+            else inspect(item);
+          }}
+        >
+          <span>
+            {entryIcon(item)}
+            <span>
+              <bdi>
+                <Highlight query={query}>{item.name}</Highlight>
+              </bdi>
+              {query && <small>{locationOf(entries, item.parent)}</small>}
+            </span>
+          </span>
+          <time dateTime={item.modified}>{dateLabel(item)}</time>
+          <span>{extent(entries, item)}</span>
+        </button>
+      </ContextMenu>
+    </li>
+  );
+}
