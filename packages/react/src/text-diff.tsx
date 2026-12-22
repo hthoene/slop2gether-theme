@@ -1,6 +1,8 @@
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
+import { compare, type Row } from './text-alignment.js';
 
 const defaults = {
   before: 'Before',
@@ -12,7 +14,27 @@ const defaults = {
   changed: 'Changed',
   identical: 'No changes',
   blank: 'Blank line',
+  decision: 'Decision',
+  pending: 'Pending',
+  accepted: 'Accepted',
+  rejected: 'Rejected',
+  accept: 'Accept',
+  reject: 'Reject',
+  undo: 'Undo',
+  nextPending: (count: number) => 'Next pending (' + count + ')',
+  complete: 'All reviewed',
+  preview: 'Preview',
+  changes: 'Changes',
+  pendingHint: 'Pending changes keep the original text.',
+  empty: 'Empty draft',
   position: (index: number, total: number) => index + ' of ' + total,
+};
+
+export type TextDiffDecisions = Readonly<Partial<Record<number, 'accepted' | 'rejected'>>>;
+
+type Review = {
+  decisions: TextDiffDecisions;
+  onChange: (decisions: TextDiffDecisions) => void;
 };
 
 export type TextDiffProps = Omit<ControlProps<'div'>, 'children'> & {
@@ -20,75 +42,8 @@ export type TextDiffProps = Omit<ControlProps<'div'>, 'children'> & {
   after: string;
   label: string;
   labels?: Partial<typeof defaults>;
+  review?: Review;
 };
-
-// Length of the longest common subsequence for every prefix of the second draft.
-function scores(a: string[], b: string[]) {
-  const lengths = new Uint32Array(b.length + 1);
-  for (const line of a) {
-    let diagonal = 0;
-    for (let j = 0; j < b.length; j++) {
-      const above = lengths[j + 1];
-      lengths[j + 1] = line === b[j] ? diagonal + 1 : Math.max(above, lengths[j]);
-      diagonal = above;
-    }
-  }
-  return lengths;
-}
-
-// Split at a shared boundary so alignment needs no full matrix of line pairs.
-function sharedLines(a: string[], b: string[]): string[] {
-  if (!a.length || !b.length) return [];
-  if (a.length === 1) return b.includes(a[0]) ? a : [];
-  const middle = Math.floor(a.length / 2);
-  const left = a.slice(0, middle);
-  const right = a.slice(middle);
-  const start = scores(left, b);
-  const end = scores(right.slice().reverse(), b.slice().reverse());
-  let split = 0;
-  for (let j = 1; j <= b.length; j++) {
-    if (start[j] + end[b.length - j] > start[split] + end[b.length - split]) split = j;
-  }
-  return sharedLines(left, b.slice(0, split)).concat(sharedLines(right, b.slice(split)));
-}
-
-type Line = { text: string; number: number };
-type Row = {
-  before?: Line;
-  after?: Line;
-  kind?: 'removed' | 'added' | 'changed';
-  change?: number;
-};
-
-function lines(text: string) {
-  return text ? text.split(/\r\n?|\n/).map((text, index) => ({ text, number: index + 1 })) : [];
-}
-
-function compare(before: string, after: string) {
-  const a = lines(before);
-  const b = lines(after);
-  const rows: Row[] = [];
-  let i = 0;
-  let j = 0;
-  let total = 0;
-  const shared =
-    before === after
-      ? a.map((line) => line.text)
-      : sharedLines(
-          a.map((line) => line.text),
-          b.map((line) => line.text),
-        );
-  for (const match of [...shared, undefined]) {
-    while (a[i]?.text !== match || b[j]?.text !== match) {
-      const old = a[i]?.text !== match ? a[i++] : undefined;
-      const next = b[j]?.text !== match ? b[j++] : undefined;
-      const kind = !old ? 'added' : !next ? 'removed' : 'changed';
-      rows.push({ before: old, after: next, kind, change: ++total });
-    }
-    if (match !== undefined) rows.push({ before: a[i++], after: b[j++] });
-  }
-  return { rows, total };
-}
 
 function revision(text: string, other: string, tag: 'del' | 'ins') {
   const Tag = tag;
@@ -109,14 +64,47 @@ function revision(text: string, other: string, tag: 'del' | 'ins') {
   );
 }
 
+function Decision({
+  change,
+  review,
+  labels,
+}: {
+  change: number;
+  review: Review;
+  labels: typeof defaults;
+}) {
+  const decision = review.decisions[change];
+  function choose(value: 'accepted' | 'rejected') {
+    const next = { ...review.decisions };
+    if (value === decision) delete next[change];
+    else next[change] = value;
+    review.onChange(next);
+  }
+  return (
+    <div className="s2g-text-diff-decision">
+      <strong>{labels[decision ?? 'pending']}</strong>
+      <Button onClick={() => choose('accepted')}>
+        {decision === 'accepted' ? labels.undo : labels.accept}
+      </Button>
+      <Button onClick={() => choose('rejected')}>
+        {decision === 'rejected' ? labels.undo : labels.reject}
+      </Button>
+    </div>
+  );
+}
+
 function DiffRow({
   row,
   labels,
   current,
+  review,
+  onSelect,
 }: {
   row: Row;
   labels: typeof defaults;
   current: boolean;
+  review?: Review;
+  onSelect: () => void;
 }) {
   function cell(side: 'before' | 'after') {
     const line = row[side];
@@ -143,12 +131,15 @@ function DiffRow({
     <div
       className="s2g-text-diff-row"
       role="group"
-      aria-label={row.kind && labels[row.kind]}
+      aria-label={row.kind && labels[row.kind] + (review ? ' · ' + row.change : '')}
+      onFocus={onSelect}
+      onClick={review && row.change ? onSelect : undefined}
       data-kind={row.kind}
       aria-current={current || undefined}
     >
       {cell('before')}
       {cell('after')}
+      {review && row.change && <Decision change={row.change} labels={labels} review={review} />}
     </div>
   );
 }
@@ -181,28 +172,63 @@ function ChangeButtons({
   ));
 }
 
-function reveal(view: HTMLDivElement | null, change: number) {
+function reveal(view: HTMLDivElement | null, change: number, focus = false) {
   const row = view?.querySelectorAll<HTMLElement>('[data-kind]')[change - 1];
   if (!view) return;
   if (!row) {
     view.scrollTop = 0;
     return;
   }
+  if (focus) {
+    row.querySelector('button')?.focus();
+    if (row.offsetHeight > view.clientHeight) return;
+  }
   const space = Math.max(0, view.clientHeight - row.offsetHeight);
   view.scrollTop = row.offsetTop - space / 2;
 }
 
+function Preview({
+  rows,
+  decisions,
+  labels,
+}: {
+  rows: Row[];
+  decisions: TextDiffDecisions;
+  labels: typeof defaults;
+}) {
+  const draft = rows.flatMap((row) => {
+    const line = row.change && decisions[row.change] === 'accepted' ? row.after : row.before;
+    return line ? [line.text] : [];
+  });
+  return (
+    <div
+      className="s2g-text-diff-lines s2g-text-diff-preview"
+      role="region"
+      aria-label={labels.preview}
+      tabIndex={0}
+    >
+      <div dir="auto">{draft.join('\n') || labels.empty}</div>
+    </div>
+  );
+}
+
 export const TextDiff = forwardRef<HTMLDivElement, TextDiffProps>(function TextDiff(
-  { before, after, label, labels, className, ...props },
+  { before, after, label, labels, review, className, ...props },
   ref,
 ) {
   const copy = { ...defaults, ...labels };
   const { rows, total } = useMemo(() => compare(before, after), [before, after]);
+  const [preview, setPreview] = useState(false);
   const [position, setPosition] = useState(1);
   const view = useRef<HTMLDivElement>(null);
   const current = Math.min(position, total);
   const active = rows.find((row) => row.change === current);
+  const pending = review
+    ? rows.flatMap(({ change }) => (change && !review.decisions[change] ? [change] : []))
+    : [];
+  const showingPreview = review && total > 0 && preview;
   useEffect(() => {
+    setPreview(false);
     setPosition(1);
     reveal(view.current, 1);
   }, [rows]);
@@ -213,30 +239,86 @@ export const TextDiff = forwardRef<HTMLDivElement, TextDiffProps>(function TextD
     reveal(view.current, next);
   }
 
+  function jumpPending() {
+    const next = pending.find((change) => change > current) ?? pending[0];
+    setPreview(false);
+    setPosition(next);
+    // Allow the comparison to become visible before focusing its action.
+    requestAnimationFrame(() => reveal(view.current, next, true));
+  }
+
   return (
-    <div {...props} ref={ref} className={classes('s2g-text-diff', className)}>
+    <div
+      {...props}
+      ref={ref}
+      className={classes('s2g-text-diff', className)}
+      data-review={review && total > 0}
+      data-preview={showingPreview}
+    >
       <div className="s2g-text-diff-tools">
-        <span role="status" aria-atomic="true">
-          {active?.kind
-            ? copy[active.kind] + ' · ' + copy.position(current, total)
-            : copy.identical}
-          {active && (
-            <span className="s2g-text-diff-description">
-              {active.before && ' ' + copy.before + ' · ' + (active.before.text || copy.blank)}
-              {active.after && ' ' + copy.after + ' · ' + (active.after.text || copy.blank)}
+        {showingPreview ? (
+          <span role="status" className="s2g-text-diff-summary">
+            {pending.length ? copy.pendingHint : copy.preview}
+          </span>
+        ) : (
+          <div className="s2g-text-diff-navigation">
+            <span role="status" aria-atomic="true">
+              {active?.kind
+                ? copy[active.kind] + ' · ' + copy.position(current, total)
+                : copy.identical}
+              {review && active && (
+                <span className="s2g-text-diff-description">
+                  {' · ' + copy[review.decisions[current] ?? 'pending']}
+                </span>
+              )}
+              {active && (
+                <span className="s2g-text-diff-description">
+                  {active.before && ' ' + copy.before + ' · ' + (active.before.text || copy.blank)}
+                  {active.after && ' ' + copy.after + ' · ' + (active.after.text || copy.blank)}
+                </span>
+              )}
             </span>
-          )}
-        </span>
-        {active && <ChangeButtons labels={copy} jump={jump} />}
+            {active && <ChangeButtons labels={copy} jump={jump} />}
+          </div>
+        )}
+        {review && active && (
+          <div className="s2g-text-diff-actions">
+            <Button disabled={!pending.length} onClick={jumpPending}>
+              {pending.length ? copy.nextPending(pending.length) : copy.complete}
+            </Button>
+            <Button onClick={() => setPreview(!preview)}>
+              {preview ? copy.changes : copy.preview}
+            </Button>
+          </div>
+        )}
       </div>
-      <div className="s2g-text-diff-head" aria-hidden="true">
-        <strong>{copy.before}</strong>
-        <strong>{copy.after}</strong>
-      </div>
-      <div className="s2g-text-diff-lines" ref={view} role="region" aria-label={label} tabIndex={0}>
-        {rows.map((row, index) => (
-          <DiffRow key={index} row={row} labels={copy} current={row.change === current} />
-        ))}
+      <div className="s2g-text-diff-content">
+        <div className="s2g-text-diff-comparison" inert={showingPreview}>
+          <div className="s2g-text-diff-head" aria-hidden="true">
+            <strong>{copy.before}</strong>
+            <strong>{copy.after}</strong>
+            {review && active && <strong>{copy.decision}</strong>}
+          </div>
+          <div
+            className="s2g-text-diff-lines"
+            ref={view}
+            role="region"
+            aria-label={label}
+            tabIndex={0}
+          >
+            {rows.map((row, index) => (
+              <DiffRow
+                key={index}
+                row={row}
+                labels={copy}
+                current={row.change === current}
+                review={review}
+                onSelect={() => row.change && setPosition(row.change)}
+              />
+            ))}
+          </div>
+        </div>
+        {showingPreview && <Preview rows={rows} decisions={review.decisions} labels={copy} />}
       </div>
     </div>
   );

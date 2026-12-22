@@ -79,3 +79,42 @@ lines, pairs intervening lines in order and marks the remaining additions or rem
 Revisions highlight the span between common leading and trailing words. Each differing
 row counts once. Use for notes and other compact documents. Alignment time grows with
 the product of the two line counts and the viewer renders every row.
+
+### Optional review
+
+Supply `review` to decide each change independently. Omit it for a read-only comparison.
+Store the decisions with the draft pair and start a fresh set when either version changes.
+Keys are one-based change numbers in navigation order. Each value is `'accepted'` or
+`'rejected'`. Missing keys are pending. The callback receives a new object after each choice.
+
+```tsx
+import { useState } from 'react';
+import { TextDiff, type TextDiffDecisions } from '@slop2gether/react/text-diff';
+
+export function ReviewProgramme() {
+  const [decisions, onChange] = useState<TextDiffDecisions>({});
+  return (
+    <TextDiff
+      label="Sound walk programme"
+      before={'Sunday\nMeet at the pier.\nBring a stool.'}
+      after={'Sunday\nMeet at the market.'}
+      review={{ decisions, onChange }}
+    />
+  );
+}
+```
+
+Accept uses the later line, including an addition or deletion. Reject keeps the earlier
+line. Choose the other action to reverse a decision or Undo to reopen it. Next pending
+wraps to the first open change and focuses its first action, including from Preview.
+Preview keeps the original text at pending changes and leaves both sources untouched.
+Changes returns to the same comparison position. Customize the controls, status text,
+`nextPending(count)`, `pendingHint` and `empty` through `labels`.
+
+For HTML, set `data-review="true"` on the root, append a Decision heading and add a
+`.s2g-text-diff-decision` cell to each changed row with a `strong` status and two
+[buttons](button.md). Use application state to update the status, actions and pending count.
+Wrap the heading and lines in `.s2g-text-diff-comparison` inside `.s2g-text-diff-content`.
+For preview, set `data-preview="true"` on the root, make the comparison inert and add a
+sibling region with both `.s2g-text-diff-lines` and `.s2g-text-diff-preview`. Put the draft
+in a child with `dir="auto"` using `textContent`. Show the pending rule beside the controls.
