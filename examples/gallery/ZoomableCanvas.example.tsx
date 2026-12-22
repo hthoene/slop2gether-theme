@@ -1,4 +1,5 @@
-import { ZoomableCanvas } from '@slop2gether/react';
+import { useState } from 'react';
+import { ZoomableCanvas, type CanvasGuide } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const ink = '#142f43';
@@ -95,9 +96,18 @@ function PortAlder() {
 }
 
 function ZoomableCanvasDemo() {
+  const [guides, setGuides] = useState<CanvasGuide[]>([
+    { orientation: 'vertical', position: 492 },
+    { orientation: 'horizontal', position: 246 },
+  ]);
   return (
     <div style={{ maxInlineSize: '48rem', marginInline: 'auto' }}>
-      <ZoomableCanvas label="Port Alder · 960 × 540 px" width={960} height={540}>
+      <ZoomableCanvas
+        label="Port Alder · 960 × 540 px"
+        width={960}
+        height={540}
+        guides={{ value: guides, onChange: setGuides }}
+      >
         <PortAlder />
       </ZoomableCanvas>
       <p
@@ -107,8 +117,8 @@ function ZoomableCanvasDemo() {
           textWrap: 'pretty',
         }}
       >
-        Drag or use arrow keys to pan. Tap to center. Zoom with a pinch, Ctrl/⌘ + scroll or the +
-        and − keys.
+        The guides meet at Exchange. Move them to Shipyard by setting X to 620. Drag from a ruler or
+        tap it to add a guide. Drag the map to pan, pinch or press + and − to zoom.
       </p>
     </div>
   );
