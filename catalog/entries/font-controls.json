@@ -1,0 +1,6 @@
+{
+  "name": "FontControls",
+  "useWhen": "Adjust font size, weight and letter spacing while previewing a title or text layer.",
+  "selector": ".s2g-font-controls",
+  "spec": "font-controls.md"
+}

@@ -1,0 +1,31 @@
+@import './slider.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-font-controls {
+  container: s2g-font-controls / inline-size;
+  min-inline-size: 0;
+
+  & > .s2g-slider {
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-normal);
+    color: var(--s2g-text-secondary);
+
+    & > span:nth-child(2) {
+      background: transparent;
+      color: var(--s2g-text);
+      padding-inline: 0;
+      text-align: end;
+    }
+
+    @container s2g-font-controls (inline-size >= 17rem) {
+      grid-template-columns: 32% minmax(0, 1fr) 7ch;
+
+      & > span:nth-child(2) {
+        grid-column: 3;
+      }
+
+      & > :is(input, [data-marks]) {
+        grid-area: 1 / 2;
+      }
+    }
+  }
+}
