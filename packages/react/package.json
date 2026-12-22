@@ -16,6 +16,7 @@
     "./index": null,
     "./combobox-options": null,
     "./control": null,
+    "./document-drag": null,
     "./menu-bar-context": null,
     "./command-menu": null,
     "./menu-position": null,

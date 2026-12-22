@@ -1,12 +1,17 @@
 export function tabNavigationTarget(tab, event) {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  const list = tab.parentElement;
+  const group = tab.parentElement;
+  const list = group.getAttribute('role') === 'presentation' ? group.parentElement : group;
   const vertical = list.getAttribute('aria-orientation') === 'vertical';
   const previous = vertical ? 'ArrowUp' : 'ArrowLeft';
   const next = vertical ? 'ArrowDown' : 'ArrowRight';
   if (![previous, next, 'Home', 'End'].includes(event.key)) return;
 
-  const tabs = Array.from(list.querySelectorAll(':scope > [role="tab"]:enabled'));
+  const tabs = Array.from(
+    list.querySelectorAll(
+      ':scope > [role="tab"]:enabled, :scope > [role="presentation"] > [role="tab"]:enabled',
+    ),
+  );
   const index = tabs.indexOf(tab);
   if (index < 0) return;
   if (event.key === 'Home') return tabs[0];
