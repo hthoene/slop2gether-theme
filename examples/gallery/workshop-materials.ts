@@ -66,3 +66,42 @@ export function materialRows(lines: Material[], setLines: UpdateMaterials) {
     };
   });
 }
+
+export type Project = { id: string; title: string; lines: Material[]; draft?: string };
+
+export const projects: Project[] = [
+  { id: 'cart', title: 'Rolling cart', lines: cart },
+  {
+    id: 'benches',
+    title: 'Workbenches',
+    lines: [
+      { id: 'tops', name: 'Beech top, 1.8 m', qty: 2, cents: 16500 },
+      { id: 'legs', name: 'Steel trestle', qty: 4, cents: 4250 },
+      { id: 'vise', name: 'Bench vise, 6 in', qty: 2, cents: 6875 },
+      { id: 'screws', name: 'Lag screw, M10', qty: 24, cents: 80 },
+    ],
+  },
+  {
+    id: 'wall',
+    title: 'Tool wall',
+    lines: [
+      { id: 'board', name: 'Plywood pegboard', qty: 3, cents: 3250 },
+      { id: 'strip', name: 'Spacer strip, 2 m', qty: 6, cents: 420 },
+      { id: 'hooks', name: 'Steel hook, 50 mm', qty: 18, cents: 145 },
+      { id: 'bins', name: 'Parts bin', qty: 8, cents: 575 },
+      { id: 'anchors', name: 'Wall anchor', qty: 12, cents: 55 },
+    ],
+  },
+];
+
+export function titleTaken(sheets: Project[], title: string, except?: string) {
+  return sheets.some(
+    (sheet) => sheet.id !== except && sheet.title.toLowerCase() === title.toLowerCase(),
+  );
+}
+
+export function availableTitle(sheets: Project[], base: string) {
+  let title = base;
+  for (let i = 2; titleTaken(sheets, title); i++) title = base + ' ' + i;
+  return title;
+}

@@ -392,9 +392,9 @@ const templateCards = [
     fullWidth: true,
     selector:
       'WorkshopWorkbook spreadsheet project budget materials cost worksheets EditableGrid Tabs ' +
-      'range selection clipboard copy paste',
+      'range selection clipboard copy paste ActionMenu duplicate rename remove undo',
     useWhen:
-      'Compare material costs across three projects. Edit quantities or paste a range into another sheet.',
+      'Duplicate a project or start a blank sheet. Compare costs as you edit or paste materials.',
     icon: 'M3 4h18v16H3z M9 4v16 M9 9h12 M9 14h12 M15 9v11 M5 8h2 M5 12h2',
     render: WorkshopWorkbook,
   },
