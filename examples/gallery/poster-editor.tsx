@@ -6,6 +6,7 @@ import {
   EditHistory,
   LayerList,
   ObjectAlignment,
+  SelectionSize,
   Stack,
   StatusBar,
   Toolbar,
@@ -13,13 +14,16 @@ import {
   type AlignmentCommand,
   type CanvasGuide,
   type LayerListState,
+  type SelectionBox,
 } from '@slop2gether/react';
 import {
   arrange,
   concerts,
+  extent,
   inks,
   layers,
   operations,
+  scaleSelection,
   selectionBounds,
   type Ink,
   type Poster,
@@ -173,11 +177,27 @@ function Workspace({ name, file, update }: WorkspaceProps) {
   const { steps, index, tool, ink } = file;
   const { poster } = steps[index];
   const selection = selectionBounds(poster);
-  const commands = Object.keys(operations) as AlignmentCommand[];
+  const [preview, setPreview] = useState<SelectionBox | null>(null);
+  const locked = selection.some((item) => item.locked);
   const selected =
     selection.length === 1
       ? (poster.art[selection[0].id]?.label ?? 'Group')
       : selection.length + ' selected';
+  const display = preview ? scaleSelection(poster, selection, preview) : poster;
+  const size = selection.length
+    ? {
+        bounds: preview ?? extent(selection),
+        minWidth: 1,
+        maxWidth: 4096,
+        disabled: locked,
+        onChange: (bounds: SelectionBox) => {
+          if (locked) return;
+          const subject = selection.length === 1 ? selected : 'selection';
+          edit('Resize ' + subject, scaleSelection(poster, selection, bounds));
+        },
+      }
+    : undefined;
+  const commands = Object.keys(operations) as AlignmentCommand[];
   function edit(label: string, next: Poster) {
     const step = { id: String(index + 1), label, poster: next };
     update({ steps: [...steps.slice(0, index + 1), step], index: index + 1 });
@@ -240,15 +260,18 @@ function Workspace({ name, file, update }: WorkspaceProps) {
           }}
         >
           <div style={{ flex: '2 1 23rem', minWidth: 0 }}>
-            <div className="poster-snapping">
-              <label className="s2g-choice">
-                <Checkbox
-                  checked={file.snapping}
-                  onChange={(event) => update({ snapping: event.currentTarget.checked })}
-                />
-                Snap to guides
-              </label>
-              <output aria-label="Snapped at">{snap}</output>
+            <div className="poster-dimensions">
+              {size && <SelectionSize {...size} />}
+              <div className="poster-snapping">
+                <label className="s2g-choice">
+                  <Checkbox
+                    checked={file.snapping}
+                    onChange={(event) => update({ snapping: event.currentTarget.checked })}
+                  />
+                  Snap to guides
+                </label>
+                <output aria-label="Snapped at">{snap}</output>
+              </div>
             </div>
             <ZoomableCanvas
               className="poster-view"
@@ -268,8 +291,20 @@ function Workspace({ name, file, update }: WorkspaceProps) {
               <PosterCanvas
                 canvas={canvas}
                 name={name}
-                poster={poster}
-                selection={selection}
+                poster={display}
+                selection={preview ? selectionBounds(display) : selection}
+                frame={
+                  tool === 'Move' && size && !locked
+                    ? {
+                        ...size,
+                        onPreview: setPreview,
+                        onChange: (bounds) => {
+                          size.onChange(bounds);
+                          canvas.current?.focus({ preventScroll: true });
+                        },
+                      }
+                    : undefined
+                }
                 guides={file.snapping ? file.guides : []}
                 onSnap={setSnap}
                 tool={tool}
@@ -292,14 +327,16 @@ function Workspace({ name, file, update }: WorkspaceProps) {
               documentStatus={dirty(file) ? 'Unsaved changes' : 'Saved for this session'}
               activity={
                 tool === 'Move'
-                  ? 'Drag layers or use arrow keys'
+                  ? locked || !size
+                    ? 'Select an unlocked layer to edit'
+                    : 'Drag corners to resize · Arrow keys to move'
                   : tool === 'Pan'
                     ? 'Drag to pan, tap to center or pinch to zoom'
                     : tool === 'Sample'
                       ? 'Pick ink from artwork'
                       : `Fill with ${ink}`
               }
-              selection={selected + (selection.some((item) => item.locked) ? ' · Locked' : '')}
+              selection={selected + (locked ? ' · Locked' : '')}
             />
           </div>
           <div style={{ flex: '1 1 19rem', minWidth: 0 }}>
@@ -337,7 +374,16 @@ export function PosterEditor() {
     <Stack>
       <style>{`
         .poster-view {--s2g-zoomable-canvas-height: clamp(20rem, 70vw, 36rem);}
+        .poster-dimensions {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: var(--s2g-space-2) var(--s2g-space-4);
+          margin-bottom: var(--s2g-space-2);
+        }
+        .poster-dimensions > .s2g-selection-size {flex: 1 1 15rem;}
         .poster-snapping {
+          flex: 1 1 16rem;
           display: grid;
           grid-template-columns: auto 14ch;
           justify-content: space-between;

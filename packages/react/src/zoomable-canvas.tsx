@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
@@ -242,7 +243,14 @@ export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
         >
           <div
             className="s2g-zoomable-canvas-artwork"
-            style={{ width, height, transform: `translate(${x}px, ${y}px) scale(${scale})` }}
+            style={
+              {
+                width,
+                height,
+                '--s2g-zoomable-canvas-scale': scale,
+                transform: `translate(${x}px, ${y}px) scale(${scale})`,
+              } as CSSProperties
+            }
           >
             {children}
           </div>

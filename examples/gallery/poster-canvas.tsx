@@ -1,5 +1,5 @@
 import { useState, type PointerEvent, type RefObject } from 'react';
-import type { CanvasGuide } from '@slop2gether/react';
+import { SelectionFrame, type SelectionFrameProps, type CanvasGuide } from '@slop2gether/react';
 import { inks, layers, thumbnail, type selectionBounds, type Ink, type Poster } from './poster-art';
 
 export type Tool = 'Move' | 'Fill' | 'Sample' | 'Pan';
@@ -9,6 +9,7 @@ type Props = {
   name: string;
   poster: Poster;
   selection: ReturnType<typeof selectionBounds>;
+  frame?: SelectionFrameProps;
   guides: readonly CanvasGuide[];
   onSnap: (message: string) => void;
   tool: Tool;
@@ -87,6 +88,7 @@ export function PosterCanvas({
   name,
   poster,
   selection,
+  frame,
   guides,
   onSnap,
   tool,
@@ -146,7 +148,7 @@ export function PosterCanvas({
     }
   }
 
-  return (
+  const artwork = (
     <svg
       ref={canvas}
       viewBox="0 0 480 640"
@@ -218,13 +220,15 @@ export function PosterCanvas({
       }}
     >
       {visible.reverse().map(({ id, selected, locked }) => {
-        const { x, y, ink, art } = poster.art[id];
+        const { x, y, ink, art, scale } = poster.art[id];
+        const tx = x + (selected && drag ? drag.dx : 0);
+        const ty = y + (selected && drag ? drag.dy : 0);
         return (
           <g
             key={id}
             color={inks[ink]}
             fill="currentColor"
-            transform={`translate(${x + (selected && drag ? drag.dx : 0)} ${y + (selected && drag ? drag.dy : 0)})`}
+            transform={`translate(${tx} ${ty})` + (scale ? ` scale(${scale})` : '')}
             cursor={
               tool === 'Sample'
                 ? 'crosshair'
@@ -241,20 +245,21 @@ export function PosterCanvas({
         );
       })}
       <g data-selection="" pointerEvents="none" fill="none">
-        {selection.map(({ id, x, y, width, height }) => {
-          return (
-            <g key={id} transform={`translate(${x + (drag?.dx ?? 0)} ${y + (drag?.dy ?? 0)})`}>
-              <rect width={width} height={height} stroke="white" strokeWidth="2" />
-              <rect
-                width={width}
-                height={height}
-                stroke="black"
-                strokeWidth="2"
-                strokeDasharray="5 5"
-              />
-            </g>
-          );
-        })}
+        {(!frame || selection.length > 1 || drag) &&
+          selection.map(({ id, x, y, width, height }) => {
+            return (
+              <g key={id} transform={`translate(${x + (drag?.dx ?? 0)} ${y + (drag?.dy ?? 0)})`}>
+                <rect width={width} height={height} stroke="white" strokeWidth="2" />
+                <rect
+                  width={width}
+                  height={height}
+                  stroke="black"
+                  strokeWidth="2"
+                  strokeDasharray="5 5"
+                />
+              </g>
+            );
+          })}
         {highlight && (
           <>
             <path
@@ -267,5 +272,11 @@ export function PosterCanvas({
         )}
       </g>
     </svg>
+  );
+  return (
+    <>
+      {artwork}
+      {frame && !drag && <SelectionFrame {...frame} />}
+    </>
   );
 }
