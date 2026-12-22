@@ -176,7 +176,7 @@ if (import.meta.main) {
     'Searchable list': 'searchable-list.tsx',
     'Sign-in form': 'sign-in-form.tsx',
     'Team invitations': 'team-invitations.tsx',
-    'Theater seating': 'theater.tsx',
+    'Theater seating': ['theater.tsx', 'lantern-yard.ts'],
   };
   for (const [name, files] of Object.entries(templates)) {
     const paths = [files].flat();
