@@ -1,0 +1,6 @@
+{
+  "name": "RecipientField",
+  "useWhen": "Choose multiple email recipients by contact name or address, add new addresses and flag duplicates or invalid input.",
+  "selector": ".s2g-recipient-field",
+  "spec": "recipient-field.md"
+}

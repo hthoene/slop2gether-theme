@@ -351,10 +351,11 @@ const templateCards = [
     group: 'Templates',
     id: 'example-mobile-inbox',
     selector:
-      'MobileInbox smartphone mail archive drafts MobileNavigationStack MobileSearch SwipeRow ' +
+      'MobileInbox smartphone mail archive compose drafts sent RecipientField TextField ' +
+      'MobileNavigationStack MobileSearch SwipeRow ' +
       'Checkbox SelectionActions SegmentedControl Button FormField Textarea Stack Typography',
     useWhen:
-      'Search for “reel”, start a reply and go back to find it in Drafts. ' +
+      'Write a new email or reply, reopen it in Drafts and send it locally. ' +
       'Swipe for one message or select several to archive or restore together.',
     icon: 'M6 2h12v20H6z M3 7h18v10H3z M3 7l9 6 9-6',
     render: MobileInbox,

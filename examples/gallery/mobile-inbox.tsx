@@ -11,8 +11,9 @@ import {
   Typography,
 } from '@slop2gether/react';
 import { mail, mailStyles, MessageRow, type Message } from './cinema-mail';
+import { destination, OutgoingMessage, OutgoingRow, type Outgoing } from './cinema-compose';
 
-const folders = ['Inbox', 'Drafts', 'Archive'].map((label) => ({ label, value: label }));
+const folders = ['Inbox', 'Drafts', 'Sent', 'Archive'].map((label) => ({ label, value: label }));
 const padding = 'var(--s2g-space-4)';
 
 function folderOf(message: Message) {
@@ -69,23 +70,41 @@ function Thread({
   );
 }
 
-function SearchMail({ messages, read }: { messages: Message[]; read: (id: string) => void }) {
+function searchEntry(message: Message | Outgoing) {
+  const { id, subject, body } = message;
+  if ('sent' in message) {
+    return {
+      value: id,
+      label: subject.trim() || '(No subject)',
+      detail: [destination(message, true), message.sent ? 'Sent' : 'Draft'].join(' · '),
+      text: [body, ...message.recipients].join(' '),
+    };
+  }
+  return {
+    value: id,
+    label: subject,
+    detail: [message.sender, folderOf(message), message.draft && 'Draft']
+      .filter(Boolean)
+      .join(' · '),
+    text: [body, message.draft, ...message.replies].join(' '),
+  };
+}
+
+function SearchMail({
+  messages,
+  read,
+}: {
+  messages: (Message | Outgoing)[];
+  read: (id: string) => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
   const words = query.toLowerCase().trim().split(/\s+/);
-  const results = messages
-    .filter(({ sender, subject, body, draft, replies }) => {
-      const text = [sender, subject, body, draft, ...replies].join(' ').toLowerCase();
-      return words.every((word) => text.includes(word));
-    })
-    .map((message) => ({
-      value: message.id,
-      label: message.subject,
-      detail: [message.sender, folderOf(message), message.draft && 'Draft']
-        .filter(Boolean)
-        .join(' · '),
-    }));
+  const results = messages.map(searchEntry).filter(({ label, detail, text }) => {
+    const content = [label, detail, text].join(' ').toLowerCase();
+    return words.every((word) => content.includes(word));
+  });
 
   return (
     <>
@@ -128,6 +147,8 @@ function SearchMail({ messages, read }: { messages: Message[]; read: (id: string
 }
 
 export function MobileInbox() {
+  const [outgoing, setOutgoing] = useState<Outgoing[]>([]);
+  const nextId = useRef(0);
   const [messages, setMessages] = useState(mail);
   const [folder, setFolder] = useState('Inbox');
   const [thread, setThread] = useState<string>();
@@ -138,6 +159,11 @@ export function MobileInbox() {
   const listRef = useRef<HTMLUListElement>(null);
   const undo = useRef<HTMLButtonElement>(null);
   const active = messages.find(({ id }) => id === thread);
+  const letter = outgoing.find(({ id }) => id === thread);
+  const saved = outgoing.filter(
+    ({ recipients, query, subject, body }) => recipients.length || query || subject || body,
+  );
+  const letters = saved.filter(({ sent }) => folder === (sent ? 'Sent' : 'Drafts'));
   const drafts = folder === 'Drafts';
   const visible = messages.filter((message) =>
     drafts ? message.draft : folderOf(message) === folder || message.id === moved,
@@ -150,6 +176,19 @@ export function MobileInbox() {
   function update(ids: string[], changes: Partial<Message>) {
     setMessages((items) =>
       items.map((item) => (ids.includes(item.id) ? { ...item, ...changes } : item)),
+    );
+  }
+
+  function compose() {
+    const id = 'new-' + nextId.current++;
+    setOutgoing([{ id, recipients: [], query: '', subject: '', body: '', sent: false }, ...saved]);
+    setOpen(undefined);
+    setThread(id);
+  }
+
+  function edit(changes: Partial<Outgoing>) {
+    setOutgoing((items) =>
+      items.map((item) => (item.id === thread ? { ...item, ...changes } : item)),
     );
   }
 
@@ -217,7 +256,20 @@ export function MobileInbox() {
           </Button>
         </div>
       )}
-      <SearchMail messages={messages} read={read} />
+      <SearchMail messages={[...messages, ...saved]} read={read} />
+      {!selection.length && !batch.length && (
+        <button type="button" aria-label="New message" title="New message" onClick={compose}>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M12 4H4v16h16v-8M10 14l1-4 8-8 3 3-8 8zM17 4l3 3" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
     </>
   );
 
@@ -236,6 +288,9 @@ export function MobileInbox() {
         }}
       />
       <ul ref={listRef} tabIndex={-1} className="s2g-swipe-list" aria-label={folder}>
+        {letters.map((item) => (
+          <OutgoingRow key={item.id} item={item} read={() => read(item.id)} />
+        ))}
         {visible.map((message) => (
           <MessageRow
             key={message.id}
@@ -252,9 +307,9 @@ export function MobileInbox() {
           />
         ))}
       </ul>
-      {!visible.length && (
+      {!visible.length && !letters.length && (
         <Typography role="status" style={{ paddingBlock: padding }}>
-          {drafts ? 'Start a reply in any message to keep a draft here.' : `${folder} is empty.`}
+          {drafts ? 'Start a message or reply to keep a draft here.' : `${folder} is empty.`}
         </Typography>
       )}
     </div>
@@ -273,29 +328,37 @@ export function MobileInbox() {
           children: list,
         }}
         path={
-          active
+          letter
             ? [
                 {
-                  id: active.id,
-                  heading: 'Message',
-                  actions: (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMoved(undefined);
-                        setBatch([]);
-                        update([active.id], { archived: !active.archived });
-                      }}
-                    >
-                      {active.archived ? 'Restore' : 'Archive'}
-                    </button>
-                  ),
-                  children: (
-                    <Thread message={active} update={(changes) => update([active.id], changes)} />
-                  ),
+                  id: letter.id + (letter.sent ? '-sent' : ''),
+                  heading: letter.sent ? 'Sent' : 'New message',
+                  children: <OutgoingMessage item={letter} update={edit} />,
                 },
               ]
-            : []
+            : active
+              ? [
+                  {
+                    id: active.id,
+                    heading: 'Message',
+                    actions: (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMoved(undefined);
+                          setBatch([]);
+                          update([active.id], { archived: !active.archived });
+                        }}
+                      >
+                        {active.archived ? 'Restore' : 'Archive'}
+                      </button>
+                    ),
+                    children: (
+                      <Thread message={active} update={(changes) => update([active.id], changes)} />
+                    ),
+                  },
+                ]
+              : []
         }
         onKeyDown={(event) => {
           if (selection.length && event.key === 'Escape') {

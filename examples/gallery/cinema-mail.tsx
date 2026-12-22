@@ -218,7 +218,14 @@ export const mailStyles = `
     border-radius: var(--s2g-radius-lg);
     overflow: clip;
 
-    & .s2g-mobile-app-bar { container-type: inline-size; }
+    & .s2g-mobile-app-bar, & .s2g-mobile-navigation-body { container-type: inline-size; }
+
+    @container (width < 19rem) {
+      & .s2g-segmented-control {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
 
     @container (width < 17rem) {
       & .s2g-selection-actions {
