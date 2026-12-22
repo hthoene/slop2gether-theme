@@ -1,4 +1,12 @@
-import { forwardRef, useId, useRef, type PointerEvent, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useRef,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
 
@@ -11,14 +19,33 @@ export type SwipeRowProps = ControlProps<'li'> & {
 
 type Gesture = { id: number; x: number; y: number; horizontal: boolean };
 
+function useSwipeTrack(gesture: RefObject<Gesture | null>) {
+  const track = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = track.current!;
+    // A native fling can consume the next tap on the newly revealed action.
+    function preventFling(event: TouchEvent) {
+      if (gesture.current?.horizontal && event.touches.length === 1 && event.cancelable) {
+        event.preventDefault();
+      }
+    }
+    node.addEventListener('touchmove', preventFling, { passive: false });
+    return () => node.removeEventListener('touchmove', preventFling);
+  }, []);
+  return track;
+}
+
 function useSwipe(onOpenChange: (open: boolean) => void) {
   const gesture = useRef<Gesture | null>(null);
+  const track = useSwipeTrack(gesture);
 
   function cancel(event: PointerEvent) {
     if (gesture.current?.id === event.pointerId) gesture.current = null;
   }
 
   return {
+    ref: track,
     onPointerDown(event: PointerEvent<HTMLDivElement>) {
       if (!event.isPrimary || event.button !== 0) return;
       if (
