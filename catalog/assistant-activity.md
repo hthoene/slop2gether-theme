@@ -37,7 +37,7 @@ export function Status({
 - Screen readers hear each new activity and then the result. Set `live="off"` on
   [MessageHistory](message-history.md) so that fragments of the answer stay silent. Tables and code are
   announced by their size and can be read in place.
-- When **Stop** disappears while it has focus, focus moves to this row. Tab continues from there.
+- When **Stop** or a control in `children` disappears while it has focus, focus moves to this row. Tab continues from there.
 
 ## HTML
 
