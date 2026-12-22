@@ -26,6 +26,7 @@ import { MagazineFeature } from './magazine-feature';
 import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
+import { PosterEditor } from './poster-editor';
 import { PageNotFoundDemo } from './page-not-found';
 import { PortfolioPage } from './portfolio-page';
 import { SearchableListDemo } from './searchable-list';
@@ -211,6 +212,18 @@ for (const { name, id } of componentCards) {
   if (stylesheets) stylesheetCards.set(stylesheets.stylesheet, { name, id });
 }
 const templateCards = [
+  {
+    name: 'Poster editor',
+    group: 'Templates',
+    id: 'example-poster-editor',
+    fullWidth: true,
+    selector:
+      'PosterEditor desktop graphics app DocumentTabs Toolbar LayerList EditHistory StatusBar',
+    useWhen:
+      'Move or recolor artwork in two concert posters. Save for this session or download an SVG.',
+    icon: 'M4 3h16v18H4z M7 17l4-7 3 4 2-2 2 5z M8 7h3',
+    render: PosterEditor,
+  },
   {
     name: 'Workspace settings',
     group: 'Templates',
