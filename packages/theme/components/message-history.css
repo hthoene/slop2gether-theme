@@ -57,6 +57,7 @@
     row-gap: var(--s2g-space-1);
 
     & > .s2g-message-body {
+      max-inline-size: min(100%, 60ch);
       justify-self: start;
     }
 

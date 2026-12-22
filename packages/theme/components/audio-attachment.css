@@ -1,0 +1,61 @@
+@import './audio-waveform.css';
+@import './icon-button.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-audio-attachment {
+  container-type: inline-size;
+  inline-size: var(--s2g-audio-attachment-width, 20rem);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--s2g-font-size-sm);
+  padding-block: var(--s2g-space-1);
+
+  & > strong {
+    display: block;
+    font-weight: var(--s2g-weight-semibold);
+    margin-block-end: var(--s2g-space-1);
+  }
+
+  & > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s2g-space-2);
+    place-items: start;
+  }
+
+  & .s2g-icon-button {
+    --s2g-control-height: 2.75rem;
+    margin-block-start: calc((var(--s2g-space-12) - var(--s2g-control-height)) / 2);
+
+    &:focus-visible {
+      outline-color: var(--s2g-accent-text);
+      box-shadow: 0 0 0 var(--s2g-focus-offset) var(--s2g-page);
+    }
+  }
+
+  & .s2g-audio-waveform {
+    --s2g-audio-waveform-height: var(--s2g-space-12);
+    --s2g-border-control: color-mix(in srgb, currentColor 45%, transparent);
+    --s2g-accent: currentColor;
+    --s2g-accent-text: currentColor;
+    --s2g-page: transparent;
+    --s2g-text: currentColor;
+    color: inherit;
+    inline-size: 100%;
+
+    & > span:not([data-peaks]) {
+      display: none;
+    }
+
+    & > bdi:last-child {
+      grid-column: -2;
+    }
+  }
+
+  @container (width < 9rem) {
+    & > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

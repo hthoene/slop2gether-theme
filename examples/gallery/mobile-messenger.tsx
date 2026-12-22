@@ -121,6 +121,7 @@ function Conversation({ chat, selection, back, showQuote, react, edit, send }: C
   }, [active]);
 
   function close() {
+    screen.current?.querySelectorAll('audio').forEach((audio) => audio.pause());
     // MessageHistory removes its divider once the reader reaches the end.
     back(!screen.current?.querySelector('.s2g-message-divider'));
   }

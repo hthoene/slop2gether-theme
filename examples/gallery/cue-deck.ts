@@ -1,3 +1,4 @@
+import { useFilePeaks } from './file-peaks';
 import { useEffect, useRef, useState } from 'react';
 import { type PlaybackQueueItem } from '@slop2gether/react';
 import { sceneLength, scenes, useScore } from './night-tram';
@@ -28,51 +29,9 @@ export const samples: Recording[] = scenes.map((label, index) => ({
   duration: sceneLength,
 }));
 
-function peaks(buffer: AudioBuffer) {
-  const values = Array<number>(80).fill(0);
-  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
-    const data = buffer.getChannelData(channel);
-    for (let i = 0; i < data.length; i++) {
-      const bucket = Math.floor((i * values.length) / data.length);
-      values[bucket] = Math.max(values[bucket], Math.abs(data[i]));
-    }
-  }
-  const maximum = Math.max(...values);
-  return maximum ? values.map((value) => value / maximum) : values;
-}
-
 export function useAmplitudes(track: Recording, visible: boolean) {
-  const cache = useRef(new WeakMap<File, number[]>());
-  const pending = useRef(Promise.resolve());
-  const [result, setResult] = useState<{ file: File; values: number[] }>();
-  const { file, duration } = track;
-  useEffect(() => {
-    // Decoding needs the entire recording, even when the compressed file is small.
-    if (!visible || !file || file.size > 12 * 1024 ** 2 || duration > 180) return;
-    let active = true;
-    // Finish any uninterruptible decode before starting another.
-    pending.current = pending.current.then(async () => {
-      if (!active) return;
-      let values = cache.current.get(file);
-      if (!values) {
-        try {
-          const data = await file.arrayBuffer();
-          if (!active) return;
-          const context = new OfflineAudioContext(1, 1, 12000);
-          values = peaks(await context.decodeAudioData(data));
-          cache.current.set(file, values);
-        } catch {
-          return;
-        }
-      }
-      if (active) setResult({ file, values });
-    });
-    return () => {
-      active = false;
-    };
-  }, [file, duration, visible]);
-  if (!file) return tramPeaks[samples.indexOf(track)];
-  return result?.file === file ? result.values : undefined;
+  const values = useFilePeaks(track.file, visible ? track.duration : 0);
+  return track.file ? values : tramPeaks[samples.indexOf(track)];
 }
 
 function readDuration(source: string, signal: AbortSignal) {
