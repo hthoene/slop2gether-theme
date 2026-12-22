@@ -8,7 +8,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
 ```html
 <div data-s2g-theme="daylight">
   <ul class="s2g-upload-list" role="list" aria-label="Exhibition files">
-    <li role="presentation">
+    <li>
       <label class="s2g-progress-label">
         <span>Files uploaded</span>
         <strong id="upload-count" aria-hidden="true"><bdi>1 of 3</bdi></strong>
@@ -26,7 +26,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
         <div>Total size <strong>Unknown</strong></div>
       </div>
     </li>
-    <li role="presentation">
+    <li>
       <button class="s2g-button" type="button" aria-pressed="false">Largest first</button>
       <button class="s2g-button" type="button" aria-pressed="false">Failed only (1)</button>
       <button class="s2g-button" type="button" aria-disabled="true">Pause all (0)</button>
@@ -114,10 +114,11 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
   Update the summary when files finish or the list changes.
 - Keep the filename and state together in a persistent status region. Update the progress value
   and percentage outside it so each tick stays quiet. For unknown progress omit both the value
-  attribute and the percentage span. Wait for confirmation before marking a transfer completed.
+  attribute and the percentage span. Set `aria-live="off"` on the region while a search highlights
+  names in it. Wait for confirmation before marking a transfer completed.
 - Place the optional size after the filename in a separate `bdi` so it can wrap independently.
   Use [FileSize](file-size.md) or `formatFileSize` from `@slop2gether/theme/components/file-size.mjs`.
-- For long queues, put a labeled SearchField in a presentational list item above the actions.
+- For long queues, put a labeled SearchField in a list item above the actions.
   Match part of the filename regardless of case, then apply “Failed only”. Announce the visible
   count or “No results” in the field's status region. Keep both filters when progress changes.
 - Show “Go to first failed upload” only for visible failures. On activation, focus the first
@@ -128,7 +129,7 @@ files and validation. Load the theme base and `components/upload-list.css`, whic
   based on all uploads. Count failures matching the search. If none match, allow turning the
   filter off but disable turning it on with `aria-disabled="true"`. Release the filter when
   no failures remain in the entire queue.
-- Put optional batch buttons in a presentational list item before the files.
+- Put optional batch buttons in a list item without `data-status` before the files.
   Count and act on matching visible rows only. At zero, set `aria-disabled="true"` and ignore
   activation to keep focus in place. Offer separate actions to clear completed or canceled rows.
   Keep files and other rows intact. If the list disappears, move focus to a nearby control.

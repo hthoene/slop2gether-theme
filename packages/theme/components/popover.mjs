@@ -60,6 +60,8 @@ export function connectPopover(trigger, panel, anchor = trigger) {
     win.visualViewport?.addEventListener('resize', update);
     win.visualViewport?.addEventListener('scroll', update);
   }
+  // A live region around the trigger would otherwise read everything that appears in the panel.
+  if (!panel.hasAttribute('aria-live')) panel.setAttribute('aria-live', 'off');
   panel.addEventListener('beforetoggle', toggle);
   return () => {
     stop();

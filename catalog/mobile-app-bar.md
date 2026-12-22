@@ -35,7 +35,7 @@ Reserve the first row for the bar so that it stays visible without covering the 
       <a href="/recordings/first-ferry.csv" download>Save all</a>
     </div>
   </header>
-  <main style="overflow: auto" tabindex="0">
+  <main style="overflow: auto" tabindex="0" aria-label="Transcript">
     <ol>
       <li>00:08 Lines loose on the quay</li>
       <li>01:15 Two blasts of the horn</li>

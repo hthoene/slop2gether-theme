@@ -669,7 +669,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(function F
           )}
         </div>
       )}
-      <ul ref={list} role="list" aria-live="polite">
+      <ul ref={list} role="list" aria-live={term ? 'off' : 'polite'}>
         {visible.map(({ file, index, id, error, hint }, position) => (
           <li
             key={position}

@@ -14,7 +14,7 @@ actual height of the bar, including wrapped labels and safe area padding, for ev
   data-s2g-theme="keynote"
   style="display: grid; height: 100dvh; grid-template-rows: minmax(0, 1fr) auto"
 >
-  <main style="overflow: auto" tabindex="0">
+  <main style="overflow: auto" tabindex="0" aria-label="Set list">
     <h1>Set list</h1>
     <ol>
       <li>Jetty lights</li>

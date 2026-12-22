@@ -399,7 +399,9 @@ function CommandResults({
               aria-labelledby={heading}
               style={rows ? { gridRow: `span ${actions.length + 1}` } : undefined}
             >
-              <h3 id={heading}>{highlight(name)}</h3>
+              <h3 role="presentation" id={heading}>
+                {highlight(name)}
+              </h3>
               {options}
             </div>
           );

@@ -130,7 +130,7 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
       <ul {...props} className={classes('s2g-active-filters', className)} role="list" ref={ref}>
         {withToggle(items)}
         {!readOnly && onClearAll && fixed.length < filters.length && (
-          <li role="none">
+          <li>
             <button
               type="button"
               data-clear-all=""

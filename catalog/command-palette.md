@@ -37,7 +37,7 @@ use the React component. Keep IDs unique across instances.
     <div class="s2g-command-results" tabindex="-1">
       <div role="listbox" id="actions" aria-labelledby="commands">
         <div role="group" aria-labelledby="status-filter">
-          <h3 id="status-filter">
+          <h3 role="presentation" id="status-filter">
             <span class="s2g-highlight">Filter by <mark>status</mark></span>
           </h3>
           <div

@@ -1,4 +1,4 @@
-import { forwardRef, type KeyboardEvent } from 'react';
+import { forwardRef, useState, type KeyboardEvent } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { useTexts } from './language.js';
@@ -83,13 +83,16 @@ export const EditHistory = forwardRef<HTMLDivElement, EditHistoryProps>(function
   ref,
 ) {
   const labels = useTexts('EditHistory', editHistoryTexts, customLabels);
+  const [restoredId, setRestoredId] = useState<string>();
   const index = steps.findIndex(({ id }) => id === currentId);
   const current = steps[index];
   if (!current) return null;
 
   function move(target: number) {
     const step = steps[target];
-    if (step && target !== index) onChange(step.id);
+    if (!step || target === index) return;
+    setRestoredId(step.id);
+    onChange(step.id);
   }
 
   function handleKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -120,9 +123,8 @@ export const EditHistory = forwardRef<HTMLDivElement, EditHistoryProps>(function
         </Button>
       </div>
       <HistorySteps steps={steps} index={index} move={move} />
-      <span role="status">
-        {index + 1}. {current.label}
-      </span>
+      {/* Controls announce their own new value, so only undo and redo speak here. */}
+      <span role="status">{restoredId === currentId && `${index + 1}. ${current.label}`}</span>
     </div>
   );
 });

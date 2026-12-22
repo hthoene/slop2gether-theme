@@ -28,7 +28,7 @@ rmSync(join(dist, 'chunks'), { recursive: true, force: true });
 const { inputs, outputs } = await bundle(
   import.meta.dirname,
   {
-    entryPoints: ['gallery.tsx', 'gallery.css'],
+    entryPoints: ['gallery.tsx', 'single-example.tsx', 'gallery.css'],
     inject: ['dist/media.ts'],
     format: 'esm',
     splitting: true,
@@ -64,4 +64,8 @@ const preloads = [...loadedWith('dist/gallery.js', outputs)]
   .filter((file) => file !== 'dist/gallery.js')
   .map((file) => `    <link rel="modulepreload" href="${file.slice('dist/'.length)}" />\n`);
 const page = readFileSync(join(import.meta.dirname, 'index.html'), 'utf8');
+writeFileSync(
+  join(dist, 'example.html'),
+  page.replace('gallery.js', 'single-example.js').replace('Component gallery', 'Single example'),
+);
 writeFileSync(join(dist, 'index.html'), page.replace('  </head>', preloads.join('') + '  </head>'));

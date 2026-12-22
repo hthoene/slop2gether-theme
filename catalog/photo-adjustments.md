@@ -82,6 +82,12 @@ both tools. Keep the range, numeric labels, change markers and preview in sync o
     update();
   };
   range.oninput = update;
+  // The slider reads its own value. The buttons beside it need the live labels.
+  range.onfocus = range.onblur = ({ type }) => {
+    for (const label of proof.querySelectorAll('[aria-live]')) {
+      label.setAttribute('aria-live', type === 'focus' ? 'off' : 'polite');
+    }
+  };
   update();
 </script>
 ```

@@ -51,7 +51,7 @@ sentences on the server. The script adds the search and makes the times and sent
 
 ```html
 <div data-s2g-theme="daylight">
-  <audio id="talk" src="talk.mp3" controls></audio>
+  <audio id="talk" src="talk.mp3" aria-label="Talk" controls></audio>
   <section class="s2g-transcript" id="talk-text" aria-label="Transcript">
     <div data-cues tabindex="0" role="group" aria-label="Transcript">
       <h3>The first night</h3>

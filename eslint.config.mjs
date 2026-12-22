@@ -14,7 +14,7 @@ export default defineConfig([
     extends: [tseslint.configs.recommended],
   },
   {
-    files: ['examples/gallery/gallery.tsx'],
+    files: ['examples/gallery/component-examples.tsx'],
     plugins: { catalog: { rules: { 'gallery-coverage': galleryCoverage } } },
     rules: { 'catalog/gallery-coverage': 'error' },
   },
@@ -26,6 +26,11 @@ export default defineConfig([
   {
     files: ['tools/**/*.{js,mjs,cjs}', '*.config.mjs'],
     languageOptions: { globals: globals.nodeBuiltin },
+  },
+  {
+    // These modules run in the checked page.
+    files: ['tools/accessibility/{announcements,keyboard,page,probe}.mjs'],
+    languageOptions: { globals: globals.browser },
   },
   {
     rules: {

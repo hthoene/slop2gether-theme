@@ -97,7 +97,7 @@
       }
     }
 
-    & > li:not([data-editing], [role='none']) {
+    & > li:not([data-editing], :has(> [aria-expanded])) {
       display: flex;
 
       & > button:first-child {

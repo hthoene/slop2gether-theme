@@ -6,7 +6,8 @@
     "node": "^24.15.0"
   },
   "scripts": {
-    "check": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* layout paste",
+    "check": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* probe paste",
+    "check:accessibility": "node tools/components.mjs && node --run render && node --run probe:accessibility",
     "check:layout": "node tools/components.mjs && node --run layout --",
     "check:quick": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* render",
     "format:check": "prettier --ignore-path .prettierignore --check . --cache --cache-strategy content",
@@ -16,7 +17,10 @@
     "lint:skill": "node tools/checks/skill.mjs",
     "build": "cd packages/react && node --run build",
     "example": "node tools/components.mjs && node --run render",
-    "layout": "node --run render && node tools/layout/index.mjs",
+    "layout": "node --run render && node --run probe:layout",
+    "probe": "node --run render && run-s --node-run --continue-on-error probe:layout probe:accessibility",
+    "probe:layout": "node tools/layout/index.mjs",
+    "probe:accessibility": "node tools/accessibility/index.mjs",
     "paste": "node tools/paste/index.mjs",
     "render": "node tools/checks/build-example.mjs && run-p --node-run --continue-on-error bundle:*",
     "bundle:newsletters": "node examples/newsletters/render.mjs",
@@ -26,6 +30,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "globals": "17.15.0",

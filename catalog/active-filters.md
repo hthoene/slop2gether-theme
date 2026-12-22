@@ -38,7 +38,7 @@ label and the cross activate the same action. Load `components/active-filters.cs
         </svg>
       </button>
     </li>
-    <li role="none">
+    <li>
       <button type="button" data-clear-all>Clear optional filters</button>
     </li>
   </ul>
@@ -76,7 +76,7 @@ label and the cross activate the same action. Load `components/active-filters.cs
 - **Locked lists** — Set `aria-disabled="true"` on the list and each removal and clear button.
   Keep those buttons focusable and ignore activation. Use `aria-disabled="false"` on the
   disclosure so people can still inspect hidden filters.
-- **Long lists** — Place a button with `aria-expanded` inside a `<li role="none">` after the
+- **Long lists** — Place a button with `aria-expanded` inside a `<li>` after the
   initial filters. Include the number of hidden filters in its collapsed label. Insert the extra
   filters after the button when expanded. Keep the full set in the query and clear all optional
   filters even when some are hidden.

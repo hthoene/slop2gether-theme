@@ -154,7 +154,8 @@ export function FileManager() {
 
   function inspect(item: Entry) {
     selection.select([item.id]);
-    if (!inspector.current?.clientWidth) details.current?.showModal();
+    if (inspector.current?.clientWidth) focusEntry(item.id);
+    else details.current?.showModal();
   }
 
   const tree = (

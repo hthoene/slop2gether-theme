@@ -16,6 +16,14 @@ const types = {
   '.ttf': 'font/ttf',
   '.otf': 'font/otf',
 };
+const appTypes = {
+  ...types,
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.mp3': 'audio/mpeg',
+  '.webm': 'video/webm',
+  '.mp4': 'video/mp4',
+};
 
 function localFile(name) {
   const file = realpathSync(name);
@@ -42,6 +50,27 @@ export function localPage(name, bundle) {
   return page;
 }
 
+/** Serve trusted local markup whose modules, media and inline scripts all run. */
+export function appPage(path, html) {
+  return { url: `${origin}/${path}`, html: Buffer.from(html), app: true };
+}
+
+function contentPolicy(page) {
+  const styles = "default-src 'none'; style-src 'self' 'unsafe-inline'; ";
+  const forms = "base-uri 'none'; form-action 'none'; ";
+  if (page.app) {
+    return (
+      styles +
+      forms +
+      "script-src 'self' 'unsafe-inline'; connect-src 'self' data: blob:; " +
+      "img-src 'self' data: blob:; media-src 'self' data: blob:; " +
+      "font-src 'self' data: blob:; worker-src blob:"
+    );
+  }
+  const scripts = page.script ? `script-src ${page.script.url}; worker-src 'none'` : '';
+  return styles + "img-src 'self' data:; font-src 'self' data:; " + forms + scripts;
+}
+
 // Intercept every request before navigation. Never forward a request to the network.
 function serve(call, page, { requestId, request, resourceType }) {
   const target = new URL(request.url);
@@ -57,7 +86,7 @@ function serve(call, page, { requestId, request, resourceType }) {
       type = 'text/javascript';
     } else {
       const file = localFile(decodeURIComponent(target.pathname.slice(1)));
-      type = types[extname(file).toLowerCase()];
+      type = (page.app ? appTypes : types)[extname(file).toLowerCase()];
       if (!type) throw new Error();
       body = readFileSync(file);
     }
@@ -76,10 +105,7 @@ function serve(call, page, { requestId, request, resourceType }) {
       { name: 'X-Content-Type-Options', value: 'nosniff' },
       {
         name: 'Content-Security-Policy',
-        value:
-          "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
-          "font-src 'self' data:; base-uri 'none'; form-action 'none'; " +
-          (page.script ? `script-src ${page.script.url}; worker-src 'none'` : ''),
+        value: contentPolicy(page),
       },
     ],
   });
@@ -95,7 +121,15 @@ export async function withPage(browser, page, options, visit) {
   const call = (method, params) => browser.call(method, params, sessionId);
   const loaded = Promise.withResolvers();
   browser.on(sessionId, 'Page.loadEventFired', loaded.resolve);
-  browser.on(sessionId, 'Fetch.requestPaused', (request) => serve(call, page, request));
+  let closing = false;
+  browser.on(sessionId, 'Fetch.requestPaused', async (request) => {
+    try {
+      await serve(call, page, request);
+    } catch (error) {
+      // Media can still ask for more data while the page closes.
+      if (!closing) throw error;
+    }
+  });
   await call('Page.enable');
   await call('Emulation.setDeviceMetricsOverride', {
     width: options.width,
@@ -108,13 +142,17 @@ export async function withPage(browser, page, options, visit) {
       features: [{ name: 'prefers-reduced-motion', value: options.motion }],
     });
   }
+  if (options.script) {
+    await call('Page.addScriptToEvaluateOnNewDocument', { source: options.script });
+  }
   await call('Fetch.enable');
   const { errorText } = await call('Page.navigate', { url: page.url });
   if (errorText) throw new Error(errorText);
   await loaded.promise;
   try {
-    return await visit(call);
+    return await visit(call, sessionId);
   } finally {
+    closing = true;
     await browser.call('Target.closeTarget', { targetId });
   }
 }

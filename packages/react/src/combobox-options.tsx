@@ -226,7 +226,9 @@ export function ResultOptions({ results, listId, unavailableLabel, choose }: Res
     const heading = listId + '-group-' + start;
     return (
       <div key={name} role="group" aria-labelledby={heading}>
-        <h3 id={heading}>{results.terms ? highlight(name) : name}</h3>
+        <h3 role="presentation" id={heading}>
+          {results.terms ? highlight(name) : name}
+        </h3>
         {rows}
       </div>
     );

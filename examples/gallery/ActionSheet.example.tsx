@@ -89,7 +89,7 @@ function Recording({ name, duration }: { name: string; duration: string }) {
 function Recordings() {
   return (
     <Stack style={{ maxWidth: '26rem' }}>
-      <Typography as="h4" variant="heading">
+      <Typography as="h3" variant="heading">
         Harbour recordings
       </Typography>
       <Recording name="Ferry bell" duration="00:26" />

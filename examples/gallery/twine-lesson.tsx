@@ -42,7 +42,7 @@ function useFilm() {
   return { video, watch };
 }
 
-function Film({ video, as }: { video: ReturnType<typeof useFilm>['video']; as: 'h3' | 'h5' }) {
+function Film({ video, as }: { video: ReturnType<typeof useFilm>['video']; as: 'h2' | 'h4' }) {
   const [language, setLanguage] = useState<keyof typeof languages>('en');
   return (
     <div className="twine-film" id="twine-film">
@@ -134,7 +134,7 @@ export function TwineLesson({ embedded = false }: { embedded?: boolean }) {
           dateLabel="15 November 2026"
         />
         <div className="twine-columns">
-          <Film video={video} as={sub} />
+          <Film video={video} as={Heading} />
           <div className="twine-text">
             <section aria-labelledby="twine-steps">
               <Heading id="twine-steps">Step by step</Heading>

@@ -52,7 +52,7 @@
         grid-template-columns: minmax(0, 1fr) fit-content(40%);
       }
 
-      &[role='presentation']:has(> .s2g-button) {
+      &:not([data-status]):has(> .s2g-button) {
         display: flex;
         flex-wrap: wrap;
         justify-content: flex-end;
@@ -61,7 +61,7 @@
     }
 
     @container (21em <= inline-size < 46em) {
-      &[role='presentation']:has(> :nth-child(4)) {
+      &:not([data-status]):has(> :nth-child(4)) {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: stretch;

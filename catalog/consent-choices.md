@@ -31,7 +31,9 @@ keyboard and screen reader users. Keep it `hidden` until the script has read the
       <div data-actions>
         <button class="s2g-button" type="button" data-consent="decline">Decline</button>
         <button class="s2g-button" type="button" data-consent="accept">Accept</button>
-        <button class="s2g-button" type="button" data-consent="choose">Choose by purpose</button>
+        <button class="s2g-button" type="button" aria-haspopup="dialog" data-consent="choose">
+          Choose by purpose
+        </button>
       </div>
     </div>
   </section>
@@ -209,6 +211,8 @@ The ref and native attributes target the notice, which is only present while it 
   page and scrolls away with it. It hides while an on-screen keyboard leaves too little room.
 - Tab reaches **Decline**, **Accept** and **Choose by purpose** before the page. The settings are a
   modal dialog. Closing them returns focus to the button that opened them.
+- An answer removes the notice with its focused button. The focus moves to the hidden status in its
+  place, which reads the result, and Tab continues with the page. In HTML, pass `status` for this.
 - Set `--s2g-consent-choices-width` (default `60rem`) to align it with your page and
   `--s2g-consent-choices-layer` (default `10`) for its `z-index`.
 - For a page that scrolls inside its own area, put the notice next to that area in a parent with

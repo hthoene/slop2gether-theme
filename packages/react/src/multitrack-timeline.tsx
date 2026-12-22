@@ -1,6 +1,7 @@
 import { forwardRef, Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ClipMenus, useClipMove } from './timeline-reorder.js';
 import { classes, type ControlProps } from './control.js';
+import { useHeldFocus } from './held-focus.js';
 import { useTexts } from './language.js';
 
 export type TimelineClip = {
@@ -120,6 +121,10 @@ function useTimelineView(duration: number, position: number, enabled: boolean) {
 
 type TimelineView = ReturnType<typeof useTimelineView>;
 
+function ZoomButton(props: ControlProps<'button'>) {
+  return <button {...props} {...useHeldFocus(props)} type="button" />;
+}
+
 function ZoomControls({
   view: { offset, limit, size, minimum, move, zoom },
   duration,
@@ -148,19 +153,13 @@ function ZoomControls({
         aria-valuetext={formatTime(offset) + ' – ' + formatTime(limit)}
         onChange={(event) => move(event.currentTarget.valueAsNumber)}
       />
-      <button
-        type="button"
-        aria-label={names.zoomOut}
-        disabled={fit}
-        onClick={() => zoom(size * 2)}
-      >
+      <ZoomButton aria-label={names.zoomOut} disabled={fit} onClick={() => zoom(size * 2)}>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M2 8h12" />
         </svg>
-      </button>
+      </ZoomButton>
       <span>{Number((duration / size).toFixed(1))}×</span>
-      <button
-        type="button"
+      <ZoomButton
         aria-label={names.zoomIn}
         disabled={size <= minimum}
         onClick={() => zoom(Math.max(minimum, Math.ceil(size / 2)))}
@@ -168,10 +167,10 @@ function ZoomControls({
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M2 8h12M8 2v12" />
         </svg>
-      </button>
-      <button type="button" disabled={fit} onClick={() => zoom(duration)}>
+      </ZoomButton>
+      <ZoomButton disabled={fit} onClick={() => zoom(duration)}>
         {names.fit}
-      </button>
+      </ZoomButton>
     </div>
   );
 }

@@ -101,7 +101,9 @@ the base and `components/color-field.css`, which includes FormField, TextField, 
     const error = !valid && (validate || !/^(#[0-9a-f]{0,5})?$/i.test(hex.value));
     hex.setAttribute('aria-invalid', String(error));
     message.className = error ? 's2g-form-field-error' : 's2g-form-field-hint';
-    message.textContent = error ? 'Use # followed by three or six digits (0–9, A–F).' : hint;
+    const text = error ? 'Use # followed by three or six digits (0–9, A–F).' : hint;
+    // Setting the same text again would announce it again.
+    if (message.textContent !== text) message.textContent = text;
     if (!valid || hex.value.length !== 7) return;
 
     const color = hex.value;

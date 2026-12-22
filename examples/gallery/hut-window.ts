@@ -273,7 +273,11 @@ export function useMailWindow() {
   }
 
   function back() {
-    if (pane === 'folders' || pane === 'list') return setPane(pane === 'list' ? 'folders' : 'list');
+    if (pane === 'folders') return setPane('list');
+    if (pane === 'list') {
+      setPane('folders');
+      return focus('.hut-folders ' + (searching(view) ? 'a' : '[aria-current]'));
+    }
     box.tidy(() => false);
     leaveReader();
   }

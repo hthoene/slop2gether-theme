@@ -216,6 +216,8 @@ additional classes or `style={{ '--s2g-card-padding': '1.25rem' }}` on a Card fo
    Any other file in `packages/react/src/` is internal and has no import path. It needs no
    entry in `package.json`.
 3. Add a [gallery demo](examples/gallery/README.md#add-a-demo) and run `npm run check:quick`.
+   Then run `node tools/accessibility/index.mjs Name catalog/name` for your component. It uses the demo
+   and the HTML example with the keyboard in both modes.
    Builds and checks regenerate `catalog/manifest.json`, `packages/react/src/index.ts`,
    `packages/react/src/public/` and `packages/theme/index.css`, plus the package catalog in
    `packages/theme/catalog/`. Keep these generated files out of commits.
