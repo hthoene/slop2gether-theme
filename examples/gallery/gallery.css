@@ -451,6 +451,34 @@ h1 {
   }
 }
 
+.film-archive-size {
+  display: grid;
+  align-items: center;
+
+  & > [aria-hidden] {
+    display: none;
+  }
+
+  @container s2g-tree-table (width >= 26rem) {
+    grid-template-columns: min(42cqi - 4rem, 32rem) 8ch;
+    gap: var(--s2g-space-2);
+
+    & > [aria-hidden] {
+      display: block;
+      block-size: var(--s2g-space-1);
+      border-radius: var(--s2g-radius-xs);
+      background: var(--s2g-border);
+
+      & > span {
+        display: block;
+        block-size: 100%;
+        border-radius: inherit;
+        background: var(--s2g-accent);
+      }
+    }
+  }
+}
+
 #example-searchable-list {
   container-type: inline-size;
 
