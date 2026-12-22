@@ -1,8 +1,9 @@
 import { useId, useRef, useState } from 'react';
 import { Button, Dialog, LapTimes, Notice, formatLapTime } from '@slop2gether/react';
+import { RunComparison } from './run-comparison';
 
 type Run = { elapsed: number; laps: number[]; targetMs?: number };
-type SavedRun = Run & { date: number; temporary?: boolean };
+export type SavedRun = Run & { date: number; temporary?: boolean };
 const prefix = 's2g-gallery-bendline-v1-';
 
 function validTime(value: unknown): value is number {
@@ -196,6 +197,7 @@ export function RunHistory({ runs, remove }: HistoryProps) {
         Run history
       </h3>
       {!runs.length && <p>Pause and save a run to see it here.</p>}
+      {runs.length >= 2 && <RunComparison runs={runs} />}
       {runs.map((run) => (
         <RunRow
           key={run.date}
