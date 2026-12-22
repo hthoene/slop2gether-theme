@@ -14,6 +14,7 @@ export type BasketItem = {
   unitPrice: number;
   quantity: number;
   maxQuantity?: number;
+  removed?: boolean;
 };
 
 export type BasketCharge = {
@@ -34,6 +35,9 @@ const defaultLabels = {
   limit: (quantity: number) => `${quantity} is the most you can order.`,
   remove: 'Remove',
   removeItem: (item: string) => `Remove ${item}`,
+  removed: 'Removed',
+  restore: 'Undo',
+  restoreItem: (item: string) => `Undo removing ${item}`,
 };
 
 export type BasketLabels = typeof defaultLabels;
@@ -44,11 +48,14 @@ export type BasketProps = ControlProps<'div'> & {
   formatPrice: (amount: number) => string;
   onQuantityChange?: (id: string, quantity: number) => void;
   onRemove?: (id: string) => void;
-  feedback?: ReactNode;
+  onRestore?: (id: string) => void;
   labels?: Partial<BasketLabels>;
 };
 
-type LineProps = Pick<BasketProps, 'formatPrice' | 'onQuantityChange' | 'onRemove'> & {
+type Handlers = Pick<BasketProps, 'onQuantityChange' | 'onRemove' | 'onRestore'>;
+
+type LineProps = Handlers & {
+  formatPrice: BasketProps['formatPrice'];
   item: BasketItem;
   labels: BasketLabels;
 };
@@ -81,6 +88,7 @@ function QuantityField({ item, labels, onQuantityChange }: LineProps) {
         decreaseLabel={labels.decrease(label)}
         increaseLabel={labels.increase(label)}
         inputMode="numeric"
+        disabled={item.removed}
         min={1}
         max={item.maxQuantity}
         value={draft ?? quantity}
@@ -103,39 +111,59 @@ function focusNeighbor({ currentTarget }: MouseEvent<HTMLButtonElement>) {
   target?.focus({ preventScroll: true });
 }
 
-function BasketLine(props: LineProps) {
-  const { item, labels, formatPrice, onQuantityChange, onRemove } = props;
-  const price = formatPrice(item.unitPrice);
+function RemoveButton({ item, labels, onRemove, onRestore }: LineProps) {
+  const { id, removed } = item;
+  const label = itemLabel(item);
+  if (!(removed ? onRestore : onRemove)) return null;
 
   return (
-    <li>
+    <Button
+      className="s2g-basket-remove"
+      aria-label={removed ? labels.restoreItem(label) : labels.removeItem(label)}
+      onClick={(event) => {
+        // Undo takes the place of Remove, so the second half of a double click must not restore.
+        if (event.detail > 1 && onRestore) return;
+        if (removed) return onRestore?.(id);
+        if (!onRestore) focusNeighbor(event);
+        onRemove?.(id);
+      }}
+    >
+      {removed ? labels.restore : labels.remove}
+    </Button>
+  );
+}
+
+function BasketLine(props: LineProps) {
+  const { item, labels, formatPrice, onQuantityChange, onRemove, onRestore } = props;
+  const { removed } = item;
+  const price = formatPrice(item.unitPrice);
+  const amount = formatPrice(item.unitPrice * item.quantity);
+
+  return (
+    <li data-removed={removed || undefined}>
       {item.image && <div className="s2g-basket-image">{item.image}</div>}
       <div className="s2g-basket-item">
         <strong>{item.href ? <TextLink href={item.href}>{item.name}</TextLink> : item.name}</strong>
         {!item.options && item.variant && <span>{item.variant}</span>}
-        <small>
-          {onQuantityChange ? labels.each(price) : labels.multiple(item.quantity, price)}
-        </small>
+        {!removed && (
+          <small>
+            {onQuantityChange ? labels.each(price) : labels.multiple(item.quantity, price)}
+          </small>
+        )}
+        {(removed || onRestore) && <small role="status">{removed && labels.removed}</small>}
       </div>
-      {item.options && <div className="s2g-basket-options">{item.options}</div>}
-      {(onQuantityChange || onRemove) && (
-        <div className="s2g-basket-controls">
-          {onQuantityChange && <QuantityField {...props} />}
-          {onRemove && (
-            <Button
-              className="s2g-basket-remove"
-              aria-label={labels.removeItem(itemLabel(item))}
-              onClick={(event) => {
-                focusNeighbor(event);
-                onRemove(item.id);
-              }}
-            >
-              {labels.remove}
-            </Button>
-          )}
+      {item.options && (
+        <div className="s2g-basket-options" inert={removed}>
+          {item.options}
         </div>
       )}
-      <bdi className="s2g-basket-amount">{formatPrice(item.unitPrice * item.quantity)}</bdi>
+      {(onQuantityChange || onRemove || onRestore) && (
+        <div className="s2g-basket-controls">
+          {onQuantityChange && <QuantityField {...props} />}
+          <RemoveButton {...props} />
+        </div>
+      )}
+      <bdi className="s2g-basket-amount">{removed ? <del>{amount}</del> : amount}</bdi>
     </li>
   );
 }
@@ -147,7 +175,7 @@ export const Basket = forwardRef<HTMLDivElement, BasketProps>(function Basket(
     formatPrice,
     onQuantityChange,
     onRemove,
-    feedback,
+    onRestore,
     labels: customLabels,
     className,
     children,
@@ -157,7 +185,8 @@ export const Basket = forwardRef<HTMLDivElement, BasketProps>(function Basket(
 ) {
   if (!items.length) return null;
   const labels = { ...defaultLabels, ...customLabels };
-  const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const ordered = items.filter(({ removed }) => !removed);
+  const subtotal = ordered.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const total = charges.reduce((sum, charge) => sum + charge.amount, subtotal);
 
   return (
@@ -172,11 +201,11 @@ export const Basket = forwardRef<HTMLDivElement, BasketProps>(function Basket(
         {items.map((item) => (
           <BasketLine
             key={item.id}
-            {...{ item, labels, formatPrice, onQuantityChange, onRemove }}
+            {...{ item, labels, formatPrice, onQuantityChange, onRemove, onRestore }}
           />
         ))}
       </ul>
-      {charges.length > 0 && (
+      {ordered.length > 0 && charges.length > 0 && (
         <dl>
           <div>
             <dt>{labels.subtotal}</dt>
@@ -197,13 +226,14 @@ export const Basket = forwardRef<HTMLDivElement, BasketProps>(function Basket(
           ))}
         </dl>
       )}
-      <div className="s2g-basket-total">
-        {feedback && <div className="s2g-basket-feedback">{feedback}</div>}
-        <p aria-live="polite" aria-atomic="true">
-          <span>{labels.total}</span> <bdi>{formatPrice(total)}</bdi>
-        </p>
-        {children}
-      </div>
+      {ordered.length > 0 && (
+        <div className="s2g-basket-total">
+          <p aria-live="polite" aria-atomic="true">
+            <span>{labels.total}</span> <bdi>{formatPrice(total)}</bdi>
+          </p>
+          {children}
+        </div>
+      )}
     </div>
   );
 });
