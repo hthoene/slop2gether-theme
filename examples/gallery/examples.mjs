@@ -170,6 +170,7 @@ if (import.meta.main) {
       'transit-network.tsx',
       'brinewick.ts',
     ],
+    'Mobile weather': ['mobile-weather.tsx', 'gullmere.ts'],
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
     'Page not found': 'page-not-found.tsx',

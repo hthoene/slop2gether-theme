@@ -1,0 +1,6 @@
+{
+  "name": "HourlyForecast",
+  "useWhen": "Compare the chance of rain, temperature and wind speed by hour in a weather forecast.",
+  "selector": ".s2g-hourly-forecast",
+  "spec": "hourly-forecast.md"
+}
