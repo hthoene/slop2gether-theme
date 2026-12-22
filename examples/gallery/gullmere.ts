@@ -1,9 +1,11 @@
-import type { ForecastHour } from '@slop2gether/react';
+import type { ForecastHour, ForecastSunEvent } from '@slop2gether/react';
 
 type Outlook = {
   day: string;
   sky: 'Showers' | 'Sunny' | 'Cloudy' | 'Windy';
-  window: string;
+  sunrise: string;
+  sunset: string;
+  window: [start: string, end: string];
   walk: string;
   rain: number[];
   temperatures: number[];
@@ -14,7 +16,9 @@ const outlooks: Outlook[] = [
   {
     day: 'Monday',
     sky: 'Showers',
-    window: '10:00–15:00',
+    sunrise: '05:41',
+    sunset: '20:24',
+    window: ['10:00', '15:00'],
     walk: 'Walk to Gullmere Light between the showers.',
     rain: [
       35, 40, 45, 50, 50, 60, 70, 80, 75, 55, 20, 10, 5, 5, 15, 55, 75, 80, 65, 50, 35, 25, 20, 15,
@@ -30,7 +34,9 @@ const outlooks: Outlook[] = [
   {
     day: 'Tuesday',
     sky: 'Sunny',
-    window: '08:00–13:00',
+    sunrise: '05:41',
+    sunset: '20:25',
+    window: ['08:00', '13:00'],
     walk: 'Take the dune path before the sea breeze picks up.',
     rain: [15, 10, 10, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 10, 10, 10, 5, 0, 0, 0, 5, 5],
     temperatures: [
@@ -42,8 +48,10 @@ const outlooks: Outlook[] = [
   {
     day: 'Wednesday',
     sky: 'Windy',
-    window: '17:00–20:00',
-    walk: 'The wind eases on the cliff path in the early evening.',
+    sunrise: '05:41',
+    sunset: '20:25',
+    window: ['17:00', '21:00'],
+    walk: 'The wind eases along the seafront through the evening.',
     rain: [
       5, 10, 15, 20, 20, 25, 30, 30, 25, 30, 35, 30, 25, 25, 20, 20, 15, 10, 5, 5, 10, 20, 30, 35,
     ],
@@ -58,7 +66,9 @@ const outlooks: Outlook[] = [
   {
     day: 'Thursday',
     sky: 'Showers',
-    window: '13:00–16:00',
+    sunrise: '05:41',
+    sunset: '20:26',
+    window: ['13:00', '16:00'],
     walk: 'Try the salt pan loop during the break in the rain.',
     rain: [
       40, 50, 55, 60, 75, 80, 85, 90, 90, 85, 75, 55, 30, 15, 10, 20, 50, 70, 75, 70, 65, 60, 45,
@@ -75,7 +85,9 @@ const outlooks: Outlook[] = [
   {
     day: 'Friday',
     sky: 'Cloudy',
-    window: '11:00–18:00',
+    sunrise: '05:42',
+    sunset: '20:26',
+    window: ['11:00', '18:00'],
     walk: 'The headland stays cool and cloudy through lunch.',
     rain: [
       25, 25, 20, 25, 30, 35, 35, 40, 40, 35, 25, 15, 10, 5, 5, 5, 10, 15, 30, 35, 35, 30, 25, 20,
@@ -91,7 +103,9 @@ const outlooks: Outlook[] = [
   {
     day: 'Saturday',
     sky: 'Sunny',
-    window: '09:00–18:00',
+    sunrise: '05:42',
+    sunset: '20:27',
+    window: ['09:00', '18:00'],
     walk: 'Light winds leave time for the long walk to Seal Rocks.',
     rain: [15, 15, 10, 10, 10, 5, 5, 5, 5, 0, 0, 0, 0, 0, 5, 5, 5, 5, 10, 10, 10, 15, 15, 15],
     temperatures: [
@@ -103,7 +117,9 @@ const outlooks: Outlook[] = [
   {
     day: 'Sunday',
     sky: 'Showers',
-    window: '07:00–11:00',
+    sunrise: '05:42',
+    sunset: '20:27',
+    window: ['05:00', '11:00'],
     walk: 'Start at the harbour steps before the midday showers.',
     rain: [
       15, 10, 10, 10, 10, 10, 5, 5, 5, 10, 20, 45, 60, 75, 85, 85, 75, 70, 65, 60, 55, 50, 40, 35,
@@ -118,25 +134,48 @@ const outlooks: Outlook[] = [
   },
 ];
 
-export const week = outlooks.map(({ day, sky, window, walk, rain, wind, temperatures }, index) => {
+export const week = outlooks.map((outlook, index) => {
+  const {
+    day,
+    sky,
+    sunrise,
+    sunset,
+    window: [start, end],
+    walk,
+    rain,
+    wind,
+    temperatures,
+  } = outlook;
   const date = 14 + index;
-  const hours = rain.map((rainChance, hour): ForecastHour => {
+  const localTime = (time: string) => ({ dateTime: `2027-06-${date}T${time}`, time });
+  const hours: (ForecastHour | ForecastSunEvent)[] = rain.map((rainChance, hour): ForecastHour => {
     const time = String(hour).padStart(2, '0') + ':00';
     return {
-      dateTime: `2027-06-${date}T${time}`,
-      time,
+      ...localTime(time),
       rainChance,
       temperature: `${temperatures[hour]}°C`,
       wind: `${wind[hour]} km/h`,
     };
   });
+  hours.push(
+    { event: 'sunrise', ...localTime(sunrise) },
+    { event: 'sunset', ...localTime(sunset) },
+  );
+  hours.sort((a, b) => a.time.localeCompare(b.time));
+
+  const outsideDaylight = [];
+  if (start < sunrise) outsideDaylight.push('Starts before sunrise');
+  if (end > sunset) outsideDaylight.push('Ends after sunset');
 
   return {
     day,
     label: `${day}, ${date} June`,
     sky,
     high: Math.max(...temperatures),
-    window,
+    sunrise,
+    sunset,
+    window: `${start}–${end}`,
+    daylight: outsideDaylight.join(' · ') || 'Full walk in daylight',
     walk,
     hours,
   };
