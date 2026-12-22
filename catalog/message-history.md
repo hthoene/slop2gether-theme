@@ -34,7 +34,8 @@ CSS supplies the layout. In script, remember the visible message and its offset 
 the list. Restore that offset after prepending or appending while reading earlier messages.
 At the bottom, follow additions instead. Show the jump controls only away from the bottom.
 Mark the first unread incoming message and count incoming messages from there. Clear the
-marker when the reader reaches the end.
+marker when the reader reaches the end. Use `aria-current="true"` on the target list item
+when showing a search result.
 
 ## React
 
@@ -54,6 +55,11 @@ Prepend older pages and append new arrivals without replacing existing IDs. The
 
 Start at the latest message or pass the ID of the first unread incoming message in the initial
 list. Unread state is local to the mounted history. Use a separate key per conversation.
+
+Pass a loaded message ID as `highlightedId` to focus and highlight a search result in context.
+Clearing it restores the previous reading position. Reaching the end still clears unread messages.
+See [Riverfest chats](../examples/gallery/mobile-messenger.tsx) for returning to search results.
+
 Set `--s2g-message-history-height` to change the default 24rem or let the history fill the
 remaining space in a bounded flex column with `flex: 1`.
 

@@ -14,6 +14,7 @@ export type MessageHistoryProps = Omit<ControlProps<'div'>, 'children'> & {
   label: string;
   messages: readonly HistoryMessage[];
   initialFirstUnreadId?: string;
+  highlightedId?: string;
   unreadLabel?: (count: number) => string;
   firstUnreadLabel?: string;
   latestLabel?: string;
@@ -43,7 +44,7 @@ function jumpToMessage(log: HTMLElement, index?: number) {
   log.scrollTop = index === undefined ? log.scrollHeight : row.offsetTop;
 }
 
-function useReadingPosition(firstUnread: number, clearUnread: () => void) {
+function useReadingPosition(firstUnread: number, clearUnread: () => void, highlightedId?: string) {
   const viewport = useRef<HTMLDivElement>(null);
   const limit = useRef(0);
   const anchor = useRef<Anchor | null>(null);
@@ -82,6 +83,20 @@ function useReadingPosition(firstUnread: number, clearUnread: () => void) {
     track();
   }
 
+  useLayoutEffect(() => {
+    if (highlightedId === undefined) return;
+    const log = viewport.current!;
+    const row = log.querySelector<HTMLElement>(':scope > ol > li[aria-current="true"]');
+    if (!row) return;
+    const previous = anchor.current;
+    const offset = Math.max(0, (log.clientHeight - row.offsetHeight) / 2);
+    anchor.current = { row, offset };
+    row.focus({ preventScroll: true });
+    return () => {
+      anchor.current = previous;
+    };
+  }, [highlightedId]);
+
   useLayoutEffect(restore);
   function jump(index?: number) {
     jumpToMessage(viewport.current!, index);
@@ -90,10 +105,10 @@ function useReadingPosition(firstUnread: number, clearUnread: () => void) {
   return { viewport, following, jump, track };
 }
 
-function useUnread(messages: readonly HistoryMessage[], initial?: string) {
+function useUnread(messages: readonly HistoryMessage[], initial?: string, highlightedId?: string) {
   const [unread, setUnread] = useState(initial);
   const first = messages.findIndex((message) => message.id === unread);
-  const position = useReadingPosition(first, () => setUnread(undefined));
+  const position = useReadingPosition(first, () => setUnread(undefined), highlightedId);
   const lastId = messages.at(-1)?.id;
   const previous = useRef(lastId);
 
@@ -109,9 +124,17 @@ function useUnread(messages: readonly HistoryMessage[], initial?: string) {
   return { ...position, first, count };
 }
 
-function Message({ item, divider }: { item: HistoryMessage; divider?: string }) {
+function Message({
+  item,
+  divider,
+  highlighted,
+}: {
+  item: HistoryMessage;
+  divider?: string;
+  highlighted: boolean;
+}) {
   return (
-    <li tabIndex={-1} data-outgoing={item.outgoing}>
+    <li tabIndex={-1} data-outgoing={item.outgoing} aria-current={highlighted || undefined}>
       {divider && <div className="s2g-message-divider">{divider}</div>}
       <div className="s2g-message-meta">
         <bdi>{item.sender}</bdi>
@@ -139,6 +162,7 @@ export function MessageHistory({
   label,
   messages,
   initialFirstUnreadId,
+  highlightedId,
   unreadLabel = (count) => `${count} unread`,
   firstUnreadLabel = 'Jump to first unread message',
   latestLabel = 'Latest',
@@ -148,6 +172,7 @@ export function MessageHistory({
   const { viewport, following, jump, track, first, count } = useUnread(
     messages,
     initialFirstUnreadId,
+    highlightedId,
   );
   return (
     <div {...props} className={classes('s2g-message-history', className)}>
@@ -157,6 +182,7 @@ export function MessageHistory({
             <Message
               key={item.id}
               item={item}
+              highlighted={item.id === highlightedId}
               divider={index === first ? unreadLabel(count) : undefined}
             />
           ))}
