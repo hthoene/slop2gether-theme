@@ -1,4 +1,12 @@
-import { Button, DescriptionList, FileSize, TextDiff, type TreeViewItem } from '@slop2gether/react';
+import { useState } from 'react';
+import {
+  Button,
+  DescriptionList,
+  FileSize,
+  TextDiff,
+  type TextDiffDecisions,
+  type TreeViewItem,
+} from '@slop2gether/react';
 import { Kingfisher } from './kingfisher';
 import { NorthPoint } from './north-point';
 
@@ -239,8 +247,10 @@ export function ArchiveSources({ entries, items }: { entries: Entry[]; items: En
 }
 
 export function FieldNotes() {
+  const [decisions, onChange] = useState<TextDiffDecisions>({});
   return (
     <TextDiff
+      review={{ decisions, onChange }}
       label="Kingfisher sightings along the west bank"
       labels={{ before: 'Notebook · 16 May', after: 'Checked against audio · 17 May' }}
       before={`West bank, below the old eel trap

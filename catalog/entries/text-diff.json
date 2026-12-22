@@ -1,6 +1,6 @@
 {
   "name": "TextDiff",
-  "useWhen": "Compare two text drafts line by line and jump between added, removed and revised passages.",
+  "useWhen": "Compare drafts line by line, accept or reject individual changes and preview the result.",
   "selector": ".s2g-text-diff",
   "spec": "text-diff.md"
 }
