@@ -5,6 +5,8 @@ import {
 
 export type KeyCombination = readonly string[];
 export type Shortcut = KeyCombination | readonly KeyCombination[];
+const separatorTexts = { plus: 'plus', then: 'then' };
+
 export type ShortcutLabels = {
   plus?: string;
   then?: string;
@@ -31,15 +33,16 @@ function shortcutTerms(
   const steps = shortcutSteps(shortcut).filter((step) => step.length);
   const terms = new Set<string>();
   const names = labels?.keyNames;
+  const separators = { ...separatorTexts, ...labels };
   function add(text: string) {
     for (const word of text.toLowerCase().split(/\s+/)) terms.add(word);
   }
 
-  if (includeSeparators && steps.length > 1) add(labels?.then ?? 'then');
+  if (includeSeparators && steps.length > 1) add(separators.then);
   for (const step of steps) {
     if (includeSeparators && step.length > 1) {
       add('+');
-      add(labels?.plus ?? 'plus');
+      add(separators.plus);
     }
     const spoken = step.map((key) => spokenKey(key, names));
     for (const keys of [step, spoken]) {

@@ -11,6 +11,12 @@ import {
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
+import { useTexts } from './language.js';
+
+export const sideNavigationTexts = {
+  closeLabel: 'Close',
+  unsavedLabel: 'Unsaved changes',
+};
 
 export type SideNavigationProps = ControlProps<'div'> & {
   label: string;
@@ -92,11 +98,12 @@ type NavigationDialogProps = Pick<
 
 function NavigationDialog({
   label,
-  closeLabel = 'Close',
+  closeLabel,
   dirty,
-  unsavedLabel = 'Unsaved changes',
+  unsavedLabel,
   dialog,
 }: NavigationDialogProps) {
+  const texts = useTexts('SideNavigation', sideNavigationTexts, { closeLabel, unsavedLabel });
   const id = useId();
   return (
     <>
@@ -104,7 +111,7 @@ function NavigationDialog({
         aria-haspopup="dialog"
         aria-controls={id}
         data-dirty={dirty}
-        aria-description={dirty ? unsavedLabel : undefined}
+        aria-description={dirty ? texts.unsavedLabel : undefined}
         onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true });
           dialog.current?.showModal();
@@ -118,7 +125,7 @@ function NavigationDialog({
       <Dialog id={id} placement="start" ref={dialog} aria-label={label}>
         <div className="s2g-side-navigation-header">
           <strong>{label}</strong>
-          <Button onClick={() => dialog.current?.requestClose()}>{closeLabel}</Button>
+          <Button onClick={() => dialog.current?.requestClose()}>{texts.closeLabel}</Button>
         </div>
       </Dialog>
     </>

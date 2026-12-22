@@ -4,6 +4,12 @@ import { classes, type ControlProps } from './control.js';
 import { FormField, type FormFieldProps } from './form-field.js';
 import { Select } from './select.js';
 import { TextField } from './text-field.js';
+import { useTexts } from './language.js';
+
+export const propertyInspectorTexts = {
+  label: 'Properties',
+  mixedLabel: 'Mixed',
+};
 
 export type PropertyInspectorProps = ControlProps<'aside'> & {
   summary: ReactNode;
@@ -11,9 +17,10 @@ export type PropertyInspectorProps = ControlProps<'aside'> & {
 
 export const PropertyInspector = forwardRef<HTMLElement, PropertyInspectorProps>(
   function PropertyInspector({ summary, children, className, ...props }, ref) {
+    const texts = useTexts('PropertyInspector', propertyInspectorTexts);
     return (
       <aside
-        aria-label="Properties"
+        aria-label={texts.label}
         {...props}
         ref={ref}
         className={classes('s2g-property-inspector', className)}
@@ -42,8 +49,9 @@ export type InspectorFieldProps = Pick<FormFieldProps, 'label' | 'hint' | 'error
     | (Selection<boolean> & { type: 'checkbox' })
   );
 
-function controlFor(field: InspectorFieldProps, mixed: boolean, description: string) {
-  const { disabled, mixedLabel = 'Mixed' } = field;
+function controlFor(field: InspectorFieldProps, description: string, mixedLabel?: string) {
+  const mixed = mixedLabel !== undefined;
+  const { disabled } = field;
   if (field.type === 'checkbox') {
     return (
       <Checkbox
@@ -80,7 +88,7 @@ function controlFor(field: InspectorFieldProps, mixed: boolean, description: str
     <TextField
       disabled={disabled}
       value={value}
-      placeholder={mixed ? mixedLabel : undefined}
+      placeholder={mixedLabel}
       aria-describedby={mixed ? description : undefined}
       onChange={change}
     />
@@ -89,7 +97,10 @@ function controlFor(field: InspectorFieldProps, mixed: boolean, description: str
 
 export function InspectorField(props: InspectorFieldProps) {
   const description = useId();
-  const { values, label, hint, error, mixedLabel = 'Mixed' } = props;
+  const { mixedLabel } = useTexts('PropertyInspector', propertyInspectorTexts, {
+    mixedLabel: props.mixedLabel,
+  });
+  const { values, label, hint, error } = props;
   if (!values.length) return null;
   const mixed = values.some((value) => value !== values[0]);
   return (
@@ -100,7 +111,7 @@ export function InspectorField(props: InspectorFieldProps) {
         </span>
       )}
       <FormField label={label} hint={hint} error={error} data-mixed={mixed || undefined}>
-        {controlFor(props, mixed, description)}
+        {controlFor(props, description, mixed ? mixedLabel : undefined)}
       </FormField>
     </>
   );

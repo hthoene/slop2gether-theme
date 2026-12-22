@@ -1,6 +1,7 @@
 /* global AbortController, cancelAnimationFrame, requestAnimationFrame */
 
 import { formatDuration } from './duration.mjs';
+import { findTexts } from './language.mjs';
 import { mediaClock } from './media-clock.mjs';
 import { buildPlayer } from './video-player-build.mjs';
 import { setButton } from './video-player-parts.mjs';
@@ -162,7 +163,7 @@ function connectSound(video, { mute, volume }, labels, signal) {
 }
 
 export function connectVideoPlayer(root, { labels: custom, silent = false } = {}) {
-  const labels = { ...videoPlayerTexts, ...custom };
+  const labels = { ...findTexts(root, 'VideoPlayer', videoPlayerTexts), ...custom };
   const video = root.querySelector('video');
   const events = new AbortController();
   const { signal } = events;

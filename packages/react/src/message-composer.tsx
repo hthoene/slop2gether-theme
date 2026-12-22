@@ -4,6 +4,16 @@ import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
 import { useMessageMentions } from './message-mentions.js';
 import { Textarea } from './textarea.js';
+import { useLocale, useTexts } from './language.js';
+
+export const messageComposerTexts = {
+  mentionsLabel: 'People in this conversation',
+  attachLabel: 'Attach files',
+  sendLabel: 'Send message',
+  replyingLabel: (sender: string) => `Replying to ${sender}`,
+  removeQuoteLabel: 'Remove quote',
+  removeLabel: (file: File) => `Remove ${file.name}`,
+};
 
 export type MessageQuote = {
   id: string;
@@ -80,25 +90,34 @@ export function MessageComposer({
   label,
   placeholder,
   mentions,
-  mentionsLabel = 'People in this conversation',
+  mentionsLabel,
   disabled,
   accept,
-  locale,
+  locale: ownLocale,
   previewLabel,
   closeLabel,
-  attachLabel = 'Attach files',
-  sendLabel = 'Send message',
-  replyingLabel = (sender) => `Replying to ${sender}`,
-  removeQuoteLabel = 'Remove quote',
-  removeLabel = (file) => `Remove ${file.name}`,
+  attachLabel,
+  sendLabel,
+  replyingLabel,
+  removeQuoteLabel,
+  removeLabel,
   className,
   ...props
 }: MessageComposerProps) {
+  const locale = useLocale(ownLocale);
+  const texts = useTexts('MessageComposer', messageComposerTexts, {
+    mentionsLabel,
+    attachLabel,
+    sendLabel,
+    replyingLabel,
+    removeQuoteLabel,
+    removeLabel,
+  });
   const field = useComposerField(draft.text);
   const suggestions = useMessageMentions(
     field,
     disabled ? undefined : mentions,
-    mentionsLabel,
+    texts.mentionsLabel,
     draft.text,
     (text) => onChange({ ...draft, text }),
   );
@@ -118,11 +137,11 @@ export function MessageComposer({
       {draft.quote && (
         <div className="s2g-message-reply">
           <div id={quoteId} role="status">
-            <strong>{replyingLabel(draft.quote.sender)}</strong>
+            <strong>{texts.replyingLabel(draft.quote.sender)}</strong>
             <div dir="auto">{draft.quote.text}</div>
           </div>
           <IconButton
-            label={removeQuoteLabel}
+            label={texts.removeQuoteLabel}
             disabled={disabled}
             onClick={() => {
               field.current?.focus();
@@ -146,7 +165,7 @@ export function MessageComposer({
               closeLabel={closeLabel}
             />
             <IconButton
-              label={removeLabel(file, index)}
+              label={texts.removeLabel(file, index)}
               disabled={disabled}
               onClick={(event) => {
                 const row = event.currentTarget.parentElement!;
@@ -183,7 +202,7 @@ export function MessageComposer({
         />
         <IconButton
           ref={attach}
-          label={attachLabel}
+          label={texts.attachLabel}
           disabled={disabled}
           onClick={() => picker.current?.click()}
         >
@@ -218,7 +237,7 @@ export function MessageComposer({
         />
         {suggestions.list}
         <IconButton
-          label={sendLabel}
+          label={texts.sendLabel}
           variant="primary"
           disabled={!ready}
           aria-keyshortcuts="Control+Enter Meta+Enter"

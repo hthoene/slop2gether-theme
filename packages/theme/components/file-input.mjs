@@ -1,11 +1,14 @@
 export { formatFileSize } from './file-size.mjs';
 
+export const fileInputTexts = {
+  fileCountError: (count, limit) =>
+    `You selected ${count} files. Remove ${count - limit} to meet the limit of ${limit}.`,
+};
+
 export function getFileCountError(count, maxFiles, message) {
   if (!Number.isInteger(maxFiles) || maxFiles < 1 || count <= maxFiles) return '';
-  return (
-    message ||
-    `You selected ${count} files. Remove ${count - maxFiles} to meet the limit of ${maxFiles}.`
-  );
+  const text = message || fileInputTexts.fileCountError;
+  return typeof text === 'function' ? text(count, maxFiles) : text;
 }
 
 export function getDuplicateFileIndices(files) {

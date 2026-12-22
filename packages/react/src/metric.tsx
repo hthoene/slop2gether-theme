@@ -1,5 +1,10 @@
 import { forwardRef, type ReactElement } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const metricTexts = {
+  missingLabel: 'No data',
+};
 
 const symbols = { up: '↑', down: '↓', unchanged: '=' };
 
@@ -14,9 +19,10 @@ export type MetricProps = Omit<ControlProps<'dl'>, 'children'> & {
 };
 
 export const Metric = forwardRef<HTMLDListElement, MetricProps>(function Metric(
-  { label, value, missingLabel = 'No data', comparison, className, ...props },
+  { label, value, missingLabel, comparison, className, ...props },
   ref,
 ) {
+  const texts = useTexts('Metric', metricTexts, { missingLabel });
   const missing =
     value === null || value === '' || (typeof value === 'number' && !Number.isFinite(value));
 
@@ -25,7 +31,7 @@ export const Metric = forwardRef<HTMLDListElement, MetricProps>(function Metric(
       <dt>{label}</dt>
       <dd>
         <span className="s2g-metric-value" data-missing={missing || undefined}>
-          {missing ? missingLabel : value}
+          {missing ? texts.missingLabel : value}
         </span>
         {!missing && comparison && (
           <span className="s2g-metric-comparison">

@@ -1,5 +1,16 @@
 import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const hourlyForecastTexts = {
+  missing: '—',
+  time: 'Time',
+  rain: 'Rain',
+  temperature: 'Temp',
+  wind: 'Wind',
+  sunrise: 'Sunrise',
+  sunset: 'Sunset',
+};
 
 export type ForecastHour = {
   dateTime: string;
@@ -16,12 +27,11 @@ export type ForecastSunEvent = Pick<ForecastHour, 'dateTime' | 'time'> & {
 export type HourlyForecastProps = Omit<ControlProps<'div'>, 'children'> & {
   label: string;
   hours: readonly (ForecastHour | ForecastSunEvent)[];
-  labels?: Partial<
-    Record<'time' | 'rain' | 'temperature' | 'wind' | 'missing' | 'sunrise' | 'sunset', string>
-  >;
+  labels?: Partial<typeof hourlyForecastTexts>;
 };
 
 function RainChance({ chance, missing }: { chance: number | null; missing: string }) {
+  const { percent: format } = useNumbers();
   if (chance === null || !(chance >= 0 && chance <= 100)) return missing;
   const percent = `${chance}%`;
   return (
@@ -29,7 +39,7 @@ function RainChance({ chance, missing }: { chance: number | null; missing: strin
       <span aria-hidden="true">
         <span style={{ inlineSize: percent }} />
       </span>
-      {percent}
+      {format(chance)}
     </span>
   );
 }
@@ -39,7 +49,7 @@ function SunEvent({
   labels,
 }: {
   event: ForecastSunEvent['event'];
-  labels: HourlyForecastProps['labels'];
+  labels: typeof hourlyForecastTexts;
 }) {
   const rising = event === 'sunrise';
   return (
@@ -59,15 +69,16 @@ function SunEvent({
           <path d="M2 19h20M6 19a6 6 0 0 1 12 0M3 11l2 2m14 0 2-2" />
           <path d={rising ? 'M12 9V2m-3 3 3-3 3 3' : 'M12 2v7m-3-3 3 3 3-3'} />
         </svg>
-        {labels?.[event] ?? (rising ? 'Sunrise' : 'Sunset')}
+        {labels[event]}
       </span>
     </td>
   );
 }
 
 export const HourlyForecast = forwardRef<HTMLDivElement, HourlyForecastProps>(
-  function HourlyForecast({ label, hours, labels, className, ...props }, ref) {
-    const missing = labels?.missing ?? '—';
+  function HourlyForecast({ label, hours, labels: customLabels, className, ...props }, ref) {
+    const labels = useTexts('HourlyForecast', hourlyForecastTexts, customLabels);
+    const missing = labels.missing;
     if (!hours.length) return null;
     return (
       <div
@@ -81,10 +92,10 @@ export const HourlyForecast = forwardRef<HTMLDivElement, HourlyForecastProps>(
         <table aria-label={label}>
           <thead>
             <tr>
-              <th scope="col">{labels?.time ?? 'Time'}</th>
-              <th scope="col">{labels?.rain ?? 'Rain'}</th>
-              <th scope="col">{labels?.temperature ?? 'Temp'}</th>
-              <th scope="col">{labels?.wind ?? 'Wind'}</th>
+              <th scope="col">{labels.time}</th>
+              <th scope="col">{labels.rain}</th>
+              <th scope="col">{labels.temperature}</th>
+              <th scope="col">{labels.wind}</th>
             </tr>
           </thead>
           <tbody>

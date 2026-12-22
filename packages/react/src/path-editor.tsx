@@ -9,6 +9,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useNumbers, useTexts } from './language.js';
 import { formatPath, type PathPosition, type VectorPath } from './path-data.js';
 import { constrain, pathPoints } from './path-geometry.js';
 import {
@@ -46,17 +47,17 @@ export const pathEditorTexts = {
     'Click for a corner or drag for a curve. With the keyboard, move the crosshair with the arrow ' +
     'keys and press Enter. Backspace removes the last point, Escape finishes the path.',
   drawingArea: 'Drawing area',
-  corner: (index: number, total: number, x: number, y: number) =>
+  corner: (index: number, total: number, x: string, y: string) =>
     `Point ${index} of ${total}, corner, X ${x}, Y ${y}`,
-  smooth: (index: number, total: number, x: number, y: number) =>
+  smooth: (index: number, total: number, x: string, y: string) =>
     `Point ${index} of ${total}, smooth, X ${x}, Y ${y}`,
-  handleBefore: (index: number, x: number, y: number) =>
+  handleBefore: (index: number, x: string, y: string) =>
     `Curve handle before point ${index}, X ${x}, Y ${y}`,
-  handleAfter: (index: number, x: number, y: number) =>
+  handleAfter: (index: number, x: string, y: string) =>
     `Curve handle after point ${index}, X ${x}, Y ${y}`,
-  position: (x: number, y: number) => `X ${x}, Y ${y}`,
+  position: (x: string, y: string) => `X ${x}, Y ${y}`,
   selected: (count: number) => (count === 1 ? '1 point selected' : `${count} points selected`),
-  added: (count: number, x: number, y: number) => `Point ${count} added at X ${x}, Y ${y}`,
+  added: (count: number, x: string, y: string) => `Point ${count} added at X ${x}, Y ${y}`,
   inserted: 'Point added to the outline',
   removed: (count: number) => (count === 1 ? '1 point left' : `${count} points left`),
   closed: 'Path closed',
@@ -118,7 +119,9 @@ export const PathEditor = forwardRef<HTMLDivElement, PathEditorProps>(function P
   },
   ref,
 ) {
-  const texts = { ...pathEditorTexts, ...labels };
+  const texts = useTexts('PathEditor', pathEditorTexts, labels);
+  const { number } = useNumbers();
+  const write = (value: number) => number(roundPosition(value));
   const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => root.current!, []);
   const drag = useRef<Drag | null>(null);
@@ -182,7 +185,7 @@ export const PathEditor = forwardRef<HTMLDivElement, PathEditorProps>(function P
     const all = pathPoints(next);
     const point = all[chosen?.at(-1) ?? selection.at(-1) ?? 0];
     if (!point) return texts.removed(all.length);
-    const [x, y] = [roundPosition(point.x), roundPosition(point.y)];
+    const [x, y] = [write(point.x), write(point.y)];
     if (change === 'add') return texts.added(all.length, x, y);
     if (change === 'insert') return texts.inserted;
     if (change === 'remove') return texts.removed(all.length);
@@ -264,7 +267,7 @@ export const PathEditor = forwardRef<HTMLDivElement, PathEditorProps>(function P
       const [x, y] = arrows[event.key];
       const next = { x: start.x + x, y: start.y + y };
       setCross(next);
-      announce(texts.position(roundPosition(next.x), roundPosition(next.y)));
+      announce(texts.position(write(next.x), write(next.y)));
     } else if (event.key === 'Enter') {
       setCross(start);
       if (cross) commit(penGesture({ ...scene(), snap: free }, cross, false)(cross, event, false));
@@ -330,7 +333,7 @@ export const PathEditor = forwardRef<HTMLDivElement, PathEditorProps>(function P
         data-smooth={point.smooth || undefined}
         data-hover={(target?.type === 'point' && target.index === index) || undefined}
         aria-pressed={shown.selection.includes(index)}
-        aria-label={describePoint(index + 1, points.length, roundPosition(x), roundPosition(y))}
+        aria-label={describePoint(index + 1, points.length, write(x), write(y))}
         tabIndex={!pen && index === current ? 0 : -1}
         style={{ left: x, top: y }}
         onClick={(event) => {
@@ -421,8 +424,8 @@ export const PathEditor = forwardRef<HTMLDivElement, PathEditorProps>(function P
               data-index-of={index}
               aria-label={(side === 'in' ? texts.handleBefore : texts.handleAfter)(
                 index + 1,
-                roundPosition(x),
-                roundPosition(y),
+                write(x),
+                write(y),
               )}
               tabIndex={pen ? -1 : 0}
               style={{ left: x, top: y }}

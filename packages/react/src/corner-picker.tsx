@@ -1,6 +1,7 @@
 import { forwardRef, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
+import { useTexts } from './language.js';
 
 type Point = { x: number; y: number };
 export type PageCorners = readonly [Point, Point, Point, Point];
@@ -13,7 +14,7 @@ const directions = [
   { key: 'ArrowDown', name: 'down', x: 0, y: 1, angle: 90 },
 ] as const;
 
-const defaults = {
+export const cornerPickerTexts = {
   topLeft: 'Top left',
   topRight: 'Top right',
   bottomRight: 'Bottom right',
@@ -27,7 +28,7 @@ const defaults = {
 
 export type CornerPickerProps = Omit<ControlProps<'div'>, 'onChange' | 'role'> & {
   label: string;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof cornerPickerTexts>;
   children: ReactNode;
   value: PageCorners;
   onChange: (corners: PageCorners) => void;
@@ -60,7 +61,7 @@ export const CornerPicker = forwardRef<HTMLDivElement, CornerPickerProps>(functi
   { label, labels, children, value, onChange, className, ...props },
   ref,
 ) {
-  const names = { ...defaults, ...labels };
+  const names = useTexts('CornerPicker', cornerPickerTexts, labels);
   const [active, setActive] = useState(0);
   const [blocked, setBlocked] = useState<PageCorners>();
   const drag = useRef<{ id: number; x: number; y: number; start: Point } | null>(null);

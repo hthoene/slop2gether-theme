@@ -3,6 +3,7 @@ import { Checkbox } from './checkbox.js';
 import { classes, type ControlProps } from './control.js';
 import { SearchField } from './search-field.js';
 import { SegmentedControl } from './segmented-control.js';
+import { useTexts } from './language.js';
 
 export type MediaBrowserItem = {
   id: string;
@@ -13,12 +14,8 @@ export type MediaBrowserItem = {
   duration: string;
 };
 
-function summary(visible: number, selected: number, hidden: number) {
-  const count = visible === 1 ? '1 file' : `${visible} files`;
-  return `${count} · ${selected} selected` + (hidden ? ` (${hidden} hidden)` : '');
-}
-
-const defaults = {
+export const mediaBrowserTexts = {
+  label: 'Project media',
   search: 'Search files and metadata',
   clear: 'Clear search',
   view: 'Media view',
@@ -31,7 +28,11 @@ const defaults = {
   duration: 'Duration',
   empty: 'No project files',
   noMatches: 'No matches. Try another name or format.',
-  summary,
+  summary: (visible: number, selected: number, hidden: number) => {
+    const files = visible === 1 ? '1 file' : `${visible} files`;
+    const selection = hidden ? `${selected} selected (${hidden} hidden)` : `${selected} selected`;
+    return `${files} · ${selection}`;
+  },
 };
 
 export type MediaBrowserProps = Omit<ControlProps<'div'>, 'children' | 'role'> & {
@@ -39,7 +40,7 @@ export type MediaBrowserProps = Omit<ControlProps<'div'>, 'children' | 'role'> &
   selectedIds: readonly string[];
   onSelectionChange: (ids: string[]) => void;
   defaultView?: 'grid' | 'list';
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof mediaBrowserTexts>;
 };
 
 function ViewIcon({ list = false }: { list?: boolean }) {
@@ -63,7 +64,7 @@ function MediaTools({
   view,
   onViewChange,
 }: {
-  copy: typeof defaults;
+  copy: typeof mediaBrowserTexts;
   query: string;
   onSearch: (query: string) => void;
   view: string;
@@ -116,7 +117,7 @@ function MediaFiles({
 }: {
   files: readonly MediaBrowserItem[];
   view: string;
-  copy: typeof defaults;
+  copy: typeof mediaBrowserTexts;
   selected: ReadonlySet<string>;
   toggle: (files: readonly MediaBrowserItem[], include: boolean) => void;
 }) {
@@ -176,7 +177,7 @@ export const MediaBrowser = forwardRef<HTMLDivElement, MediaBrowserProps>(functi
   { items, selectedIds, onSelectionChange, defaultView = 'grid', labels, className, ...props },
   ref,
 ) {
-  const copy = { ...defaults, ...labels };
+  const copy = useTexts('MediaBrowser', mediaBrowserTexts, labels);
   const [query, setQuery] = useState('');
   const [view, setView] = useState<string>(defaultView);
   const words = query.toLowerCase().match(/\S+/g);
@@ -185,7 +186,7 @@ export const MediaBrowser = forwardRef<HTMLDivElement, MediaBrowserProps>(functi
 
   return (
     <div
-      aria-label="Project media"
+      aria-label={copy.label}
       {...props}
       ref={ref}
       role="group"

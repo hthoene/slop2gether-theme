@@ -2,6 +2,11 @@ import { Fragment, forwardRef, useCallback, useRef, useState } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
+import { useTexts } from './language.js';
+
+export const toastTexts = {
+  dismissLabel: 'Dismiss message',
+};
 
 export type ToastProps = Omit<ControlProps<'div'>, 'children'> & {
   open: boolean;
@@ -152,6 +157,7 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
   { open, messageKey, onDismiss, dismissLabel, dismissAll, action, children, className, ...props },
   ref,
 ) {
+  const texts = useTexts('Toast', toastTexts, { dismissLabel });
   return (
     <div
       {...props}
@@ -171,7 +177,7 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
         locked={props['aria-disabled'] === true || props['aria-disabled'] === 'true'}
         action={action}
         onDismiss={onDismiss}
-        dismissLabel={dismissLabel ?? 'Dismiss message'}
+        dismissLabel={texts.dismissLabel}
         dismissAll={dismissAll}
       />
     </div>

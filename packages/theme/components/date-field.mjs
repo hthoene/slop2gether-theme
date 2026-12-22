@@ -2,11 +2,22 @@ import {
   calendarMonth,
   calendarRangeDays,
   calendarRangePart,
-  formatDayCount,
+  calendarTexts,
   localCalendarDate,
 } from './calendar.mjs';
 import { connectCalendarNavigation } from './calendar-navigation.mjs';
+import { findLocale, findTexts } from './language.mjs';
 import { connectPopover } from './popover.mjs';
+
+export const dateFieldTexts = {
+  pickerLabel: (field) => `Open calendar for ${field}`,
+  closeLabel: 'Close calendar',
+  invalidFormat: 'Enter a valid date in YYYY-MM-DD format.',
+  min: (min) => `Choose a date on or after ${min}.`,
+  max: (max) => `Choose a date on or before ${max}.`,
+  step: (days, base) => `Choose a date in steps of ${days} days from ${base}.`,
+  unavailable: 'This date is unavailable. Choose another date.',
+};
 
 const fieldRules = new WeakMap();
 
@@ -17,6 +28,7 @@ export function isCalendarDate(value) {
 }
 
 function dateConstraints(input, messages) {
+  const texts = findTexts(input, 'DateField', dateFieldTexts);
   const min = isCalendarDate(input.min) ? input.min : undefined;
   const max = isCalendarDate(input.max) ? input.max : undefined;
   const base = min ?? (isCalendarDate(input.defaultValue) ? input.defaultValue : '1970-01-01');
@@ -24,20 +36,17 @@ function dateConstraints(input, messages) {
   function error(date) {
     if (!date) return '';
     if (!isCalendarDate(date)) {
-      return messages?.invalidFormat?.trim() || 'Enter a valid date in YYYY-MM-DD format.';
+      return messages?.invalidFormat?.trim() || texts.invalidFormat;
     }
     if (min && date < min) {
-      return messages?.min?.(min)?.trim() || `Choose a date on or after ${min}.`;
+      return messages?.min?.(min)?.trim() || texts.min(min);
     }
     if (max && date > max) {
-      return messages?.max?.(max)?.trim() || `Choose a date on or before ${max}.`;
+      return messages?.max?.(max)?.trim() || texts.max(max);
     }
     const days = (Date.parse(date) - Date.parse(base)) / 86400000;
     if (step > 0 && days % step !== 0) {
-      return (
-        messages?.step?.(step, base)?.trim() ||
-        `Choose a date in steps of ${step} days from ${base}.`
-      );
+      return messages?.step?.(step, base)?.trim() || texts.step(step, base);
     }
     return '';
   }
@@ -58,7 +67,7 @@ export function getDateLimits(
       return (
         disabledReason?.(date)?.trim() ||
         messages?.unavailable?.trim() ||
-        'This date is unavailable. Choose another date.'
+        findTexts(input, 'DateField', dateFieldTexts).unavailable
       );
     }
     return '';
@@ -132,7 +141,7 @@ function showConflict(button, message) {
   };
 }
 
-function previewDetails(date, options, error) {
+function previewDetails(date, options, error, output) {
   const { getRangePreview, dayCount, rangeConflict, disabledReason, rangeLimitMessages } = options;
   const candidate = date && getRangePreview(date);
   if (!candidate) return {};
@@ -145,7 +154,10 @@ function previewDetails(date, options, error) {
   const range = validRange(date, candidate, error);
   if (!range) return {};
   if (candidate.limit) return { conflict: rangeLimitMessages?.[candidate.limit]?.trim() };
-  const format = typeof dayCount === 'function' ? dayCount : formatDayCount;
+  const format =
+    typeof dayCount === 'function'
+      ? dayCount
+      : findTexts(output, 'Calendar', calendarTexts).dayCount;
   const days = dayCount ? calendarRangeDays(range) : undefined;
   return { range, count: days === undefined ? '' : format(days, true) };
 }
@@ -159,7 +171,7 @@ function connectDayFeedback({ cells, reasons, preview }, options, error, output)
     for (const [day, hint] of reasons) hint.dataset.active = String(day === date);
     if (!preview) return;
     clearConflict?.();
-    const { range, count, conflict } = previewDetails(date, options, error);
+    const { range, count, conflict } = previewDetails(date, options, error, output);
     if (output) output.textContent = conflict || count || '';
     clearConflict = conflict
       ? showConflict(cells.get(date).firstElementChild, conflict)
@@ -223,7 +235,10 @@ function dayGrid(input, panel, month, browse, options, range) {
   if (range) table.ariaMultiSelectable = 'true';
   const header = table.createTHead().insertRow();
   if (month.weekNumbers) {
-    const heading = addHeading(header, 'col', { text: 'W', label: month.weekNumbers.label });
+    const heading = addHeading(header, 'col', {
+      text: options.weekHeading || findTexts(input, 'Calendar', calendarTexts).weekHeading,
+      label: month.weekNumbers.label,
+    });
     heading.dataset.weekNumber = '';
   }
   for (const day of month.weekdays) addHeading(header, 'col', day);
@@ -312,8 +327,14 @@ function renderCalendar(input, panel, calendarOptions = {}) {
   const { min, max, error } = getDateLimits(input);
   const range = validRange(input.value, calendarOptions.getRange?.(), error);
   if (range) calendar.prepend(rangeSummary(input, range));
-  const options = { min, max, locale: input.lang || undefined, weekStartsOn, showWeekNumbers };
-  calendar.lang = input.lang || new Intl.DateTimeFormat().resolvedOptions().locale;
+  const options = {
+    min,
+    max,
+    locale: input.lang || findLocale(input),
+    weekStartsOn,
+    showWeekNumbers,
+  };
+  calendar.lang = new Intl.DateTimeFormat(options.locale).resolvedOptions().locale;
 
   function browse(cursor, focus) {
     const month = calendarMonth(cursor, options);
@@ -349,8 +370,10 @@ function renderCalendar(input, panel, calendarOptions = {}) {
 }
 
 function createPicker(input, pickerLabel, closeLabel) {
-  const name = input.labels[0]?.textContent.trim() || input.ariaLabel || 'Date';
-  const label = pickerLabel ?? `Open calendar for ${name}`;
+  const name = input.labels[0]?.textContent.trim() || input.ariaLabel || '';
+  const texts = findTexts(input, 'DateField', dateFieldTexts);
+  const describe = pickerLabel ?? texts.pickerLabel;
+  const label = typeof describe === 'function' ? describe(name) : describe;
   const doc = input.ownerDocument;
   const trigger = doc.createElement('button');
   const panel = doc.createElement('div');
@@ -380,7 +403,7 @@ function createPicker(input, pickerLabel, closeLabel) {
     </div>`;
   panel.querySelector('strong').textContent = name;
   const close = panel.querySelector('button');
-  close.ariaLabel = closeLabel?.trim() || 'Close calendar';
+  close.ariaLabel = closeLabel?.trim() || texts.closeLabel;
   close.onclick = () => panel.hidePopover();
   trigger.popoverTargetElement = panel;
   input.after(trigger, panel);

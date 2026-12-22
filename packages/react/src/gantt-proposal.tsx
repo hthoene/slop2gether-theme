@@ -1,22 +1,14 @@
 import { useId } from 'react';
 import { Button } from './button.js';
-import type { GanttChartItem } from './gantt-chart.js';
+import type { GanttChartItem, ganttChartTexts } from './gantt-chart.js';
 import { day, type Task } from './gantt-dependencies.js';
-
-export const proposalLabels = {
-  affected: 'Affected work',
-  current: 'Current dates',
-  proposed: 'Proposed dates',
-  apply: 'Apply all changes',
-  blocked: 'Cannot apply changes. Dates extend beyond the chart to',
-};
 
 type ProposalProps = {
   tasks: Task[];
   end: number;
   dragging: boolean;
   range: (start: number, duration: number) => string;
-  labels: typeof proposalLabels;
+  labels: typeof ganttChartTexts;
   apply: (items: GanttChartItem[]) => void;
 };
 
@@ -67,7 +59,7 @@ export function GanttProposal({ tasks, end, dragging, range, labels, apply }: Pr
       </table>
       {blocked && (
         <span id={message} role="status">
-          {labels.blocked} {range(last, 0)}
+          {labels.detail(labels.blocked, range(last, 0))}
         </span>
       )}
       <Button

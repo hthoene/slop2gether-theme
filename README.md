@@ -65,9 +65,10 @@ with Node.js 24.x (24.15 or later) and npm.
 ```sh
 npm ci --ignore-scripts
 npm --prefix examples/gallery run build
+npm --prefix examples/gallery start
 ```
 
-Open `examples/gallery/dist/index.html` and choose **Templates**. Try a narrow width, switch
+Open the printed address and choose **Templates**. Try a narrow width, switch
 modes or open **Code examples** to copy a template. The [gallery guide](examples/gallery/README.md)
 lists the files to keep together and the sample data to replace.
 

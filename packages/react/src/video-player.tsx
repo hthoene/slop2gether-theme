@@ -5,6 +5,7 @@ import {
 } from '@slop2gether/theme/components/video-player.mjs';
 import { classes, type ControlProps } from './control.js';
 import { textKey } from './text-key.js';
+import { useLocale, useTexts } from './language.js';
 
 export const videoPlayerTexts = defaultTexts;
 
@@ -27,11 +28,12 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
 ) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const texts = { ...videoPlayerTexts, ...labels };
+  const texts = useTexts('VideoPlayer', videoPlayerTexts, labels);
+  const lang = useLocale(props.lang);
   useImperativeHandle(ref, () => video.current!, []);
   useClientLayoutEffect(
     () => connectVideoPlayer(root.current!, { silent, labels: texts }),
-    [silent, textKey(texts)],
+    [silent, lang, textKey(texts)],
   );
 
   return (
@@ -42,6 +44,7 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
       tabIndex={-1}
       className={classes('s2g-video-player', className)}
       style={style}
+      lang={lang}
     >
       <video playsInline {...props} ref={video} aria-label={label} preload={preload} controls />
     </div>

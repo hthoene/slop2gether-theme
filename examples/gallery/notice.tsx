@@ -1,13 +1,11 @@
 import { useRef, useState } from 'react';
-import {
-  Button,
-  FormField,
-  Notice,
-  SegmentedControl,
-  Stack,
-  Switch,
-  TextField,
-} from '@slop2gether/react';
+import { Button } from '@slop2gether/react/button';
+import { FormField } from '@slop2gether/react/form-field';
+import { Notice } from '@slop2gether/react/notice';
+import { SegmentedControl } from '@slop2gether/react/segmented-control';
+import { Stack } from '@slop2gether/react/stack';
+import { Switch } from '@slop2gether/react/switch';
+import { TextField } from '@slop2gether/react/text-field';
 
 const notices = [
   {

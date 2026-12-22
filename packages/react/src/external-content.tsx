@@ -1,14 +1,15 @@
 import { forwardRef, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
 
-const defaults = {
+export const externalContentTexts = {
   source: (provider: string) => `External content from ${provider}`,
   once: 'Load once',
   always: (provider: string) => `Always load from ${provider}`,
 };
 
-export type ExternalContentLabels = typeof defaults;
+export type ExternalContentLabels = typeof externalContentTexts;
 
 export type ExternalContentProps = Omit<ControlProps<'div'>, 'aria-label' | 'title'> & {
   label: string;
@@ -39,7 +40,7 @@ export const ExternalContent = forwardRef<HTMLDivElement, ExternalContentProps>(
     const [loaded, setLoaded] = useState(allowed);
     const [previous, setPrevious] = useState(allowed);
     const [asked, setAsked] = useState(!allowed);
-    const labels = { ...defaults, ...customLabels };
+    const labels = useTexts('ExternalContent', externalContentTexts, customLabels);
 
     useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
     if (allowed !== previous) {

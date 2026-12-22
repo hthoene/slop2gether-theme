@@ -1,4 +1,7 @@
+import { findTexts } from './language.mjs';
 import { connectPopover } from './popover.mjs';
+
+export const footnotesTexts = { notes: 'Go to notes' };
 
 function createPanel(reference, note, label) {
   const doc = note.ownerDocument;
@@ -38,7 +41,8 @@ export function connectFootnotes(notes) {
   }
 
   function show(reference, note) {
-    const panel = createPanel(reference, note, notes.dataset.linkLabel ?? 'Go to notes');
+    const label = notes.dataset.linkLabel ?? findTexts(notes, 'Footnotes', footnotesTexts).notes;
+    const panel = createPanel(reference, note, label);
     // Follow the reference so reading and Tab continue from the same place.
     reference.after(panel);
     const disconnect = connectPopover(reference, panel);

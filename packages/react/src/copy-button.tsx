@@ -1,5 +1,12 @@
 import { forwardRef, useEffect, useId, useState } from 'react';
 import { Button, type ButtonProps } from './button.js';
+import { useTexts } from './language.js';
+
+export const copyButtonTexts = {
+  successMessage: 'Copied',
+  errorMessage: 'Copy failed. Copy manually.',
+  children: 'Copy',
+};
 
 export type CopyButtonProps = Omit<ButtonProps, 'type' | 'loading'> & {
   text: string;
@@ -39,17 +46,10 @@ function useCopy(text: string, successDurationMs = 0) {
 }
 
 export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(function CopyButton(
-  {
-    text,
-    successMessage = 'Copied',
-    successDurationMs,
-    errorMessage = 'Copy failed. Copy manually.',
-    children = 'Copy',
-    onClick,
-    ...props
-  },
+  { text, successMessage, successDurationMs, errorMessage, children, onClick, ...props },
   ref,
 ) {
+  const texts = useTexts('CopyButton', copyButtonTexts, { successMessage, errorMessage, children });
   const statusId = useId();
   const { state, pending, copy } = useCopy(text, successDurationMs);
   const ariaDisabled = pending || props['aria-disabled'];
@@ -70,19 +70,19 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(functio
           if (!event.defaultPrevented) void copy();
         }}
       >
-        {children}
+        {texts.children}
       </Button>
       <span
         id={statusId}
         role="status"
         aria-atomic="true"
         data-state={state}
-        data-success={successMessage}
-        data-error={errorMessage}
+        data-success={texts.successMessage}
+        data-error={texts.errorMessage}
       >
         <span>
-          {state === 'success' && successMessage}
-          {state === 'error' && errorMessage}
+          {state === 'success' && texts.successMessage}
+          {state === 'error' && texts.errorMessage}
         </span>
       </span>
     </span>

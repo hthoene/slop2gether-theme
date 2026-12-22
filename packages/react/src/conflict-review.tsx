@@ -3,8 +3,9 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Radio } from './radio.js';
 import { sharedLines } from './text-alignment.js';
+import { useTexts } from './language.js';
 
-const defaults = {
+export const conflictReviewTexts = {
   whole: 'Whole record',
   useAll: 'Use all of it',
   keep: 'Keep the record',
@@ -46,7 +47,7 @@ export type ConflictReviewProps = Omit<ControlProps<'div'>, 'children'> & {
   choices: ConflictChoices;
   onChoicesChange: (choices: ConflictChoices) => void;
   onApply: () => void;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof conflictReviewTexts>;
 };
 
 type Side = 'mine' | 'theirs';
@@ -212,7 +213,7 @@ export const ConflictReview = forwardRef<HTMLDivElement, ConflictReviewProps>(
     },
     ref,
   ) {
-    const copy = { ...defaults, ...labels };
+    const copy = useTexts('ConflictReview', conflictReviewTexts, labels);
     const id = useId();
     const rows = useRef<HTMLDivElement>(null);
     const [missing, setMissing] = useState<string>();

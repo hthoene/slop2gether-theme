@@ -8,6 +8,15 @@ import {
   type ReactionOption,
 } from './message-reactions.js';
 import type { MessageQuote } from './message-composer.js';
+import { useTexts } from './language.js';
+
+export const messageHistoryTexts = {
+  quoteLabel: ({ sender, text }: MessageQuote) => `Show original message from ${sender}: ${text}`,
+  replyLabel: ({ sender }: HistoryMessage) => `Reply to ${sender}`,
+  unreadLabel: (count: number) => `${count} unread`,
+  firstUnreadLabel: 'Jump to first unread message',
+  latestLabel: 'Latest',
+};
 
 export type HistoryMessage = {
   reactions?: readonly MessageReaction[];
@@ -145,8 +154,9 @@ function useUnread(messages: readonly HistoryMessage[], initial?: string, highli
 function MessageBody({
   item,
   onQuoteClick,
-  quoteLabel = ({ sender, text }) => `Show original message from ${sender}: ${text}`,
+  quoteLabel,
 }: Pick<MessageHistoryProps, 'onQuoteClick' | 'quoteLabel'> & { item: HistoryMessage }) {
+  const texts = useTexts('MessageHistory', messageHistoryTexts, { quoteLabel });
   const { quote, content } = item;
   const preview = quote && (
     <>
@@ -163,7 +173,7 @@ function MessageBody({
           <button
             type="button"
             className="s2g-message-quote"
-            aria-label={quoteLabel(quote)}
+            aria-label={texts.quoteLabel(quote)}
             onClick={() => onQuoteClick(quote.id)}
           >
             {preview}
@@ -182,7 +192,7 @@ function Message({
   highlighted,
   reactions,
   onReply,
-  replyLabel = ({ sender }) => `Reply to ${sender}`,
+  replyLabel,
   ...quoteProps
 }: Pick<
   MessageHistoryProps,
@@ -192,8 +202,9 @@ function Message({
   divider?: string;
   highlighted: boolean;
 }) {
+  const texts = useTexts('MessageHistory', messageHistoryTexts, { replyLabel });
   const body = <MessageBody item={item} {...quoteProps} />;
-  const label = onReply ? replyLabel(item) : '';
+  const label = onReply ? texts.replyLabel(item) : '';
   return (
     <li tabIndex={-1} data-outgoing={item.outgoing} aria-current={highlighted || undefined}>
       {divider && <div className="s2g-message-divider">{divider}</div>}
@@ -250,9 +261,9 @@ export function MessageHistory({
   messages,
   initialFirstUnreadId,
   highlightedId,
-  unreadLabel = (count) => `${count} unread`,
-  firstUnreadLabel = 'Jump to first unread message',
-  latestLabel = 'Latest',
+  unreadLabel,
+  firstUnreadLabel,
+  latestLabel,
   reactions,
   onReply,
   replyLabel,
@@ -261,6 +272,11 @@ export function MessageHistory({
   className,
   ...props
 }: MessageHistoryProps) {
+  const texts = useTexts('MessageHistory', messageHistoryTexts, {
+    unreadLabel,
+    firstUnreadLabel,
+    latestLabel,
+  });
   const { viewport, following, jump, track, first, count } = useUnread(
     messages,
     initialFirstUnreadId,
@@ -288,7 +304,7 @@ export function MessageHistory({
               onQuoteClick={onQuoteClick && showQuote}
               quoteLabel={quoteLabel}
               highlighted={item.id === highlightedId}
-              divider={index === first ? unreadLabel(count) : undefined}
+              divider={index === first ? texts.unreadLabel(count) : undefined}
             />
           ))}
         </ol>
@@ -298,12 +314,12 @@ export function MessageHistory({
           {count > 0 && (
             <Button
               onClick={() => jump(first)}
-              aria-label={`${unreadLabel(count)}, ${firstUnreadLabel}`}
+              aria-label={`${texts.unreadLabel(count)}, ${texts.firstUnreadLabel}`}
             >
-              {unreadLabel(count)}
+              {texts.unreadLabel(count)}
             </Button>
           )}
-          <Latest label={latestLabel} onClick={() => jump()} />
+          <Latest label={texts.latestLabel} onClick={() => jump()} />
         </div>
       )}
     </div>

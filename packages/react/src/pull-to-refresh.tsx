@@ -1,8 +1,9 @@
 import { forwardRef, useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
 
-const defaults = {
+export const pullToRefreshTexts = {
   idle: 'Pull down to refresh',
   pulling: 'Keep pulling',
   ready: 'Release to refresh',
@@ -17,7 +18,7 @@ export type PullToRefreshProps = ControlProps<'div'> & {
   label: string;
   onRefresh: () => Promise<void>;
   threshold?: number;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof pullToRefreshTexts>;
 };
 
 type Pull = { x: number; y: number; id: number; ready: boolean };
@@ -98,7 +99,7 @@ type Result = 'idle' | 'refreshing' | 'success' | 'error';
 type RefreshBarProps = {
   state: Result | 'pulling' | 'ready';
   progress: number;
-  messages: typeof defaults;
+  messages: typeof pullToRefreshTexts;
   refresh: () => void;
 };
 
@@ -147,7 +148,7 @@ export const PullToRefresh = forwardRef<HTMLDivElement, PullToRefreshProps>(func
   { label, labels, threshold, onRefresh, children, className, ...props },
   ref,
 ) {
-  const messages = { ...defaults, ...labels };
+  const messages = useTexts('PullToRefresh', pullToRefreshTexts, labels);
   const [result, setResult] = useState<Result>('idle');
   const pending = useRef(false);
   const busy = result === 'refreshing';

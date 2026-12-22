@@ -4,6 +4,7 @@ import {
   connectTimeField,
   isSameTime,
   isTimeAvailable,
+  timeFieldTexts as themeTexts,
   validateTime,
   type TimePickerLabels as PickerText,
   type TimeValidationMessages,
@@ -11,6 +12,13 @@ import {
 import { Button } from './button.js';
 import { classes, isTextReadOnly, type ControlProps } from './control.js';
 import { FieldActions } from './field-actions.js';
+import { useTexts } from './language.js';
+
+export const timeFieldTexts = {
+  ...themeTexts,
+  pickerLabel: 'Choose time',
+  placeholder: 'HH:MM',
+};
 
 export type { TimeValidationMessages } from '@slop2gether/theme/components/time-field.mjs';
 
@@ -63,7 +71,7 @@ function useTimeField(field: TimeFieldProps) {
   const {
     presets,
     clearLabel,
-    pickerLabel = 'Choose time',
+    pickerLabel,
     pickerLabels,
     getEmptyPickerTime,
     getPickerPreview,
@@ -78,8 +86,12 @@ function useTimeField(field: TimeFieldProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const pickerCallbacks = useRef({ getEmptyPickerTime, getPickerPreview, disabledReason });
-  const labels = useLatestFields(pickerLabels);
-  const messages = useLatestFields(validationMessages);
+  const texts = useTexts('TimeField', timeFieldTexts, {
+    ...pickerLabels,
+    ...validationMessages,
+    pickerLabel,
+  });
+  const labels = useLatestFields(texts);
   const hasPreview = Boolean(getPickerPreview);
   const hasReasons = Boolean(disabledReason);
   useEffect(() => {
@@ -99,7 +111,7 @@ function useTimeField(field: TimeFieldProps) {
       picker,
       track ? setDraft : undefined,
       labels.current,
-      messages.current,
+      labels.current,
       () => pickerCallbacks.current.getEmptyPickerTime?.(),
       hasPreview ? (time) => pickerCallbacks.current.getPickerPreview?.(time) ?? '' : undefined,
       hasReasons ? (block) => pickerCallbacks.current.disabledReason?.(block) : undefined,
@@ -117,12 +129,8 @@ function useTimeField(field: TimeFieldProps) {
     track,
     hasPreview,
     labels,
-    messages,
   ]);
-  useEffect(
-    () => validateTime(input.current!),
-    [value, validationError, validationMessages, disabledReason],
-  );
+  useEffect(() => validateTime(input.current!));
 
   function choose(value: string) {
     if (panel.current!.matches(':popover-open')) panel.current!.hidePopover();
@@ -149,19 +157,19 @@ function useTimeField(field: TimeFieldProps) {
       isEqual={isSameTime}
     />
   );
-  return { input, panel, trigger, inputProps, pickerLabel, actions };
+  return { input, panel, trigger, inputProps, texts, actions };
 }
 
 export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
   function TimeField(field, ref) {
     const id = useId();
-    const { input, panel, trigger, inputProps, pickerLabel, actions } = useTimeField(field);
+    const { input, panel, trigger, inputProps, texts, actions } = useTimeField(field);
     useImperativeHandle(ref, () => input.current!, []);
 
     return (
       <div className="s2g-time-control">
         <input
-          placeholder="HH:MM"
+          placeholder={texts.placeholder}
           autoComplete="off"
           {...inputProps}
           ref={input}
@@ -174,8 +182,8 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
           lang={field.pickerLabels?.lang}
           dir={field.pickerLabels?.dir}
           id={id + '-trigger'}
-          aria-label={pickerLabel}
-          title={pickerLabel}
+          aria-label={texts.pickerLabel}
+          title={texts.pickerLabel}
           popoverTarget={id}
           disabled={inputProps.disabled || inputProps.readOnly}
         >

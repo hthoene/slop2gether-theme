@@ -1,5 +1,10 @@
 import { forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const mobileAppBarTexts = {
+  clearLabel: 'Clear selection',
+};
 
 type Back = { label: string } & (
   { href: string; onClick?: never } | { href?: never; onClick: () => void }
@@ -19,6 +24,7 @@ export type MobileAppBarProps = Omit<ControlProps<'header'>, 'children'> & {
 };
 
 function Navigation({ back, selection }: Pick<MobileAppBarProps, 'back' | 'selection'>) {
+  const texts = useTexts('MobileAppBar', mobileAppBarTexts);
   if (!selection && !back) return null;
   const icon = (
     <svg
@@ -43,7 +49,7 @@ function Navigation({ back, selection }: Pick<MobileAppBarProps, 'back' | 'selec
   return (
     <button
       type="button"
-      aria-label={selection ? (selection.clearLabel ?? 'Clear selection') : back?.label}
+      aria-label={selection ? (selection.clearLabel ?? texts.clearLabel) : back?.label}
       onClick={selection?.onClear ?? back?.onClick}
     >
       {icon}

@@ -94,7 +94,7 @@ function HarbourReports() {
 ```
 
 - Store unique `weekdays` from Sunday (0) through Saturday (6). Display order starts on
-  Monday. Set `weekStartsOn` and `lang` (default `en-GB`) for the buttons and calendar.
+  Monday. Set `weekStartsOn` and `lang` (from `LanguageProvider`, else `en-GB`) for the buttons and calendar.
   Localize `untilLabel`, `pickerLabel`, `emptyDaysError`, `emptyDateError` and `validationMessages`.
 - Tab visits each day and the end date. Space, Enter, click or tap toggles a day.
   Use `--s2g-weekly-day-width` for the minimum button width. Days wrap together with their labels.

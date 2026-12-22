@@ -148,4 +148,5 @@ export async function bundle(directory, options, extraNotices = []) {
   const sections = bundleNotices(directory, metafile);
   copyFileSync(join(themeRoot, 'fonts/OFL.txt'), join(dist, 'OFL.txt'));
   writeNotices(dist, [...sections, ...extraNotices]);
+  return metafile;
 }

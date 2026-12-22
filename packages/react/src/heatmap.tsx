@@ -1,6 +1,12 @@
 import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { DataTable } from './data-table.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const heatmapTexts = {
+  closedLabel: 'Closed',
+  missingLabel: 'No reading',
+};
 
 type Band = { from: number; label: string };
 export type HeatmapRow = { label: string; values: readonly (number | null | 'closed')[] };
@@ -20,8 +26,8 @@ function renderRows(
     rows,
     columns,
     scale,
-    format = String,
-  }: Pick<HeatmapProps, 'rows' | 'columns' | 'scale' | 'format'>,
+    format,
+  }: Pick<HeatmapProps, 'rows' | 'columns' | 'scale'> & { format: (value: number) => string },
   closedLabel: string,
   missingLabel: string,
 ) {
@@ -68,15 +74,17 @@ export const Heatmap = forwardRef<HTMLDivElement, HeatmapProps>(function Heatmap
     rows,
     scale,
     format,
-    closedLabel = 'Closed',
-    missingLabel = 'No reading',
+    closedLabel,
+    missingLabel,
     className,
     ...props
   } = input;
+  const texts = useTexts('Heatmap', heatmapTexts, { closedLabel, missingLabel });
+  const { number } = useNumbers();
   const { body, hasClosed, hasMissing } = renderRows(
-    { rows, columns, scale, format },
-    closedLabel,
-    missingLabel,
+    { rows, columns, scale, format: format ?? ((value) => number(value)) },
+    texts.closedLabel,
+    texts.missingLabel,
   );
 
   return (
@@ -100,8 +108,8 @@ export const Heatmap = forwardRef<HTMLDivElement, HeatmapProps>(function Heatmap
             {label}
           </li>
         ))}
-        {hasClosed && <li>× {closedLabel}</li>}
-        {hasMissing && <li>— {missingLabel}</li>}
+        {hasClosed && <li>× {texts.closedLabel}</li>}
+        {hasMissing && <li>— {texts.missingLabel}</li>}
       </ul>
     </div>
   );

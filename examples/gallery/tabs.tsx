@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { Button, DateField, FormField, Switch, Tabs, TextField } from '@slop2gether/react';
+import { Button } from '@slop2gether/react/button';
+import { DateField } from '@slop2gether/react/date-field';
+import { FormField } from '@slop2gether/react/form-field';
+import { Switch } from '@slop2gether/react/switch';
+import { Tabs } from '@slop2gether/react/tabs';
+import { TextField } from '@slop2gether/react/text-field';
 
 const languages = [
   { language: 'English', count: 128, subject: 'June newsletter' },

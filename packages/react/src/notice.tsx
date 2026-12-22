@@ -1,6 +1,11 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
+import { useTexts } from './language.js';
+
+export const noticeTexts = {
+  dismissLabel: (label: string) => `Dismiss ${label}`,
+};
 
 export type NoticeProps = Omit<ComponentPropsWithoutRef<'div'>, 'style'> &
   Pick<ControlProps<'button'>, 'style'> & {
@@ -24,6 +29,7 @@ export const Notice = forwardRef<HTMLDivElement, NoticeProps>(function Notice(
   },
   ref,
 ) {
+  const texts = useTexts('Notice', noticeTexts);
   const title = <strong className="s2g-notice-label">{label}</strong>;
   return (
     <div
@@ -38,7 +44,7 @@ export const Notice = forwardRef<HTMLDivElement, NoticeProps>(function Notice(
           {title}
           <IconButton
             type="button"
-            label={dismissLabel?.trim() || `Dismiss ${label}`}
+            label={dismissLabel?.trim() || texts.dismissLabel(label)}
             aria-disabled={props['aria-disabled']}
             onClick={() => onDismiss()}
           >

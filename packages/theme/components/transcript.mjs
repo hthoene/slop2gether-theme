@@ -1,4 +1,5 @@
 import { createHighlightMatcher } from './highlight.mjs';
+import { findTexts } from './language.mjs';
 import { mediaClock } from './media-clock.mjs';
 
 export const transcriptTexts = {
@@ -203,7 +204,7 @@ function connectRows(region, media, labels, { rows, onJump, signal }) {
 }
 
 export function connectTranscript(root, media, { labels: custom, follow = true } = {}) {
-  const labels = { ...transcriptTexts, ...custom };
+  const labels = { ...findTexts(root, 'Transcript', transcriptTexts), ...custom };
   const doc = root.ownerDocument;
   const win = doc.defaultView;
   const events = new win.AbortController();

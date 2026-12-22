@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { Button, Divider, Progress, Stack } from '@slop2gether/react';
+import { Button } from '@slop2gether/react/button';
+import { Divider } from '@slop2gether/react/divider';
+import { Progress } from '@slop2gether/react/progress';
+import { Stack } from '@slop2gether/react/stack';
 
 export function ProgressDemo() {
   const [files, setFiles] = useState(6);

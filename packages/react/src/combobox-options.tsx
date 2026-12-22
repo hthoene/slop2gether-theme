@@ -1,6 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 import { Highlight } from './highlight.js';
+import { useTexts } from './language.js';
+
+export const comboboxOptionsTexts = {
+  listLabel: 'Options',
+  unavailableLabel: 'Unavailable',
+  minQueryMessage: (length: number) => `Type at least ${length} characters to search.`,
+  loadingMessage: 'Loading suggestions…',
+  errorMessage: 'Could not load suggestions.',
+  retryLabel: 'Retry',
+  emptyMessage: 'No matches. Try a different search.',
+};
 
 export type ComboboxOption = {
   value: string;
@@ -169,12 +180,8 @@ type ResultOptionsProps = {
   choose: (option: ComboboxOption) => void;
 };
 
-export function ResultOptions({
-  results,
-  listId,
-  unavailableLabel = 'Unavailable',
-  choose,
-}: ResultOptionsProps) {
+export function ResultOptions({ results, listId, unavailableLabel, choose }: ResultOptionsProps) {
+  const texts = useTexts('ComboboxOptions', comboboxOptionsTexts, { unavailableLabel });
   const query = results.terms ?? results.query;
   function highlight(text: string) {
     return query ? (
@@ -209,7 +216,7 @@ export function ResultOptions({
           </span>
           {option.disabled && (
             <small id={reasonId} aria-hidden={!reason}>
-              {reason && results.terms ? highlight(reason) : reason || unavailableLabel}
+              {reason && results.terms ? highlight(reason) : reason || texts.unavailableLabel}
             </small>
           )}
         </div>
@@ -237,13 +244,26 @@ export type ResultLabels = {
   formatResults?: (total: number, available: number) => string;
 };
 
-export function resultMessage(results: Suggestions | undefined, labels: ResultLabels) {
+export function useResultTexts({ minQueryLength }: ComboboxSource, own: ResultLabels) {
+  const texts = useTexts('ComboboxOptions', comboboxOptionsTexts, own);
+  const { minQueryMessage } = texts;
+  return {
+    ...texts,
+    formatResults: own.formatResults,
+    minQueryMessage:
+      typeof minQueryMessage === 'string' ? minQueryMessage : minQueryMessage(minQueryLength ?? 0),
+  };
+}
+
+type ResultTexts = ReturnType<typeof useResultTexts>;
+
+export function resultMessage(results: Suggestions | undefined, labels: ResultTexts) {
   if (!results) return null;
   if (results.state === 'too-short') return labels.minQueryMessage;
-  if (results.state === 'loading') return labels.loadingMessage ?? 'Loading suggestions…';
-  if (results.state === 'error') return labels.errorMessage ?? 'Could not load suggestions.';
+  if (results.state === 'loading') return labels.loadingMessage;
+  if (results.state === 'error') return labels.errorMessage;
   const { matches } = results;
-  if (!matches.length) return labels.emptyMessage ?? 'No matches. Try a different search.';
+  if (!matches.length) return labels.emptyMessage;
   return labels.formatResults?.(
     matches.length,
     matches.reduce((count, option) => (option.disabled ? count : count + 1), 0),

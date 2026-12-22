@@ -12,6 +12,19 @@ import { Highlight } from './highlight.js';
 import { SearchField } from './search-field.js';
 import { classes, type ControlProps } from './control.js';
 import { matchLabel } from './typeahead.js';
+import { useTexts } from './language.js';
+
+export const treeViewTexts = {
+  previousMatchLabel: 'Previous match',
+  nextMatchLabel: 'Next match',
+  expandAllLabel: 'Expand all',
+  collapseAllLabel: 'Collapse all',
+  formatResults: (count: number) => {
+    if (!count) return 'No matches. Try a different search.';
+    return count === 1 ? '1 match' : `${count} matches`;
+  },
+  readOnlyLabel: 'Selection is read-only',
+};
 
 export type { TreeViewItem };
 
@@ -154,27 +167,35 @@ function useTreeState({
   items,
   expansionControls,
   matchControls,
-  previousMatchLabel = 'Previous match',
-  nextMatchLabel = 'Next match',
-  expandAllLabel = 'Expand all',
-  collapseAllLabel = 'Collapse all',
+  previousMatchLabel,
+  nextMatchLabel,
+  expandAllLabel,
+  collapseAllLabel,
   revealSelectionLabel,
   searchLabel,
   searchMode,
   ignoreAccents,
   clearLabel,
-  formatResults = resultMessage,
+  formatResults,
   formatMatchPosition,
   defaultExpandedIds,
   expandedIds,
   onExpansionChange,
   readOnly,
-  readOnlyLabel = 'Selection is read-only',
+  readOnlyLabel,
   defaultSelectedId,
   selectedId,
   onSelectionChange,
   ...listProps
 }: TreeViewProps) {
+  const texts = useTexts('TreeView', treeViewTexts, {
+    previousMatchLabel,
+    nextMatchLabel,
+    expandAllLabel,
+    collapseAllLabel,
+    formatResults,
+    readOnlyLabel,
+  });
   const [selection, setSelection] = useState(defaultSelectedId);
   const search = useRef({ prefix: '', time: 0 });
   const selected = selectedId === undefined ? selection : selectedId;
@@ -207,17 +228,17 @@ function useTreeState({
     items,
     listProps,
     disabled,
-    readOnlyLabel: readOnly ? readOnlyLabel : undefined,
+    readOnlyLabel: readOnly ? texts.readOnlyLabel : undefined,
     selected,
     activate,
     search,
     ...view,
     ...targets,
     matchControls: matchControls && !!searchLabel,
-    previousMatchLabel,
-    nextMatchLabel,
-    expandAllLabel,
-    collapseAllLabel,
+    previousMatchLabel: texts.previousMatchLabel,
+    nextMatchLabel: texts.nextMatchLabel,
+    expandAllLabel: texts.expandAllLabel,
+    collapseAllLabel: texts.collapseAllLabel,
     revealSelectionLabel,
     searchLabel,
     clearLabel,
@@ -225,13 +246,8 @@ function useTreeState({
       view.filter &&
       (formatMatchPosition && view.matchIndex >= 0
         ? formatMatchPosition(view.matchIndex + 1, view.filter.matches.size)
-        : formatResults(view.filter.matches.size)),
+        : texts.formatResults(view.filter.matches.size)),
   };
-}
-
-function resultMessage(count: number) {
-  if (!count) return 'No matches. Try a different search.';
-  return count === 1 ? '1 match' : `${count} matches`;
 }
 
 function TreeSearch({ state, label }: { state: TreeState; label: string }) {

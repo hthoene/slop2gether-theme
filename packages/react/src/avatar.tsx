@@ -1,5 +1,12 @@
 import { forwardRef, useState } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const avatarTexts = {
+  available: 'available',
+  away: 'away',
+  busy: 'busy',
+};
 
 type Availability = 'available' | 'away' | 'busy';
 
@@ -42,7 +49,8 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
   { name, src, initials, availability, availabilityLabels, className, ...props },
   ref,
 ) {
-  const status = availability && (availabilityLabels?.[availability] ?? availability);
+  const texts = useTexts('Avatar', avatarTexts, availabilityLabels);
+  const status = availability && texts[availability];
   const fallback = initials?.trim() || initialsFor(name);
   return (
     <span

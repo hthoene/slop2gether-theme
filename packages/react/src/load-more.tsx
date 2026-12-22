@@ -2,6 +2,13 @@ import { forwardRef, useEffect, useId, useLayoutEffect, useRef, type ReactNode }
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Notice } from './notice.js';
+import { useTexts } from './language.js';
+
+export const loadMoreTexts = {
+  load: 'Load more',
+  retry: 'Try again',
+  error: 'Could not load more results',
+};
 
 export type LoadMoreProps = Omit<ControlProps<'div'>, 'children'> & {
   'aria-label': string;
@@ -9,15 +16,25 @@ export type LoadMoreProps = Omit<ControlProps<'div'>, 'children'> & {
   state: 'ready' | 'loading' | 'error' | 'complete';
   message: string;
   onLoadMore: () => void;
-  labels?: Partial<Record<'load' | 'retry' | 'error', string>>;
+  labels?: Partial<typeof loadMoreTexts>;
 };
 
 const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export const LoadMore = forwardRef<HTMLDivElement, LoadMoreProps>(function LoadMore(
-  { 'aria-label': label, items, state, message, onLoadMore, labels, className, ...props },
+  {
+    'aria-label': label,
+    items,
+    state,
+    message,
+    onLoadMore,
+    labels: customLabels,
+    className,
+    ...props
+  },
   ref,
 ) {
+  const labels = useTexts('LoadMore', loadMoreTexts, customLabels);
   const id = useId();
   const list = useRef<HTMLUListElement>(null);
   const next = useRef<number | null>(null);
@@ -54,13 +71,13 @@ export const LoadMore = forwardRef<HTMLDivElement, LoadMoreProps>(function LoadM
             next.current = null;
           }}
         >
-          <span aria-hidden={failed}>{labels?.load ?? 'Load more'}</span>
-          <span aria-hidden={!failed}>{labels?.retry ?? 'Try again'}</span>
+          <span aria-hidden={failed}>{labels.load}</span>
+          <span aria-hidden={!failed}>{labels.retry}</span>
         </Button>
       )}
       <div id={`${id}-status`} role="status" aria-atomic="true">
         {failed ? (
-          <Notice variant="error" label={labels?.error ?? 'Could not load more results'}>
+          <Notice variant="error" label={labels.error}>
             {message}
           </Notice>
         ) : (

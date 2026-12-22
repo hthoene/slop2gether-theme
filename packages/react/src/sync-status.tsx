@@ -1,8 +1,9 @@
 import { forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { SyncIcon } from './sync-icon.js';
+import { useTexts } from './language.js';
 
-const defaults = {
+export const syncStatusTexts = {
   local: 'On this device',
   sending: 'Sending',
   synced: 'Sent',
@@ -10,21 +11,21 @@ const defaults = {
   conflict: 'Needs a decision',
 };
 
-export type SyncState = keyof typeof defaults;
+export type SyncState = keyof typeof syncStatusTexts;
 
 export type SyncStatusProps = Omit<ControlProps<'span'>, 'children'> & {
   state: SyncState;
   detail?: ReactNode;
   compact?: boolean;
   announce?: boolean;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof syncStatusTexts>;
 };
 
 export const SyncStatus = forwardRef<HTMLSpanElement, SyncStatusProps>(function SyncStatus(
   { state, detail, compact, announce, labels, className, ...props },
   ref,
 ) {
-  const label = labels?.[state] ?? defaults[state];
+  const label = useTexts('SyncStatus', syncStatusTexts, labels)[state];
   return (
     <span
       role={announce ? 'status' : undefined}

@@ -8,6 +8,17 @@ import {
 } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { DragGrip, useListDrag } from './list-drag.js';
+import { useTexts } from './language.js';
+
+export const reorderableListTexts = {
+  boundaryLabel: (item: ReorderableListItem, boundary: Boundary) =>
+    boundary === 'top' ? `Move ${item.label} to the top` : `Move ${item.label} to the bottom`,
+  moveLabel: (item: ReorderableListItem, direction: Direction) =>
+    direction === 'up' ? `Move ${item.label} up` : `Move ${item.label} down`,
+  moveMessage: (item: ReorderableListItem, position: number, total: number) =>
+    `${item.label} moved to position ${position} of ${total}.`,
+  fixedLabel: 'Fixed position',
+};
 
 export type ReorderableListItem = {
   id: string;
@@ -49,7 +60,7 @@ const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffe
 function useReorder(
   items: ReorderableListProps['items'],
   onReorder: ReorderableListProps['onReorder'],
-  message: ReorderableListProps['moveMessage'],
+  message: NonNullable<ReorderableListProps['moveMessage']>,
 ) {
   const status = useRef<HTMLSpanElement>(null);
   const pending = useRef<{ button?: HTMLElement; id: string; to: number } | null>(null);
@@ -62,9 +73,7 @@ function useReorder(
     const position = move.to + 1;
     move.button?.focus({ preventScroll: true });
     move.button?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    status.current.textContent =
-      message?.(item, position, items.length) ??
-      `${item.label} moved to position ${position} of ${items.length}.`;
+    status.current.textContent = message(item, position, items.length);
   }, [items, message]);
 
   function move(from: number, to: number, button?: HTMLElement) {
@@ -187,12 +196,13 @@ function MoveButtons({
   showBoundaryButtons,
   boundaryLabel,
   moveLabel,
-}: Pick<ReorderableListProps, 'showBoundaryButtons' | 'boundaryLabel' | 'moveLabel'> & {
-  index: number;
-  item: ReorderableListItem;
-  targets: Targets;
-  move: Move;
-}) {
+}: Pick<ReorderableListProps, 'showBoundaryButtons'> &
+  Required<Pick<ReorderableListProps, 'boundaryLabel' | 'moveLabel'>> & {
+    index: number;
+    item: ReorderableListItem;
+    targets: Targets;
+    move: Move;
+  }) {
   const directions = showBoundaryButtons
     ? (['top', 'up', 'down', 'bottom'] as const)
     : (['up', 'down'] as const);
@@ -201,8 +211,8 @@ function MoveButtons({
     const to = targets[direction] ?? index;
     const label =
       direction === 'top' || direction === 'bottom'
-        ? (boundaryLabel?.(item, direction) ?? `Move ${item.label} to the ${direction}`)
-        : (moveLabel?.(item, direction) ?? `Move ${item.label} ${direction}`);
+        ? boundaryLabel(item, direction)
+        : moveLabel(item, direction);
     return (
       <MoveButton
         key={direction}
@@ -231,7 +241,7 @@ export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps
       items,
       onReorder,
       renderLabel,
-      fixedLabel = 'Fixed position',
+      fixedLabel,
       variant = 'framed',
       showMoveButtons = true,
       showBoundaryButtons,
@@ -243,7 +253,13 @@ export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps
     },
     ref,
   ) {
-    const { status, move: reorder } = useReorder(items, onReorder, moveMessage);
+    const texts = useTexts('ReorderableList', reorderableListTexts, {
+      fixedLabel,
+      boundaryLabel,
+      moveLabel,
+      moveMessage,
+    });
+    const { status, move: reorder } = useReorder(items, onReorder, texts.moveMessage);
     const disabled = props['aria-disabled'];
     const move = disabled === true || disabled === 'true' ? undefined : reorder;
     const drag = useReorderDrag(items, move);
@@ -289,12 +305,14 @@ export const ReorderableList = forwardRef<HTMLOListElement, ReorderableListProps
                     {showMoveButtons && (
                       <MoveButtons
                         targets={destinations}
-                        {...{ item, index, move, showBoundaryButtons, boundaryLabel, moveLabel }}
+                        {...{ item, index, move, showBoundaryButtons }}
+                        boundaryLabel={texts.boundaryLabel}
+                        moveLabel={texts.moveLabel}
                       />
                     )}
                   </div>
                 ) : (
-                  <span>{fixedLabel}</span>
+                  <span>{texts.fixedLabel}</span>
                 )}
               </li>
             );

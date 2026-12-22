@@ -15,6 +15,7 @@ import {
 import { parseWebVtt, type WebVttCue } from '@slop2gether/theme/components/web-vtt.mjs';
 import { classes, type ControlProps } from './control.js';
 import { textKey } from './text-key.js';
+import { useTexts } from './language.js';
 
 export { parseWebVtt };
 export type { WebVttCue };
@@ -62,7 +63,7 @@ export const Transcript = forwardRef<HTMLElement, TranscriptProps>(function Tran
 ) {
   const root = useRef<HTMLElement>(null);
   const connection = useRef<ReturnType<typeof connectTranscript>>(undefined);
-  const texts = { ...transcriptTexts, ...labels };
+  const texts = useTexts('Transcript', transcriptTexts, labels);
   const last = cues.at(-1)?.start ?? 0;
   useImperativeHandle(ref, () => root.current!, []);
   useEffect(() => {

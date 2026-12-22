@@ -1,6 +1,7 @@
 import { forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { DataTable } from './data-table.js';
+import { useTexts } from './language.js';
 
 export type BudgetComparisonRow = {
   id: string;
@@ -9,7 +10,7 @@ export type BudgetComparisonRow = {
   budget?: number | null;
 };
 
-const defaults = {
+export const budgetComparisonTexts = {
   project: 'Project',
   cost: 'Cost',
   budget: 'Budget',
@@ -25,13 +26,13 @@ export type BudgetComparisonProps = Omit<ControlProps<'div'>, 'children'> & {
   caption: string;
   rows: readonly BudgetComparisonRow[];
   format: (amount: number) => string;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof budgetComparisonTexts>;
   renderBudget?: (row: BudgetComparisonRow, formatted: string) => ReactNode;
 };
 
 function comparisonRow(
   row: BudgetComparisonRow,
-  text: typeof defaults,
+  text: typeof budgetComparisonTexts,
   format: BudgetComparisonProps['format'],
   renderBudget: BudgetComparisonProps['renderBudget'],
 ) {
@@ -64,7 +65,7 @@ export const BudgetComparison = forwardRef<HTMLDivElement, BudgetComparisonProps
     { caption, rows, format, labels, renderBudget, className, ...props },
     ref,
   ) {
-    const text = { ...defaults, ...labels };
+    const text = useTexts('BudgetComparison', budgetComparisonTexts, labels);
     return (
       <div {...props} className={classes('s2g-budget-comparison', className)} ref={ref}>
         <DataTable compact caption={caption}>

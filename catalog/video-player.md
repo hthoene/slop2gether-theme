@@ -74,7 +74,8 @@ Seek with `ref.current.currentTime` and start with `ref.current.play()`. The con
 - **No sound** — Set `silent` when the file has no sound track. The bar then says so in place of the
   volume. If a film has sound but no voice, mention that next to it and let captions do the explaining.
 - **Autoplay** — Left out on purpose. A film with sound starts when someone asks for it.
-- **Text** — Translate through `labels`. `videoPlayerTexts` holds the English defaults. `progress`,
+- **Text** — Translate through `labels`, or once for the project as described in the package guides.
+  `videoPlayerTexts` holds the English defaults. `progress`,
   `currentChapter`, `currentCaptions` and `currentSpeed` are functions that receive the values.
 
 Track files must come from the same origin, or set `crossOrigin` and allow it on the server. Browsers

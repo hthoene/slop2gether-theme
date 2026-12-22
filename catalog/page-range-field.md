@@ -58,4 +58,5 @@ to gate submission and filter the source once in document order, even for overla
 Its `includes` predicate accepts one-based numbers. Separate entries with commas and use a
 hyphen, en dash or em dash for ascending ranges. Spaces around separators are optional.
 On empty, malformed, descending or out-of-bounds input, `error` contains a message and
-`includes` always returns false. On success `error` is null.
+`includes` always returns false. On success `error` is null. Translate the messages with `labels`
+from `pageRangeFieldTexts`, and pass the same texts as the third argument of `parsePageRange`.

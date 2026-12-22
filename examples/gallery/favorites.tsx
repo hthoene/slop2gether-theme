@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Button, IconButton } from '@slop2gether/react';
+import { Button } from '@slop2gether/react/button';
+import { IconButton } from '@slop2gether/react/icon-button';
 
 const favoritesKey = 's2g-gallery-favorites';
 

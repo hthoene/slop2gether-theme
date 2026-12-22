@@ -1,5 +1,10 @@
 import { forwardRef, useId } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const facetLinksTexts = {
+  removeLabel: 'Remove filter',
+};
 
 export type FacetLink = {
   /** Where choosing this value leads. For the current value, the address without it. */
@@ -16,9 +21,10 @@ export type FacetLinksProps = Omit<ControlProps<'div'>, 'children' | 'role'> & {
 };
 
 export const FacetLinks = forwardRef<HTMLDivElement, FacetLinksProps>(function FacetLinks(
-  { label, items, removeLabel = 'Remove filter', className, ...props },
+  { label, items, removeLabel, className, ...props },
   ref,
 ) {
+  const texts = useTexts('FacetLinks', facetLinksTexts, { removeLabel });
   const id = useId();
   if (!items.length) return null;
 
@@ -45,7 +51,7 @@ export const FacetLinks = forwardRef<HTMLDivElement, FacetLinksProps>(function F
                   <path d="m2 2 8 8m0-8-8 8" />
                 </svg>
               </span>
-              {item.current && <span className="s2g-facet-links-note">{removeLabel}</span>}
+              {item.current && <span className="s2g-facet-links-note">{texts.removeLabel}</span>}
             </a>
           </li>
         ))}

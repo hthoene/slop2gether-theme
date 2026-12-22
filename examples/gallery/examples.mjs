@@ -1,4 +1,4 @@
-import { globSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { globSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize, relative, sep } from 'node:path';
 import ts from 'typescript';
 import { readExamples } from '../../packages/theme/bin/search.mjs';
@@ -25,24 +25,65 @@ function templateFiles() {
     .sort();
 }
 
-function readTemplate(file) {
-  const path = join(import.meta.dirname, file);
-  const tree = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest);
+const parsed = new Map();
+
+function parse(path) {
+  if (!parsed.has(path)) {
+    const source = readFileSync(path, 'utf8');
+    parsed.set(path, ts.createSourceFile(path, source, ts.ScriptTarget.Latest));
+  }
+  return parsed.get(path);
+}
+
+function literal(node, tree) {
+  if (ts.isStringLiteralLike(node)) return node.text;
+  if (ts.isNumericLiteral(node)) return Number(node.text);
+  if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
+  if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
+  if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+    const [left, right] = [literal(node.left, tree), literal(node.right, tree)];
+    if (left !== undefined && right !== undefined) return left + right;
+  }
+  if (!ts.isIdentifier(node)) return;
+  for (const { declarationList } of tree.statements.filter(ts.isVariableStatement)) {
+    const { initializer } =
+      declarationList.declarations.find(({ name }) => name.text === node.text) ?? {};
+    if (initializer) return literal(initializer, tree);
+  }
+}
+
+/** Read what the overview shows without loading the card. `onReset` stays in the loaded module. */
+function readCard(file) {
+  const tree = parse(join(import.meta.dirname, file));
   let details = tree.statements.find(ts.isExportAssignment)?.expression;
   if (details && ts.isSatisfiesExpression(details)) details = details.expression;
-  const field = (name) =>
-    details?.properties?.find((item) => ts.isPropertyAssignment(item) && item.name.text === name)
-      ?.initializer;
-  const name = field('name');
-  if (!name || !ts.isStringLiteral(name)) throw new Error(`Expected a literal name in ${file}.`);
+  const card = {};
+  let render;
+  for (const property of details?.properties ?? []) {
+    const key = property.name?.text;
+    if (key === 'render') render = property.initializer ?? property.name;
+    else if (key === 'onReset') card.resets = true;
+    else {
+      card[key] = key && literal(property.initializer ?? property.name, tree);
+      if (card[key] === undefined) {
+        throw new Error(`Write ${key ?? 'every field'} as a plain value or a constant in ${file}.`);
+      }
+    }
+  }
+  if (!render) throw new Error(`Export a card with a render component in ${file}.`);
+  return { tree, card, render };
+}
+
+function readTemplate(file) {
+  const { tree, card, render } = readCard(file);
+  if (typeof card.name !== 'string') throw new Error(`Expected a literal name in ${file}.`);
 
   // Start the code view at the module that provides the rendered component.
   const rendered = new Set();
   (function visit(node) {
-    if (!node) return;
     if (ts.isIdentifier(node)) rendered.add(node.text);
     ts.forEachChild(node, visit);
-  })(field('render'));
+  })(render);
   const entry = tree.statements.find(
     (statement) =>
       ts.isImportDeclaration(statement) &&
@@ -50,36 +91,64 @@ function readTemplate(file) {
       statement.importClause?.namedBindings?.elements?.some((item) => rendered.has(item.name.text)),
   )?.moduleSpecifier.text;
   if (!entry) throw new Error(`Render a component imported from its own file in ${file}.`);
-  return { name: name.text, entry: `${entry}.tsx` };
+  return { card, entry: `${entry}.tsx` };
 }
 
 function galleryPath(file) {
   return relative(import.meta.dirname, file).replaceAll(sep, '/');
 }
 
-function templateExample(entry) {
+const overview = join(import.meta.dirname, 'gallery.tsx');
+const options = { moduleResolution: ts.ModuleResolutionKind.Bundler };
+const resolutions = ts.createModuleResolutionCache(import.meta.dirname, (name) => name, options);
+
+function localSources(entry) {
   const files = new Set([join(import.meta.dirname, entry)]);
-  const react = [];
-  const reactFiles = [];
-  const imports = new Set();
+  const trees = [];
   for (const file of files) {
-    const source = readFileSync(file, 'utf8');
-    react.push(source);
-    reactFiles.push(galleryPath(file));
-    const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
+    const tree = parse(file);
+    trees.push(tree);
     for (const statement of tree.statements) {
       if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
       const path = statement.moduleSpecifier?.text;
       if (!path?.startsWith('.')) continue;
-      const options = { moduleResolution: ts.ModuleResolutionKind.Bundler };
-      const { resolvedModule } = ts.resolveModuleName(path, file, options, ts.sys);
+      const { resolvedModule } = ts.resolveModuleName(path, file, options, ts.sys, resolutions);
       if (!resolvedModule) throw new Error(`Cannot resolve ${path} from ${file}.`);
       const target = normalize(resolvedModule.resolvedFileName);
+      if (target === overview) continue;
       if (target.startsWith(import.meta.dirname + sep) && /\.tsx?$/.test(target)) files.add(target);
     }
-    collectTemplateComponents(tree, imports);
   }
-  return { html: [], variables: [], react, reactFiles, imports: [...imports].sort() };
+  return trees;
+}
+
+function templateExample(trees) {
+  const imports = new Set();
+  for (const tree of trees) collectTemplateComponents(tree, imports);
+  return {
+    html: [],
+    variables: [],
+    react: trees.map(({ text }) => text),
+    reactFiles: trees.map(({ fileName }) => galleryPath(fileName)),
+    imports: [...imports].sort(),
+  };
+}
+
+/** Find the addresses inside a card so that a shared link can load it. */
+function cardAddresses(trees) {
+  const links = new Set();
+  const color = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
+  for (const tree of trees) {
+    (function visit(node) {
+      const text = ts.isStringLiteralLike(node) || ts.isTemplateHead(node) ? node.text : '';
+      if (/^#(?!example-|gallery-)[a-z][\w-]*$/i.test(text) && !color.test(text)) links.add(text);
+      ts.forEachChild(node, visit);
+    })(tree);
+  }
+  const routed = trees.some(({ text }) =>
+    /\blocation\.hash\b|\{ hash \} = \S*location\b/.test(text),
+  );
+  return { ...(links.size && { links: [...links].sort() }), ...(routed && { routed }) };
 }
 
 function collectTemplateComponents(tree, names) {
@@ -110,11 +179,11 @@ function collectTemplateComponents(tree, names) {
 }
 
 if (import.meta.main) {
-  const names = exampleNames();
-  const imports = names.map(
-    (name, index) => `import demo${index} from ${JSON.stringify('../' + name + '.example')};`,
-  );
-  const entries = names.map((name, index) => `${JSON.stringify(name)}: demo${index}`);
+  const entries = exampleNames().map((name) => {
+    const file = name + suffix;
+    const card = { ...readCard(file).card, ...cardAddresses(localSources(file)) };
+    return `${JSON.stringify(name)}: ${lazyCard(card, file)}`;
+  });
   const catalog = join(import.meta.dirname, '../../catalog');
   const examples = Object.fromEntries(
     components.map((component) => [
@@ -140,41 +209,64 @@ if (import.meta.main) {
       }
     }
   }
-  const templates = templateFiles();
-  const templateEntries = templates.map((file, index) => {
-    const { name, entry } = readTemplate(file);
-    if (Object.hasOwn(examples, name))
-      throw new Error(`Duplicate gallery name ${name} in ${file}.`);
-    examples[name] = templateExample(entry);
+  const templates = templateFiles().map((file) => {
+    const { card, entry } = readTemplate(file);
+    if (Object.hasOwn(examples, card.name))
+      throw new Error(`Duplicate gallery name ${card.name} in ${file}.`);
+    const trees = localSources(entry);
+    examples[card.name] = templateExample(trees);
     const id = 'example-' + file.slice(0, -templateSuffix.length);
-    imports.push(`import template${index} from ${JSON.stringify('../' + file.slice(0, -4))};`);
-    return `{ ...template${index}, id: ${JSON.stringify(id)} }`;
+    return lazyCard({ ...card, id, ...cardAddresses(trees) }, file);
   });
   const dist = join(import.meta.dirname, 'dist');
-  mkdirSync(dist, { recursive: true });
-  // A file URL taints the export canvas when the gallery is opened directly from disk.
-  const font = readFileSync(
-    join(import.meta.dirname, '../../packages/theme/fonts/MonaSans.woff2'),
-    'base64',
-  );
-  const cropPhotos = copyMedia(dist);
+  const parts = join(dist, 'parts');
+  rmSync(parts, { recursive: true, force: true });
+  mkdirSync(parts, { recursive: true });
+  copyMedia(dist);
+  const index = {};
+  const code = {};
+  const details = Object.entries(examples).map(([name, example], number) => {
+    const { html, react, reactFiles, variables, ...links } = example;
+    index[name] = {
+      ...links,
+      snippets: { HTML: html.length, React: react.length },
+      variables: variables.map((variable) => variable.name),
+    };
+    code[name] = {
+      HTML: html.join(' ').toLowerCase(),
+      React: react.join(' ').toLowerCase(),
+    };
+    const file = `details-${number}.json`;
+    writeFileSync(join(parts, file), JSON.stringify({ html, react, reactFiles, variables }));
+    return `${JSON.stringify(name)}: () => import('./parts/${file}')`;
+  });
+  writeFileSync(join(parts, 'code.json'), JSON.stringify(code));
   writeFileSync(
     join(dist, 'examples.ts'),
     [
-      "import type { Example } from '../gallery';",
-      ...imports,
-      `export const posterFont = 'data:font/woff2;base64,${font}';`,
-      `export const cropPhotos: Record<string, string> = ${JSON.stringify(cropPhotos)};`,
-      `export const extraExamples: Record<string, Example> = { ${entries.join(', ')} };`,
-      `export const templateExamples = [${templateEntries.join(', ')}];`,
-      `export const catalogExamples = ${JSON.stringify(examples)};`,
+      "import type { ExampleDetails, ExampleIndex } from '../component-imports';",
+      "import type { Example, LazyCard, Template } from '../gallery';",
+      'type Request<T> = () => Promise<{ default: T }>;',
+      `export const extraExamples: Record<string, LazyCard<Example>> = { ${entries.join(', ')} };`,
+      `export const templateExamples: (LazyCard<Template> & { id: string })[] = [${templates.join(', ')}];`,
+      `export const catalogExamples: Record<string, ExampleIndex> = ${JSON.stringify(index)};`,
+      `export const exampleDetails: Record<string, Request<ExampleDetails>> = { ${details.join(', ')} };`,
+      "export const exampleCode: Request<Record<string, { HTML: string; React: string }>> = () => import('./parts/code.json');",
       '',
     ].join('\n'),
   );
+  writeFileSync(
+    join(dist, 'media.ts'),
+    "export { default as posterFont } from '../../../packages/theme/fonts/MonaSans.woff2';\n",
+  );
+}
+
+function lazyCard(card, file) {
+  const path = JSON.stringify('../' + file.slice(0, -'.tsx'.length));
+  return `{ ...${JSON.stringify(card)}, load: () => import(${path}) }`;
 }
 
 function copyMedia(dist) {
-  const cropPhotos = {};
   const files = globSync('**/*', {
     cwd: import.meta.dirname,
     exclude: ['node_modules'],
@@ -194,9 +286,5 @@ function copyMedia(dist) {
     const target = join(dist, name);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, data);
-    if (name.endsWith('.jpg')) {
-      cropPhotos[name] = `data:image/jpeg;base64,${data.toString('base64')}`;
-    }
   }
-  return cropPhotos;
 }

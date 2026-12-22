@@ -2,6 +2,11 @@ import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { FormField } from './form-field.js';
 import { Select } from './select.js';
+import { useTexts } from './language.js';
+
+export const columnMappingTexts = {
+  placeholder: 'Choose a column',
+};
 
 export type ColumnMappingProps = Omit<ControlProps<'fieldset'>, 'children'> & {
   label: string;
@@ -20,17 +25,10 @@ export type ColumnMappingProps = Omit<ControlProps<'fieldset'>, 'children'> & {
 
 export const ColumnMapping = forwardRef<HTMLFieldSetElement, ColumnMappingProps>(
   function ColumnMapping(
-    {
-      label,
-      placeholder = 'Choose a column',
-      columns,
-      fields,
-      onMappingChange,
-      className,
-      ...props
-    },
+    { label, placeholder, columns, fields, onMappingChange, className, ...props },
     ref,
   ) {
+    const texts = useTexts('ColumnMapping', columnMappingTexts, { placeholder });
     return (
       <fieldset {...props} className={classes('s2g-column-mapping', className)} ref={ref}>
         <legend>{label}</legend>
@@ -43,7 +41,7 @@ export const ColumnMapping = forwardRef<HTMLFieldSetElement, ColumnMappingProps>
               ignoreAccents
               onChange={(event) => onMappingChange(name, event.currentTarget.value)}
             >
-              <option value="">{placeholder}</option>
+              <option value="">{texts.placeholder}</option>
               {columns.map((column) => (
                 <option key={column.value} value={column.value}>
                   {column.label}

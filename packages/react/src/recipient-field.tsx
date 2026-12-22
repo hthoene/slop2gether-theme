@@ -12,6 +12,17 @@ import { ResultOptions, useSuggestions } from './combobox-options.js';
 import { classes, isTextReadOnly, type ControlProps } from './control.js';
 import { trackPopup } from './field-popup.js';
 import { TextField } from './text-field.js';
+import { useTexts } from './language.js';
+
+export const recipientFieldTexts = {
+  contactsLabel: 'Contacts',
+  recipientsLabel: 'Recipients',
+  addLabel: 'Add address',
+  removeLabel: (address: string) => `Remove ${address}`,
+  duplicateMessage: 'This address is already listed.',
+  invalidMessage: 'Choose a contact or enter an address like name@example.com.',
+  placeholder: 'Name or email',
+};
 
 export type RecipientFieldProps = Pick<
   ControlProps<'input'>,
@@ -62,7 +73,7 @@ function useContacts(
   contacts: RecipientFieldProps['contacts'],
   value: readonly string[],
   query: string,
-  addLabel = 'Add address',
+  addLabel: string,
 ) {
   const email = query.trim();
   const issue = email && recipientIssue(email, value);
@@ -97,28 +108,38 @@ export const RecipientField = forwardRef<HTMLInputElement, RecipientFieldProps>(
       onValueChange,
       query,
       onQueryChange,
-      contactsLabel = 'Contacts',
-      recipientsLabel = 'Recipients',
+      contactsLabel,
+      recipientsLabel,
       addLabel,
-      removeLabel = (address) => `Remove ${address}`,
-      duplicateMessage = 'This address is already listed.',
-      invalidMessage = 'Choose a contact or enter an address like name@example.com.',
+      removeLabel,
+      duplicateMessage,
+      invalidMessage,
       className,
       style,
-      placeholder = 'Name or email',
+      placeholder,
       ...field
     } = props;
+    const texts = useTexts('RecipientField', recipientFieldTexts, {
+      contactsLabel,
+      recipientsLabel,
+      addLabel,
+      removeLabel,
+      duplicateMessage,
+      invalidMessage,
+      placeholder,
+    });
     const input = useRef<HTMLInputElement>(null);
     const popup = useRef<HTMLDivElement>(null);
     const listId = useId();
     const [index, setIndex] = useState<number>();
     const [checked, setChecked] = useState(true);
-    const { results, issue } = useContacts(contacts, value, query, addLabel);
+    const { results, issue } = useContacts(contacts, value, query, texts.addLabel);
     const { matches } = results;
     const locked = field.disabled || isTextReadOnly(field);
     const open = !locked && index !== undefined && matches.length > 0 && issue !== 'duplicate';
     const active = open && index !== undefined && matches[index] ? index : -1;
-    const error = issue === 'duplicate' ? duplicateMessage : checked && issue && invalidMessage;
+    const error =
+      issue === 'duplicate' ? texts.duplicateMessage : checked && issue && texts.invalidMessage;
     const errorId = listId + '-error';
     const describedBy = [field['aria-describedby'], error && errorId].filter(Boolean).join(' ');
 
@@ -168,18 +189,18 @@ export const RecipientField = forwardRef<HTMLInputElement, RecipientFieldProps>(
     return (
       <div className={classes('s2g-recipient-field', className)} style={style}>
         <ActiveFilters
-          aria-label={recipientsLabel}
+          aria-label={texts.recipientsLabel}
           filters={value.map((email) => ({ id: email, label: email }))}
           emptyFocusRef={input}
           readOnly={locked}
-          removeLabel={({ id }) => removeLabel(id)}
+          removeLabel={({ id }) => texts.removeLabel(id)}
           onRemove={(id) => onValueChange(value.filter((email) => email !== id))}
         />
         <div className="s2g-combobox">
           <TextField
             {...field}
             ref={input}
-            placeholder={placeholder}
+            placeholder={texts.placeholder}
             role="combobox"
             inputMode="email"
             autoComplete="off"
@@ -208,7 +229,7 @@ export const RecipientField = forwardRef<HTMLInputElement, RecipientFieldProps>(
             onKeyDown={navigate}
           />
           <div ref={popup} popover="manual" onMouseDown={(event) => event.preventDefault()}>
-            <div role="listbox" id={listId} aria-label={contactsLabel}>
+            <div role="listbox" id={listId} aria-label={texts.contactsLabel}>
               {open && (
                 <ResultOptions
                   results={{ ...results, active, ignoreAccents: true }}

@@ -1,9 +1,10 @@
 import { forwardRef, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
 import { day, dependencies, type Task } from './gantt-dependencies.js';
-import { GanttProposal, proposalLabels } from './gantt-proposal.js';
+import { GanttProposal } from './gantt-proposal.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useLocale, useTexts } from './language.js';
 
 export type GanttChartItem = {
   id: string;
@@ -13,8 +14,12 @@ export type GanttChartItem = {
   dependsOn?: readonly string[];
 };
 
-const defaultLabels = {
-  ...proposalLabels,
+export const ganttChartTexts = {
+  affected: 'Affected work',
+  current: 'Current dates',
+  proposed: 'Proposed dates',
+  apply: 'Apply all changes',
+  blocked: 'Cannot apply changes. Dates extend beyond the chart to',
   after: 'After',
   next: 'Followed by',
   earliest: 'Earliest',
@@ -26,6 +31,7 @@ const defaultLabels = {
   later: 'Move one day later',
   shorter: 'Shorten by one day',
   longer: 'Extend by one day',
+  detail: (label: string, detail: string) => `${label} ${detail}`,
 };
 
 export type GanttChartProps = Omit<ControlProps<'section'>, 'children'> & {
@@ -36,7 +42,7 @@ export type GanttChartProps = Omit<ControlProps<'section'>, 'children'> & {
   onItemChange: (item: GanttChartItem) => void;
   onReschedule?: (items: GanttChartItem[]) => void;
   locale?: string;
-  labels?: Partial<typeof defaultLabels>;
+  labels?: Partial<typeof ganttChartTexts>;
 };
 
 function timeline(start: string, end: string, locale: string) {
@@ -70,7 +76,7 @@ function timeline(start: string, end: string, locale: string) {
 type RowProps = Pick<GanttChartProps, 'onItemChange'> & {
   item: GanttChartItem;
   scale: ReturnType<typeof timeline>;
-  labels: typeof defaultLabels;
+  labels: typeof ganttChartTexts;
 };
 
 function position(item: GanttChartItem, scale: RowProps['scale']) {
@@ -193,9 +199,7 @@ function TaskLabel({ task, labels, scale }: TaskProps) {
       </span>
       {earliest !== undefined && (
         <>
-          <span>
-            {labels.after} {scale.list.format(predecessors)}
-          </span>
+          <span>{labels.detail(labels.after, scale.list.format(predecessors))}</span>
           <span data-conflict={conflict || undefined}>
             {conflict && (
               <>
@@ -211,7 +215,7 @@ function TaskLabel({ task, labels, scale }: TaskProps) {
                 {labels.conflict} ·{' '}
               </>
             )}
-            {labels.earliest} {scale.range(earliest, 0)}
+            {labels.detail(labels.earliest, scale.range(earliest, 0))}
           </span>
         </>
       )}
@@ -253,9 +257,7 @@ function Row(props: TaskProps) {
       </summary>
       <Adjustments {...props} />
       {successors.length > 0 && (
-        <p>
-          {props.labels.next} {props.scale.list.format(successors)}
-        </p>
+        <p>{props.labels.detail(props.labels.next, props.scale.list.format(successors))}</p>
       )}
     </details>
   );
@@ -278,15 +280,21 @@ function Axis({ scale }: Pick<RowProps, 'scale'>) {
 }
 
 export const GanttChart = forwardRef<HTMLElement, GanttChartProps>(function GanttChart(
-  { label, items, start, end, onItemChange, onReschedule, locale = 'en-GB', labels, ...props },
+  { label, items, start, end, onItemChange, onReschedule, locale: ownLocale, labels, ...props },
   ref,
 ) {
+  const locale = useLocale(ownLocale) ?? 'en-GB';
   const firstConflict = useRef<HTMLElement>(null);
   const [preview, setPreview] = useState<GanttChartItem>();
   const tasks = dependencies(items.map((item) => (preview?.id === item.id ? preview : item)));
   const first = tasks.find((task) => task.conflict);
   const scale = timeline(start, end, locale);
-  const rowProps = { scale, labels: { ...defaultLabels, ...labels }, onItemChange, setPreview };
+  const rowProps = {
+    scale,
+    labels: useTexts('GanttChart', ganttChartTexts, labels),
+    onItemChange,
+    setPreview,
+  };
   return (
     <section
       {...props}

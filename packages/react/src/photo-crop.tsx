@@ -10,6 +10,17 @@ import { classes, type ControlProps } from './control.js';
 import { Button } from './button.js';
 import { SegmentedControl } from './segmented-control.js';
 import { Slider } from './slider.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const photoCropTexts = {
+  zoom: 'Zoom',
+  x: 'Horizontal',
+  y: 'Vertical',
+  original: 'Original',
+  rotate: 'Rotate',
+  reset: 'Reset',
+  ratio: 'Aspect ratio',
+};
 
 export { originalCrop, photoCropRect, rotatePhotoCrop, type PhotoCropValue };
 
@@ -21,7 +32,7 @@ export type PhotoCropProps = Omit<ControlProps<'div'>, 'children' | 'onChange'> 
   value: PhotoCropValue;
   onValueChange: (value: PhotoCropValue) => void;
   ratios?: readonly { label: string; ratio: number }[];
-  labels?: Partial<Record<'original' | 'ratio' | 'rotate' | 'reset' | 'zoom' | 'x' | 'y', string>>;
+  labels?: Partial<typeof photoCropTexts>;
 };
 
 type FrameProps = Pick<
@@ -112,11 +123,14 @@ function CropRanges({
   rect,
   labels,
   onValueChange,
-}: Pick<FrameProps, 'value' | 'rect' | 'onValueChange'> & Pick<PhotoCropProps, 'labels'>) {
+}: Pick<FrameProps, 'value' | 'rect' | 'onValueChange'> & {
+  labels: typeof photoCropTexts;
+}) {
+  const { percent } = useNumbers();
   const fields = [
-    { key: 'zoom', label: labels?.zoom ?? 'Zoom', min: 100, max: 400 },
-    { key: 'x', label: labels?.x ?? 'Horizontal', disabled: !rect.maxX },
-    { key: 'y', label: labels?.y ?? 'Vertical', disabled: !rect.maxY },
+    { key: 'zoom', label: labels.zoom, min: 100, max: 400 },
+    { key: 'x', label: labels.x, disabled: !rect.maxX },
+    { key: 'y', label: labels.y, disabled: !rect.maxY },
   ] as const;
   return (
     <div className="s2g-crop-ranges">
@@ -125,7 +139,7 @@ function CropRanges({
           {...field}
           key={key}
           value={value[key]}
-          formatValue={(number) => number + '%'}
+          formatValue={percent}
           onChange={(event) =>
             onValueChange({ ...value, [key]: event.currentTarget.valueAsNumber })
           }
@@ -136,11 +150,23 @@ function CropRanges({
 }
 
 export const PhotoCrop = forwardRef<HTMLDivElement, PhotoCropProps>(function PhotoCrop(
-  { src, alt, width, height, value, onValueChange, ratios = formats, labels, className, ...props },
+  {
+    src,
+    alt,
+    width,
+    height,
+    value,
+    onValueChange,
+    ratios = formats,
+    labels: customLabels,
+    className,
+    ...props
+  },
   ref,
 ) {
+  const labels = useTexts('PhotoCrop', photoCropTexts, customLabels);
   const rect = photoCropRect(width, height, value);
-  const options = [{ label: labels?.original ?? 'Original', ratio: 0 }, ...ratios];
+  const options = [{ label: labels.original, ratio: 0 }, ...ratios];
 
   return (
     <div {...props} ref={ref} className={classes('s2g-photo-crop', className)}>
@@ -158,7 +184,7 @@ export const PhotoCrop = forwardRef<HTMLDivElement, PhotoCropProps>(function Pho
           >
             <path d="M3 9a9 9 0 0 1 17-1M15 8h6V2M5 13h14v8H5z" />
           </svg>
-          <span>{labels?.rotate ?? 'Rotate'}</span>
+          <span>{labels.rotate}</span>
         </Button>
         <output dir="ltr">
           <span>
@@ -167,11 +193,11 @@ export const PhotoCrop = forwardRef<HTMLDivElement, PhotoCropProps>(function Pho
           <span>{value.rotation}°</span>
         </output>
         <Button onClick={() => onValueChange(originalCrop)}>
-          <span>{labels?.reset ?? 'Reset'}</span>
+          <span>{labels.reset}</span>
         </Button>
       </div>
       <SegmentedControl
-        label={labels?.ratio ?? 'Aspect ratio'}
+        label={labels.ratio}
         value={String(value.ratio)}
         items={options.map(({ label, ratio }) => ({ label, value: String(ratio) }))}
         onValueChange={(ratio) => onValueChange({ ...value, ratio: Number(ratio) })}

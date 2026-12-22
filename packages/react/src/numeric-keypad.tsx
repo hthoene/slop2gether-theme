@@ -1,6 +1,12 @@
 import { forwardRef, type KeyboardEvent } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const numericKeypadTexts = {
+  decimalLabel: 'Decimal separator',
+  backspaceLabel: 'Delete last digit',
+};
 
 type Precision = {
   replaceOnInput?: boolean;
@@ -42,12 +48,13 @@ function edit(
 
 function Keys({
   decimalSeparator = '.',
-  decimalLabel = 'Decimal separator',
-  backspaceLabel = 'Delete last digit',
+  decimalLabel,
+  backspaceLabel,
   fractionDigits = 2,
   locked,
   enter,
 }: KeyLabels & { fractionDigits?: number; locked: boolean; enter: (key: string) => void }) {
+  const texts = useTexts('NumericKeypad', numericKeypadTexts, { decimalLabel, backspaceLabel });
   return (
     <div data-keys="" dir="ltr">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9', decimalSeparator, '0', 'Backspace'].map(
@@ -58,7 +65,9 @@ function Keys({
             <Button
               key={key}
               disabled={locked || (decimal && !fractionDigits)}
-              aria-label={decimal ? decimalLabel : backspace ? backspaceLabel : undefined}
+              aria-label={
+                decimal ? texts.decimalLabel : backspace ? texts.backspaceLabel : undefined
+              }
               onClick={() => enter(key)}
             >
               {backspace ? (

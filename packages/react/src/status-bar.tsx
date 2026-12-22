@@ -1,5 +1,13 @@
 import { forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const statusBarTexts = {
+  status: 'Workspace status',
+  zoomLabel: 'Zoom',
+  zoomOutLabel: 'Zoom out',
+  zoomInLabel: 'Zoom in',
+};
 
 export type StatusBarProps = Omit<ControlProps<'div'>, 'children'> & {
   documentStatus: ReactNode;
@@ -35,16 +43,17 @@ function ZoomButton({
   );
 }
 
-function Zoom({ value, label = 'Zoom', controls }: NonNullable<StatusBarProps['zoom']>) {
+function Zoom({ value, label, controls }: NonNullable<StatusBarProps['zoom']>) {
+  const texts = useTexts('StatusBar', statusBarTexts, {
+    zoomLabel: label,
+    zoomOutLabel: controls?.zoomOutLabel,
+    zoomInLabel: controls?.zoomInLabel,
+  });
   return (
-    <div className="s2g-status-bar-zoom" role="group" aria-label={label}>
-      {controls && (
-        <ZoomButton label={controls.zoomOutLabel ?? 'Zoom out'} action={controls.onZoomOut} />
-      )}
-      <output aria-label={label}>{value}</output>
-      {controls && (
-        <ZoomButton label={controls.zoomInLabel ?? 'Zoom in'} action={controls.onZoomIn} plus />
-      )}
+    <div className="s2g-status-bar-zoom" role="group" aria-label={texts.zoomLabel}>
+      {controls && <ZoomButton label={texts.zoomOutLabel} action={controls.onZoomOut} />}
+      <output aria-label={texts.zoomLabel}>{value}</output>
+      {controls && <ZoomButton label={texts.zoomInLabel} action={controls.onZoomIn} plus />}
     </div>
   );
 }
@@ -53,10 +62,12 @@ export const StatusBar = forwardRef<HTMLDivElement, StatusBarProps>(function Sta
   { documentStatus, activity, selection, zoom, className, ...props },
   ref,
 ) {
+  const texts = useTexts('StatusBar', statusBarTexts);
+
   return (
     <div
       role="group"
-      aria-label="Workspace status"
+      aria-label={texts.status}
       {...props}
       ref={ref}
       className={classes('s2g-status-bar', className)}

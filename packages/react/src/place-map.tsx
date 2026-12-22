@@ -17,6 +17,7 @@ import { PlaceMarkers, type MarkerLabels } from './place-markers.js';
 import { SearchField } from './search-field.js';
 import { SegmentedControl } from './segmented-control.js';
 import { ZoomableCanvas, type ZoomableCanvasProps } from './zoomable-canvas.js';
+import { useTexts } from './language.js';
 
 export type { MapPlace, PlaceCategory } from './place-list.js';
 
@@ -35,18 +36,19 @@ export type PlaceMapLabels = MarkerLabels & {
   canvas: ZoomableCanvasProps['labels'];
 };
 
-const count = (places: number) => (places === 1 ? '1 place' : `${places} places`);
+const countTexts = (places: number) => (places === 1 ? '1 place' : `${places} places`);
 
-const defaults: PlaceMapLabels = {
+export const placeMapTexts: PlaceMapLabels = {
   marker: (name, category) => (category ? `${name}, ${category}` : name),
-  group: (names) => `Show ${count(names.length)}: ${names.join(', ')}`,
+  group: (names) => `Show ${countTexts(names.length)}: ${names.join(', ')}`,
   more: (name, others) => `${name} +${others}`,
   search: 'Search places',
   categories: 'Category',
   all: 'All',
   list: 'Places',
-  count,
-  openList: (places) => (places === 1 ? 'Show the place in a list' : `List all ${count(places)}`),
+  count: countTexts,
+  openList: (places) =>
+    places === 1 ? 'Show the place in a list' : `List all ${countTexts(places)}`,
   empty: 'No places found',
   emptyHint: (query, category) =>
     [query && `No match for “${query}”`, category && `in ${category}`].filter(Boolean).join(' ') ||
@@ -221,7 +223,7 @@ export const PlaceMap = forwardRef<HTMLDivElement, PlaceMapProps>(function Place
     children,
     ...root
   } = rest;
-  const labels = { ...defaults, ...custom };
+  const labels = useTexts('PlaceMap', placeMapTexts, custom);
   const node = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => node.current!, []);
   const field = useRef<HTMLInputElement>(null);
@@ -283,7 +285,7 @@ export const PlaceMap = forwardRef<HTMLDivElement, PlaceMapProps>(function Place
         <ZoomableCanvas
           {...{ label, width, height }}
           pageScroll
-          labels={{ ...defaults.canvas, ...labels.canvas }}
+          labels={{ ...placeMapTexts.canvas, ...labels.canvas }}
         >
           {children}
           <PlaceMarkers

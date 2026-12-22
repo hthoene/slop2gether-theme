@@ -41,8 +41,8 @@
     & > .s2g-button {
       flex: none;
       min-block-size: var(--s2g-space-12);
-      inline-size: 7rem;
-      max-inline-size: 50%;
+      min-inline-size: min(7rem, 50%);
+      max-inline-size: 60%;
       padding-inline: var(--s2g-space-2);
 
       & > span {

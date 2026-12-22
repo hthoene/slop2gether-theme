@@ -1,5 +1,8 @@
 import { useRef, useState } from 'react';
-import { Breadcrumbs, Button, Slider, Switch } from '@slop2gether/react';
+import { Breadcrumbs } from '@slop2gether/react/breadcrumbs';
+import { Button } from '@slop2gether/react/button';
+import { Slider } from '@slop2gether/react/slider';
+import { Switch } from '@slop2gether/react/switch';
 
 const path = [
   'Library',

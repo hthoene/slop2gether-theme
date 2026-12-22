@@ -1,5 +1,12 @@
 import { forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const miniPlayerTexts = {
+  openLabel: 'Open full player',
+  playLabel: 'Play',
+  pauseLabel: 'Pause',
+};
 
 export type MiniPlayerProps = Omit<ControlProps<'div'>, 'children' | 'onPlay' | 'onPause'> & {
   track: string;
@@ -25,18 +32,24 @@ export const MiniPlayer = forwardRef<HTMLDivElement, MiniPlayerProps>(function M
     onOpen,
     onPlay,
     onPause,
-    openLabel = 'Open full player',
-    playLabel = 'Play',
-    pauseLabel = 'Pause',
+    openLabel,
+    playLabel,
+    pauseLabel,
     className,
     ...props
   },
   ref,
 ) {
+  const texts = useTexts('MiniPlayer', miniPlayerTexts, { openLabel, playLabel, pauseLabel });
   const name = subtitle ? `${track}, ${subtitle}` : track;
   return (
     <div {...props} className={classes('s2g-mini-player', className)} ref={ref}>
-      <button type="button" data-open="" aria-label={`${name}, ${openLabel}`} onClick={onOpen}>
+      <button
+        type="button"
+        data-open=""
+        aria-label={`${name}, ${texts.openLabel}`}
+        onClick={onOpen}
+      >
         {artwork && (
           <span data-artwork="" aria-hidden="true">
             {artwork}
@@ -59,7 +72,7 @@ export const MiniPlayer = forwardRef<HTMLDivElement, MiniPlayerProps>(function M
       <button
         type="button"
         data-playback=""
-        aria-label={`${playing ? pauseLabel : playLabel} ${track}`}
+        aria-label={`${playing ? texts.pauseLabel : texts.playLabel} ${track}`}
         onClick={playing ? onPause : onPlay}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">

@@ -1,15 +1,15 @@
 import { useId, useState } from 'react';
-import {
-  Checkbox,
-  CodeBlock,
-  Combobox,
-  CopyButton,
-  Disclosure,
-  Highlight,
-  SearchField,
-  SegmentedControl,
-  Stack,
-} from '@slop2gether/react';
+import { Checkbox } from '@slop2gether/react/checkbox';
+import { CodeBlock } from '@slop2gether/react/code-block';
+import { Combobox } from '@slop2gether/react/combobox';
+import { CopyButton } from '@slop2gether/react/copy-button';
+import { Disclosure, type DisclosureProps } from '@slop2gether/react/disclosure';
+import { Highlight } from '@slop2gether/react/highlight';
+import { SearchField } from '@slop2gether/react/search-field';
+import { SegmentedControl } from '@slop2gether/react/segmented-control';
+import { Stack } from '@slop2gether/react/stack';
+import { catalogExamples, exampleCode, exampleDetails } from './dist/examples';
+import { LoadFailure, part, usePart, type Part } from './lazy-parts';
 import { formatComponentImports } from '../../packages/theme/bin/format-imports.mjs';
 
 type CSSVariable = {
@@ -19,23 +19,35 @@ type CSSVariable = {
 
 type StylesheetLinks = { direct: string[]; indirect: string[] };
 
-declare const catalogExamples: Record<
-  string,
-  {
-    html: string[];
-    react: string[];
-    reactFiles?: string[];
-    variables: CSSVariable[];
-    imports?: string[];
-    related?: string[];
-    linkedBy?: string[];
-    stylesheets?: StylesheetLinks & { stylesheet: string };
-    importedBy?: StylesheetLinks;
-  }
->;
+export type ExampleIndex = {
+  snippets: Record<'HTML' | 'React', number>;
+  variables: string[];
+  imports?: string[];
+  related?: string[];
+  linkedBy?: string[];
+  stylesheets?: StylesheetLinks & { stylesheet: string };
+  importedBy?: StylesheetLinks;
+};
+
+export type ExampleDetails = {
+  html: string[];
+  react: string[];
+  reactFiles?: string[];
+  variables: CSSVariable[];
+};
+
+export const codeText = part(exampleCode);
 
 export function exampleData(name: string) {
   return catalogExamples[name];
+}
+
+const details = new Map<string, Part<ExampleDetails>>();
+
+function useDetails(name: string, open: boolean) {
+  const source = details.get(name) ?? part(exampleDetails[name]);
+  details.set(name, source);
+  return usePart(source, open);
 }
 
 function VariableRow({
@@ -102,13 +114,14 @@ function filterVariables(
 }
 
 function ComponentVariables({ name }: { name: string }) {
-  const { variables } = exampleData(name);
+  const { length: count } = exampleData(name).variables;
   const [open, setOpen] = useState(false);
+  const { value: { variables } = { variables: undefined }, failed, retry } = useDetails(name, open);
   const [scope, setScope] = useState('all');
   const [differencesOnly, setDifferencesOnly] = useState(false);
   const [query, setQuery] = useState('');
   const terms = query.toLowerCase().match(/\S+/g) ?? [];
-  const matches = filterVariables(variables, name, scope, terms, differencesOnly);
+  const matches = filterVariables(variables ?? [], name, scope, terms, differencesOnly);
   const emptyMessage = differencesOnly
     ? 'No matching differences. Try another search or turn off “Differences only”.'
     : 'No matches. Try another scope, name or value.';
@@ -116,11 +129,13 @@ function ComponentVariables({ name }: { name: string }) {
   return (
     <Disclosure
       className="component-variables"
-      summary={`CSS variables & defaults (${variables.length})`}
+      summary={`CSS variables & defaults (${count})`}
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      {!variables.length && <p>No public CSS variables found for {name}.</p>}
-      {open && variables.length > 0 && (
+      {!count && <p>No public CSS variables found for {name}.</p>}
+      {failed && <LoadFailure what="the CSS variables" onRetry={retry} />}
+      {open && count > 0 && !variables && !failed && <p role="status">Loading CSS variables…</p>}
+      {open && variables && count > 0 && (
         <Stack gap="small">
           <SegmentedControl
             label={`CSS variable scope for ${name}`}
@@ -149,8 +164,7 @@ function ComponentVariables({ name }: { name: string }) {
               Differences only
             </label>
             <p role="status" style={{ marginBlockStart: 0 }}>
-              {matches.length} of {variables.length}{' '}
-              {variables.length === 1 ? 'variable' : 'variables'}
+              {matches.length} of {count} {count === 1 ? 'variable' : 'variables'}
             </p>
           </div>
           {!matches.length && <p>{emptyMessage}</p>}
@@ -263,17 +277,18 @@ function StylesheetGroups({ name, stylesheetCards, onVisit }: StylesheetProps) {
 }
 
 export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
-  const { html, react, reactFiles } = catalogExamples[name];
+  const counts = catalogExamples[name].snippets;
   const id = useId();
   const [open, setOpen] = useState(false);
+  const { value, failed, retry } = useDetails(name, open);
   const [selection, setSelection] = useState<string>();
   const languages = Object.entries(codeMatches)
     .filter(([, terms]) => terms.length)
     .map(([language]) => language);
-  const language = selection ?? languages[0] ?? (html.length ? 'HTML' : 'React');
-  const snippets = language === 'HTML' ? html : react;
-  const files = language === 'React' && snippets.length > 1 ? reactFiles : undefined;
-  if (!snippets.length) return null;
+  const language = selection ?? languages[0] ?? (counts.HTML ? 'HTML' : 'React');
+  const snippets = (language === 'HTML' ? value?.html : value?.react) ?? [];
+  const files = language === 'React' && snippets.length > 1 ? value?.reactFiles : undefined;
+  if (!counts.HTML && !counts.React) return null;
 
   return (
     <Disclosure
@@ -283,7 +298,9 @@ export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
       }
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      {open && html.length > 0 && react.length > 0 && (
+      {failed && <LoadFailure what="the code examples" onRetry={retry} />}
+      {open && !value && !failed && <p role="status">Loading code examples…</p>}
+      {open && counts.HTML > 0 && counts.React > 0 && (
         <SegmentedControl
           label={`Example language for ${name}`}
           items={[
@@ -377,6 +394,16 @@ function useComponentImports(
   };
 }
 
+/** Closed panels would otherwise add thousands of elements to the first layout. */
+function ImportsDisclosure({ children, ...props }: DisclosureProps) {
+  const [opened, setOpened] = useState(false);
+  return (
+    <Disclosure {...props} onToggle={(event) => event.currentTarget.open && setOpened(true)}>
+      {opened && children}
+    </Disclosure>
+  );
+}
+
 export function TemplateImports({
   name,
   components,
@@ -386,7 +413,7 @@ export function TemplateImports({
 }) {
   const { css, options } = useComponentImports([], name, components);
   return (
-    <Disclosure className="component-examples" summary="CSS imports">
+    <ImportsDisclosure className="component-examples" summary="CSS imports">
       {options}
       <CodeBlock
         label={`${name} · CSS`}
@@ -397,7 +424,7 @@ export function TemplateImports({
           errorMessage: 'Copy failed',
         }}
       />
-    </Disclosure>
+    </ImportsDisclosure>
   );
 }
 
@@ -455,7 +482,7 @@ export function ComponentImports({
 
   return (
     <>
-      <Disclosure className="component-imports" summary="CSS & React imports">
+      <ImportsDisclosure className="component-imports" summary="CSS & React imports">
         {options}
         <code>{css}</code>
         <CopyButton
@@ -474,7 +501,7 @@ export function ComponentImports({
           Copy React
         </CopyButton>
         <StylesheetGroups name={name} stylesheetCards={stylesheetCards} onVisit={onVisit} />
-      </Disclosure>
+      </ImportsDisclosure>
       <CodeExamples name={name} codeMatches={codeMatches} />
       <ComponentVariables name={name} />
     </>

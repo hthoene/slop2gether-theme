@@ -25,7 +25,7 @@ export type PortSide = 'input' | 'output';
 /** The fixed end of a new connection, or of an existing one that gets another end. */
 export type Attempt = { side: PortSide; anchor: NodeEndpoint; moving?: NodeConnection };
 
-export const defaultLabels = {
+export const nodeGraphTexts = {
   idle: 'Drag from port to port, or choose one port and then the other.',
   notConnected: 'Not connected',
   cancel: 'Cancel',
@@ -53,7 +53,7 @@ export const defaultLabels = {
   removed: (from: string, to: string) => `${from} disconnected from ${to}.`,
 };
 
-export type NodeEditorLabels = typeof defaultLabels;
+export type NodeEditorLabels = typeof nodeGraphTexts;
 
 export const portKey = (side: PortSide, { node, port }: NodeEndpoint) =>
   JSON.stringify([side, node, port]);

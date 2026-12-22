@@ -4,6 +4,7 @@ import { classes } from './control.js';
 import { FileSize } from './file-size.js';
 import { Section, type SectionProps } from './section.js';
 import { TextLink, type TextLinkProps } from './text-link.js';
+import { useLocale } from './language.js';
 
 export type DownloadFile = TextLinkProps & {
   label: string;
@@ -17,7 +18,11 @@ export type DownloadSectionProps = Omit<SectionProps, 'children'> & {
 };
 
 export const DownloadSection = forwardRef<HTMLElement, DownloadSectionProps>(
-  function DownloadSection({ files = [], commands = [], locale, className, ...props }, ref) {
+  function DownloadSection(
+    { files = [], commands = [], locale: ownLocale, className, ...props },
+    ref,
+  ) {
+    const locale = useLocale(ownLocale);
     if (!files.length && !commands.length) return null;
     const disabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
 

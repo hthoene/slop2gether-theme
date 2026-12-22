@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Button,
-  Disclosure,
-  EmptyState,
-  FormField,
-  SettingRow,
-  SidebarItem,
-  Stack,
-  Switch,
-  TextField,
-  Typography,
-} from '@slop2gether/react';
+import { Button } from '@slop2gether/react/button';
+import { Disclosure } from '@slop2gether/react/disclosure';
+import { EmptyState } from '@slop2gether/react/empty-state';
+import { FormField } from '@slop2gether/react/form-field';
+import { SettingRow } from '@slop2gether/react/setting-row';
+import { SidebarItem } from '@slop2gether/react/sidebar-item';
+import { Stack } from '@slop2gether/react/stack';
+import { Switch } from '@slop2gether/react/switch';
+import { TextField } from '@slop2gether/react/text-field';
+import { Typography } from '@slop2gether/react/typography';
 
 export function ButtonDemo() {
   const [copies, setCopies] = useState(1);

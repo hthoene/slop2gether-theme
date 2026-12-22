@@ -2,6 +2,7 @@ import { forwardRef, useRef } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { MiniPlayer, type MiniPlayerProps } from './mini-player.js';
 import { ReorderableList, type ReorderableListProps } from './reorderable-list.js';
+import { useTexts } from './language.js';
 
 export type PlaybackQueueItem = {
   id: string;
@@ -9,7 +10,7 @@ export type PlaybackQueueItem = {
   subtitle?: string;
 };
 
-const defaults = {
+export const playbackQueueTexts = {
   current: 'Now playing',
   upcoming: 'Up next',
   empty: 'No more tracks in the queue.',
@@ -25,7 +26,7 @@ export type PlaybackQueueProps = Omit<ControlProps<'section'>, 'children'> &
     onPlayTrack: (id: string) => void;
     onRemove: (id: string) => void;
     onReorder: (items: PlaybackQueueItem[]) => void;
-    labels?: Partial<typeof defaults>;
+    labels?: Partial<typeof playbackQueueTexts>;
   };
 
 export const PlaybackQueue = forwardRef<HTMLElement, PlaybackQueueProps>(function PlaybackQueue(
@@ -43,7 +44,7 @@ export const PlaybackQueue = forwardRef<HTMLElement, PlaybackQueueProps>(functio
   },
   ref,
 ) {
-  const text = { ...defaults, ...labels };
+  const text = useTexts('PlaybackQueue', playbackQueueTexts, labels);
   const player = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const tracks = new Map(upcoming.map((track) => [track.id, track]));

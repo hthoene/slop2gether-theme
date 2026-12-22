@@ -15,10 +15,11 @@ import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
 import { useDocumentDrag } from './document-drag.js';
 import type { TabItem } from './tabs.js';
+import { useTexts } from './language.js';
 
 export type DocumentTab = Pick<TabItem, 'value' | 'label' | 'dirty' | 'panel'>;
 
-const defaults = {
+export const documentTabsTexts = {
   unsaved: 'Unsaved changes',
   close: (name: string) => `Close ${name}`,
   discardTitle: (name: string) => `Discard changes to ${name}?`,
@@ -38,7 +39,7 @@ export type DocumentTabsProps = Omit<ControlProps<'div'>, 'children' | 'onClose'
   onValueChange: (value: string) => void;
   onReorder: (values: string[]) => void;
   onClose: (value: string, next: string | undefined) => void;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof documentTabsTexts>;
   empty?: ReactNode;
 };
 
@@ -51,7 +52,7 @@ function ConfirmClose({
   discard,
 }: {
   name: string;
-  labels: typeof defaults;
+  labels: typeof documentTabsTexts;
   cancel: () => void;
   discard: () => void;
 }) {
@@ -113,7 +114,7 @@ export const DocumentTabs = forwardRef<HTMLDivElement, DocumentTabsProps>(functi
   ref,
 ) {
   const prefix = useId();
-  const text = { ...defaults, ...labels };
+  const text = useTexts('DocumentTabs', documentTabsTexts, labels);
   const selected = items.find((item) => item.value === value) ?? items[0];
   const index = items.indexOf(selected);
   const { list, restore } = useDocumentFocus(selected?.value);

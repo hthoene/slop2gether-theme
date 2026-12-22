@@ -1,13 +1,11 @@
 import { useState } from 'react';
-import {
-  Button,
-  FormField,
-  PasswordField,
-  Select,
-  Switch,
-  Textarea,
-  TextField,
-} from '@slop2gether/react';
+import { Button } from '@slop2gether/react/button';
+import { FormField } from '@slop2gether/react/form-field';
+import { PasswordField } from '@slop2gether/react/password-field';
+import { Select } from '@slop2gether/react/select';
+import { Switch } from '@slop2gether/react/switch';
+import { TextField } from '@slop2gether/react/text-field';
+import { Textarea } from '@slop2gether/react/textarea';
 
 const fields = {
   TextField: {

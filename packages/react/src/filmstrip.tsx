@@ -2,6 +2,12 @@ import { forwardRef, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { bindFilmstrip } from '@slop2gether/theme/components/filmstrip.mjs';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
+import { useTexts } from './language.js';
+
+export const filmstripTexts = {
+  previousLabel: 'Previous photo',
+  nextLabel: 'Next photo',
+};
 
 export type FilmstripItem = {
   value: string;
@@ -36,18 +42,10 @@ function Step({ label, previous }: { label: string; previous?: boolean }) {
 }
 
 export const Filmstrip = forwardRef<HTMLDivElement, FilmstripProps>(function Filmstrip(
-  {
-    label,
-    items,
-    value,
-    onValueChange,
-    previousLabel = 'Previous photo',
-    nextLabel = 'Next photo',
-    className,
-    ...props
-  },
+  { label, items, value, onValueChange, previousLabel, nextLabel, className, ...props },
   ref,
 ) {
+  const texts = useTexts('Filmstrip', filmstripTexts, { previousLabel, nextLabel });
   const track = useRef<HTMLDivElement>(null);
   const select = useRef(onValueChange);
   const empty = !items.length;
@@ -68,7 +66,7 @@ export const Filmstrip = forwardRef<HTMLDivElement, FilmstripProps>(function Fil
       role="group"
       aria-label={label}
     >
-      <Step label={previousLabel} previous />
+      <Step label={texts.previousLabel} previous />
       <div className="s2g-filmstrip-track" ref={track}>
         {items.map((item) => (
           <button
@@ -83,7 +81,7 @@ export const Filmstrip = forwardRef<HTMLDivElement, FilmstripProps>(function Fil
           </button>
         ))}
       </div>
-      <Step label={nextLabel} />
+      <Step label={texts.nextLabel} />
     </div>
   );
 });

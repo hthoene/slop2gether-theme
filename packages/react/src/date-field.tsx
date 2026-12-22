@@ -1,13 +1,21 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
   connectDateField,
+  dateFieldTexts as themeTexts,
   getDateLimits,
   selectDate,
   validateDateField,
   type DateFieldCalendarOptions,
 } from '@slop2gether/theme/components/date-field.mjs';
+import { calendarTexts } from './calendar.js';
 import { classes, type ControlProps } from './control.js';
 import { FieldActions } from './field-actions.js';
+import { useLocale, useTexts } from './language.js';
+
+export const dateFieldTexts = {
+  ...themeTexts,
+  placeholder: 'YYYY-MM-DD',
+};
 
 export type { DateValidationMessages } from '@slop2gether/theme/components/date-field.mjs';
 
@@ -101,6 +109,10 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       showWeekNumbers,
       ...props
     } = field;
+    const texts = useTexts('DateField', dateFieldTexts, { ...validationMessages, closeLabel });
+    const { dayCount: formatDays, weekHeading } = useTexts('Calendar', calendarTexts);
+    const label = pickerLabel ?? texts.pickerLabel;
+    const lang = useLocale(props.lang);
     const input = useRef<HTMLInputElement>(null);
     const previewEnabled = !!getRangePreview;
     const options = {
@@ -109,8 +121,8 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       getRangePreview,
       rangeConflict,
       rangeLimitMessages,
-      dayCount,
-      validationMessages,
+      dayCount: dayCount === true ? formatDays : dayCount,
+      validationMessages: texts,
       isDateDisabled,
       disabledReason,
       dayMarker,
@@ -121,7 +133,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
     const isBlocked = (date: string) => calendar.current.isDateDisabled?.(date) ?? false;
     useEffect(
       () =>
-        connectDateField(input.current!, pickerLabel, isBlocked, {
+        connectDateField(input.current!, label, isBlocked, {
           getEmptyFocusDate: () => calendar.current.getEmptyFocusDate?.(),
           getRange: () => calendar.current.getRange?.(),
           getRangePreview: previewEnabled
@@ -145,17 +157,19 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
           get dayMarker() {
             return calendar.current.dayMarker;
           },
-          closeLabel,
+          closeLabel: texts.closeLabel,
+          weekHeading,
           todayLabel,
           showEventList,
           weekStartsOn,
           showWeekNumbers,
         }),
       [
-        pickerLabel,
+        label,
         previewEnabled,
-        closeLabel,
-        props.lang,
+        texts.closeLabel,
+        weekHeading,
+        lang,
         props.form,
         todayLabel,
         showEventList,
@@ -171,9 +185,10 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
     return (
       <div className="s2g-date-control">
         <input
-          placeholder="YYYY-MM-DD"
+          placeholder={texts.placeholder}
           autoComplete="off"
           {...props}
+          lang={lang}
           readOnly={isReadOnly(field)}
           ref={input}
           type="text"

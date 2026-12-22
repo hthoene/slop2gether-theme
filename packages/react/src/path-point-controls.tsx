@@ -2,6 +2,7 @@ import { forwardRef, useState } from 'react';
 import { AffixField } from './affix-field.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
 import type { PathPosition, VectorPath } from './path-data.js';
 import {
   insertPoint,
@@ -127,7 +128,7 @@ export const PathPointControls = forwardRef<HTMLDivElement, PathPointControlsPro
     },
     ref,
   ) {
-    const texts = { ...pathPointControlsTexts, ...labels };
+    const texts = useTexts('PathPointControls', pathPointControlsTexts, labels);
     const points = pathPoints(path);
     const selection = selected.filter((index) => index < points.length);
     const [index] = selection;

@@ -1,5 +1,9 @@
 import { useId, useState, type ReactNode } from 'react';
-import { Button, Checkbox, Radio, SegmentedControl, Switch } from '@slop2gether/react';
+import { Button } from '@slop2gether/react/button';
+import { Checkbox } from '@slop2gether/react/checkbox';
+import { Radio } from '@slop2gether/react/radio';
+import { SegmentedControl } from '@slop2gether/react/segmented-control';
+import { Switch } from '@slop2gether/react/switch';
 
 export function ChoiceForm({
   label,

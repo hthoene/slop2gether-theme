@@ -2,6 +2,7 @@ import { forwardRef, useId, type Ref } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { SegmentedControl } from './segmented-control.js';
 import { TextField } from './text-field.js';
+import { useTexts } from './language.js';
 
 export type BatchRenameItem = {
   id: string;
@@ -95,7 +96,7 @@ export function planBatchRename(
   return { rule, rows, changes, errors, issue } as const;
 }
 
-const defaults = {
+export const batchRenameTexts = {
   mode: 'Rename method',
   number: 'Number',
   replace: 'Replace text',
@@ -120,7 +121,7 @@ const defaults = {
 export type BatchRenameProps = Omit<ControlProps<'div'>, 'onChange' | 'children'> & {
   plan: ReturnType<typeof planBatchRename>;
   onChange: (rule: BatchRenameRule) => void;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof batchRenameTexts>;
   inputRef?: Ref<HTMLInputElement>;
 };
 
@@ -129,7 +130,7 @@ export const BatchRename = forwardRef<HTMLDivElement, BatchRenameProps>(function
   ref,
 ) {
   const { rule, rows, changes, errors, issue } = plan;
-  const text = { ...defaults, ...labels };
+  const text = useTexts('BatchRename', batchRenameTexts, labels);
   const id = useId();
   const numbering = rule.mode === 'number';
   const first: 'base' | 'find' = numbering ? 'base' : 'find';

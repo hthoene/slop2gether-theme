@@ -15,6 +15,13 @@ export type TagPasteProps = {
   pasteFeedback?: boolean | ((result: TagPasteResult) => ReactNode);
 };
 
+type PasteTexts = {
+  pasted: (added: number, skipped: number) => string;
+  duplicates: string;
+  tooLong: string;
+  overLimit: string;
+};
+
 export function tagKey(tag: string, ignoreCase?: boolean) {
   return ignoreCase ? tag.toLowerCase() : tag;
 }
@@ -62,17 +69,17 @@ function skippedTags(reason: string, tags: string[]) {
   );
 }
 
-function pasteSummary({ added, duplicates, tooLong, overLimit }: TagPasteResult) {
+function pasteSummary(
+  { added, duplicates, tooLong, overLimit }: TagPasteResult,
+  texts: PasteTexts,
+) {
   const skipped = duplicates.length + tooLong.length + overLimit.length;
   return (
     <>
-      <strong>
-        {added.length} {added.length === 1 ? 'tag' : 'tags'} added
-        {skipped > 0 && `, ${skipped} skipped`}
-      </strong>
-      {skippedTags('Duplicates', duplicates)}
-      {skippedTags('Too long', tooLong)}
-      {skippedTags('Over the limit', overLimit)}
+      <strong>{texts.pasted(added.length, skipped)}</strong>
+      {skippedTags(texts.duplicates, duplicates)}
+      {skippedTags(texts.tooLong, tooLong)}
+      {skippedTags(texts.overLimit, overLimit)}
     </>
   );
 }
@@ -88,6 +95,7 @@ export function useTagPaste(
   value: readonly string[],
   onValueChange: (value: string[]) => void,
   remaining: number,
+  texts: PasteTexts,
 ) {
   const [paste, setPaste] = useState<PasteSnapshot | null>(null);
   const report = pasteLines && pasteFeedback;
@@ -129,7 +137,7 @@ export function useTagPaste(
       paste && paste.previousCount < value.length ? value.slice(0, paste.previousCount) : undefined,
     feedback: report && (
       <div role="status" dir={report === true ? 'auto' : undefined}>
-        {paste && format(paste.result)}
+        {paste && format(paste.result, texts)}
       </div>
     ),
   };

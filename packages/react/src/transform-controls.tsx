@@ -2,15 +2,23 @@ import { forwardRef, useId, useState } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { NumberField } from './number-field.js';
 import type { SelectionBox, SelectionSizeProps } from './selection-frame.js';
+import { useTexts } from './language.js';
 
-const names = {
+export const transformControlsTexts = {
   x: 'X (px)',
   y: 'Y (px)',
   width: 'Width (px)',
   height: 'Height (px)',
   angle: 'Angle (°)',
+  decrease: 'Decrease',
+  increase: 'Increase',
+  group: 'Transform selection',
+  hint: 'Center from top left · Linked dimensions',
+  adjust: (action: string, field: string) => `${action} ${field}`,
 };
-type Field = keyof typeof names;
+
+const allFields = ['x', 'y', 'width', 'height', 'angle'] as const;
+type Field = (typeof allFields)[number];
 
 function limits(field: Field, box: SelectionBox, min: number, max: number) {
   if (field === 'angle') return {};
@@ -28,7 +36,7 @@ function limits(field: Field, box: SelectionBox, min: number, max: number) {
 
 export type TransformControlsProps = Omit<SelectionSizeProps, 'labels'> &
   Omit<ControlProps<'div'>, 'onChange' | 'children'> & {
-    labels?: Partial<Record<Field | 'group' | 'hint' | 'increase' | 'decrease', string>>;
+    labels?: Partial<typeof transformControlsTexts>;
   };
 
 function transform(
@@ -61,7 +69,13 @@ function transform(
   }
 }
 
-function TransformField(props: TransformControlsProps & { field: Field; value: number }) {
+type FieldProps = Omit<TransformControlsProps, 'labels'> & {
+  field: Field;
+  value: number;
+  labels: typeof transformControlsTexts;
+};
+
+function TransformField(props: FieldProps) {
   const {
     field,
     value,
@@ -74,7 +88,7 @@ function TransformField(props: TransformControlsProps & { field: Field; value: n
   } = props;
   const id = useId();
   const [draft, setDraft] = useState<string>();
-  const label = labels?.[field] ?? names[field];
+  const label = labels[field];
   function commit(input: HTMLInputElement) {
     setDraft(undefined);
     if (disabled || !input.validity.valid || input.valueAsNumber === value) return;
@@ -90,8 +104,8 @@ function TransformField(props: TransformControlsProps & { field: Field; value: n
         disabled={disabled}
         step={0.01}
         {...limits(field, bounds, minWidth, maxWidth)}
-        decreaseLabel={`${labels?.decrease ?? 'Decrease'} ${label}`}
-        increaseLabel={`${labels?.increase ?? 'Increase'} ${label}`}
+        decreaseLabel={labels.adjust(labels.decrease, label)}
+        increaseLabel={labels.adjust(labels.increase, label)}
         value={draft ?? value}
         onChange={({ currentTarget }) => {
           if (currentTarget.matches(':focus')) {
@@ -117,9 +131,10 @@ function TransformField(props: TransformControlsProps & { field: Field; value: n
 
 export const TransformControls = forwardRef<HTMLDivElement, TransformControlsProps>(
   function TransformControls(
-    { bounds, minWidth, maxWidth, onChange, disabled, labels, className, ...props },
+    { bounds, minWidth, maxWidth, onChange, disabled, labels: customLabels, className, ...props },
     ref,
   ) {
+    const labels = useTexts('TransformControls', transformControlsTexts, customLabels);
     const id = useId();
     const values = {
       ...bounds,
@@ -130,14 +145,14 @@ export const TransformControls = forwardRef<HTMLDivElement, TransformControlsPro
     return (
       <div
         role="group"
-        aria-label={labels?.group ?? 'Transform selection'}
+        aria-label={labels.group}
         aria-describedby={id}
         {...props}
         ref={ref}
         className={classes('s2g-transform-controls', className)}
       >
-        <span id={id}>{labels?.hint ?? 'Center from top left · Linked dimensions'}</span>
-        {(Object.keys(names) as Field[]).map((field) => (
+        <span id={id}>{labels.hint}</span>
+        {allFields.map((field) => (
           <TransformField
             key={field}
             field={field}

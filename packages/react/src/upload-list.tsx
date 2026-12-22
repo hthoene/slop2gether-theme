@@ -18,6 +18,7 @@ import { Highlight } from './highlight.js';
 import { Notice } from './notice.js';
 import { Progress } from './progress.js';
 import { SearchField } from './search-field.js';
+import { useLocale, useNumbers, useTexts } from './language.js';
 
 export type UploadItem = { id: string; name: string; size?: number } & (
   | { status: 'uploading'; progress?: number }
@@ -26,7 +27,7 @@ export type UploadItem = { id: string; name: string; size?: number } & (
   | { status: 'queued' | 'canceled' | 'completed' }
 );
 
-const defaults = {
+export const uploadListTexts = {
   queued: 'Queued',
   uploading: 'Uploading',
   paused: 'Paused',
@@ -50,6 +51,8 @@ const defaults = {
   copyError: 'Copy failed. Copy the file names manually.',
   clearCompleted: 'Clear completed uploads',
   clearCanceled: 'Clear canceled uploads',
+  formatByteProgress: (uploaded: string, total: string) => `${uploaded} of ${total}`,
+  formatCount: (completed: string, total: string) => `${completed} of ${total}`,
 };
 
 export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' | 'onPause'> & {
@@ -83,7 +86,7 @@ export type UploadListProps = Omit<ControlProps<'ul'>, 'children' | 'onCancel' |
   onRetryFailed?: (ids: string[]) => void;
   onClearCompleted?: (ids: string[]) => void;
   onClearCanceled?: (ids: string[]) => void;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof uploadListTexts>;
 };
 
 type RowProps = Pick<
@@ -103,7 +106,7 @@ type RowProps = Pick<
   term: string;
   activeFilter?: RefObject<HTMLButtonElement | null>;
   search: RefObject<HTMLInputElement | null>;
-  labels: typeof defaults;
+  labels: typeof uploadListTexts;
 };
 
 type ActionProps = {
@@ -198,6 +201,7 @@ function UploadRow({
   onResume,
   labels,
 }: RowProps) {
+  const { percent: format } = useNumbers(locale);
   const rowRef = useUploadRowRef(activeFilter, search);
   const id = useId();
   const errorId = item.status === 'failed' ? `${id}-error` : undefined;
@@ -250,7 +254,7 @@ function UploadRow({
         {started && (
           <div className="s2g-upload-progress">
             <Progress aria-labelledby={id} max={100} value={progress} />
-            {progress !== undefined && <span aria-hidden="true">{progress}%</span>}
+            {progress !== undefined && <span aria-hidden="true">{format(progress)}</span>}
           </div>
         )}
       </div>
@@ -313,11 +317,11 @@ function useUndoFocus(
 export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function UploadList(
   {
     items,
-    locale,
+    locale: ownLocale,
     binary,
     progressLabel,
     byteProgressLabel,
-    formatByteProgress = (uploaded, total) => `${uploaded} of ${total}`,
+    formatByteProgress,
     firstErrorLabel,
     failedOnlyLabel,
     copyFailedNamesLabel,
@@ -328,8 +332,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
     formatResults,
     showSizeSummary,
     showUnknownSizes,
-    formatProgress = (completed, total) =>
-      `${completed.toLocaleString(locale)} of ${total.toLocaleString(locale)}`,
+    formatProgress,
     onPause,
     onResume,
     onCancel,
@@ -348,6 +351,9 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   },
   ref,
 ) {
+  const text = useTexts('UploadList', uploadListTexts, { ...labels, formatByteProgress });
+  const locale = useLocale(ownLocale);
+  const { number } = useNumbers(locale ?? 'en');
   const [largestFirst, setLargestFirst] = useState(false);
   const showSort = !!largestFirstLabel?.trim();
   if (largestFirst && !showSort) setLargestFirst(false);
@@ -381,7 +387,6 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
   if (!items.length && !onUndoRemoval) return null;
 
   const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
-  const text = { ...defaults, ...labels };
   const withStatus = (status: UploadItem['status']) =>
     visible.filter((item) => item.status === status);
   const completed =
@@ -457,7 +462,9 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
               label={progressLabel}
               value={completed.length}
               max={items.length}
-              formatValue={formatProgress}
+              formatValue={
+                formatProgress ?? ((value, max) => text.formatCount(number(value), number(max)))
+              }
             />
           )}
           {byteLabel && (
@@ -465,7 +472,9 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
               label={byteLabel}
               value={totalSize ? sumSizes(items, true) : undefined}
               max={totalSize || undefined}
-              formatValue={(value, max) => formatByteProgress(formatSize(value), formatSize(max))}
+              formatValue={(value, max) =>
+                text.formatByteProgress(formatSize(value), formatSize(max))
+              }
               indeterminateLabel={text.unknownSize}
             />
           )}
@@ -523,7 +532,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
                 if (failedOnly || failed.length) setFailedOnly(!failedOnly);
               }}
             >
-              {failedOnlyLabel} ({failed.length.toLocaleString(locale)})
+              {failedOnlyLabel} ({number(failed.length)})
             </Button>
           )}
           {onPauseAll && batchAction(withStatus('uploading'), text.pauseAll, onPauseAll)}
@@ -558,7 +567,7 @@ export const UploadList = forwardRef<HTMLUListElement, UploadListProps>(function
                 if (!failed.length) event.preventDefault();
               }}
             >
-              {copyFailedNamesLabel} ({failed.length.toLocaleString(locale)})
+              {copyFailedNamesLabel} ({number(failed.length)})
             </CopyButton>
           )}
         </li>
