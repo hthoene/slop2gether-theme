@@ -90,6 +90,7 @@ if (import.meta.main) {
     'List and detail': 'list-detail.tsx',
     'Magazine feature': 'magazine-feature.tsx',
     'Metrics dashboard': 'metrics-dashboard.tsx',
+    'Mobile photo editor': ['mobile-photo-editor.tsx', 'photo-tools.tsx'],
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
     'Page not found': 'page-not-found.tsx',
@@ -111,6 +112,7 @@ if (import.meta.main) {
   }
   const dist = join(import.meta.dirname, 'dist');
   mkdirSync(dist, { recursive: true });
+  cpSync(join(import.meta.dirname, 'apollo'), join(dist, 'apollo'), { recursive: true });
   cpSync(join(import.meta.dirname, 'earthrise'), join(dist, 'earthrise'), { recursive: true });
   writeFileSync(
     join(dist, 'examples.ts'),

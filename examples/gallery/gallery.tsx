@@ -24,6 +24,7 @@ import { KeyboardShortcutsDemo } from './keyboard-shortcuts';
 import { ListDetailDemo } from './list-detail';
 import { MagazineFeature } from './magazine-feature';
 import { MetricsDashboardDemo } from './metrics-dashboard';
+import { MobilePhotoEditor } from './mobile-photo-editor';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
 import { PageNotFoundDemo } from './page-not-found';
@@ -349,6 +350,18 @@ const templateCards = [
     useWhen: 'Compare visits, orders or conversion with an earlier month for each traffic source.',
     icon: 'M3 3v18h18 M7 17v-6h2v6z M12 17V5h2v12z M17 17V8h2v9z',
     render: MetricsDashboardDemo,
+  },
+  {
+    name: 'Mobile photo editor',
+    group: 'Templates',
+    id: 'example-mobile-photo-editor',
+    fullWidth: true,
+    selector:
+      'MobilePhotoEditor PhotoAdjustments ImageComparison MobileAppBar photo library filmstrip smartphone',
+    useWhen:
+      'Adjust the light and drag the divider in Compare. Each photo keeps its edits until reset or reload.',
+    icon: 'M6 2h12v20H6z M6 16l4-5 3 3 2-2 3 4 M10 19h4 M13 7a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+    render: MobilePhotoEditor,
   },
   {
     name: 'Multi-step form',
