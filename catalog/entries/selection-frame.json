@@ -1,6 +1,6 @@
 {
   "name": "SelectionFrame",
-  "useWhen": "Resize a selection proportionally with corner handles or precise width and height fields.",
+  "useWhen": "Resize proportionally or rotate a selection with handles or precise width, height and angle fields.",
   "selector": ".s2g-selection-frame",
   "spec": "selection-frame.md"
 }

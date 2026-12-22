@@ -220,7 +220,7 @@ export function PosterCanvas({
       }}
     >
       {visible.reverse().map(({ id, selected, locked }) => {
-        const { x, y, ink, art, scale } = poster.art[id];
+        const { x, y, width, height, ink, art, scale, angle } = poster.art[id];
         const tx = x + (selected && drag ? drag.dx : 0);
         const ty = y + (selected && drag ? drag.dy : 0);
         return (
@@ -228,7 +228,11 @@ export function PosterCanvas({
             key={id}
             color={inks[ink]}
             fill="currentColor"
-            transform={`translate(${tx} ${ty})` + (scale ? ` scale(${scale})` : '')}
+            transform={
+              `translate(${tx} ${ty})` +
+              (angle ? ` rotate(${angle} ${width / 2} ${height / 2})` : '') +
+              (scale && scale !== 1 ? ` scale(${scale})` : '')
+            }
             cursor={
               tool === 'Sample'
                 ? 'crosshair'
