@@ -1,0 +1,6 @@
+{
+  "name": "FillStrokeControls",
+  "useWhen": "Choose independent fill and stroke inks, remove either paint or adjust the outline width of a shape.",
+  "selector": ".s2g-fill-stroke-controls",
+  "spec": "fill-stroke-controls.md"
+}

@@ -6,6 +6,7 @@ import {
   ColorSwatches,
   DocumentTabs,
   EditHistory,
+  FillStrokeControls,
   FontControls,
   InspectorField,
   LayerList,
@@ -25,6 +26,7 @@ import {
   addShape,
   arrange,
   changeInk,
+  changePaint,
   changeText,
   concerts,
   layers,
@@ -32,7 +34,9 @@ import {
   removableShapes,
   removeShapes,
   selectionBounds,
+  shapePaint,
   titleRanges,
+  updateArtwork,
   type Ink,
   type Poster,
   type PosterText,
@@ -207,6 +211,10 @@ function usePosterEdit({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>
   return { poster, commit, endEdit };
 }
 
+function inkChoices(poster: Poster) {
+  return Object.entries(poster.inks).map(([id, color]) => ({ id, label: id, color }));
+}
+
 function PosterInks({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) {
   const { poster, commit, endEdit } = usePosterEdit({ file, update });
   const { ink } = file;
@@ -216,7 +224,7 @@ function PosterInks({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) {
         <strong>Fill ink</strong>
         <ColorSwatches
           aria-label="Fill ink"
-          items={Object.entries(poster.inks).map(([id, color]) => ({ id, label: id, color }))}
+          items={inkChoices(poster)}
           value={ink}
           onValueChange={(id) =>
             update({ ink: id as Ink, tool: isShape(file.tool) ? file.tool : 'Fill' })
@@ -243,6 +251,46 @@ function PosterInks({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) {
         />
       </div>
     </Stack>
+  );
+}
+
+const paintLabels = { fill: 'Fill', stroke: 'Stroke', strokeWidth: 'Stroke width' };
+
+function ShapeFields({ id, ...props }: Pick<WorkspaceProps, 'file' | 'update'> & { id: string }) {
+  const { poster, commit, endEdit } = usePosterEdit(props);
+  const plate = poster.art[id];
+  const locked = layers(poster).some((layer) => layer.id === id && layer.locked);
+  return (
+    <PropertyInspector
+      aria-label="Shape properties"
+      summary={plate.label + (locked ? ' · Locked' : '')}
+    >
+      <FillStrokeControls
+        items={inkChoices(poster)}
+        style={{
+          padding: '0 var(--s2g-space-4) var(--s2g-space-4)',
+          '--s2g-color-swatches-width': 'max(3.625rem, 22%)',
+        }}
+        value={shapePaint(plate)}
+        disabled={locked}
+        onBlur={(event) => {
+          // A track click can change the range before the previous swatch loses focus.
+          if (event.target instanceof HTMLInputElement) endEdit();
+        }}
+        onPointerDown={endEdit}
+        onPointerUp={endEdit}
+        onPointerCancel={endEdit}
+        onKeyDown={(event) => {
+          if (event.ctrlKey || event.metaKey) endEdit();
+        }}
+        onChange={(value, property) => {
+          commit(paintLabels[property] + ' · ' + plate.label, (original) =>
+            changePaint(original, id, value),
+          );
+          if (property !== 'strokeWidth') endEdit();
+        }}
+      />
+    </PropertyInspector>
   );
 }
 
@@ -340,12 +388,18 @@ function Workspace({ name, file, update }: WorkspaceProps) {
           if (locked) return;
           const subject = selection.length === 1 ? selected : 'selection';
           const action = bounds.angle === frame.angle ? 'Resize ' : 'Rotate ';
-          edit(action + subject, transformSelection(poster, selection, bounds));
+          const next = transformSelection(poster, selection, bounds);
+          const outlined = selection
+            .flatMap((box) => box.ids)
+            .filter((id) => next.art[id].strokeWidth);
+          edit(action + subject, outlined.length ? updateArtwork(next, next.art, outlined) : next);
         },
       }
     : undefined;
   const commands = Object.keys(operations) as AlignmentCommand[];
   const removable = removableShapes(poster);
+  const [id] = poster.selectedIds;
+  const shape = poster.selectedIds.length === 1 && poster.art[id]?.shape;
   function remove() {
     if (!removable.length) return;
     const label = removable.length === 1 ? poster.art[removable[0]].label : 'shapes';
@@ -531,7 +585,11 @@ function Workspace({ name, file, update }: WorkspaceProps) {
           </div>
           <div style={{ flex: '1 1 19rem', minWidth: 0 }}>
             <Stack>
-              <PosterFields file={file} update={update} />
+              {shape ? (
+                <ShapeFields key={id} id={id} file={file} update={update} />
+              ) : (
+                <PosterFields file={file} update={update} />
+              )}
               <Stack direction="row" align="center" justify="space-between">
                 <strong>Layers</strong>
                 <Button aria-disabled={!removable.length} onClick={remove}>
