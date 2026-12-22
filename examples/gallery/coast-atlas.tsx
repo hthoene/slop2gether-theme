@@ -1,4 +1,4 @@
-import { DescriptionList, FileSize, type TreeViewItem } from '@slop2gether/react';
+import { Button, DescriptionList, FileSize, TextDiff, type TreeViewItem } from '@slop2gether/react';
 import { Kingfisher } from './kingfisher';
 import { NorthPoint } from './north-point';
 
@@ -238,7 +238,42 @@ export function ArchiveSources({ entries, items }: { entries: Entry[]; items: En
   );
 }
 
-export function ArchiveDetails({ entries, item }: { entries: Entry[]; item: Entry }) {
+export function FieldNotes() {
+  return (
+    <TextDiff
+      label="Kingfisher sightings along the west bank"
+      labels={{ before: 'Notebook · 16 May', after: 'Checked against audio · 17 May' }}
+      before={`West bank, below the old eel trap
+05:12  One kingfisher on the willow snag.
+05:16  Dived twice in the lee of the bank.
+05:20  Second bird calling from the sluice?
+05:27  The snag is empty. Light rain begins.
+05:43  A fish flashes under the footbridge.
+05:48  Bird returns with a minnow.
+06:02  Low flight along the drain.
+06:09  Perched on the second fence post.
+06:18  A boat nudges the reeds flat.
+06:25  Last call just above the weir.
+Sketch the forked willow for plate 07.`}
+      after={`West bank, below the old eel trap
+05:14  One kingfisher on the willow snag.
+05:16  Dived twice in the lee of the bank.
+05:27  The snag is empty. Light rain begins.
+05:31  Single sharp call under the bridge.
+05:43  A fish flashes under the footbridge.
+05:48  Bird returns with a stickleback.
+06:02  Low flight along the drain.
+06:09  Perched on the second fence post.
+06:18  A boat nudges the reeds flat.
+06:25  Last call just above the weir.
+Sketch the broken tip of the willow for plate 07.`}
+    />
+  );
+}
+
+type DetailsProps = { entries: Entry[]; item: Entry; compare?: () => void };
+
+export function ArchiveDetails({ entries, item, compare }: DetailsProps) {
   return (
     <div className="atlas-details">
       <strong>
@@ -248,6 +283,11 @@ export function ArchiveDetails({ entries, item }: { entries: Entry[]; item: Entr
       {item.id === 'light' && <NorthPoint ink="both" />}
       {(item.id === 'blue' || item.id === 'red') && <NorthPoint ink={item.id} />}
       {item.note && <p>{item.note}</p>}
+      {item.id === 'survey' && compare && (
+        <Button aria-haspopup="dialog" onClick={compare}>
+          Compare versions
+        </Button>
+      )}
       <DescriptionList
         items={[
           {

@@ -5,6 +5,7 @@ import { ArchiveEditor, type Edit } from './archive-editor';
 import {
   ArchiveDetails,
   ArchiveSources,
+  FieldNotes,
   atlas,
   entryIcon,
   folderTree,
@@ -35,6 +36,7 @@ export function FileManager() {
   const renameDrafts = useRef(new Map<string, BatchRenameRule>());
   const drafts = useRef(new Map<string, string>());
   const folders = useRef<HTMLDialogElement>(null);
+  const comparison = useRef<HTMLDialogElement>(null);
   const details = useRef<HTMLDialogElement>(null);
   const inspector = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -134,7 +136,13 @@ export function FileManager() {
     />
   );
   const preview =
-    selected.length === 1 ? <ArchiveDetails entries={entries} item={selected[0]} /> : null;
+    selected.length === 1 ? (
+      <ArchiveDetails
+        entries={entries}
+        item={selected[0]}
+        compare={() => comparison.current?.showModal()}
+      />
+    ) : null;
 
   return (
     <div className="atlas-manager">
@@ -327,6 +335,19 @@ export function FileManager() {
         <div className="s2g-dialog-actions">
           <Button onClick={() => details.current?.close()}>Close</Button>
         </div>
+      </Dialog>
+      <Dialog
+        ref={comparison}
+        aria-label="Compare field notes"
+        style={{ '--s2g-dialog-width': '58rem' }}
+      >
+        <div className="s2g-dialog-header">
+          <strong className="s2g-dialog-title">
+            <bdi>{entries.find((item) => item.id === 'survey')?.name}</bdi>
+          </strong>
+          <Button onClick={() => comparison.current?.close()}>Close</Button>
+        </div>
+        <FieldNotes />
       </Dialog>
       {restoreItems.length > 0 && (
         <RestoreDialog
