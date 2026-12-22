@@ -1,5 +1,10 @@
 import { useRef, useState } from 'react';
-import { Button, Dialog, FormField, SegmentedControl, Switch, TextField } from '@slop2gether/react';
+import { Button } from '@slop2gether/react/button';
+import { Dialog } from '@slop2gether/react/dialog';
+import { FormField } from '@slop2gether/react/form-field';
+import { SegmentedControl } from '@slop2gether/react/segmented-control';
+import { Switch } from '@slop2gether/react/switch';
+import { TextField } from '@slop2gether/react/text-field';
 
 const placements = [
   { value: 'start', label: 'Start' },

@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { FormField, Highlight, SearchField, SettingRow, Switch } from '@slop2gether/react';
+import { FormField } from '@slop2gether/react/form-field';
+import { Highlight } from '@slop2gether/react/highlight';
+import { SearchField } from '@slop2gether/react/search-field';
+import { SettingRow } from '@slop2gether/react/setting-row';
+import { Switch } from '@slop2gether/react/switch';
 import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 
 const projects = [

@@ -1,4 +1,4 @@
-import { copyFileSync, rmSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { URL } from 'node:url';
 import { bundle } from '../../tools/bundle.mjs';
@@ -24,13 +24,44 @@ for (const name of Object.keys(media).sort()) {
   notices.push(`${name} — ${credit}\n${source}`);
 }
 
-await bundle(
+rmSync(join(dist, 'chunks'), { recursive: true, force: true });
+const { inputs, outputs } = await bundle(
   import.meta.dirname,
   {
     entryPoints: ['gallery.tsx', 'gallery.css'],
-    inject: ['dist/examples.ts'],
+    inject: ['dist/media.ts'],
+    format: 'esm',
+    splitting: true,
+    chunkNames: 'chunks/[name]-[hash]',
   },
   notices,
 );
-rmSync(join(dist, 'examples.ts'));
-copyFileSync(join(import.meta.dirname, 'index.html'), join(dist, 'index.html'));
+for (const name of ['examples.ts', 'media.ts', 'parts'])
+  rmSync(join(dist, name), { recursive: true });
+
+/** Follow static imports only. Examples and code load later. */
+function loadedWith(start, files) {
+  const loaded = new Set([start]);
+  for (const file of loaded) {
+    for (const { path, kind } of files[file].imports) {
+      if (kind === 'import-statement' && files[path]) loaded.add(path);
+    }
+  }
+  return loaded;
+}
+
+const library = '../../packages/react/dist/index.js';
+for (const file of loadedWith('gallery.tsx', inputs)) {
+  if (inputs[file].imports.some(({ path }) => path === library)) {
+    throw new Error(
+      `Import from "@slop2gether/react/<component>" in ${file}. It loads at startup.`,
+    );
+  }
+}
+
+// Request every startup file at once instead of discovering them one after another.
+const preloads = [...loadedWith('dist/gallery.js', outputs)]
+  .filter((file) => file !== 'dist/gallery.js')
+  .map((file) => `    <link rel="modulepreload" href="${file.slice('dist/'.length)}" />\n`);
+const page = readFileSync(join(import.meta.dirname, 'index.html'), 'utf8');
+writeFileSync(join(dist, 'index.html'), page.replace('  </head>', preloads.join('') + '  </head>'));

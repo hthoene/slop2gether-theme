@@ -1,6 +1,7 @@
 {
   "private": true,
   "scripts": {
+    "start": "node serve.mjs",
     "build": "npm --prefix ../.. run build && node examples.mjs && tsc && node bundle.mjs"
   }
 }

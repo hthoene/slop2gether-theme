@@ -3,8 +3,6 @@ import { photoCropRect } from '@slop2gether/react';
 import type { Edit, Photo } from './tideline-photos';
 import { applyTone } from './tideline-tone';
 
-declare const cropPhotos: Record<string, string>;
-
 const thumbnailEdge = 480;
 const previewEdge = 2048;
 const keptPreviews = 10;
@@ -16,7 +14,7 @@ const pending = new Map<string, Promise<void>>();
 
 export async function decodePhoto(src: string) {
   const image = new Image();
-  image.src = typeof cropPhotos === 'undefined' ? src : (cropPhotos[src] ?? src);
+  image.src = src;
   await image.decode();
   if (!image.naturalWidth || !image.naturalHeight) throw new Error('Empty image');
   return image;

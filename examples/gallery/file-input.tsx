@@ -1,13 +1,11 @@
 import { useRef, useState } from 'react';
-import {
-  Button,
-  FileInput,
-  FormField,
-  SegmentedControl,
-  Select,
-  SettingRow,
-  Switch,
-} from '@slop2gether/react';
+import { Button } from '@slop2gether/react/button';
+import { FileInput } from '@slop2gether/react/file-input';
+import { FormField } from '@slop2gether/react/form-field';
+import { SegmentedControl } from '@slop2gether/react/segmented-control';
+import { Select } from '@slop2gether/react/select';
+import { SettingRow } from '@slop2gether/react/setting-row';
+import { Switch } from '@slop2gether/react/switch';
 import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
 import { portrait } from './portrait';
 

@@ -1,17 +1,14 @@
 import { useEffect, useId, useRef, useState, type Ref } from 'react';
-import {
-  Button,
-  Disclosure,
-  ErrorSummary,
-  FormField,
-  ResizablePanels,
-  Select,
-  Switch,
-  Tabs,
-  TextField,
-  Typography,
-  type FieldError,
-} from '@slop2gether/react';
+import { Button } from '@slop2gether/react/button';
+import { Disclosure } from '@slop2gether/react/disclosure';
+import { ErrorSummary, type FieldError } from '@slop2gether/react/error-summary';
+import { FormField } from '@slop2gether/react/form-field';
+import { ResizablePanels } from '@slop2gether/react/resizable-panels';
+import { Select } from '@slop2gether/react/select';
+import { Switch } from '@slop2gether/react/switch';
+import { Tabs } from '@slop2gether/react/tabs';
+import { TextField } from '@slop2gether/react/text-field';
+import { Typography } from '@slop2gether/react/typography';
 
 const requiredMessage = 'This field is required.';
 

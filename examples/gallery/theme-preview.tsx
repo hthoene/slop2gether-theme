@@ -1,14 +1,11 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  Badge,
-  Button,
-  Card,
-  ColorField,
-  CopyButton,
-  Disclosure,
-  Slider,
-  type CardProps,
-} from '@slop2gether/react';
+import { Badge } from '@slop2gether/react/badge';
+import { Button } from '@slop2gether/react/button';
+import { Card, type CardProps } from '@slop2gether/react/card';
+import { ColorField } from '@slop2gether/react/color-field';
+import { CopyButton } from '@slop2gether/react/copy-button';
+import { Disclosure } from '@slop2gether/react/disclosure';
+import { Slider } from '@slop2gether/react/slider';
 import {
   ContrastBadge,
   formatContrast,

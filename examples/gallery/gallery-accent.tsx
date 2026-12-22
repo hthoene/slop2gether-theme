@@ -1,5 +1,7 @@
 import { createContext, useState, type ReactElement } from 'react';
-import { Button, ColorField, IconButton } from '@slop2gether/react';
+import { Button } from '@slop2gether/react/button';
+import { ColorField } from '@slop2gether/react/color-field';
+import { IconButton } from '@slop2gether/react/icon-button';
 
 const presets = [
   { label: 'Graphite', keynote: '#fafafa', daylight: '#303030' },

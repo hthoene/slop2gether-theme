@@ -1,7 +1,13 @@
 # Component gallery
 
 After installing dependencies at the repository root, run `npm --prefix examples/gallery run build`.
-Serve `examples/gallery/dist/` as a static directory or open its `index.html` directly.
+Then run `npm --prefix examples/gallery start` and open the printed address. To use another port, run
+`node examples/gallery/serve.mjs 9000`. Any static server for `examples/gallery/dist/` works too, also
+below a subpath. Opening `index.html` from disk does not, because browsers block modules there.
+
+The overview loads first. Each example and template follows when its card comes close or when you
+open its address, and stays loaded with your inputs. Source code and CSS variables load when you open
+them or turn on **Include code**. If something can't load, its card offers **Try again**.
 
 The gallery starts in Studio’s Keynote mode. Choose **System** to follow your device while editing. Changing
 the device appearance switches between Keynote (dark) and Daylight (light) without resetting
@@ -340,9 +346,12 @@ export default {
 } satisfies Example;
 ```
 
-Keep state inside the demo and use public package exports. Run the gallery build to discover
-new files. They appear in filename order after the existing demos in `gallery.tsx`. Leave that
-list unchanged. The gallery reads component descriptions from the manifest.
+Write every field except `render` as a plain value or a constant in the same file. The build reads
+them without running the demo. Keep state inside the demo and use public package exports. Run the
+gallery build to discover new files. They appear in filename order after the existing demos in
+`gallery.tsx`. Leave that list unchanged. It loads with the overview, so its files import each component from its own module,
+such as `@slop2gether/react/button`. Your demo loads separately and can use `@slop2gether/react`.
+The gallery reads component descriptions from the manifest.
 
 ## Add a template
 
@@ -365,10 +374,15 @@ export default {
 ```
 
 Import the rendered component by name from its own file. **Code examples** starts with that file
-and follows its local imports. Write `name` as a plain string that no other card uses. List the
-page's components and further search terms in `selector`. Use `onReset` to clear browser storage.
+and follows its local imports. Write every field except `render` and `onReset` as a plain value or a
+constant in the same file, and use a `name` that no other card has. List the page's components
+and further search terms in `selector`. Use `onReset` to clear browser storage.
 
 Choose an `order` between the templates it belongs with. Equal numbers follow filename order, and
 templates without one come last. Existing numbers leave gaps, so keep them unchanged.
+
+The build loads each template separately without further steps. To support shared links into a page,
+start the ids and addresses of its sections with a common word, as in `#tide-table-week`. The gallery
+finds the template from addresses written in its files and loads it before showing the section.
 
 Put instructions for trying and copying the page in `<slug>.template.md` instead of this guide.

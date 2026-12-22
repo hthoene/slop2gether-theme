@@ -1,24 +1,25 @@
 import { memo, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
-import {
-  Button,
-  Dialog,
-  EmptyState,
-  IconButton,
-  SearchField,
-  SegmentedControl,
-  Select,
-  SkipLink,
-} from '@slop2gether/react';
+import { Button } from '@slop2gether/react/button';
+import { Dialog } from '@slop2gether/react/dialog';
+import { EmptyState } from '@slop2gether/react/empty-state';
+import { IconButton } from '@slop2gether/react/icon-button';
 import { LanguageProvider, type LanguageProviderProps } from '@slop2gether/react/language';
+import { Notice } from '@slop2gether/react/notice';
+import { SearchField } from '@slop2gether/react/search-field';
+import { SegmentedControl } from '@slop2gether/react/segmented-control';
+import { Select } from '@slop2gether/react/select';
+import { SkipLink } from '@slop2gether/react/skip-link';
 import { watchSystemTheme } from '@slop2gether/theme/modes/system.mjs';
 import { components } from '../../catalog/manifest.json';
 import { componentImportPaths } from '../../packages/theme/bin/format-imports.mjs';
+import { extraExamples, templateExamples } from './dist/examples';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import {
   CodeExamples,
   ExampleLinks,
   ComponentImports,
+  codeText,
   exampleData,
   FavoriteImports,
   TemplateImports,
@@ -47,6 +48,15 @@ import {
   type Accents,
   type GalleryTheme,
 } from './gallery-accent';
+import {
+  ExampleView,
+  holdPosition,
+  keepPosition,
+  LoadFailure,
+  part,
+  usePart,
+  type LazyExample,
+} from './lazy-parts';
 import { ThemePreview } from './theme-preview';
 import { ThemeVariables, type VariableFilter } from './theme-variables';
 
@@ -59,10 +69,19 @@ export type Template = Omit<Example, 'group'> & {
   onReset?: () => void;
 };
 
-declare const extraExamples: Record<string, Example>;
-declare const templateExamples: (Template & { id: string })[];
+type Loaded = Pick<Template, 'render' | 'onReset'>;
 
-const examples: Record<string, Example> = {
+/** The build keeps the module of a card separate and lists what the overview needs without it. */
+export type LazyCard<T extends Loaded> = Omit<T, keyof Loaded> & {
+  load: () => Promise<{ default: Loaded }>;
+  resets?: boolean;
+  /** Addresses inside the card, either complete or as a prefix. */
+  links?: string[];
+  /** The card reads the address itself. */
+  routed?: boolean;
+};
+
+const examples: Record<string, Example | LazyCard<Example>> = {
   Button: {
     group: 'Actions',
     render: ButtonDemo,
@@ -203,31 +222,32 @@ const templateCards = templateExamples
   .map((template) => ({ ...template, group: 'Templates' }))
   .sort((a, b) => (a.order ?? Number.MAX_VALUE) - (b.order ?? Number.MAX_VALUE));
 
+function lazyExample(card: Loaded | LazyCard<Loaded>): LazyExample {
+  if ('load' in card) return part(card.load);
+  return { value: card, load: async () => card };
+}
+
 function resolveComponents(names?: string[]) {
   return names?.flatMap((name) => componentsByName.get(name) ?? []);
 }
 
 const cards = [...componentCards, ...templateCards].map((card) => {
-  const example = exampleData(card.name);
-  const imports = resolveComponents(example.imports);
-  const related = resolveComponents(example.related);
-  const linkedBy = resolveComponents(example.linkedBy);
+  const data = exampleData(card.name);
+  const imports = resolveComponents(data.imports);
+  const related = resolveComponents(data.related);
+  const linkedBy = resolveComponents(data.linkedBy);
   const links =
     imports ?? templateCards.filter(({ name }) => exampleData(name).imports?.includes(card.name));
-  const variables = new Set(example.variables.map(({ name }) => name));
+  const variables = new Set(data.variables);
   const variablesWithImports = new Set(variables);
-  if (example.stylesheets) {
-    const { direct, indirect } = example.stylesheets;
+  if (data.stylesheets) {
+    const { direct, indirect } = data.stylesheets;
     for (const path of [...direct, ...indirect]) {
       const source = stylesheetCards.get(path);
       if (!source) continue;
-      for (const { name } of exampleData(source.name).variables) variablesWithImports.add(name);
+      for (const name of exampleData(source.name).variables) variablesWithImports.add(name);
     }
   }
-  const code = {
-    HTML: example.html.join(' ').toLowerCase(),
-    React: example.react.join(' ').toLowerCase(),
-  };
   const names = ('aliases' in card && card.aliases) || [];
   const exactTerms =
     'spec' in card
@@ -238,9 +258,12 @@ const cards = [...componentCards, ...templateCards].map((card) => {
     .toLowerCase();
   return {
     ...card,
+    routed: 'routed' in card && card.routed,
+    addresses: ('links' in card && card.links) || [],
+    resets: 'resets' in card && card.resets,
     searchText,
     exactTerms,
-    code,
+    example: lazyExample(card),
     variables,
     variablesWithImports,
     links,
@@ -360,10 +383,11 @@ function searchTerms(query: string) {
 
 type CodeSearch = { enabled: boolean; language: string };
 
-function searchableCode({ code }: Card, { enabled, language }: CodeSearch) {
+function searchableCode({ name }: Card, { enabled, language }: CodeSearch) {
+  const code = enabled ? codeText.value?.[name] : undefined;
   return {
-    HTML: enabled && (language === 'Both' || language === 'HTML') ? code.HTML : '',
-    React: enabled && (language === 'Both' || language === 'React') ? code.React : '',
+    HTML: (language !== 'React' && code?.HTML) || '',
+    React: (language !== 'HTML' && code?.React) || '',
   };
 }
 
@@ -380,6 +404,18 @@ function matchesSearch(card: Card, terms: string[], search: CodeSearch) {
 
 function linkedCard() {
   return cards.find(({ id }) => id === location.hash.slice(1));
+}
+
+/** Find the cards behind an address that belongs to a view or section inside them. */
+function cardsAtAddress() {
+  const { hash } = location;
+  if (hash.length < 2 || /^#(?:example|gallery)-/.test(hash)) return [];
+  const owners = cards.filter((card) => card.addresses.some((start) => hash.startsWith(start)));
+  return owners.length ? owners : cards.filter((card) => card.routed);
+}
+
+async function resetSavedState(card: Card) {
+  if (card.resets) (await card.example.load()).onReset?.();
 }
 
 function useVariableExamples() {
@@ -422,6 +458,8 @@ function useGalleryFilters() {
   const [codeSearch, setCodeSearch] = useState({ enabled: false, language: 'Both' });
   const [filter, setFilter] = useState('All');
   const [target, setTarget] = useState(linkedCard);
+  const [addressed, setAddressed] = useState(cardsAtAddress);
+  const code = usePart(codeText, codeSearch.enabled);
   const [visit, setVisit] = useState<ExampleVisit>();
   const usage = useVariableExamples();
   const { variableMatches, setVariable } = usage;
@@ -460,6 +498,7 @@ function useGalleryFilters() {
     function followLink() {
       const card = linkedCard();
       setTarget(card);
+      setAddressed(cardsAtAddress);
       if (card?.id !== visit?.destinationId) {
         setVisit(card === visit?.source ? visit?.previous : undefined);
       }
@@ -491,7 +530,7 @@ function useGalleryFilters() {
     }
     const article = document.getElementById(target.id);
     article?.focus({ preventScroll: true });
-    article?.scrollIntoView();
+    if (article) return holdPosition(article);
   }, [target, hidden]);
 
   return {
@@ -499,11 +538,13 @@ function useGalleryFilters() {
     setQuery,
     codeSearch,
     setCodeSearch,
+    code,
     codeTerms: codeSearch.enabled && !variableMatches ? terms : [],
     filter,
     setFilter,
     matches,
     target,
+    addressed,
     favorites,
     usage,
     visit,
@@ -532,8 +573,15 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
   const [reset, setReset] = useState(0);
   const label = `Reset ${card.name} example`;
   function resetExample() {
-    if ('onReset' in card) card.onReset?.();
-    setReset(reset + 1);
+    resetSavedState(card).then(
+      () => setReset((count) => count + 1),
+      // The card itself reports that it couldn’t load.
+      () => {},
+    );
+  }
+  function showAddress() {
+    if (card.routed || !filters.addressed.includes(card)) return;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }
 
   return (
@@ -574,7 +622,13 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
       </div>
       <p>{card.useWhen}</p>
       <div dir={direction}>
-        <card.render key={reset} />
+        <ExampleView
+          name={card.name}
+          example={card.example}
+          reset={reset}
+          wanted={current || filters.addressed.includes(card)}
+          onReady={showAddress}
+        />
       </div>
       <ExampleLinks
         name={card.name}
@@ -652,7 +706,7 @@ function Results({ filters, width, direction, reset }: ResultsProps) {
               }
             />
           ))}
-        <div className="cards" data-width={width} key={reset}>
+        <div ref={keepPosition} className="cards" data-width={width} key={reset}>
           {cards.map((card) => (
             <ExampleCard key={card.name} card={card} filters={filters} direction={direction} />
           ))}
@@ -662,17 +716,29 @@ function Results({ filters, width, direction, reset }: ResultsProps) {
   );
 }
 
-function ResetAllButton({ onConfirm }: { onConfirm: () => void }) {
+function ResetAllButton({ onConfirm }: { onConfirm: () => Promise<void> }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [failed, setFailed] = useState(false);
 
-  function confirmReset() {
-    dialog.current?.close();
-    onConfirm();
+  async function confirmReset() {
+    setFailed(false);
+    try {
+      await onConfirm();
+      dialog.current?.close();
+    } catch {
+      setFailed(true);
+    }
   }
 
   return (
     <>
-      <Button aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      <Button
+        aria-haspopup="dialog"
+        onClick={() => {
+          setFailed(false);
+          dialog.current?.showModal();
+        }}
+      >
         <Icon path={resetIcon} />
         Reset all
       </Button>
@@ -683,6 +749,11 @@ function ResetAllButton({ onConfirm }: { onConfirm: () => void }) {
         <p className="s2g-dialog-description" id="reset-description">
           You’ll lose your edits to every example, including hidden ones. This can’t be undone.
         </p>
+        {failed && (
+          <Notice variant="error" role="alert" label="Couldn’t reset the examples">
+            Some of them store data and need to load first. Check your connection and try again.
+          </Notice>
+        )}
         <div className="s2g-dialog-actions">
           <Button onClick={() => dialog.current?.close()}>Cancel</Button>
           <Button variant="destructive" onClick={confirmReset}>
@@ -751,6 +822,9 @@ const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: Galler
     <>
       <div className="bar tools">
         {!filters.usage.variable && <GallerySearch filters={filters} />}
+        {filters.code.failed && filters.codeSearch.enabled && (
+          <LoadFailure what="the code for this search" onRetry={filters.code.retry} />
+        )}
         <div className="row">
           <SegmentedControl
             label="Example text direction"
@@ -780,9 +854,9 @@ const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: Galler
             <option value="240">240 px</option>
           </Select>
           <ResetAllButton
-            onConfirm={() => {
-              for (const card of templateCards) card.onReset?.();
-              setReset(reset + 1);
+            onConfirm={async () => {
+              await Promise.all(cards.map(resetSavedState));
+              setReset((count) => count + 1);
             }}
           />
         </div>
