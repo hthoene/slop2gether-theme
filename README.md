@@ -137,6 +137,10 @@ node tools/find-component.mjs --spec PortfolioSection
 node tools/component-imports.mjs SiteHeader PortfolioSection StorySection SiteFooter
 ```
 
+Copy the [slop2gether-ui skill folder](skills/slop2gether-ui/) into your agent's skills
+directory for layout decisions, workflow reviews and Studio integration. Try a task like
+`$slop2gether-ui Redesign the repair clinic schedule so visitors can compare times on a phone.`
+
 See the [agent guide](AGENTS.md#use-the-theme) for code-only examples and JSON output, the
 [UX guide](UX.md) for layout choices and the [newsletter example](examples/newsletters/)
 for a form that preserves edits while switching views.
