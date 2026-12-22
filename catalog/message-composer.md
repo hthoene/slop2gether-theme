@@ -1,0 +1,89 @@
+# MessageComposer
+
+Keep attachments and the send button within reach while writing a reply. Load the base and
+`message-composer.css` or the full theme. For a standalone upload with validation and previews,
+see [FileInput](file-input.md).
+
+## HTML
+
+```html
+<div data-s2g-theme="keynote">
+  <div class="s2g-message-composer">
+    <ul role="list" aria-live="polite">
+      <li>
+        <bdi>Cues.pdf</bdi>
+        <bdi class="s2g-file-size">42 kB</bdi>
+        <button type="button" class="s2g-button s2g-icon-button" aria-label="Remove Cues.pdf">
+          <span aria-hidden="true">×</span>
+        </button>
+      </li>
+    </ul>
+    <div class="s2g-message-row">
+      <input type="file" multiple hidden />
+      <button type="button" class="s2g-button s2g-icon-button" aria-label="Attach files">
+        <span aria-hidden="true">+</span>
+      </button>
+      <textarea class="s2g-textarea" rows="1" data-auto-grow="true" aria-label="Message"></textarea>
+      <button
+        type="button"
+        class="s2g-button s2g-icon-button"
+        data-variant="primary"
+        aria-label="Send message"
+      >
+        <span aria-hidden="true">↑</span>
+      </button>
+    </div>
+  </div>
+</div>
+```
+
+Open the file input from the attach button. Append selected files to the current draft and
+reset the picker so the same file can be chosen again. Render each file with a removal button.
+Focus its neighbor or the attach button after removal. Disable send for whitespace alone.
+Use [Textarea](textarea.md) with one row and a scrollable height limit. Where CSS content
+sizing is unavailable, measure the field on input and resize.
+
+## React
+
+```tsx
+import { useState } from 'react';
+import { MessageComposer, type MessageDraft } from '@slop2gether/react/message-composer';
+
+export function Reply({
+  room,
+  post,
+}: {
+  room: string;
+  post: (room: string, draft: MessageDraft) => void;
+}) {
+  const [drafts, setDrafts] = useState<Record<string, MessageDraft>>({});
+  const empty = { text: '', files: [] };
+  const update = (draft: MessageDraft) => setDrafts((all) => ({ ...all, [room]: draft }));
+  return (
+    <MessageComposer
+      key={room}
+      label={`Message to ${room}`}
+      draft={drafts[room] ?? empty}
+      onChange={update}
+      onSend={(draft) => {
+        post(room, draft);
+        update(empty);
+      }}
+    />
+  );
+}
+```
+
+Keep the parent mounted across conversations. Key the composer by conversation to isolate
+file pickers. Drafts contain text and local File objects. The [rehearsal example](../examples/gallery/MessageComposer.example.tsx)
+only adds text and file names to the local log. For asynchronous delivery, disable the pending
+composer with `disabled` and clear the corresponding draft only after success.
+
+Enter inserts a line break. Ctrl+Enter or Command+Enter sends, as does the arrow button.
+Files alone are enough. Translate `label`, `placeholder`, `attachLabel`, `sendLabel`,
+`removeLabel(file, index)` and set `locale` for file sizes. Use `accept` to hint at file types.
+
+Keep the composer outside the scrolling message log. Allow the page to scroll when the
+keyboard opens. In a fixed app shell, fit the shell to the visual viewport and reserve the
+bottom safe area. React brings the focused row into view on resize and caps field growth at
+one third of the visible height. Set `--s2g-textarea-max-height` for a smaller limit.

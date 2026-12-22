@@ -1,0 +1,6 @@
+{
+  "name": "MessageComposer",
+  "useWhen": "Write a multiline reply, attach or remove files and send from a compact conversation view.",
+  "selector": ".s2g-message-composer",
+  "spec": "message-composer.md"
+}

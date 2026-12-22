@@ -1,0 +1,172 @@
+import { useLayoutEffect, useRef } from 'react';
+import { classes, type ControlProps } from './control.js';
+import { FileSize } from './file-size.js';
+import { IconButton } from './icon-button.js';
+import { Textarea } from './textarea.js';
+
+export type MessageDraft = {
+  text: string;
+  files: readonly File[];
+};
+
+export type MessageComposerProps = Omit<ControlProps<'div'>, 'children' | 'onChange'> & {
+  draft: MessageDraft;
+  onChange: (draft: MessageDraft) => void;
+  onSend: (draft: MessageDraft) => void;
+  label: string;
+  placeholder?: string;
+  disabled?: boolean;
+  accept?: string;
+  locale?: string;
+  attachLabel?: string;
+  sendLabel?: string;
+  removeLabel?: (file: File, index: number) => string;
+};
+
+function grow(input: HTMLTextAreaElement) {
+  if (CSS.supports('field-sizing', 'content')) return;
+  const scroll = input.scrollTop;
+  input.style.height = 'auto';
+  input.style.height = input.scrollHeight + input.offsetHeight - input.clientHeight + 'px';
+  input.scrollTop = scroll;
+}
+
+function useComposerField(text: string) {
+  const field = useRef<HTMLTextAreaElement>(null);
+
+  useLayoutEffect(() => {
+    const input = field.current!;
+    const viewport = window.visualViewport;
+    const row = input.parentElement!;
+    function fit() {
+      if (viewport) row.style.setProperty('--_s2g-visible-height', viewport.height + 'px');
+      grow(input);
+      if (input.matches(':focus')) row.scrollIntoView({ block: 'nearest' });
+    }
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(row);
+    viewport?.addEventListener('resize', fit);
+    return () => {
+      observer.disconnect();
+      viewport?.removeEventListener('resize', fit);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    grow(field.current!);
+  }, [text]);
+  return field;
+}
+
+export function MessageComposer({
+  draft,
+  onChange,
+  onSend,
+  label,
+  placeholder,
+  disabled,
+  accept,
+  locale,
+  attachLabel = 'Attach files',
+  sendLabel = 'Send message',
+  removeLabel = (file) => `Remove ${file.name}`,
+  className,
+  ...props
+}: MessageComposerProps) {
+  const field = useComposerField(draft.text);
+  const picker = useRef<HTMLInputElement>(null);
+  const attach = useRef<HTMLButtonElement>(null);
+  const ready = !disabled && Boolean(draft.text.trim() || draft.files.length);
+
+  function send() {
+    if (!ready) return;
+    field.current?.focus();
+    onSend(draft);
+  }
+
+  return (
+    <div {...props} className={classes('s2g-message-composer', className)}>
+      <ul role="list" aria-live="polite">
+        {draft.files.map((file, index) => (
+          <li key={index}>
+            <bdi>{file.name}</bdi>
+            <FileSize bytes={file.size} locale={locale} />
+            <IconButton
+              label={removeLabel(file, index)}
+              disabled={disabled}
+              onClick={(event) => {
+                const row = event.currentTarget.parentElement!;
+                if (!row.nextElementSibling) {
+                  (row.previousElementSibling?.querySelector('button') ?? attach.current)?.focus();
+                }
+                onChange({ ...draft, files: draft.files.filter((_, i) => i !== index) });
+              }}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </IconButton>
+          </li>
+        ))}
+      </ul>
+      <div className="s2g-message-row">
+        <input
+          ref={picker}
+          type="file"
+          hidden
+          multiple
+          accept={accept}
+          disabled={disabled}
+          onChange={({ currentTarget }) => {
+            const files = Array.from(currentTarget.files ?? []);
+            currentTarget.value = '';
+            if (!disabled && files.length)
+              onChange({ ...draft, files: [...draft.files, ...files] });
+          }}
+        />
+        <IconButton
+          ref={attach}
+          label={attachLabel}
+          disabled={disabled}
+          onClick={() => picker.current?.click()}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L14 3a3.5 3.5 0 0 1 5 5l-9.5 9.5a1.5 1.5 0 0 1-2-2L16 7" />
+          </svg>
+        </IconButton>
+        <Textarea
+          ref={field}
+          rows={1}
+          autoGrow
+          aria-label={label}
+          placeholder={placeholder}
+          disabled={disabled}
+          value={draft.text}
+          onChange={({ currentTarget }) => onChange({ ...draft, text: currentTarget.value })}
+          onKeyDown={(event) => {
+            if (
+              event.key === 'Enter' &&
+              (event.ctrlKey || event.metaKey) &&
+              !event.nativeEvent.isComposing
+            ) {
+              event.preventDefault();
+              if (!event.repeat) send();
+            }
+          }}
+        />
+        <IconButton
+          label={sendLabel}
+          variant="primary"
+          disabled={!ready}
+          aria-keyshortcuts="Control+Enter Meta+Enter"
+          onClick={send}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M12 21V3m-8 8 8-8 8 8" />
+          </svg>
+        </IconButton>
+      </div>
+    </div>
+  );
+}

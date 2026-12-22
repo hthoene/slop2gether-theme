@@ -1,0 +1,72 @@
+@import './textarea.css';
+@import './icon-button.css';
+@import './file-size.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-message-composer {
+  min-inline-size: 0;
+  --s2g-icon-size: var(--s2g-space-5);
+
+  & .s2g-message-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--s2g-space-2);
+    scroll-margin-block: var(--s2g-space-2);
+  }
+
+  & .s2g-icon-button {
+    inline-size: max(2.75rem, var(--s2g-control-height));
+    block-size: max(2.75rem, var(--s2g-control-height));
+
+    & svg {
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  & .s2g-textarea {
+    min-block-size: max(2.75rem, var(--s2g-control-height));
+    padding-inline: var(--s2g-space-2);
+    font-size: max(1rem, var(--s2g-font-size-body));
+    max-block-size: min(
+      var(--s2g-textarea-max-height, 9rem),
+      var(--_s2g-visible-height, 100dvh) / 3
+    );
+    overflow: auto;
+    resize: none;
+  }
+
+  & ul {
+    list-style: none;
+    margin: 0;
+    padding: var(--s2g-space-1);
+    max-block-size: min(7rem, 24dvh);
+    overflow: auto;
+    font-size: var(--s2g-font-size-sm);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  & li {
+    display: flex;
+    align-items: center;
+    gap: var(--s2g-space-2);
+    overflow-wrap: anywhere;
+
+    & > bdi:first-child {
+      flex: 1;
+    }
+
+    & .s2g-file-size {
+      color: var(--s2g-text-secondary);
+    }
+
+    & .s2g-icon-button {
+      border-color: transparent;
+      background: transparent;
+    }
+  }
+}
