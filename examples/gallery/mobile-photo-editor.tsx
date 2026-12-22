@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import {
   Button,
   FileInput,
+  IconButton,
   ImageComparison,
   MobileAppBar,
   Notice,
@@ -12,7 +13,7 @@ import {
 import {
   downloadProof,
   isEdited,
-  neutral,
+  usePhotoHistory,
   Proof,
   usePhotoLibrary,
   type Edit,
@@ -116,8 +117,21 @@ const editorStyles = `
     filter: var(--lunar-filter);
   }
 
-  .lunar-tools {
+  .lunar-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--s2g-space-2);
     margin: 0 var(--s2g-space-2) var(--s2g-space-2);
+  }
+
+  .lunar-controls > .s2g-icon-button {
+    --s2g-control-height: 2.75rem;
+  }
+
+  .lunar-tools {
+    flex: 1 1 10rem;
   }
 
   .lunar-tools > label {
@@ -131,17 +145,17 @@ const editorStyles = `
   }
 `;
 
-type Edits = Record<string, Edit>;
+type PhotoHistory = ReturnType<typeof usePhotoHistory>;
 
 function PhotoPicker({
   photos,
-  edits,
+  getEdit,
   current,
   filmstrip,
   open,
 }: {
   photos: Photo[];
-  edits: Edits;
+  getEdit: (src: string) => Edit;
   current: Photo;
   filmstrip: boolean;
   open: (photo: Photo) => void;
@@ -155,7 +169,7 @@ function PhotoPicker({
     >
       {photos.map((item) => {
         const { src, title } = item;
-        const edit = edits[src] ?? neutral;
+        const edit = getEdit(src);
         const edited = isEdited(edit);
         const selected = item === current;
         return (
@@ -184,20 +198,72 @@ function PhotoPicker({
   );
 }
 
+function HistoryButton({
+  label,
+  disabled,
+  onClick,
+}: {
+  label: 'Undo' | 'Redo';
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const tapping = useRef(false);
+
+  return (
+    <IconButton
+      label={label}
+      title={label}
+      aria-disabled={disabled}
+      onClick={onClick}
+      onTouchStart={(event) => {
+        tapping.current = event.touches.length === 1;
+      }}
+      onPointerCancel={() => {
+        tapping.current = false;
+      }}
+      onTouchEnd={(event) => {
+        // Chromium can suppress the click immediately after a fast native slider drag.
+        if (!tapping.current || !event.cancelable || event.touches.length) return;
+        const { clientX, clientY } = event.changedTouches[0];
+        const button = event.currentTarget;
+        if (!button.contains(document.elementFromPoint(clientX, clientY))) return;
+        event.preventDefault();
+        button.focus({ preventScroll: true });
+        button.click();
+      }}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path
+          transform={label === 'Undo' ? undefined : 'translate(24 0) scale(-1 1)'}
+          d="M9 5 3 11l6 6M3 11h11a7 7 0 0 1 7 7v1"
+        />
+      </svg>
+    </IconButton>
+  );
+}
+
 function PhotoDetail({
   photo,
   edit,
   compare,
-  change,
+  history,
 }: {
   photo: Photo;
   edit: Edit;
   compare: boolean;
-  change: (edit: Edit) => void;
+  history: PhotoHistory;
 }) {
   const [tool, select] = useState('adjust');
   const { src, title, alt, width, height } = photo;
   const { crop, values } = edit;
+  const { change, move, canUndo, canRedo } = history;
   const cropStyle = {
     '--lunar-filter': photoFilter(values),
     '--s2g-crop-height': 'min(100cqi, max(8rem, 100dvh - 31rem))',
@@ -207,16 +273,20 @@ function PhotoDetail({
   return (
     <>
       {!compare && (
-        <SegmentedControl
-          className="lunar-tools"
-          label="Editing tool"
-          items={[
-            { value: 'adjust', label: <span>Adjust</span> },
-            { value: 'crop', label: <span>Crop</span> },
-          ]}
-          value={tool}
-          onValueChange={select}
-        />
+        <div className="lunar-controls">
+          <SegmentedControl
+            className="lunar-tools"
+            label="Editing tool"
+            items={[
+              { value: 'adjust', label: <span>Adjust</span> },
+              { value: 'crop', label: <span>Crop</span> },
+            ]}
+            value={tool}
+            onValueChange={select}
+          />
+          <HistoryButton label="Undo" disabled={!canUndo} onClick={() => move(-1)} />
+          <HistoryButton label="Redo" disabled={!canRedo} onClick={() => move(1)} />
+        </div>
       )}
       <div hidden={compare || tool !== 'adjust'}>
         <PhotoAdjustments
@@ -251,12 +321,6 @@ function PhotoDetail({
 }
 
 export function MobilePhotoEditor() {
-  const [edits, setEdits] = useState<Edits>({
-    'earthrise/apollo8.jpg': {
-      ...neutral,
-      values: { brightness: -15, contrast: 12, saturate: 45 },
-    },
-  });
   const [view, setView] = useState<'library' | 'edit' | 'compare'>('library');
   const file = useRef<HTMLInputElement>(null);
   const { photo, photos, open, openFile, status } = usePhotoLibrary(() => {
@@ -268,7 +332,8 @@ export function MobilePhotoEditor() {
   const { src } = photo;
   const library = view === 'library';
   const compare = view === 'compare';
-  const edit = edits[src] ?? neutral;
+  const history = usePhotoHistory(src);
+  const edit = history.current(src);
 
   useLayoutEffect(() => {
     if (!library) {
@@ -292,8 +357,34 @@ export function MobilePhotoEditor() {
       className="lunar-editor"
       ref={app}
       aria-label="Lunar proofs"
+      onPointerDownCapture={(event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        if ((event.target as Element).closest('input[type="range"], .s2g-crop-frame')) {
+          history.begin();
+        } else {
+          history.end();
+        }
+      }}
+      onPointerUp={history.end}
+      onPointerCancel={history.end}
+      onLostPointerCapture={history.end}
+      onKeyUp={history.end}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && !library) {
+        if (library || event.defaultPrevented) return;
+        if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+          const key = event.key.toLowerCase();
+          if (key === 'z' || (event.ctrlKey && !event.shiftKey && key === 'y')) {
+            event.preventDefault();
+            history.move(event.shiftKey || key === 'y' ? 1 : -1);
+          }
+        } else if (
+          !event.repeat &&
+          event.target instanceof HTMLInputElement &&
+          event.target.type === 'range'
+        ) {
+          history.begin();
+        }
+        if (event.key === 'Escape') {
           event.stopPropagation();
           setView(compare ? 'edit' : 'library');
         }
@@ -368,15 +459,14 @@ export function MobilePhotoEditor() {
           )}
         </>
       )}
-      <PhotoPicker photos={photos} edits={edits} current={photo} filmstrip={!library} open={open} />
-      {!library && (
-        <PhotoDetail
-          photo={photo}
-          edit={edit}
-          compare={compare}
-          change={(next) => setEdits({ ...edits, [src]: next })}
-        />
-      )}
+      <PhotoPicker
+        photos={photos}
+        getEdit={history.current}
+        current={photo}
+        filmstrip={!library}
+        open={open}
+      />
+      {!library && <PhotoDetail photo={photo} edit={edit} compare={compare} history={history} />}
       <div
         style={{
           padding: 'var(--s2g-space-2)',
