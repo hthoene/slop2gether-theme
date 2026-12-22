@@ -1,0 +1,6 @@
+{
+  "name": "ResourceView",
+  "useWhen": "Compare room or equipment availability on one daily schedule and select a free time slot or booking.",
+  "selector": ".s2g-resource-view",
+  "spec": "resource-view.md"
+}

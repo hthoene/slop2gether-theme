@@ -1,8 +1,8 @@
 # DayView
 
 Use the hourly grid to find gaps and inspect overlapping appointments on one day.
-Compare days in [WeekView](week-view.md), scan a [MonthView](month-view.md) or pick a date with
-[Calendar](calendar.md). Use
+Compare rooms in [ResourceView](resource-view.md) or days in [WeekView](week-view.md).
+Scan a [MonthView](month-view.md) or pick a date with [Calendar](calendar.md). Use
 [EventSchedule](event-schedule.md) for a programme that reads as a list.
 
 ## HTML

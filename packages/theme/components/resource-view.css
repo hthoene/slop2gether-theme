@@ -1,0 +1,46 @@
+@import './week-view.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-resource-view.s2g-week-view {
+  --_s2g-row: max(3.125rem, var(--s2g-resource-view-row, 3.125rem));
+
+  & > div[role='group'] {
+    --_s2g-track: var(--_s2g-row);
+  }
+
+  & > div:first-child > div {
+    --_s2g-track: auto;
+
+    & > span:not(:last-child) {
+      block-size: var(--_s2g-row);
+    }
+  }
+
+  & button[data-slot] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2g-space-1);
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--s2g-text-secondary);
+
+    &::before {
+      content: none;
+    }
+
+    & > svg {
+      flex: none;
+    }
+
+    &:is(:hover, :focus-visible) {
+      background: var(--s2g-accent-soft);
+      border-color: var(--s2g-accent-text);
+      color: var(--s2g-accent-text);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: background-color, border-color, color;
+    }
+  }
+}
