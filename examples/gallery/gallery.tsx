@@ -26,6 +26,7 @@ import { KeyboardShortcutsDemo } from './keyboard-shortcuts';
 import { ListDetailDemo } from './list-detail';
 import { MagazineFeature } from './magazine-feature';
 import { MetricsDashboardDemo } from './metrics-dashboard';
+import { MobileAddressBook } from './mobile-address-book';
 import { MobileAudioPlayer } from './mobile-audio-player';
 import { MobileInbox } from './mobile-inbox';
 import { MobileMessenger } from './mobile-messenger';
@@ -364,6 +365,20 @@ const templateCards = [
       'Day and week share your schedule until reset or reload.',
     icon: 'M3 5h18v16H3z M3 9h18 M7 3v4 M17 3v4 M7 13h4v4H7z M14 13h3 M14 17h3',
     render: CalendarApp,
+  },
+  {
+    name: 'Mobile address book',
+    group: 'Templates',
+    id: 'example-mobile-address-book',
+    fullWidth: true,
+    selector:
+      'MobileAddressBook smartphone Orchard Theatre theater crew contacts directory extensions ' +
+      'AlphabeticalIndex MobileSearch MobileNavigationStack',
+    useWhen:
+      'Find the stage manager by role or jump to a surname. ' +
+      'New contacts, edits and drafts stay here until reset or reload.',
+    icon: 'M6 3h14v18H6z M3 7h5 M3 12h5 M3 17h5 M16 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M9 18a4 4 0 0 1 8 0',
+    render: MobileAddressBook,
   },
   {
     name: 'Mobile inbox',
