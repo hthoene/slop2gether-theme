@@ -20,6 +20,7 @@ import { CalendarApp } from './calendar-app';
 import { EditingWorkspace } from './editing-workspace';
 import { EventWebsite } from './event-website';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
+import { FileManager } from './file-manager';
 import { FileUpload } from './file-upload';
 import { InterruptedSaveDemo } from './interrupted-save';
 import { KeyboardShortcutsDemo } from './keyboard-shortcuts';
@@ -316,6 +317,19 @@ const templateCards = [
     useWhen: 'Compare air speed, noise and power side by side at either fan setting.',
     icon: 'M3 4v16h18 M7 16v-6 M13 16V4 M19 16V8',
     render: BenchmarkComparison,
+  },
+  {
+    name: 'File manager',
+    group: 'Templates',
+    id: 'example-file-manager',
+    fullWidth: true,
+    selector:
+      'FileManager desktop project archive folders TreeView Toolbar SearchField ContextMenu',
+    useWhen:
+      'Browse the Coast atlas, search across folders and inspect print proofs. ' +
+      'Create folders, rename entries or move them in memory.',
+    icon: 'M2 5h8l2 2h10v13H2z M2 10h20',
+    render: FileManager,
   },
   {
     name: 'File upload',

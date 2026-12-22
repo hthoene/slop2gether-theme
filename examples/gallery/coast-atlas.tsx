@@ -1,0 +1,247 @@
+import { DescriptionList, FileSize, type TreeViewItem } from '@slop2gether/react';
+import { Kingfisher } from './kingfisher';
+import { NorthPoint } from './north-point';
+
+export type Entry = {
+  id: string;
+  parent: string;
+  name: string;
+  modified: string;
+  bytes?: number;
+  note?: string;
+};
+
+function folder(id: string, parent: string, name: string, modified: string): Entry {
+  return { id, parent, name, modified };
+}
+
+function file(
+  id: string,
+  parent: string,
+  name: string,
+  modified: string,
+  bytes: number,
+  note: string,
+): Entry {
+  return { id, parent, name, modified, bytes, note };
+}
+
+export const atlas = [
+  folder('atlas', '', 'Coast atlas', '2026-06-18'),
+  folder('field', 'atlas', 'Field notes', '2026-05-21'),
+  folder('plates', 'atlas', 'Plate scans', '2026-06-07'),
+  folder('proofs', 'atlas', 'Print proofs', '2026-06-18'),
+  folder('bind', 'atlas', 'Bindery', '2026-06-14'),
+  folder('inks', 'proofs', 'Separations', '2026-06-09'),
+  folder('olds', 'proofs', 'First pulls', '2026-06-05'),
+  folder('marks', 'field', 'North spit', '2026-05-21'),
+  file(
+    'map',
+    'atlas',
+    'Folding map.pdf',
+    '2026-06-14',
+    2380000,
+    'Gatefold insert between pages 16 and 17.',
+  ),
+  file(
+    'tides',
+    'marks',
+    'Tide log.csv',
+    '2026-05-21',
+    16250,
+    'High water readings at the lighthouse steps.',
+  ),
+  file(
+    'survey',
+    'field',
+    'Reed beds.txt',
+    '2026-05-17',
+    8500,
+    'Kingfisher sightings along the west bank.',
+  ),
+  file(
+    'block',
+    'plates',
+    'Reed block.tif',
+    '2026-06-07',
+    36400000,
+    'Mirror scan of the key block at 600 dpi.',
+  ),
+  file(
+    'bird',
+    'proofs',
+    'Kingfisher.svg',
+    '2026-06-18',
+    318000,
+    'Plate 07 · Three inks on warm stock. Keep the deckled edge clear of the reeds.',
+  ),
+  file(
+    'light',
+    'proofs',
+    'North point.svg',
+    '2026-06-17',
+    242000,
+    'Plate 08 · Check registration at the waterline.',
+  ),
+  file(
+    'blue',
+    'inks',
+    'North point blue.svg',
+    '2026-06-09',
+    184000,
+    'Key plate with the lighthouse and waves.',
+  ),
+  file(
+    'red',
+    'inks',
+    'North point red.svg',
+    '2026-06-09',
+    58000,
+    'Sun and reflections for the second pass.',
+  ),
+  file(
+    'old',
+    'olds',
+    'Kingfisher.svg',
+    '2026-06-05',
+    296000,
+    'First pull before the beak was recut.',
+  ),
+  file(
+    'order',
+    'proofs',
+    'Plate order.csv',
+    '2026-06-14',
+    4300,
+    'Sixteen plates sequenced from estuary to open sea.',
+  ),
+  file(
+    'paper',
+    'proofs',
+    'Stock tests.pdf',
+    '2026-06-11',
+    1460000,
+    'Show-through on three weights of cotton paper.',
+  ),
+  file(
+    'notes',
+    'proofs',
+    'Press log.txt',
+    '2026-06-18',
+    9260,
+    'Roller settings for the final run of 250 copies.',
+  ),
+  file(
+    'spine',
+    'bind',
+    'Spine width.pdf',
+    '2026-06-14',
+    710000,
+    'Allow 12 mm for the sewn sections.',
+  ),
+];
+
+export function pathTo(entries: Entry[], id: string) {
+  const path: Entry[] = [];
+  let folder = entries.find((item) => item.id === id);
+  while (folder) {
+    path.unshift(folder);
+    const parent = folder.parent;
+    folder = entries.find((item) => item.id === parent);
+  }
+  return path;
+}
+
+export function locationOf(entries: Entry[], id: string) {
+  return pathTo(entries, id)
+    .map((item) => item.name)
+    .join(' / ');
+}
+
+export function sorted(entries: Entry[]) {
+  return entries
+    .slice()
+    .sort(
+      (a, b) =>
+        Number(a.bytes !== undefined) - Number(b.bytes !== undefined) ||
+        a.name.localeCompare(b.name, 'en', { numeric: true }),
+    );
+}
+
+export function glyph(path: string) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      <path d={path} />
+    </svg>
+  );
+}
+
+export function entryIcon(item: Entry) {
+  if (item.bytes === undefined) return glyph('M2 4h6l2 2h8v10H2z M2 8h16');
+  if (item.name.endsWith('.svg') || item.name.endsWith('.tif'))
+    return glyph('M2 3h16v14H2z M2 14l5-5 4 4 3-3 4 4 M13 7h1');
+  return glyph('M4 2h8l4 4v12H4z M11 2v5h5 M7 11h6 M7 14h4');
+}
+
+export function folderTree(entries: Entry[], parent = ''): TreeViewItem[] {
+  return sorted(entries.filter((item) => item.parent === parent && item.bytes === undefined)).map(
+    (item) => ({
+      id: item.id,
+      label: item.name,
+      icon: entryIcon(item),
+      children: folderTree(entries, item.id),
+    }),
+  );
+}
+
+export function extent(entries: Entry[], item: Entry) {
+  if (item.bytes !== undefined) return <FileSize bytes={item.bytes} locale="en" />;
+  const count = entries.filter((child) => child.parent === item.id).length;
+  return count === 1 ? '1 item' : count + ' items';
+}
+
+export function dateLabel(item: Entry) {
+  return new Date(item.modified).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+export function ArchiveDetails({ entries, item }: { entries: Entry[]; item: Entry }) {
+  return (
+    <div className="atlas-details">
+      <strong>
+        <bdi>{item.name}</bdi>
+      </strong>
+      {item.id === 'bird' && <Kingfisher />}
+      {item.id === 'light' && <NorthPoint ink="both" />}
+      {(item.id === 'blue' || item.id === 'red') && <NorthPoint ink={item.id} />}
+      {item.note && <p>{item.note}</p>}
+      <DescriptionList
+        items={[
+          {
+            id: 'size',
+            label: item.bytes === undefined ? 'Contents' : 'Size',
+            value: extent(entries, item),
+          },
+          { id: 'modified', label: 'Modified', value: dateLabel(item) },
+          {
+            id: 'location',
+            label: 'Location',
+            value: locationOf(entries, item.parent) || 'Project root',
+          },
+        ]}
+      />
+    </div>
+  );
+}
