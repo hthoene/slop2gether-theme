@@ -29,6 +29,21 @@ Derive navigation and footer links from likely next questions, such as access or
   range together and let the address wrap at natural boundaries. Preserve reading order in the
   markup, including when zoomed. Test a long translation and an absent image.
 
+## Which type works at the size people will read?
+
+Keep Mona Sans as the Studio default for controls and prose. Test real content at its final
+size. Where a project permits another typeface, compare the same samples in each candidate.
+
+- **Interface.** Try “Move booking”, “İpek Müller” and the reference `Il1-O0` in the narrowest
+  row. Check that similar characters are distinguishable, accents survive and all required
+  scripts render. Compare `11:11` with `08:08` in the schedule. Tabular figures keep digits
+  in the same columns as times change.
+- **Reading.** Read several paragraphs of the bindery story on a phone. Check whether the eye
+  finds the next line easily and whether italics and headings remain distinct. Adjust size,
+  line spacing and measure first. If an editorial brief calls for a serif, compare a text face
+  such as Source Serif 4 with Mona Sans in that passage. A headline sample hides spacing
+  problems that become tiring over a page.
+
 ## Which differences matter?
 
 A fictional print room offers two presses. A visitor needs a bed at least 40 cm wide and
@@ -53,6 +68,12 @@ row and column context. Disclose optional methods separately.
 When research is available and permitted, look at current sites in the field and examples of
 repetitive generated layouts before styling. Check how a comparable service explains eligibility
 or shows its work. A familiar pattern alone says nothing about authorship.
+
+For the repair clinic, a “New” badge, “Crafted with care” headline and three identical cards
+for quality, tradition and service leave a visitor guessing whether a loose cover qualifies.
+Replace that opening with “Loose cover? Bring your book on Saturday”, a close view of the hinge
+and a short list of repairs accepted. Put the last admission time beside the entrance address
+so people can plan the trip.
 
 Swap the name and a few nouns. If the page would still fit an unrelated business, replace a
 generic claim with a concrete fact, useful photograph or better sequence. Remove unsupported
