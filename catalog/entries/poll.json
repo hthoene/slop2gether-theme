@@ -1,0 +1,6 @@
+{
+  "name": "Poll",
+  "useWhen": "Vote for one answer, change your choice and compare vote counts for every option at once.",
+  "selector": ".s2g-poll",
+  "spec": "poll.md"
+}
