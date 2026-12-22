@@ -35,6 +35,7 @@ import { MobileMessenger } from './mobile-messenger';
 import { MobilePhotoEditor } from './mobile-photo-editor';
 import { MobileReader } from './mobile-reader';
 import { resetReading } from './reading-position';
+import { MobileStopwatch } from './mobile-stopwatch';
 import { MobileTransit } from './mobile-transit';
 import { MobileWeather } from './mobile-weather';
 import { MultiStepForm } from './multi-step-form';
@@ -500,6 +501,19 @@ const templateCards = [
     onReset: resetReading,
     icon: 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
     render: MobileReader,
+  },
+  {
+    name: 'Mobile stopwatch',
+    group: 'Templates',
+    id: 'example-mobile-stopwatch',
+    fullWidth: true,
+    selector:
+      'MobileStopwatch smartphone Bendline track training running timer split LapTimes Button Dialog',
+    useWhen:
+      'Start a track session and tap Lap at each crossing. Compare splits with the total time. ' +
+      'Pause to resume later or reset the session.',
+    icon: 'M9 2h6m-3 0v3m6 2 2-2M12 9v5l3 2M21 14a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+    render: MobileStopwatch,
   },
   {
     name: 'Mobile transit planner',
