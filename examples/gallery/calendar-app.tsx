@@ -6,13 +6,14 @@ import {
   Dialog,
   IconButton,
   MonthView,
+  ResourceView,
   SegmentedControl,
   Stack,
   WeekView,
   type DayViewEvent,
 } from '@slop2gether/react';
 import { calendarMonth } from '@slop2gether/theme/components/calendar.mjs';
-import { schedule, slot, type Booking, type BookingDraft } from './jetty-radio';
+import { rooms, schedule, slot, type Booking, type BookingDraft } from './jetty-radio';
 import { BookingEditor } from './studio-booking';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
@@ -53,7 +54,7 @@ type NavigationProps = {
 export function DateNavigation({ date, view, bookings, onChange }: NavigationProps) {
   const picker = useRef<HTMLDialogElement>(null);
   const calendar = calendarMonth(date, { locale: 'en-GB' });
-  const unit = view.toLowerCase();
+  const unit = view === 'Rooms' ? 'day' : view.toLowerCase();
   const previous =
     view === 'Month'
       ? calendar.previous.date
@@ -110,11 +111,13 @@ export function DateNavigation({ date, view, bookings, onChange }: NavigationPro
   );
 }
 
-export function CalendarApp() {
+export function CalendarApp({ initialView = 'Week' }: { initialView?: string }) {
   const [bookings, setBookings] = useState(schedule);
   const [date, setDate] = useState('2027-07-14');
-  const [view, setView] = useState('Week');
-  const [editing, setEditing] = useState<Booking>();
+  const [view, setView] = useState(initialView);
+  const [editor, setEditor] = useState<{ booking: Booking; key: string }>();
+  const editing = editor?.booking;
+  const draftKey = editor?.key ?? '';
   const [drafts, setDrafts] = useState<Record<string, BookingDraft>>({});
   const create = useRef<HTMLButtonElement>(null);
   const grid = useRef<HTMLElement>(null);
@@ -160,14 +163,14 @@ export function CalendarApp() {
     const item = bookings.find((booking) => booking.id === id);
     if (!item) return;
     setDate(item.date);
-    setEditing(item);
+    setEditor({ booking: item, key: item.id });
   }
 
-  function discard(id: string) {
+  function discard() {
     const remaining = { ...drafts };
-    delete remaining[id];
+    delete remaining[draftKey];
     setDrafts(remaining);
-    setEditing(undefined);
+    setEditor(undefined);
   }
 
   function save(draft: Booking, dates: string[]) {
@@ -179,7 +182,7 @@ export function CalendarApp() {
     saved.current = sessions[0];
     setBookings([...bookings.filter((booking) => booking.id !== draft.id), ...sessions]);
     setDate(sessions[0].date);
-    discard(draft.id);
+    discard();
   }
 
   return (
@@ -191,6 +194,7 @@ export function CalendarApp() {
           <SegmentedControl
             label="Calendar view"
             items={[
+              { value: 'Rooms', label: 'Rooms' },
               { value: 'Day', label: 'Day' },
               { value: 'Week', label: 'Week' },
               { value: 'Month', label: 'Month' },
@@ -202,16 +206,48 @@ export function CalendarApp() {
             ref={create}
             variant="primary"
             aria-haspopup="dialog"
-            onClick={() => setEditing(slot(date, '', '12:00', '12:30', 'Studio A', ''))}
+            onClick={() =>
+              setEditor({ booking: slot(date, '', '12:00', '12:30', rooms[0], ''), key: '' })
+            }
           >
             {drafts[''] ? 'Resume draft' : 'New booking'}
           </Button>
         </Stack>
       </Stack>
-      {visible.length === 0 && (
+      {Object.entries(drafts).map(([key, draft]) =>
+        key && !draft.id ? (
+          <Button
+            key={key}
+            aria-haspopup="dialog"
+            onClick={() => setEditor({ booking: draft, key })}
+          >
+            Resume draft · {draft.title || draft.room} · {draft.date} {draft.start}
+          </Button>
+        ) : null,
+      )}
+      {visible.length === 0 && view !== 'Rooms' && (
         <span role="status">No studio bookings this {view.toLowerCase()}.</span>
       )}
-      {monthly ? (
+      {view === 'Rooms' ? (
+        <ResourceView
+          ref={grid}
+          label={`Studio availability for ${date}`}
+          resources={rooms.map((room) => ({
+            id: room,
+            label: room,
+            events: events.filter((item) => item.room === room),
+          }))}
+          startTime={`${String(hours.startHour).padStart(2, '0')}:00`}
+          endTime={hours.endHour === 24 ? '23:59' : `${Math.max(18, hours.endHour)}:00`}
+          onSlotClick={({ start, end }, room) =>
+            setEditor({
+              booking: slot(date, '', start, end, room.id, ''),
+              key: `${date}/${room.id}/${start}`,
+            })
+          }
+          onEventClick={edit}
+        />
+      ) : monthly ? (
         <MonthView
           ref={grid}
           label="Studio bookings"
@@ -241,17 +277,17 @@ export function CalendarApp() {
       {editing && (
         <BookingEditor
           bookings={bookings}
-          initial={drafts[editing.id] ?? editing}
+          initial={drafts[draftKey] ?? editing}
           saved={editing.id ? editing : undefined}
           onClose={(draft) => {
-            if (draft !== editing) setDrafts({ ...drafts, [editing.id]: draft });
-            setEditing(undefined);
+            if (draft !== editing) setDrafts({ ...drafts, [draftKey]: draft });
+            setEditor(undefined);
           }}
-          onDiscard={() => discard(editing.id)}
+          onDiscard={discard}
           onSave={save}
           onRemove={() => {
             setBookings(bookings.filter((item) => item.id !== editing.id));
-            discard(editing.id);
+            discard();
             create.current?.focus();
           }}
         />

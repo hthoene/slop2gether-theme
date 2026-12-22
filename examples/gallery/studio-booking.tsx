@@ -19,6 +19,7 @@ import {
   bookingDay,
   defaultRepeat,
   roomConflict,
+  rooms,
   weeklyPlan,
   type Booking,
   type BookingDraft,
@@ -116,8 +117,9 @@ export function BookingEditor({
                   value={draft.room}
                   onChange={(event) => update({ room: event.currentTarget.value })}
                 >
-                  <option>Studio A</option>
-                  <option>Booth B</option>
+                  {rooms.map((room) => (
+                    <option key={room}>{room}</option>
+                  ))}
                 </Select>
               </FormField>
             </ResponsiveGrid>

@@ -2,6 +2,8 @@ import type { DayViewEvent, WeeklyRepeatValue } from '@slop2gether/react';
 import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
 import { getTimeRangeDetails } from '@slop2gether/theme/components/time-field.mjs';
 
+export const rooms = ['Studio A', 'Booth B'];
+
 export type Booking = DayViewEvent & { date: string; room: string; notes: string };
 
 export type BookingDraft = Booking & { weekly?: boolean; repeat?: WeeklyRepeatValue };

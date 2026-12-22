@@ -5,7 +5,7 @@ export type DayViewEvent = {
   end: string;
 };
 
-function minutes(time: string) {
+export function minutes(time: string) {
   if (time === '24:00') return 1440;
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return NaN;
   return Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
@@ -13,7 +13,12 @@ function minutes(time: string) {
 
 const targetMinutes = 30;
 
-function placeEvents(events: readonly DayViewEvent[], from: number, to: number) {
+export function placeEvents(
+  events: readonly DayViewEvent[],
+  from: number,
+  to: number,
+  minimum = targetMinutes,
+) {
   let group = { count: 0 };
   const slots = events.flatMap((event) => {
     const start = Math.max(from, minutes(event.start));
@@ -32,7 +37,7 @@ function placeEvents(events: readonly DayViewEvent[], from: number, to: number) 
     const available = freeAt.findIndex((time) => time <= slot.offset);
     slot.lane = available < 0 ? freeAt.length : available;
     // Reserve the entire hit target even for consecutive five-minute appointments.
-    freeAt[slot.lane] = slot.offset + Math.max(targetMinutes, slot.duration);
+    freeAt[slot.lane] = slot.offset + Math.max(minimum, slot.duration);
     group.count = freeAt.length;
     slot.group = group;
   }
@@ -70,6 +75,12 @@ type HourGridProps = {
   onEventClick: (event: DayViewEvent) => void;
 };
 
+export function revealTime({ currentTarget }: React.FocusEvent<HTMLButtonElement>) {
+  if (currentTarget.matches(':focus-visible')) {
+    currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+}
+
 export function HourGrid({ hours, events, onEventClick }: HourGridProps) {
   const slots = placeEvents(events, hours[0] * 60, hours[hours.length - 1] * 60);
   const lanes = Math.max(1, ...slots.map((slot) => slot.group.count));
@@ -92,11 +103,7 @@ export function HourGrid({ hours, events, onEventClick }: HourGridProps) {
               '--s2g-day-view-index': lane,
             } as React.CSSProperties
           }
-          onFocus={({ currentTarget }) => {
-            if (currentTarget.matches(':focus-visible')) {
-              currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-            }
-          }}
+          onFocus={revealTime}
           onClick={() => onEventClick(event)}
         >
           <strong>{event.title}</strong>
