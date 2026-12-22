@@ -1,0 +1,6 @@
+{
+  "name": "Basket",
+  "useWhen": "Review items before ordering, change quantities and options, remove lines and keep the total with delivery in view.",
+  "selector": ".s2g-basket",
+  "spec": "basket.md"
+}

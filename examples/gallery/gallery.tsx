@@ -43,6 +43,7 @@ import { MobileWeather } from './mobile-weather';
 import { MobileWorldClock } from './mobile-world-clock';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
+import { OnlineShop } from './online-shop';
 import { PosterEditor } from './poster-editor';
 import { PresentationEditor } from './presentation-editor';
 import { PageNotFoundDemo } from './page-not-found';
@@ -309,6 +310,18 @@ const templateCards = [
     useWhen: 'Separate the inks in a linocut, find the workshop and download a calendar reminder.',
     icon: 'M3 4h18v16H3z M3 9h18 M6 13h4 M6 16h3 M13 16l2-3 3 3z',
     render: WebsiteHomepage,
+  },
+  {
+    name: 'Online shop',
+    group: 'Templates',
+    id: 'example-online-shop',
+    fullWidth: true,
+    selector:
+      'OnlineShop SiteHeader ProductSpecs ImageGallery ChoiceCard Basket FormSteps ErrorSummary ' +
+      'SiteFooter ecommerce store website product page cart checkout brooms',
+    useWhen: 'Match a broom to your floor, change your basket and place a sample order.',
+    icon: 'M3 9h18l-2 11H5z M8 9l3-6 M16 9l-3-6 M9 13v4 M15 13v4',
+    render: () => <OnlineShop embedded />,
   },
   {
     name: 'Magazine feature',
