@@ -26,6 +26,7 @@ import {
   trimCaptions,
   type Clip,
 } from './editing-clips';
+import { CaptionDownloads } from './editing-downloads';
 import { MarkerEditor } from './editing-markers';
 import { moveClips, removeClips, useClipHistory } from './editing-history';
 
@@ -458,33 +459,36 @@ export function EditingWorkspace() {
                 }}
               />
               {panel === 'captions' ? (
-                <CaptionEditor
-                  cues={cut.captions}
-                  position={position}
-                  duration={duration}
-                  frameRate={frameRate}
-                  cuts={items.map((item) => item.start)}
-                  onFocus={() => setPlayback(undefined)}
-                  onSeek={seek}
-                  onAdd={(start, end) =>
-                    changeCaption(
-                      {
-                        id: 'cue-' + serial.current++,
-                        text: '',
-                        start,
-                        end,
-                      },
-                      'add',
-                    )
-                  }
-                  onChange={changeCaption}
-                  onRemove={(id) =>
-                    changeCaption(
-                      cut.captions.find((cue) => cue.id === id)!,
-                      'remove',
-                    )
-                  }
-                />
+                <>
+                  <CaptionDownloads cues={cut.captions} />
+                  <CaptionEditor
+                    cues={cut.captions}
+                    position={position}
+                    duration={duration}
+                    frameRate={frameRate}
+                    cuts={items.map((item) => item.start)}
+                    onFocus={() => setPlayback(undefined)}
+                    onSeek={seek}
+                    onAdd={(start, end) =>
+                      changeCaption(
+                        {
+                          id: 'cue-' + serial.current++,
+                          text: '',
+                          start,
+                          end,
+                        },
+                        'add',
+                      )
+                    }
+                    onChange={changeCaption}
+                    onRemove={(id) =>
+                      changeCaption(
+                        cut.captions.find((cue) => cue.id === id)!,
+                        'remove',
+                      )
+                    }
+                  />
+                </>
               ) : (
                 <ClipProperties
                   index={index}
@@ -587,7 +591,9 @@ const styles = `
     --s2g-caption-list-height: calc(3 * var(--s2g-control-height));
   }
   @container cut (width >= 40rem) {
-    .cut-properties:has(.s2g-caption-editor) { min-block-size: 32rem; }
+    .cut-properties:has(.s2g-caption-editor) {
+      min-block-size: calc(17rem + 8 * var(--s2g-control-height));
+    }
   }
   .cut-timeline { grid-area: timeline; }
   .cut-marker {
