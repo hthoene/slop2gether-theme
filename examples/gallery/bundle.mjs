@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { URL } from 'node:url';
 import { bundle } from '../../tools/bundle.mjs';
 import { reviewedFile } from '../../tools/notices.mjs';
+import { libraryImports } from './library-imports.mjs';
 import media from './media.json' with { type: 'json' };
 
 const dist = join(import.meta.dirname, 'dist');
@@ -33,6 +34,7 @@ const { inputs, outputs } = await bundle(
     format: 'esm',
     splitting: true,
     chunkNames: 'chunks/[name]-[hash]',
+    plugins: [libraryImports],
   },
   notices,
 );
@@ -59,10 +61,36 @@ for (const file of loadedWith('gallery.tsx', inputs)) {
   }
 }
 
+/** Keep opening the gallery and each card light. Slow phones feel both. */
+const limits = { start: { files: 16, kilobytes: 900 }, card: { files: 40, kilobytes: 420 } };
+const atStart = loadedWith('dist/gallery.js', outputs);
+
+function checkSize(name, files, limit) {
+  const kilobytes = Math.ceil(files.reduce((sum, file) => sum + outputs[file].bytes, 0) / 1024);
+  if (files.length <= limit.files && kilobytes <= limit.kilobytes) return;
+  throw new Error(
+    `${name} loads ${kilobytes} KB in ${files.length} scripts. The limit is ${limit.kilobytes} KB ` +
+      `in ${limit.files}. Load large parts on demand or import fewer modules.`,
+  );
+}
+
+checkSize('The gallery', [...atStart], limits.start);
+for (const [file, { entryPoint }] of Object.entries(outputs)) {
+  if (!/\.(?:example|template)\.tsx$/.test(entryPoint)) continue;
+  const files = [...loadedWith(file, outputs)].filter((path) => !atStart.has(path));
+  checkSize(entryPoint, files, limits.card);
+}
+
 // Request every startup file at once instead of discovering them one after another.
-const preloads = [...loadedWith('dist/gallery.js', outputs)]
+const preloads = [...atStart]
   .filter((file) => file !== 'dist/gallery.js')
   .map((file) => `    <link rel="modulepreload" href="${file.slice('dist/'.length)}" />\n`);
+for (const file of Object.keys(outputs).filter((path) => path.endsWith('.woff2'))) {
+  const href = file.slice('dist/'.length);
+  preloads.push(
+    `    <link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin />\n`,
+  );
+}
 const page = readFileSync(join(import.meta.dirname, 'index.html'), 'utf8');
 writeFileSync(
   join(dist, 'example.html'),

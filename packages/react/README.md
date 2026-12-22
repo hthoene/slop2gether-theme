@@ -29,8 +29,10 @@ export function App() {
 }
 ```
 
-Import from `@slop2gether/react/<name>` or from the package root. Bundlers drop what you don't use
-from production builds either way. Single imports keep the development server faster.
+Import from `@slop2gether/react/<name>` or from the package root. Production builds drop what the app
+doesn't use either way. Prefer single modules in pages that load on demand: when esbuild splits an
+app, each page that imports from the package root loads the modules of all other pages too. Single
+imports also keep the development server faster.
 
 Most components take native attributes, handlers, `className`, `style` and a ref for their main
 element. Set component variables with `style={{ '--s2g-card-padding': '1.25rem' }}`.
