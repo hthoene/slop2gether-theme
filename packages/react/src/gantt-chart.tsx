@@ -1,5 +1,6 @@
 import { forwardRef, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
+import { day, dependencies, type Task } from './gantt-dependencies.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 
@@ -8,9 +9,14 @@ export type GanttChartItem = {
   title: string;
   start: string;
   duration: number;
+  dependsOn?: readonly string[];
 };
 
 const defaultLabels = {
+  after: 'After',
+  next: 'Followed by',
+  earliest: 'Earliest',
+  conflict: 'Conflict',
   milestone: 'Milestone',
   start: 'Start',
   duration: 'Duration',
@@ -29,8 +35,6 @@ export type GanttChartProps = Omit<ControlProps<'section'>, 'children'> & {
   locale?: string;
   labels?: Partial<typeof defaultLabels>;
 };
-
-const day = 86_400_000;
 
 function timeline(start: string, end: string, locale: string) {
   const count = (Date.parse(end) - Date.parse(start)) / day + 1;
@@ -51,6 +55,11 @@ function timeline(start: string, end: string, locale: string) {
     weekday,
     number,
     length,
+    list: new Intl.ListFormat(locale),
+    earliest: (start: number) =>
+      (new Date(start).getUTCFullYear() === dates[0].getUTCFullYear() ? date : heading).format(
+        start,
+      ),
     title: heading.formatRange(dates[0], dates[count - 1]),
   };
 }
@@ -122,10 +131,12 @@ function Adjustments({ item, scale, labels, onItemChange }: RowProps) {
 
 type Drag = { id: number; x: number; step: number; resize: boolean };
 
-function useBarDrag({ item, scale, onItemChange }: RowProps) {
+type Preview = (item?: GanttChartItem) => void;
+
+function useBarDrag({ item, scale, onItemChange }: RowProps, setPreview: Preview) {
   const drag = useRef<Drag | null>(null);
   const moved = useRef(false);
-  const [preview, setPreview] = useState<GanttChartItem>();
+  const lastDelta = useRef(0);
 
   function begin(event: PointerEvent<HTMLSpanElement>) {
     if (!event.isPrimary || event.button !== 0) return;
@@ -134,6 +145,7 @@ function useBarDrag({ item, scale, onItemChange }: RowProps) {
     const sign = getComputedStyle(bar).direction === 'rtl' ? -1 : 1;
     const step = (sign * track.getBoundingClientRect().width) / scale.count;
     if (!step) return;
+    lastDelta.current = 0;
     bar.setPointerCapture(event.pointerId);
     drag.current = { id: event.pointerId, x: event.clientX, step, resize: event.target !== bar };
   }
@@ -142,6 +154,8 @@ function useBarDrag({ item, scale, onItemChange }: RowProps) {
     const current = drag.current;
     if (current?.id !== event.pointerId) return;
     const delta = Math.round((event.clientX - current.x) / current.step);
+    if (event.type === 'pointermove' && delta === lastDelta.current) return;
+    lastDelta.current = delta;
     if (delta) moved.current = true;
     const next = adjust(item, scale, current.resize, delta);
     if (event.type === 'pointermove') setPreview(next);
@@ -155,16 +169,54 @@ function useBarDrag({ item, scale, onItemChange }: RowProps) {
     drag.current = null;
     setPreview(undefined);
   }
-  return { preview, moved, begin, update, cancel };
+  return { moved, begin, update, cancel };
 }
 
-function Row(props: RowProps) {
-  const { scale, labels } = props;
-  const drag = useBarDrag(props);
-  const item = drag.preview ?? props.item;
+type TaskProps = RowProps & { task: Task; setPreview: Preview };
+
+function TaskLabel({ task, labels, scale }: TaskProps) {
+  const { item, predecessors, earliest, conflict } = task;
   const { offset, width } = position(item, scale);
   const range = scale.date.formatRange(scale.dates[offset], scale.dates[offset + width - 1]);
   const duration = item.duration ? scale.length.format(item.duration) : labels.milestone;
+  return (
+    <span aria-live="polite" aria-atomic="true">
+      <strong>{item.title}</strong>
+      <span>
+        {range} · {duration}
+      </span>
+      {earliest !== undefined && (
+        <>
+          <span>
+            {labels.after} {scale.list.format(predecessors)}
+          </span>
+          <span data-conflict={conflict || undefined}>
+            {conflict && (
+              <>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <path d="M8 1.5 15 14H1ZM8 6v4m0 1v1.5" />
+                </svg>
+                {labels.conflict} ·{' '}
+              </>
+            )}
+            {labels.earliest} {scale.earliest(earliest)}
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+
+function Row(props: TaskProps) {
+  const { item, successors } = props.task;
+  const drag = useBarDrag(props, props.setPreview);
+  const { offset, width } = position(item, props.scale);
   return (
     <details>
       <summary
@@ -178,12 +230,7 @@ function Row(props: RowProps) {
           if (event.key === 'Escape') drag.cancel();
         }}
       >
-        <span>
-          <strong>{item.title}</strong>
-          <span aria-live="polite" aria-atomic="true">
-            {range} · {duration}
-          </span>
-        </span>
+        <TaskLabel {...props} />
         <span aria-hidden="true">
           <span
             style={{ gridColumn: `${offset + 1} / span ${width}` }}
@@ -198,6 +245,11 @@ function Row(props: RowProps) {
         </span>
       </summary>
       <Adjustments {...props} />
+      {successors.length > 0 && (
+        <p>
+          {props.labels.next} {props.scale.list.format(successors)}
+        </p>
+      )}
     </details>
   );
 }
@@ -206,6 +258,8 @@ export const GanttChart = forwardRef<HTMLElement, GanttChartProps>(function Gant
   { label, items, start, end, onItemChange, locale = 'en-GB', labels, className, style, ...props },
   ref,
 ) {
+  const [preview, setPreview] = useState<GanttChartItem>();
+  const tasks = dependencies(items.map((item) => (preview?.id === item.id ? preview : item)));
   const scale = timeline(start, end, locale);
   const text = { ...defaultLabels, ...labels };
   return (
@@ -227,8 +281,16 @@ export const GanttChart = forwardRef<HTMLElement, GanttChartProps>(function Gant
           ))}
         </span>
       </div>
-      {items.map((item) => (
-        <Row key={item.id} item={item} scale={scale} labels={text} onItemChange={onItemChange} />
+      {tasks.map((task, index) => (
+        <Row
+          key={task.item.id}
+          item={items[index]}
+          task={task}
+          setPreview={setPreview}
+          scale={scale}
+          labels={text}
+          onItemChange={onItemChange}
+        />
       ))}
     </section>
   );

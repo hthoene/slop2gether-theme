@@ -1,6 +1,6 @@
 {
   "name": "GanttChart",
-  "useWhen": "Plan project tasks and milestones on a shared timeline, compare overlapping dates and adjust start dates or durations.",
+  "useWhen": "Plan project tasks and milestones on a shared timeline, adjust dates or durations and spot dependency conflicts and earliest starts.",
   "selector": ".s2g-gantt-chart",
   "spec": "gantt-chart.md"
 }

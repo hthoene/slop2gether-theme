@@ -5,10 +5,28 @@ import type { Example } from './gallery';
 const installation: GanttChartItem[] = [
   { id: 'frames', title: 'Frame 18 cyanotypes', start: '2027-05-04', duration: 4 },
   { id: 'text', title: 'Print wall captions', start: '2027-05-05', duration: 2 },
-  { id: 'delivery', title: 'Frames arrive at Pier Hall', start: '2027-05-08', duration: 0 },
-  { id: 'hang', title: 'Hang the tidal series', start: '2027-05-08', duration: 3 },
+  {
+    id: 'delivery',
+    title: 'Frames arrive at Pier Hall',
+    start: '2027-05-08',
+    duration: 0,
+    dependsOn: ['frames'],
+  },
+  {
+    id: 'hang',
+    title: 'Hang the tidal series',
+    start: '2027-05-08',
+    duration: 3,
+    dependsOn: ['delivery', 'text'],
+  },
   { id: 'lights', title: 'Focus track lights', start: '2027-05-10', duration: 2 },
-  { id: 'opening', title: 'Collectors’ preview', start: '2027-05-12', duration: 0 },
+  {
+    id: 'opening',
+    title: 'Collectors’ preview',
+    start: '2027-05-12',
+    duration: 0,
+    dependsOn: ['hang', 'lights'],
+  },
 ];
 
 function ExhibitionPlan() {

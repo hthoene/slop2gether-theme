@@ -119,6 +119,14 @@
     }
   }
 
+  & details > p {
+    margin: 0;
+    padding: 0 var(--s2g-space-3) var(--s2g-space-3);
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    text-align: center;
+  }
+
   & details {
     --_s2g-direction: -45deg;
 
@@ -175,8 +183,20 @@
       }
 
       & > span {
+        grid-column: 2;
         font-size: var(--s2g-font-size-sm);
         color: var(--s2g-text-secondary);
+      }
+
+      & > [data-conflict] {
+        color: var(--s2g-danger);
+        font-weight: var(--s2g-weight-semibold);
+
+        & svg {
+          inline-size: 1em;
+          vertical-align: -0.125em;
+          margin-inline-end: var(--s2g-space-1);
+        }
       }
 
       @container s2g-gantt (width < 38rem) {
