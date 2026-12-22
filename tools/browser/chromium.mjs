@@ -84,7 +84,11 @@ async function runBrowser(chrome, noSandbox, run) {
     chrome.kill('SIGKILL');
   }, 20000);
   try {
-    return await Promise.race([failure.promise, run(connect(chrome, failure.reject))]);
+    const browser = connect(chrome, failure.reject);
+    return await Promise.race([
+      failure.promise,
+      run({ ...browser, resetTimeout: () => timer.refresh() }),
+    ]);
   } finally {
     chrome.kill();
     await closed;

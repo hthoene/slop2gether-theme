@@ -37,7 +37,11 @@ async function checkPage(browser, page, options) {
   const { file, width, height, motion } = options;
   const label = `${file} ${width}x${height} motion=${motion}`;
   try {
-    const visit = (call) => measure(call, options);
+    const visit = (call) => {
+      // Give the probe its own budget after Chromium startup and page loading.
+      browser.resetTimeout();
+      return measure(call, options);
+    };
     const issues = await withPage(browser, page, { ...options, newWindow: true }, visit);
     if (!issues.length) console.log(`OK ${label}`);
     for (const issue of issues) {
@@ -76,15 +80,19 @@ async function runWidth(temp, noSandbox, scenario, width) {
 async function run(scenario) {
   const { values } = parseArgs({ options: { 'no-sandbox': { type: 'boolean' } } });
   const temp = temporaryRoot();
-  const results = await Promise.allSettled(
-    scenario.widths.map((width) => runWidth(temp, values['no-sandbox'], scenario, width)),
-  );
-  for (const [index, result] of results.entries()) {
-    if (result.status === 'rejected') {
-      console.error(`${scenario.widths[index]}px: ${result.reason.message}`);
-      process.exitCode = 1;
+  // Each browser already renders four windows in parallel.
+  const widths = scenario.widths.values();
+  async function worker() {
+    for (const width of widths) {
+      try {
+        await runWidth(temp, values['no-sandbox'], scenario, width);
+      } catch (error) {
+        console.error(`${width}px: ${error.message}`);
+        process.exitCode = 1;
+      }
     }
   }
+  await Promise.all([worker(), worker()]);
 }
 
 await run(newsletter);
