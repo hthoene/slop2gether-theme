@@ -52,64 +52,96 @@ export const samples = [
 export type Photo = (typeof samples)[number];
 export type Edit = { values: Record<string, number>; crop: PhotoCropValue };
 
+function release(urls: Set<string>) {
+  urls.forEach((url) => URL.revokeObjectURL(url));
+  urls.clear();
+}
+
+function photoTitle(name: string, titles: Set<string>) {
+  const base = name.replace(/\.[^.]+$/, '') || name;
+  let title = base;
+  for (let index = 2; titles.has(title); index++) title = `${base} (${index})`;
+  titles.add(title);
+  return title;
+}
+
+async function readSelection(files: File[], titles: Set<string>, batch: Set<string>) {
+  const added: Photo[] = [];
+  const failed: string[] = [];
+
+  // Decode one full-size photo at a time and publish the selection in a single update.
+  for (const file of files) {
+    if (file.type === 'image/svg+xml') {
+      failed.push(file.name);
+      continue;
+    }
+    const src = URL.createObjectURL(file);
+    batch.add(src);
+    const image = await loadPhoto(src).catch(() => null);
+    if (!batch.has(src)) return;
+    if (!image?.naturalWidth || !image.naturalHeight) {
+      URL.revokeObjectURL(src);
+      batch.delete(src);
+      failed.push(file.name);
+      continue;
+    }
+
+    const title = photoTitle(file.name, titles);
+    added.push({
+      src,
+      title,
+      alt: title,
+      width: image.naturalWidth,
+      height: image.naturalHeight,
+    });
+  }
+
+  return { added, failed };
+}
+
+type ImportStatus = { opening: boolean; added: number; failed: string[] };
+const idle: ImportStatus = { opening: false, added: 0, failed: [] };
+
 export function usePhotoLibrary(onOpen: () => void) {
   const [photo, setPhoto] = useState(samples[0]);
   const [photos, setPhotos] = useState(samples);
-  const [status, setStatus] = useState<'idle' | 'opening' | 'failed'>('idle');
+  const [status, setStatus] = useState(idle);
   const urls = useRef(new Set<string>());
-  const pending = useRef<string | undefined>(undefined);
+  const pending = useRef(new Set<string>());
 
   useEffect(() => {
     const active = urls.current;
     return () => {
-      pending.current = undefined;
-      active.forEach((url) => URL.revokeObjectURL(url));
-      active.clear();
+      release(pending.current);
+      release(active);
     };
   }, []);
 
-  function cancelPending() {
-    if (!pending.current) return;
-    URL.revokeObjectURL(pending.current);
-    urls.current.delete(pending.current);
-    pending.current = undefined;
-  }
-
   function open(photo: Photo) {
-    cancelPending();
-    setStatus('idle');
+    release(pending.current);
+    setStatus(idle);
     setPhoto(photo);
     onOpen();
   }
 
-  async function openFile(file: File) {
-    cancelPending();
-    const src = URL.createObjectURL(file);
-    pending.current = src;
-    urls.current.add(src);
-    setStatus('opening');
-    const image = new Image();
-    image.src = src;
-    const decoded = await image.decode().then(
-      () => true,
-      () => false,
-    );
-    if (pending.current !== src) return;
-    const { naturalWidth: width, naturalHeight: height } = image;
-    if (!decoded || !width || !height || file.type === 'image/svg+xml') {
-      cancelPending();
-      setStatus('failed');
-      return;
-    }
+  async function openFiles(files: File[]) {
+    release(pending.current);
+    const batch = new Set<string>();
+    pending.current = batch;
+    setStatus({ ...idle, opening: true });
+    const titles = new Set(photos.map((item) => item.title));
+    const result = await readSelection(files, titles, batch);
+    if (!result || pending.current !== batch) return;
+    const { added, failed } = result;
 
-    pending.current = undefined;
-    const title = file.name.replace(/\.[^.]+$/, '') || file.name;
-    const photo = { src, title, alt: title, width, height };
-    setPhotos((list) => [photo, ...list]);
-    open(photo);
+    batch.forEach((url) => urls.current.add(url));
+    batch.clear();
+    if (added.length) setPhotos((list) => [...added, ...list]);
+    if (files.length === 1 && added.length) open(added[0]);
+    else setStatus({ opening: false, added: added.length, failed });
   }
 
-  return { photo, photos, open, openFile, status };
+  return { photo, photos, open, openFiles, status };
 }
 
 const neutral: Edit = {
@@ -225,7 +257,7 @@ export async function downloadProof({ src, title }: Photo, { crop, values }: Edi
   downloadCrop(image, crop, filename, values);
 }
 
-export function Proof({ photo, edit }: { photo: Photo; edit: Edit }) {
+export function Proof({ photo, edit, lazy }: { photo: Photo; edit: Edit; lazy?: boolean }) {
   const { width, height, src, alt } = photo;
   const { crop, values } = edit;
   const rect = photoCropRect(width, height, crop);
@@ -247,6 +279,7 @@ export function Proof({ photo, edit }: { photo: Photo; edit: Edit }) {
       >
         <img
           src={src}
+          loading={lazy ? 'lazy' : 'eager'}
           alt={alt}
           style={{
             ...image,

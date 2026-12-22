@@ -230,7 +230,7 @@ function PhotoPicker({
       edited,
       value: photo.src,
       label: photo.title + (edited ? ', edited' : ''),
-      preview: <Proof photo={photo} edit={edit} />,
+      preview: <Proof photo={photo} edit={edit} lazy />,
     };
   });
 
@@ -458,7 +458,7 @@ function PhotoDetail({
 export function MobilePhotoEditor() {
   const [view, setView] = useState<'library' | 'edit' | 'compare'>('library');
   const file = useRef<HTMLInputElement>(null);
-  const { photo, photos, open, openFile, status } = usePhotoLibrary(() => {
+  const { photo, photos, open, openFiles, status } = usePhotoLibrary(() => {
     if (view === 'library') setView('edit');
   });
   const previous = useRef(view);
@@ -534,11 +534,11 @@ export function MobilePhotoEditor() {
         actions={
           library ? (
             <Button
-              aria-busy={status === 'opening'}
-              aria-disabled={status === 'opening'}
+              aria-busy={status.opening}
+              aria-disabled={status.opening}
               onClick={() => file.current?.click()}
             >
-              <span>Open photo</span>
+              <span>Open photos</span>
             </Button>
           ) : (
             <>
@@ -557,12 +557,13 @@ export function MobilePhotoEditor() {
           <div hidden>
             <FileInput
               ref={file}
+              multiple
               accept="image/*"
-              aria-label="Open photo"
+              aria-label="Open photos"
               onChange={({ currentTarget }) => {
-                const selected = currentTarget.files?.[0];
+                const selected = Array.from(currentTarget.files ?? []);
                 currentTarget.value = '';
-                if (selected) void openFile(selected);
+                if (selected.length) void openFiles(selected);
               }}
             />
           </div>
@@ -574,14 +575,26 @@ export function MobilePhotoEditor() {
           >
             Photos stay on this device. Save a PNG copy before leaving to keep your edits.
           </p>
-          {status === 'failed' && (
+          <div role="status" style={{ paddingInline: 'var(--s2g-space-4)' }}>
+            {status.opening && 'Opening photos…'}
+            {status.added > 0 &&
+              `Added ${status.added} ${status.added === 1 ? 'photo' : 'photos'}.`}
+          </div>
+          {status.failed.length > 0 && (
             <Notice
               variant="error"
               role="alert"
-              label="Can’t open this photo"
+              label={`Couldn’t open ${status.failed.length} ${status.failed.length === 1 ? 'file' : 'files'}`}
               style={{ margin: 'var(--s2g-space-2)' }}
             >
-              Try a different file, such as a JPEG or PNG. Your edits are still here.
+              <div style={{ maxBlockSize: '6lh', overflow: 'auto' }}>
+                {status.failed.map((name, index) => (
+                  <div key={index}>
+                    <bdi>{name}</bdi>
+                  </div>
+                ))}
+              </div>
+              Try a JPEG or PNG copy.
             </Notice>
           )}
         </>
