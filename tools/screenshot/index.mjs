@@ -12,7 +12,8 @@ Run from the project root with Chromium installed as chromium. Only local
 styles, images and fonts are loaded. Page scripts are blocked.
 Prints the absolute path to the PNG in the system temporary directory.
 
-  --width N          Viewport width in CSS pixels (default 1200)
+  --width N          Viewport width in CSS pixels (default 1200).
+                     Below 640 the page reports a touch screen like a phone
   --height N         Viewport height in CSS pixels (default 800)
   --padding N        Space around the selected element for shadows (default 48)
   --clip X,Y,W,H     Exact page rectangle in CSS pixels instead of a selector

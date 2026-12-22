@@ -244,6 +244,7 @@ The check cannot replace a test with a real screen reader. Open `example.html` i
 Run `npm run check:layout` with Chromium installed as `chromium` or set `CHROME_BIN` to an
 absolute Chrome executable path. The command builds both examples, then checks the newsletter
 in both themes at 320, 390, 768 and 1280 CSS pixels with normal and reduced motion.
+The two phone widths emulate a touch screen.
 Use only trusted local examples. The browser loads the specified sibling script bundle and local assets through
 request interception. Static screenshots still block scripts. In Docker, the layout check retries
 without the browser sandbox only when Chromium reports no usable sandbox. Run it in an isolated
