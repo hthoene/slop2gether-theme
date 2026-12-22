@@ -86,7 +86,8 @@ block them for pages opened from disk.
 - **Before playing** — The poster shows a play symbol with the length. The whole picture is clickable.
 - **Loading** — A spinner appears once playback has waited for 300 ms, and a status is announced.
 - **Error** — A message and **Try again** replace the picture without changing its size. A second
-  attempt continues at the same position. Keep the content readable without the film.
+  attempt continues at the same position. The button stays focused and busy until the video loads or
+  the message is announced again. Keep the content readable without the film.
 - **End** — The symbol changes to play again.
 - **Full screen** — The controls hide after 2.5 seconds of playback. They stay while paused, while a
   menu is open, under the mouse and while a control has keyboard focus. On an iPhone the system's own
