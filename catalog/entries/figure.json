@@ -1,6 +1,6 @@
 {
   "name": "Figure",
-  "useWhen": "Pair a photograph or illustration with an optional caption and source credit.",
+  "useWhen": "Pair a photograph, illustration, chart or table with an optional heading, caption and source credit.",
   "selector": ".s2g-figure",
   "spec": "figure.md"
 }
