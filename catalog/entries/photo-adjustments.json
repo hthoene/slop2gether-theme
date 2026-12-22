@@ -1,0 +1,6 @@
+{
+  "name": "PhotoAdjustments",
+  "useWhen": "Edit a mobile image preview with photo tools, see changed settings and fine-tune or reset each slider value.",
+  "selector": ".s2g-photo-adjustments",
+  "spec": "photo-adjustments.md"
+}
