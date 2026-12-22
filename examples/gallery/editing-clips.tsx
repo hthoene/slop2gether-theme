@@ -123,7 +123,11 @@ function holdOptions(hold: Clip['hold']) {
   return options;
 }
 
-export function tracks({ items, remaining }: Sequence, trim: Trim): TimelineTrack[] {
+export function tracks(
+  { items, remaining }: Sequence,
+  trim: Trim,
+  reorder: TimelineTrack['reorder'],
+): TimelineTrack[] {
   const frames = items.map(({ id, source, start, end, frames }, index) => ({
     id,
     label: source.name,
@@ -145,7 +149,7 @@ export function tracks({ items, remaining }: Sequence, trim: Trim): TimelineTrac
   });
   return [
     { id: 'titles', label: 'V2', kind: 'video', clips: titles },
-    { id: 'art', label: 'V1', kind: 'video', clips: frames },
+    { id: 'art', label: 'V1', kind: 'video', clips: frames, reorder },
   ];
 }
 
@@ -173,7 +177,8 @@ type PropertiesProps = {
   remaining: number;
   trim: Trim;
   pause: () => void;
-  move: (offset: number) => void;
+  earlier?: () => void;
+  later?: () => void;
   edit: (label: string, patch: Partial<Clip>) => void;
 };
 
@@ -182,7 +187,8 @@ export function ClipProperties({
   current,
   index,
   count,
-  move,
+  earlier,
+  later,
   edit,
   remaining,
   trim,
@@ -212,12 +218,12 @@ export function ClipProperties({
           onFrameChange={(frames) => trim(current.id, frames)}
         />
       </FormGroup>
-      <FormGroup legend={clips.length > 1 ? 'Move ' + current.source.name : 'Move clip'}>
+      <FormGroup legend={clips.length > 1 ? 'Move ' + clips.length + ' clips' : 'Move clip'}>
         <Stack direction="row" gap="small">
-          <Button style={{ flex: 1 }} aria-disabled={!index} onClick={() => move(-1)}>
+          <Button style={{ flex: 1 }} aria-disabled={!earlier} onClick={earlier}>
             Earlier
           </Button>
-          <Button style={{ flex: 1 }} aria-disabled={index === count - 1} onClick={() => move(1)}>
+          <Button style={{ flex: 1 }} aria-disabled={!later} onClick={later}>
             Later
           </Button>
         </Stack>

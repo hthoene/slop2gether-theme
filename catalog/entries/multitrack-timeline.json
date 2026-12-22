@@ -1,6 +1,6 @@
 {
   "name": "MultitrackTimeline",
-  "useWhen": "Zoom around the playhead, trim clips, jump to markers and select a range across tracks.",
+  "useWhen": "Zoom around the playhead, reorder or trim clips, jump to markers and select a range across tracks.",
   "selector": ".s2g-multitrack-timeline",
   "spec": "multitrack-timeline.md"
 }
