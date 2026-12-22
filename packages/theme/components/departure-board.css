@@ -1,0 +1,79 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-departure-board {
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+
+  & > li > div {
+    padding: var(--s2g-space-2) var(--s2g-space-3);
+    background: var(--s2g-surface);
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-semibold);
+  }
+
+  & > li > button {
+    display: grid;
+    grid-template-columns:
+      min(25%, var(--s2g-departure-time-width, 5.5ch))
+      min(32%, var(--s2g-departure-line-width, 9ch)) minmax(0, 1fr) auto;
+    align-items: baseline;
+    align-content: center;
+    gap: var(--s2g-space-2);
+    inline-size: 100%;
+    min-block-size: max(var(--s2g-control-height), var(--s2g-space-12));
+    padding: var(--s2g-space-2) var(--s2g-space-3);
+    border: 0;
+    border-block-end: var(--s2g-border-width) solid var(--s2g-border);
+    background: transparent;
+    color: var(--s2g-text);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    & > time {
+      font-weight: var(--s2g-weight-semibold);
+    }
+
+    & > strong {
+      font-weight: var(--s2g-weight-medium);
+      color: var(--s2g-text-secondary);
+    }
+
+    &::after {
+      content: '';
+      align-self: center;
+      inline-size: var(--s2g-space-2);
+      block-size: var(--s2g-space-2);
+      border-block-start: calc(2 * var(--s2g-border-width)) solid var(--s2g-text-secondary);
+      border-inline-end: calc(2 * var(--s2g-border-width)) solid var(--s2g-text-secondary);
+      rotate: 45deg;
+    }
+
+    &:dir(rtl)::after {
+      rotate: -45deg;
+    }
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: calc(-1 * var(--s2g-focus-width));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--s2g-surface-sunken);
+      }
+    }
+
+    &:active {
+      background: var(--s2g-accent-soft);
+    }
+  }
+}

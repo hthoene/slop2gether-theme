@@ -26,9 +26,9 @@ const shortDate = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'short',
 });
-const bus = { name: 'Bus 16', minutes: 6, inbound: 2, outbound: 2, end: last };
-const tram = { name: 'Tram 4', minutes: 3, inbound: 9, outbound: 15, end: market };
-const ferry = { name: 'Ferry F2', minutes: 4, inbound: 10, outbound: 14, end: last };
+const bus = { name: 'Bus 16', minutes: 6, inbound: 2, outbound: 2, start: 0, end: last };
+const tram = { name: 'Tram 4', minutes: 3, inbound: 9, outbound: 15, start: 0, end: market };
+const ferry = { name: 'Ferry F2', minutes: 4, inbound: 10, outbound: 14, start: market, end: last };
 
 export function travelDate(time: number) {
   return longDate.format(time * minute);
@@ -44,7 +44,7 @@ function ride(line: typeof bus, from: number, to: number, earliest: number) {
   const phase = (distance < 0 ? line.inbound : line.outbound) + distance * line.minutes;
   const start = phase + Math.ceil((earliest - phase) / interval) * interval;
   const duration = Math.abs(to - from) * line.minutes;
-  const terminus = step > 0 ? line.end : line === ferry ? market : 0;
+  const terminus = step > 0 ? line.end : line.start;
   const leg: JourneyLeg = {
     id: line.name,
     service: `${line.name} to ${stops[terminus]}`,
@@ -81,6 +81,11 @@ function trip(from: number, to: number, earliest: number, local: boolean) {
   };
 }
 
+function localMinutes(date: string, time: string) {
+  // Use UTC arithmetic for the repeating local timetable, independent of the device time zone.
+  return Date.parse(`${date}T${time}Z`) / minute;
+}
+
 export function connections(
   from: number,
   to: number,
@@ -89,8 +94,7 @@ export function connections(
   arriveBy = false,
 ) {
   if (from === to) return [];
-  // Use UTC arithmetic for the repeating local timetable, independent of the device time zone.
-  const limit = Date.parse(`${date}T${time}Z`) / minute;
+  const limit = localMinutes(date, time);
   const direction = arriveBy ? -1 : 1;
   return [true, false]
     .flatMap((local) => {
@@ -109,3 +113,27 @@ export function connections(
 }
 
 export type Connection = ReturnType<typeof trip>;
+
+export function departures(from: number, date: string, time: string) {
+  const limit = localMinutes(date, time);
+  const rows = [];
+  for (const line of [bus, tram, ferry]) {
+    if (from < line.start || from > line.end) continue;
+    for (const to of [line.start, line.end]) {
+      if (from === to) continue;
+      for (let index = 0; index < 6; index++) {
+        const journey = trip(from, to, limit + index * interval, line === bus);
+        rows.push({
+          id: `${line.name}-${to}-${journey.departure}`,
+          date: travelDate(journey.departure),
+          dateTime: journey.legs[0].stops[0].dateTime,
+          time: clock(journey.departure),
+          line: line.name,
+          direction: stops[to],
+          trip: journey,
+        });
+      }
+    }
+  }
+  return rows.sort((a, b) => a.trip.departure - b.trip.departure);
+}
