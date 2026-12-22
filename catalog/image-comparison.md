@@ -8,7 +8,7 @@ orientation and aspect ratio. Describe what changed in their alternative text. U
 
 Load `base.css` and `components/image-comparison.css`. The latter imports
 [SegmentedControl](segmented-control.md). Use a unique radio name for each comparison.
-Keep the three view values unchanged when translating the labels.
+Keep the order of the three views and their values when translating the labels.
 
 ```html
 <div data-s2g-theme="daylight">

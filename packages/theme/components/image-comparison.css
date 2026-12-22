@@ -108,12 +108,18 @@
     }
   }
 
-  &:has(> .s2g-segmented-control input[value='original']:checked) > [data-frame] > [data-edited],
-  &:has(> .s2g-segmented-control input[value='edited']:checked) > [data-frame] > [data-original] {
+  /* A value inside :has() makes Chrome check the whole page again whenever any input changes. */
+  &:has(> .s2g-segmented-control > label:first-child > input:checked)
+    > [data-frame]
+    > [data-edited],
+  &:has(> .s2g-segmented-control > label:last-child > input:checked)
+    > [data-frame]
+    > [data-original] {
     display: none;
   }
 
-  &:has(> .s2g-segmented-control input:not([value='split']):checked) > [data-frame] {
+  &:has(> .s2g-segmented-control > label:is(:first-child, :last-child) > input:checked)
+    > [data-frame] {
     & > :is(input, [data-divider]) {
       display: none;
     }

@@ -33,7 +33,7 @@
   }
 
   & > .s2g-form-field-error ~ .s2g-code-frame,
-  &:has(> .s2g-form-field-error) .s2g-code-frame {
+  & .s2g-code-frame:has(~ .s2g-form-field-error) {
     border-color: var(--s2g-danger);
   }
 
@@ -109,7 +109,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    &:has([aria-readonly='true']) .cm-gutters {
+    & .cm-gutters:has(~ [aria-readonly='true']) {
       background: var(--s2g-code-editor-background, var(--s2g-surface));
     }
 
@@ -305,7 +305,7 @@
     }
   }
 
-  &[data-entered] .s2g-code-frame:has(.cm-focused) .s2g-code-keys {
+  &[data-entered] .s2g-code-host:focus-within ~ .s2g-code-keys {
     opacity: 1;
   }
 
