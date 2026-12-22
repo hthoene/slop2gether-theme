@@ -8,12 +8,24 @@ together in the results first. Keep the results mounted in a
 <div data-s2g-theme="daylight">
   <ol class="s2g-journey-timeline" role="list" aria-label="Ropewalk to East Pier">
     <li>
-      <div><strong>Tram 4 to Fish Market</strong><span>3 min</span></div>
+      <div><strong>Tram 4 to Fish Market</strong><span>1 min late · 3 min ride</span></div>
       <ol role="list">
-        <li><time datetime="08:06">08:06</time><span>Ropewalk</span></li>
-        <li><time datetime="08:09">08:09</time><span>Fish Market</span></li>
+        <li>
+          <div>
+            <time datetime="08:07">08:07</time>
+            <s><time datetime="08:06" aria-label="Scheduled 08:06">08:06</time></s>
+          </div>
+          <span>Ropewalk</span>
+        </li>
+        <li>
+          <div>
+            <time datetime="08:10">08:10</time>
+            <s><time datetime="08:09" aria-label="Scheduled 08:09">08:09</time></s>
+          </div>
+          <span>Fish Market</span>
+        </li>
       </ol>
-      <p>5 min to change · Walk to berth B</p>
+      <p>4 min to change · Walk to berth B</p>
     </li>
     <li>
       <div><strong>Ferry F2 to Seal Point</strong><span>8 min</span></div>
@@ -47,12 +59,22 @@ import { JourneyTimeline } from '@slop2gether/react';
     {
       id: 'tram',
       service: 'Tram 4 to Fish Market',
-      detail: '3 min',
+      detail: '1 min late · 3 min ride',
       stops: [
-        { id: 'ropewalk', name: 'Ropewalk', dateTime: '08:06' },
-        { id: 'market', name: 'Fish Market', dateTime: '08:09' },
+        {
+          id: 'ropewalk',
+          name: 'Ropewalk',
+          dateTime: '08:07',
+          scheduled: { time: '08:06', dateTime: '08:06' },
+        },
+        {
+          id: 'market',
+          name: 'Fish Market',
+          dateTime: '08:10',
+          scheduled: { time: '08:09', dateTime: '08:09' },
+        },
       ],
-      transferAfter: '5 min to change · Walk to berth B',
+      transferAfter: '4 min to change · Walk to berth B',
     },
     {
       id: 'ferry',
@@ -70,3 +92,9 @@ import { JourneyTimeline } from '@slop2gether/react';
 
 Use stable IDs for legs within the journey and stops within each leg. An empty `legs` array
 renders nothing. The application supplies the timetable, transfer times and empty state.
+
+Use the expected time first. Add `scheduled` on changed stops and localize `scheduledLabel`
+(default “Scheduled”). Include dates across midnight. Calculate transfer time from expected
+times and exclude unavailable connections from results. When inspecting a cancelled leg from
+a [DepartureBoard](departure-board.md), set its `cancelledLabel` to replace the detail
+(`<strong data-cancelled>Cancelled</strong>` in HTML). Show only scheduled stops for that leg.

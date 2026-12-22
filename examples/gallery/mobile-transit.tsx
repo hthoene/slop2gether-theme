@@ -36,6 +36,17 @@ function travelDays({ departure, arrival }: Connection) {
   return start === end ? start : `${start} → ${end}`;
 }
 
+function comparison(expected: number, planned: number) {
+  const full = (value: number) => `${travelDate(value)} ${clock(value)}`;
+  const changed = expected !== planned;
+  return {
+    label: changed ? `${full(expected)}, scheduled ${full(planned)}` : full(expected),
+    expected: clock(expected),
+    planned: changed && clock(planned),
+    previousDay: travelDate(expected) !== travelDate(planned) && travelDate(planned),
+  };
+}
+
 function Departure({
   trip,
   arriveBy,
@@ -46,12 +57,12 @@ function Departure({
   open: () => void;
 }) {
   const { departure, arrival, duration, legs } = trip;
-  const leaves = `${travelDate(departure)} ${clock(departure)}`;
-  const arrives = `${travelDate(arrival)} ${clock(arrival)}`;
+  const leaves = comparison(departure, trip.plannedDeparture);
+  const arrives = comparison(arrival, trip.plannedArrival);
   const lines = legs.map((leg) => leg.id).join(' → ');
   return (
     <Button
-      aria-label={`Depart ${leaves}, arrive ${arrives}, ${duration}, ${changeCount(trip)}, ${lines}`}
+      aria-label={`Depart ${leaves.label}, arrive ${arrives.label}, ${duration}, ${changeCount(trip)}, ${lines}`}
       onClick={open}
       style={{
         inlineSize: '100%',
@@ -64,18 +75,41 @@ function Departure({
         ...columns,
       }}
     >
-      {[departure, arrival].map((time, index) => (
+      {[leaves, arrives].map(({ expected, planned }, index) => (
         <span key={index}>
-          {index === (arriveBy ? 1 : 0) ? <strong>{clock(time)}</strong> : clock(time)}
+          {index === (arriveBy ? 1 : 0) ? <strong>{expected}</strong> : expected}
+          {planned && (
+            <s style={{ display: 'block', color: 'var(--s2g-text-secondary)' }}>{planned}</s>
+          )}
         </span>
       ))}
       <span style={{ textAlign: 'end' }}>{duration}</span>
       <span style={{ textAlign: 'end' }}>{legs.length - 1}</span>
-      <Typography as="span" variant="caption" style={{ gridColumn: '1 / -1' }}>
-        {travelDays(trip)}
-      </Typography>
+      <TripDates trip={trip} departure={leaves.previousDay} arrival={arrives.previousDay} />
       <ServiceLine lines={lines} />
     </Button>
+  );
+}
+
+function TripDates({
+  trip,
+  departure,
+  arrival,
+}: {
+  trip: Connection;
+  departure: string | false;
+  arrival: string | false;
+}) {
+  const event = departure && arrival ? 'trip' : departure ? 'departure' : 'arrival';
+  return (
+    <Typography as="span" variant="caption" style={{ gridColumn: '1 / -1' }}>
+      {travelDays(trip)}
+      {(departure || arrival) && (
+        <span style={{ display: 'block' }}>
+          Scheduled {event} on {departure || arrival}
+        </span>
+      )}
+    </Typography>
   );
 }
 
@@ -211,7 +245,9 @@ function JourneyDetails({ trip }: { trip: Connection }) {
       <Typography style={{ marginBlockEnd: 'var(--s2g-space-4)' }}>
         {travelDays(trip)}
         <br />
-        {trip.duration} · {changeCount(trip)}
+        {trip.legs[0].cancelledLabel
+          ? 'Scheduled stops'
+          : `${trip.duration} · ${changeCount(trip)}`}
       </Typography>
       <JourneyTimeline
         legs={trip.legs}
