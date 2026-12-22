@@ -1,4 +1,10 @@
-import { Button, DescriptionList, FileSize, type TreeViewItem } from '@slop2gether/react';
+import {
+  Button,
+  DescriptionList,
+  FileSize,
+  type SortDirection,
+  type TreeViewItem,
+} from '@slop2gether/react';
 import { Kingfisher } from './kingfisher';
 import { NorthPoint } from './north-point';
 import type { Proof } from './proof-comments';
@@ -173,14 +179,26 @@ export function locationOf(entries: Entry[], id: string) {
     .join(' / ');
 }
 
-export function sorted(entries: Entry[]) {
-  return entries
-    .slice()
-    .sort(
-      (a, b) =>
-        Number(a.bytes !== undefined) - Number(b.bytes !== undefined) ||
-        a.name.localeCompare(b.name, 'en', { numeric: true }),
-    );
+export type ArchiveSort = { column: 'Name' | 'Modified' | 'Size'; direction: SortDirection };
+export const nameOrder: ArchiveSort = { column: 'Name', direction: 'ascending' };
+
+function sizeOf(entries: Entry[], item: Entry) {
+  return item.bytes ?? entries.filter((child) => child.parent === item.id).length;
+}
+
+export function sorted(rows: Entry[], sort = nameOrder, entries = rows) {
+  const sign = sort.direction === 'ascending' ? 1 : -1;
+  return rows.slice().sort((a, b) => {
+    if (a.bytes === undefined && b.bytes !== undefined) return -1;
+    if (b.bytes === undefined && a.bytes !== undefined) return 1;
+    const name = a.name.localeCompare(b.name, 'en', { numeric: true });
+    if (sort.column === 'Name') return sign * name;
+    const difference =
+      sort.column === 'Modified'
+        ? Date.parse(a.modified) - Date.parse(b.modified)
+        : sizeOf(entries, a) - sizeOf(entries, b);
+    return sign * difference || name;
+  });
 }
 
 export function glyph(path: string) {
@@ -219,7 +237,7 @@ export function folderTree(entries: Entry[], parent = ''): TreeViewItem[] {
 
 export function extent(entries: Entry[], item: Entry) {
   if (item.bytes !== undefined) return <FileSize bytes={item.bytes} locale="en" />;
-  const count = entries.filter((child) => child.parent === item.id).length;
+  const count = sizeOf(entries, item);
   return count === 1 ? '1 item' : count + ' items';
 }
 

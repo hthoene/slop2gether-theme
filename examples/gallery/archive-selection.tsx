@@ -1,6 +1,14 @@
 import { useState, type KeyboardEvent } from 'react';
 import { Button, Checkbox, ContextMenu, Highlight } from '@slop2gether/react';
-import { dateLabel, entryIcon, extent, glyph, locationOf, type Entry } from './coast-atlas';
+import {
+  dateLabel,
+  entryIcon,
+  extent,
+  glyph,
+  locationOf,
+  type ArchiveSort,
+  type Entry,
+} from './coast-atlas';
 import { renameSelection, type Edit } from './archive-editor';
 
 export function useArchiveSelection(rows: Entry[], onChange: () => void) {
@@ -34,7 +42,14 @@ export function useArchiveSelection(rows: Entry[], onChange: () => void) {
 
 type Selection = ReturnType<typeof useArchiveSelection>;
 
-export function ArchiveColumns({ selection, count }: { selection: Selection; count: number }) {
+type ColumnProps = {
+  selection: Selection;
+  count: number;
+  sort: ArchiveSort;
+  onSort: (sort: ArchiveSort) => void;
+};
+
+export function ArchiveColumns({ selection, count, sort, onSort }: ColumnProps) {
   const size = selection.items.length;
   return (
     <div className="atlas-heading">
@@ -48,24 +63,42 @@ export function ArchiveColumns({ selection, count }: { selection: Selection; cou
         />
       </label>
       <div className="atlas-columns">
-        <span>
-          <span role="status">{size ? size + ' selected' : 'Name'}</span>
-          {size > 0 && (
-            <Button
-              aria-label="Clear selection"
-              title="Clear selection"
-              onClick={(event) => {
-                event.currentTarget.closest('.atlas-heading')?.querySelector('input')?.focus();
-                selection.select([]);
-              }}
+        {(['Name', 'Modified', 'Size'] as const).map((column) => {
+          const active = sort.column === column;
+          const direction = active && sort.direction === 'ascending' ? 'descending' : 'ascending';
+          const current = active ? 'Sorted ' + sort.direction + '. ' : '';
+          return (
+            <button
+              key={column}
+              type="button"
+              data-active={active}
+              aria-description={current + 'Sort ' + direction}
+              onClick={() => onSort({ column, direction })}
             >
-              {glyph('M5 5l10 10M5 15 15 5')}
-            </Button>
-          )}
-        </span>
-        <span>Modified</span>
-        <span>Size</span>
+              {column}
+              {glyph(
+                !active
+                  ? 'M6 8l4-4 4 4 M6 12l4 4 4-4'
+                  : sort.direction === 'ascending'
+                    ? 'M5 12l5-5 5 5'
+                    : 'M5 8l5 5 5-5',
+              )}
+            </button>
+          );
+        })}
       </div>
+      {size > 0 && (
+        <Button
+          aria-label="Clear selection"
+          title="Clear selection"
+          onClick={(event) => {
+            event.currentTarget.closest('.atlas-heading')?.querySelector('input')?.focus();
+            selection.select([]);
+          }}
+        >
+          {glyph('M5 5l10 10M5 15 15 5')}
+        </Button>
+      )}
     </div>
   );
 }
@@ -229,7 +262,9 @@ export function ArchiveRow(props: RowProps) {
               )}
             </span>
           </span>
-          <time dateTime={item.modified}>{dateLabel(item)}</time>
+          <time dateTime={item.modified}>
+            <bdi dir="ltr">{dateLabel(item)}</bdi>
+          </time>
           <span>{extent(entries, item)}</span>
         </button>
       </ContextMenu>

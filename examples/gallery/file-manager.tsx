@@ -50,6 +50,7 @@ export function FileManager() {
     rows,
     selection,
     visit,
+    changeSort,
     changeSearch,
     finishSearch,
     back,
@@ -310,7 +311,12 @@ export function FileManager() {
               }
             }}
           >
-            <ArchiveColumns selection={selection} count={rows.length} />
+            <ArchiveColumns
+              selection={selection}
+              count={rows.length}
+              sort={location.sort}
+              onSort={changeSort}
+            />
             <ul role="list">
               {rows.map((item) => (
                 <ArchiveRow
@@ -368,6 +374,7 @@ export function FileManager() {
         <span>
           {notice || (inTrash ? 'Trash' : query ? 'Coast atlas' : current.name)} · {rows.length}{' '}
           {query ? (rows.length === 1 ? 'match' : 'matches') : rows.length === 1 ? 'item' : 'items'}
+          {selected.length > 0 && ' · ' + selected.length + ' selected'}
         </span>
         <span>Sample files · Changes reset on reload</span>
       </div>
@@ -427,6 +434,8 @@ export function FileManager() {
               updated.filter(
                 (item) => ids.has(item.id) && item.name.toLowerCase().includes(query.toLowerCase()),
               ),
+              location.sort,
+              updated,
             );
             selection.select(remaining.map((item) => item.id));
             focusEntry(remaining[0]?.id);
