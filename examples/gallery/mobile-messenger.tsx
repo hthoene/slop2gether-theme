@@ -156,7 +156,8 @@ function Conversation({ chat, selection, back, showQuote, edit, send }: Conversa
       />
       <MessageComposer
         label={'Message to ' + name}
-        placeholder="Message"
+        mentions={chat.members}
+        placeholder={chat.members ? 'Message or @' : 'Message'}
         draft={draft}
         onChange={edit}
         onSend={send}

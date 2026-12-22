@@ -362,10 +362,10 @@ const templateCards = [
     group: 'Templates',
     id: 'example-mobile-messenger',
     selector:
-      'MobileMessenger smartphone conversations chat messages unread drafts attachments quotes ' +
+      'MobileMessenger smartphone conversations chat messages unread drafts attachments quotes mentions ' +
       'MobileAppBar MobileSearch SegmentedControl Avatar MessageHistory MessageComposer AttachmentPreview Typography',
     useWhen:
-      'Search for “piano”, reply with the curved arrow and tap the quote to revisit the message. ' +
+      'Search for “piano” or type @ in River stage. Reply with the curved arrow and tap a quote to revisit it. ' +
       'Tap a photo before or after sending to enlarge it. Messages and files stay on this page until reset or reload.',
     icon: 'M6 2h12v20H6z M3 6h12v8H8l-5 3z M9 18h6l6 3V10',
     render: MobileMessenger,

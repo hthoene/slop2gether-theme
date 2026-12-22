@@ -13,12 +13,19 @@ export type Chat = {
   name: string;
   unread: number;
   posts: Post[];
+  members?: string[];
   draft: MessageDraft;
 };
 
 const empty: MessageDraft = { text: '', files: [] };
 
-function chat(id: string, name: string, unread: number, lines: [string, string, string][]): Chat {
+function chat(
+  id: string,
+  name: string,
+  unread: number,
+  lines: [string, string, string][],
+  members?: string[],
+): Chat {
   const posts = lines.map(([time, sender, content], index) => ({
     id: String(index),
     sender,
@@ -27,25 +34,31 @@ function chat(id: string, name: string, unread: number, lines: [string, string, 
     outgoing: sender === 'You',
     text: content,
   }));
-  return { id, name, unread, posts, draft: empty };
+  return { id, name, unread, posts, members, draft: empty };
 }
 
 export const festivalChats = [
-  chat('crew', 'River stage', 6, [
-    ['17:40', 'Mara', 'Can you see the wind flags from the desk?'],
-    ['17:43', 'You', 'Just the red one. The others are behind the screen.'],
-    ['17:46', 'Kit', 'I’ll move them to the rail.'],
-    ['17:48', 'You', 'Thanks. Is the brass section here?'],
-    ['17:52', 'Mara', 'Two trumpets and a very wet trombone.'],
-    ['17:54', 'Kit', 'Last case is off the ferry.'],
-    ['17:55', 'You', 'Let’s run the horn check before doors.'],
-    ['18:01', 'Kit', 'Line three is humming. Can we swap it?'],
-    ['18:04', 'Mara', 'There’s a spare cable under the piano.'],
-    ['18:07', 'Kit', 'That fixed it. Ready for the horns.'],
-    ['18:10', 'Kit', 'One more stand for the solo?'],
-    ['18:11', 'Mara', 'I’ve got one. Where does it go?'],
-    ['18:12', 'Kit', 'Can you send the stage plot?'],
-  ]),
+  chat(
+    'crew',
+    'River stage',
+    6,
+    [
+      ['17:40', 'Mara', 'Can you see the wind flags from the desk?'],
+      ['17:43', 'You', 'Just the red one. The others are behind the screen.'],
+      ['17:46', 'Kit', 'I’ll move them to the rail.'],
+      ['17:48', 'You', 'Thanks. Is the brass section here?'],
+      ['17:52', 'Mara', 'Two trumpets and a very wet trombone.'],
+      ['17:54', 'Kit', 'Last case is off the ferry.'],
+      ['17:55', 'You', 'Let’s run the horn check before doors.'],
+      ['18:01', 'Kit', 'Line three is humming. Can we swap it?'],
+      ['18:04', 'Mara', 'There’s a spare cable under the piano.'],
+      ['18:07', 'Kit', 'That fixed it. Ready for the horns.'],
+      ['18:10', 'Kit', 'One more stand for the solo?'],
+      ['18:11', 'Mara', 'I’ve got one. Where does it go?'],
+      ['18:12', 'Kit', 'Can you send the stage plot?'],
+    ],
+    ['Mara', 'Kit'],
+  ),
   chat('inez', 'Inez Vale', 0, [
     ['17:22', 'You', 'The quartet left their passes on the bus.'],
     ['17:31', 'Inez', 'Which entrance are they using?'],
@@ -54,22 +67,34 @@ export const festivalChats = [
     ['18:02', 'You', 'Did they find you?'],
     ['18:08', 'Inez', 'Yes! All four are backstage.'],
   ]),
-  chat('radio', 'Radio booth', 2, [
-    ['17:28', 'Bo', 'I’ve got a five-minute gap before the live set.'],
-    ['17:32', 'You', 'Want to interview the sound crew?'],
-    ['17:45', 'Bo', 'Yes, I can fit two people in here.'],
-    ['17:58', 'Lena', 'I’m free after the horn check.'],
-    ['18:03', 'Bo', 'Meet me at the steps at 18:30.'],
-  ]),
+  chat(
+    'radio',
+    'Radio booth',
+    2,
+    [
+      ['17:28', 'Bo', 'I’ve got a five-minute gap before the live set.'],
+      ['17:32', 'You', 'Want to interview the sound crew?'],
+      ['17:45', 'Bo', 'Yes, I can fit two people in here.'],
+      ['17:58', 'Lena', 'I’m free after the horn check.'],
+      ['18:03', 'Bo', 'Meet me at the steps at 18:30.'],
+    ],
+    ['Bo', 'Lena'],
+  ),
   chat('felix', 'Felix May', 0, [
     ['17:45', 'Felix', 'Do we have a quiet spot to tune the double bass?'],
     ['17:58', 'You', 'Try the old ticket office.'],
   ]),
-  chat('ferry', 'Ferry runs', 1, [
-    ['17:30', 'You', 'Anyone still on the far bank?'],
-    ['17:42', 'Rae', 'Just the piano tuner.'],
-    ['17:52', 'Rae', 'He’s on the boat with me now.'],
-  ]),
+  chat(
+    'ferry',
+    'Ferry runs',
+    1,
+    [
+      ['17:30', 'You', 'Anyone still on the far bank?'],
+      ['17:42', 'Rae', 'Just the piano tuner.'],
+      ['17:52', 'Rae', 'He’s on the boat with me now.'],
+    ],
+    ['Rae', 'Inez'],
+  ),
   chat('nia', 'Nia Penn', 0, [
     ['17:16', 'You', 'Did you get the new running order?'],
     ['17:38', 'Nia', 'Yes, I pinned a copy to the piano.'],

@@ -14,7 +14,7 @@ const rooms = [
   {
     value: 'stage',
     label: 'Stage',
-    sender: 'Nina',
+    members: ['Nina', 'Remy', 'Sal'],
     question: 'Rain before the curtain rises?',
     reply: 'First knock, cue 12.',
     request: 'Can you send the new cue sheet? We’re marking scripts.',
@@ -22,7 +22,7 @@ const rooms = [
   {
     value: 'sound',
     label: 'Sound',
-    sender: 'Remy',
+    members: ['Remy', 'Sal'],
     question: 'Which thunder take are we using?',
     reply: 'The shorter one from yesterday.',
     request: 'Send it without the fade? I’ll mix live.',
@@ -31,9 +31,9 @@ const rooms = [
 
 function rehearsal(room: (typeof rooms)[number]): HistoryMessage[] {
   return [
-    { id: 'question', sender: room.sender, content: room.question },
+    { id: 'question', sender: room.members[0], content: room.question },
     { id: 'reply', sender: 'You', outgoing: true, content: room.reply },
-    { id: 'request', sender: room.sender, content: room.request },
+    { id: 'request', sender: room.members[1], content: room.request },
   ];
 }
 
@@ -77,7 +77,8 @@ function RehearsalChat() {
       <MessageComposer
         key={`draft-${active}`}
         label={`Message to ${room.label}`}
-        placeholder="Message"
+        mentions={room.members}
+        placeholder="Message or @"
         draft={drafts[active] ?? empty}
         onChange={update}
         onSend={(draft) => {

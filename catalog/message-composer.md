@@ -57,9 +57,11 @@ import { MessageComposer, type MessageDraft } from '@slop2gether/react/message-c
 
 export function Reply({
   room,
+  members,
   post,
 }: {
   room: string;
+  members: readonly string[];
   post: (room: string, draft: MessageDraft) => void;
 }) {
   const [drafts, setDrafts] = useState<Record<string, MessageDraft>>({});
@@ -69,6 +71,7 @@ export function Reply({
     <MessageComposer
       key={room}
       label={`Message to ${room}`}
+      mentions={members}
       draft={drafts[room] ?? empty}
       onChange={update}
       onSend={(draft) => {
@@ -93,7 +96,24 @@ Translate `replyingLabel(sender)` and `removeQuoteLabel`. In HTML, place a
 text div, followed by a remove icon button. Reference the status ID with `aria-describedby`
 on the textarea. A quote alone cannot be sent.
 
-Enter inserts a line break. Ctrl+Enter or Command+Enter sends, as does the arrow button.
+## Mention people
+
+Pass the current room’s distinct display names in `mentions` to enable suggestions. Omit it
+for direct messages. Translate `mentionsLabel` for the list. Type `@` at the start of a line,
+after whitespace or an opening bracket and filter by part of a name. An email address stays
+plain text. Use Up and Down to move, Enter or a tap to insert, and Escape to dismiss the list
+before leaving the chat. The choice replaces the current @ word, adding a space at the end of
+the draft. Mentions are plain text. The application owns notifications and member identities.
+
+In HTML, add a manual popover with class `.s2g-message-mentions` and a labelled listbox role
+inside the row. Position it close to the row within the visible viewport. Keep focus in the
+textarea with `aria-autocomplete="list"`, point `aria-controls` at the open list and
+`aria-activedescendant` at the selected option. Give each option a unique ID, `role="option"`
+and `aria-selected`. Close on blur or when no names match.
+
+## Send and resize
+
+With the list closed, Enter inserts a line break. Ctrl+Enter or Command+Enter sends, as does the arrow button.
 Files alone are enough. [AttachmentPreview](attachment-preview.md) opens a larger image
 without changing the draft. Translate `previewLabel(file)` and `closeLabel`.
 Translate `label`, `placeholder`, `attachLabel`, `sendLabel`,

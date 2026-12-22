@@ -19,6 +19,7 @@ import {
   type ResultsSnapshot,
 } from './combobox-options.js';
 import { classes, type ControlProps } from './control.js';
+import { trackPopup } from './field-popup.js';
 import { KeyboardShortcut } from './keyboard-shortcut.js';
 import { TextField, type TextFieldProps } from './text-field.js';
 
@@ -49,47 +50,6 @@ export type ComboboxProps = Pick<
     clearLabel?: string;
     toggleLabel?: string;
   };
-
-function trackPopup(input: HTMLInputElement, popup: HTMLDivElement) {
-  popup.style.removeProperty('--_s2g-available');
-  popup.showPopover();
-  const viewport = window.visualViewport;
-  const style = getComputedStyle(popup);
-  const gap = parseFloat(style.paddingTop);
-  const maxHeight = parseFloat(style.maxHeight);
-
-  function place() {
-    const rect = input.getBoundingClientRect();
-    const top = viewport?.offsetTop ?? 0;
-    const bottom = top + (viewport?.height ?? window.innerHeight);
-    const above = rect.top - top;
-    const below = bottom - rect.bottom;
-    const flip = above > below && below < maxHeight + 2 * gap;
-    popup.style.visibility = rect.bottom <= top || rect.top >= bottom ? 'hidden' : 'visible';
-    popup.style.width = rect.width + 'px';
-    popup.style.left = rect.left + 'px';
-    popup.style.top = flip ? 'auto' : rect.bottom + gap + 'px';
-    popup.style.bottom = flip ? window.innerHeight - rect.top + gap + 'px' : 'auto';
-    popup.style.setProperty(
-      '--_s2g-available',
-      Math.max(0, (flip ? above : below) - 2 * gap) + 'px',
-    );
-  }
-  place();
-  const observer = new ResizeObserver(place);
-  observer.observe(input);
-  observer.observe(popup);
-  window.addEventListener('scroll', place, true);
-  viewport?.addEventListener('resize', place);
-  viewport?.addEventListener('scroll', place);
-  return () => {
-    observer.disconnect();
-    window.removeEventListener('scroll', place, true);
-    viewport?.removeEventListener('resize', place);
-    viewport?.removeEventListener('scroll', place);
-    popup.hidePopover();
-  };
-}
 
 function usePopup(open: boolean, active: number, query?: string) {
   const input = useRef<HTMLInputElement>(null);
