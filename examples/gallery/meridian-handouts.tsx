@@ -1,6 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Dialog, PrintPreview, SegmentedControl } from '@slop2gether/react';
+import {
+  Button,
+  Dialog,
+  PageRangeField,
+  parsePageRange,
+  PrintPreview,
+  SegmentedControl,
+} from '@slop2gether/react';
 import { Frame, type Slide } from './meridian-slides';
 
 const densities = [1, 2, 4] as const;
@@ -53,12 +60,24 @@ function HandoutPages({
   );
 }
 
-export function Handouts({ deck }: { deck: Slide[] }) {
+export function Handouts({ deck, index = 0 }: { deck: Slide[]; index?: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const [direction, setDirection] = useState('');
   const [perPage, setPerPage] = useState<Density>(2);
-  const pages = Math.ceil(deck.length / perPage);
+  const [scope, setScope] = useState('all');
+  const [range, setRange] = useState('');
+  const selection = parsePageRange(range, deck.length);
+  const slides = deck.filter((_, position) => {
+    if (scope === 'current') return position === index;
+    if (scope === 'custom') return selection.includes(position + 1);
+    return true;
+  });
+  const pages = Math.ceil(slides.length / perPage);
+
+  useLayoutEffect(() => {
+    body.current?.scrollTo(0, 0);
+  }, [scope, range, perPage, direction]);
 
   function show() {
     if (!dialog.current) return;
@@ -84,25 +103,13 @@ export function Handouts({ deck }: { deck: Slide[] }) {
           <div>
             <strong className="s2g-dialog-title">Handouts</strong>
             <div role="status">
-              A4 · {pages} {pages === 1 ? 'page' : 'pages'} · No speaker notes
+              {slides.length} {slides.length === 1 ? 'slide' : 'slides'} · {pages}{' '}
+              {pages === 1 ? 'page' : 'pages'} · A4 · No speaker notes
             </div>
-          </div>
-          <div className="meridian-density">
-            Slides per page
-            <SegmentedControl
-              label="Slides per page"
-              items={densities.map((n) => ({ value: String(n), label: n }))}
-              value={String(perPage)}
-              onValueChange={(value) => {
-                const count = densities.find((n) => String(n) === value);
-                if (count) setPerPage(count);
-                body.current?.scrollTo(0, 0);
-              }}
-            />
           </div>
           <div className="meridian-actions">
             <Button onClick={() => dialog.current?.close()}>Close</Button>
-            <Button variant="primary" onClick={() => window.print()}>
+            <Button variant="primary" disabled={!pages} onClick={() => window.print()}>
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -115,15 +122,51 @@ export function Handouts({ deck }: { deck: Slide[] }) {
               Print
             </Button>
           </div>
+          <div className="meridian-selection">
+            <div>
+              <span>Slides</span>
+              <SegmentedControl
+                label="Slides"
+                items={[
+                  { value: 'all', label: 'All' },
+                  { value: 'current', label: `Current (${index + 1})` },
+                  { value: 'custom', label: 'Custom' },
+                ]}
+                value={scope}
+                onValueChange={setScope}
+              />
+            </div>
+            {scope === 'custom' && (
+              <PageRangeField
+                label={`Slide numbers (1–${deck.length})`}
+                count={deck.length}
+                value={range}
+                onChange={(event) => setRange(event.target.value)}
+              />
+            )}
+            <div className="meridian-density">
+              <span>Slides per page</span>
+              <SegmentedControl
+                label="Slides per page"
+                items={densities.map((n) => ({ value: String(n), label: n }))}
+                value={String(perPage)}
+                onValueChange={(value) => {
+                  const count = densities.find((n) => String(n) === value);
+                  if (count) setPerPage(count);
+                }}
+              />
+            </div>
+          </div>
         </div>
         <div
           className="s2g-dialog-body"
           role="region"
           aria-label="Print preview"
           tabIndex={0}
+          hidden={!pages}
           ref={body}
         >
-          {direction && <HandoutPages deck={deck} perPage={perPage} direction={direction} />}
+          {direction && <HandoutPages deck={slides} perPage={perPage} direction={direction} />}
         </div>
       </Dialog>
     </>
@@ -133,8 +176,15 @@ export function Handouts({ deck }: { deck: Slide[] }) {
 const handoutStyles = `
   .meridian-handouts.s2g-dialog {
     --s2g-dialog-width: 62rem;
+    --handout-height: 49rem;
+    block-size: var(--handout-height);
     background: var(--s2g-surface-sunken);
   }
+  .meridian-handouts:has(.s2g-dialog-body[hidden]) {
+    block-size: fit-content;
+    margin-block-start: max(var(--s2g-space-3), (100dvb - var(--handout-height)) / 2);
+  }
+  .meridian-handouts.s2g-dialog .s2g-dialog-body[hidden] { display: none; }
   .meridian-handouts [role=status] {
     color: var(--s2g-text-secondary);
     font-size: var(--s2g-font-size-sm);
@@ -153,22 +203,59 @@ const handoutStyles = `
     inline-size: 100%;
     margin-inline: auto;
   }
-  .meridian-density, .meridian-actions {
+  .meridian-selection, .meridian-actions {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
     gap: var(--s2g-space-2);
+    flex-wrap: wrap;
   }
+  .meridian-selection {
+    inline-size: 100%;
+    align-items: start;
+    gap: var(--s2g-space-3);
+  }
+  .meridian-selection > div {
+    display: grid;
+    gap: var(--s2g-space-1);
+    min-inline-size: 0;
+  }
+  .meridian-selection span, .meridian-selection .s2g-form-field > label {
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-semibold);
+    line-height: var(--s2g-line-height-tight);
+  }
+  .meridian-selection .s2g-page-range-field { flex: 1 1 13rem; }
+  .meridian-selection .s2g-text-field {
+    min-block-size: calc(var(--s2g-control-height) + 2 * (var(--s2g-space-1) + var(--s2g-border-width)));
+  }
+  .meridian-density { margin-inline-start: auto; }
   .meridian-density label { min-inline-size: 2.75rem; }
-  .meridian-handouts .s2g-print-preview[data-per-page="2"] { --s2g-preview-width: 21rem; }
-  .meridian-handouts .s2g-print-preview[data-per-page="4"] { --s2g-preview-width: 36rem; }
-  @media (width < 44rem) {
-    .meridian-handouts .s2g-dialog-header { gap: var(--s2g-space-2); }
-    .meridian-density { width: 100%; justify-content: space-between; }
+  .meridian-handouts .s2g-print-preview {
+    inline-size: 100%;
+    margin-inline: auto;
   }
-  @media (width < 28rem) {
+  .meridian-handouts .s2g-print-preview[data-per-page="2"] {
+    --s2g-preview-width: 21rem;
+    max-inline-size: 48rem;
+  }
+  .meridian-handouts .s2g-print-preview[data-per-page="2"]:has(> li:only-child) {
+    max-inline-size: 23rem;
+  }
+  .meridian-handouts .s2g-print-preview[data-per-page="4"] { --s2g-preview-width: 36rem; }
+  .meridian-handouts .s2g-print-preview:is([data-per-page="4"], [data-per-page="1"]:has(> li:only-child)) {
+    max-inline-size: 46rem;
+  }
+  @media (width < 46rem) {
+    .meridian-handouts .s2g-dialog-header, .meridian-selection { gap: var(--s2g-space-2); }
+    .meridian-selection > div { inline-size: 100%; }
+    .meridian-selection .meridian-density {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: var(--s2g-space-2);
+    }
+    .meridian-selection .s2g-segmented-control label { padding-inline: var(--s2g-space-2); }
+  }
+  @media (width < 30rem) {
     .meridian-actions { width: 100%; }
-    .meridian-density .s2g-segmented-control { flex: auto; }
     .meridian-actions button { flex: 1; }
     .meridian-handouts .s2g-dialog-body { scrollbar-gutter: auto; }
   }
