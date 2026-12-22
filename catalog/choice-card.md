@@ -89,7 +89,7 @@ import { ChoiceCard } from '@slop2gether/react/choice-card';
 Use `type="radio"` for a single choice. The component links `label` and `description` automatically
 and preserves extra `aria-describedby` IDs. The ref, class, style and native props target the input.
 For controlled choices, pass `checked` and `onChange`. Adjust `--s2g-space-3` on the fieldset to
-change card padding and the gap beside the input.
+change card padding and `--s2g-space-2` to change the gaps beside the input and between cards.
 
 Pass `disabledReason` with `disabled` or `aria-disabled="true"` to explain why a card is unavailable.
 The reason follows the optional description in `aria-describedby`, before any extra IDs you provide.

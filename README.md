@@ -164,15 +164,15 @@ npm run check:quick
 ```
 
 Builds and checks generate `catalog/manifest.json` and the CSS and React entry points.
-Run `node tools/components.mjs` to generate just these files without installing dependencies.
+Run `node tools/components.mjs` to generate these files without installing dependencies.
 See [how to add a component](AGENTS.md#add-a-component) and the [Studio guidelines](AGENTS.md#studio-guidelines)
 for typography, spacing and accents. The catalog combines [core definitions](catalog/core.json)
 with [individual entries](catalog/entries/).
 
 The quick check runs Prettier, ESLint, Stylelint, source line and agent skill checks and a strict
 TypeScript build in parallel. Run `npm run build` for the packages without linting.
-The full check (`npm run check`) also runs the browser check. CI runs it on pull requests and
-pushes to `main`. To fix formatting, run `npx prettier --write <path>` on your own files.
+The full check (`npm run check`) also runs the layout and paste checks in Chromium. CI runs it on
+pull requests and pushes to `main`. To fix formatting, run `npx prettier --write <path>` on your own files.
 
 - Write UTF-8 with LF, a final newline and two spaces. Prettier prefers single quotes
   and targets 100 columns.
@@ -187,13 +187,13 @@ pushes to `main`. To fix formatting, run `npx prettier --write <path>` on your o
 <summary>Responsive layout checks and browser security</summary>
 
 Run `npm run check:layout` with Chromium installed as `chromium` or set `CHROME_BIN` to an
-absolute Chrome executable path. The command builds the newsletter example, then checks both
-themes at 320, 390, 768 and 1280 CSS pixels with normal and reduced motion. Use only trusted
-local examples. The browser loads the specified sibling script bundle and local assets through
+absolute Chrome executable path. The command builds both examples, then checks the newsletter
+in both themes at 320, 390, 768 and 1280 CSS pixels with normal and reduced motion.
+Use only trusted local examples. The browser loads the specified sibling script bundle and local assets through
 request interception. Static screenshots still block scripts. In Docker, the layout check retries
 without the browser sandbox only when Chromium reports no usable sandbox. Run it in an isolated
-container. For other isolated containers without sandbox support, use
-`npm run check:layout -- --no-sandbox`.
+container. For other isolated containers without sandbox support, run `npm run example`
+and then `node tools/layout/index.mjs --no-sandbox`.
 
 The check compares each action's position and size against its initial bounds on every animation
 frame through confirmation and recovery. It reports changes over 0.5 CSS pixels, horizontal
