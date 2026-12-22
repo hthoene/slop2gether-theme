@@ -44,6 +44,7 @@
     padding-bottom: var(--rail);
     container-type: inline-size;
     user-select: none;
+    -webkit-user-select: none;
   }
 
   @container (width >= 28rem) {

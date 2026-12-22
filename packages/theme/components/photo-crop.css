@@ -24,6 +24,7 @@
     isolation: isolate;
     direction: ltr;
     user-select: none;
+    -webkit-user-select: none;
 
     &[data-movable='true'] {
       cursor: grab;

@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { Button } from './button.js';
-import { classes, type ControlProps } from './control.js';
+import { classes, selectText, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
 import { Highlight } from './highlight.js';
 import { IconButton } from './icon-button.js';
@@ -230,7 +230,7 @@ function CommandSearch({
       aria-describedby={commands.matches.length ? id + '-hint' : undefined}
       value={query}
       onFocus={(event) => {
-        event.currentTarget.select();
+        selectText(event);
         selected.current?.scrollIntoView({ block: 'nearest' });
       }}
       onChange={(event) => filter(event.currentTarget.value)}

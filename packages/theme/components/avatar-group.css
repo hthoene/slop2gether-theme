@@ -22,7 +22,9 @@
     grid-auto-columns: calc(var(--s2g-group-size) - var(--s2g-group-overlap));
     padding-inline-end: var(--s2g-group-overlap);
     block-size: var(--s2g-group-size);
-    flex: none;
+    min-inline-size: 0;
+    /* Extra avatars must not widen the page before the script counts them. Safari 18.0 crashes. */
+    overflow-x: clip;
 
     &:empty {
       position: absolute;

@@ -103,6 +103,7 @@
     color: var(--s2g-meter-fill, var(--s2g-accent-text));
 
     &::-webkit-meter-bar {
+      grid-row: 1 / -1;
       border: 0;
       background: transparent;
     }

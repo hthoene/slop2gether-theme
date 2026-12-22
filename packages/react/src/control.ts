@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, CSSProperties, JSX, MouseEvent } from 'react';
+import type { ComponentPropsWithoutRef, CSSProperties, FocusEvent, JSX, MouseEvent } from 'react';
 
 type HtmlTag = keyof HTMLElementTagNameMap & keyof JSX.IntrinsicElements;
 
@@ -8,6 +8,16 @@ export type ControlProps<Tag extends HtmlTag> = ComponentPropsWithoutRef<Tag> & 
 
 export function classes(base: string, className?: string) {
   return className ? `${base} ${className}` : base;
+}
+
+/** Safari collapses the selection when the mouse is released. */
+export function keepSelection(event: Event) {
+  event.preventDefault();
+}
+
+export function selectText({ currentTarget }: FocusEvent<HTMLInputElement>) {
+  currentTarget.select();
+  currentTarget.addEventListener('mouseup', keepSelection, { once: true });
 }
 
 export function isTextReadOnly({

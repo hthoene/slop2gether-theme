@@ -52,6 +52,7 @@
     border-block-end: var(--s2g-border-width) solid var(--s2g-border);
     touch-action: none;
     user-select: none;
+    -webkit-user-select: none;
     cursor: grab;
 
     &:active {
