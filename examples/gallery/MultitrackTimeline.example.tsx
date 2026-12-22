@@ -76,6 +76,7 @@ function FerryEdit() {
     <Stack gap="small">
       <strong>Night ferry · Sound edit</strong>
       <MultitrackTimeline
+        zoomable
         label="Night ferry"
         tracks={[details, ...tracks]}
         markers={[
@@ -91,8 +92,10 @@ function FerryEdit() {
         onSelectionChange={setSelection}
       />
       <span>
-        Jump to a sound cue by name. Drag the right edge of Lamp or Rope, or focus it and use the
-        arrow keys. Scrub across the tracks and press I or O on the playhead to mark the range.
+        Jump to Lamp flicker and zoom in to compare it with First chime. Use the scroll bar to move
+        along the tracks or Fit to see the whole crossing. Drag the right edge of Lamp or Rope, or
+        focus it and use the arrow keys. Scrub across the tracks and press I or O on the playhead to
+        mark the range.
       </span>
     </Stack>
   );

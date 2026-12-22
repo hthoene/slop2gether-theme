@@ -406,6 +406,7 @@ export function EditingWorkspace() {
             />
             <Stack className="cut-timeline" gap="small">
               <MultitrackTimeline
+                zoomable
                 markers={cut.markers}
                 label="Ink on Water sequence"
                 tracks={tracks(cut, trim)}
@@ -430,7 +431,7 @@ export function EditingWorkspace() {
                     markerName.current?.focus();
                     markerName.current?.select();
                   }
-                  if (target.closest('button')) return;
+                  if (target.closest('button, [data-zoom]')) return;
                   if (target.matches('input')) removeShortcut(event, remove);
                   if (event.key === ' ') {
                     event.preventDefault();
