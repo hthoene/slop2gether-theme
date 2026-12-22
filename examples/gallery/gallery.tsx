@@ -14,6 +14,7 @@ import { components } from '../../catalog/manifest.json';
 import { componentImportPaths } from '../../packages/theme/bin/format-imports.mjs';
 import { examples } from './component-examples';
 import { templateExamples } from './dist/examples';
+import { loadLanguage } from './example-language';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import {
   CodeExamples,
@@ -681,13 +682,14 @@ function GallerySearch({ filters }: Pick<ResultsProps, 'filters'>) {
 const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: GalleryTheme }) {
   const filters = useGalleryFilters();
   const [direction, setDirection] = useState('ltr');
-  const [language, setLanguage] = useState<LanguageProviderProps>();
+  const [language, setLanguage] = useState('en');
+  const [texts, setTexts] = useState<LanguageProviderProps>();
   const [width, setWidth] = useState('auto');
   const [reset, setReset] = useState(0);
 
   async function selectLanguage(value: string) {
-    // The list of all texts needs every component, so it loads on demand.
-    setLanguage(value === 'test' ? (await import('./test-language')).testLanguage : undefined);
+    setTexts(await loadLanguage(value));
+    setLanguage(value);
   }
 
   return (
@@ -709,10 +711,11 @@ const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: Galler
           />
           <SegmentedControl
             label="Built-in example texts"
-            value={language ? 'test' : 'en'}
+            value={language}
             onValueChange={(value) => void selectLanguage(value)}
             items={[
               { value: 'en', label: 'English' },
+              { value: 'de', label: 'German' },
               { value: 'test', label: 'Test language' },
             ]}
           />
@@ -742,7 +745,7 @@ const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: Galler
         />
         <ThemePreview theme={theme} reset={reset} />
       </div>
-      <LanguageProvider {...language}>
+      <LanguageProvider {...texts}>
         <Results filters={filters} width={width} direction={direction} reset={reset} />
       </LanguageProvider>
     </>

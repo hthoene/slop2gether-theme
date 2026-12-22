@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, parse } from 'node:path';
 import core from '../catalog/core.json' with { type: 'json' };
 import { writeThemeNotices } from './notices.mjs';
 
@@ -62,19 +62,23 @@ function writeCatalog() {
   writeFileSync(join(output, 'manifest.json'), manifest);
   for (const spec of specs) {
     const source = readFileSync(join(root, 'catalog', spec), 'utf8');
-    const packaged = source.replaceAll(
-      '](../examples/',
-      '](https://github.com/hthoene/slop2gether-theme/blob/main/examples/',
-    );
+    const packaged = source
+      .replaceAll(
+        '](../examples/',
+        '](https://github.com/hthoene/slop2gether-theme/blob/main/examples/',
+      )
+      .replaceAll('](../packages/theme/', '](../')
+      .replaceAll('](../packages/react/', '](../../react/');
     writeFileSync(join(output, spec), packaged);
   }
 }
 
 const helpers = ['component-texts', 'language'];
 
+const source = join(root, 'packages/react/src');
+
 // Collect every exported `<component>Texts` object, including those of shared parts.
 function writeComponentTexts() {
-  const source = join(root, 'packages/react/src');
   const groups = readdirSync(source).flatMap((file) => {
     if (!file.endsWith('.tsx')) return [];
     const text = readFileSync(join(source, file), 'utf8');
@@ -96,6 +100,67 @@ function writeComponentTexts() {
     'export type ComponentTexts = typeof componentTexts;',
   ];
   writeFileSync(join(source, 'component-texts.ts'), [...lines, ''].join('\n'));
+  return groups;
+}
+
+// List every component, not every file, so TypeScript reports a missing translation.
+function writeLanguages(groups) {
+  const modules = Object.groupBy(groups, ({ module }) => module);
+  const output = join(source, 'public/languages');
+  rmSync(output, { recursive: true, force: true });
+  mkdirSync(output);
+  for (const entry of readdirSync(join(source, 'languages'), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const lines = Object.entries(modules).map(([module, texts]) => {
+      const names = texts.map(({ key }) => key).join(', ');
+      return `export { ${names} } from '../../languages/${entry.name}/${module}.js';`;
+    });
+    writeFileSync(join(output, `${entry.name}.ts`), [...lines, ''].join('\n'));
+    writeProvider(join(output, `${entry.name}-provider.tsx`), entry.name);
+  }
+}
+
+function writeProvider(file, language) {
+  const name = new Intl.DisplayNames('en', { type: 'language' }).of(language).replace(/\W/g, '');
+  const lines = [
+    "'use client';",
+    '',
+    "import type { ReactNode } from 'react';",
+    "import { LanguageProvider } from '../../language.js';",
+    `import * as texts from './${language}.js';`,
+    '',
+    `export type ${name}ProviderProps = {`,
+    `  /** Another locale for dates and numbers. The texts stay ${name}. */`,
+    '  locale?: string;',
+    '  children?: ReactNode;',
+    '};',
+    '',
+    `/** All built-in texts in ${name}. Nest a LanguageProvider to replace some of them. */`,
+    `export function ${name}Provider({ locale = '${language}', children }: ${name}ProviderProps) {`,
+    '  return (',
+    '    <LanguageProvider locale={locale} texts={texts}>',
+    '      {children}',
+    '    </LanguageProvider>',
+    '  );',
+    '}',
+  ];
+  writeFileSync(file, [...lines, ''].join('\n'));
+}
+
+// The scripts for plain pages keep all texts of a language in one file.
+function writeThemeLanguageTypes() {
+  const languages = join(root, 'packages/theme/languages');
+  const declaration = readFileSync(join(root, 'packages/theme/components/language.d.mts'), 'utf8');
+  const [, list] = declaration.match(/type ThemeTexts = \{([^}]*)\}/);
+  const names = [...list.matchAll(/^ {2}(\w+):/gm)].map(([, name]) => name);
+  const lines = [
+    "import type { ThemeTexts } from '../components/language.mjs';",
+    '',
+    ...names.map((name) => `export const ${name}: ThemeTexts['${name}'];`),
+  ];
+  for (const file of readdirSync(languages).filter((name) => name.endsWith('.mjs'))) {
+    writeFileSync(join(languages, `${parse(file).name}.d.mts`), [...lines, ''].join('\n'));
+  }
 }
 
 // Only modules in this folder have package subpaths, so other source files stay internal.
@@ -104,7 +169,7 @@ function writePublicModules(modules) {
   mkdirSync(output, { recursive: true });
   const files = new Set(modules.map((slug) => `${slug}.ts`));
   for (const file of readdirSync(output)) {
-    if (!files.has(file)) rmSync(join(output, file));
+    if (!files.has(file)) rmSync(join(output, file), { recursive: true });
   }
   for (const slug of modules) {
     writeFileSync(join(output, `${slug}.ts`), `export * from '../${slug}.js';\n`);
@@ -124,7 +189,8 @@ if (import.meta.main) {
   });
   writeCatalog();
   writePublicModules([...modules, ...helpers]);
-  writeComponentTexts();
+  writeLanguages(writeComponentTexts());
+  writeThemeLanguageTypes();
   writeThemeNotices();
   writeFileSync(
     join(root, 'packages/theme/index.css'),

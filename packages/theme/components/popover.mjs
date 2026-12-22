@@ -12,6 +12,21 @@ export function positionPopover(trigger, panel, blockAnchor) {
   const gap = parseFloat(style.paddingTop) / 2;
   panel.style.maxWidth = Math.max(0, width - 2 * gap) + 'px';
 
+  const side = trigger.closest('[data-s2g-popover-side]')?.getBoundingClientRect();
+  if (side) {
+    // Next to a vertical bar, on whichever side of it has more room.
+    const right = x + width - side.right > side.left - x;
+    const room = (right ? x + width - side.right : side.left - x) - 2 * gap;
+    panel.style.maxWidth = Math.max(0, room) + 'px';
+    panel.style.maxHeight = height - 2 * gap + 'px';
+    const left = right ? side.right + gap : side.left - panel.offsetWidth - gap;
+    const middle = anchor.top + (anchor.height - panel.offsetHeight) / 2;
+    const top = Math.max(y + gap, Math.min(middle, y + height - panel.offsetHeight - gap));
+    panel.style.left = left + 'px';
+    panel.style.top = top + 'px';
+    return;
+  }
+
   const above = bounds.top - y - 2 * gap;
   const below = y + height - bounds.bottom - 2 * gap;
   const fullHeight = panel.scrollHeight + panel.offsetHeight - panel.clientHeight;

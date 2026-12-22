@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useImperativeHandle, useRef, type ReactNode } from 'react';
 import { connectTableOfContents } from '@slop2gether/theme/components/table-of-contents.mjs';
 import { Button } from './button.js';

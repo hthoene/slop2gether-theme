@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useRef, type PointerEvent } from 'react';
 import {
   originalCrop,

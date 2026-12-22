@@ -5,6 +5,8 @@ import {
   type TimeValidationMessages,
   type TimeRangeFieldProps,
 } from '@slop2gether/react';
+import { TimeField, TimeRangeField } from '@slop2gether/react/languages/de';
+import { getFieldFormat } from '@slop2gether/theme/components/field-format.mjs';
 
 type PickerTranslation = {
   pickerLabel: string;
@@ -29,39 +31,24 @@ type PickerTranslation = {
 
 const translations: Partial<Record<string, PickerTranslation>> = {
   de: {
-    pickerLabel: 'Uhrzeit wählen',
-    requiredError: 'Gib eine vollständige Uhrzeit ein.',
+    pickerLabel: TimeField.pickerLabel,
+    requiredError: 'Eine vollständige Uhrzeit eingeben.',
     range: {
-      startLabel: 'Beginn',
-      endLabel: 'Ende',
-      overnightHint: 'Endet am Folgetag.',
+      startLabel: TimeRangeField.startLabel,
+      endLabel: TimeRangeField.endLabel,
+      overnightHint: TimeRangeField.overnightHint,
       duration: (ms) => `Dauer: ${ms / 60000} Min.`,
-      orderError: 'Das Ende darf nicht vor dem Beginn liegen.',
-      minMinutesError: 'Wähle eine Schicht von mindestens 4 Stunden.',
-      maxMinutesError: 'Wähle eine Schicht von höchstens 8 Stunden.',
+      orderError: TimeRangeField.orderError,
+      minMinutesError: 'Eine Schicht von mindestens 4 Stunden wählen.',
+      maxMinutesError: 'Eine Schicht von höchstens 8 Stunden wählen.',
       rangeConflict: (time, reason) => `Erste Sperre · ${reason ?? time}`,
       disabledTimeError: (time, reason) =>
-        `${reason ?? time}. Wähle eine Schicht außerhalb dieser Sperrzeit.`,
+        `${reason ?? time}. Eine Schicht außerhalb dieser Sperrzeit wählen.`,
     },
-    validationMessages: {
-      invalidFormat: 'Gib die Uhrzeit im 24-Stunden-Format ein, zum Beispiel 09:30.',
-      min: (min) => `Wähle eine Uhrzeit ab ${min} Uhr.`,
-      max: (max) => `Wähle eine Uhrzeit bis einschließlich ${max} Uhr.`,
-      range: (min, max) => `Wähle eine Uhrzeit von ${min} bis ${max} Uhr.`,
-      step: (seconds) => `Wähle die Uhrzeit in Schritten von ${seconds / 60} Minuten.`,
-      unavailable: 'Diese Uhrzeit ist nicht verfügbar. Wähle eine andere Uhrzeit.',
-    },
-    startPickerLabel: 'Beginn wählen',
-    endPickerLabel: 'Ende wählen',
-    pickerLabels: {
-      lang: 'de',
-      hours: 'Stunden',
-      minutes: 'Minuten',
-      seconds: 'Sekunden',
-      milliseconds: 'Millisek.',
-      confirm: (time) => `${time} Uhr übernehmen`,
-      empty: 'Keine Zeiten verfügbar.',
-    },
+    validationMessages: TimeField,
+    startPickerLabel: TimeRangeField.startPickerLabel,
+    endPickerLabel: TimeRangeField.endPickerLabel,
+    pickerLabels: { ...TimeField, lang: 'de' },
   },
   ar: {
     pickerLabel: 'اختر الوقت',
@@ -74,14 +61,16 @@ const translations: Partial<Record<string, PickerTranslation>> = {
       orderError: 'اختر وقت انتهاء لا يسبق وقت البدء.',
       minMinutesError: 'اختر مناوبة لا تقل عن 4 ساعات.',
       maxMinutesError: 'اختر مناوبة لا تزيد على 8 ساعات.',
-      rangeConflict: (time, reason) => `أول تعارض · ${reason ?? time}`,
-      disabledTimeError: (time, reason) => `${reason ?? time}. اختر مناوبة لا تتداخل مع هذا الوقت.`,
+      rangeConflict: (_, reason, shown) => `أول تعارض · ${reason ?? shown}`,
+      disabledTimeError: (_, reason, shown) =>
+        `${reason ?? shown}. اختر مناوبة لا تتداخل مع هذا الوقت.`,
     },
     validationMessages: {
-      invalidFormat: 'أدخل الوقت بنظام 24 ساعة، مثل 09:30.',
-      min: (min) => `اختر وقتًا يبدأ من ${min}.`,
-      max: (max) => `اختر وقتًا لا يتجاوز ${max}.`,
-      range: (min, max) => `اختر وقتًا من ${min} إلى ${max}.`,
+      invalidFormat: (_, example) => `أدخل الوقت مثل ${example}.`,
+      missingPeriod: (am, pm) => `أضف ${am} أو ${pm} إلى الوقت.`,
+      min: (_, shown) => `اختر وقتًا يبدأ من ${shown}.`,
+      max: (_, shown) => `اختر وقتًا لا يتجاوز ${shown}.`,
+      range: (_min, _max, min, max) => `اختر وقتًا من ${min} إلى ${max}.`,
       step: (seconds) => `اختر وقتًا بفواصل قدرها ${seconds / 60} دقيقة.`,
       unavailable: 'هذا الوقت غير متاح. اختر وقتًا آخر.',
     },
@@ -94,25 +83,27 @@ const translations: Partial<Record<string, PickerTranslation>> = {
       minutes: 'الدقائق',
       seconds: 'الثواني',
       milliseconds: 'مللي ثانية',
-      confirm: (time) => `اعتماد ${time}`,
+      confirm: (_, shown) => `اعتماد ${shown}`,
       empty: 'لا توجد أوقات متاحة.',
     },
   },
 };
 
 export function useTimePickerLanguage() {
-  const [language, setLanguage] = useState('en');
+  const [language, setLanguage] = useState('en-US');
+  const { show } = getFieldFormat('time', { locale: language });
   const control = (
     <SegmentedControl
-      label="Picker and validation language"
+      label="Language and time format"
       value={language}
       onValueChange={setLanguage}
       items={[
-        { value: 'en', label: 'English' },
+        { value: 'en-US', label: 'US English' },
+        { value: 'en-GB', label: 'UK English' },
         { value: 'de', label: 'Deutsch' },
         { value: 'ar', label: 'العربية' },
       ]}
     />
   );
-  return { control, ...translations[language] };
+  return { control, lang: language, show, ...translations[language] };
 }

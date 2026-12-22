@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { ColorSwatches, type ColorSwatchesProps } from './color-swatches.js';
 import { classes, type ControlProps } from './control.js';

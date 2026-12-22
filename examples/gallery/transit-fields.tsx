@@ -111,6 +111,7 @@ export function TravelFields({
       <FormField label="Time" error={timeError} style={{ flex: '1 1 8rem' }}>
         <TimeField
           required
+          lang="en-GB"
           inputMode="numeric"
           maxLength={5}
           value={time}

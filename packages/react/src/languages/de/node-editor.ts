@@ -1,0 +1,30 @@
+import type { ComponentTexts } from '../../component-texts.js';
+import { number } from './text.js';
+
+export const NodeEditor: ComponentTexts['NodeEditor'] = {
+  idle: 'Von Anschluss zu Anschluss ziehen oder nacheinander zwei Anschlüsse wählen.',
+  notConnected: 'Nicht verbunden',
+  cancel: 'Abbrechen',
+  changeOutput: 'Ausgang ändern',
+  changeInput: 'Eingang ändern',
+  remove: 'Entfernen',
+  left: 'Nach links',
+  right: 'Nach rechts',
+  up: 'Nach oben',
+  down: 'Nach unten',
+  alreadyConnected: 'Bereits verbunden.',
+  unchanged: 'Verbindungen unverändert.',
+  nodeHint: 'Die Pfeiltasten verschieben diesen Schritt.',
+  inputHint: 'Die Eingabetaste wählt die Verbindung aus. Entf entfernt sie.',
+  input: (port, node) => `${port}, Eingang von „${node}“`,
+  output: (port, node) => `${port}, Ausgang von „${node}“`,
+  from: (name) => `Von ${name}`,
+  to: (names) => `Zu ${names}`,
+  link: (from, to) => `Von ${from} zu ${to}`,
+  position: (node, x, y) => `${node} bei X ${number(x)}, Y ${number(y)}`,
+  chooseInput: (from) => `Einen Eingang für ${from} wählen.`,
+  chooseOutput: (to) => `Einen Ausgang für ${to} wählen.`,
+  available: (count) => `${number(count)} verfügbar. Mit den Pfeiltasten wechseln.`,
+  connected: (from, to) => `${from} mit ${to} verbunden.`,
+  removed: (from, to) => `${from} von ${to} getrennt.`,
+};

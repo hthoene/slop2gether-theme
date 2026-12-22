@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useState, type ReactNode } from 'react';
 import { toolbarNavigationTarget } from '@slop2gether/theme/components/toolbar.mjs';
 import { classes, type ControlProps } from './control.js';

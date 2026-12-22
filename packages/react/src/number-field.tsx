@@ -1,3 +1,5 @@
+'use client';
+
 import {
   forwardRef,
   useEffect,
@@ -6,12 +8,18 @@ import {
   useRef,
   useState,
 } from 'react';
+import {
+  canStepNumber,
+  numberFieldTexts as themeTexts,
+  stepNumber,
+} from '@slop2gether/theme/components/number-field.mjs';
 import { AffixField } from './affix-field.js';
 import { Button } from './button.js';
 import type { TextFieldProps } from './text-field.js';
 import { useTexts } from './language.js';
 
 export const numberFieldTexts = {
+  ...themeTexts,
   decreaseLabel: 'Decrease',
   increaseLabel: 'Increase',
 };
@@ -30,25 +38,7 @@ export type NumberFieldProps = Omit<
   increaseLabel?: string;
 };
 
-type Direction = 'stepDown' | 'stepUp';
-
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
-
-function canStep(input: HTMLInputElement, direction: Direction) {
-  const probe = input.cloneNode() as HTMLInputElement;
-  probe[direction]();
-  if (input.value === '') return probe.value !== '';
-  return direction === 'stepUp'
-    ? probe.valueAsNumber > input.valueAsNumber
-    : probe.valueAsNumber < input.valueAsNumber;
-}
-
-function adjust(input: HTMLInputElement, direction: Direction) {
-  if (input.readOnly || input.matches(':disabled')) return;
-  const previous = input.value;
-  input[direction]();
-  if (input.value !== previous) input.dispatchEvent(new Event('input', { bubbles: true }));
-}
 
 function useNumberInput({ value, defaultValue, form, min, max, step }: NumberFieldProps) {
   const input = useRef<HTMLInputElement>(null);
@@ -58,8 +48,8 @@ function useNumberInput({ value, defaultValue, form, min, max, step }: NumberFie
   useClientLayoutEffect(() => {
     const field = input.current!;
     const update = () => {
-      setDecreaseBlocked(!canStep(field, 'stepDown'));
-      setIncreaseBlocked(!canStep(field, 'stepUp'));
+      setDecreaseBlocked(!canStepNumber(field, 'stepDown'));
+      setIncreaseBlocked(!canStepNumber(field, 'stepUp'));
     };
     update();
     if (value != null) return;
@@ -96,7 +86,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
           aria-controls={props.id}
           disabled={locked}
           aria-disabled={decreaseBlocked || undefined}
-          onClick={() => !decreaseBlocked && adjust(input.current!, 'stepDown')}
+          onClick={() => !decreaseBlocked && stepNumber(input.current!, 'stepDown')}
         >
           <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor">
             <path d="M3 8h10" strokeWidth="1.75" strokeLinecap="round" />
@@ -107,7 +97,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
           aria-controls={props.id}
           disabled={locked}
           aria-disabled={increaseBlocked || undefined}
-          onClick={() => !increaseBlocked && adjust(input.current!, 'stepUp')}
+          onClick={() => !increaseBlocked && stepNumber(input.current!, 'stepUp')}
         >
           <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor">
             <path d="M3 8h10M8 3v10" strokeWidth="1.75" strokeLinecap="round" />

@@ -77,7 +77,7 @@ lists the files to keep together and the sample data to replace.
 ### HTML and CSS
 
 Save this as an HTML file at the repository root and open it in a browser. The workshop note
-uses native `details` and needs just [the base styles](packages/theme/README.md#use-studio)
+uses native `details` and needs just [the base styles](packages/theme/README.md#set-up-a-project)
 and one component stylesheet.
 
 ```html
@@ -178,8 +178,8 @@ with [individual entries](catalog/entries/).
 
 The quick check runs Prettier, ESLint, Stylelint, source line and agent skill checks and a strict
 TypeScript build in parallel. Run `npm run build` for the packages without linting.
-The full check (`npm run check`) also runs the layout, accessibility and paste checks in Chromium. CI runs the
-same checks as parallel jobs on pull requests and pushes to `main`. A check added to `npm run check` also needs a
+The full check (`npm run check`) also runs the layout, accessibility and paste checks in Chromium. It uses
+the packed packages in an empty project too (`npm run packages` after a build). CI runs the same checks as parallel jobs on pull requests and pushes to `main`. A check added to `npm run check` also needs a
 place in [the workflow](.github/workflows/check.yml). To fix formatting, run `npx prettier --write <path>` on your own files.
 
 - Write UTF-8 with LF, a final newline and two spaces. Prettier prefers single quotes

@@ -1,3 +1,5 @@
+'use client';
+
 import {
   forwardRef,
   useCallback,
@@ -54,6 +56,8 @@ export type ZoomableCanvasProps = ControlProps<'div'> &
      * a drag with Space held pan the view.
      */
     artworkGestures?: boolean;
+    /** Lays the zoom controls over a corner instead of a bar below, so the artwork gets the space. */
+    floatingControls?: boolean;
     labels?: {
       instructions?: string;
       controls?: string;
@@ -157,6 +161,8 @@ function usePointers(move: CanvasView['move'], { pageScroll, artworkGestures }: 
   const tap = useRef<(Point & { control: boolean }) | null>(null);
   const [space, setSpace] = useState(false);
   const panned = useRef(false);
+  /** Set while the tool leaves even a single finger to the view, for example next to a pen. */
+  const fingerPan = useRef(false);
 
   function cancel(event: PointerEvent) {
     pointers.current.delete(event.pointerId);
@@ -167,7 +173,8 @@ function usePointers(move: CanvasView['move'], { pageScroll, artworkGestures }: 
   function touch(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== 'touch' || pointers.current.size >= 2) return;
     pointers.current.set(event.pointerId, point(event.currentTarget, event.nativeEvent));
-    if (pointers.current.size < 2) return;
+    fingerPan.current = !!(event.target as Element).closest('[data-fingers-move]');
+    if (pointers.current.size < 2 && !fingerPan.current) return;
     for (const id of pointers.current.keys()) event.currentTarget.setPointerCapture(id);
   }
 
@@ -176,6 +183,8 @@ function usePointers(move: CanvasView['move'], { pageScroll, artworkGestures }: 
     'data-pan': space || undefined,
     onPointerDownCapture(event: PointerEvent<HTMLDivElement>) {
       if (!artworkGestures || event.pointerType === 'touch') return;
+      // A hand resting beside the pen must not move the view.
+      if (event.pointerType === 'pen') pointers.current.clear();
       if (event.button !== 1 && !(space && event.button === 0)) return;
       event.preventDefault();
       event.stopPropagation();
@@ -222,7 +231,7 @@ function usePointers(move: CanvasView['move'], { pageScroll, artworkGestures }: 
       if (start && Math.hypot(next.x - start.x, next.y - start.y) < 4) return;
       tap.current = null;
       const single = event.pointerType === 'touch' && active.size < 2;
-      if (artworkGestures && single) {
+      if (artworkGestures && single && !fingerPan.current) {
         active.set(event.pointerId, next);
         return;
       }
@@ -337,6 +346,7 @@ function canvasControls(
   { view, move, minScale, fit, actual }: CanvasView,
   labels: typeof zoomableCanvasTexts,
   format: (percent: number) => string,
+  floating = false,
 ) {
   const percent = Math.round(view.scale * 100);
   return {
@@ -344,9 +354,11 @@ function canvasControls(
     selection: (
       <>
         <Button onClick={fit}>{labels.fit}</Button>
-        <Button onClick={actual} title={labels.actualSize}>
-          {format(100)}
-        </Button>
+        {!floating && (
+          <Button onClick={actual} title={labels.actualSize}>
+            {format(100)}
+          </Button>
+        )}
       </>
     ),
     zoom: {
@@ -372,6 +384,7 @@ export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
       guides,
       pageScroll,
       artworkGestures,
+      floatingControls,
       className,
       children,
       ...props
@@ -386,7 +399,12 @@ export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
     const overlay = useCanvasGuides(guides, canvas, { width, height });
 
     return (
-      <div {...props} className={classes('s2g-zoomable-canvas', className)} ref={ref}>
+      <div
+        {...props}
+        className={classes('s2g-zoomable-canvas', className)}
+        data-floating={floatingControls || undefined}
+        ref={ref}
+      >
         {overlay?.rulers}
         <div
           ref={canvas.viewport}
@@ -417,7 +435,10 @@ export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
           {overlay?.lines}
         </div>
         {overlay?.fields}
-        <StatusBar documentStatus={label} {...canvasControls(canvas, labels, percent)} />
+        <StatusBar
+          documentStatus={floatingControls ? undefined : label}
+          {...canvasControls(canvas, labels, percent, floatingControls)}
+        />
       </div>
     );
   },

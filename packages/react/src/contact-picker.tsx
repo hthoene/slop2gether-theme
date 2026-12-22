@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, useRef, useState } from 'react';
 import { ActiveFilters } from './active-filters.js';
 import { Avatar } from './avatar.js';

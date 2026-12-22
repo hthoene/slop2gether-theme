@@ -122,6 +122,8 @@
   }
 
   & > thead > tr > th {
+    /* Let whole words set the column width. Cells may still break long file names. */
+    overflow-wrap: break-word;
     background: var(--s2g-surface-raised);
     color: var(--s2g-text-secondary);
     font-size: var(--s2g-font-size-sm);
@@ -201,7 +203,7 @@
     color: inherit;
     font: inherit;
     text-align: inherit;
-    overflow-wrap: anywhere;
+    overflow-wrap: inherit;
     cursor: pointer;
 
     @media (prefers-reduced-motion: no-preference) {

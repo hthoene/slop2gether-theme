@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, type ReactNode, type SyntheticEvent } from 'react';
 import type { ActionMenuProps } from './action-menu.js';
 import { CommandMenu, useMenu } from './command-menu.js';

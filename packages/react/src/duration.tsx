@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { formatDuration, type DurationOptions } from '@slop2gether/theme/components/duration.mjs';
 import { classes, type ControlProps } from './control.js';

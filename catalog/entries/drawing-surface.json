@@ -1,0 +1,20 @@
+{
+  "name": "DrawingSurface",
+  "aliases": [
+    "freehand drawing",
+    "sketch pad",
+    "sketchbook",
+    "whiteboard",
+    "canvas drawing",
+    "brush",
+    "pencil",
+    "eraser",
+    "stylus",
+    "annotate photo",
+    "handwriting",
+    "scribble"
+  ],
+  "useWhen": "Sketch, take notes by hand or mark up a picture with a finger, pen or mouse, with pencil, ink, wash and eraser, layers, undo per stroke, storable data and PNG or SVG export.",
+  "selector": ".s2g-drawing-surface",
+  "spec": "drawing-surface.md"
+}

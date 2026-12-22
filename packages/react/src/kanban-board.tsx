@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { ActionMenu } from './action-menu.js';
 import { Button } from './button.js';

@@ -1,3 +1,5 @@
+'use client';
+
 import { classes, type ControlProps } from './control.js';
 import { DataTable } from './data-table.js';
 import { FormField } from './form-field.js';

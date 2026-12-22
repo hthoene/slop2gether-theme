@@ -58,6 +58,7 @@ export function SavedAt() {
 
 - Pass a valid `Date`, Unix milliseconds or an ISO timestamp with an explicit offset or `Z`.
   The ref and native attributes target `time`. Its `dateTime` always identifies the instant in UTC.
+- A plain date such as `2027-02-12` shows only the date. The time zone never shifts it.
 - `locale` and `timeZone` default to the runtime's Intl settings. Set both explicitly for
   server rendering. The exact label includes seconds and the zone in effect at that instant.
 - The full date and time appear by default. Use `compact` in narrow lists or tables for the

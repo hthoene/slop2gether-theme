@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { CodeBlock, type CodeBlockProps } from './code-block.js';
 import { classes } from './control.js';

@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, type ClipboardEvent, type ReactNode } from 'react';
 
 export type TagPasteResult = {

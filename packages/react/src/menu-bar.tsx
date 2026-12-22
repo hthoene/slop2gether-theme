@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useRef, useState, type KeyboardEvent } from 'react';
 import { ActionMenu, type ActionMenuProps } from './action-menu.js';
 import { classes, type ControlProps } from './control.js';

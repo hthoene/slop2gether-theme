@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { FormField, Switch, TimeField } from '@slop2gether/react';
-import { getTimeError } from '@slop2gether/theme/components/time-field.mjs';
+import { FormField, Switch, TimeField, useTimeError } from '@slop2gether/react';
 import type { Example } from './gallery';
 import { useTimePickerLanguage } from './time-picker-language';
 
@@ -19,14 +18,17 @@ const reasons: Record<string, { booked: string; lunch: string }> = {
 
 function TimeFieldDemo() {
   const picker = useTimePickerLanguage();
+  const { show, lang, validationMessages } = picker;
   const { booked, lunch } = reasons[picker.pickerLabels?.lang ?? 'en'];
   const [locked, setLocked] = useState(false);
   const [time, setTime] = useState('11:30');
+  const hours = `${show('09:00')}–${show('17:00')}`;
   const disabledReason = (block: string) =>
-    block === '11:15' ? `11:15 · ${booked}` : `12:00–13:00 · ${lunch}`;
-  const error = time
-    ? getTimeError(time, { ...limits, disabledReason }, picker.validationMessages)
-    : (picker.requiredError ?? 'Enter a complete time.');
+    block === '11:15'
+      ? `${show('11:15')} · ${booked}`
+      : `${show('12:00')}–${show('13:00')} · ${lunch}`;
+  const timeError = useTimeError({ ...limits, lang, validationMessages, disabledReason });
+  const error = time ? timeError(time) : (picker.requiredError ?? 'Enter a complete time.');
   return (
     <div className="field-demo">
       {picker.control}
@@ -35,26 +37,27 @@ function TimeFieldDemo() {
         hint={
           locked
             ? 'Time locked. You can still focus the field and copy the time.'
-            : 'Use 09:00–17:00 in 15-minute steps. Type 11:15 to see why it is unavailable.'
+            : `Use ${hours} in 15-minute steps. Type ${show('11:15')} to see why it is unavailable.`
         }
         error={error}
       >
         <TimeField
           name="appointment"
+          lang={lang}
           aria-disabled={locked}
           pickerLabels={picker.pickerLabels}
           pickerLabel={picker.pickerLabel}
-          validationMessages={picker.validationMessages}
+          validationMessages={validationMessages}
           disabledReason={disabledReason}
           value={time}
           onChange={(event) => setTime(event.currentTarget.value)}
           clearLabel="Clear time"
           presets={[
-            { label: 'Opening · 09:00', value: '09:00' },
-            { label: 'Morning · 11:15', value: '11:15', disabledReason: booked },
-            { label: 'Morning · 11:30', value: '11:30' },
-            { label: 'Midday · 12:30', value: '12:30', disabledReason: lunch },
-            { label: 'Afternoon · 14:00', value: '14:00' },
+            { label: `Opening · ${show('09:00')}`, value: '09:00' },
+            { label: `Morning · ${show('11:15')}`, value: '11:15', disabledReason: booked },
+            { label: `Morning · ${show('11:30')}`, value: '11:30' },
+            { label: `Midday · ${show('12:30')}`, value: '12:30', disabledReason: lunch },
+            { label: `Afternoon · ${show('14:00')}`, value: '14:00' },
           ]}
           {...limits}
           required

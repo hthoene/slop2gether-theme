@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { FormField } from './form-field.js';
 import { TextField, type TextFieldProps } from './text-field.js';

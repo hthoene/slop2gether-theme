@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId } from 'react';
 import { Checkbox, type CheckboxProps } from './checkbox.js';
 import { Radio } from './radio.js';

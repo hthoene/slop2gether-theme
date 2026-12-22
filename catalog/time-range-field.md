@@ -1,7 +1,7 @@
 # TimeRangeField
 
-Pair two [TimeField](time-field.md) controls for a shift or opening hours. Both accept
-24-hour text and have their own themed clock picker. Load the base and
+Pair two [TimeField](time-field.md) controls for a shift or opening hours. Both use
+the notation of the language and have their own themed clock picker. Load the base and
 `components/time-range-field.css`, which includes TimeField, FormField and FormGroup.
 
 ## HTML
@@ -9,7 +9,7 @@ Pair two [TimeField](time-field.md) controls for a shift or opening hours. Both 
 Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts across midnight.
 
 ```html
-<div data-s2g-theme="daylight">
+<div data-s2g-theme="daylight" lang="en-GB">
   <fieldset class="s2g-form-group s2g-time-range-field">
     <legend>Support shift</legend>
     <div class="s2g-time-range-inputs">
@@ -22,7 +22,6 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
             name="from"
             type="text"
             dir="ltr"
-            placeholder="HH:MM"
             autocomplete="off"
             data-s2g-disabled-times="22:30 23:00-01:00"
             value="22:00"
@@ -63,7 +62,6 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
             name="to"
             type="text"
             dir="ltr"
-            placeholder="HH:MM"
             autocomplete="off"
             data-s2g-disabled-times="22:30 23:00-01:00"
             value="06:00"
@@ -165,7 +163,7 @@ Use unique IDs for each instance. Set `allowOvernight` to `true` for shifts acro
   }
   start.addEventListener('input', checkRange);
   end.addEventListener('input', checkRange);
-  end.form?.addEventListener('reset', () => queueMicrotask(checkRange));
+  end.form?.addEventListener('reset', () => setTimeout(checkRange));
   checkRange();
 </script>
 ```
@@ -211,6 +209,8 @@ export function SupportShift() {
 }
 ```
 
+- Both inputs show and read times in the notation of the language and report 24-hour time. Set
+  `format` or `timeFormat` on `LanguageProvider` for your own. See [Time format](time-field.md#time-format).
 - Store both strings in `TimeRange` on every change, including partial edits. Only complete times
   are compared. Equal times count as zero minutes. An earlier end time blocks form submission
   by default. With `allowOvernight`, it counts as the next day and shows a hint if the range is valid.
@@ -275,13 +275,13 @@ export function SupportShift() {
   across midnight and between steps. This disables the Overnight preset above. Manual entries
   stay editable, with an error on the end field that blocks submission.
 - With `checkInteriorTimes`, pass `rangeConflict` to preview the first blocked time in either
-  picker, for example `rangeConflict={(time, reason) => [time, reason ?? 'Blocked'].join(' · ')}`.
-  It receives the same time and optional reason as `disabledTimeError` below, even when
+  picker, for example `rangeConflict={(_, reason, shown) => [shown, reason ?? 'Blocked'].join(' · ')}`.
+  It receives the same time, optional reason and time as shown in the field as `disabledTimeError` below, even when
   `duration` is off. A conflict replaces the duration. Return an empty string to stay silent.
   Only Set changes the values and validation. In HTML, format `proposal.disabledTime` and
   `proposal.disabledReason` in the preview callback before checking `durationMs`.
 - Pass a fixed message or a formatter to `disabledTimeError`, for example
-  `disabledTimeError={(time, reason) => [time, reason ?? 'Unavailable'].join(' · ')}`.
+  `disabledTimeError={(_, reason, shown) => [shown, reason ?? 'Unavailable'].join(' · ')}`.
   The first blocked time is counted from the start, so 22:30 comes before the night break
   in the example above. Seconds and milliseconds appear when needed. The reason is undefined
   unless all blocks covering that instant share the same nonblank `disabledReason` text.

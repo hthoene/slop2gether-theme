@@ -342,6 +342,10 @@
       gap: var(--s2g-space-2);
     }
 
+    & > li > :first-child {
+      flex: none;
+    }
+
     & > li > i {
       inline-size: 1.75rem;
       block-size: 1rem;
@@ -422,7 +426,7 @@
     }
 
     & [data-toolbar] > output {
-      flex: 1 1 0;
+      flex: 1 1 7rem;
       min-block-size: 2lh;
     }
   }

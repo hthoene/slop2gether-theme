@@ -50,7 +50,6 @@ import { ActivityTimeline } from '@slop2gether/react/activity-timeline';
     {
       id: 'sent',
       dateTime: '2026-03-06T09:00:00Z',
-      time: '6 Mar, 09:00 UTC',
       event: 'Studio notes sent',
       isNew: true,
       details: 'Delivered to 1,284 subscribers.',
@@ -69,10 +68,10 @@ Set `isNew: true` on individual items in either layout. Pass `newLabel` to the t
 translate the label (default `New`). The application decides which items are new and when to
 clear their flags.
 
-By default each event displays its `time` label verbatim. With `groupByDay`, the component groups
-consecutive events under a date heading (an unsorted list can repeat a day) and replaces those
-labels with clock times. Both come from `dateTime` (an ISO timestamp with `Z` or an explicit
-offset) using the same `locale` and `timeZone`. These default to the runtime settings. Pass both
+Each event shows its date and time from `dateTime`, an ISO timestamp with `Z` or an explicit
+offset. Pass `time` on an item for your own label. With `groupByDay`, the component groups
+consecutive events under a date heading (an unsorted list can repeat a day), shows clock times
+and ignores `time`. All of them use the same `locale` and `timeZone`. These default to the runtime settings. Pass both
 explicitly for consistent server and client rendering. For example, 23:45 UTC on 5 March 2026 and
 00:00 UTC on 6 March fall under 6 March in Berlin.
 

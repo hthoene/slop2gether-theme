@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { ActionMenu, type ActionMenuProps } from './action-menu.js';
 import { Button, type ButtonProps } from './button.js';

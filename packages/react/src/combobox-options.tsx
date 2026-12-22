@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useMemo, useState } from 'react';
 import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 import { Highlight } from './highlight.js';

@@ -27,7 +27,7 @@
     },
     {
       "name": "Progress",
-      "aliases": ["progress bar", "loading indicator"],
+      "aliases": ["progress bar", "loading indicator", "spinner"],
       "useWhen": "Show task progress with an optional label and a count, percentage or running status.",
       "selector": ".s2g-progress",
       "spec": "progress.md"
@@ -41,7 +41,7 @@
     },
     {
       "name": "Notice",
-      "aliases": ["alert", "callout", "banner"],
+      "aliases": ["alert", "callout", "banner", "error message", "warning"],
       "useWhen": "Show information, a warning or an error inline. Keep the optional close button focusable when disabled.",
       "selector": ".s2g-notice",
       "spec": "notice.md"
@@ -67,14 +67,14 @@
     },
     {
       "name": "TextField",
-      "aliases": ["text input", "textbox"],
+      "aliases": ["text input", "textbox", "phone number", "email address", "input"],
       "useWhen": "Edit a single line of text. Count characters without a limit or show remaining space and warn near the limit. Lock editing with aria-disabled to keep the text available for copying and submission.",
       "selector": ".s2g-text-field",
       "spec": "text-field.md"
     },
     {
       "name": "PasswordField",
-      "aliases": ["password input"],
+      "aliases": ["password input", "login", "sign in"],
       "useWhen": "Show a password, hide it manually or on blur, check requirements or warn when Caps Lock is on. Lock the field to keep it masked and focusable.",
       "selector": ".s2g-password-field",
       "spec": "password-field.md"
@@ -88,7 +88,7 @@
     },
     {
       "name": "FileInput",
-      "aliases": ["file upload", "dropzone"],
+      "aliases": ["file upload", "dropzone", "drag and drop files", "file picker"],
       "useWhen": "Choose, drop or paste files in one or more steps, preview images, flag possible duplicates, show the selected file count with or without a limit, localized decimal or binary file sizes, total size and remaining space, and clear a single file or remove some or all attachments. Undo the last removal. Lock a selection while keeping the field focusable and its files in the form. Check formats, file count, minimum and maximum file sizes and the total size limit. Search by file name and highlight matches, optionally ignoring accents. Show the largest files first without changing upload order. Filter by file errors or possible duplicates. Jump to the first visible invalid file or copy the names of all visible invalid files.",
       "selector": ".s2g-file-input",
       "spec": "file-input.md"
@@ -116,6 +116,7 @@
     },
     {
       "name": "FormField",
+      "aliases": ["error message", "form validation"],
       "useWhen": "Pair a TextField, PasswordField, SearchField, FileInput, Textarea or Select with a label, instructions and one or more validation errors.",
       "selector": ".s2g-form-field",
       "spec": "form-field.md"
@@ -129,7 +130,7 @@
     },
     {
       "name": "FormSteps",
-      "aliases": ["stepper", "wizard"],
+      "aliases": ["stepper", "wizard", "multi-step form"],
       "useWhen": "Show form progress, optional steps and errors. Allow returns to earlier steps or lock the step buttons while keeping them focusable.",
       "selector": ".s2g-form-steps",
       "spec": "form-steps.md"
@@ -224,7 +225,7 @@
     },
     {
       "name": "DataTable",
-      "aliases": ["data grid", "comparison table"],
+      "aliases": ["data grid", "comparison table", "sortable table", "row selection"],
       "useWhen": "Fit more data with compact rows. Resize columns or lock sorting and resizing by column. Show or hide optional columns individually or together, or lock column visibility. Keep headings, row labels and totals in view with sticky headers and a sticky footer. Sort rows, restore the original order, expand or lock row details and select individual rows or a page while skipping locked rows.",
       "selector": ".s2g-data-table",
       "spec": "data-table.md"

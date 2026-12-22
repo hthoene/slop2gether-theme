@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useId, useState } from 'react';
 import { Button, type ButtonProps } from './button.js';
 import { useTexts } from './language.js';

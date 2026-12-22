@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef, type ReactNode } from 'react';
 import { connectPopover } from '@slop2gether/theme/components/popover.mjs';
 import { Button, type ButtonProps } from './button.js';

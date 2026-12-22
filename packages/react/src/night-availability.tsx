@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useMemo, useRef, useState, type ForwardedRef, type ReactElement } from 'react';
 import {
   sumNights,

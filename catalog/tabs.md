@@ -51,13 +51,7 @@ the accent line marks the open tab.
     <div role="tabpanel" id="delivery-panel" aria-labelledby="delivery" tabindex="0" hidden>
       <label for="send-on">Send on</label>
       <div class="s2g-date-control">
-        <input
-          class="s2g-text-field s2g-date-field"
-          id="send-on"
-          name="date"
-          autocomplete="off"
-          placeholder="YYYY-MM-DD"
-        />
+        <input class="s2g-text-field s2g-date-field" id="send-on" name="date" autocomplete="off" />
       </div>
     </div>
     <div role="tabpanel" id="results-panel" aria-labelledby="results" tabindex="0" hidden>

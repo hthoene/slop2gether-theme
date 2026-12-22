@@ -1,0 +1,7 @@
+{
+  "name": "PageLayout",
+  "aliases": ["website", "landing page", "container", "wrapper", "max width", "margins", "gutter"],
+  "useWhen": "Give a web page or form shared margins and a maximum width, with its header at the top and footer at the end of the window.",
+  "selector": ".s2g-page-layout",
+  "spec": "page-layout.md"
+}

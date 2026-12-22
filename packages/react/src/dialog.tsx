@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { connectDialog } from '@slop2gether/theme/components/dialog.mjs';
 import { classes, type ControlProps } from './control.js';

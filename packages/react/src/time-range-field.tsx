@@ -1,7 +1,8 @@
+'use client';
+
 import { forwardRef, useId, useState, type ReactNode } from 'react';
 import { formatDuration } from '@slop2gether/theme/components/duration.mjs';
 import {
-  getTimeError,
   getTimeRangeDetails,
   getTimeRangeSuggestion,
   isSameTime,
@@ -10,7 +11,8 @@ import { classes, isTextReadOnly } from './control.js';
 import { FormField } from './form-field.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
 import { RangeActions } from './range-actions.js';
-import { TimeField, timeFieldTexts, type TimeFieldProps } from './time-field.js';
+import { useFieldFormat } from './field-format.js';
+import { TimeField, useTimeError, type TimeFieldProps } from './time-field.js';
 import { useLocale, useTexts } from './language.js';
 
 const defaultErrorTexts = 'Choose a range without unavailable times.';
@@ -38,7 +40,7 @@ export type TimeRange = { start: string; end: string };
 
 export type TimeRangePreset = TimeRange & { label: string; disabledReason?: string };
 
-type RangeConflict = (time: string, reason: string | undefined) => string;
+type RangeConflict = (time: string, reason: string | undefined, shown: string) => string;
 
 export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
   Pick<
@@ -52,6 +54,7 @@ export type TimeRangeFieldProps = Omit<FormGroupProps, 'children' | 'error'> &
     | 'validationMessages'
     | 'required'
     | 'readOnly'
+    | 'format'
   > & {
     value: TimeRange;
     onValueChange: (range: TimeRange) => void;
@@ -121,6 +124,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       disabledReason,
       pickerLabels,
       validationMessages,
+      format,
       className,
       ...group
     },
@@ -135,13 +139,15 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       orderError,
       overnightHint,
     });
-    const messages = useTexts('TimeField', timeFieldTexts, validationMessages);
-    const locale = useLocale() ?? 'en';
+    const { show } = useFieldFormat('time', group.lang, format);
+    const locale = useLocale(group.lang) ?? 'en';
     const messageId = useId();
     const limits = { min, max, step, disabledTimes };
     const fieldProps = {
       ...limits,
       form: group.form,
+      lang: group.lang,
+      format,
       'aria-disabled': group['aria-disabled'],
       disabledReason,
       required,
@@ -176,8 +182,9 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
       error =
         typeof texts.disabledTimeError === 'string'
           ? texts.disabledTimeError
-          : texts.disabledTimeError(disabledTime, details.disabledReason).trim() ||
-            defaultErrorTexts;
+          : texts
+              .disabledTimeError(disabledTime, details.disabledReason, show(disabledTime))
+              .trim() || defaultErrorTexts;
     }
     function describe({ state, durationMs }: typeof details) {
       const format =
@@ -200,16 +207,15 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
           disabledReason: conflict ? disabledReason : undefined,
         });
         if (proposal.disabledTime && conflict) {
-          return conflict(proposal.disabledTime, proposal.disabledReason).trim();
+          const { disabledTime, disabledReason } = proposal;
+          return conflict(disabledTime, disabledReason, show(disabledTime)).trim();
         }
         if (proposal.durationMs === null) return showLimits ? limitError(proposal.state) : '';
         return duration ? describe(proposal) : '';
       };
     }
-    function fieldError(key: keyof TimeRange) {
-      return getTimeError(value[key], { ...fieldProps, stepBase: stepBase[key] }, messages);
-    }
-    const endError = fieldError('end');
+    const startError = useTimeError({ ...fieldProps, stepBase: stepBase.start })(value.start);
+    const endError = useTimeError({ ...fieldProps, stepBase: stepBase.end })(value.end);
     const message = endError ? '' : error || describe(details);
 
     return (
@@ -225,7 +231,7 @@ export const TimeRangeField = forwardRef<HTMLFieldSetElement, TimeRangeFieldProp
           isAvailable={(range) => getTimeRangeDetails({ ...range, ...rules }).durationMs !== null}
         />
         <div className="s2g-time-range-inputs">
-          <FormField label={texts.startLabel} error={fieldError('start')}>
+          <FormField label={texts.startLabel} error={startError}>
             <TimeField
               {...fieldProps}
               getEmptyPickerTime={getEmptyPickerTime}

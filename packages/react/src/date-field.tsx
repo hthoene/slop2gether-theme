@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
   connectDateField,
@@ -6,16 +8,15 @@ import {
   selectDate,
   validateDateField,
   type DateFieldCalendarOptions,
+  type DateValidationMessages,
 } from '@slop2gether/theme/components/date-field.mjs';
 import { calendarTexts } from './calendar.js';
 import { classes, type ControlProps } from './control.js';
 import { FieldActions } from './field-actions.js';
+import { useFieldFormat, useFormattedInput } from './field-format.js';
 import { useLocale, useTexts } from './language.js';
 
-export const dateFieldTexts = {
-  ...themeTexts,
-  placeholder: 'YYYY-MM-DD',
-};
+export const dateFieldTexts = { ...themeTexts };
 
 export type { DateValidationMessages } from '@slop2gether/theme/components/date-field.mjs';
 
@@ -34,8 +35,41 @@ export type DateFieldProps = Omit<
     max?: string;
     isDateDisabled?: (date: string) => boolean;
     pickerLabel?: string;
+    /** Own notation such as `DD/MM/YYYY`. Values stay `YYYY-MM-DD`. */
+    format?: string;
     validationError?: string;
   };
+
+export type DateRules = Pick<
+  DateFieldProps,
+  | 'min'
+  | 'max'
+  | 'step'
+  | 'defaultValue'
+  | 'isDateDisabled'
+  | 'disabledReason'
+  | 'validationMessages'
+  | 'lang'
+  | 'format'
+>;
+
+function dateMessages(texts: typeof dateFieldTexts, own: DateValidationMessages = {}) {
+  return {
+    invalidFormat: own.invalidFormat || texts.invalidFormat,
+    min: (min, shown) => own.min?.(min, shown)?.trim() || texts.min(shown),
+    max: (max, shown) => own.max?.(max, shown)?.trim() || texts.max(shown),
+    step: (days, base, shown) => own.step?.(days, base, shown)?.trim() || texts.step(days, shown),
+    unavailable: own.unavailable?.trim() || texts.unavailable,
+  } satisfies DateValidationMessages;
+}
+
+/** The limits and messages of a DateField, for an error next to it. */
+export function useDateLimits(rules: DateRules = {}) {
+  const { isDateDisabled, disabledReason, validationMessages, lang, ...limits } = rules;
+  const messages = dateMessages(useTexts('DateField', dateFieldTexts), validationMessages);
+  const format = useFieldFormat('date', lang, rules.format);
+  return getDateLimits({ ...limits, format }, isDateDisabled, messages, disabledReason);
+}
 
 type DateInputRef = { readonly current: HTMLInputElement | null };
 
@@ -46,7 +80,7 @@ function useDateValue(input: DateInputRef, { value, defaultValue, form }: DateFi
     const control = input.current!;
     const owner = control.form;
     const update = () => setDraft(control.value);
-    const reset = () => queueMicrotask(update);
+    const reset = () => setTimeout(update);
     update();
     control.addEventListener('input', update);
     owner?.addEventListener('reset', reset);
@@ -98,6 +132,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       rangeLimitMessages,
       dayCount,
       validationMessages,
+      format: ownFormat,
       presets,
       clearLabel,
       closeLabel,
@@ -109,10 +144,11 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       showWeekNumbers,
       ...props
     } = field;
-    const texts = useTexts('DateField', dateFieldTexts, { ...validationMessages, closeLabel });
+    const texts = useTexts('DateField', dateFieldTexts, { closeLabel });
     const { dayCount: formatDays, weekHeading } = useTexts('Calendar', calendarTexts);
     const label = pickerLabel ?? texts.pickerLabel;
     const lang = useLocale(props.lang);
+    const format = useFieldFormat('date', props.lang, ownFormat);
     const input = useRef<HTMLInputElement>(null);
     const previewEnabled = !!getRangePreview;
     const options = {
@@ -122,13 +158,14 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
       rangeConflict,
       rangeLimitMessages,
       dayCount: dayCount === true ? formatDays : dayCount,
-      validationMessages: texts,
+      validationMessages: dateMessages(texts, validationMessages),
       isDateDisabled,
       disabledReason,
       dayMarker,
     };
     const calendar = useRef(options);
     useImperativeHandle(ref, () => input.current!, []);
+    useFormattedInput(input, format, props);
     // Reads the latest props, so inline callbacks and objects never close an open calendar.
     const isBlocked = (date: string) => calendar.current.isDateDisabled?.(date) ?? false;
     useEffect(
@@ -185,7 +222,8 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(
     return (
       <div className="s2g-date-control">
         <input
-          placeholder={texts.placeholder}
+          suppressHydrationWarning
+          placeholder={format.placeholder}
           autoComplete="off"
           {...props}
           lang={lang}

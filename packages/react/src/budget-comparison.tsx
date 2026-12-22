@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { DataTable } from './data-table.js';

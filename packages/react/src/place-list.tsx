@@ -1,3 +1,5 @@
+'use client';
+
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 export type PlaceCategory = { id: string; label: string; icon: ReactNode };

@@ -37,7 +37,7 @@ jobs:
       - uses: ./.github/actions/render
         with:
           save: true
-      - run: npx run-p --node-run --continue-on-error probe:layout paste
+      - run: npx run-p --node-run --continue-on-error probe:layout paste packages
 
   accessibility:
     runs-on: ubuntu-latest

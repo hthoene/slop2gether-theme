@@ -77,8 +77,8 @@
     overflow: visible;
   }
 
-  & .s2g-status-bar-view,
-  & .s2g-status-bar-view > div {
+  &:not([data-floating]) .s2g-status-bar-view,
+  &:not([data-floating]) .s2g-status-bar-view > div {
     flex-wrap: wrap;
     justify-content: center;
   }
@@ -107,5 +107,34 @@
 
   & .s2g-status-bar-zoom output {
     min-inline-size: 6ch;
+  }
+
+  &[data-floating] {
+    position: relative;
+
+    & > .s2g-status-bar {
+      position: absolute;
+      inset-block-end: var(--s2g-space-2);
+      inset-inline-end: var(--s2g-space-2);
+      container-type: normal;
+      padding: 0;
+      border: var(--s2g-border-width) solid var(--s2g-border);
+      border-radius: var(--s2g-radius-md);
+    }
+
+    & .s2g-status-bar-document {
+      display: none;
+    }
+
+    & .s2g-status-bar-view,
+    & .s2g-status-bar-view > div {
+      flex-wrap: nowrap;
+      gap: 0;
+    }
+
+    & .s2g-button {
+      border-color: transparent;
+      background: transparent;
+    }
   }
 }

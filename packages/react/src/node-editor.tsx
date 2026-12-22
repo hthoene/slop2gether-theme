@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { NodeCanvas } from './node-canvas.js';

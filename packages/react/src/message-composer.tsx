@@ -1,3 +1,5 @@
+'use client';
+
 import { useId, useLayoutEffect, useRef } from 'react';
 import { AttachmentPreview, type AttachmentPreviewProps } from './attachment-preview.js';
 import { classes, type ControlProps } from './control.js';

@@ -1,5 +1,6 @@
 {
   "name": "ResponsiveGrid",
+  "aliases": ["columns", "grid layout"],
   "useWhen": "Arrange cards or form fields in as many equal columns as the available space allows.",
   "selector": ".s2g-responsive-grid",
   "spec": "responsive-grid.md"
