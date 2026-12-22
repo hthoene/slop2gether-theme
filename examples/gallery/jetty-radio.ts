@@ -103,6 +103,31 @@ export function slot(
 
 export const schedule = [
   slot(
+    '2027-07-02',
+    'Choir',
+    '11:30',
+    '13:00',
+    'Studio A',
+    'Set up the risers for twelve singers.',
+  ),
+  slot(
+    '2027-07-05',
+    'Tide chart',
+    '10:00',
+    '10:30',
+    'Booth B',
+    'Record tides for the sailing school.',
+  ),
+  slot(
+    '2027-07-08',
+    'Dock walk',
+    '15:30',
+    '16:30',
+    'Studio A',
+    'Mix the ferry horns and interviews.',
+  ),
+  slot('2027-07-10', 'Lifeboats', '08:00', '09:00', 'Booth B', 'Link to the rescue drill.'),
+  slot(
     '2027-07-12',
     'Roundup',
     '09:00',
@@ -207,4 +232,14 @@ export const schedule = [
     'Booth B',
     'Connect the commentary team at the finish line.',
   ),
+  slot(
+    '2027-07-22',
+    'Soundings',
+    '11:00',
+    '11:45',
+    'Studio A',
+    'Cut the depth recorder interview.',
+  ),
+  slot('2027-07-26', 'Sea fog', '08:30', '09:00', 'Booth B', 'Call the lighthouse keeper.'),
+  slot('2027-07-30', 'Piano', '16:00', '17:30', 'Studio A', 'Tune the upright for the live set.'),
 ];

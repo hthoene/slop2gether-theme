@@ -1,7 +1,8 @@
 # WeekView
 
 Compare free time and overlapping appointments across a week or a set of working days.
-Use [DayView](day-view.md) to inspect a single day or [Calendar](calendar.md) to pick dates.
+Use [DayView](day-view.md) for a single day, [MonthView](month-view.md) for a month or
+[Calendar](calendar.md) to pick dates.
 
 ## HTML
 
