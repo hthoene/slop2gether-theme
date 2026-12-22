@@ -84,6 +84,19 @@ export function splitClip(clips: Clip[], index: number, offset: number, id: stri
   return { clips: next, selected: second.id };
 }
 
+export function insertClips(
+  clips: Clip[],
+  index: number,
+  offset: number,
+  additions: Clip[],
+  nextId: () => string,
+) {
+  const split = offset > 0 && splitClip(clips, index, offset, nextId());
+  const next = split ? split.clips : [...clips];
+  next.splice(split ? index + 1 : index, 0, ...additions);
+  return next;
+}
+
 function holdOptions(hold: Clip['hold']) {
   const options = [
     { value: '0', label: 'Off' },

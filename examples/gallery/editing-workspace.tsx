@@ -5,6 +5,7 @@ import {
   IconButton,
   MediaBrowser,
   MultitrackTimeline,
+  SegmentedControl,
   Stack,
   TimecodeField,
   Typography,
@@ -15,6 +16,7 @@ import {
   sequence,
   frameRate,
   initialClips,
+  insertClips,
   sources,
   splitClip,
   tracks,
@@ -113,12 +115,13 @@ function Transport({
 
 export function EditingWorkspace() {
   const root = useRef<HTMLDivElement>(null);
-  const nextSplit = useRef(0);
+  const serial = useRef(initialClips.length);
+  const nextId = () => 'clip-' + serial.current++;
   const [playback, setPlayback] = useState<{ start: number; end: number }>();
   const { present, setPresent, record, controls, focusUndo, events } = useClipHistory(() =>
     setPlayback(undefined),
   );
-  const { clips, position, selected, range, pending = [] } = present;
+  const { clips, position, selected, range, pending = [], insertIds } = present;
   const cut = useMemo(() => sequence(clips), [clips]);
   const { items, duration, remaining } = cut;
   const index = clipIndex(items, position);
@@ -138,13 +141,17 @@ export function EditingWorkspace() {
   }
 
   function select(sourceIds: string[]) {
+    setPlayback(undefined);
+    if (insertIds) {
+      setPresent({ ...present, insertIds: sourceIds });
+      return;
+    }
     const selection = sourceIds.flatMap((id) => {
       const match =
         selectedClips.find((clip) => clip.source.id === id) ??
         (current?.source.id === id ? current : items.find((clip) => clip.source.id === id));
       return match ? [match] : [];
     });
-    setPlayback(undefined);
     const latest = selection.at(-1);
     setPresent({
       ...present,
@@ -156,18 +163,27 @@ export function EditingWorkspace() {
     });
   }
 
-  const addedFrames = pending.reduce((total, clip) => total + clip.frames, 0);
+  const additions = insertIds
+    ? initialClips.filter(({ source }) => insertIds.includes(source.id))
+    : pending;
+  const addedFrames = additions.reduce((total, clip) => total + clip.frames, 0);
 
   function add() {
-    record(
-      'Add · ' + (pending.length === 1 ? pending[0].source.name : pending.length + ' clips'),
-      () => ({
-        clips: [...clips, ...pending],
-        selected: pending.map((clip) => clip.id),
-        position: duration + addedFrames - pending.at(-1)!.frames,
-        range: range.end === duration ? { start: range.start, end: duration + addedFrames } : range,
-      }),
-    );
+    const copies = additions.map((clip) => ({ ...clip, id: nextId() }));
+    const subject = copies.length === 1 ? copies[0].source.name : copies.length + ' clips';
+    const at = insertIds ? position : duration;
+    record((insertIds ? 'Insert · ' : 'Add · ') + subject, () => ({
+      clips:
+        insertIds && current
+          ? insertClips(clips, index, at - current.start, copies, nextId)
+          : [...clips, ...copies],
+      selected: insertIds ? [copies[0].id] : copies.map((clip) => clip.id),
+      position: insertIds ? at : at + addedFrames - copies.at(-1)!.frames,
+      range: {
+        start: at < range.start ? range.start + addedFrames : range.start,
+        end: at < range.end || range.end === duration ? range.end + addedFrames : range.end,
+      },
+    }));
     focusUndo();
   }
 
@@ -179,7 +195,7 @@ export function EditingWorkspace() {
   }
 
   function split() {
-    const next = splitClip(clips, index, position - current.start, 'split-' + nextSplit.current++);
+    const next = splitClip(clips, index, position - current.start, nextId());
     if (!next) return;
     record('Split · ' + current.source.name, () => ({
       ...present,
@@ -288,19 +304,42 @@ export function EditingWorkspace() {
       </Stack>
       <div className="cut-layout" data-empty={!current}>
         <Stack className="cut-media">
+          <SegmentedControl
+            label="Artwork selection"
+            items={[
+              { value: 'edit', label: 'Edit clips' },
+              { value: 'insert', label: 'Insert clips' },
+            ]}
+            value={insertIds ? 'insert' : 'edit'}
+            onValueChange={(mode) => {
+              setPlayback(undefined);
+              setPresent({ ...present, insertIds: mode === 'insert' ? [] : undefined });
+            }}
+          />
           <MediaBrowser
             items={sources.map((source) =>
               available.includes(source) ? { ...source, duration: 'Unused' } : source,
             )}
-            selectedIds={[...selectedClips, ...pending].map((clip) => clip.source.id)}
+            selectedIds={insertIds ?? [...selectedClips, ...pending].map((clip) => clip.source.id)}
             onSelectionChange={select}
             labels={{ search: 'Search artwork' }}
           />
-          {pending.length > 0 && (
-            <Button aria-disabled={addedFrames > remaining} onClick={add}>
-              Add {pending.length === 1 ? pending[0].source.name : pending.length + ' unused files'}{' '}
-              to sequence
+          {insertIds ? (
+            <Button
+              variant="primary"
+              aria-disabled={!addedFrames || addedFrames > remaining}
+              onClick={add}
+            >
+              Insert at {formatTimecode(position, frameRate)}
             </Button>
+          ) : (
+            pending.length > 0 && (
+              <Button aria-disabled={addedFrames > remaining} onClick={add}>
+                Add{' '}
+                {pending.length === 1 ? pending[0].source.name : pending.length + ' unused files'}{' '}
+                to sequence
+              </Button>
+            )
           )}
         </Stack>
         {controls}
@@ -418,8 +457,8 @@ const styles = `
       grid-template-areas: "media viewer properties" "history viewer properties" "timeline timeline timeline";
       grid-template-rows: auto 1fr auto;
     }
-    .cut-layout .s2g-edit-history ol {
-      block-size: calc(3 * var(--s2g-control-height));
+    .cut-media:not(:has(> .s2g-button)) + .s2g-edit-history ol {
+      block-size: calc(3 * var(--s2g-control-height) + var(--s2g-space-3));
     }
   }
 

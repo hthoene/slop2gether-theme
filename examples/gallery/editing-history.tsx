@@ -7,6 +7,7 @@ type Snapshot = {
   position: number;
   selected: string[];
   pending?: Clip[];
+  insertIds?: string[];
   range: { start: number; end: number };
 };
 
