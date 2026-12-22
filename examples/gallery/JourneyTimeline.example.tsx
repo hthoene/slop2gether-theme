@@ -9,7 +9,7 @@ function JourneyDemo() {
     <JourneyTimeline
       aria-label="West Dunes to Seal Point"
       legs={journey.legs}
-      style={{ maxInlineSize: '26rem', marginInline: 'auto' }}
+      style={{ maxInlineSize: '26rem', marginInline: 'auto', '--s2g-journey-time-width': '10ch' }}
     />
   );
 }
