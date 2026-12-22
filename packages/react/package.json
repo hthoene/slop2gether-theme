@@ -44,6 +44,11 @@
     "./rich-text-dock": null,
     "./rich-text-link": null,
     "./rich-text-schema": null,
+    "./node-canvas": null,
+    "./node-drag": null,
+    "./node-graph": null,
+    "./node-list": null,
+    "./node-wires": null,
     "./*": {
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js"
