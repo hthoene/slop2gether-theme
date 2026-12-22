@@ -93,6 +93,55 @@ export function planMove(
   return { problem, next, conflicts, unchanged };
 }
 
+export function recordMove(entries: Entry[], moved: Entry[], search: string, message: string) {
+  const destination = moved[0].parent;
+  const changes = moved.map(({ id, name: movedName }) => {
+    const { parent, name } = entries.find((item) => item.id === id)!;
+    return { id, parent, name, movedName };
+  });
+  return { destination, changes, search, message };
+}
+
+export type ArchiveMove = ReturnType<typeof recordMove>;
+
+export function undoProblem(entries: Entry[], move: ArchiveMove) {
+  const parents = new Map(entries.map(({ id, parent }) => [id, parent]));
+  for (const change of move.changes) parents.set(change.id, change.parent);
+  for (const { id, parent, name, movedName } of move.changes) {
+    const current = entries.find((item) => item.id === id);
+    if (!current) return '“' + movedName + '” is no longer available.';
+    if (pathTo(entries, id)[0].id !== 'atlas') return '“' + current.name + '” is in Trash.';
+    if (current.parent !== move.destination) return '“' + current.name + '” has changed folders.';
+    if (current.name !== movedName && current.name !== name)
+      return '“' + movedName + '” was renamed to “' + current.name + '”.';
+
+    // A folder restored from Trash may now sit inside another moved folder.
+    const seen = new Set([id]);
+    let ancestor: string | undefined = parent;
+    while (ancestor !== 'atlas') {
+      if (!ancestor || ancestor === 'trash')
+        return (
+          'The original folder for “' + name + '” is ' + (ancestor ? 'in Trash.' : 'unavailable.')
+        );
+      if (seen.has(ancestor)) return 'Returning “' + name + '” would put a folder inside itself.';
+      seen.add(ancestor);
+      ancestor = parents.get(ancestor);
+    }
+    if (nameProblem(entries, current, parent, name))
+      return '“' + name + '” already exists in ' + locationOf(entries, parent) + '.';
+  }
+}
+
+export function undoMove(entries: Entry[], move: ArchiveMove) {
+  const parents = new Set([move.destination, ...move.changes.map((item) => item.parent)]);
+  const modified = new Date().toISOString();
+  return entries.map((item) => {
+    const original = move.changes.find((change) => change.id === item.id);
+    if (original) return { ...item, parent: original.parent, name: original.name };
+    return parents.has(item.id) ? { ...item, modified } : item;
+  });
+}
+
 type ConflictProps = {
   entries: Entry[];
   conflicts: ReturnType<typeof planMove>['conflicts'];

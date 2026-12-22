@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Button, Dialog, SearchField, TreeView, type BatchRenameRule } from '@slop2gether/react';
+import { recordMove, undoMove, undoProblem, type ArchiveMove } from './archive-move';
 import { ArchiveRename } from './archive-rename';
 import { ArchiveEditor, type Edit, type EditorDraft } from './archive-editor';
 import {
@@ -33,6 +34,8 @@ export function FileManager() {
   const [expanded, setExpanded] = useState(new Set(['atlas', 'proofs', 'field']));
   const [search, setSearch] = useState('');
   const [edit, setEdit] = useState<Edit>();
+  const [lastMove, setLastMove] = useState<ArchiveMove>();
+  const problem = lastMove && undoProblem(entries, lastMove);
   const [notice, setNotice] = useState('');
   const renameDrafts = useRef(new Map<string, BatchRenameRule>());
   const editDrafts = useRef(new Map<string, EditorDraft>());
@@ -87,6 +90,19 @@ export function FileManager() {
     setSearch('');
     selection.select(ids);
     if (focus) focusEntry(ids[0]);
+  }
+
+  function undo() {
+    if (!lastMove || problem) return;
+    const updated = undoMove(entries, lastMove);
+    const ids = lastMove.changes.map((item) => item.id);
+    setEntries(updated);
+    setLastMove(undefined);
+    navigate(lastMove.changes[0].parent, ids, updated);
+    setSearch(search || lastMove.search);
+    setNotice(
+      'Move undone for ' + (ids.length === 1 ? lastMove.changes[0].name : ids.length + ' items'),
+    );
   }
 
   function toggleTrash() {
@@ -235,6 +251,21 @@ export function FileManager() {
               </span>
             )}
           </nav>
+          {lastMove && (
+            <div className="atlas-undo">
+              <div role="status">
+                <bdi>{lastMove.message}</bdi>
+                {problem && (
+                  <p>
+                    Cannot undo. <bdi>{problem}</bdi>
+                  </p>
+                )}
+              </div>
+              <Button disabled={!!problem} onClick={undo}>
+                Undo move
+              </Button>
+            </div>
+          )}
           <div
             ref={list}
             tabIndex={-1}
@@ -326,8 +357,8 @@ export function FileManager() {
       </div>
       <div className="atlas-status" role="status">
         <span>
-          {notice || (inTrash ? 'Trash' : query ? 'Matches in Coast atlas' : current.name)} ·{' '}
-          {rows.length} {rows.length === 1 ? 'item' : 'items'}
+          {notice || (inTrash ? 'Trash' : query ? 'Coast atlas' : current.name)} · {rows.length}{' '}
+          {query ? (rows.length === 1 ? 'match' : 'matches') : rows.length === 1 ? 'item' : 'items'}
         </span>
         <span>Sample files · Changes reset on reload</span>
       </div>
@@ -413,7 +444,9 @@ export function FileManager() {
               next.map((item) => item.id),
               updated,
             );
-            setNotice(message);
+            if (edit.operation === 'move') {
+              setLastMove(recordMove(entries, next, search, message));
+            } else setNotice(message);
           }}
         />
       )}

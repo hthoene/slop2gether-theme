@@ -116,7 +116,9 @@ export function ArchiveEditor(props: EditorProps) {
     const verb = creating ? 'Created' : moving ? 'Moved' : 'Renamed to';
     dialog.current?.close();
     const skipped = roots.length - next.length;
-    const result = moving ? itemLabel(next) : name;
+    const result = moving
+      ? itemLabel(next) + ' to ' + entries.find((entry) => entry.id === parent)!.name
+      : name;
     onSave(updated, next, verb + ' ' + result + (skipped ? ' · ' + skipped + ' skipped' : ''));
   }
 
