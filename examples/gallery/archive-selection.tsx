@@ -108,6 +108,7 @@ type RowProps = {
   entries: Entry[];
   selection: Selection;
   query: string;
+  filtered: boolean;
   inspect: (item: Entry) => void;
   navigate: (folder: string, selection?: string[]) => void;
   edit: (change: Edit) => void;
@@ -158,11 +159,11 @@ function rowKeys(event: KeyboardEvent<HTMLButtonElement | HTMLInputElement>, pro
 }
 
 export function ArchiveRow(props: RowProps) {
-  const { item, entries, selection, query, inspect, navigate, edit } = props;
+  const { item, entries, selection, query, filtered, inspect, navigate, edit } = props;
   const folder = !item.original && item.bytes === undefined;
   const selected = selection.items.includes(item);
   const moving = selected ? selection.items : [item];
-  const location = item.original?.location ?? (query ? locationOf(entries, item.parent) : '');
+  const location = item.original?.location ?? (filtered ? locationOf(entries, item.parent) : '');
   const label = item.name + (location ? ' in ' + location : '');
   const start = selection.items.find((entry) => entry.id === selection.anchor);
   return (
@@ -185,7 +186,7 @@ export function ArchiveRow(props: RowProps) {
         label={'Actions for ' + label}
         items={[
           { value: 'details', label: 'Details' },
-          ...(query && !item.original ? [{ value: 'reveal', label: 'Show in folder' }] : []),
+          ...(filtered && !item.original ? [{ value: 'reveal', label: 'Show in folder' }] : []),
           ...(start && start !== item
             ? [{ value: 'range', label: 'Select from “' + start.name + '” to here' }]
             : []),

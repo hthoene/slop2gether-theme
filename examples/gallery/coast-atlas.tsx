@@ -217,10 +217,25 @@ export function glyph(path: string) {
   );
 }
 
+export const archiveTypes = [
+  { value: 'all', label: 'All' },
+  { value: 'images', label: 'Images' },
+  { value: 'documents', label: 'Documents' },
+  { value: 'folders', label: 'Folders' },
+] as const;
+
+export type ArchiveType = (typeof archiveTypes)[number]['value'];
+export type ArchiveFilter = { search: string; type: ArchiveType };
+
+export function typeOf(item: Entry): ArchiveType {
+  if (item.bytes === undefined) return 'folders';
+  return /\.(avif|gif|jpe?g|png|svg|tiff?|webp)$/i.test(item.name) ? 'images' : 'documents';
+}
+
 export function entryIcon(item: Entry) {
-  if (item.bytes === undefined) return glyph('M2 4h6l2 2h8v10H2z M2 8h16');
-  if (item.name.endsWith('.svg') || item.name.endsWith('.tif'))
-    return glyph('M2 3h16v14H2z M2 14l5-5 4 4 3-3 4 4 M13 7h1');
+  const type = typeOf(item);
+  if (type === 'folders') return glyph('M2 4h6l2 2h8v10H2z M2 8h16');
+  if (type === 'images') return glyph('M2 3h16v14H2z M2 14l5-5 4 4 3-3 4 4 M13 7h1');
   return glyph('M4 2h8l4 4v12H4z M11 2v5h5 M7 11h6 M7 14h4');
 }
 
