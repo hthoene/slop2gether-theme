@@ -29,7 +29,11 @@ rmSync(join(dist, 'chunks'), { recursive: true, force: true });
 const { inputs, outputs } = await bundle(
   import.meta.dirname,
   {
-    entryPoints: ['gallery.tsx', 'single-example.tsx', 'gallery.css'],
+    entryPoints: [
+      { in: 'main.tsx', out: 'gallery' },
+      { in: 'single-example.tsx', out: 'single-example' },
+      { in: 'gallery.css', out: 'gallery' },
+    ],
     inject: ['dist/media.ts'],
     format: 'esm',
     splitting: true,
@@ -53,7 +57,7 @@ function loadedWith(start, files) {
 }
 
 const library = '../../packages/react/dist/index.js';
-for (const file of loadedWith('gallery.tsx', inputs)) {
+for (const file of loadedWith('main.tsx', inputs)) {
   if (inputs[file].imports.some(({ path }) => path === library)) {
     throw new Error(
       `Import from "@slop2gether/react/<component>" in ${file}. It loads at startup.`,

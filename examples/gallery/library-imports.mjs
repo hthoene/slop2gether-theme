@@ -42,7 +42,8 @@ export const libraryImports = {
           .join(' '),
       );
       // Everything the overview starts with is loaded already. Importing it from each part that
-      // loads later keeps it in one file instead of one file per combination of parts.
+      // loads later keeps it in one file instead of one file per combination of parts. Single
+      // examples load that module too, so it must not render anything. main.tsx does.
       const later = /\.(?:example|template)\.tsx$|[\\/]test-language\.tsx?$/.test(path);
       const start = later ? `import ${JSON.stringify(overview)};` : '';
       return { contents: contents + start, loader: path.endsWith('x') ? 'tsx' : 'ts' };
