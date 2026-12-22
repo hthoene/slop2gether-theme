@@ -95,8 +95,10 @@ function usePopoverPosition(view: RefObject<EditorView | null>) {
     function start(anchor: ReturnType<typeof selectionAnchor>) {
       const place = () => positionPopover(anchor, popup);
       const observer = new ResizeObserver(place);
-      const leave = ({ target }: FocusEvent) => {
-        if (!popup.contains(target as Node)) popup.hidePopover();
+      const leave = (event: FocusEvent) => {
+        const target = event.target as Node;
+        // Safari moves focus to a focusable ancestor when a button inside the panel is pressed.
+        if (!popup.contains(target) && !target.contains(popup)) popup.hidePopover();
       };
       observer.observe(popup);
       document.addEventListener('focusin', leave);

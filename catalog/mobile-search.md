@@ -59,9 +59,12 @@ the search view. This small example looks up harbour recordings by location.
     </div>
   </dialog>
 </div>
-<script>
+<script type="module">
+  import { connectDialog } from '@slop2gether/theme/components/dialog.mjs';
+
   const opener = document.querySelector('#find-track');
   const dialog = document.querySelector('.s2g-mobile-search');
+  connectDialog(dialog);
   const field = dialog.querySelector('input');
   const queries = dialog.querySelector('#queries');
   const matches = dialog.querySelector('#matches');

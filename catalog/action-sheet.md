@@ -53,7 +53,10 @@ including [Dialog](dialog.md), [Button](button.md) and [IconButton](icon-button.
   </dialog>
 </div>
 <script type="module">
+  import { connectDialog } from '@slop2gether/theme/components/dialog.mjs';
+
   const sheet = document.querySelector('#take');
+  connectDialog(sheet);
   document.querySelector('#open-take').onclick = (event) => {
     event.currentTarget.focus();
     sheet.showModal();

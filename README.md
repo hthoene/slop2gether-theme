@@ -131,6 +131,12 @@ export function JuneOrders() {
 Use `value={null}` when the count is unavailable. `Metric` shows **No data** and hides the
 comparison, so readers can distinguish a missing report from zero orders.
 
+### Browser support
+
+Studio supports Chrome and Edge 128, Firefox 128, Safari 18 and later versions.
+[See what older versions leave out](packages/theme/README.md#browser-support) and how this was
+tested.
+
 ### Search the catalog
 
 From the repository root, look up a component, read its usage rules and generate the imports

@@ -2,7 +2,8 @@
 
 Help readers pick a story from an issue or a curated collection. Give the lead a specific
 headline and a short introduction. For each of the other articles, add only the context
-readers need to choose. Use [ArticleHeader](article-header.md) on the destination page.
+readers need to choose. Use [ArticleHeader](article-header.md) on the destination page and
+[FrontPage](front-page.md) for many stories of different importance.
 
 ## HTML
 

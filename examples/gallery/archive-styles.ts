@@ -176,6 +176,7 @@ export const archiveStyles = `
     display: grid;
     grid-template-columns: var(--s2g-control-height) minmax(0, 1fr);
     align-items: center;
+    -webkit-user-select: none;
     user-select: none;
     padding-inline: var(--s2g-space-1);
   }

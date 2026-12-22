@@ -1,0 +1,122 @@
+@import './story-teaser.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-front-page {
+  --_s2g-rule: var(--s2g-border-width) solid var(--s2g-border);
+  --_s2g-gap: var(--s2g-front-page-gap, var(--s2g-space-6));
+
+  container: s2g-front-page / inline-size;
+  min-inline-size: 0;
+  color: var(--s2g-text);
+
+  & > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--_s2g-gap);
+
+    & > div {
+      min-inline-size: 0;
+    }
+
+    & > :is(.s2g-front-page-second, .s2g-front-page-more) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: var(--_s2g-gap);
+      padding-block-start: var(--_s2g-gap);
+      border-block-start: var(--_s2g-rule);
+
+      & > * {
+        min-inline-size: 0;
+      }
+
+      & > * + * {
+        padding-block-start: var(--_s2g-gap);
+        border-block-start: var(--_s2g-rule);
+      }
+    }
+
+    & > .s2g-front-page-more {
+      border-block-start-color: var(--s2g-border-control);
+    }
+  }
+
+  /* Columns with a line in the middle of each gap. A story takes the width its content needs. */
+  @container s2g-front-page (inline-size >= 40rem) {
+    & > div > :is(.s2g-front-page-second, .s2g-front-page-more) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--_s2g-gap) calc(2 * var(--_s2g-gap));
+      padding-block-start: 0;
+      border-block-start: 0;
+      overflow-x: clip;
+
+      & > *,
+      & > * + * {
+        position: relative;
+        flex: var(--s2g-front-page-share, 1) 1 max(14rem, 30%);
+        padding-block-start: var(--_s2g-gap);
+        border-block-start: 0;
+      }
+
+      & > *::before,
+      & > *::after {
+        content: '';
+        position: absolute;
+        inset-inline-start: calc(-1 * var(--_s2g-gap));
+      }
+
+      & > *::before {
+        inset-block: var(--_s2g-gap) 0;
+        border-inline-start: var(--_s2g-rule);
+      }
+
+      & > *::after {
+        inset-block-start: 0;
+        inset-inline-end: calc(-1 * var(--_s2g-gap));
+        border-block-start: var(--_s2g-rule);
+      }
+    }
+  }
+
+  @container s2g-front-page (inline-size >= 58rem) {
+    & > div {
+      grid-template-columns: minmax(0, 1fr) var(--s2g-front-page-second-width, 32%);
+      column-gap: calc(2 * var(--_s2g-gap));
+
+      & > .s2g-front-page-second {
+        display: grid;
+        padding-inline-start: var(--_s2g-gap);
+        margin-inline-start: calc(-1 * var(--_s2g-gap));
+        border-inline-start: var(--_s2g-rule);
+        overflow-x: visible;
+
+        & > * {
+          padding-block-start: 0;
+        }
+
+        & > *::before,
+        & > *::after {
+          content: none;
+        }
+
+        & > * + * {
+          padding-block-start: var(--_s2g-gap);
+          border-block-start: var(--_s2g-rule);
+        }
+      }
+
+      & > .s2g-front-page-lead:only-child,
+      & > .s2g-front-page-more {
+        grid-column: 1 / -1;
+      }
+
+      & > .s2g-front-page-more {
+        flex-wrap: nowrap;
+
+        & > * {
+          flex-basis: 0;
+        }
+      }
+    }
+  }
+}

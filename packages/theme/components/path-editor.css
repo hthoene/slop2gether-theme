@@ -1,0 +1,244 @@
+@import './affix-field.css';
+@import './button.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-path-editor {
+  --_s2g-zoom: var(--s2g-path-editor-zoom, var(--s2g-zoomable-canvas-scale, 1));
+  --_s2g-line: var(--s2g-path-editor-color, var(--s2g-accent));
+  --_s2g-halo: var(--s2g-path-editor-halo, var(--s2g-on-accent));
+
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  & > .s2g-path-surface {
+    position: absolute;
+    /* In a canvas the surface reaches past the artwork, so points there stay in reach. */
+    inset: var(--s2g-zoomable-canvas-overflow, 0);
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: default;
+
+    &:focus-visible {
+      outline: calc(var(--s2g-focus-width) / var(--_s2g-zoom)) solid var(--s2g-accent-text);
+    }
+  }
+
+  &[data-target='point'] > .s2g-path-surface,
+  &[data-target='handle'] > .s2g-path-surface {
+    cursor: move;
+  }
+
+  &[data-target='segment'] > .s2g-path-surface {
+    cursor: copy;
+  }
+
+  &[data-mode='pen'] > .s2g-path-surface {
+    cursor: crosshair;
+  }
+
+  & > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+
+    & > path {
+      stroke: var(--_s2g-line);
+      stroke-width: calc(1.5px / var(--_s2g-zoom));
+
+      &[data-halo] {
+        stroke: var(--_s2g-halo);
+        stroke-width: calc(4px / var(--_s2g-zoom));
+        opacity: 0.8;
+      }
+
+      &[data-next] {
+        stroke-dasharray: calc(5px / var(--_s2g-zoom)) calc(4px / var(--_s2g-zoom));
+      }
+    }
+
+    & > rect {
+      stroke: var(--_s2g-line);
+      stroke-width: calc(1px / var(--_s2g-zoom));
+      fill: color-mix(in srgb, var(--_s2g-line) 12%, transparent);
+    }
+  }
+
+  /* Every mark sits on its coordinate and keeps its size on screen at any zoom. */
+  & > :is(button, [data-mark]) {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: var(--s2g-space-6);
+    block-size: var(--s2g-space-6);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    translate: -50% -50%;
+    scale: calc(1 / var(--_s2g-zoom));
+    pointer-events: none;
+
+    &::before {
+      content: '';
+      box-sizing: border-box;
+      inline-size: 9px;
+      block-size: 9px;
+      border: 1.5px solid var(--_s2g-line);
+      background: var(--_s2g-halo);
+      outline: 1px solid var(--_s2g-halo);
+    }
+
+    &[data-smooth]::before,
+    &[data-side]::before,
+    &[data-mark]::before {
+      border-radius: 50%;
+    }
+
+    &[data-side]::before {
+      inline-size: 8px;
+      block-size: 8px;
+      background: var(--_s2g-line);
+    }
+
+    &[aria-pressed='true']::before {
+      inline-size: 11px;
+      block-size: 11px;
+      background: var(--_s2g-line);
+    }
+
+    &[data-hover]::before {
+      inline-size: 13px;
+      block-size: 13px;
+    }
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: -2px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--_s2g-halo) 60%, transparent);
+    }
+
+    @media (pointer: coarse) {
+      &::before {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+
+      &[aria-pressed='true']::before {
+        inline-size: 15px;
+        block-size: 15px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      &::before {
+        border-color: CanvasText;
+      }
+
+      &[aria-pressed='true']::before {
+        background: Highlight;
+      }
+    }
+  }
+
+  & > [data-mark='cross']::before {
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    outline: 0;
+    border-radius: 0;
+    background:
+      linear-gradient(var(--_s2g-line)) center / 1.5px 100% no-repeat,
+      linear-gradient(var(--_s2g-line)) center / 100% 1.5px no-repeat;
+  }
+
+  & > [role='status'] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: clip;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-path-points {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s2g-space-3);
+  min-inline-size: 0;
+  color: var(--s2g-text);
+
+  & > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--s2g-space-2);
+  }
+
+  & > [data-row='position'] > label {
+    display: grid;
+    flex: 1 1 6rem;
+    min-inline-size: 0;
+    gap: var(--s2g-space-1);
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+  }
+
+  /* Browser stepping buttons would cover the decimals. The arrow keys still step. */
+  & input {
+    appearance: textfield;
+    padding-inline: var(--s2g-space-2);
+
+    &::-webkit-inner-spin-button {
+      display: none;
+    }
+  }
+
+  & .s2g-button {
+    flex: 1 1 auto;
+    padding-inline: var(--s2g-space-2);
+
+    &[aria-pressed='true'] {
+      border-color: transparent;
+      background: var(--s2g-accent);
+      color: var(--s2g-on-accent);
+
+      @media (forced-colors: active) {
+        border-color: Highlight;
+      }
+    }
+  }
+
+  & > [data-row='step'] {
+    align-items: center;
+
+    & > output {
+      flex: 1 1 8rem;
+      min-inline-size: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    & > .s2g-button {
+      flex: none;
+      inline-size: var(--s2g-control-height);
+      padding: 0;
+
+      & > svg {
+        inline-size: 1rem;
+        block-size: 1rem;
+      }
+
+      &:dir(rtl) > svg {
+        scale: -1 1;
+      }
+    }
+  }
+}

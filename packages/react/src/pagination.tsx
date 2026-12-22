@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { connectPageNumbers } from '@slop2gether/theme/components/pagination.mjs';
-import { classes, type ControlProps } from './control.js';
+import { classes, selectText, type ControlProps } from './control.js';
 import { Select } from './select.js';
 import { useTexts } from './language.js';
 
@@ -111,7 +111,7 @@ function PageNumber({
           aria-describedby={invalid ? errorId : undefined}
           value={draft ?? page}
           style={{ width: `calc(${String(pageCount).length}ch + var(--s2g-space-5))` }}
-          onFocus={(event) => event.currentTarget.select()}
+          onFocus={selectText}
           onChange={(event) => {
             if (!locked) edit(event.currentTarget.value);
           }}

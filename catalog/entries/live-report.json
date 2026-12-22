@@ -1,0 +1,7 @@
+{
+  "name": "LiveReport",
+  "aliases": ["live blog", "running report", "ticker", "live coverage", "liveblog"],
+  "useWhen": "Follow an event in timed entries, newest first, under a summary of what is known. New entries wait until the reader asks for them.",
+  "selector": ".s2g-live-report",
+  "spec": "live-report.md"
+}

@@ -1,0 +1,157 @@
+@import './button.css';
+@import './text-link.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-live-report {
+  --_s2g-offset: var(--s2g-live-report-offset, 0px);
+  --_s2g-row: calc(var(--s2g-control-height) + 2 * (var(--s2g-space-2) + var(--s2g-border-width)));
+
+  container-type: inline-size;
+  min-inline-size: 0;
+  max-inline-size: var(--s2g-live-report-max-width, 44rem);
+  color: var(--s2g-text);
+  overflow-wrap: anywhere;
+
+  & > .s2g-live-report-summary {
+    margin-block-end: var(--s2g-space-5);
+
+    & > :where(h1, h2, h3, h4, h5, h6) {
+      margin: 0 0 var(--s2g-space-3);
+      font-size: 1.25rem;
+      font-weight: var(--s2g-weight-semibold);
+      line-height: var(--s2g-line-height-tight);
+      letter-spacing: -0.02em;
+    }
+
+    & > :where(p, ul, ol) {
+      margin: 0;
+      font-size: 1.0625rem;
+      text-wrap: pretty;
+    }
+
+    & > :where(ul, ol) {
+      padding-inline-start: 1.25em;
+
+      & > li + li {
+        margin-block-start: var(--s2g-space-2);
+      }
+    }
+  }
+
+  /* The row keeps its height, so a waiting entry never moves the text below it. */
+  & > .s2g-live-report-status {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: var(--_s2g-offset);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2g-space-3);
+    min-block-size: var(--_s2g-row);
+    padding-block: var(--s2g-space-2);
+    border-block: var(--s2g-border-width) solid var(--s2g-border);
+    background: var(--s2g-live-report-background, var(--s2g-page));
+
+    & > p {
+      margin: 0;
+      color: var(--s2g-text-secondary);
+    }
+
+    & > .s2g-button {
+      flex: none;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    & > [role='status'] {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: clip;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  & > ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & > li:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s2g-space-1) var(--s2g-space-4);
+      padding-block: var(--s2g-live-report-padding, var(--s2g-space-5));
+      scroll-margin-block-start: calc(var(--_s2g-offset) + var(--_s2g-row));
+
+      &:focus-visible {
+        outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+        outline-offset: calc(-1 * var(--s2g-focus-width));
+      }
+
+      &:not(:last-child) {
+        border-block-end: var(--s2g-border-width) solid var(--s2g-border);
+      }
+
+      & > :is(time, a) {
+        justify-self: start;
+        color: var(--s2g-text-secondary);
+        font-size: 1.0625rem;
+        font-weight: var(--s2g-weight-semibold);
+        line-height: 1.6;
+      }
+
+      & > div {
+        min-inline-size: 0;
+        font-size: 1.0625rem;
+        line-height: 1.6;
+
+        & > * {
+          margin-block: 0;
+        }
+
+        & > * + * {
+          margin-block-start: var(--s2g-space-3);
+        }
+
+        & > :where(p) {
+          text-wrap: pretty;
+        }
+
+        & > :where(h1, h2, h3, h4, h5, h6) {
+          font-size: 1.1875rem;
+          font-weight: var(--s2g-weight-semibold);
+          line-height: 1.35;
+          letter-spacing: -0.02em;
+          text-wrap: balance;
+
+          & + p {
+            margin-block-start: var(--s2g-space-1);
+          }
+        }
+      }
+    }
+  }
+
+  @container (inline-size >= 30rem) {
+    & > ol > li:not([hidden]) {
+      grid-template-columns: var(--s2g-live-report-time-width, 3.5rem) minmax(0, 1fr);
+
+      /* Times and headlines share a baseline. */
+      align-items: first baseline;
+    }
+  }
+
+  @media print {
+    & > .s2g-live-report-status {
+      display: none;
+    }
+
+    & > ol > li {
+      break-inside: avoid;
+    }
+  }
+}

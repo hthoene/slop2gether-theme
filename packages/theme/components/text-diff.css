@@ -117,6 +117,7 @@
       text-align: end;
       color: var(--s2g-text-muted);
       user-select: none;
+      -webkit-user-select: none;
     }
 
     & .s2g-text-diff-marker {
@@ -124,6 +125,7 @@
       text-align: center;
       font-weight: var(--s2g-weight-bold);
       user-select: none;
+      -webkit-user-select: none;
     }
 
     &[data-kind] [data-side] {

@@ -13,10 +13,6 @@
       inline-size: 30%;
     }
 
-    &[data-compact] > tbody > tr > :is(th, td) {
-      vertical-align: baseline;
-    }
-
     & tbody td[data-numeric] {
       white-space: normal;
       color: var(--s2g-text);
@@ -34,6 +30,17 @@
 
     & tfoot :is(th, td) {
       padding-block: var(--s2g-space-2);
+    }
+  }
+
+  @container s2g-budget (width >= 27rem) {
+    & .s2g-data-table[data-compact] > tbody > tr > :is(th, td) {
+      vertical-align: top;
+    }
+
+    /* Firefox leaves no room for cells shifted by baseline alignment, so level the first lines. */
+    & .s2g-data-table[data-compact] > tbody > tr:has(input) > :is(th, td):not(:has(input)) {
+      padding-block-start: calc(var(--_s2g-cell-padding) + (var(--s2g-control-height) - 1lh) / 2);
     }
   }
 

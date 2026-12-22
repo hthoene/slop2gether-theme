@@ -385,6 +385,7 @@ h1 {
     font-family: var(--s2g-font-mono);
     font-size: var(--s2g-font-size-sm);
     white-space: pre-wrap;
+    -webkit-user-select: all;
     user-select: all;
 
     &:not(:first-child) {
@@ -563,6 +564,7 @@ h1 {
 
   & div > code {
     font-weight: var(--s2g-weight-semibold);
+    -webkit-user-select: all;
     user-select: all;
   }
 

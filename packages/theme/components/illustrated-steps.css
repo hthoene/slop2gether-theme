@@ -10,6 +10,8 @@
 
   & > li {
     break-inside: avoid;
+    /* An outside marker stretches the heading's first line to its own line height in Safari. */
+    line-height: var(--s2g-line-height-tight);
 
     &::marker {
       font-size: var(--s2g-font-size-lg);
@@ -22,6 +24,7 @@
 
     & > div {
       display: grid;
+      line-height: var(--s2g-line-height);
       grid-template-columns: minmax(0, 65ch);
       gap: var(--s2g-space-3) var(--s2g-space-6);
       align-items: start;

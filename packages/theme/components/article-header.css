@@ -21,6 +21,7 @@
       clamp(var(--s2g-font-size-xl), 1rem + 5cqi, 3rem)
     );
     line-height: 1.12;
+    font-variant-numeric: normal;
   }
 
   & > .s2g-article-header-intro {

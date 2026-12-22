@@ -1,3 +1,5 @@
+import { connectDialog } from './dialog.mjs';
+
 const strip = '.s2g-image-gallery-thumbnails';
 const frame = '.s2g-image-gallery-frame';
 
@@ -156,6 +158,7 @@ export function bindImageGallery(root, select) {
   const locked = () => root.getAttribute('aria-disabled') === 'true';
 
   const stop = bindPlayback(root, advance, signal);
+  const disconnect = connectDialog(dialog);
 
   function advance() {
     if (!dialog.open) move(1, false, true);
@@ -194,7 +197,10 @@ export function bindImageGallery(root, select) {
   bindKeys(root, move, signal);
   root.addEventListener('click', click, { signal });
   bindSwipe(root, move, signal);
-  return () => controller.abort();
+  return () => {
+    disconnect();
+    controller.abort();
+  };
 }
 
 function showImage(view, index) {

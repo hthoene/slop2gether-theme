@@ -48,7 +48,14 @@
   }
 
   & .s2g-page-header-secondary {
+    /* Clip a row that is too wide until the script swaps it, with room for focus rings.
+       Safari 18.0 crashes when it widens the page. */
+    --_s2g-focus-room: calc(var(--s2g-focus-width) + var(--s2g-focus-offset));
+
     gap: inherit;
+    margin: calc(-1 * var(--_s2g-focus-room));
+    padding: var(--_s2g-focus-room);
+    overflow: clip;
 
     & > div {
       display: flex;
@@ -69,9 +76,10 @@
     &[data-compact] {
       position: absolute;
       visibility: hidden;
-      overflow: clip;
       inline-size: 0;
       block-size: 0;
+      margin: 0;
+      padding: 0;
     }
   }
 }

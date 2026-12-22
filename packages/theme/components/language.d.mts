@@ -3,6 +3,7 @@ import type { consentChoicesTexts } from './consent-choices.mjs';
 import type { dateFieldTexts } from './date-field.mjs';
 import type { fileInputTexts } from './file-input.mjs';
 import type { footnotesTexts } from './footnotes.mjs';
+import type { liveReportTexts } from './live-report.mjs';
 import type { timeFieldTexts } from './time-field.mjs';
 import type { TranscriptTexts } from './transcript.mjs';
 import type { VideoPlayerTexts } from './video-player.mjs';
@@ -14,6 +15,7 @@ export type ThemeTexts = {
   DateField: typeof dateFieldTexts;
   FileInput: typeof fileInputTexts;
   Footnotes: typeof footnotesTexts;
+  LiveReport: typeof liveReportTexts;
   TimeField: typeof timeFieldTexts;
   Transcript: TranscriptTexts;
   VideoPlayer: VideoPlayerTexts;

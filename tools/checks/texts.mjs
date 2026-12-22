@@ -7,7 +7,7 @@ const keyNames = [
 const keys = new RegExp(`^(${keyNames.join('|')})`);
 const textAttributes = /^(alt|label|title|placeholder|heading|aria-(description|label)|\w+Label)$/;
 const codeAttributes = /^(aria-keyshortcuts|class(Name)?|d|points|rel|style|transform|viewBox)$/;
-const codeKeys = /^(class|content|group|marks)$/;
+const codeKeys = /^(class|content|group|marks|top)$/;
 const codeCalls =
   /^(classes|closest|findTexts|includes|matches|matchMedia|querySelector(All)?|supports|useTexts)$/;
 const code = /^\(|[[\]]|:not\(|^\s*<|^\s*[Mm] ?-?[\d.]|="/;

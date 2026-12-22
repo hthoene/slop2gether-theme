@@ -36,8 +36,11 @@ export function connectPopover(trigger, panel, anchor = trigger) {
     else positionPopover(anchor, panel, blockAnchor);
   };
   const observer = new win.ResizeObserver(update);
-  function leave(event) {
-    if (event.target !== trigger && !panel.contains(event.target)) panel.hidePopover();
+  function leave({ target }) {
+    // Safari moves focus to a focusable ancestor when a button inside the panel is pressed.
+    if (target !== trigger && !panel.contains(target) && !target.contains(panel)) {
+      panel.hidePopover();
+    }
   }
   function stop() {
     observer.disconnect();
@@ -62,9 +65,16 @@ export function connectPopover(trigger, panel, anchor = trigger) {
   }
   // A live region around the trigger would otherwise read everything that appears in the panel.
   if (!panel.hasAttribute('aria-live')) panel.setAttribute('aria-live', 'off');
+  // Safari does not focus clicked buttons. Focus has to be inside for closing to return it.
+  function focusButton({ target }) {
+    if (!doc.activeElement?.contains(panel)) return;
+    target.closest('button')?.focus({ preventScroll: true });
+  }
   panel.addEventListener('beforetoggle', toggle);
+  panel.addEventListener('click', focusButton, true);
   return () => {
     stop();
+    panel.removeEventListener('click', focusButton, true);
     panel.removeEventListener('beforetoggle', toggle);
   };
 }

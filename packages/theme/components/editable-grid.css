@@ -89,6 +89,7 @@
 
       &:not(:has(input)) {
         user-select: none;
+        -webkit-user-select: none;
       }
 
       &[aria-selected='true'] {

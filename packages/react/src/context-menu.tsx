@@ -52,7 +52,11 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
           event.clientX || event.clientY
             ? { x: event.clientX - rect.left, y: event.clientY - rect.top }
             : undefined;
-        controls.show(false, { target, point });
+        const show = () => controls.show(false, { target, point });
+        // Some browsers send this on press. Releasing the button would then dismiss the menu.
+        if (!(event.buttons & 2)) return show();
+        const view = target.ownerDocument.defaultView!;
+        view.addEventListener('pointerup', () => setTimeout(show), { once: true });
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
