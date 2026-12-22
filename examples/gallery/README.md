@@ -41,6 +41,17 @@ Copy [WebsiteHomepage](website-homepage.tsx) and [NorthPoint](north-point.tsx) i
 directory in your themed React app. Replace the artwork, contact details and event, including
 the calendar times in UTC. On a standalone page use `h1` for the print and `h2` for the workshop.
 
+## Online shop template
+
+Choose **Templates** or open `#example-online-shop`. Compare six brooms on one scale, choose a
+head and handle, then change your basket and place a sample order. The basket and details stay
+in memory until you reset or reload. No payment details are requested and nothing is sent.
+
+Copy [OnlineShop](online-shop.tsx) and the `shop-*` files it imports into your themed React app.
+Render `<OnlineShop />` for a standalone page. Replace the products, stock and delivery rules in
+[shop-brooms](shop-brooms.ts) and the generated drawings in [shop-drawings](shop-drawings.ts).
+A real shop must check prices and stock on the server and place the order there.
+
 ## Magazine feature template
 
 Choose **Templates** or open `#example-magazine-feature`. Follow the two exposures of Earthrise
