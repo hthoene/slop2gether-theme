@@ -50,7 +50,11 @@ await build({
 writeFileSync(join(directory, 'page.html'), '<!doctype html><script defer src="page.js"></script>');
 
 const page = localPage(join(directory, 'page.html'), 'page.js');
-const visit = (browser) => withPage(browser, page, { width: 800, height: 600 }, checkPaste);
+const visit = (browser) =>
+  withPage(browser, page, { width: 800, height: 600 }, (call) => {
+    browser.phase('pasting');
+    return checkPaste(call);
+  });
 const temp = temporaryRoot();
 try {
   await withChromium(temp, false, visit, process.env.CHROME_BIN);

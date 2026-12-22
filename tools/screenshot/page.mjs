@@ -34,6 +34,7 @@ async function bounds({ selector, padding, clip }) {
 
 export function capture(browser, page, options) {
   return withPage(browser, page, options, async (call) => {
+    browser.phase('capturing the page');
     const { result, exceptionDetails } = await call('Runtime.evaluate', {
       expression: `(${bounds})(${JSON.stringify(options)})`,
       awaitPromise: true,
