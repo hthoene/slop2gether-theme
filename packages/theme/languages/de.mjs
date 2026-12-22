@@ -54,7 +54,7 @@ export const NumberField = {
 
 export const TimeField = {
   invalidFormat: (format, example) =>
-    `Eine Uhrzeit im Format ${format} eingeben, zum Beispiel ${example}.`,
+    `Die Uhrzeit im Format ${format} eingeben, zum Beispiel ${example}.`,
   missingPeriod: (am, pm) => `Die Uhrzeit um ${am} oder ${pm} ergänzen.`,
   min: (min) => `Eine Uhrzeit ab ${min} wählen.`,
   max: (max) => `Eine Uhrzeit bis einschließlich ${max} wählen.`,
