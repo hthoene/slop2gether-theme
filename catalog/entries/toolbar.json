@@ -1,0 +1,6 @@
+{
+  "name": "Toolbar",
+  "useWhen": "Group editor actions and selectable tools horizontally or vertically. Keep the active tool visible while moving focus with the arrow keys.",
+  "selector": ".s2g-toolbar",
+  "spec": "toolbar.md"
+}
