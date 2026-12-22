@@ -345,6 +345,8 @@ h1 {
 
   display: grid;
   min-block-size: 14rem;
+  /* Don't animate the placeholders far outside the screen. */
+  content-visibility: auto;
 
   article[data-full-width='true'] > div > & {
     min-block-size: min(100svh, 48rem);
