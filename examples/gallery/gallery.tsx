@@ -229,10 +229,10 @@ const templateCards = [
     id: 'example-presentation-editor',
     fullWidth: true,
     selector:
-      'PresentationEditor SlideNavigator Button IconButton Dialog FormField Textarea ' +
+      'PresentationEditor SlideNavigator LayoutPicker Button IconButton Dialog FormField Textarea ' +
       'thumbnails slide show rehearsal timer',
     useWhen:
-      'Edit titles and captions on the slide. Add or duplicate after the selection. ' +
+      'Compare layouts and edit text on the slide. Add or duplicate after the selection. ' +
       'Move slides with buttons or drag thumbnails. Rehearse with speaker notes, a preview ' +
       'of the next slide and a timer. ' +
       'Present from the current slide. Use arrows to navigate and Escape to exit.',

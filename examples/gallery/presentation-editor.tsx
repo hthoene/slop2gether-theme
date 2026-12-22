@@ -7,6 +7,7 @@ import {
   SlideNavigator,
   Textarea,
 } from '@slop2gether/react';
+import { SlideLayouts } from './meridian-layouts';
 import { Rehearsal, RehearsalTimer, rehearsalStyles } from './meridian-rehearsal';
 import { Frame, frameStyles, useDeck, type Slide } from './meridian-slides';
 
@@ -138,15 +139,18 @@ export function PresentationEditor() {
         <SlideNavigator label="Workshop slides" {...navigator} />
         <div className="meridian-stage">
           <Frame key={slide.id} slide={slide} edit={edit} />
-          <FormField label="Speaker notes">
-            <Textarea
-              key={slide.id}
-              rows={3}
-              placeholder="Add a cue for rehearsal"
-              value={slide.notes}
-              onChange={(event) => edit({ ...slide, notes: event.target.value })}
-            />
-          </FormField>
+          <div className="meridian-settings">
+            <SlideLayouts slide={slide} edit={edit} />
+            <FormField label="Speaker notes">
+              <Textarea
+                key={slide.id}
+                rows={3}
+                placeholder="Add a cue for rehearsal"
+                value={slide.notes}
+                onChange={(event) => edit({ ...slide, notes: event.target.value })}
+              />
+            </FormField>
+          </div>
         </div>
       </div>
     </div>
@@ -188,6 +192,11 @@ const editorStyles = `
     padding: min(3cqi, var(--s2g-space-6));
     gap: var(--s2g-space-4);
   }
+  .meridian-settings {
+    display: grid;
+    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+    gap: var(--s2g-space-5);
+  }
   .meridian-show.s2g-dialog {
     --s2g-dialog-width: min(96vi, max(16rem, (100dvb - 7rem) * 1.6));
     padding: var(--s2g-space-2);
@@ -220,11 +229,15 @@ const editorStyles = `
     .meridian-tools > strong { flex-basis: 100%; }
     .meridian-tools > div:first-of-type { margin-inline-end: auto; }
   }
+  @container meridian (width < 54rem) {
+    .meridian-settings { grid-template-columns: minmax(0, 1fr); gap: var(--s2g-space-3); }
+    .meridian-settings .s2g-layout-picker { max-inline-size: 21rem; }
+  }
   @container meridian (width < 32rem) {
     .meridian-workspace .s2g-slide-navigator { --s2g-slide-width: 6.5rem; }
     .meridian-tools > div { flex-basis: 100%; }
     .meridian-tools > div > button { flex: auto; }
     .meridian-stage { padding: 0; gap: 0; }
-    .meridian-stage .s2g-form-field { padding: var(--s2g-space-3); }
+    .meridian-settings { padding: var(--s2g-space-3); }
   }
 `;

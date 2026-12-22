@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 export type Slide = {
+  layout?: 'text' | 'photo' | 'full' | 'center';
   id: string;
   title: string;
   caption: string;
@@ -23,6 +24,7 @@ const slides: Slide[] = [
   },
   {
     id: 'module',
+    layout: 'photo',
     notes:
       'Point to the window on the left. Ask the group to compare its width with the diameter of Earth.',
     title: 'Shift the foreground',
@@ -36,6 +38,7 @@ const slides: Slide[] = [
   },
   {
     id: 'figure',
+    layout: 'full',
     notes: 'Give everyone a moment to count. Would the ladder look as tall without the astronaut?',
     title: 'Find a yardstick',
     caption: 'Use the astronaut as a unit of height. How tall is the ladder behind him?',
@@ -100,10 +103,10 @@ function Copy({
 }
 
 export function Frame({ slide, edit }: { slide: Slide; edit?: (slide: Slide) => void }) {
-  const { image } = slide;
+  const { image, layout = 'text' } = slide;
   return (
     <span className="meridian-frame">
-      <span className="meridian-layout" data-photo={!!image}>
+      <span className="meridian-layout" data-photo={!!image} data-layout={layout}>
         <span className="meridian-copy">
           <span className="meridian-imprint">Meridian / Photo studies</span>
           <Copy field="title" slide={slide} edit={edit} />
@@ -191,6 +194,24 @@ export const frameStyles = `
     grid-template-columns: 48% 52%;
     font-size: 3cqi;
   }
+  .meridian-layout[data-layout=photo] { grid-template-columns: 52% 48%; }
+  .meridian-layout[data-layout=photo] > img { order: -1; }
+  .meridian-layout[data-layout=full] {
+    grid-template-columns: 58% 42%;
+    background: #090a0d;
+    color: #f5f0e5;
+    font-size: 2.8cqi;
+  }
+  .meridian-layout[data-layout=full] > img {
+    order: -1;
+    object-fit: contain;
+    padding: 3cqi;
+    box-sizing: border-box;
+  }
+  .meridian-layout[data-layout=full] .meridian-copy { padding-inline-start: 1cqi; }
+  .meridian-layout[data-layout=full] .meridian-title { font-size: 6cqi; }
+  .meridian-layout[data-layout=full] textarea::placeholder { color: #bdc3cf; }
+  .meridian-layout[data-layout=center] { text-align: center; }
   .meridian-layout > img {
     width: 100%;
     height: 100%;
@@ -247,6 +268,7 @@ export const frameStyles = `
     color: inherit;
     background: transparent;
     font: inherit;
+    text-align: inherit;
     letter-spacing: inherit;
     white-space: inherit;
     overflow-wrap: inherit;
@@ -261,7 +283,10 @@ export const frameStyles = `
       min-block-size: 120cqi;
       font-size: 5.3cqi;
     }
-    .meridian-layout > img { grid-row: 1; height: 54cqi; object-position: 50% 46%; }
+    .meridian-layout > img { height: 54cqi; object-position: 50% 46%; }
+    .meridian-layout[data-layout=full] > img { padding-block-end: 0; }
+    .meridian-layout[data-layout=full] .meridian-copy { padding-inline-start: 5.5cqi; }
+    .meridian-layout[data-layout=full] .meridian-title { font-size: 8cqi; }
     .meridian-imprint, .meridian-credit { font-size: 3.3cqi; }
     .meridian-title { font-size: 10cqi; }
     .meridian-title[data-long] { font-size: 8cqi; }

@@ -1,0 +1,86 @@
+@import './radio.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-layout-picker {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-wrap: anywhere;
+
+  & > legend {
+    padding: 0;
+    margin-block-end: var(--s2g-space-2);
+    line-height: var(--s2g-line-height-tight);
+    font-weight: var(--s2g-weight-semibold);
+  }
+
+  & > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--s2g-layout-min, 7rem)), 1fr));
+    gap: var(--s2g-space-3);
+  }
+
+  & > div > label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    align-items: start;
+    gap: var(--s2g-space-2);
+    min-block-size: 2.75rem;
+    cursor: pointer;
+    font-size: var(--s2g-font-size-sm);
+    line-height: var(--s2g-line-height-tight);
+
+    & > input {
+      margin-block-start: max(0px, (1lh - var(--s2g-space-5)) / 2);
+    }
+
+    & > span:last-child {
+      padding-block-start: max(0px, (var(--s2g-space-5) - 1lh) / 2);
+    }
+
+    & > span:first-of-type {
+      grid-area: 1 / 1 / 2 / -1;
+      overflow: clip;
+      border-radius: var(--s2g-radius-xs);
+      outline: var(--s2g-border-width) solid var(--s2g-border-strong);
+      pointer-events: none;
+
+      & > img {
+        display: block;
+        inline-size: 100%;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: outline-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+    }
+
+    &:hover > input:where(:enabled:not(:checked, [aria-disabled='true'])) + span {
+      outline-color: var(--s2g-border-control);
+    }
+
+    & > input:checked + span {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent);
+      outline-offset: var(--s2g-border-width);
+    }
+
+    &:has(> input:is(:disabled, [aria-disabled='true'])) {
+      cursor: not-allowed;
+      color: var(--s2g-text-muted);
+
+      & > span:first-of-type {
+        opacity: 0.6;
+      }
+    }
+
+    &:has(> input:focus-visible) {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: calc(var(--s2g-focus-offset) + var(--s2g-focus-width));
+
+      & > input {
+        outline: none;
+      }
+    }
+  }
+}
