@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ButtonHTMLAttributes } from 'react';
 import {
   Button,
   FileInput,
@@ -124,6 +124,40 @@ const editorStyles = `
     min-block-size: 2.75rem;
   }
 
+  .lunar-transfer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, 4.5rem);
+    align-items: center;
+    gap: var(--s2g-space-2);
+    padding: var(--s2g-space-2);
+    --s2g-control-height: 2.75rem;
+  }
+
+  .lunar-transfer [role='status'] {
+    font-size: var(--s2g-font-size-sm);
+    color: var(--s2g-text-secondary);
+  }
+
+  .lunar-transfer bdi {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--s2g-text);
+  }
+
+  @container (width < 17rem) {
+    .lunar-transfer {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      text-align: center;
+    }
+
+    .lunar-transfer [role='status'] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .lunar-transfer button > span,
   .lunar-tools > label > span,
   .lunar-editor .s2g-mobile-app-bar-actions button > span {
     text-box: trim-both cap alphabetic;
@@ -193,6 +227,55 @@ function PhotoPicker({
   );
 }
 
+function useSliderTap(): Pick<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'onTouchStart' | 'onPointerCancel' | 'onTouchEnd'
+> {
+  const tapping = useRef(false);
+
+  return {
+    onTouchStart: (event) => {
+      tapping.current = event.touches.length === 1;
+    },
+    onPointerCancel: () => {
+      tapping.current = false;
+    },
+    onTouchEnd: (event) => {
+      // Chromium can suppress the click immediately after a fast native slider drag.
+      if (!tapping.current || !event.cancelable || event.touches.length) return;
+      const { clientX, clientY } = event.changedTouches[0];
+      const button = event.currentTarget;
+      if (!button.contains(document.elementFromPoint(clientX, clientY))) return;
+      event.preventDefault();
+      button.focus({ preventScroll: true });
+      button.click();
+    },
+  };
+}
+
+function TransferAdjustments({ history, title }: { history: PhotoHistory; title: string }) {
+  const { copiedFrom, copy, paste, canPaste } = history;
+  return (
+    <div className="lunar-transfer">
+      <div role="status">
+        {copiedFrom ? 'Copied from' : 'Adjustments'}
+        <bdi title={copiedFrom}>{copiedFrom ?? 'No copy yet'}</bdi>
+      </div>
+      <Button aria-label="Copy adjustments" onClick={() => copy(title)} {...useSliderTap()}>
+        <span>Copy</span>
+      </Button>
+      <Button
+        aria-label="Paste adjustments"
+        aria-disabled={!canPaste}
+        onClick={paste}
+        {...useSliderTap()}
+      >
+        <span>Paste</span>
+      </Button>
+    </div>
+  );
+}
+
 function HistoryButton({
   label,
   disabled,
@@ -202,30 +285,13 @@ function HistoryButton({
   disabled: boolean;
   onClick: () => void;
 }) {
-  const tapping = useRef(false);
-
   return (
     <IconButton
       label={label}
       title={label}
       aria-disabled={disabled}
       onClick={onClick}
-      onTouchStart={(event) => {
-        tapping.current = event.touches.length === 1;
-      }}
-      onPointerCancel={() => {
-        tapping.current = false;
-      }}
-      onTouchEnd={(event) => {
-        // Chromium can suppress the click immediately after a fast native slider drag.
-        if (!tapping.current || !event.cancelable || event.touches.length) return;
-        const { clientX, clientY } = event.changedTouches[0];
-        const button = event.currentTarget;
-        if (!button.contains(document.elementFromPoint(clientX, clientY))) return;
-        event.preventDefault();
-        button.focus({ preventScroll: true });
-        button.click();
-      }}
+      {...useSliderTap()}
     >
       <svg
         viewBox="0 0 24 24"
@@ -287,10 +353,11 @@ function PhotoDetail({
         <PhotoAdjustments
           tools={proofTools(values)}
           onValueChange={(id, value) => change({ ...edit, values: { ...values, [id]: value } })}
-          style={{ '--s2g-photo-preview-height': 'min(100cqi, max(6rem, 100dvh - 23rem))' }}
+          style={{ '--s2g-photo-preview-height': 'min(100cqi, max(6rem, 100dvh - 27rem))' }}
         >
           {edited}
         </PhotoAdjustments>
+        <TransferAdjustments history={history} title={title} />
       </div>
       {!compare && tool === 'crop' && (
         <PhotoCrop
