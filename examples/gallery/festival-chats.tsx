@@ -1,4 +1,9 @@
-import { Avatar, type HistoryMessage, type MessageDraft } from '@slop2gether/react';
+import {
+  Avatar,
+  type HistoryMessage,
+  type MessageDraft,
+  type MobileSearchResult,
+} from '@slop2gether/react';
 import { chatReply } from './chat-reply';
 
 type Post = HistoryMessage & { time: string; summary: string };
@@ -89,17 +94,35 @@ function preview(chat: Chat) {
   return draft ? 'Draft: ' + draft : chat.posts.at(-1)!.summary;
 }
 
+type ChatResult = MobileSearchResult & { chatId: string; postId?: string };
+
 export function searchChats(chats: Chat[], query: string) {
+  const results: ChatResult[] = [];
+  if (!query.trim()) return results;
   const words = query.trim().toLowerCase().split(/\s+/);
-  return chats.flatMap((chat) => {
-    const lines = [preview(chat), ...chat.posts.map((post) => post.summary).reverse()];
+  for (const chat of chats) {
+    const { id, name, posts } = chat;
     const matches = (line: string) => {
-      const text = (chat.name + ' ' + line).toLowerCase();
+      const text = (name + ' ' + line).toLowerCase();
       return words.every((word) => text.includes(word));
     };
-    const detail = lines.find(matches);
-    return detail ? [{ value: chat.id, label: chat.name, detail }] : [];
-  });
+    const draft = describe(chat.draft);
+    if (matches('') || (draft && matches('Draft: ' + draft))) {
+      results.push({ value: id, chatId: id, label: name, detail: preview(chat) });
+    }
+    for (const post of [...posts].reverse()) {
+      if (!matches(post.summary)) continue;
+      if (!words.some((word) => post.summary.toLowerCase().includes(word))) continue;
+      results.push({
+        value: id + '/' + post.id,
+        chatId: id,
+        postId: post.id,
+        label: name + ' · ' + post.time,
+        detail: post.summary,
+      });
+    }
+  }
+  return results;
 }
 
 export function ChatRow({ chat, open }: { chat: Chat; open: () => void }) {

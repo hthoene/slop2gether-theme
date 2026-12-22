@@ -17,14 +17,40 @@ import {
   type Chat,
 } from './festival-chats';
 
-function ChatSearch({ chats, open }: { chats: Chat[]; open: (id: string) => void }) {
+type Selection = { chatId: string; postId?: string; fromSearch?: boolean };
+
+function ChatSearch({
+  chats,
+  active,
+  open,
+}: {
+  chats: Chat[];
+  active: boolean;
+  open: (selection: Selection) => void;
+}) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const result = useRef<HTMLButtonElement | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
 
+  const results = searchChats(chats, query);
+
+  useLayoutEffect(() => {
+    if (!active || !result.current) return;
+    trigger.current?.focus({ preventScroll: true });
+    dialog.current?.showModal();
+    if (result.current.isConnected) {
+      result.current.focus({ preventScroll: true });
+      result.current.scrollIntoView({ block: 'nearest' });
+    }
+    result.current = null;
+  }, [active]);
+
   return (
     <>
       <button
+        ref={trigger}
         type="button"
         aria-label="Search all chats"
         aria-haspopup="dialog"
@@ -55,8 +81,13 @@ function ChatSearch({ chats, open }: { chats: Chat[]; open: (id: string) => void
         }
         onRemove={(term) => setRecent(recent.filter((item) => item !== term))}
         suggestions={['Piano', 'Ferry', 'Kit']}
-        results={searchChats(chats, query)}
-        onSelect={open}
+        results={results}
+        onSelect={(value) => {
+          const index = results.findIndex((item) => item.value === value);
+          result.current = dialog.current!.querySelectorAll<HTMLButtonElement>('li button')[index];
+          const { chatId, postId } = results[index];
+          open({ chatId, postId, fromSearch: true });
+        }}
       />
     </>
   );
@@ -64,18 +95,21 @@ function ChatSearch({ chats, open }: { chats: Chat[]; open: (id: string) => void
 
 type ConversationProps = {
   chat: Chat;
-  active: boolean;
+  selection?: Selection;
   back: (read: boolean) => void;
   edit: (draft: MessageDraft) => void;
   send: (draft: MessageDraft) => void;
 };
 
-function Conversation({ chat, active, back, edit, send }: ConversationProps) {
+function Conversation({ chat, selection, back, edit, send }: ConversationProps) {
+  const active = !!selection;
   const screen = useRef<HTMLDivElement>(null);
   const { name, posts, draft, unread } = chat;
 
   useLayoutEffect(() => {
-    if (active) screen.current?.querySelector('button')?.focus({ preventScroll: true });
+    if (active && !screen.current?.contains(document.activeElement)) {
+      screen.current?.querySelector('button')?.focus({ preventScroll: true });
+    }
   }, [active]);
 
   function close() {
@@ -100,12 +134,16 @@ function Conversation({ chat, active, back, edit, send }: ConversationProps) {
       <MobileAppBar
         headingAs="h3"
         heading={name}
-        back={{ label: 'Back to chats', onClick: close }}
+        back={{
+          label: selection?.fromSearch ? 'Back to search results' : 'Back to chats',
+          onClick: close,
+        }}
       />
       <MessageHistory
         key={posts.length}
         label={name}
         messages={posts}
+        highlightedId={selection?.postId}
         initialFirstUnreadId={posts[posts.length - unread]?.id}
       />
       <MessageComposer
@@ -121,7 +159,7 @@ function Conversation({ chat, active, back, edit, send }: ConversationProps) {
 
 export function MobileMessenger() {
   const [chats, setChats] = useState(festivalChats);
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] = useState<Selection>();
   const [filter, setFilter] = useState('all');
   const list = useRef<HTMLDivElement>(null);
   const origin = useRef<HTMLElement | null>(null);
@@ -131,7 +169,7 @@ export function MobileMessenger() {
 
   function open(id: string) {
     origin.current = list.current?.querySelector(':focus') ?? null;
-    setSelected(id);
+    setSelected({ chatId: id });
   }
 
   useLayoutEffect(() => {
@@ -153,6 +191,7 @@ export function MobileMessenger() {
     const time = [Math.floor(next / 60) % 24, next % 60]
       .map((n) => String(n).padStart(2, '0'))
       .join(':');
+    setSelected({ chatId: chat.id, fromSearch: selected?.fromSearch });
     setChats([reply(chat, draft, time), ...chats.filter((other) => other.id !== chat.id)]);
   }
 
@@ -163,7 +202,7 @@ export function MobileMessenger() {
         <MobileAppBar
           headingAs="h3"
           heading="Riverfest chats"
-          actions={<ChatSearch chats={chats} open={open} />}
+          actions={<ChatSearch chats={chats} active={!selected} open={setSelected} />}
         />
         <SegmentedControl
           label="Show chats"
@@ -189,7 +228,7 @@ export function MobileMessenger() {
         <Conversation
           key={chat.id}
           chat={chat}
-          active={selected === chat.id}
+          selection={selected?.chatId === chat.id ? selected : undefined}
           back={(read) => {
             if (read && chat.unread) update({ ...chat, unread: 0 });
             setSelected(undefined);
