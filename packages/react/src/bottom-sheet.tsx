@@ -1,6 +1,5 @@
 import {
   forwardRef,
-  useEffect,
   useId,
   useImperativeHandle,
   useRef,
@@ -12,6 +11,7 @@ import {
 import { Button } from './button.js';
 import { classes } from './control.js';
 import { Dialog, type DialogProps } from './dialog.js';
+import { useDialogViewport } from './dialog-viewport.js';
 import { IconButton } from './icon-button.js';
 
 export type BottomSheetProps = Omit<
@@ -25,41 +25,6 @@ export type BottomSheetProps = Omit<
   collapseLabel?: string;
   closeLabel?: string;
 };
-
-function useSheetViewport(ref: RefObject<HTMLDialogElement | null>) {
-  useEffect(() => {
-    const sheet = ref.current!;
-    const viewport = window.visualViewport;
-    if (!viewport) return;
-
-    const update = () => {
-      if (!sheet.open) return;
-      const { height, offsetTop } = viewport;
-      const bottom = Math.max(0, window.innerHeight - height - offsetTop);
-      sheet.style.setProperty('--_s2g-sheet-viewport', height + 'px');
-      sheet.style.setProperty('--_s2g-sheet-bottom', bottom + 'px');
-      sheet.querySelector(':focus')?.scrollIntoView({ block: 'nearest' });
-    };
-
-    const detach = () => {
-      viewport.removeEventListener('resize', update);
-      viewport.removeEventListener('scroll', update);
-    };
-    const sync = () => {
-      if (!sheet.open) return detach();
-      update();
-      viewport.addEventListener('resize', update);
-      viewport.addEventListener('scroll', update);
-    };
-    const observer = new MutationObserver(sync);
-    observer.observe(sheet, { attributeFilter: ['open'] });
-    sync();
-    return () => {
-      observer.disconnect();
-      detach();
-    };
-  }, [ref]);
-}
 
 function useSheetDrag(
   ref: RefObject<HTMLDialogElement | null>,
@@ -149,7 +114,7 @@ export const BottomSheet = forwardRef<HTMLDialogElement, BottomSheetProps>(funct
 ) {
   const sheet = useRef<HTMLDialogElement>(null);
   useImperativeHandle(ref, () => sheet.current!, []);
-  useSheetViewport(sheet);
+  useDialogViewport(sheet);
   const title = useId();
   const [expanded, setExpanded] = useState(defaultExpanded);
   const drag = useSheetDrag(sheet, expanded, setExpanded);

@@ -7,7 +7,7 @@
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight'])
   .s2g-dialog.s2g-bottom-sheet[data-placement='bottom'] {
-  --_s2g-sheet-height: var(--_s2g-sheet-viewport, 100dvb);
+  --_s2g-sheet-height: var(--_s2g-dialog-viewport, 100dvb);
   --_s2g-sheet-limit: calc(
     var(--_s2g-sheet-height) - max(var(--s2g-space-4), env(safe-area-inset-top))
   );
@@ -19,7 +19,7 @@
   block-size: var(--_s2g-sheet-drag, var(--_s2g-sheet-size));
   max-block-size: var(--_s2g-sheet-limit);
   min-block-size: min(12rem, var(--_s2g-sheet-limit));
-  margin-block-end: var(--_s2g-sheet-bottom, 0px);
+  margin-block-end: var(--_s2g-dialog-bottom, 0px);
   padding-block: 0 max(var(--_s2g-sheet-inset), env(safe-area-inset-bottom));
   padding-left: max(var(--_s2g-sheet-inset), env(safe-area-inset-left));
   padding-right: max(var(--_s2g-sheet-inset), env(safe-area-inset-right));
