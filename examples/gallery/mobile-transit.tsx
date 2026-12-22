@@ -13,7 +13,7 @@ import { localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
 import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
 import { getTimeError } from '@slop2gether/theme/components/time-field.mjs';
 import { clock, connections, departures, stops, travelDate, type Connection } from './brinewick';
-import { Network } from './transit-network';
+import { JourneyMap, Network } from './transit-network';
 import { padding, StopFields, TravelFields, type Search } from './transit-fields';
 
 const border = 'var(--s2g-border-width) solid var(--s2g-border)';
@@ -284,6 +284,7 @@ export function MobileTransit({
       : undefined,
   );
   const [selected, select] = useState<Connection>();
+  const [showJourney, setShowJourney] = useState(false);
   const screens: MobileStackScreen[] = [];
   if (!boardOnly) {
     screens.push({
@@ -332,8 +333,20 @@ export function MobileTransit({
     screens.push({
       id: 'journey',
       heading: `${clock(selected.departure)} – ${clock(selected.arrival)}`,
+      actions: (
+        <button type="button" aria-label="Show journey on map" onClick={() => setShowJourney(true)}>
+          Map
+        </button>
+      ),
       children: <JourneyDetails trip={selected} />,
     });
+    if (showJourney) {
+      screens.push({
+        id: 'journey-map',
+        heading: selected.legs[0].cancelledLabel ? 'Cancelled journey' : 'Journey map',
+        children: <JourneyMap trip={selected} />,
+      });
+    }
   }
   return (
     <MobileNavigationStack
@@ -341,7 +354,8 @@ export function MobileTransit({
       root={screens[0]}
       path={screens.slice(1)}
       onBack={() => {
-        if (selected) select(undefined);
+        if (showJourney) setShowJourney(false);
+        else if (selected) select(undefined);
         else if (board) setBoard(undefined);
         else setMapStop(undefined);
       }}

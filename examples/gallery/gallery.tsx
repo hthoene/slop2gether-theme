@@ -477,7 +477,7 @@ const templateCards = [
       'SegmentedControl Select Stack IconButton Button Typography',
     useWhen:
       'Find Brinewick trips by expected departure or arrival, including time to change. ' +
-      'Choose a stop on the map for departures, delays, cancellations and onward stops.',
+      'Trace a journey on the map or choose a stop for departures, delays and cancellations.',
     icon: 'M5 17V6Q5 3 8 3h8q3 0 3 3v11H5z M5 11h14 M8 14h1 M15 14h1 M8 17l-3 4 M16 17l3 4',
     render: MobileTransit,
   },
