@@ -538,10 +538,10 @@ const templateCards = [
     fullWidth: true,
     selector:
       'MobileWorldClock smartphone Nightjar Radio meeting time zones daylight saving ' +
-      'WorldClock FormField DateField TimeField',
+      'WorldClock FormField Select DateField TimeField SegmentedControl',
     useWhen:
-      'Set a soundcheck in UTC and compare local dates and times across five studios. ' +
-      'Try 02:00 to see which studios are still on the previous day.',
+      'Set a soundcheck in UTC or a studio’s local time and compare all five studios. ' +
+      'Switch studios to see the same soundcheck in another time zone.',
     icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18 M12 7v5l4 2',
     render: MobileWorldClock,
   },
