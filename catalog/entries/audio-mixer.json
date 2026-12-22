@@ -1,0 +1,6 @@
+{
+  "name": "AudioMixer",
+  "useWhen": "Adjust track volume, mute or solo parts and compare output peaks across a mix.",
+  "selector": ".s2g-audio-mixer",
+  "spec": "audio-mixer.md"
+}
