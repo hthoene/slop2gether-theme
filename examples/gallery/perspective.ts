@@ -1,5 +1,45 @@
 import { isValidPage, type PageCorners } from '@slop2gether/react';
 
+function fit(width: number, height: number, limit: number) {
+  const scale = Math.min(1, limit / Math.max(width, height));
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}
+
+export async function readPhoto(file: File) {
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = reject;
+      image.src = url;
+    });
+    const { naturalWidth: width, naturalHeight: height } = image;
+    // Keep the full camera frame out of the scan buffers.
+    if (!width || !height || width * height > 50_000_000) throw new Error('Unsupported size');
+    const canvas = document.createElement('canvas');
+    Object.assign(canvas, fit(width, height, 1600));
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return context.getImageData(0, 0, canvas.width, canvas.height);
+  } finally {
+    URL.revokeObjectURL(url);
+    image.removeAttribute('src');
+  }
+}
+
+export function pageSize(photo: ImageData, corners: PageCorners) {
+  // Estimate the original proportions from opposite edges in pixels, not percentages.
+  const [top, right, bottom, left] = corners.map(({ x, y }, index) => {
+    const next = corners[(index + 1) % 4];
+    return Math.hypot((next.x - x) * photo.width, (next.y - y) * photo.height) / 100;
+  });
+  return fit((top + bottom) / 2, (left + right) / 2, 1200);
+}
+
 // Project the unit square onto the four points in photo pixels.
 function projection(corners: PageCorners, photo: HTMLCanvasElement) {
   const [a, b, c, d] = corners.map(({ x, y }) => ({

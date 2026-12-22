@@ -478,10 +478,11 @@ const templateCards = [
     id: 'example-mobile-document-scanner',
     fullWidth: true,
     selector:
-      'MobileDocumentScanner smartphone Spindle Cycle Works repair receipt perspective crop CornerPicker Button',
+      'MobileDocumentScanner smartphone Spindle Cycle Works repair receipt perspective crop ' +
+      'portrait landscape CornerPicker FileInput Button Notice',
     useWhen:
-      'Adjust four corners on a workshop receipt and preview the straightened page. ' +
-      'Return to the original photo to refine the same selection.',
+      'Open a photo on your device or try the workshop receipt. ' +
+      'Adjust four corners and preview the straightened page without uploading it.',
     icon: 'M8 3H3v5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M8 7h8v10H8Z M6 12h12',
     render: MobileDocumentScanner,
   },
