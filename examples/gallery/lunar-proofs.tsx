@@ -4,7 +4,7 @@ import { photoCropStyles } from '@slop2gether/theme/components/photo-crop.mjs';
 import { downloadCrop } from './photo-export';
 import { photoFilter } from './photo-tools';
 
-const samples = [
+export const samples = [
   {
     title: 'Earthrise',
     src: 'earthrise/apollo8.jpg',

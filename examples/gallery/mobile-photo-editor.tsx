@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import {
   Button,
   FileInput,
+  Filmstrip,
   IconButton,
   ImageComparison,
   MobileAppBar,
@@ -27,13 +28,6 @@ const editorStyles = `
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: var(--s2g-space-2);
     gap: var(--s2g-space-1);
-  }
-
-  .lunar-picker[data-strip] {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(2.75rem, 1fr);
-    overflow-x: auto;
   }
 
   .lunar-picker .lunar-title {
@@ -93,20 +87,11 @@ const editorStyles = `
     border-color: transparent;
   }
 
-  .lunar-picker > button[aria-current],
-  .lunar-picker > button[aria-current]:enabled:hover {
-    background: var(--s2g-accent);
-  }
-
   .lunar-picker .lunar-proof {
     aspect-ratio: 1;
     background: var(--s2g-surface-sunken);
     overflow: clip;
     border-radius: var(--s2g-radius-xs);
-  }
-
-  .lunar-picker[data-strip] .lunar-proof {
-    block-size: var(--s2g-space-10);
   }
 
   .lunar-editor .s2g-photo-preview .lunar-proof {
@@ -160,40 +145,50 @@ function PhotoPicker({
   filmstrip: boolean;
   open: (photo: Photo) => void;
 }) {
+  const items = photos.map((photo) => {
+    const edit = getEdit(photo.src);
+    const edited = isEdited(edit);
+    return {
+      photo,
+      edited,
+      value: photo.src,
+      label: photo.title + (edited ? ', edited' : ''),
+      preview: <Proof photo={photo} edit={edit} />,
+    };
+  });
+
+  if (filmstrip) {
+    return (
+      <Filmstrip
+        label="Filmstrip"
+        items={items}
+        value={current.src}
+        onValueChange={(src) => open(photos.find((photo) => photo.src === src)!)}
+        style={{ margin: 'var(--s2g-space-1)' }}
+      />
+    );
+  }
+
   return (
-    <div
-      role="group"
-      aria-label={filmstrip ? 'Filmstrip' : 'Photo library'}
-      className="lunar-picker"
-      data-strip={filmstrip || undefined}
-    >
-      {photos.map((item) => {
-        const { src, title } = item;
-        const edit = getEdit(src);
-        const edited = isEdited(edit);
-        const selected = item === current;
-        return (
-          <Button
-            key={src}
-            onClick={() => open(item)}
-            aria-current={(filmstrip && selected) || undefined}
-            data-current={selected || undefined}
-            aria-label={title + (edited ? ', edited' : '')}
-          >
-            <Proof photo={item} edit={edit} />
-            {!filmstrip && (
-              <span className="lunar-title">
-                <span title={title}>{title}</span>
-                {edited && (
-                  <span style={{ color: 'var(--s2g-text-secondary)', whiteSpace: 'nowrap' }}>
-                    · Edited
-                  </span>
-                )}
+    <div role="group" aria-label="Photo library" className="lunar-picker">
+      {items.map(({ photo, edited, label, preview }) => (
+        <Button
+          key={photo.src}
+          onClick={() => open(photo)}
+          data-current={photo === current || undefined}
+          aria-label={label}
+        >
+          {preview}
+          <span className="lunar-title">
+            <span title={photo.title}>{photo.title}</span>
+            {edited && (
+              <span style={{ color: 'var(--s2g-text-secondary)', whiteSpace: 'nowrap' }}>
+                · Edited
               </span>
             )}
-          </Button>
-        );
-      })}
+          </span>
+        </Button>
+      ))}
     </div>
   );
 }
@@ -334,14 +329,6 @@ export function MobilePhotoEditor() {
   const compare = view === 'compare';
   const history = usePhotoHistory(src);
   const edit = history.current(src);
-
-  useLayoutEffect(() => {
-    if (!library) {
-      app.current
-        ?.querySelector('[aria-current]')
-        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    }
-  }, [library, photo]);
 
   useLayoutEffect(() => {
     if (previous.current === view) return;

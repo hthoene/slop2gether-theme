@@ -1,0 +1,6 @@
+{
+  "name": "Filmstrip",
+  "useWhen": "Pick a photo from a scrollable row of thumbnails with touch, mouse or keyboard. Keep custom previews and editing controls in sync.",
+  "selector": ".s2g-filmstrip",
+  "spec": "filmstrip.md"
+}
