@@ -39,17 +39,6 @@
     font-weight: var(--s2g-weight-semibold);
   }
 
-  & tr:has(td[colspan]) {
-    background: var(--s2g-surface);
-
-    & td > span {
-      display: flex;
-      align-items: center;
-      gap: var(--s2g-space-2);
-      font-weight: var(--s2g-weight-semibold);
-    }
-  }
-
   & td:nth-child(2):not([colspan]) {
     inline-size: 100%;
   }
@@ -70,6 +59,17 @@
         background: var(--s2g-hourly-forecast-rain, var(--s2g-accent-text));
         border-radius: inherit;
       }
+    }
+  }
+
+  & tr:has(td[colspan]) {
+    background: var(--s2g-surface);
+
+    & td > span {
+      display: flex;
+      align-items: center;
+      gap: var(--s2g-space-2);
+      font-weight: var(--s2g-weight-semibold);
     }
   }
 
