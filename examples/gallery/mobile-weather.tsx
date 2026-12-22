@@ -12,8 +12,7 @@ const styles = `
     --s2g-hourly-forecast-height: clamp(16rem, 54svh, 28rem);
   }
   .gullmere .s2g-segmented-control {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    flex-direction: column;
     gap: 0;
     padding-inline: 0;
     background: transparent;
@@ -22,13 +21,39 @@ const styles = `
     border-block: var(--s2g-border-width) solid var(--s2g-border);
   }
   .gullmere .s2g-segmented-control > label {
-    padding: var(--s2g-space-2) 0;
-    font-size: clamp(var(--s2g-font-size-sm), 4cqi, var(--s2g-font-size-body));
+    min-block-size: 2.75rem;
+    padding: var(--s2g-space-1) 0;
+    font-size: clamp(var(--s2g-font-size-sm), 4.5cqi, var(--s2g-font-size-body));
   }
-  .gullmere .s2g-segmented-control span {
+  .gullmere .walk-row {
     display: grid;
-    justify-items: center;
-    gap: var(--s2g-space-2);
+    grid-template-columns: 19% 39% 16% 26%;
+    align-items: center;
+    inline-size: 100%;
+    box-sizing: border-box;
+    padding-inline: var(--s2g-space-2);
+    text-align: end;
+    white-space: nowrap;
+  }
+  .gullmere .walk-row > :nth-child(-n+2) {
+    text-align: start;
+  }
+  .gullmere .walk-row small {
+    display: flex;
+    align-items: center;
+    gap: var(--s2g-space-1);
+    min-block-size: 1rem;
+    margin-block-start: var(--s2g-space-1);
+    font-size: var(--s2g-font-size-sm);
+  }
+  @container (width < 17rem) {
+    .gullmere .walk-row {
+      grid-template-columns: 21% 43% 17% 19%;
+      padding-inline: var(--s2g-space-1);
+    }
+    .gullmere .walk-row .unit {
+      display: block;
+    }
   }
   .gullmere [role="status"] p {
     min-block-size: 2lh;
@@ -94,27 +119,52 @@ const skies = {
   Cloudy: cloud + 'M6 20h12',
 };
 
-const days = week.map(({ day, label, sky, high }) => ({
+const days = week.map(({ day, label, sky, high, window, light, peakRain, peakWind }) => ({
   value: day,
   label: (
-    <span role="img" aria-label={`${label}, ${sky}, high ${high}°C`}>
-      {day.slice(0, 3)}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        width="22"
-        height="22"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      >
-        <path d={skies[sky]} />
-      </svg>
-      <strong>{high}°</strong>
+    <span
+      className="walk-row"
+      role="img"
+      aria-label={
+        `${label}, ${sky}, high ${high}°C. Walk ${window}, ${light}. ` +
+        `Highest hourly rain chance ${peakRain}%, wind ${peakWind} km/h.`
+      }
+    >
+      <span>
+        <strong>{day.slice(0, 3)}</strong>
+        <small>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          >
+            <path d={skies[sky]} />
+          </svg>
+          {high}°
+        </small>
+      </span>
+      <span>
+        <strong>{window}</strong>
+        <small>{light}</small>
+      </span>
+      <span>{peakRain}%</span>
+      <span>
+        {peakWind} <span className="unit">km/h</span>
+      </span>
     </span>
   ),
 }));
+
+function showStart(viewport: HTMLDivElement, startRow: number) {
+  const rows = viewport.querySelectorAll('tbody tr');
+  viewport.scrollTop =
+    rows[startRow].getBoundingClientRect().top - rows[0].getBoundingClientRect().top;
+}
 
 export function MobileWeather() {
   const [day, setDay] = useState(week[0].day);
@@ -126,15 +176,12 @@ export function MobileWeather() {
     if (!viewport) return;
     const observer = new ResizeObserver(() => {
       if (!viewport.clientHeight) return;
-      const rows = viewport.querySelectorAll('tbody tr');
-      const dawn = week[0].hours.findIndex(({ time }) => time === '05:00');
-      viewport.scrollTop =
-        rows[dawn].getBoundingClientRect().top - rows[0].getBoundingClientRect().top;
+      showStart(viewport, forecast.startRow);
       observer.disconnect();
     });
     observer.observe(viewport);
     return () => observer.disconnect();
-  }, []);
+  }, [forecast]);
 
   return (
     <Stack className="gullmere">
@@ -148,7 +195,28 @@ export function MobileWeather() {
         </div>
         <Headland />
       </Stack>
-      <SegmentedControl label="Forecast day" items={days} value={day} onValueChange={setDay} />
+      <Stack gap="small">
+        <Typography variant="caption">
+          Rain chance and wind show the highest hourly values during each walk.
+        </Typography>
+        <Typography variant="caption" className="walk-row" aria-hidden="true">
+          <span>Day</span>
+          <span>Walk</span>
+          <span>Rain</span>
+          <span>Wind</span>
+        </Typography>
+        <SegmentedControl
+          label="Forecast day"
+          items={days}
+          value={day}
+          onValueChange={setDay}
+          onClick={({ target, detail }) => {
+            if (!(target instanceof HTMLInputElement) || !region.current) return;
+            if (target.value === day) showStart(region.current, forecast.startRow);
+            if (detail) region.current.scrollIntoView({ block: 'nearest' });
+          }}
+        />
+      </Stack>
       <Stack gap="small" role="status" aria-atomic="true">
         <Stack direction="row" justify="space-between" gap="small">
           <Typography as="h4" variant="heading">

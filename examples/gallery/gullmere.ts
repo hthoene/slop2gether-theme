@@ -163,9 +163,14 @@ export const week = outlooks.map((outlook, index) => {
   );
   hours.sort((a, b) => a.time.localeCompare(b.time));
 
-  const outsideDaylight = [];
-  if (start < sunrise) outsideDaylight.push('Starts before sunrise');
-  if (end > sunset) outsideDaylight.push('Ends after sunset');
+  const firstHour = Number(start.slice(0, 2));
+  const endHour = Number(end.slice(0, 2));
+  const [light, daylight] =
+    start < sunrise
+      ? [`Sunrise ${sunrise}`, 'Starts before sunrise']
+      : end > sunset
+        ? [`Sunset ${sunset}`, 'Ends after sunset']
+        : ['All in daylight', 'Full walk in daylight'];
 
   return {
     day,
@@ -175,7 +180,11 @@ export const week = outlooks.map((outlook, index) => {
     sunrise,
     sunset,
     window: `${start}–${end}`,
-    daylight: outsideDaylight.join(' · ') || 'Full walk in daylight',
+    startRow: hours.findIndex(({ time }) => time === start),
+    peakRain: Math.max(...rain.slice(firstHour, endHour)),
+    peakWind: Math.max(...wind.slice(firstHour, endHour)),
+    light,
+    daylight,
     walk,
     hours,
   };
