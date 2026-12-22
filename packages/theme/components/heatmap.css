@@ -1,0 +1,97 @@
+@import './data-table.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-heatmap {
+  --_s2g-heat: var(--s2g-heatmap-color, oklch(from var(--s2g-success) l c calc(h + 70)));
+  --s2g-table-max-height: 75svh;
+  --s2g-table-inset: var(--s2g-space-2);
+  --s2g-table-column-min: 3ch;
+
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+
+  & [data-level='0'] {
+    --_s2g-fill: color-mix(in srgb, var(--_s2g-heat) 10%, var(--s2g-page));
+  }
+
+  & [data-level='1'] {
+    --_s2g-fill: color-mix(in srgb, var(--_s2g-heat) 30%, var(--s2g-page));
+  }
+
+  & [data-level='2'] {
+    --_s2g-fill: color-mix(in srgb, var(--_s2g-heat) 50%, var(--s2g-page));
+  }
+
+  & [data-level='3'] {
+    --_s2g-fill: var(--_s2g-heat);
+  }
+
+  & .s2g-data-table[data-sticky-row-headers] {
+    & > :is(thead, tbody) > tr > th[scope]:first-child {
+      inline-size: min(25cqi, 5rem);
+      min-inline-size: min(25cqi, 5rem);
+    }
+
+    & > :is(thead, tbody) > tr > :not(:first-child) {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    & > tbody > tr > td {
+      border-color: var(--s2g-page);
+      border-inline-end: var(--s2g-border-width) solid var(--s2g-page);
+      background: var(--_s2g-fill, var(--s2g-surface-raised));
+      color: var(--s2g-text);
+
+      &[data-level='3'] {
+        color: var(--s2g-page);
+      }
+
+      @supports (color: contrast-color(white)) {
+        &[data-level] {
+          color: contrast-color(var(--_s2g-fill));
+        }
+      }
+    }
+
+    @container (inline-size < 30rem) {
+      font-size: var(--s2g-font-size-sm);
+
+      & > :is(thead, tbody) > tr > th[scope]:first-child {
+        inline-size: min(23cqi, 3rem);
+        min-inline-size: min(23cqi, 3rem);
+        padding-inline: var(--s2g-space-1);
+      }
+
+      & > :is(thead, tbody) > tr > :not(:first-child) {
+        padding-inline: 0;
+      }
+    }
+  }
+
+  & .s2g-heatmap-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2g-space-1) var(--s2g-space-2);
+    margin: var(--s2g-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    overflow-wrap: anywhere;
+
+    & > li[data-level] {
+      display: flex;
+      align-items: center;
+      gap: var(--s2g-space-1);
+
+      &::before {
+        content: '';
+        flex: none;
+        inline-size: 0.8em;
+        block-size: 0.8em;
+        background: var(--_s2g-fill);
+        border-radius: var(--s2g-radius-xs);
+      }
+    }
+  }
+}
