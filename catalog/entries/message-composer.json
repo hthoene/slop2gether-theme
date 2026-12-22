@@ -1,6 +1,6 @@
 {
   "name": "MessageComposer",
-  "useWhen": "Write a reply with an optional quote, remove the quote or attachments independently and send from a compact chat.",
+  "useWhen": "Write a reply with an optional quote, preview images, remove quotes or files and send from a compact chat.",
   "selector": ".s2g-message-composer",
   "spec": "message-composer.md"
 }

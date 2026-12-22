@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef } from 'react';
+import { AttachmentPreview, type AttachmentPreviewProps } from './attachment-preview.js';
 import { classes, type ControlProps } from './control.js';
-import { FileSize } from './file-size.js';
 import { IconButton } from './icon-button.js';
 import { Textarea } from './textarea.js';
 
@@ -16,21 +16,22 @@ export type MessageDraft = {
   files: readonly File[];
 };
 
-export type MessageComposerProps = Omit<ControlProps<'div'>, 'children' | 'onChange'> & {
-  draft: MessageDraft;
-  onChange: (draft: MessageDraft) => void;
-  onSend: (draft: MessageDraft) => void;
-  label: string;
-  placeholder?: string;
-  disabled?: boolean;
-  accept?: string;
-  locale?: string;
-  attachLabel?: string;
-  sendLabel?: string;
-  replyingLabel?: (sender: string) => string;
-  removeQuoteLabel?: string;
-  removeLabel?: (file: File, index: number) => string;
-};
+export type MessageComposerProps = Omit<ControlProps<'div'>, 'children' | 'onChange'> &
+  Pick<AttachmentPreviewProps, 'previewLabel' | 'closeLabel'> & {
+    draft: MessageDraft;
+    onChange: (draft: MessageDraft) => void;
+    onSend: (draft: MessageDraft) => void;
+    label: string;
+    placeholder?: string;
+    disabled?: boolean;
+    accept?: string;
+    locale?: string;
+    attachLabel?: string;
+    sendLabel?: string;
+    replyingLabel?: (sender: string) => string;
+    removeQuoteLabel?: string;
+    removeLabel?: (file: File, index: number) => string;
+  };
 
 function grow(input: HTMLTextAreaElement) {
   if (CSS.supports('field-sizing', 'content')) return;
@@ -78,6 +79,8 @@ export function MessageComposer({
   disabled,
   accept,
   locale,
+  previewLabel,
+  closeLabel,
   attachLabel = 'Attach files',
   sendLabel = 'Send message',
   replyingLabel = (sender) => `Replying to ${sender}`,
@@ -123,16 +126,24 @@ export function MessageComposer({
       <ul role="list" aria-live="polite">
         {draft.files.map((file, index) => (
           <li key={index}>
-            <bdi>{file.name}</bdi>
-            <FileSize bytes={file.size} locale={locale} />
+            <AttachmentPreview
+              file={file}
+              locale={locale}
+              disabled={disabled}
+              previewLabel={previewLabel}
+              closeLabel={closeLabel}
+            />
             <IconButton
               label={removeLabel(file, index)}
               disabled={disabled}
               onClick={(event) => {
                 const row = event.currentTarget.parentElement!;
-                if (!row.nextElementSibling) {
-                  (row.previousElementSibling?.querySelector('button') ?? attach.current)?.focus();
-                }
+                const previous =
+                  row.previousElementSibling?.querySelector<HTMLButtonElement>(':scope > button');
+                const target = row.nextElementSibling
+                  ? event.currentTarget
+                  : (previous ?? attach.current);
+                target?.focus();
                 onChange({ ...draft, files: draft.files.filter((_, i) => i !== index) });
               }}
             >

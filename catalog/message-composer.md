@@ -11,8 +11,14 @@ see [FileInput](file-input.md).
   <div class="s2g-message-composer">
     <ul role="list" aria-live="polite">
       <li>
-        <bdi>Cues.pdf</bdi>
-        <bdi class="s2g-file-size">42 kB</bdi>
+        <div class="s2g-attachment-preview">
+          <div>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M5 2h9l5 5v15H5z M14 2v5h5 M8 12h8 M8 16h6" />
+            </svg>
+            <span><bdi>Cues.pdf</bdi><bdi class="s2g-file-size">42 kB</bdi></span>
+          </div>
+        </div>
         <button type="button" class="s2g-button s2g-icon-button" aria-label="Remove Cues.pdf">
           <span aria-hidden="true">×</span>
         </button>
@@ -76,7 +82,7 @@ export function Reply({
 
 Keep the parent mounted across conversations. Key the composer by conversation to isolate
 file pickers. Drafts contain text, local File objects and an optional quote. The [rehearsal example](../examples/gallery/MessageComposer.example.tsx)
-only adds text and file names to the local log. For asynchronous delivery, disable the pending
+keeps text and attachments in the local log. For asynchronous delivery, disable the pending
 composer with `disabled` and clear the corresponding draft only after success.
 
 To quote a message, set `draft.quote` to `{ id, sender, text }` with the original ID and a
@@ -88,7 +94,9 @@ text div, followed by a remove icon button. Reference the status ID with `aria-d
 on the textarea. A quote alone cannot be sent.
 
 Enter inserts a line break. Ctrl+Enter or Command+Enter sends, as does the arrow button.
-Files alone are enough. Translate `label`, `placeholder`, `attachLabel`, `sendLabel`,
+Files alone are enough. [AttachmentPreview](attachment-preview.md) opens a larger image
+without changing the draft. Translate `previewLabel(file)` and `closeLabel`.
+Translate `label`, `placeholder`, `attachLabel`, `sendLabel`,
 `removeLabel(file, index)` and set `locale` for file sizes. Use `accept` to hint at file types.
 
 Keep the composer outside the scrolling [MessageHistory](message-history.md). Allow the page to scroll when the
