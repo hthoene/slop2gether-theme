@@ -1,0 +1,6 @@
+{
+  "name": "JourneyTimeline",
+  "useWhen": "Follow a transit journey by line and direction, with timed stops and transfer instructions between legs.",
+  "selector": ".s2g-journey-timeline",
+  "spec": "journey-timeline.md"
+}

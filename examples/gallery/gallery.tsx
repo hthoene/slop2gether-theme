@@ -32,6 +32,7 @@ import { MobileAudioPlayer } from './mobile-audio-player';
 import { MobileInbox } from './mobile-inbox';
 import { MobileMessenger } from './mobile-messenger';
 import { MobilePhotoEditor } from './mobile-photo-editor';
+import { MobileTransit } from './mobile-transit';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
 import { PosterEditor } from './poster-editor';
@@ -425,6 +426,20 @@ const templateCards = [
       'Messages, reactions and files stay on this page until reset or reload.',
     icon: 'M6 2h12v20H6z M3 6h12v8H8l-5 3z M9 18h6l6 3V10',
     render: MobileMessenger,
+  },
+  {
+    name: 'Mobile transit planner',
+    group: 'Templates',
+    id: 'example-mobile-transit-planner',
+    fullWidth: true,
+    selector:
+      'MobileTransit smartphone Brinewick bus tram ferry timetable connections transfers stops ' +
+      'JourneyTimeline MobileNavigationStack Select IconButton Button Typography',
+    useWhen:
+      'Choose two stops and compare morning departures in Brinewick. ' +
+      'Open a trip for stop times and transfer directions, then return to the same departure.',
+    icon: 'M5 17V6Q5 3 8 3h8q3 0 3 3v11H5z M5 11h14 M8 14h1 M15 14h1 M8 17l-3 4 M16 17l3 4',
+    render: MobileTransit,
   },
   {
     name: 'Notification inbox',
