@@ -57,9 +57,10 @@ The two local photographs are by Bill Anders / NASA, from
 ## Mobile photo editor template
 
 Open `#example-mobile-photo-editor` and choose a sample in **Lunar proofs** or select
-**Open photo** to edit a picture from your device. Each photo opens directly in the editor
-and stays in memory until you leave the editor template or reload. Nothing is uploaded.
-Return to the library to open another photo, or switch between photos in the filmstrip.
+**Open photos** to choose pictures from your device. A single photo opens directly in the editor.
+For multiple files, pick a photo from the top of the library, then switch photos in the filmstrip.
+The library lists any files it couldn’t open. Photos and edits stay on this device until you leave
+the editor template or reload. Nothing is uploaded.
 
 Adjust light, contrast or color. The histogram samples the current crop from black to white.
 A logarithmic height scale keeps details visible even when dark sky dominates the frame.
