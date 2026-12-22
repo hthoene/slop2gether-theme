@@ -1,6 +1,6 @@
-import type { HeatmapRow } from '@slop2gether/react';
+import type { HeatmapProps } from '@slop2gether/react';
 
-export const poolHours: HeatmapRow[] = [
+const poolHours: HeatmapProps['rows'] = [
   { label: '06:00', values: [27, 21, 18, 24, 16, 'closed', 'closed'] },
   { label: '07:00', values: [56, 49, 45, 54, 41, 12, 'closed'] },
   { label: '08:00', values: [38, 42, 34, 39, 29, 32, 14] },
@@ -16,3 +16,17 @@ export const poolHours: HeatmapRow[] = [
   { label: '18:00', values: [94, 89, 84, 91, 83, 39, 'closed'] },
   { label: '19:00', values: [66, 58, 62, 64, 51, 'closed', 'closed'] },
 ];
+
+export const poolOccupancy = {
+  caption: 'Pool occupancy · 14–20 Dec 2026 · Sample data',
+  rowHeading: 'Hour',
+  columns: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  rows: poolHours,
+  scale: [
+    { from: 0, label: '0–24%' },
+    { from: 25, label: '25–49%' },
+    { from: 50, label: '50–74%' },
+    { from: 75, label: '75–100%' },
+  ],
+  format: (value) => value + '%',
+} satisfies HeatmapProps;

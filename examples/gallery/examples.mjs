@@ -157,6 +157,7 @@ if (import.meta.main) {
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
     'Page not found': 'page-not-found.tsx',
+    'Reedbank Pool': 'reedbank-pool.tsx',
     'Searchable list': 'searchable-list.tsx',
     'Sign-in form': 'sign-in-form.tsx',
     'Team invitations': 'team-invitations.tsx',
