@@ -509,7 +509,8 @@ const templateCards = [
     id: 'example-mobile-stopwatch',
     fullWidth: true,
     selector:
-      'MobileStopwatch smartphone Bendline track training running timer split history compare runs LapTimes Button Dialog',
+      'MobileStopwatch smartphone Bendline track training running timer split history compare runs ' +
+      'LapTimes Button Dialog',
     useWhen:
       'Start a track session and tap Lap at each crossing. Compare each split with a lap target. ' +
       'Pause to save a run in this browser. Compare two runs by lap and total time, ' +
