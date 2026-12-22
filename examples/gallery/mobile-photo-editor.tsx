@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ButtonHTMLAttributes } from 'react';
+import { useLayoutEffect, useRef, useState, type HTMLAttributes } from 'react';
 import {
   Button,
   FileInput,
@@ -21,7 +21,7 @@ import {
   type Photo,
 } from './lunar-proofs';
 import { ProofHistogram } from './photo-histogram';
-import { photoFilter, proofTools } from './photo-tools';
+import { photoFilter, proofPresets, proofTools } from './photo-tools';
 
 const editorStyles = `
   .lunar-picker {
@@ -95,6 +95,37 @@ const editorStyles = `
     border-radius: var(--s2g-radius-xs);
   }
 
+  .lunar-editor .s2g-photo-adjustments > .s2g-photo-preview {
+    grid-template-rows: minmax(9rem, min(100cqi, 100dvh - 37rem)) auto;
+    block-size: auto;
+  }
+
+  .lunar-presets {
+    --s2g-filmstrip-size: clamp(3.5rem, 20cqi - 0.35rem, 4.5rem);
+    inline-size: 100%;
+    padding-block-start: var(--s2g-space-1);
+    background: var(--s2g-surface);
+  }
+
+  .lunar-presets .s2g-filmstrip-track {
+    gap: var(--s2g-space-1);
+  }
+
+  .lunar-presets .s2g-filmstrip-track > button {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: var(--s2g-space-1);
+    block-size: calc(var(--s2g-filmstrip-size) + 1.25rem);
+    font: inherit;
+    font-size: var(--s2g-font-size-sm);
+    color: var(--s2g-text);
+  }
+
+  .lunar-presets .s2g-filmstrip-track > button > :last-child {
+    text-box: trim-both cap alphabetic;
+    margin-block: var(--s2g-space-1);
+  }
+
   .lunar-editor .s2g-photo-preview .lunar-proof {
     block-size: 100%;
   }
@@ -122,7 +153,13 @@ const editorStyles = `
   }
 
   .lunar-tools {
-    flex: 1 1 10rem;
+    flex: 1 1 9rem;
+  }
+
+  @container (width < 16.5rem) {
+    .lunar-tools {
+      flex-basis: 100%;
+    }
   }
 
   .lunar-tools > label {
@@ -234,7 +271,7 @@ function PhotoPicker({
 }
 
 function useSliderTap(): Pick<
-  ButtonHTMLAttributes<HTMLButtonElement>,
+  HTMLAttributes<HTMLElement>,
   'onTouchStart' | 'onPointerCancel' | 'onTouchEnd'
 > {
   const tapping = useRef(false);
@@ -250,8 +287,8 @@ function useSliderTap(): Pick<
       // Chromium can suppress the click immediately after a fast native slider drag.
       if (!tapping.current || !event.cancelable || event.touches.length) return;
       const { clientX, clientY } = event.changedTouches[0];
-      const button = event.currentTarget;
-      if (!button.contains(document.elementFromPoint(clientX, clientY))) return;
+      const button = (event.target as Element).closest('button');
+      if (!button?.contains(document.elementFromPoint(clientX, clientY))) return;
       event.preventDefault();
       button.focus({ preventScroll: true });
       button.click();
@@ -316,6 +353,35 @@ function HistoryButton({
   );
 }
 
+function Presets({ photo, edit, history }: { photo: Photo; edit: Edit; history: PhotoHistory }) {
+  const { preset, custom, apply } = history;
+  const options: Record<string, Edit['values']> = custom
+    ? { ...proofPresets, Custom: custom }
+    : proofPresets;
+
+  return (
+    <Filmstrip
+      className="lunar-presets"
+      label="Photo presets"
+      previousLabel="Previous preset"
+      nextLabel="Next preset"
+      items={Object.entries(options).map(([label, values]) => ({
+        label,
+        value: label,
+        preview: (
+          <>
+            <Proof photo={photo} edit={{ crop: edit.crop, values }} />
+            <span>{label}</span>
+          </>
+        ),
+      }))}
+      value={preset}
+      onValueChange={(label) => apply(options[label])}
+      {...useSliderTap()}
+    />
+  );
+}
+
 function PhotoDetail({
   photo,
   edit,
@@ -360,9 +426,9 @@ function PhotoDetail({
         <PhotoAdjustments
           tools={proofTools(values)}
           onValueChange={(id, value) => change({ ...edit, values: { ...values, [id]: value } })}
-          style={{ '--s2g-photo-preview-height': 'min(100cqi, max(6rem, 100dvh - 31rem))' }}
         >
           {edited}
+          <Presets photo={photo} edit={edit} history={history} />
         </PhotoAdjustments>
         <TransferAdjustments history={history} title={title} />
       </div>

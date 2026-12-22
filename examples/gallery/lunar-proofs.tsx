@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { originalCrop, photoCropRect, type PhotoCropValue } from '@slop2gether/react';
 import { photoCropStyles } from '@slop2gether/theme/components/photo-crop.mjs';
 import { downloadCrop, loadPhoto } from './photo-export';
-import { photoFilter } from './photo-tools';
+import { photoFilter, proofPresets } from './photo-tools';
 
 export const samples = [
   {
@@ -113,21 +113,25 @@ export function usePhotoLibrary(onOpen: () => void) {
 }
 
 const neutral: Edit = {
-  values: { brightness: 0, contrast: 0, saturate: 0 },
+  values: proofPresets.Neutral,
   crop: originalCrop,
 };
 
-type History = { steps: Edit[]; index: number };
+type History = { steps: Edit[]; index: number; custom?: Edit['values'] };
 const original: History = { steps: [neutral], index: 0 };
 
 function matches(a: Record<string, number>, b: Record<string, number>) {
   return Object.keys(a).every((key) => a[key] === b[key]);
 }
 
+function presetName(values: Edit['values']) {
+  return Object.entries(proofPresets).find(([, preset]) => matches(preset, values))?.[0];
+}
+
 export function usePhotoHistory(src: string) {
   const [histories, setHistories] = useState<Record<string, History>>({
     'earthrise/apollo8.jpg': {
-      steps: [neutral, { ...neutral, values: { brightness: -15, contrast: 12, saturate: 45 } }],
+      steps: [neutral, { ...neutral, values: proofPresets.Vivid }],
       index: 1,
     },
   });
@@ -148,40 +152,52 @@ export function usePhotoHistory(src: string) {
     gesture.current = null;
   }
 
+  function save(steps: Edit[], index: number) {
+    const { values } = steps[index];
+    const custom = presetName(values) ? (gesture.current ?? history).custom : values;
+    setHistories((all) => ({ ...all, [src]: { steps, index, custom } }));
+  }
+
   function change(edit: Edit) {
     // Rebuild from the start of the gesture so returning to it also restores the redo steps.
     const base = gesture.current ?? history;
     const { steps, index } = base;
     const before = steps[index];
-    const next =
-      matches(before.values, edit.values) && matches(before.crop, edit.crop)
-        ? base
-        : { steps: [...steps.slice(0, index + 1), edit], index: index + 1 };
-    setHistories((all) => ({ ...all, [src]: next }));
+    if (matches(before.values, edit.values) && matches(before.crop, edit.crop)) {
+      setHistories((all) => ({ ...all, [src]: base }));
+    } else {
+      save([...steps.slice(0, index + 1), edit], index + 1);
+    }
   }
 
   function copy(title: string) {
     setCopied({ title, values: { ...current(src).values } });
   }
 
-  function paste() {
-    if (!copied) return;
+  function apply(values: Edit['values']) {
     end();
-    change({ ...current(src), values: copied.values });
+    change({ ...current(src), values });
+  }
+
+  function paste() {
+    if (copied) apply(copied.values);
   }
 
   function move(delta: number) {
     end();
     const index = history.index + delta;
     if (!history.steps[index]) return;
-    setHistories((all) => ({ ...all, [src]: { ...history, index } }));
+    save(history.steps, index);
   }
 
   return {
+    preset: presetName(current(src).values) ?? 'Custom',
+    custom: history.custom,
     current,
     begin,
     end,
     change,
+    apply,
     move,
     copy,
     paste,
