@@ -158,3 +158,8 @@ to the minimum. The range applies to `defaultSize`, `size` and all user changes.
 Load `@slop2gether/theme/base.css` and `@slop2gether/theme/components/resizable-panels.css`.
 Override `--s2g-panels-height` (12rem) and `--s2g-panels-stacked-height` (23rem) locally to
 fit the content. Keep padding inside each panel's content so the split stays proportional.
+
+Set `--s2g-panel-divider-size` (default `var(--s2g-control-height)`) to change the space between
+the panels. In a dense workspace, use `1px` for a plain line. The draggable area then overlaps both
+panels by a few pixels. This applies to separators without collapse or reset buttons, which need
+the full width.
