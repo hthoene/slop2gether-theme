@@ -1,0 +1,6 @@
+{
+  "name": "EditHistory",
+  "useWhen": "Review a document’s edit history, jump to a specific state, or undo and redo changes one step at a time.",
+  "selector": ".s2g-edit-history",
+  "spec": "edit-history.md"
+}
