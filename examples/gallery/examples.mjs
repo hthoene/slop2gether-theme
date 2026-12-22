@@ -111,6 +111,7 @@ if (import.meta.main) {
       'chat-reply.tsx',
       'chat-reactions.ts',
     ],
+    'Mobile audio player': ['mobile-audio-player.tsx', 'cue-deck.ts', 'night-tram.tsx'],
     'Mobile photo editor': [
       'mobile-photo-editor.tsx',
       'lunar-proofs.tsx',

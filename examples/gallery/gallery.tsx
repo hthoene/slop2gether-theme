@@ -25,6 +25,7 @@ import { KeyboardShortcutsDemo } from './keyboard-shortcuts';
 import { ListDetailDemo } from './list-detail';
 import { MagazineFeature } from './magazine-feature';
 import { MetricsDashboardDemo } from './metrics-dashboard';
+import { MobileAudioPlayer } from './mobile-audio-player';
 import { MobileInbox } from './mobile-inbox';
 import { MobileMessenger } from './mobile-messenger';
 import { MobilePhotoEditor } from './mobile-photo-editor';
@@ -409,6 +410,17 @@ const templateCards = [
     useWhen: 'Compare visits, orders or conversion with an earlier month for each traffic source.',
     icon: 'M3 3v18h18 M7 17v-6h2v6z M12 17V5h2v12z M17 17V8h2v9z',
     render: MetricsDashboardDemo,
+  },
+  {
+    name: 'Mobile audio player',
+    group: 'Templates',
+    id: 'example-mobile-audio-player',
+    fullWidth: true,
+    selector:
+      'MobileAudioPlayer MiniPlayer PlaybackQueue BottomNavigation FileInput local recordings music',
+    useWhen: 'Open recordings from your device, listen and arrange what plays next.',
+    icon: 'M6 2h12v20H6z M10 7v8l5-4z M10 19h4',
+    render: MobileAudioPlayer,
   },
   {
     name: 'Mobile photo editor',

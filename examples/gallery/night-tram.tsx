@@ -24,7 +24,7 @@ export function Cover() {
   );
 }
 
-export function useScore(clip?: { end: number; onEnd: () => void }) {
+export function useScore(clip?: { end?: number; onEnd: () => void }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
@@ -44,7 +44,7 @@ export function useScore(clip?: { end: number; onEnd: () => void }) {
   }, []);
 
   useEffect(() => {
-    if (!clip || !playing) return;
+    if (clip?.end === undefined || !playing) return;
     const media = audio.current!;
     const { end, onEnd } = clip;
     let timer: number;
@@ -63,9 +63,10 @@ export function useScore(clip?: { end: number; onEnd: () => void }) {
     setPosition(seconds);
   }
 
-  function play(offset?: number) {
+  function play(offset?: number, source?: string) {
     const media = audio.current!;
-    if (media.error) media.load();
+    if (source && media.getAttribute('src') !== source) media.src = source;
+    else if (media.error) media.load();
     if (offset !== undefined) seek(offset);
     setFailed(false);
     media.play().catch((error) => {
