@@ -12,10 +12,10 @@ import {
   LayerList,
   ObjectAlignment,
   PropertyInspector,
-  SelectionSize,
   Stack,
   StatusBar,
   Toolbar,
+  TransformControls,
   ZoomableCanvas,
   type AlignmentCommand,
   type CanvasGuide,
@@ -358,7 +358,7 @@ function PosterFields(props: Pick<WorkspaceProps, 'file' | 'update'>) {
 
 function Workspace({ name, file, update }: WorkspaceProps) {
   const canvas = useRef<SVGSVGElement>(null);
-  const [snap, setSnap] = useState('');
+  const [move, setMove] = useState<{ dx: number; dy: number; snap: string }>();
   const { steps, index, tool, ink } = file;
   const { poster } = steps[index];
   const [marquee, setMarquee] = useState<string[] | null>(null);
@@ -388,7 +388,12 @@ function Workspace({ name, file, update }: WorkspaceProps) {
         onChange: (bounds: SelectionBox) => {
           if (locked) return;
           const subject = selection.length === 1 ? selected : 'selection';
-          const action = bounds.angle === frame.angle ? 'Resize ' : 'Rotate ';
+          const action =
+            bounds.angle !== frame.angle
+              ? 'Rotate '
+              : bounds.width !== frame.width
+                ? 'Resize '
+                : 'Move ';
           const next = transformSelection(poster, selection, bounds);
           const outlined = selection
             .flatMap((box) => box.ids)
@@ -505,11 +510,7 @@ function Workspace({ name, file, update }: WorkspaceProps) {
                   <Button onClick={() => insert(defaultBox())}>Insert centered</Button>
                   <span>Drag or tap on the poster</span>
                 </div>
-              ) : size ? (
-                <SelectionSize {...size} />
-              ) : (
-                <div className="poster-insert">Select a layer to resize or rotate it.</div>
-              )}
+              ) : null}
               <div className="poster-snapping">
                 <label className="s2g-choice">
                   <Checkbox
@@ -518,7 +519,7 @@ function Workspace({ name, file, update }: WorkspaceProps) {
                   />
                   Snap to guides
                 </label>
-                <output aria-label="Snapped at">{snap}</output>
+                <output aria-label="Snapped at">{move?.snap}</output>
               </div>
             </div>
             <ZoomableCanvas
@@ -555,7 +556,7 @@ function Workspace({ name, file, update }: WorkspaceProps) {
                     : undefined
                 }
                 guides={file.snapping ? file.guides : []}
-                onSnap={setSnap}
+                onMove={setMove}
                 tool={tool}
                 ink={ink}
                 insert={insert}
@@ -596,6 +597,17 @@ function Workspace({ name, file, update }: WorkspaceProps) {
           </div>
           <div style={{ flex: '1 1 19rem', minWidth: 0 }}>
             <Stack>
+              {size && !isShape(tool) && (
+                <TransformControls
+                  key={JSON.stringify(poster.selectedIds)}
+                  {...size}
+                  bounds={
+                    move
+                      ? { ...size.bounds, x: size.bounds.x + move.dx, y: size.bounds.y + move.dy }
+                      : size.bounds
+                  }
+                />
+              )}
               {shape ? (
                 <ShapeFields key={id} id={id} file={file} update={update} />
               ) : (
@@ -671,7 +683,7 @@ export function PosterEditor() {
           gap: var(--s2g-space-2) var(--s2g-space-4);
           margin-bottom: var(--s2g-space-2);
         }
-        .poster-dimensions > .s2g-selection-size, .poster-insert {flex: 1 1 19rem;}
+        .poster-insert {flex: 1 1 19rem;}
         .poster-insert {
           display: flex;
           align-items: center;

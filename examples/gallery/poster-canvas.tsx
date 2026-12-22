@@ -26,7 +26,7 @@ type Props = {
   selection: ReturnType<typeof selectionBounds>;
   frame?: SelectionFrameProps;
   guides: readonly CanvasGuide[];
-  onSnap: (message: string) => void;
+  onMove: (preview?: { dx: number; dy: number; snap: string }) => void;
   tool: Tool;
   ink: Ink;
   insert: (box: SelectionBox) => void;
@@ -210,7 +210,7 @@ export function PosterCanvas({
   selection,
   frame,
   guides,
-  onSnap,
+  onMove,
   tool,
   ink,
   insert,
@@ -267,7 +267,7 @@ export function PosterCanvas({
 
   function stop() {
     setDrag(undefined);
-    onSnap('');
+    onMove();
   }
 
   function nudge(dx: number, dy: number) {
@@ -324,9 +324,13 @@ export function PosterCanvas({
           dy: y.delta,
           highlight: path ? { path, scale } : undefined,
         });
-        onSnap(
-          [vertical && `X ${x.guide}`, horizontal && `Y ${y.guide}`].filter(Boolean).join(' · '),
-        );
+        onMove({
+          dx: x.delta,
+          dy: y.delta,
+          snap: [vertical && `X ${x.guide}`, horizontal && `Y ${y.guide}`]
+            .filter(Boolean)
+            .join(' · '),
+        });
       }}
       onPointerUp={(event) => {
         if (drag?.pointer === event.pointerId) {
