@@ -1,0 +1,28 @@
+@import './date-field.css';
+@import './form-group.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-weekly-repeat {
+  & > .s2g-weekly-days {
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2g-space-1);
+    margin-block-end: var(--s2g-space-1);
+
+    & > .s2g-button {
+      flex: 1 0 0;
+      min-inline-size: min(100%, var(--s2g-weekly-day-width, 3rem));
+      padding-inline: var(--s2g-space-1);
+
+      @container (inline-size < 22.5rem) {
+        flex-basis: calc(25% - var(--s2g-space-1));
+      }
+
+      @media (forced-colors: active) {
+        &[aria-pressed='true'] {
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+}

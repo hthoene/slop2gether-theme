@@ -11,7 +11,7 @@ import {
   type DayViewEvent,
 } from '@slop2gether/react';
 import { calendarMonth } from '@slop2gether/theme/components/calendar.mjs';
-import { schedule, slot, type Booking } from './jetty-radio';
+import { schedule, slot, type Booking, type BookingDraft } from './jetty-radio';
 import { BookingEditor } from './studio-booking';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
@@ -108,7 +108,7 @@ export function CalendarApp() {
   const [date, setDate] = useState('2027-07-14');
   const [view, setView] = useState('Week');
   const [editing, setEditing] = useState<Booking>();
-  const [drafts, setDrafts] = useState<Record<string, Booking>>({});
+  const [drafts, setDrafts] = useState<Record<string, BookingDraft>>({});
   const create = useRef<HTMLButtonElement>(null);
   const grid = useRef<HTMLElement>(null);
   const sequence = useRef(0);
@@ -158,11 +158,15 @@ export function CalendarApp() {
     setEditing(undefined);
   }
 
-  function save(draft: Booking) {
-    const item = { ...draft, id: draft.id || String(++sequence.current) };
-    saved.current = item;
-    setBookings([...bookings.filter((booking) => booking.id !== item.id), item]);
-    setDate(item.date);
+  function save(draft: Booking, dates: string[]) {
+    const sessions = dates.map((date) => ({
+      ...draft,
+      date,
+      id: draft.id || String(++sequence.current),
+    }));
+    saved.current = sessions[0];
+    setBookings([...bookings.filter((booking) => booking.id !== draft.id), ...sessions]);
+    setDate(sessions[0].date);
     discard(draft.id);
   }
 
