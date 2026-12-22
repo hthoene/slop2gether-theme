@@ -12,9 +12,17 @@ import {
 import { localCalendarDate } from '@slop2gether/theme/components/calendar.mjs';
 import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
 import { getTimeError } from '@slop2gether/theme/components/time-field.mjs';
-import { clock, connections, departures, stops, travelDate, type Connection } from './brinewick';
+import {
+  clock,
+  connections,
+  departures,
+  stopAccess,
+  stops,
+  travelDate,
+  type Connection,
+} from './brinewick';
 import { JourneyMap, Network } from './transit-network';
-import { padding, StopFields, TravelFields, type Search } from './transit-fields';
+import { padding, StepFreeFilter, StopFields, TravelFields, type Search } from './transit-fields';
 
 const border = 'var(--s2g-border-width) solid var(--s2g-border)';
 const columns: CSSProperties = {
@@ -60,7 +68,7 @@ function Departure({
   const { departure, arrival, duration, legs } = trip;
   const leaves = comparison(departure, trip.plannedDeparture);
   const arrives = comparison(arrival, trip.plannedArrival);
-  const lines = legs.map((leg) => leg.id).join(' → ');
+  const lines = `${legs.map((leg) => leg.id).join(' → ')} · ${trip.access}`;
   return (
     <Button
       aria-label={`Depart ${leaves.label}, arrive ${arrives.label}, ${duration}, ${changeCount(trip)}, ${lines}`}
@@ -156,10 +164,12 @@ function Timetable({
   const { route, date, time } = search;
   const [from, to] = route;
   const [arriveBy, setArriveBy] = useState(false);
+  const [stepFree, setStepFree] = useState(false);
   const dateError = date ? getDateLimits({}).error(date) : 'Enter a travel date.';
   const timeError = time ? getTimeError(time, {}) : 'Enter a time, such as 08:00.';
   const valid = !dateError && !timeError;
-  const trips = valid && to !== undefined ? connections(from, to, date, time, arriveBy) : [];
+  const trips =
+    valid && to !== undefined ? connections(from, to, date, time, arriveBy, stepFree) : [];
   const rows = valid && to === undefined ? departures(from, date, time) : [];
   return (
     <>
@@ -181,6 +191,14 @@ function Timetable({
           />
         )}
         <TravelFields search={search} change={change} dateError={dateError} timeError={timeError} />
+        {route.length === 2 && (
+          <StepFreeFilter
+            route={route}
+            checked={stepFree}
+            change={setStepFree}
+            empty={valid && from !== to && !trips.length}
+          />
+        )}
         {from === to && <Typography role="status">Choose two different stops.</Typography>}
       </Stack>
       {rows.length > 0 && (
@@ -246,7 +264,34 @@ function Results({
   );
 }
 
+function accessLabel(name: string, endpoint: boolean) {
+  const access = stopAccess(name);
+  if (endpoint) return access;
+  if (access === 'Stairs required') return 'Stairs to exit';
+  if (access === 'Access unknown') return 'Exit access unknown';
+}
+
 function JourneyDetails({ trip }: { trip: Connection }) {
+  const legs = trip.legs.map((leg, legIndex) => ({
+    ...leg,
+    stops: leg.stops.map((stop, index) => {
+      const boarding = legIndex === 0 && index === 0;
+      const exiting = legIndex === trip.legs.length - 1 && index === leg.stops.length - 1;
+      const label = accessLabel(stop.id, boarding || exiting);
+      if (!label) return stop;
+      return {
+        ...stop,
+        name: (
+          <>
+            {stop.name}
+            <Typography as="span" variant="caption" style={{ display: 'block' }}>
+              {label}
+            </Typography>
+          </>
+        ),
+      };
+    }),
+  }));
   return (
     <div style={{ padding: 'var(--s2g-space-4)' }}>
       <Typography style={{ marginBlockEnd: 'var(--s2g-space-4)' }}>
@@ -257,7 +302,7 @@ function JourneyDetails({ trip }: { trip: Connection }) {
           : `${trip.duration} · ${changeCount(trip)}`}
       </Typography>
       <JourneyTimeline
-        legs={trip.legs}
+        legs={legs}
         aria-label="Journey details"
         style={{ '--s2g-journey-time-width': '12ch', fontSize: 'var(--s2g-font-size-sm)' }}
       />
