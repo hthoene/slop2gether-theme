@@ -438,7 +438,7 @@ const templateCards = [
     fullWidth: true,
     selector:
       'MobileAudioPlayer MiniPlayer PlaybackQueue BottomNavigation FileInput local recordings music',
-    useWhen: 'Open recordings from your device, loop a passage and arrange what plays next.',
+    useWhen: 'Open local recordings, bookmark moments, loop passages and arrange what plays next.',
     icon: 'M6 2h12v20H6z M10 7v8l5-4z M10 19h4',
     render: MobileAudioPlayer,
   },

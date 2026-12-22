@@ -1,5 +1,5 @@
 import { AudioWaveform, Button, Stack, Typography } from '@slop2gether/react';
-import { clock, type usePassage } from './cue-deck';
+import { timestamp, type usePassage } from './cue-deck';
 
 type Passage = ReturnType<typeof usePassage>;
 const marker = {
@@ -7,11 +7,6 @@ const marker = {
   flex: 1,
   paddingInline: 'var(--s2g-space-1)',
 };
-
-function timestamp(seconds: number) {
-  const tenths = Math.round(seconds * 10);
-  return clock(tenths / 10) + '.' + (tenths % 10);
-}
 
 export function AudioLoop({ passage, amplitudes }: { passage: Passage; amplitudes?: number[] }) {
   const { a, region, duration } = passage;
