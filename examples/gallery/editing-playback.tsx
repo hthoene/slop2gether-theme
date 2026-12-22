@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AudioFade, AudioMixer, Notice, type AudioFadeValue } from '@slop2gether/react';
 import { frameRate, type sequence } from './editing-clips';
-import { channels, createRecordings, schedule } from './editing-soundtrack';
+import { channels, createRecordings, renderWav, schedule } from './editing-soundtrack';
 
 export function usePlayback() {
   const [recordings] = useState(createRecordings);
@@ -55,7 +55,16 @@ export function usePlayback() {
     try {
       const audio = new AudioContext();
       context.current = audio;
-      output.current = schedule(audio, mix, recordings, fades, cut, start, end);
+      output.current = schedule(
+        audio,
+        mix,
+        recordings,
+        fades,
+        cut,
+        start,
+        end,
+        audio.currentTime + 0.02,
+      );
       void audio.resume().catch(() => {
         if (context.current !== audio) return;
         pause();
@@ -123,5 +132,9 @@ export function usePlayback() {
     </>
   );
 
-  return { recordings, playing, pause, play, controls };
+  function render(cut: ReturnType<typeof sequence>, start: number, end: number) {
+    return renderWav(mix, recordings, fades, cut, start, end);
+  }
+
+  return { recordings, playing, pause, play, controls, render };
 }
