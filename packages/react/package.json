@@ -20,6 +20,7 @@
     "./control": null,
     "./hour-grid": null,
     "./document-drag": null,
+    "./grid-clipboard": null,
     "./dialog-viewport": null,
     "./menu-bar-context": null,
     "./command-menu": null,

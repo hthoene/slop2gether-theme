@@ -1,7 +1,7 @@
 # EditableGrid
 
 Use for repeated, short edits across related records. Keep calculated results in read-only
-cells next to the inputs. For sorting, selection and browsing use [DataTable](data-table.md).
+cells next to the inputs. For sorting, row selection and browsing use [DataTable](data-table.md).
 
 ## HTML
 
@@ -13,7 +13,13 @@ This snapshot shows navigation mode. Supply the interaction below before exposin
 <div data-s2g-theme="daylight">
   <div class="s2g-editable-grid">
     <div class="s2g-table-scroll" role="region" aria-labelledby="stock" tabindex="-1">
-      <table class="s2g-data-table" role="grid" data-sticky-row-headers aria-describedby="hint">
+      <table
+        class="s2g-data-table"
+        role="grid"
+        aria-multiselectable="true"
+        data-sticky-row-headers
+        aria-describedby="hint"
+      >
         <caption id="stock">
           Cart parts
         </caption>
@@ -25,13 +31,24 @@ This snapshot shows navigation mode. Supply the interaction below before exposin
         </thead>
         <tbody>
           <tr>
-            <th scope="row" aria-readonly="true" tabindex="0"><span>Casters</span></th>
-            <td data-numeric aria-readonly="false" tabindex="-1"><span>4</span></td>
+            <th scope="row" aria-selected="true" aria-readonly="true" data-current tabindex="0">
+              <span>Casters</span>
+            </th>
+            <td data-numeric aria-selected="false" aria-readonly="false" tabindex="-1">
+              <span>4</span>
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
-    <div><span id="hint" role="status">Select a count or press Enter to edit.</span></div>
+    <div>
+      <span id="hint" role="status">Tap again or press Enter to edit.</span>
+      <div>
+        <button type="button" class="s2g-button" aria-pressed="false">Extend</button>
+        <button type="button" class="s2g-button">Copy</button>
+        <button type="button" class="s2g-button">Paste</button>
+      </div>
+    </div>
   </div>
 </div>
 ```
@@ -39,7 +56,11 @@ This snapshot shows navigation mode. Supply the interaction below before exposin
 - Give only the current body cell a tab stop. Move focus with arrows, reversing horizontal
   steps in RTL. Home and End reach row edges. Add Ctrl or Command for the first or last cell.
   Scroll the destination into view. Tab leaves navigation mode for the next page control.
-- On click, tap, Enter or F2 in a writable cell, hide its span with `aria-hidden="true"`,
+- Click or tap to select. Drag, Shift-click or hold Shift while navigating to extend from
+  the first cell. On touch, select a cell, press Extend, then tap the opposite corner.
+  Allow scrolling between taps. Mark the rectangle with `aria-selected` and the focused
+  end with `data-current`. Escape returns to one cell.
+- On a second tap, Enter or F2 in a writable cell, hide its span with `aria-hidden="true"`,
   set the cell to `tabindex="-1"` and append a focused text input with class `s2g-text-field`.
   Label it with column and row, describe it with the hint ID and select its value. Typing
   a printable character starts a replacement draft. Keep cursor keys native during editing.
@@ -49,6 +70,22 @@ This snapshot shows navigation mode. Supply the interaction below before exposin
   Clicking outside the grid leaves the draft open.
 - On failure keep the raw text, mark the editor invalid and turn the hint into an alert
   explaining how to correct it. Allow Tab out of an invalid field. Commit only valid changes.
+
+## Clipboard
+
+- Handle native copy and paste events in navigation mode only. Also offer explicit Copy
+  and Paste buttons for touch. Use the Clipboard API only on activation and report denied
+  access. Keep the editor's text selection, shortcuts and clipboard behavior native.
+- Copy raw values in row order, separated by tabs and newlines, without headers. Quote
+  fields containing tabs, newlines or quotes and double embedded quotes. Keep numeric
+  values in the same units as their formatted labels, including calculated cells.
+- Paste once from the first row and first column of the selection in table order. The
+  incoming rectangle determines the size. Ignore one final line break. Reject uneven rows,
+  overflow, read-only cells and invalid entries before committing any change. Mark each
+  affected cell with `aria-invalid` and describe the row, column and reason in the alert.
+  On success select the pasted block.
+- In the gallery, select Qty and Each across two materials. Copy, select Qty on another
+  row and paste. Try pasting the same block starting at Each to see how Cost is protected.
 
 ## React
 
@@ -90,8 +127,13 @@ Provide stable unique IDs for rows and columns. Include every column in each row
 Use the first column as a sticky row label. Set `numeric` for end alignment. Supply a string
 or a finite decimal number (with `type: 'number'`) as `value` and optional formatted text as `display`. Omit `onCommit`
 for read-only cells. Update controlled values and recompute totals in the application.
+Keep validators pure. After validation, each changed cell gets one synchronous `onCommit`
+call in row order. Use functional state updates when cells share state so updates accumulate.
+The grid cannot roll back external side effects or failed writes.
 
 Numeric editors accept a point or comma as decimal separator without grouping. Use
 `validate(value, draft)` to check ranges or precision and return an error message or
-`undefined`. Translate `navigate`, `edit`, `apply`, `cancel` and `number` with `labels`.
+`undefined`. Use `labels` to translate `navigate`, `edit`, `apply`, `cancel`, `number`,
+`extend`, `corner`, `selected`, `copy`, `paste`, `copied`, `pasted`, `rejected`, `readOnly`,
+`outside`, `shape` and `denied`.
 Native div props and the ref target the outer wrapper.

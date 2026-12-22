@@ -56,7 +56,7 @@ function CartBudget() {
               : 'Enter 0 to 9999.99 with at most two decimal places.',
           onCommit: (value) => update({ cents: Math.round(value * 100) }),
         },
-        amount: { type: 'number', value: qty * cents, display: money(qty * cents) },
+        amount: { type: 'number', value: (qty * cents) / 100, display: money(qty * cents) },
       },
     };
   });
@@ -67,9 +67,6 @@ function CartBudget() {
         caption="Rolling workshop cart · Materials (USD)"
         columns={columns}
         rows={rows}
-        labels={{
-          navigate: 'Edit a material, quantity or unit price by tapping or pressing Enter.',
-        }}
       />
       <div
         role="status"
