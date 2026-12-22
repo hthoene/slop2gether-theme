@@ -111,12 +111,15 @@ if (import.meta.main) {
   }
   const dist = join(import.meta.dirname, 'dist');
   mkdirSync(dist, { recursive: true });
+  // A file URL taints the export canvas when the gallery is opened directly from disk.
+  const cropSource = readFileSync(join(import.meta.dirname, 'earthrise/apollo8.jpg'), 'base64');
   cpSync(join(import.meta.dirname, 'earthrise'), join(dist, 'earthrise'), { recursive: true });
   writeFileSync(
     join(dist, 'examples.ts'),
     [
       "import type { Example } from '../gallery';",
       ...imports,
+      `export const cropPhoto = 'data:image/jpeg;base64,${cropSource}';`,
       `export const extraExamples: Record<string, Example> = { ${entries.join(', ')} };`,
       `export const catalogExamples = ${JSON.stringify(examples)};`,
       '',
