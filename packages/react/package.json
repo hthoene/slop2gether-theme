@@ -16,6 +16,7 @@
     "./index": null,
     "./combobox-options": null,
     "./control": null,
+    "./menu-bar-context": null,
     "./slider-marks": null,
     "./tree-expansion": null,
     "./typeahead": null,

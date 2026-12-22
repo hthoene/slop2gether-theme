@@ -1,0 +1,38 @@
+@import './action-menu.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-menu-bar {
+  display: flex;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  gap: var(--s2g-menu-bar-gap, var(--s2g-space-1));
+  padding: var(--s2g-space-1);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  background: var(--s2g-menu-bar-background, var(--s2g-surface));
+  border-block-end: var(--s2g-border-width) solid var(--s2g-border);
+
+  & > .s2g-action-menu {
+    flex: none;
+
+    & > .s2g-button {
+      padding-inline: var(--s2g-menu-bar-padding-inline, var(--s2g-space-2));
+      background: transparent;
+      border-color: transparent;
+
+      &:hover {
+        background: var(--s2g-accent-soft);
+      }
+
+      &[aria-expanded='true'] {
+        background: var(--s2g-primary);
+        color: var(--s2g-on-primary);
+        border-color: transparent;
+      }
+    }
+
+    & > [role='menu'] {
+      inline-size: var(--s2g-action-menu-width, 18rem);
+    }
+  }
+}
