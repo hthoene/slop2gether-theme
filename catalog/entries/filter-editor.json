@@ -1,0 +1,6 @@
+{
+  "name": "FilterEditor",
+  "useWhen": "Combine table filters by field, comparison and value to match all or any rules.",
+  "selector": ".s2g-filter-editor",
+  "spec": "filter-editor.md"
+}
