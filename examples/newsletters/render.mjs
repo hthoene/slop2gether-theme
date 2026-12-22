@@ -1,24 +1,14 @@
-import { copyFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { URL } from 'node:url';
-import { build } from 'esbuild';
+import { bundle } from '../../tools/bundle.mjs';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { Newsletters } from './dist/Newsletters.js';
 
-await build({
-  absWorkingDir: import.meta.dirname,
+await bundle(import.meta.dirname, {
   entryPoints: ['dist/client.js', 'newsletters.css'],
-  bundle: true,
-  loader: { '.woff2': 'file' },
-  minify: true,
-  outdir: 'dist',
   entryNames: '[name].bundle',
 });
-
-await copyFile(
-  new URL('../../packages/theme/fonts/OFL.txt', import.meta.url),
-  new URL('./dist/OFL.txt', import.meta.url),
-);
 
 for (const mode of ['keynote', 'daylight']) {
   const app = renderToString(createElement(Newsletters, { initialMode: mode }));

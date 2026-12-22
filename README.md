@@ -206,3 +206,12 @@ for temporary states that must return to the ready selector within four seconds.
 
 This project's original work is licensed under the [Apache License 2.0](LICENSE).
 Third-party code, fonts and media retain their respective licenses.
+
+The theme package and both example builds generate `THIRD_PARTY_NOTICES.txt` offline.
+Keep it and `OFL.txt` with the distribution. The React package leaves its peers external.
+For the examples, the build reads the modules that contributed bytes to each browser bundle.
+When updating a bundled package, review its license, notices and embedded credits before
+updating [the approved versions and file hashes](tools/bundle.mjs). Verify changed fonts
+against [the font records](tools/notices.mjs) and record each gallery photo or audio file
+with its source, credit and SHA-256 digest in [media.json](examples/gallery/media.json).
+Run `npm run check:quick` to regenerate and validate all three outputs.

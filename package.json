@@ -8,7 +8,7 @@
   "scripts": {
     "check": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* layout",
     "check:layout": "node tools/components.mjs && node --run layout",
-    "check:quick": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* compile",
+    "check:quick": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* render",
     "format:check": "prettier --ignore-path .prettierignore --check . --cache --cache-strategy content",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
@@ -16,7 +16,9 @@
     "build": "cd packages/react && node --run build",
     "example": "node tools/components.mjs && node --run render",
     "layout": "node --run render && node tools/layout/index.mjs",
-    "render": "node tools/checks/build-example.mjs && node examples/newsletters/render.mjs",
+    "render": "node tools/checks/build-example.mjs && run-p --node-run --continue-on-error bundle:*",
+    "bundle:newsletters": "node examples/newsletters/render.mjs",
+    "bundle:gallery": "node examples/gallery/examples.mjs && node examples/gallery/bundle.mjs",
     "compile": "tsc -p packages/react"
   },
   "devDependencies": {

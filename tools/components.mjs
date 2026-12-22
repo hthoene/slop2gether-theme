@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import core from '../catalog/core.json' with { type: 'json' };
+import { writeThemeNotices } from './notices.mjs';
 
 const root = join(import.meta.dirname, '..');
 const entries = join(root, 'catalog/entries');
@@ -81,6 +82,7 @@ if (import.meta.main) {
     return [named.length > 100 ? wrapped : named, `export * from ${source};`];
   });
   writeCatalog();
+  writeThemeNotices();
   writeFileSync(
     join(root, 'packages/theme/index.css'),
     ["@import './base.css';", ...imports, ''].join('\n'),

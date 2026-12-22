@@ -13,6 +13,7 @@
     "bin/component-aliases.json",
     "*.css",
     "fonts/*",
+    "THIRD_PARTY_NOTICES.txt",
     "catalog/manifest.json",
     "catalog/*.md",
     "components/*.mjs",
