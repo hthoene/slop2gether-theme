@@ -11,6 +11,12 @@ export function formatTimestamp(
   { locale, timeZone, compact, relative, relativeStyle, now = Date.now() } = {},
 ) {
   const date = new Date(value);
+  // A plain calendar date has no time or zone to show.
+  if (!relative && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const dateStyle = compact ? 'short' : 'medium';
+    const absolute = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', dateStyle }).format(date);
+    return { dateTime: value, absolute };
+  }
   const dateTime = date.toISOString();
   const absolute = new Intl.DateTimeFormat(locale, {
     timeZone,

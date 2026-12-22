@@ -1,9 +1,12 @@
+'use client';
+
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import {
   commitTime,
   connectTimeField,
   isSameTime,
   isTimeAvailable,
+  getTimeError,
   timeFieldTexts as themeTexts,
   validateTime,
   type TimePickerLabels as PickerText,
@@ -12,12 +15,12 @@ import {
 import { Button } from './button.js';
 import { classes, isTextReadOnly, type ControlProps } from './control.js';
 import { FieldActions } from './field-actions.js';
+import { useFieldFormat, useFormattedInput } from './field-format.js';
 import { useTexts } from './language.js';
 
 export const timeFieldTexts = {
   ...themeTexts,
   pickerLabel: 'Choose time',
-  placeholder: 'HH:MM',
 };
 
 export type { TimeValidationMessages } from '@slop2gether/theme/components/time-field.mjs';
@@ -33,7 +36,7 @@ export type TimeFieldProps = Omit<
   pickerLabel?: string;
   pickerLabels?: TimePickerLabels;
   getEmptyPickerTime?: () => string | undefined;
-  getPickerPreview?: (time: string) => string;
+  getPickerPreview?: (time: string, shown: string) => string;
   clearLabel?: string;
   presets?: readonly TimePreset[];
   validationError?: string;
@@ -45,7 +48,40 @@ export type TimeFieldProps = Omit<
   step?: number | 'any';
   value?: string;
   defaultValue?: string;
+  /** Hours as in 9:30 PM or 21:30. Values stay in 24-hour time. */
+  format?: '12' | '24';
 };
+
+export type TimeRules = Pick<
+  TimeFieldProps,
+  | 'min'
+  | 'max'
+  | 'step'
+  | 'disabledTimes'
+  | 'disabledReason'
+  | 'validationMessages'
+  | 'lang'
+  | 'format'
+> & { stepBase?: string };
+
+function timeMessages(texts: typeof themeTexts, own: TimeValidationMessages = {}) {
+  return {
+    invalidFormat: own.invalidFormat || texts.invalidFormat,
+    missingPeriod: (am, pm) => own.missingPeriod?.(am, pm)?.trim() || texts.missingPeriod(am, pm),
+    min: (min, shown) => own.min?.(min, shown)?.trim() || texts.min(shown),
+    max: (max, shown) => own.max?.(max, shown)?.trim() || texts.max(shown),
+    range: (min, max, from, to) => own.range?.(min, max, from, to)?.trim() || texts.range(from, to),
+    step: (seconds) => own.step?.(seconds)?.trim() || texts.step(seconds),
+    unavailable: own.unavailable?.trim() || texts.unavailable,
+  } satisfies TimeValidationMessages;
+}
+
+/** Checks a time like a TimeField with the same rules, for an error next to it. */
+export function useTimeError({ validationMessages, lang, format, ...rules }: TimeRules = {}) {
+  const messages = timeMessages(useTexts('TimeField', timeFieldTexts), validationMessages);
+  const notation = useFieldFormat('time', lang, format);
+  return (value: string) => getTimeError(value, { ...rules, format: notation }, messages);
+}
 
 function ClockIcon() {
   return (
@@ -79,6 +115,7 @@ function useTimeField(field: TimeFieldProps) {
     validationMessages,
     disabledTimes,
     disabledReason,
+    format: ownFormat,
     ...props
   } = field;
   const exclusions = disabledTimes?.join(' ');
@@ -87,11 +124,21 @@ function useTimeField(field: TimeFieldProps) {
   const panel = useRef<HTMLDivElement>(null);
   const pickerCallbacks = useRef({ getEmptyPickerTime, getPickerPreview, disabledReason });
   const texts = useTexts('TimeField', timeFieldTexts, {
-    ...pickerLabels,
-    ...validationMessages,
+    hours: pickerLabels?.hours,
+    minutes: pickerLabels?.minutes,
+    seconds: pickerLabels?.seconds,
+    milliseconds: pickerLabels?.milliseconds,
+    empty: pickerLabels?.empty,
     pickerLabel,
   });
-  const labels = useLatestFields(texts);
+  const format = useFieldFormat('time', props.lang, ownFormat);
+  useFormattedInput(input, format, props);
+  const labels = useLatestFields({
+    ...texts,
+    ...timeMessages(texts, validationMessages),
+    confirm: (time: string, shown: string) =>
+      pickerLabels?.confirm?.(time, shown).trim() || texts.confirm(shown),
+  });
   const hasPreview = Boolean(getPickerPreview);
   const hasReasons = Boolean(disabledReason);
   useEffect(() => {
@@ -113,7 +160,9 @@ function useTimeField(field: TimeFieldProps) {
       labels.current,
       labels.current,
       () => pickerCallbacks.current.getEmptyPickerTime?.(),
-      hasPreview ? (time) => pickerCallbacks.current.getPickerPreview?.(time) ?? '' : undefined,
+      hasPreview
+        ? (time, shown) => pickerCallbacks.current.getPickerPreview?.(time, shown) ?? ''
+        : undefined,
       hasReasons ? (block) => pickerCallbacks.current.disabledReason?.(block) : undefined,
     );
   }, [
@@ -129,6 +178,7 @@ function useTimeField(field: TimeFieldProps) {
     track,
     hasPreview,
     labels,
+    format,
   ]);
   useEffect(() => validateTime(input.current!));
 
@@ -157,24 +207,25 @@ function useTimeField(field: TimeFieldProps) {
       isEqual={isSameTime}
     />
   );
-  return { input, panel, trigger, inputProps, texts, actions };
+  return { input, panel, trigger, inputProps, texts, format, actions };
 }
 
 export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(
   function TimeField(field, ref) {
     const id = useId();
-    const { input, panel, trigger, inputProps, texts, actions } = useTimeField(field);
+    const { input, panel, trigger, inputProps, texts, format, actions } = useTimeField(field);
     useImperativeHandle(ref, () => input.current!, []);
 
     return (
       <div className="s2g-time-control">
         <input
-          placeholder={texts.placeholder}
+          suppressHydrationWarning
+          placeholder={format.placeholder}
           autoComplete="off"
           {...inputProps}
           ref={input}
           type="text"
-          dir="ltr"
+          dir={format.direction}
           className={classes('s2g-text-field s2g-time-field', field.className)}
         />
         <Button

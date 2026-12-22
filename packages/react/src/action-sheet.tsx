@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, type ReactElement } from 'react';
 import { BottomSheet, type BottomSheetProps } from './bottom-sheet.js';
 import { Button } from './button.js';

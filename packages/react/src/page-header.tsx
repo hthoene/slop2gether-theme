@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { connectPageHeaderActions } from '@slop2gether/theme/components/page-header.mjs';
 import { ActionMenu, type ActionMenuItem, type ActionMenuProps } from './action-menu.js';

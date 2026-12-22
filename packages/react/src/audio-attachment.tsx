@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import { AudioWaveform } from './audio-waveform.js';
 import { classes, type ControlProps } from './control.js';

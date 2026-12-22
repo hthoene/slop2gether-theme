@@ -7,5 +7,6 @@ coverage/
 /packages/react/src/index.ts
 /packages/react/src/public/
 /packages/theme/index.css
+/packages/theme/languages/*.d.mts
 /packages/theme/catalog/
 /packages/theme/THIRD_PARTY_NOTICES.txt

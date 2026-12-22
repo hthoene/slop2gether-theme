@@ -6,7 +6,7 @@ Load the base, `components/number-field.css` (includes AffixField, TextField and
 [FormField](form-field.md) styles.
 
 ```html
-<div data-s2g-theme="daylight">
+<div data-s2g-theme="daylight" lang="en-US">
   <div class="s2g-form-field">
     <label for="weight">Weight (kg)</label>
     <div class="s2g-number-field">
@@ -50,40 +50,23 @@ Load the base, `components/number-field.css` (includes AffixField, TextField and
     <div class="s2g-form-field-hint" id="weight-hint">0.25–20 kg in 0.25 kg steps</div>
   </div>
 </div>
-<script>
+<script type="module">
+  import { connectNumberField } from '@slop2gether/theme/components/number-field.mjs';
+
   const weight = document.getElementById('weight');
   const [less, more] = weight.closest('.s2g-number-field').querySelectorAll('button');
-
-  function canStep(direction) {
-    const probe = weight.cloneNode();
-    probe[direction]();
-    if (weight.value === '') return probe.value !== '';
-    return direction === 'stepUp'
-      ? probe.valueAsNumber > weight.valueAsNumber
-      : probe.valueAsNumber < weight.valueAsNumber;
-  }
-
-  function sync() {
-    less.disabled = more.disabled = weight.readOnly || weight.disabled;
-    less.ariaDisabled = String(!canStep('stepDown'));
-    more.ariaDisabled = String(!canStep('stepUp'));
-  }
-
-  function adjust(button, direction) {
-    if (button.ariaDisabled === 'true') return;
-    const previous = weight.value;
-    weight[direction]();
-    if (previous !== weight.value) weight.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-
-  less.addEventListener('click', () => adjust(less, 'stepDown'));
-  more.addEventListener('click', () => adjust(more, 'stepUp'));
-  weight.addEventListener('input', sync);
-  weight.form?.addEventListener('reset', () => setTimeout(sync, 0));
-  sync();
+  const disconnect = connectNumberField(weight, less, more);
 </script>
 ```
 
+- **Language** — Decimals follow the closest `lang` in HTML, and `lang` or the nearest
+  `LanguageProvider` in React. German shows and reads `1,75`, US English `1.75`. Browsers read native
+  number inputs in their own language and can turn a typed `1,75` into 175. The field switches to a
+  text input to prevent that and keeps limits, steps and arrow keys. `input.value`,
+  `valueAsNumber`, `min`, `max`, `step` and submitted data stay plain numbers such as `1.75`.
+  Thousands separators are accepted in the right place, so `1.750` is 1750 in German. `1.75` is not
+  a German number and stays as typed with an error. As in a native number input, `value` is then
+  empty. Without a language, the native input stays in place.
 - **Unit** — Use [AffixField](affix-field.md) for a short, fixed suffix. Include the unit in
   the visible label and hide the repeated suffix from assistive technology. Only the number
   is submitted (here `weight=1.75`). For a unitless count, place the input directly before
@@ -91,12 +74,15 @@ Load the base, `components/number-field.css` (includes AffixField, TextField and
 - **Limits** — Omit either bound if unnecessary. Use a positive `step` (default 1). Steps start
   at `min`, otherwise the HTML value attribute or zero. With `min="0"`, `max="10"` and
   `step="3"`, the last reachable value is 9. At 9, Increase is marked `aria-disabled="true"`
-  and Decrease returns to 6. Call `sync()` after changing values, limits, step or editability in script.
+  and Decrease returns to 6. In HTML call
+  `updateNumberField(input)` from the same module after changing values, limits, step or editability
+  in script, and `disconnect()` before removal.
 - **Editing** — Tab to the input and type or use Up and Down. Tab to the buttons and press
   Enter or Space. At a limit, the corresponding button stays focusable and stops stepping.
   Use `readonly` to allow copying or `disabled` to exclude the value from submission.
 - **Validation** — Allow clearing unless `required`. Keep out-of-range and off-step entries
-  editable. Explain corrections with a linked error and `aria-invalid`.
+  editable. Explain corrections with a linked error and `aria-invalid`. `input.validationMessage`
+  names the expected notation, or the limit or step in the language of the browser.
 - **Sizing** — Keep the buttons together so they wrap below the input in narrow spaces.
   Adjust `--s2g-control-height` on FormField to resize all three controls.
 

@@ -15,6 +15,9 @@ const reasons: Record<string, { handover: string; break: string }> = {
 
 function TimeRangeFieldDemo() {
   const picker = useTimePickerLanguage();
+  const { show } = picker;
+  const handover = show('22:30');
+  const night = `${show('23:00')}–${show('01:00')}`;
   const reason = reasons[picker.pickerLabels?.lang ?? 'en'];
   const [range, setRange] = useState(initial);
   const [overnight, setOvernight] = useState(true);
@@ -75,34 +78,36 @@ function TimeRangeFieldDemo() {
       </label>
       {picker.control}
       <span>
-        Try ending at 01:45 or 06:15 to preview the shift limits, even with duration hidden. Turn on
-        “Check the entire shift” and try 02:00 to see the first conflict.
+        Try ending at {show('01:45')} or {show('06:15')} to preview the shift limits, even with
+        duration hidden. Turn on “Check the entire shift” and try {show('02:00')} to see the first
+        conflict.
       </span>
       <ChoiceForm label="Time range mode" showAriaDisabled>
         {(readOnly, ariaDisabled) => (
           <TimeRangeField
+            lang={picker.lang}
             readOnly={readOnly}
             aria-disabled={ariaDisabled}
             pickerLabels={picker.pickerLabels}
             validationMessages={picker.validationMessages}
             disabledReason={(block) =>
-              block === '22:30' ? `22:30 · ${reason.handover}` : `23:00–01:00 · ${reason.break}`
+              block === '22:30' ? `${handover} · ${reason.handover}` : `${night} · ${reason.break}`
             }
             startPickerLabel={picker.startPickerLabel}
             endPickerLabel={picker.endPickerLabel}
             legend="Support shift"
             hint={
               checkInterior
-                ? 'Use 15-minute steps. Shifts must avoid 22:30 and the 23:00–01:00 break.'
-                : 'Use 15-minute steps. Shifts cannot start or end at 22:30 or during the 23:00–01:00 break.'
+                ? `Use 15-minute steps. Shifts must avoid ${handover} and the ${night} break.`
+                : `Use 15-minute steps. Shifts cannot start or end at ${handover} or during the ${night} break.`
             }
             clearLabel="Clear times"
             presets={presets}
             {...limits}
             checkInteriorTimes={checkInterior}
-            rangeConflict={(time, reason) => `First conflict · ${reason ?? time}`}
-            disabledTimeError={(time, reason) =>
-              `${reason ?? time}. Choose a shift that avoids this time.`
+            rangeConflict={(_, reason, shown) => `First conflict · ${reason ?? shown}`}
+            disabledTimeError={(_, reason, shown) =>
+              `${reason ?? shown}. Choose a shift that avoids this time.`
             }
             startName="from"
             endName="to"

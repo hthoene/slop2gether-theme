@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useId, useReducer, useRef } from 'react';
 import { connectPopover } from '@slop2gether/theme/components/popover.mjs';
 import {

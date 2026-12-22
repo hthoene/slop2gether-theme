@@ -1,5 +1,6 @@
 {
   "name": "EventSchedule",
+  "aliases": ["event list", "agenda"],
   "useWhen": "Compare programme sessions by date, start and end times, venue and event details.",
   "selector": ".s2g-event-schedule",
   "spec": "event-schedule.md"

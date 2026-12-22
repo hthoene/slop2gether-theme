@@ -1,7 +1,9 @@
+'use client';
+
 import { forwardRef, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
-import { useTexts } from './language.js';
+import { useLocale, useTexts } from './language.js';
 
 type Point = { x: number; y: number };
 export type PageCorners = readonly [Point, Point, Point, Point];
@@ -62,6 +64,11 @@ export const CornerPicker = forwardRef<HTMLDivElement, CornerPickerProps>(functi
   ref,
 ) {
   const names = useTexts('CornerPicker', cornerPickerTexts, labels);
+  const position = new Intl.NumberFormat(useLocale() ?? 'en', {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
   const [active, setActive] = useState(0);
   const [blocked, setBlocked] = useState<PageCorners>();
   const drag = useRef<{ id: number; x: number; y: number; start: Point } | null>(null);
@@ -151,7 +158,7 @@ export const CornerPicker = forwardRef<HTMLDivElement, CornerPickerProps>(functi
         <output>
           {names[corners[active]]}
           <span dir="ltr">
-            X {point.x.toFixed(1)}% · Y {point.y.toFixed(1)}%
+            X {position.format(point.x / 100)} · Y {position.format(point.y / 100)}
           </span>
         </output>
         <div dir="ltr">

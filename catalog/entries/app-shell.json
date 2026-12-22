@@ -1,0 +1,15 @@
+{
+  "name": "AppShell",
+  "aliases": [
+    "app layout",
+    "application frame",
+    "workspace",
+    "full screen",
+    "full height",
+    "viewport",
+    "dashboard"
+  ],
+  "useWhen": "Fill the window with a work app: header, side navigation, status bar and a view that scrolls on its own.",
+  "selector": ".s2g-app-shell",
+  "spec": "app-shell.md"
+}

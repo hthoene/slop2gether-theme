@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Button, DateRangeField, Switch } from '@slop2gether/react';
-import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
+import { Button, DateRangeField, Switch, useDateLimits } from '@slop2gether/react';
 import { useDatePickerLanguage } from './date-picker-language';
 import { useDatePickerWeeks } from './date-picker-weeks';
 import { ChoiceForm } from './choices';
@@ -43,7 +42,7 @@ function isWeekend(date: string) {
 }
 
 function DateRangeFieldDemo() {
-  const { german, control, options } = useDatePickerLanguage();
+  const { german, control, format, options } = useDatePickerLanguage();
   const weeks = useDatePickerWeeks();
   const [range, setRange] = useState({ start: '2027-06-11', end: '' });
   const [weekdaysOnly, setWeekdaysOnly] = useState(true);
@@ -54,7 +53,7 @@ function DateRangeFieldDemo() {
   const weekend = german ? 'Mit Wochenende' : 'Includes a weekend';
   const maxDaysReason = german ? 'Höchstens 7 Tage' : 'Maximum 7 days';
   const isDateDisabled = weekdaysOnly ? isWeekend : undefined;
-  const { error } = getDateLimits({ max }, isDateDisabled);
+  const { error } = useDateLimits({ max, isDateDisabled });
 
   const { weekendReason, disabledReason, ...labels } = german ? germanRange : englishRange;
   function disabledDateError(date: string, reason?: string, preview = false) {
@@ -70,9 +69,10 @@ function DateRangeFieldDemo() {
   const emptyHint = german
     ? 'Prüfe im Kalender des leeren Felds mit Maus oder Pfeiltasten die Dauer und ihre Grenzen.'
     : 'Hover or use arrow keys in the empty field’s calendar to check the day count and limits.';
+  const saturday = format.show('2027-06-12');
   const endpointHint = german
-    ? 'Gib 2027-06-12 in eines der Felder ein, um den Sperrgrund zu sehen.'
-    : 'Type 2027-06-12 in either field to see why it is unavailable.';
+    ? `Gib ${saturday} in eines der Felder ein, um den Sperrgrund zu sehen.`
+    : `Type ${saturday} in either field to see why it is unavailable.`;
   const interiorHint = german
     ? 'Bei Beginn am 11. Juni zeige auf den 14. Juni oder gehe mit den Pfeiltasten dorthin.'
     : 'With June 11 as the start, hover over or focus June 14 in the end calendar.';
@@ -185,7 +185,7 @@ function DateRangeFieldDemo() {
               isDateDisabled={isDateDisabled}
               checkInteriorDates={checkInterior}
               disabledReason={checkInterior ? weekendReason : disabledReason}
-              disabledDateError={disabledDateError}
+              disabledDateError={(date, reason) => disabledDateError(date, reason)}
               rangeConflict={(date, reason) => disabledDateError(date, reason, true)}
               presets={presets}
               startName="from"

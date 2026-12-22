@@ -6,13 +6,17 @@ import {
   localCalendarDate,
 } from './calendar.mjs';
 import { connectCalendarNavigation } from './calendar-navigation.mjs';
+import { isCalendarDate } from './field-format.mjs';
+import { connectNotation, findFieldFormat, replaceFieldValue } from './formatted-field.mjs';
 import { findLocale, findTexts } from './language.mjs';
 import { connectPopover } from './popover.mjs';
+
+export { isCalendarDate };
 
 export const dateFieldTexts = {
   pickerLabel: (field) => `Open calendar for ${field}`,
   closeLabel: 'Close calendar',
-  invalidFormat: 'Enter a valid date in YYYY-MM-DD format.',
+  invalidFormat: (format, example) => `Enter a valid date as ${format}, such as ${example}.`,
   min: (min) => `Choose a date on or after ${min}.`,
   max: (max) => `Choose a date on or before ${max}.`,
   step: (days, base) => `Choose a date in steps of ${days} days from ${base}.`,
@@ -21,14 +25,9 @@ export const dateFieldTexts = {
 
 const fieldRules = new WeakMap();
 
-export function isCalendarDate(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false;
-  const time = Date.parse(value);
-  return Number.isFinite(time) && new Date(time).toISOString().startsWith(value);
-}
-
 function dateConstraints(input, messages) {
   const texts = findTexts(input, 'DateField', dateFieldTexts);
+  const { label, example, show } = findFieldFormat('date', input);
   const min = isCalendarDate(input.min) ? input.min : undefined;
   const max = isCalendarDate(input.max) ? input.max : undefined;
   const base = min ?? (isCalendarDate(input.defaultValue) ? input.defaultValue : '1970-01-01');
@@ -36,17 +35,19 @@ function dateConstraints(input, messages) {
   function error(date) {
     if (!date) return '';
     if (!isCalendarDate(date)) {
-      return messages?.invalidFormat?.trim() || texts.invalidFormat;
+      const own = messages?.invalidFormat;
+      const message = typeof own === 'function' ? own(label, example) : own;
+      return message?.trim() || texts.invalidFormat(label, example);
     }
     if (min && date < min) {
-      return messages?.min?.(min)?.trim() || texts.min(min);
+      return messages?.min?.(min, show(min))?.trim() || texts.min(show(min));
     }
     if (max && date > max) {
-      return messages?.max?.(max)?.trim() || texts.max(max);
+      return messages?.max?.(max, show(max))?.trim() || texts.max(show(max));
     }
     const days = (Date.parse(date) - Date.parse(base)) / 86400000;
     if (step > 0 && days % step !== 0) {
-      return messages?.step?.(step, base)?.trim() || texts.step(step, base);
+      return messages?.step?.(step, base, show(base))?.trim() || texts.step(step, show(base));
     }
     return '';
   }
@@ -80,7 +81,7 @@ export function selectDate(input, date, panel) {
   if (getDateLimits(input).error(date)) return;
   panel?.hidePopover();
   if (input.value === date) return;
-  input.setRangeText(date, 0, input.value.length, 'end');
+  replaceFieldValue(input, date);
   const { Event } = input.ownerDocument.defaultView;
   input.dispatchEvent(new Event('input', { bubbles: true }));
   input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -120,13 +121,14 @@ function validRange(date, range, error) {
 }
 
 function rangeSummary(input, { start, end }) {
+  const { show } = findFieldFormat('date', input);
   const summary = input.ownerDocument.createElement('output');
   summary.dir = 'ltr';
   const current = input.ownerDocument.createElement('strong');
-  current.textContent = input.value;
+  current.textContent = show(input.value);
   if (start === end) summary.append(current);
-  else if (input.value === start) summary.append(current, ' – ', end);
-  else summary.append(start, ' – ', current);
+  else if (input.value === start) summary.append(current, ' – ', show(end));
+  else summary.append(show(start), ' – ', current);
   return summary;
 }
 
@@ -141,7 +143,7 @@ function showConflict(button, message) {
   };
 }
 
-function previewDetails(date, options, error, output) {
+function previewDetails(input, date, options, error) {
   const { getRangePreview, dayCount, rangeConflict, disabledReason, rangeLimitMessages } = options;
   const candidate = date && getRangePreview(date);
   if (!candidate) return {};
@@ -149,7 +151,8 @@ function previewDetails(date, options, error, output) {
   if (blocked) {
     if (!rangeConflict || error(date)) return {};
     const reason = disabledReason?.(blocked)?.trim() || undefined;
-    return { conflict: rangeConflict(blocked, reason).trim() };
+    const { show } = findFieldFormat('date', input);
+    return { conflict: rangeConflict(blocked, reason, show(blocked)).trim() };
   }
   const range = validRange(date, candidate, error);
   if (!range) return {};
@@ -157,12 +160,12 @@ function previewDetails(date, options, error, output) {
   const format =
     typeof dayCount === 'function'
       ? dayCount
-      : findTexts(output, 'Calendar', calendarTexts).dayCount;
+      : findTexts(input, 'Calendar', calendarTexts).dayCount;
   const days = dayCount ? calendarRangeDays(range) : undefined;
   return { range, count: days === undefined ? '' : format(days, true) };
 }
 
-function connectDayFeedback({ cells, reasons, preview }, options, error, output) {
+function connectDayFeedback(input, { cells, reasons, preview }, options, error, output) {
   const showConflicts = options.rangeConflict || options.rangeLimitMessages;
   let hovered;
   let focused;
@@ -171,7 +174,7 @@ function connectDayFeedback({ cells, reasons, preview }, options, error, output)
     for (const [day, hint] of reasons) hint.dataset.active = String(day === date);
     if (!preview) return;
     clearConflict?.();
-    const { range, count, conflict } = previewDetails(date, options, error, output);
+    const { range, count, conflict } = previewDetails(input, date, options, error);
     if (output) output.textContent = conflict || count || '';
     clearConflict = conflict
       ? showConflict(cells.get(date).firstElementChild, conflict)
@@ -353,7 +356,8 @@ function renderCalendar(input, panel, calendarOptions = {}) {
       hints.append(...reasons.values());
       table.after(hints);
     }
-    if (grid.preview || reasons.size) connectDayFeedback(grid, calendarOptions, error, output);
+    if (grid.preview || reasons.size)
+      connectDayFeedback(input, grid, calendarOptions, error, output);
     if (events?.childElementCount) {
       events.ariaLabel = month.label;
       events.tabIndex = 0;
@@ -424,13 +428,14 @@ export function connectDateField(input, pickerLabel, isDateDisabled, calendarOpt
       return calendarOptions?.disabledReason;
     },
   });
+  const disconnectNotation = connectNotation('date', input);
   const { trigger, panel } = createPicker(input, pickerLabel, calendarOptions?.closeLabel);
   const form = input.form;
   function validate() {
     validateDateField(input);
   }
   function reset() {
-    input.ownerDocument.defaultView.queueMicrotask(validate);
+    input.ownerDocument.defaultView.setTimeout(validate);
   }
   function open(event) {
     if (event.newState !== 'open') return;
@@ -465,6 +470,7 @@ export function connectDateField(input, pickerLabel, isDateDisabled, calendarOpt
     fieldRules.delete(input);
     trigger.remove();
     panel.remove();
+    disconnectNotation?.();
     input.setCustomValidity('');
   };
 }

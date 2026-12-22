@@ -4,7 +4,7 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
 `components/date-range-field.css`, which includes DateField, FormGroup, FormField, Stack and Button styles.
 
 ```html
-<div data-s2g-theme="daylight">
+<div data-s2g-theme="daylight" lang="en-US">
   <fieldset class="s2g-form-group s2g-date-range-field">
     <legend>Reporting period</legend>
     <div class="s2g-form-field-hint">A bar marks the team meeting.</div>
@@ -17,7 +17,6 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
             id="from"
             name="from"
             autocomplete="off"
-            placeholder="YYYY-MM-DD"
             value="2027-06-11"
           />
         </div>
@@ -30,7 +29,6 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
             id="to"
             name="to"
             autocomplete="off"
-            placeholder="YYYY-MM-DD"
             value="2027-06-18"
           />
         </div>
@@ -97,6 +95,8 @@ Use two [DateField](date-field.md) inputs for an inclusive calendar range. Load 
   Incomplete or invalid ranges leave only the current field’s valid date selected.
   In HTML pass the same `getRange` callback to both fields and return `undefined` when
   custom range rules fail. React applies the range rules automatically.
+- Both inputs show and read dates in the notation of the language and report `YYYY-MM-DD`. Set
+  `format` or `dateFormat` on `LanguageProvider` for your own. See [Date format](date-field.md#date-format).
 - Set `lang` on DateRangeField for both inputs and calendars. Use `startPickerLabel` and
   `endPickerLabel` to distinguish the opening buttons and dialogs, and `closeLabel` for both
   close buttons. Changing language keeps both drafts. In HTML set `lang` on each input and
@@ -215,13 +215,13 @@ disables the Friday–Monday preset in the weekend example. A range typed or pic
 an unavailable day stays editable and blocks submission. The check stops at the first
 unavailable day. Use a fast predicate and consider `maxDays` for long periods.
 
-Pass a fixed string to `disabledDateError` or use `disabledDateError={(date, reason) => ...}`
+Pass a fixed string to `disabledDateError` or use `disabledDateError={(date, reason, shown) => ...}`
 to explain the first unavailable day between valid endpoints. The callback receives the
-`YYYY-MM-DD` date and the trimmed `disabledReason(date)`, or `undefined` for a missing or
-blank reason. A blank callback result uses the default range error.
+`YYYY-MM-DD` date, the trimmed `disabledReason(date)`, or `undefined` for a missing or
+blank reason, and the date as shown in the fields. A blank callback result uses the default range error.
 The end field references the message for assistive technology.
 
-With `checkInteriorDates`, pass `rangeConflict(date, reason)` to explain a blocked range
+With `checkInteriorDates`, pass `rangeConflict(date, reason, shown)` to explain a blocked range
 on hover or keyboard focus in the empty field’s calendar. Both directions use the first
 unavailable day from the start, after checking order, length and endpoints. You can reuse
 the same formatter as `disabledDateError`. A blank result hides the hint. The hint works

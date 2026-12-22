@@ -1,3 +1,5 @@
+'use client';
+
 import { cloneElement, forwardRef, type ReactElement, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { useFieldMessages } from './field-messages.js';

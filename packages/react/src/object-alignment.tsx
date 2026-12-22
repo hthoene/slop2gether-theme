@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { classes } from './control.js';
 import { Toolbar, type ToolbarProps } from './toolbar.js';

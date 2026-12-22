@@ -1,3 +1,5 @@
+'use client';
+
 import { useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { AffixField } from './affix-field.js';
 import { Button } from './button.js';

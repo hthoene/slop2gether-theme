@@ -1,3 +1,5 @@
+'use client';
+
 import { EditorState, Plugin } from 'prosemirror-state';
 import { Decoration, DecorationSet, EditorView } from 'prosemirror-view';
 import {
@@ -28,7 +30,9 @@ import { listsFromPaste } from './rich-text-paste.js';
 import { highlightPlugin, refreshHighlights, type RichTextHighlight } from './rich-text-ranges.js';
 import { completeHref, formatRichText, parseRichText, schema } from './rich-text-schema.js';
 import { Toolbar, type ToolbarGroup } from './toolbar.js';
+import { keyboardShortcutTexts } from './keyboard-shortcut.js';
 import { useTexts } from './language.js';
+import { keyCap, type KeyLabels } from './shortcut-hint.js';
 
 export { richTextToText } from './rich-text-ranges.js';
 export type { RichTextRange, RichTextHighlight } from './rich-text-ranges.js';
@@ -117,11 +121,13 @@ type EditorOptions = Pick<
   bar: RefObject<HTMLDivElement | null>;
 };
 
-function shortcutText(action: RichTextAction, apple: boolean) {
+function shortcutText(action: RichTextAction, apple: boolean, keyCaps: KeyLabels) {
   const keys = shortcuts[action]
     .split('-')
     .map((key) => (key.length === 1 ? key.toUpperCase() : key));
-  if (!apple) return keys.join('+').replace('Mod', 'Ctrl');
+  if (!apple) {
+    return keys.map((key) => keyCap(key === 'Mod' ? 'Ctrl' : key, keyCaps)).join('+');
+  }
   const symbols: Record<string, string> = { Mod: '⌘', Alt: '⌥', Shift: '⇧' };
   return keys.map((key) => symbols[key] ?? key).join('');
 }
@@ -282,6 +288,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
     ref,
   ) {
     const text = useTexts('RichTextEditor', richTextEditorTexts, labels);
+    const { keyCaps } = useTexts('KeyboardShortcut', keyboardShortcutTexts);
     const root = useRef<HTMLDivElement>(null);
     const bar = useRef<HTMLDivElement>(null);
     const view = useRef<EditorView>(null);
@@ -313,7 +320,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
       return {
         id: action,
         label: text[action],
-        shortcut: shortcutText(action, apple),
+        shortcut: shortcutText(action, apple, keyCaps),
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d={icons[action]} />

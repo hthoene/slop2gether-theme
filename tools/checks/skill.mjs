@@ -106,7 +106,7 @@ function run(path, command, local) {
 }
 
 function entryCommands() {
-  const installed = section(guide, '## Start here', '## Use Studio');
+  const installed = section(guide, '## Start here', '## Use another language');
   const checkout = section('AGENTS.md', '## Use the theme', '### Studio guidelines');
   const commands = [];
   for (const [command, bin, args] of installed.matchAll(/^npm exec --offline -- (\S+) (.+)$/gm)) {

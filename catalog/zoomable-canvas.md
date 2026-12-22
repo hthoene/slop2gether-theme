@@ -84,10 +84,14 @@ export function RailProof() {
 ## Tools in the artwork
 
 Set `artworkGestures` when people draw or select in the artwork, for example with
-[PathEditor](path-editor.md). Clicks and drags with one pointer then belong to the artwork,
+[PathEditor](path-editor.md) or [DrawingSurface](drawing-surface.md). Clicks and drags with one pointer then belong to the artwork,
 which may extend past its edges. Pan with two fingers, the middle mouse button, a drag with
 Space held or the arrow keys. Pinch, the wheel and the zoom buttons work as before. Tools
 cancel their own gesture on `lostpointercapture`, which arrives when a second finger lands.
+
+Mark an element inside with `data-fingers-move` while even one finger should move the view, for
+example next to a pen. Set `floatingControls` to lay Fit and the zoom buttons over the lower right
+corner, so the artwork gets the whole area. The 100% button and the document name are left out then.
 
 ## Optional rulers and guides
 

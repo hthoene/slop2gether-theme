@@ -1,3 +1,5 @@
+'use client';
+
 export type DayViewEvent = {
   id: string;
   title: string;

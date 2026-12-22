@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { useHeldFocus } from './held-focus.js';

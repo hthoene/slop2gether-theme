@@ -1,3 +1,5 @@
+'use client';
+
 import { FieldActions } from './field-actions.js';
 
 type RangeValue = { start: string; end: string };

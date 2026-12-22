@@ -66,4 +66,5 @@ a dedicated close button. Keep draft state above any view that unmounts.
 - The panel follows the trigger on scroll and resize. It can open above, shift inward near an
   edge and scroll internally on short screens. Add `data-s2g-popover-anchor` to an ancestor
   to open above or below the whole group while staying aligned with the button. This keeps
-  wrapped [breadcrumbs](breadcrumbs.md) visible when space permits.
+  wrapped [breadcrumbs](breadcrumbs.md) visible when space permits. Add `data-s2g-popover-side`
+  to a vertical bar instead to open beside it.

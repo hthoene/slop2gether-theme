@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { useNumbers, useTexts } from './language.js';

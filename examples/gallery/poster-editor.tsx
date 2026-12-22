@@ -640,9 +640,11 @@ export function PosterEditor() {
         }
         .poster-view {--s2g-zoomable-canvas-height: clamp(20rem, 70vw, 36rem);}
         .poster-view .s2g-zoomable-canvas-artwork {overflow: visible;}
-        .poster-workspace:has(.s2g-property-inspector:focus-within)
-          :is(.s2g-selection-frame, [data-selection]) {
-          visibility: hidden;
+        .poster-workspace:has(.s2g-property-inspector:focus-within) {
+          --poster-selection: hidden;
+        }
+        .poster-workspace :is(.s2g-selection-frame, [data-selection]) {
+          visibility: var(--poster-selection, inherit);
         }
         .poster-dimensions {
           display: flex;

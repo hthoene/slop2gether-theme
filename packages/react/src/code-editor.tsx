@@ -1,3 +1,5 @@
+'use client';
+
 import type { Extension } from '@codemirror/state';
 import {
   forwardRef,

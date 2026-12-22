@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useId, useRef, type ChangeEvent, type KeyboardEvent } from 'react';
 import { Button } from './button.js';
 import type { CharacterCountProps } from './character-count.js';

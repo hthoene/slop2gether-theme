@@ -161,34 +161,38 @@
     border-radius: var(--s2g-radius-xs);
   }
 
+  /*
+   * Only the element with :has() depends on it here. Styling the children from there would make
+   * Chrome check everything inside both panels after each change.
+   */
   &:has(> [aria-orientation='horizontal'], > .s2g-panel-divider > [aria-orientation='horizontal']) {
     flex-direction: column;
     block-size: var(--s2g-panels-stacked-height, 23rem);
+  }
 
-    & > .s2g-panel-divider {
-      flex-direction: row;
+  & > .s2g-panel-divider:has(> [aria-orientation='horizontal']) {
+    flex-direction: row;
 
-      & > [aria-expanded='false'] > .s2g-panel-error {
-        inset-block-start: 0;
-        inset-inline-end: calc(-1 * var(--s2g-space-2));
-      }
+    & > [aria-expanded='false'] > .s2g-panel-error {
+      inset-block-start: 0;
+      inset-inline-end: calc(-1 * var(--s2g-space-2));
+    }
+  }
+
+  & > [role='separator'][aria-orientation='horizontal'],
+  & > .s2g-panel-divider > [role='separator'][aria-orientation='horizontal'] {
+    &:not([aria-disabled='true']) {
+      cursor: row-resize;
     }
 
-    & > [role='separator'],
-    & > .s2g-panel-divider > [role='separator'] {
-      &:not([aria-disabled='true']) {
-        cursor: row-resize;
-      }
+    &::before {
+      inline-size: 100%;
+      block-size: var(--s2g-border-width);
+    }
 
-      &::before {
-        inline-size: 100%;
-        block-size: var(--s2g-border-width);
-      }
-
-      &::after {
-        inline-size: var(--s2g-space-8);
-        block-size: var(--s2g-space-1);
-      }
+    &::after {
+      inline-size: var(--s2g-space-8);
+      block-size: var(--s2g-space-1);
     }
   }
 }

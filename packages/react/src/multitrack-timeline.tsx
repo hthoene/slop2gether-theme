@@ -1,8 +1,10 @@
+'use client';
+
 import { forwardRef, Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ClipMenus, useClipMove } from './timeline-reorder.js';
 import { classes, type ControlProps } from './control.js';
 import { useHeldFocus } from './held-focus.js';
-import { useTexts } from './language.js';
+import { useNumbers, useTexts } from './language.js';
 
 export type TimelineClip = {
   id: string;
@@ -136,6 +138,7 @@ function ZoomControls({
   names: typeof multitrackTimelineTexts;
   formatTime: (value: number) => string;
 }) {
+  const { number } = useNumbers();
   const fit = size === duration;
   const style: ControlProps<'input'>['style'] = {
     '--s2g-timeline-window': (100 * size) / duration + '%',
@@ -158,7 +161,7 @@ function ZoomControls({
           <path d="M2 8h12" />
         </svg>
       </ZoomButton>
-      <span>{Number((duration / size).toFixed(1))}×</span>
+      <span>{number(Number((duration / size).toFixed(1)))}×</span>
       <ZoomButton
         aria-label={names.zoomIn}
         disabled={size <= minimum}

@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, type PointerEvent, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';

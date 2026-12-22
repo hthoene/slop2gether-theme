@@ -45,7 +45,6 @@ The stylesheet includes [Button](button.md), [FormGroup](form-group.md) and
           lang="en-GB"
           min="2027-07-13"
           value="2027-07-27"
-          placeholder="YYYY-MM-DD"
           autocomplete="off"
           required
         />

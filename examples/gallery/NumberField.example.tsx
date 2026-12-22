@@ -1,14 +1,25 @@
 import { useState } from 'react';
-import { FormField, NumberField, Switch } from '@slop2gether/react';
+import { FormField, NumberField, SegmentedControl, Switch } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 function NumberFieldDemo() {
   const [locked, setLocked] = useState(false);
   const [countInvalid, setCountInvalid] = useState(false);
-  const [weightInvalid, setWeightInvalid] = useState(false);
+  const [weightError, setWeightError] = useState('');
+  const [lang, setLang] = useState('en-US');
+  const { format } = new Intl.NumberFormat(lang);
 
   return (
     <div className="field-demo">
+      <SegmentedControl
+        label="Number format"
+        value={lang}
+        onValueChange={setLang}
+        items={[
+          { value: 'en-US', label: `English · ${new Intl.NumberFormat('en-US').format(1.75)}` },
+          { value: 'de', label: `Deutsch · ${new Intl.NumberFormat('de').format(1.75)}` },
+        ]}
+      />
       <FormField
         label="Parcels"
         hint="0–10 parcels in batches of 3. The last step is 9."
@@ -28,12 +39,13 @@ function NumberFieldDemo() {
       </FormField>
       <FormField
         label="Weight per parcel (kg)"
-        hint="0.25–20 kg in 0.25 kg steps"
-        error={weightInvalid ? 'Use quarter kilos within the range.' : null}
+        hint={`${format(0.25)}–20 kg in ${format(0.25)} kg steps`}
+        error={weightError}
       >
         <NumberField
           aria-disabled={locked}
           name="weight"
+          lang={lang}
           unit="kg"
           min={0.25}
           max={20}
@@ -41,7 +53,7 @@ function NumberFieldDemo() {
           defaultValue={1.75}
           decreaseLabel="Decrease weight"
           increaseLabel="Increase weight"
-          onChange={(event) => setWeightInvalid(!event.currentTarget.validity.valid)}
+          onChange={(event) => setWeightError(event.currentTarget.validationMessage)}
         />
       </FormField>
       <label className="row">

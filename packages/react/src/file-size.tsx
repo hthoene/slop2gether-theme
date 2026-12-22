@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef } from 'react';
 import { formatFileSize } from '@slop2gether/theme/components/file-size.mjs';
 import { classes, type ControlProps } from './control.js';

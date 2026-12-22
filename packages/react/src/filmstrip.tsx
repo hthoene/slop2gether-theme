@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { bindFilmstrip } from '@slop2gether/theme/components/filmstrip.mjs';
 import { classes, type ControlProps } from './control.js';

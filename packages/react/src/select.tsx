@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import { connectSelect } from '@slop2gether/theme/components/select.mjs';
 import { classes, type ControlProps } from './control.js';

@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useId, type MouseEvent } from 'react';
 import { classes, lockedLinkProps, type ControlProps } from './control.js';
 import { normalizeFieldErrors, type FieldErrors } from './field-messages.js';

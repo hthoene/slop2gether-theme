@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { observeExpandableText } from '@slop2gether/theme/components/expandable-text.mjs';
 import { classes, type ControlProps } from './control.js';

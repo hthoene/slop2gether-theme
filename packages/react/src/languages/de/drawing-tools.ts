@@ -1,0 +1,41 @@
+import type { ComponentTexts } from '../../component-texts.js';
+
+export const DrawingTools: ComponentTexts['DrawingTools'] = {
+  label: 'Zeichenwerkzeuge',
+  tools: 'Werkzeug',
+  pencil: 'Bleistift',
+  ink: 'Tuschestift',
+  wash: 'Lavierung',
+  eraser: 'Radierer',
+  history: 'Verlauf',
+  undo: 'Rückgängig',
+  redo: 'Wiederholen',
+  options: (tool) => `Farbe und Größe: ${tool}`,
+  eraserOptions: 'Größe des Radierers',
+  colors: 'Farbe',
+  otherColor: 'Andere Farbe',
+  size: 'Größe',
+  opacity: 'Deckkraft',
+  shapes: 'Zeichnen als',
+  free: 'Freihand',
+  line: 'Gerade Linie',
+  rectangle: 'Rechteck',
+  ellipse: 'Ellipse',
+  shapeHint:
+    'Oder freihändig zeichnen und am Ende stillhalten, um eine Linie, ein Rechteck oder eine ' +
+    'Ellipse zu begradigen.',
+  palette: {
+    graphite: 'Graphit',
+    ink: 'Schwarz',
+    sepia: 'Sepia',
+    ochre: 'Ocker',
+    brick: 'Ziegelrot',
+    plum: 'Pflaume',
+    navy: 'Marineblau',
+    water: 'Wasserblau',
+    leaf: 'Blattgrün',
+    moss: 'Moosgrün',
+    stone: 'Steingrau',
+    white: 'Weiß',
+  },
+};

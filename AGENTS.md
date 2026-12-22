@@ -83,7 +83,7 @@ with matching `@types/react` for TypeScript.
 npm install /path/to/checkout/slop2gether-theme-0.1.0.tgz /path/to/checkout/slop2gether-react-0.1.0.tgz
 ```
 
-In the consuming project, [search the installed theme offline](packages/theme/README.md).
+In the consuming project, [search the installed theme offline](packages/theme/README.md#start-here).
 Use `--list` for the full catalog and `--spec` to read one entry.
 Only gallery examples link back to GitHub.
 
@@ -100,7 +100,7 @@ npm exec --offline -- s2g-find-token border control
 npm exec --offline -- s2g-find-token --component Card
 ```
 
-For [structured results](packages/theme/README.md), pass `--json` after the command name in
+For [structured results](packages/theme/SEARCH.md), pass `--json` after the command name in
 either project. In this repository, use `node tools/find-component.mjs --json choose several`
 or `node tools/find-token.mjs --json border control`.
 
@@ -194,13 +194,19 @@ additional classes or `style={{ '--s2g-card-padding': '1.25rem' }}` on a Card fo
   The skill holds lasting design methods and points to these sources. Describe a component's
   purpose in `useWhen` and add common synonyms as `aliases` in its catalog entry.
 - Keep the CSS framework independent and use the same token names in both modes.
+- Where `:has()` sits on a component that holds other content, such as panels or tabs, let it style
+  only that component. Styling its children from there makes Chrome check everything inside again
+  after each change. Select the children through their own attributes or siblings.
 - Update the matching spec and catalog entry with any public markup or behavior change. Keep
   examples self-contained and preserve native keyboard interactions and accessible names.
 - Keep built-in English texts in an exported `<component>Texts` object in the component's module and
   read it with `useTexts`. Pass counts and names to functions such as `(count) => string` so that
   other languages can choose plural forms and word order. Take the locale from `useLocale` and
   format numbers with `useNumbers`. ESLint reports fixed English texts and locales. Choose
-  **Test language** in the gallery to check longer texts on wide and narrow screens.
+  **German** and **Test language** in the gallery to check longer texts on wide and narrow screens.
+- Add German for every new text in `packages/react/src/languages/de/<component>.ts`, and for scripts in
+  `packages/theme/languages/de.mjs`. The quick check fails without it. Follow the rules and word list
+  in [Translations](packages/react/src/languages/README.md).
 - Use Node 24 and npm. Format with Prettier defaults plus single quotes and a print width of 100
   (two-space indentation). With the root lockfile and scripts present, run `npm ci --ignore-scripts`
   and `npm run check:quick` from the repository root.

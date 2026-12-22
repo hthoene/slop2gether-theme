@@ -1,3 +1,5 @@
+'use client';
+
 import { useId, type AriaAttributes } from 'react';
 
 export type FieldErrors = string | readonly string[] | null;

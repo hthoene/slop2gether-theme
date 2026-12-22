@@ -7,18 +7,25 @@ export type KeyCombination = readonly string[];
 export type Shortcut = KeyCombination | readonly KeyCombination[];
 const separatorTexts = { plus: 'plus', then: 'then' };
 
+export type KeyLabels = Readonly<Record<string, string>>;
+
 export type ShortcutLabels = {
   plus?: string;
   then?: string;
-  keyNames?: Readonly<Record<string, string>>;
+  keyCaps?: KeyLabels;
+  keyNames?: KeyLabels;
 };
 
 function isCombination(shortcut: Shortcut): shortcut is KeyCombination {
   return typeof shortcut[0] === 'string';
 }
 
-export function spokenKey(key: string, names: ShortcutLabels['keyNames']) {
-  return names && Object.hasOwn(names, key) ? names[key].trim() || key : key;
+export function keyCap(key: string, caps?: KeyLabels) {
+  return caps && Object.hasOwn(caps, key) ? caps[key].trim() || key : key;
+}
+
+export function spokenKey(key: string, names?: KeyLabels, caps?: KeyLabels) {
+  return keyCap(key, names && Object.hasOwn(names, key) ? names : caps);
 }
 
 export function shortcutSteps(shortcut: Shortcut) {
@@ -32,7 +39,7 @@ function shortcutTerms(
 ) {
   const steps = shortcutSteps(shortcut).filter((step) => step.length);
   const terms = new Set<string>();
-  const names = labels?.keyNames;
+  const { keyCaps, keyNames } = labels ?? {};
   const separators = { ...separatorTexts, ...labels };
   function add(text: string) {
     for (const word of text.toLowerCase().split(/\s+/)) terms.add(word);
@@ -44,8 +51,9 @@ function shortcutTerms(
       add('+');
       add(separators.plus);
     }
-    const spoken = step.map((key) => spokenKey(key, names));
-    for (const keys of [step, spoken]) {
+    const shown = step.map((key) => keyCap(key, keyCaps));
+    const spoken = step.map((key) => spokenKey(key, keyNames, keyCaps));
+    for (const keys of [step, shown, spoken]) {
       add(keys.join(' '));
       add(keys.join('+'));
     }
