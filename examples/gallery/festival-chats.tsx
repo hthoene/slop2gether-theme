@@ -2,8 +2,10 @@ import {
   Avatar,
   type HistoryMessage,
   type MessageDraft,
+  type MessageReaction,
   type MobileSearchResult,
 } from '@slop2gether/react';
+import { applause, heart, thumbsUp } from './chat-reactions';
 import { chatReply } from './chat-reply';
 
 type Post = HistoryMessage & { time: string; text: string };
@@ -23,14 +25,15 @@ function chat(
   id: string,
   name: string,
   unread: number,
-  lines: [string, string, string][],
+  lines: [string, string, string, MessageReaction[]?][],
   members?: string[],
 ): Chat {
-  const posts = lines.map(([time, sender, content], index) => ({
+  const posts = lines.map(([time, sender, content, reactions], index) => ({
     id: String(index),
     sender,
     time,
     content,
+    reactions,
     outgoing: sender === 'You',
     text: content,
   }));
@@ -51,8 +54,13 @@ export const festivalChats = [
       ['17:54', 'Kit', 'Last case is off the ferry.'],
       ['17:55', 'You', 'Let’s run the horn check before doors.'],
       ['18:01', 'Kit', 'Line three is humming. Can we swap it?'],
-      ['18:04', 'Mara', 'There’s a spare cable under the piano.'],
-      ['18:07', 'Kit', 'That fixed it. Ready for the horns.'],
+      [
+        '18:04',
+        'Mara',
+        'There’s a spare cable under the piano.',
+        [{ ...thumbsUp, count: 2, selected: true }],
+      ],
+      ['18:07', 'Kit', 'That fixed it. Ready for the horns.', [{ ...applause, count: 1 }]],
       ['18:10', 'Kit', 'One more stand for the solo?'],
       ['18:11', 'Mara', 'I’ve got one. Where does it go?'],
       ['18:12', 'Kit', 'Can you send the stage plot?'],
@@ -65,7 +73,7 @@ export const festivalChats = [
     ['17:36', 'You', 'Towpath, next to the lock.'],
     ['17:56', 'Inez', 'I’ll meet them there.'],
     ['18:02', 'You', 'Did they find you?'],
-    ['18:08', 'Inez', 'Yes! All four are backstage.'],
+    ['18:08', 'Inez', 'Yes! All four are backstage.', [{ ...heart, count: 1, selected: true }]],
   ]),
   chat(
     'radio',
