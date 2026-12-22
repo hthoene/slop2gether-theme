@@ -1,0 +1,18 @@
+@import './action-menu.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-context-menu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s2g-space-2);
+  overflow-wrap: anywhere;
+
+  & > .s2g-action-menu > .s2g-button[aria-expanded='true'] > svg {
+    transform: none;
+  }
+
+  &:focus-visible {
+    outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+    outline-offset: var(--s2g-focus-offset);
+  }
+}

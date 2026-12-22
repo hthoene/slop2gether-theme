@@ -1,0 +1,6 @@
+{
+  "name": "ContextMenu",
+  "useWhen": "Open commands for one object with a right-click, the keyboard or a visible touch button.",
+  "selector": ".s2g-context-menu",
+  "spec": "context-menu.md"
+}
