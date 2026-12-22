@@ -41,6 +41,7 @@
     --_s2g-row: var(--s2g-night-height, 3.5rem);
     --_s2g-heading: 25rem;
     --_s2g-inset: var(--s2g-space-2);
+    --_s2g-ground: var(--s2g-night-availability-background, var(--s2g-page));
     /* The slant takes this share of the first and last day. */
     --_s2g-slant: calc(var(--_s2g-night) * 0.44);
 
@@ -49,6 +50,7 @@
     overscroll-behavior-x: contain;
     scroll-padding-inline-start: var(--_s2g-heading);
     border-block: var(--s2g-border-width) solid var(--s2g-border-strong);
+    background: var(--_s2g-ground);
   }
 
   & [role='row'] {
@@ -62,7 +64,7 @@
       z-index: 3;
       inset-block-start: 0;
       border: 0;
-      background: var(--s2g-page);
+      background: var(--_s2g-ground);
     }
   }
 
@@ -83,7 +85,7 @@
     box-sizing: border-box;
     inline-size: var(--_s2g-heading);
     padding-inline-end: var(--s2g-space-4);
-    background: var(--s2g-page);
+    background: var(--_s2g-ground);
   }
 
   & [data-heading] {

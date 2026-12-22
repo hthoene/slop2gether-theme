@@ -67,6 +67,7 @@ function NightAvailabilityDemo() {
         value={value}
         onValueChange={setValue}
         formatPrice={formats[currency]}
+        style={{ '--s2g-night-availability-background': 'var(--s2g-surface)' }}
       />
     </div>
   );

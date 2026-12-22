@@ -120,4 +120,5 @@ arrival that has no departure yet. Totals and nearest dates are buttons in each 
 
 Below 44rem, names and totals move above their nights and one week of every unit fits side by side.
 Set `--s2g-night-width` for longer prices (default `3.125rem`), `--s2g-night-height` for the rows and
-`--s2g-night-availability-max-height` to scroll many units under a fixed row of dates.
+`--s2g-night-availability-max-height` to scroll many units under a fixed row of dates. On a card, set
+`--s2g-night-availability-background` to its surface, so fixed names match it.
