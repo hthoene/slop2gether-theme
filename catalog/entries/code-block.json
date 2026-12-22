@@ -1,7 +1,7 @@
 {
   "name": "CodeBlock",
-  "aliases": ["code snippet"],
-  "useWhen": "Show and copy code or commands. Expand a preview, count hidden matching lines, number lines, highlight matches or ranges, wrap or scroll. Lock the controls while keeping code scrollable.",
+  "aliases": ["code snippet", "colored code", "static syntax highlighting"],
+  "useWhen": "Show and copy code or commands, with syntax colors for common languages. Expand a preview, count hidden matching lines, number lines, highlight matches or ranges, wrap or scroll. Lock the controls while keeping code scrollable.",
   "selector": ".s2g-code-block",
   "spec": "code-block.md"
 }

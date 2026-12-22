@@ -2,7 +2,8 @@
 
 Show selectable code or commands with a short caption such as a filename or shell name.
 Load the base and `components/code-block.css`, which includes [Checkbox](checkbox.md),
-[CopyButton](copy-button.md) and [Highlight](highlight.md).
+[CopyButton](copy-button.md) and [Highlight](highlight.md). Use [CodeEditor](code-editor.md) to edit
+code. Both share the same optional [syntax colors](#syntax-colors).
 
 ```html
 <div data-s2g-theme="keynote">
@@ -17,8 +18,8 @@ Load the base and `components/code-block.css`, which includes [Checkbox](checkbo
       role="group"
       aria-labelledby="styles-label"
       dir="ltr"
-    ><code id="styles" style="--s2g-code-start: 98; --s2g-code-digits: 3"><span data-line>.workshop-card {
-</span><mark data-line>  --s2g-card-padding: 1rem;
+    ><code id="styles" style="--s2g-code-start: 98; --s2g-code-digits: 3"><span data-line>.<span class="s2g-syntax-type">workshop-card</span> {
+</span><mark data-line>  --s2g-card-padding: <span class="s2g-syntax-number">1rem</span>;
 </mark><span data-line>}</span></code></pre>
     <span class="s2g-copy-button">
       <button class="s2g-button" type="button" aria-describedby="styles-result">Copy CSS</button>
@@ -69,6 +70,50 @@ Load the base and `components/code-block.css`, which includes [Checkbox](checkbo
   Cancel activation in your handlers, including the checkbox's default click action. Preserve
   the current preview and wrapping. Keep the controls focusable and the code selectable and
   scrollable.
+
+## Syntax colors
+
+Colors are optional. Set `language` in React to `javascript`, `jsx`, `typescript`, `tsx`, `css`,
+`html`, `json`, `markdown` or `yaml`, or to a file extension such as `ts`, `js`, `md` or `yml`. Any
+other name keeps the code plain, so the language of a Markdown code fence can be passed as it is.
+
+The code is readable at once. The grammar of its language loads when the block comes near the screen
+and colors the text in place. Pages without `language` load nothing, and the editor never loads.
+Text over 100,000 characters stays plain unless you pass `syntax`.
+
+Read the colors ahead of time on a server or in a build to send them with the page. `syntax` is plain
+data that can be stored as JSON. Nothing more loads in the browser, and the colors also print when
+nobody has scrolled to the block.
+
+```tsx
+import { CodeBlock } from '@slop2gether/react/code-block';
+import { loadSyntax } from '@slop2gether/theme/components/code-syntax.mjs';
+
+const colorCss = await loadSyntax('css');
+
+export function Styles({ css }: { css: string }) {
+  return <CodeBlock label="styles.css" text={css} syntax={colorCss(css)} />;
+}
+```
+
+For plain HTML, `renderCode` returns the finished `code` element with escaped text. Put it into the
+`pre` of the example above. Run it in a build or on a server, or bundle it for the browser. Its
+options match the React props, so numbers and highlighted lines are included.
+
+```js
+import { renderCode } from '@slop2gether/theme/components/code-syntax.mjs';
+
+const css = '.workshop-card {\n  --s2g-card-padding: 1rem;\n}';
+const code = await renderCode(css, 'css', {
+  lineNumbers: true,
+  startLine: 98,
+  highlightLines: [99, [101, 103]],
+});
+```
+
+To color other code, load `components/code-syntax.css` and use the same classes. They follow the
+[syntax variables](code-editor.md#colors) of the theme. On highlighted lines every color keeps a
+contrast of at least 4.5:1. Search matches and selected text use a single text color.
 
 ## React
 

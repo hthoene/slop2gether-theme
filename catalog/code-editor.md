@@ -93,8 +93,9 @@ export function Watering() {
 
 Seven theme variables color the syntax in both modes: `--s2g-syntax-keyword`, `-string`, `-number`,
 `-comment`, `-property`, `-type` and `-punctuation`. They keep a contrast of at least 4.5:1 on page
-and surface backgrounds and do not follow `--s2g-accent`. Use the same variables wherever else code
-is colored.
+and surface backgrounds, also on selected text and the current line, and do not follow
+`--s2g-accent`. Search matches use the text color. [CodeBlock](code-block.md#syntax-colors) shows the
+same colors without the editor.
 
 ### Keyboard
 

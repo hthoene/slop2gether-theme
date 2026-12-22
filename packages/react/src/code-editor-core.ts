@@ -65,7 +65,7 @@ import {
   tooltips,
   type Command,
 } from '@codemirror/view';
-import { tagHighlighter, tags } from '@lezer/highlight';
+import { syntaxHighlighter } from '@slop2gether/theme/components/code-syntax.mjs';
 import type {
   CodeCompletion,
   CodeEditorCommand,
@@ -104,22 +104,6 @@ export type CodeViewOptions = Pick<
   onChange: (value: string) => void;
   onSearch: (open: boolean) => void;
 };
-
-const syntax = tagHighlighter([
-  { tag: [tags.keyword, tags.modifier, tags.operatorKeyword], class: 's2g-syntax-keyword' },
-  { tag: [tags.self, tags.null, tags.bool, tags.atom], class: 's2g-syntax-keyword' },
-  { tag: [tags.string, tags.regexp, tags.special(tags.string)], class: 's2g-syntax-string' },
-  { tag: [tags.number, tags.unit, tags.color], class: 's2g-syntax-number' },
-  { tag: [tags.comment, tags.meta], class: 's2g-syntax-comment' },
-  { tag: [tags.propertyName, tags.attributeName], class: 's2g-syntax-property' },
-  { tag: [tags.typeName, tags.className, tags.tagName], class: 's2g-syntax-type' },
-  { tag: tags.punctuation, class: 's2g-syntax-punctuation' },
-  { tag: tags.heading, class: 's2g-syntax-heading' },
-  { tag: tags.strong, class: 's2g-syntax-strong' },
-  { tag: tags.emphasis, class: 's2g-syntax-emphasis' },
-  { tag: [tags.link, tags.url], class: 's2g-syntax-link' },
-  { tag: tags.invalid, class: 's2g-syntax-invalid' },
-]);
 
 function toCompletion({ insert, ...completion }: CodeCompletion): Completion {
   return insert === undefined ? completion : snippetCompletion(insert, completion);
@@ -321,7 +305,7 @@ export function createCodeView(host: HTMLElement, popups: HTMLElement, initial: 
         closeBrackets(),
         codeFolding(),
         indentOnInput(),
-        syntaxHighlighting(syntax),
+        syntaxHighlighting(syntaxHighlighter),
         problemSupport,
         autocompletion({ icons: false }),
         EditorState.languageData.of(() => [{ autocomplete }]),
