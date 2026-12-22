@@ -43,6 +43,7 @@ import {
   type PosterText,
 } from './poster-art';
 import { defaultBox, isShape, PosterCanvas, type Tool } from './poster-canvas';
+import { PosterExport } from './poster-export';
 import { rotationSide, selectionFrame, transformSelection } from './poster-geometry';
 
 const tools = {
@@ -78,23 +79,6 @@ function dirty(file: FileState) {
   );
 }
 
-function download(name: string, canvas: SVGSVGElement) {
-  const svg = canvas.cloneNode(true) as SVGSVGElement;
-  svg.querySelector('[data-selection]')?.remove();
-  for (const key of ['role', 'tabindex', 'style', 'aria-label']) svg.removeAttribute(key);
-  svg.querySelectorAll('[cursor]').forEach((node) => node.removeAttribute('cursor'));
-  svg.setAttribute('font-family', 'Mona Sans, sans-serif');
-  // Pasted control characters outside the XML character set would invalidate the whole file.
-  const data = new XMLSerializer()
-    .serializeToString(svg)
-    .replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '\uFFFD');
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([data], { type: 'image/svg+xml' }));
-  link.download = name + '.svg';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-}
-
 function changeLabel(before: Poster, after: LayerListState) {
   const previous = layers(before);
   const next = layers(after);
@@ -124,7 +108,7 @@ function PosterTools({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) 
     <Toolbar
       label="Poster tools"
       className="poster-tools"
-      style={{ flex: '0 1 42rem', alignItems: 'center' }}
+      style={{ flex: '1 1 42rem', alignItems: 'center' }}
       groups={[
         {
           id: 'tools',
@@ -469,31 +453,15 @@ function Workspace({ name, file, update }: WorkspaceProps) {
       }}
     >
       <Stack>
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: 'var(--s2g-space-2)',
-          }}
-        >
+        <Stack direction="row" gap="small" justify="space-between">
           <PosterTools file={file} update={update} />
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: 'var(--s2g-space-2)',
-              marginInlineStart: 'auto',
-            }}
-          >
-            <Button aria-disabled={!dirty(file)} onClick={() => update({ saved: poster })}>
-              Save
-            </Button>
-            <Button variant="primary" onClick={() => download(name, canvas.current!)}>
-              Export SVG
-            </Button>
-          </div>
-        </div>
+          <PosterExport
+            name={name}
+            canvas={canvas}
+            dirty={dirty(file)}
+            save={() => update({ saved: poster })}
+          />
+        </Stack>
         <PosterInks file={file} update={update} />
         <div
           style={{
@@ -711,6 +679,10 @@ export function PosterEditor() {
         }
         @container (width < 31.25rem) {
           .poster-inks > .s2g-color-swatches {--s2g-color-swatches-width: max(5rem, 30%);}
+        }
+        @container poster (width < 38rem) {
+          .poster-exports > div {flex: 1 1 100%;}
+          .poster-exports > div > * {flex: auto;}
         }
         .poster-tools {container-type: inline-size;}
         .poster-tools > [role="group"] {flex: auto; justify-content: space-evenly;}
