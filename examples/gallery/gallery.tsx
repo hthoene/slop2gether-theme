@@ -489,10 +489,10 @@ const templateCards = [
     id: 'example-theater-seating',
     fullWidth: true,
     selector:
-      'Theater theatre tickets stage Lantern Yard groups adjacent seats SeatMap Stack Typography ' +
-      'SegmentedControl DataTable ResponsiveGrid Button',
+      'Theater theatre tickets stage Lantern Yard showtimes dates performances groups adjacent seats ' +
+      'SeatMap Stack Typography SegmentedControl DataTable ResponsiveGrid Button',
     useWhen:
-      'Compare seats together by row and total price, or pick individual seats for The Glass Tide.',
+      'Compare showtimes by the lowest total for seats together, then choose a group or individual seats.',
     icon: 'M3 3h18v18H3z M10 3Q10 10 5 14L8 21 M14 3Q14 10 19 14L16 21',
     render: Theater,
   },
