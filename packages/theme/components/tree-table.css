@@ -9,7 +9,7 @@
   --s2g-table-column-min: 5ch;
   --s2g-table-inset: clamp(var(--s2g-space-1), 4cqi - 0.4rem, var(--s2g-space-3));
 
-  & > :is(thead, tbody) > tr > [data-numeric] {
+  & > :is(thead, tbody, tfoot) > tr > [data-numeric] {
     inline-size: 1%;
     min-inline-size: 4ch;
     white-space: nowrap;
@@ -23,11 +23,25 @@
     min-inline-size: min-content;
   }
 
+  & > tfoot > tr > :is(th, td) {
+    padding-block: var(--s2g-space-2);
+  }
+
+  @container s2g-tree-table (width < 20rem) {
+    &:has(> tbody > tr > .s2g-table-selection) {
+      --_s2g-indent: 3cqi;
+
+      font-size: var(--s2g-font-size-sm);
+    }
+  }
+
   & > tbody > tr {
     & > th {
       --_s2g-offset: min(
         25%,
-        calc(var(--s2g-tree-depth, 0) * var(--s2g-tree-indent, min(5cqi, 1.25rem)))
+        calc(
+          var(--s2g-tree-depth, 0) * var(--s2g-tree-indent, var(--_s2g-indent, min(5cqi, 1.25rem)))
+        )
       );
 
       padding: 0;

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { FileSize, TreeTable, type TreeTableItem } from '@slop2gether/react';
 import type { Example } from './gallery';
 
@@ -47,7 +48,19 @@ function archiveRow({ name, bytes, files, children }: Folder): TreeTableItem {
   };
 }
 
+function reels(folder: Folder): Folder[] {
+  return folder.children?.flatMap(reels) ?? [folder];
+}
+
+const items = [archiveRow(archive)];
+const allReels = reels(archive);
+
 function FilmArchive() {
+  const [selectedLeafIds, setSelectedLeafIds] = useState(new Set<string>());
+  const selected = folder(
+    'Selected',
+    allReels.filter(({ name }) => selectedLeafIds.has(name)),
+  );
   return (
     <TreeTable
       caption="Glass Reef · Film archive"
@@ -57,7 +70,18 @@ function FilmArchive() {
         { id: 'size', label: 'Size', numeric: true, sortable: true },
         { id: 'files', label: 'Files', numeric: true, sortable: true },
       ]}
-      items={[archiveRow(archive)]}
+      items={items}
+      selection={{
+        selectedLeafIds,
+        onSelectionChange: setSelectedLeafIds,
+        summary: {
+          label: selected.name,
+          cells: {
+            size: <FileSize bytes={selected.bytes} locale="en" />,
+            files: selected.files,
+          },
+        },
+      }}
       defaultExpandedIds={['All media', 'Dive reels']}
     />
   );
