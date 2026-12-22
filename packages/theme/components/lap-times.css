@@ -29,10 +29,6 @@
     overflow-wrap: anywhere;
   }
 
-  & th:first-child {
-    text-align: start;
-  }
-
   & thead th {
     position: sticky;
     inset-block-start: 0;
@@ -40,6 +36,10 @@
     font-size: var(--s2g-font-size-sm);
     color: var(--s2g-text-secondary);
     background: var(--s2g-surface);
+  }
+
+  & th:first-child {
+    text-align: start;
   }
 
   & td {
