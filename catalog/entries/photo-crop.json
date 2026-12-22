@@ -1,0 +1,6 @@
+{
+  "name": "PhotoCrop",
+  "useWhen": "Crop an image by dragging or adjusting zoom and position, choose an aspect ratio, rotate and reset the framing.",
+  "selector": ".s2g-photo-crop",
+  "spec": "photo-crop.md"
+}

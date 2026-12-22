@@ -1,0 +1,339 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  Button,
+  DocumentTabs,
+  EditHistory,
+  LayerList,
+  Stack,
+  StatusBar,
+  Toolbar,
+  type LayerListState,
+} from '@slop2gether/react';
+import { concerts, inks, layers, type Ink, type Poster } from './poster-art';
+import { PosterCanvas, type Tool } from './poster-canvas';
+
+const tools = {
+  Move: 'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4',
+  Fill: 'M3 3l9 9M2 13l10-10 8 8-10 10zM4 12h14M21 15q-4 6 0 6t0-6z',
+  Sample: 'M16 4l4 4M12 8l5 5M13 9L4 18l-1 4 4-1 9-9M14 9l5-6a2 2 0 0 1 3 3l-6 5',
+};
+
+function openPoster(name: string, poster = concerts[name]) {
+  return {
+    steps: [{ id: '0', label: 'Open ' + name, poster }],
+    index: 0,
+    saved: poster,
+    tool: 'Move' as Tool,
+    ink: 'Cobalt' as Ink,
+  };
+}
+
+type FileState = ReturnType<typeof openPoster>;
+
+function dirty(file: FileState) {
+  return (
+    file.steps[file.index].poster.items !== file.saved.items ||
+    file.steps[file.index].poster.art !== file.saved.art
+  );
+}
+
+function download(name: string, canvas: SVGSVGElement) {
+  const svg = canvas.cloneNode(true) as SVGSVGElement;
+  svg.querySelector('[data-selection]')?.remove();
+  for (const key of ['role', 'tabindex', 'style', 'aria-label']) svg.removeAttribute(key);
+  svg.querySelectorAll('[cursor]').forEach((node) => node.removeAttribute('cursor'));
+  svg.setAttribute('font-family', 'Mona Sans, sans-serif');
+  const data = new XMLSerializer().serializeToString(svg);
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([data], { type: 'image/svg+xml' }));
+  link.download = name + '.svg';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function changeLabel(before: Poster, after: LayerListState) {
+  const previous = layers(before);
+  const next = layers(after);
+  for (const layer of next) {
+    const old = previous.find((item) => item.id === layer.id)!;
+    const label = before.art[layer.id].label;
+    if (old.hidden !== layer.hidden) return (layer.hidden ? 'Hide ' : 'Show ') + label;
+    if (old.locked !== layer.locked) return (layer.locked ? 'Lock ' : 'Unlock ') + label;
+  }
+  function count(items: LayerListState['items']): number {
+    return items.reduce((total, item) => total + 1 + count(item.children ?? []), 0);
+  }
+  const difference = count(after.items) - count(before.items);
+  if (difference !== 0) return difference > 0 ? 'Group layers' : 'Ungroup layers';
+  return after.selectedIds.some((id) => !before.art[id]) ? 'Arrange group' : 'Reorder layers';
+}
+
+type WorkspaceProps = {
+  name: string;
+  file: FileState;
+  update: (changes: Partial<FileState>) => void;
+};
+
+function PosterTools({ file, update }: Pick<WorkspaceProps, 'file' | 'update'>) {
+  const { tool, ink } = file;
+  return (
+    <Toolbar
+      label="Poster tools"
+      className="poster-tools"
+      style={{ flex: '1 1 34rem', alignItems: 'center' }}
+      groups={[
+        {
+          id: 'tools',
+          label: 'Tools',
+          items: (Object.keys(tools) as Tool[]).map((id) => ({
+            id,
+            label: id,
+            pressed: id === tool,
+            onClick: () => update({ tool: id }),
+            icon: (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              >
+                <path d={tools[id]} />
+              </svg>
+            ),
+          })),
+        },
+        {
+          id: 'inks',
+          label: 'Choose fill ink',
+          items: (Object.keys(inks) as Ink[]).map((id) => ({
+            id,
+            label: id,
+            iconOnly: true,
+            pressed: id === ink,
+            onClick: () => update({ ink: id, tool: 'Fill' }),
+            icon: (
+              <svg viewBox="0 0 20 20">
+                <circle cx="10" cy="10" r="9" stroke="currentColor" fill={inks[id]} />
+              </svg>
+            ),
+          })),
+        },
+      ]}
+    />
+  );
+}
+
+function History({ name, file, update }: WorkspaceProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const current = ref.current?.querySelector<HTMLElement>('[aria-current="step"]');
+    const list = ref.current?.querySelector('ol');
+    if (!current || !list) return;
+    const row = current.getBoundingClientRect();
+    const area = list.getBoundingClientRect();
+    if (row.bottom > area.bottom) list.scrollTop += row.bottom - area.bottom;
+    if (row.top < area.top) list.scrollTop += row.top - area.top;
+  }, [file.index]);
+  return (
+    <EditHistory
+      ref={ref}
+      className="poster-history"
+      aria-label={name + ' history'}
+      steps={file.steps}
+      currentId={String(file.index)}
+      onChange={(id) => update({ index: Number(id) })}
+    />
+  );
+}
+
+function Workspace({ name, file, update }: WorkspaceProps) {
+  const canvas = useRef<SVGSVGElement>(null);
+  const { steps, index, tool, ink } = file;
+  const { poster } = steps[index];
+  const selection = layers(poster).filter((layer) => layer.selected);
+  const selected =
+    selection.length === 1 ? poster.art[selection[0].id].label : selection.length + ' layers';
+  function edit(label: string, next: Poster) {
+    const step = { id: String(index + 1), label, poster: next };
+    update({ steps: [...steps.slice(0, index + 1), step], index: index + 1 });
+  }
+  function select(selectedIds: readonly string[]) {
+    const next = steps.slice();
+    next[index] = { ...steps[index], poster: { ...poster, selectedIds } };
+    update({ steps: next });
+  }
+
+  return (
+    <div
+      onKeyDown={(event) => {
+        if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+        const key = event.key.toLowerCase();
+        if (key === 's') {
+          event.preventDefault();
+          update({ saved: poster });
+        }
+        if (key === 'z' || key === 'y') {
+          event.preventDefault();
+          const target = index + (key === 'y' || event.shiftKey ? 1 : -1);
+          if (steps[target]) update({ index: target });
+        }
+      }}
+    >
+      <Stack>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 'var(--s2g-space-2)',
+          }}
+        >
+          <PosterTools file={file} update={update} />
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 'var(--s2g-space-2)',
+              marginInlineStart: 'auto',
+            }}
+          >
+            <Button aria-disabled={!dirty(file)} onClick={() => update({ saved: poster })}>
+              Save
+            </Button>
+            <Button variant="primary" onClick={() => download(name, canvas.current!)}>
+              Export SVG
+            </Button>
+          </div>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'start',
+            flexWrap: 'wrap',
+            gap: 'var(--s2g-space-4)',
+          }}
+        >
+          <div style={{ flex: '2 1 23rem', minWidth: 0 }}>
+            <div
+              style={{
+                display: 'grid',
+                justifyItems: 'center',
+                padding: 'var(--s2g-space-4)',
+                background: 'var(--s2g-surface-sunken)',
+              }}
+            >
+              <PosterCanvas
+                canvas={canvas}
+                name={name}
+                poster={poster}
+                tool={tool}
+                ink={ink}
+                sample={(color) => update({ ink: color, tool: 'Fill' })}
+                select={(id) => select([id])}
+                edit={edit}
+              />
+            </div>
+            <StatusBar
+              documentStatus={dirty(file) ? 'Unsaved changes' : 'Saved for this session'}
+              activity={
+                tool === 'Move'
+                  ? 'Drag or use arrow keys'
+                  : tool === 'Sample'
+                    ? 'Pick ink from artwork'
+                    : `Fill with ${ink}`
+              }
+              selection={selected + (selection.some((item) => item.locked) ? ' · Locked' : '')}
+            />
+          </div>
+          <div style={{ flex: '1 1 19rem', minWidth: 0 }}>
+            <Stack>
+              <strong>Layers</strong>
+              <LayerList
+                aria-label={name + ' layers'}
+                items={poster.items}
+                selectedIds={poster.selectedIds}
+                onChange={(next) =>
+                  next.items === poster.items
+                    ? select(next.selectedIds)
+                    : edit(changeLabel(poster, next), { ...poster, ...next })
+                }
+              />
+              <strong>History</strong>
+              <History name={name} file={file} update={update} />
+            </Stack>
+          </div>
+        </div>
+      </Stack>
+    </div>
+  );
+}
+
+export function PosterEditor() {
+  const names = Object.keys(concerts);
+  const tabs = useRef<HTMLDivElement>(null);
+  const [files, setFiles] = useState(() =>
+    Object.fromEntries(names.map((name) => [name, openPoster(name)])),
+  );
+  const [order, setOrder] = useState(names);
+  const [current, setCurrent] = useState<string | undefined>(names[0]);
+  return (
+    <Stack>
+      <style>{`
+        .poster-tools > [role="group"]:last-child {flex: 1 1 16rem;}
+        .poster-history ol {max-block-size: 11rem; overflow: auto;}
+      `}</style>
+      <DocumentTabs
+        ref={tabs}
+        label="Silt Hall posters"
+        items={order.map((name) => ({
+          value: name,
+          label: name + '.svg',
+          dirty: dirty(files[name]),
+          panel: (
+            <Workspace
+              name={name}
+              file={files[name]}
+              update={(changes) =>
+                setFiles((prev) => ({
+                  ...prev,
+                  [name]: { ...prev[name], ...changes },
+                }))
+              }
+            />
+          ),
+        }))}
+        value={current}
+        onValueChange={setCurrent}
+        onReorder={setOrder}
+        onClose={(name, next) => {
+          const saved = files[name].saved;
+          setFiles({
+            ...files,
+            [name]: openPoster(name, saved),
+          });
+          setOrder(order.filter((id) => id !== name));
+          setCurrent(next);
+        }}
+        empty="All posters closed."
+      />
+      {names
+        .filter((name) => !order.includes(name))
+        .map((name) => (
+          <Button
+            key={name}
+            onClick={() => {
+              setOrder([...order, name]);
+              setCurrent(name);
+              requestAnimationFrame(() =>
+                tabs.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus(),
+              );
+            }}
+          >
+            Reopen {name}
+          </Button>
+        ))}
+    </Stack>
+  );
+}

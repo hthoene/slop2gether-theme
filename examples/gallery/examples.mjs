@@ -78,11 +78,19 @@ if (import.meta.main) {
     }
   }
   const templates = {
+    'Poster editor': ['poster-editor.tsx', 'poster-art.tsx', 'poster-canvas.tsx'],
     'Workspace settings': 'settings-page.tsx',
     'Website homepage': ['website-homepage.tsx', 'north-point.tsx'],
     'Portfolio page': ['portfolio-page.tsx', 'quilt-studies.tsx'],
     'Activity history': 'activity-history.tsx',
     'Benchmark comparison': 'benchmark-comparison.tsx',
+    'Editing workspace': [
+      'editing-workspace.tsx',
+      'editing-clips.tsx',
+      'north-point.tsx',
+      'kingfisher.tsx',
+      'canal-portraits.tsx',
+    ],
     'Event website': ['event-website.tsx', 'kingfisher.tsx', 'canal-portraits.tsx'],
     'File upload': 'file-upload.tsx',
     'Interrupted save': 'interrupted-save.tsx',
@@ -90,6 +98,7 @@ if (import.meta.main) {
     'List and detail': 'list-detail.tsx',
     'Magazine feature': 'magazine-feature.tsx',
     'Metrics dashboard': 'metrics-dashboard.tsx',
+    'Mobile inbox': ['mobile-inbox.tsx', 'cinema-mail.tsx'],
     'Mobile photo editor': ['mobile-photo-editor.tsx', 'photo-tools.tsx'],
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
@@ -113,12 +122,16 @@ if (import.meta.main) {
   const dist = join(import.meta.dirname, 'dist');
   mkdirSync(dist, { recursive: true });
   cpSync(join(import.meta.dirname, 'apollo'), join(dist, 'apollo'), { recursive: true });
+  // A file URL taints the export canvas when the gallery is opened directly from disk.
+  const cropSource = readFileSync(join(import.meta.dirname, 'earthrise/apollo8.jpg'), 'base64');
   cpSync(join(import.meta.dirname, 'earthrise'), join(dist, 'earthrise'), { recursive: true });
+  cpSync(join(import.meta.dirname, 'last-car.mp3'), join(dist, 'last-car.mp3'));
   writeFileSync(
     join(dist, 'examples.ts'),
     [
       "import type { Example } from '../gallery';",
       ...imports,
+      `export const cropPhoto = 'data:image/jpeg;base64,${cropSource}';`,
       `export const extraExamples: Record<string, Example> = { ${entries.join(', ')} };`,
       `export const catalogExamples = ${JSON.stringify(examples)};`,
       '',

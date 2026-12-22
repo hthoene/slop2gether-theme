@@ -1,0 +1,86 @@
+import { useState } from 'react';
+import { MultitrackTimeline, Stack, type TimelineTrack } from '@slop2gether/react';
+import type { Example } from './gallery';
+
+function waveform(beats: number, decay: number) {
+  const bars = Array.from({ length: 240 }, (_, index) => {
+    const peak = Math.pow(1 - ((index * beats) % 240) / 240, decay);
+    const height = 1 + peak * (6 + 4 * Math.sin(index * 31.7) * Math.cos(index));
+    return 'M' + index + ' ' + (10 - height) + 'v' + 2 * height;
+  });
+  return (
+    <svg viewBox="0 0 240 20" width="100%" height="100%" preserveAspectRatio="none">
+      <path d={bars.join('')} stroke="currentColor" strokeWidth="0.75" />
+    </svg>
+  );
+}
+
+const tracks: TimelineTrack[] = [
+  {
+    id: 'details',
+    label: 'V2',
+    kind: 'video',
+    clips: [
+      { id: 'lamp', label: 'Lamp', start: 4, end: 10 },
+      { id: 'rope', label: 'Rope', start: 16, end: 22 },
+    ],
+  },
+  {
+    id: 'wide',
+    label: 'V1',
+    kind: 'video',
+    clips: [
+      { id: 'fog', label: 'Fog', start: 0, end: 8 },
+      { id: 'wake', label: 'Wake', start: 8, end: 16 },
+      { id: 'pier', label: 'Pier', start: 16, end: 24 },
+    ],
+  },
+  {
+    id: 'deck',
+    label: 'A1',
+    kind: 'audio',
+    clips: [
+      { id: 'engine', label: 'Engine', start: 0, end: 18, preview: waveform(18, 0.65) },
+      { id: 'wash', label: 'Wash', start: 18, end: 24, preview: waveform(3, 1) },
+    ],
+  },
+  {
+    id: 'signal',
+    label: 'A2',
+    kind: 'audio',
+    clips: [
+      { id: 'horn', label: 'Horn', start: 2, end: 9, preview: waveform(2, 2) },
+      { id: 'bell', label: 'Bell', start: 14, end: 23, preview: waveform(4, 4) },
+    ],
+  },
+];
+
+function FerryEdit() {
+  const [position, setPosition] = useState(11);
+  const [selection, setSelection] = useState({ start: 6, end: 16 });
+  return (
+    <Stack gap="small">
+      <strong>Night ferry · Sound edit</strong>
+      <MultitrackTimeline
+        label="Night ferry"
+        tracks={tracks}
+        duration={24}
+        position={position}
+        selection={selection}
+        onPositionChange={setPosition}
+        onSelectionChange={setSelection}
+      />
+      <span>
+        Drag across the tracks to scrub. Adjust the handles below or press I and O with the playhead
+        focused.
+      </span>
+    </Stack>
+  );
+}
+
+export default {
+  group: 'Data',
+  render: FerryEdit,
+  fullWidth: true,
+  icon: 'M3 5h8v5H3zM14 5h7v5h-7zM3 14h18v5H3zM9 2v20',
+} satisfies Example;

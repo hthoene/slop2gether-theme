@@ -16,6 +16,7 @@ import componentAliases from '../../packages/theme/bin/component-aliases.json';
 import { componentImportPaths } from '../../packages/theme/bin/format-imports.mjs';
 import { ActivityHistoryDemo } from './activity-history';
 import { BenchmarkComparison } from './benchmark-comparison';
+import { EditingWorkspace } from './editing-workspace';
 import { EventWebsite } from './event-website';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { FileUpload } from './file-upload';
@@ -24,9 +25,11 @@ import { KeyboardShortcutsDemo } from './keyboard-shortcuts';
 import { ListDetailDemo } from './list-detail';
 import { MagazineFeature } from './magazine-feature';
 import { MetricsDashboardDemo } from './metrics-dashboard';
+import { MobileInbox } from './mobile-inbox';
 import { MobilePhotoEditor } from './mobile-photo-editor';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
+import { PosterEditor } from './poster-editor';
 import { PageNotFoundDemo } from './page-not-found';
 import { PortfolioPage } from './portfolio-page';
 import { SearchableListDemo } from './searchable-list';
@@ -213,6 +216,18 @@ for (const { name, id } of componentCards) {
 }
 const templateCards = [
   {
+    name: 'Poster editor',
+    group: 'Templates',
+    id: 'example-poster-editor',
+    fullWidth: true,
+    selector:
+      'PosterEditor desktop graphics app DocumentTabs Toolbar LayerList EditHistory StatusBar',
+    useWhen:
+      'Move or recolor artwork in two concert posters. Save for this session or download an SVG.',
+    icon: 'M4 3h16v18H4z M7 17l4-7 3 4 2-2 2 5z M8 7h3',
+    render: PosterEditor,
+  },
+  {
     name: 'Workspace settings',
     group: 'Templates',
     id: 'example-workspace-settings',
@@ -223,6 +238,19 @@ const templateCards = [
       'Undo discard is available until your next edit. Saves last until reset or reload.',
     icon: 'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10 M7 4h4v4H7z M13 10h4v4h-4z M7 16h4v4H7z',
     render: SettingsPage,
+  },
+  {
+    name: 'Editing workspace',
+    group: 'Templates',
+    id: 'example-editing-workspace',
+    fullWidth: true,
+    selector:
+      'EditingWorkspace MediaBrowser MultitrackTimeline PropertyInspector InspectorField video editor',
+    useWhen:
+      'Scrub to edit one clip or check several files to edit them together. ' +
+      'On the timeline, press Space to play or pause and I or O to mark a range.',
+    icon: 'M3 4h18v16H3z M3 15h18 M8 4v11 M16 4v11 M10 8v4l4-2z',
+    render: EditingWorkspace,
   },
   {
     name: 'Website homepage',
@@ -313,6 +341,19 @@ const templateCards = [
       'Choose 6 Mar and switch between UTC, Berlin and New York to see which events fall on that day.',
     icon: 'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2',
     render: ActivityHistoryDemo,
+  },
+  {
+    name: 'Mobile inbox',
+    group: 'Templates',
+    id: 'example-mobile-inbox',
+    selector:
+      'MobileInbox smartphone mail archive drafts MobileNavigationStack MobileSearch SwipeRow ' +
+      'SegmentedControl Button FormField Textarea Stack Typography',
+    useWhen:
+      'Search for “reel”, start a reply and go back to find it in Drafts. ' +
+      'Swipe left or tap the three dots to archive a message.',
+    icon: 'M6 2h12v20H6z M3 7h18v10H3z M3 7l9 6 9-6',
+    render: MobileInbox,
   },
   {
     name: 'Notification inbox',
