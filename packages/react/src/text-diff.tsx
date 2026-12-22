@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
@@ -43,6 +43,7 @@ export type TextDiffProps = Omit<ControlProps<'div'>, 'children'> & {
   label: string;
   labels?: Partial<typeof defaults>;
   review?: Review;
+  renderDiscussion?: (change: number) => ReactNode;
 };
 
 function revision(text: string, other: string, tag: 'del' | 'ins') {
@@ -98,14 +99,17 @@ function DiffRow({
   labels,
   current,
   review,
+  renderDiscussion,
   onSelect,
 }: {
   row: Row;
   labels: typeof defaults;
   current: boolean;
   review?: Review;
+  renderDiscussion?: TextDiffProps['renderDiscussion'];
   onSelect: () => void;
 }) {
+  const discussion = row.change && renderDiscussion?.(row.change);
   function cell(side: 'before' | 'after') {
     const line = row[side];
     if (!line) return <div data-empty="true" />;
@@ -131,15 +135,16 @@ function DiffRow({
     <div
       className="s2g-text-diff-row"
       role="group"
-      aria-label={row.kind && labels[row.kind] + (review ? ' · ' + row.change : '')}
+      aria-label={row.kind && labels[row.kind] + (review || discussion ? ' · ' + row.change : '')}
       onFocus={onSelect}
-      onClick={review && row.change ? onSelect : undefined}
+      onClick={(review || discussion) && row.change ? onSelect : undefined}
       data-kind={row.kind}
       aria-current={current || undefined}
     >
       {cell('before')}
       {cell('after')}
       {review && row.change && <Decision change={row.change} labels={labels} review={review} />}
+      {discussion && <div className="s2g-text-diff-discussion">{discussion}</div>}
     </div>
   );
 }
@@ -173,7 +178,9 @@ function ChangeButtons({
 }
 
 function reveal(view: HTMLDivElement | null, change: number, focus = false) {
-  const row = view?.querySelectorAll<HTMLElement>('[data-kind]')[change - 1];
+  const row = view?.querySelectorAll<HTMLElement>(':scope > .s2g-text-diff-row[data-kind]')[
+    change - 1
+  ];
   if (!view) return;
   if (!row) {
     view.scrollTop = 0;
@@ -213,7 +220,7 @@ function Preview({
 }
 
 export const TextDiff = forwardRef<HTMLDivElement, TextDiffProps>(function TextDiff(
-  { before, after, label, labels, review, className, ...props },
+  { before, after, label, labels, review, renderDiscussion, className, ...props },
   ref,
 ) {
   const copy = { ...defaults, ...labels };
@@ -313,6 +320,7 @@ export const TextDiff = forwardRef<HTMLDivElement, TextDiffProps>(function TextD
                 labels={copy}
                 current={row.change === current}
                 review={review}
+                renderDiscussion={renderDiscussion}
                 onSelect={() => row.change && setPosition(row.change)}
               />
             ))}

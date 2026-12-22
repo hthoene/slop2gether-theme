@@ -118,3 +118,15 @@ Wrap the heading and lines in `.s2g-text-diff-comparison` inside `.s2g-text-diff
 For preview, set `data-preview="true"` on the root, make the comparison inert and add a
 sibling region with both `.s2g-text-diff-lines` and `.s2g-text-diff-preview`. Put the draft
 in a child with `dir="auto"` using `textContent`. Show the pending rule beside the controls.
+
+### Discussions
+
+Use `renderDiscussion(change)` to place a [CommentThread](comment-thread.md) below
+each changed row, with or without `review`. The argument is the same one-based change
+number used for decisions. Return `null` to skip a row. Discussions stay mounted during
+Preview. Scope drafts, comments and resolution to the version pair and change number.
+When storing state inside each discussion, key the viewer by version pair to reset it
+for new sources. Resolving a question leaves the text decision untouched.
+
+For HTML, append a `.s2g-text-diff-discussion` div to each affected row after its
+cells. Load the discussion component's styles separately.

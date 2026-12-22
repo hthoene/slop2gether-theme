@@ -1,0 +1,6 @@
+{
+  "name": "CommentThread",
+  "useWhen": "Discuss a specific edit or item, reply and resolve or reopen the conversation.",
+  "selector": ".s2g-comment-thread",
+  "spec": "comment-thread.md"
+}
