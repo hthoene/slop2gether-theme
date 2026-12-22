@@ -1,0 +1,159 @@
+@import './action-menu.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-kanban-board {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--s2g-kanban-column-width, 16rem)), 1fr)
+  );
+  gap: var(--s2g-kanban-gap, var(--s2g-space-4));
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  & > section {
+    min-inline-size: 0;
+
+    & > header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s2g-space-2);
+      padding-block-end: var(--s2g-space-2);
+      border-block-end: var(--s2g-border-width) solid var(--s2g-border-strong);
+      margin-block-end: var(--s2g-space-3);
+
+      & > span {
+        color: var(--s2g-text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    & > p {
+      margin: 0;
+      padding: var(--s2g-space-5) var(--s2g-space-2);
+      border: var(--s2g-border-width) dashed var(--s2g-border-strong);
+      border-radius: var(--s2g-radius-md);
+      text-align: center;
+      color: var(--s2g-text-secondary);
+
+      &[data-drop] {
+        background: var(--s2g-accent-soft);
+        border-color: var(--s2g-accent-text);
+      }
+    }
+
+    & > ol {
+      display: grid;
+      gap: var(--s2g-space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & > ol > li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--s2g-space-1);
+      padding: var(--s2g-space-2) var(--s2g-space-1);
+      border: var(--s2g-border-width) solid var(--s2g-border);
+      border-radius: var(--s2g-radius-md);
+      background: var(--s2g-surface-raised);
+
+      & > div:first-of-type {
+        color: var(--s2g-text-secondary);
+        font-size: var(--s2g-font-size-sm);
+
+        & > strong {
+          display: block;
+          color: var(--s2g-text);
+          font-size: var(--s2g-font-size-body);
+          font-weight: var(--s2g-weight-semibold);
+          line-height: var(--s2g-line-height-tight);
+        }
+
+        & > div {
+          margin-block-start: var(--s2g-space-1);
+        }
+      }
+
+      & > .s2g-action-menu > button:not(:hover, [aria-expanded='true']) {
+        background: transparent;
+        border-color: transparent;
+      }
+
+      &:focus-within,
+      &[data-dragging] {
+        border-color: var(--s2g-accent-text);
+      }
+
+      &[data-dragging] {
+        background: var(--s2g-accent-soft);
+      }
+
+      &[data-drop] {
+        position: relative;
+
+        &::after {
+          content: '';
+          position: absolute;
+          inset-inline: 0;
+          block-size: var(--s2g-focus-width);
+          background: var(--s2g-accent-text);
+          pointer-events: none;
+        }
+
+        &[data-drop='before']::after {
+          inset-block-end: calc(100% + var(--s2g-space-1));
+        }
+
+        &[data-drop='after']::after {
+          inset-block-start: calc(100% + var(--s2g-space-1));
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition-property: background-color, border-color;
+        transition-duration: var(--s2g-motion-duration-fast);
+        transition-timing-function: var(--s2g-motion-easing);
+      }
+    }
+  }
+
+  & .s2g-kanban-grip {
+    box-sizing: border-box;
+    inline-size: var(--s2g-control-height);
+    block-size: var(--s2g-control-height);
+    padding: calc((var(--s2g-control-height) - var(--s2g-icon-size)) / 2);
+    border-radius: var(--s2g-radius-sm);
+    color: var(--s2g-text-secondary);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+
+    &:hover {
+      background: var(--s2g-surface-sunken);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+  }
+
+  & [data-dragging] > .s2g-kanban-grip {
+    cursor: grabbing;
+  }
+
+  &[aria-disabled='true'] .s2g-kanban-grip {
+    cursor: not-allowed;
+    touch-action: auto;
+  }
+
+  & > [role='status'] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
