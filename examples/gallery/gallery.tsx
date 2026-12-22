@@ -221,9 +221,9 @@ const templateCards = [
     id: 'example-poster-editor',
     fullWidth: true,
     selector:
-      'PosterEditor desktop graphics app DocumentTabs Toolbar LayerList EditHistory StatusBar',
+      'PosterEditor desktop graphics app DocumentTabs Toolbar ObjectAlignment LayerList EditHistory StatusBar',
     useWhen:
-      'Move or recolor artwork in two concert posters. Save for this session or download an SVG.',
+      'Align, distribute or recolor layers in two concert posters. Save for this session or export SVG.',
     icon: 'M4 3h16v18H4z M7 17l4-7 3 4 2-2 2 5z M8 7h3',
     render: PosterEditor,
   },
