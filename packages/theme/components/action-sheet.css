@@ -3,6 +3,11 @@
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-action-sheet {
   --s2g-bottom-sheet-height: var(--s2g-action-sheet-height, fit-content);
 
+  & > .s2g-dialog-actions > .s2g-button {
+    inline-size: 100%;
+    font-weight: var(--s2g-weight-semibold);
+  }
+
   & .s2g-action-sheet-group {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -46,10 +51,5 @@
     min-inline-size: 0;
     padding-block-end: 0.15em;
     text-box: trim-both cap alphabetic;
-  }
-
-  & > .s2g-dialog-actions > .s2g-button {
-    inline-size: 100%;
-    font-weight: var(--s2g-weight-semibold);
   }
 }

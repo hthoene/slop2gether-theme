@@ -16,6 +16,27 @@ function CommandIcon({ path }: { path: string }) {
   );
 }
 
+function recordingActions(starred: boolean, reviewed: boolean) {
+  return [
+    {
+      value: 'star',
+      label: starred ? 'Remove star' : 'Add star',
+      icon: <CommandIcon path="M12 2l3 6.5 7 .9-5.2 5 1.4 7L12 18l-6.2 3.4 1.4-7-5.2-5 7-.9Z" />,
+    },
+    {
+      value: 'review',
+      label: reviewed ? 'Mark for review' : 'Mark as reviewed',
+      icon: <CommandIcon path="M3 12l6 6L21 6" />,
+    },
+    {
+      value: 'trash',
+      label: 'Move to trash',
+      variant: 'destructive',
+      icon: <CommandIcon path="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />,
+    },
+  ] as const;
+}
+
 function Recording({ name, duration }: { name: string; duration: string }) {
   const sheet = useRef<HTMLDialogElement>(null);
   const [starred, setStarred] = useState(false);
@@ -54,26 +75,7 @@ function Recording({ name, duration }: { name: string; duration: string }) {
       <ActionSheet
         ref={sheet}
         heading={name}
-        items={[
-          {
-            value: 'star',
-            label: starred ? 'Remove star' : 'Add star',
-            icon: (
-              <CommandIcon path="M12 2l3 6.5 7 .9-5.2 5 1.4 7L12 18l-6.2 3.4 1.4-7-5.2-5 7-.9Z" />
-            ),
-          },
-          {
-            value: 'review',
-            label: reviewed ? 'Mark for review' : 'Mark as reviewed',
-            icon: <CommandIcon path="M3 12l6 6L21 6" />,
-          },
-          {
-            value: 'trash',
-            label: 'Move to trash',
-            variant: 'destructive',
-            icon: <CommandIcon path="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />,
-          },
-        ]}
+        items={recordingActions(starred, reviewed)}
         onAction={(action) => {
           if (action === 'star') setStarred(!starred);
           if (action === 'review') setReviewed(!reviewed);
