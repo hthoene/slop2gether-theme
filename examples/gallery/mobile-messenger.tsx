@@ -9,17 +9,20 @@ import {
   type MessageDraft,
   type MessageReaction,
 } from '@slop2gether/react';
+import { NewChat } from './new-chat';
 import { reactionOptions, reactTo } from './chat-reactions';
 import {
   ChatRow,
   festivalChats,
   festivalStyles,
+  isEmpty,
+  newChat,
   reply,
   searchChats,
   type Chat,
 } from './festival-chats';
 
-type Selection = { chatId: string; postId?: string; fromSearch?: boolean };
+type Selection = { chatId: string; postId?: string; fromSearch?: boolean; compose?: boolean };
 
 function ChatSearch({
   chats,
@@ -112,7 +115,8 @@ function Conversation({ chat, selection, back, showQuote, react, edit, send }: C
 
   useLayoutEffect(() => {
     if (active && !screen.current?.contains(document.activeElement)) {
-      screen.current?.querySelector('button')?.focus({ preventScroll: true });
+      if (selection?.compose) screen.current?.querySelector('textarea')?.focus();
+      else screen.current?.querySelector('button')?.focus({ preventScroll: true });
     }
   }, [active]);
 
@@ -143,6 +147,14 @@ function Conversation({ chat, selection, back, showQuote, react, edit, send }: C
           onClick: close,
         }}
       />
+      {!posts.length && (
+        <Typography variant="caption">
+          {chat.members
+            ? 'Start a group conversation with ' + name
+            : 'Send your first message to ' + name}
+          .
+        </Typography>
+      )}
       <MessageHistory
         key={posts.length}
         label={name}
@@ -177,6 +189,7 @@ function Conversation({ chat, selection, back, showQuote, react, edit, send }: C
 export function MobileMessenger() {
   const [chats, setChats] = useState(festivalChats);
   const [selected, setSelected] = useState<Selection>();
+  const [choosing, setChoosing] = useState(false);
   const [filter, setFilter] = useState('all');
   const list = useRef<HTMLDivElement>(null);
   const origin = useRef<HTMLElement | null>(null);
@@ -184,20 +197,27 @@ export function MobileMessenger() {
   const unread = chats.filter((chat) => chat.unread);
   const visible = filter === 'all' ? chats : unread;
 
+  function start(ids: string[]) {
+    const chat = newChat(ids);
+    if (!chats.some((item) => item.id === chat.id)) setChats([chat, ...chats]);
+    setChoosing(false);
+    setSelected({ chatId: chat.id, compose: true });
+  }
+
   function open(id: string) {
     origin.current = list.current?.querySelector(':focus') ?? null;
     setSelected({ chatId: id });
   }
 
   useLayoutEffect(() => {
-    if (selected || !origin.current) return;
+    if (selected || choosing || !origin.current) return;
     const target = origin.current.isConnected
       ? origin.current
       : list.current?.querySelector<HTMLInputElement>('input:checked');
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: 'nearest' });
     origin.current = null;
-  }, [selected]);
+  }, [selected, choosing]);
 
   function update(chat: Chat) {
     setChats((items) => items.map((item) => (item.id === chat.id ? chat : item)));
@@ -215,11 +235,35 @@ export function MobileMessenger() {
   return (
     <div className="festival-messenger">
       <style>{festivalStyles}</style>
-      <div hidden={!!selected} ref={list}>
+      <div hidden={!!selected || choosing} ref={list}>
         <MobileAppBar
           headingAs="h3"
           heading="Riverfest chats"
-          actions={<ChatSearch chats={chats} active={!selected} open={setSelected} />}
+          actions={
+            <>
+              <ChatSearch chats={chats} active={!selected && !choosing} open={setSelected} />
+              <button
+                type="button"
+                aria-label="New chat"
+                onClick={(event) => {
+                  origin.current = event.currentTarget;
+                  setChoosing(true);
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                >
+                  <path d="M12 4H4v16h16v-8M17 3l4 4-9 9H8v-4z" />
+                </svg>
+              </button>
+            </>
+          }
         />
         <SegmentedControl
           label="Show chats"
@@ -241,13 +285,15 @@ export function MobileMessenger() {
           </Typography>
         )}
       </div>
+      {choosing && <NewChat cancel={() => setChoosing(false)} start={start} />}
       {chats.map((chat) => (
         <Conversation
           key={chat.id}
           chat={chat}
           selection={selected?.chatId === chat.id ? selected : undefined}
           back={(read) => {
-            if (read && chat.unread) update({ ...chat, unread: 0 });
+            if (isEmpty(chat)) setChats(chats.filter((item) => item.id !== chat.id));
+            else if (read && chat.unread) update({ ...chat, unread: 0 });
             setSelected(undefined);
           }}
           showQuote={(postId) =>
