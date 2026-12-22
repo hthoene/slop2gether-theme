@@ -1,6 +1,11 @@
 import { forwardRef, type CSSProperties, type KeyboardEvent } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { minutes, placeEvents, revealTime, type DayViewEvent } from './hour-grid.js';
+import { useTexts } from './language.js';
+
+export const resourceViewTexts = {
+  slotLabel: 'Book',
+};
 
 export type ResourceViewColumn = {
   id: string;
@@ -138,7 +143,7 @@ export const ResourceView = forwardRef<HTMLElement, ResourceViewProps>(function 
     startTime = '00:00',
     endTime = '24:00',
     slotMinutes = 30,
-    slotLabel = 'Book',
+    slotLabel,
     onSlotClick,
     onEventClick,
     className,
@@ -146,6 +151,7 @@ export const ResourceView = forwardRef<HTMLElement, ResourceViewProps>(function 
   },
   ref,
 ) {
+  const texts = useTexts('ResourceView', resourceViewTexts, { slotLabel });
   const from = minutes(startTime);
   const to = minutes(endTime);
   if (!(from < to) || !Number.isInteger(slotMinutes) || slotMinutes < 1) {
@@ -185,7 +191,7 @@ export const ResourceView = forwardRef<HTMLElement, ResourceViewProps>(function 
           resource={resource}
           rows={rows}
           cells={columns[index]}
-          slotLabel={slotLabel}
+          slotLabel={texts.slotLabel}
           onSlotClick={onSlotClick}
           onEventClick={onEventClick}
         />

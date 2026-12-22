@@ -1,6 +1,7 @@
 import { forwardRef, Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ClipMenus, useClipMove } from './timeline-reorder.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
 
 export type TimelineClip = {
   id: string;
@@ -67,7 +68,7 @@ export type MultitrackTimelineProps = Omit<ControlProps<'div'>, 'children'> & {
   >;
 };
 
-const defaults = {
+export const multitrackTimelineTexts = {
   position: 'Playhead',
   start: 'In',
   end: 'Out',
@@ -127,7 +128,7 @@ function ZoomControls({
 }: {
   view: TimelineView;
   duration: number;
-  names: typeof defaults;
+  names: typeof multitrackTimelineTexts;
   formatTime: (value: number) => string;
 }) {
   const fit = size === duration;
@@ -357,7 +358,11 @@ function clock(seconds: number) {
 type TimelineControlsProps = Pick<
   MultitrackTimelineProps,
   'duration' | 'position' | 'selection' | 'onPositionChange' | 'onSelectionChange'
-> & { view: TimelineView; formatTime: (value: number) => string; names: typeof defaults };
+> & {
+  view: TimelineView;
+  formatTime: (value: number) => string;
+  names: typeof multitrackTimelineTexts;
+};
 
 function TimelineControls({
   duration,
@@ -464,7 +469,7 @@ export const MultitrackTimeline = forwardRef<HTMLDivElement, MultitrackTimelineP
     const view = useTimelineView(duration, position, zoomable);
     const { size, offset, limit } = view;
     const controls = { view, duration, position, selection, onPositionChange, onSelectionChange };
-    const names = { ...defaults, ...labels };
+    const names = useTexts('MultitrackTimeline', multitrackTimelineTexts, labels);
     const tick = Math.max(1, Math.round(size / 32));
     const interval = tick * Math.ceil(size / (8 * tick));
     const times = { position, start, end, length: end - start };

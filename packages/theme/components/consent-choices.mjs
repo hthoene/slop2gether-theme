@@ -1,3 +1,5 @@
+import { findTexts } from './language.mjs';
+
 /* global AbortController, document, ResizeObserver, window */
 
 export function isConsentPending(purposes, value) {
@@ -44,8 +46,10 @@ export function placeConsentNotice(notice, scroller = document.documentElement) 
   };
 }
 
-const describeChoice = (allowed, total) =>
-  allowed ? `${allowed} of ${total} allowed` : 'Everything optional is off';
+export const consentChoicesTexts = {
+  state: (allowed, total) =>
+    allowed ? `${allowed} of ${total} allowed` : 'Everything optional is off',
+};
 
 export function connectConsentChoices({
   notice,
@@ -53,7 +57,7 @@ export function connectConsentChoices({
   status,
   value = {},
   scroller,
-  describe = describeChoice,
+  describe = findTexts(dialog, 'ConsentChoices', consentChoicesTexts).state,
   onValueChange,
 }) {
   const events = new AbortController();

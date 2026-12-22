@@ -1,5 +1,17 @@
 import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const barChartTexts = {
+  differenceLabel: (later: string, earlier: string) => `${later} minus ${earlier}`,
+  targetDifferenceLabel: (target: string) => `vs ${target}`,
+  belowRangeLabel: 'Below range',
+  withinRangeLabel: 'Within range',
+  aboveRangeLabel: 'Above range',
+  missingLabel: 'No data',
+  lowestLabel: 'Lowest',
+  highestLabel: 'Highest',
+};
 
 export type BarChartItem = {
   id: string;
@@ -75,10 +87,6 @@ function barProps(value: number | undefined) {
   return { style };
 }
 
-function signedDifference(value: number) {
-  return value > 0 ? `+${value}` : String(value);
-}
-
 export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function BarChart(
   {
     items,
@@ -86,29 +94,41 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
     target,
     targetRange,
     showTargetRangeStatus,
-    belowRangeLabel = 'Below range',
-    withinRangeLabel = 'Within range',
-    aboveRangeLabel = 'Above range',
+    belowRangeLabel,
+    withinRangeLabel,
+    aboveRangeLabel,
     zeroLine,
     showDifference,
     differenceLabel,
-    formatDifference = signedDifference,
+    formatDifference: ownDifference,
     showTargetDifference,
     targetDifferenceLabel,
-    formatTargetDifference = formatDifference,
+    formatTargetDifference: ownTargetDifference,
     min = 0,
     max = 0,
-    formatValue = String,
-    missingLabel = 'No data',
+    formatValue: format,
+    missingLabel,
     highlightExtremes,
-    lowestLabel = 'Lowest',
-    highestLabel = 'Highest',
+    lowestLabel,
+    highestLabel,
     className,
     style,
     ...props
   },
   ref,
 ) {
+  const texts = useTexts('BarChart', barChartTexts, {
+    belowRangeLabel,
+    withinRangeLabel,
+    aboveRangeLabel,
+    missingLabel,
+    lowestLabel,
+    highestLabel,
+  });
+  const { number, signed } = useNumbers();
+  const formatValue = format ?? ((value: number) => number(value));
+  const formatDifference = ownDifference ?? signed;
+  const formatTargetDifference = ownTargetDifference ?? formatDifference;
   const validTarget = target && Number.isFinite(target.value) ? target : undefined;
   const range =
     targetRange &&
@@ -144,8 +164,8 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
     const value = first === undefined || second === undefined ? NaN : second - first;
     return (
       <dd data-difference="">
-        <bdi>{differenceLabel ?? `${series[1].label} minus ${series[0].label}`}</bdi>
-        <bdi>{Number.isFinite(value) ? formatDifference(value) : missingLabel}</bdi>
+        <bdi>{differenceLabel ?? texts.differenceLabel(series[1].label, series[0].label)}</bdi>
+        <bdi>{Number.isFinite(value) ? formatDifference(value) : texts.missingLabel}</bdi>
       </dd>
     );
   }
@@ -155,8 +175,8 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
     const delta = value - validTarget.value;
     return (
       <span data-target-difference="">
-        <bdi>{targetDifferenceLabel ?? `vs ${validTarget.label}`}</bdi>{' '}
-        <bdi>{Number.isFinite(delta) ? formatTargetDifference(delta) : missingLabel}</bdi>
+        <bdi>{targetDifferenceLabel ?? texts.targetDifferenceLabel(validTarget.label)}</bdi>{' '}
+        <bdi>{Number.isFinite(delta) ? formatTargetDifference(delta) : texts.missingLabel}</bdi>
       </span>
     );
   }
@@ -165,10 +185,10 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
     if (!showTargetRangeStatus || !range) return null;
     const label =
       value < range.lower
-        ? belowRangeLabel
+        ? texts.belowRangeLabel
         : value > range.upper
-          ? aboveRangeLabel
-          : withinRangeLabel;
+          ? texts.aboveRangeLabel
+          : texts.withinRangeLabel;
     return (
       <span data-range-status="">
         <bdi>{label}</bdi>
@@ -177,15 +197,15 @@ export const BarChart = forwardRef<HTMLDListElement, BarChartProps>(function Bar
   }
 
   function reading(value: number | undefined, index = 0) {
-    if (value === undefined) return <bdi>{missingLabel}</bdi>;
+    if (value === undefined) return <bdi>{texts.missingLabel}</bdi>;
     const { lowest, highest } = extremes[index];
     const marked = highlightExtremes && (value === lowest || value === highest);
     return (
       <bdi>
         {marked ? (
           <>
-            {value === lowest && <bdi data-lowest="">{lowestLabel}</bdi>}{' '}
-            {value === highest && <bdi data-highest="">{highestLabel}</bdi>}{' '}
+            {value === lowest && <bdi data-lowest="">{texts.lowestLabel}</bdi>}{' '}
+            {value === highest && <bdi data-highest="">{texts.highestLabel}</bdi>}{' '}
             <bdi>{formatValue(value)}</bdi>
           </>
         ) : (

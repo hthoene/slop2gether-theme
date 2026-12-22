@@ -3,6 +3,18 @@ import { classes } from './control.js';
 import { Dialog, type DialogProps } from './dialog.js';
 import { useDialogViewport } from './dialog-viewport.js';
 import { SearchField, type SearchFieldProps } from './search-field.js';
+import { useTexts } from './language.js';
+
+export const mobileSearchTexts = {
+  backLabel: 'Back',
+  recentLabel: 'Recent searches',
+  removeLabel: (query: string) => `Remove ${query} from recent searches`,
+  formatResults: (count: number, query: string) => {
+    if (!count) return `No results for “${query}”`;
+    return count === 1 ? '1 result' : `${count} results`;
+  },
+  suggestionsLabel: 'Suggestions',
+};
 
 export type MobileSearchResult = {
   value: string;
@@ -84,11 +96,7 @@ function Queries({
               <bdi>{item}</bdi>
             </button>
             {remove && (
-              <button
-                type="button"
-                aria-label={removeLabel?.(item) ?? `Remove ${item} from recent searches`}
-                onClick={() => remove(item)}
-              >
+              <button type="button" aria-label={removeLabel?.(item)} onClick={() => remove(item)}>
                 <SymbolIcon path="M6 6l12 12M6 18L18 6" />
               </button>
             )}
@@ -117,24 +125,19 @@ function Results({ results, onSelect }: Pick<MobileSearchProps, 'results' | 'onS
   );
 }
 
-function resultMessage(count: number, query: string) {
-  if (!count) return `No results for “${query}”`;
-  return count === 1 ? '1 result' : `${count} results`;
-}
-
 export const MobileSearch = forwardRef<HTMLDialogElement, MobileSearchProps>(function MobileSearch(
   {
     label,
-    backLabel = 'Back',
+    backLabel,
     query,
     onQueryChange,
     onSearch,
     recent,
-    recentLabel = 'Recent searches',
+    recentLabel,
     onRemove,
     removeLabel,
     suggestions,
-    suggestionsLabel = 'Suggestions',
+    suggestionsLabel,
     results,
     onSelect,
     clearLabel,
@@ -146,6 +149,13 @@ export const MobileSearch = forwardRef<HTMLDialogElement, MobileSearchProps>(fun
   },
   ref,
 ) {
+  const texts = useTexts('MobileSearch', mobileSearchTexts, {
+    backLabel,
+    recentLabel,
+    suggestionsLabel,
+    removeLabel,
+    formatResults,
+  });
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement | null>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -172,7 +182,11 @@ export const MobileSearch = forwardRef<HTMLDialogElement, MobileSearchProps>(fun
       className={classes('s2g-mobile-search', className)}
     >
       <header className="s2g-mobile-app-bar">
-        <button type="button" aria-label={backLabel} onClick={() => dialog.current?.requestClose()}>
+        <button
+          type="button"
+          aria-label={texts.backLabel}
+          onClick={() => dialog.current?.requestClose()}
+        >
           <SymbolIcon path="M11 5l-7 7 7 7M4 12h16" />
         </button>
         <SearchField
@@ -205,24 +219,20 @@ export const MobileSearch = forwardRef<HTMLDialogElement, MobileSearchProps>(fun
         />
       </header>
       <div className="s2g-mobile-search-list" ref={list}>
-        <div role="status">
-          {text &&
-            !loading &&
-            (formatResults?.(results.length) ?? resultMessage(results.length, text))}
-        </div>
+        <div role="status">{text && !loading && texts.formatResults(results.length, text)}</div>
         {!text ? (
           <>
             <Queries
-              heading={recentLabel}
+              heading={texts.recentLabel}
               items={recent}
               choose={choose}
-              removeLabel={removeLabel}
+              removeLabel={texts.removeLabel}
               remove={(item) => {
                 input.current?.focus();
                 onRemove(item);
               }}
             />
-            <Queries heading={suggestionsLabel} items={suggestions} choose={choose} />
+            <Queries heading={texts.suggestionsLabel} items={suggestions} choose={choose} />
           </>
         ) : (
           !loading && (

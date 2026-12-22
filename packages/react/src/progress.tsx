@@ -1,5 +1,10 @@
 import { forwardRef, useId } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const progressTexts = {
+  indeterminateLabel: 'In progress',
+};
 
 export type ProgressProps = Omit<
   ControlProps<'progress'>,
@@ -13,23 +18,27 @@ export type ProgressProps = Omit<
 };
 
 function percentage(value: number, max: number) {
-  return `${value === max ? 100 : Math.min(99, Math.round((value / max) * 100))}%`;
+  return value === max ? 100 : Math.min(99, Math.round((value / max) * 100));
 }
 
 export const Progress = forwardRef<HTMLProgressElement, ProgressProps>(function Progress(
-  { label, formatValue, indeterminateLabel = 'In progress', className, ...props },
+  { label, formatValue, indeterminateLabel, className, ...props },
   ref,
 ) {
+  const texts = useTexts('Progress', progressTexts, { indeterminateLabel });
+  const { percent } = useNumbers();
   const statusId = useId();
   const barClass = classes('s2g-progress', className);
   if (!label) return <progress {...props} ref={ref} className={barClass} />;
 
+  const format =
+    formatValue ?? ((amount: number, limit: number) => percent(percentage(amount, limit)));
   const { value, max = 1 } = props;
   const total = Number.isFinite(max) && max > 0 ? max : 1;
   const unknown = value === undefined || !Number.isFinite(value);
   const reading = unknown
-    ? indeterminateLabel
-    : (formatValue ?? percentage)(Math.min(total, Math.max(0, value)), total);
+    ? texts.indeterminateLabel
+    : format(Math.min(total, Math.max(0, value)), total);
   const describeReading = unknown || formatValue;
   const descriptions = [props['aria-describedby'], describeReading && statusId].filter(Boolean);
 

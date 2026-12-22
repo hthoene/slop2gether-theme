@@ -2,14 +2,23 @@ import { forwardRef, type PointerEvent, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const focalPointPickerTexts = {
+  left: 'Move left',
+  right: 'Move right',
+  up: 'Move up',
+  down: 'Move down',
+  center: 'Center',
+};
 
 export type FocalPoint = { x: number; y: number };
 
 const directions = {
-  left: { x: -1, y: 0, label: 'Move left', angle: 180 },
-  right: { x: 1, y: 0, label: 'Move right', angle: 0 },
-  up: { x: 0, y: -1, label: 'Move up', angle: -90 },
-  down: { x: 0, y: 1, label: 'Move down', angle: 90 },
+  left: { x: -1, y: 0, angle: 180 },
+  right: { x: 1, y: 0, angle: 0 },
+  up: { x: 0, y: -1, angle: -90 },
+  down: { x: 0, y: 1, angle: 90 },
 };
 
 type Direction = keyof typeof directions;
@@ -28,9 +37,11 @@ function percent(value: number) {
 
 export const FocalPointPicker = forwardRef<HTMLDivElement, FocalPointPickerProps>(
   function FocalPointPicker(
-    { label, labels, value, onChange, children, className, ...props },
+    { label, labels: customLabels, value, onChange, children, className, ...props },
     ref,
   ) {
+    const labels = useTexts('FocalPointPicker', focalPointPickerTexts, customLabels);
+    const { percent: percentText } = useNumbers();
     const { x, y } = value;
     function place(nextX: number, nextY: number) {
       const point = { x: percent(nextX), y: percent(nextY) };
@@ -46,7 +57,7 @@ export const FocalPointPicker = forwardRef<HTMLDivElement, FocalPointPickerProps
       const step = directions[name];
       return (
         <IconButton
-          label={labels?.[name] ?? step.label}
+          label={labels[name]}
           aria-disabled={percent(x + step.x) === x && percent(y + step.y) === y}
           onClick={() => place(x + step.x, y + step.y)}
         >
@@ -96,17 +107,17 @@ export const FocalPointPicker = forwardRef<HTMLDivElement, FocalPointPickerProps
           <div>
             <strong>{label}</strong>
             <Button aria-disabled={x === 50 && y === 50} onClick={() => place(50, 50)}>
-              {labels?.center ?? 'Center'}
+              {labels.center}
             </Button>
           </div>
           <div dir="ltr">
             {arrow('left')}
-            <output>X {x}%</output>
+            <output>X {percentText(x)}</output>
             {arrow('right')}
           </div>
           <div dir="ltr">
             {arrow('up')}
-            <output>Y {y}%</output>
+            <output>Y {percentText(y)}</output>
             {arrow('down')}
           </div>
         </div>

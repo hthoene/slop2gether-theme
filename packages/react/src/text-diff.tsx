@@ -3,8 +3,9 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
 import { compare, type Row } from './text-alignment.js';
+import { useTexts } from './language.js';
 
-const defaults = {
+export const textDiffTexts = {
   before: 'Before',
   after: 'After',
   previous: 'Previous change',
@@ -41,7 +42,7 @@ export type TextDiffProps = Omit<ControlProps<'div'>, 'children'> & {
   before: string;
   after: string;
   label: string;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof textDiffTexts>;
   review?: Review;
   renderDiscussion?: (change: number) => ReactNode;
 };
@@ -72,7 +73,7 @@ function Decision({
 }: {
   change: number;
   review: Review;
-  labels: typeof defaults;
+  labels: typeof textDiffTexts;
 }) {
   const decision = review.decisions[change];
   function choose(value: 'accepted' | 'rejected') {
@@ -103,7 +104,7 @@ function DiffRow({
   onSelect,
 }: {
   row: Row;
-  labels: typeof defaults;
+  labels: typeof textDiffTexts;
   current: boolean;
   review?: Review;
   renderDiscussion?: TextDiffProps['renderDiscussion'];
@@ -153,7 +154,7 @@ function ChangeButtons({
   labels,
   jump,
 }: {
-  labels: typeof defaults;
+  labels: typeof textDiffTexts;
   jump: (direction: number) => void;
 }) {
   return (['previous', 'next'] as const).map((key) => (
@@ -201,7 +202,7 @@ function Preview({
 }: {
   rows: Row[];
   decisions: TextDiffDecisions;
-  labels: typeof defaults;
+  labels: typeof textDiffTexts;
 }) {
   const draft = rows.flatMap((row) => {
     const line = row.change && decisions[row.change] === 'accepted' ? row.after : row.before;
@@ -223,7 +224,7 @@ export const TextDiff = forwardRef<HTMLDivElement, TextDiffProps>(function TextD
   { before, after, label, labels, review, renderDiscussion, className, ...props },
   ref,
 ) {
-  const copy = { ...defaults, ...labels };
+  const copy = useTexts('TextDiff', textDiffTexts, labels);
   const { rows, total } = useMemo(() => compare(before, after), [before, after]);
   const [preview, setPreview] = useState(false);
   const [position, setPosition] = useState(1);

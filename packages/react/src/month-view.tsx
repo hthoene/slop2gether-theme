@@ -2,6 +2,7 @@ import { forwardRef, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import { calendarMonth, type CalendarOptions } from '@slop2gether/theme/components/calendar.mjs';
 import { classes, type ControlProps } from './control.js';
 import type { DayViewEvent } from './hour-grid.js';
+import { useLocale } from './language.js';
 
 export type MonthViewEvent = DayViewEvent & { date: string };
 
@@ -100,7 +101,7 @@ export const MonthView = forwardRef<HTMLElement, MonthViewProps>(function MonthV
     onValueChange,
     events,
     onEventClick,
-    locale,
+    locale: ownLocale,
     weekStartsOn,
     today,
     className,
@@ -108,6 +109,7 @@ export const MonthView = forwardRef<HTMLElement, MonthViewProps>(function MonthV
   },
   ref,
 ) {
+  const locale = useLocale(ownLocale);
   const month = calendarMonth(value, { locale, weekStartsOn, today });
   const { selected, list, navigate } = useMonthNavigation(month, onValueChange);
   const byDate = eventsByDate(events, value.slice(0, 7));

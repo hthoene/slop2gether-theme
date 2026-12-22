@@ -4,6 +4,12 @@ import { classes, type ControlProps } from './control.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
 import { SliderMarks } from './slider-marks.js';
 import { Slider, type SliderProps } from './slider.js';
+import { useTexts } from './language.js';
+
+export const rangeSliderTexts = {
+  lowerLabel: 'Minimum',
+  upperLabel: 'Maximum',
+};
 
 export type SliderRange = { lower: number; upper: number };
 
@@ -35,8 +41,8 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
     marks,
     showBounds,
     formatValue,
-    lowerLabel = 'Minimum',
-    upperLabel = 'Maximum',
+    lowerLabel,
+    upperLabel,
     lowerName,
     upperName,
     className,
@@ -44,6 +50,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
   },
   ref,
 ) {
+  const texts = useTexts('RangeSlider', rangeSliderTexts, { lowerLabel, upperLabel });
   const {
     lower,
     upper,
@@ -80,7 +87,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
       <div className="s2g-range-scale" style={scale}>
         <Slider
           {...shared}
-          label={lowerLabel}
+          label={texts.lowerLabel}
           name={lowerName}
           min={lowerMin}
           max={lowerMax}
@@ -90,7 +97,7 @@ export const RangeSlider = forwardRef<HTMLFieldSetElement, RangeSliderProps>(fun
         <SliderMarks min={min} max={max} marks={marks} />
         <Slider
           {...shared}
-          label={upperLabel}
+          label={texts.upperLabel}
           name={upperName}
           min={upperMin}
           max={upperMax}

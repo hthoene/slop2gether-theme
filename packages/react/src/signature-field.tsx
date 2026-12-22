@@ -21,6 +21,7 @@ import {
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { useFieldMessages, type FieldErrors } from './field-messages.js';
+import { useTexts } from './language.js';
 
 export {
   emptySignature,
@@ -37,7 +38,7 @@ export type {
   SignatureValue,
 } from '@slop2gether/theme/components/signature-field.mjs';
 
-const defaults = {
+export const signatureFieldTexts = {
   method: 'How to sign',
   draw: 'Draw',
   type: 'Type',
@@ -54,7 +55,7 @@ const defaults = {
   missing: 'Draw a signature or choose Type and enter your name.',
 };
 
-export type SignatureFieldLabels = typeof defaults;
+export type SignatureFieldLabels = typeof signatureFieldTexts;
 
 export type SignatureFieldProps = Omit<
   ControlProps<'fieldset'>,
@@ -220,7 +221,7 @@ export const SignatureField = forwardRef<HTMLFieldSetElement, SignatureFieldProp
     },
     ref,
   ) {
-    const copy = { ...defaults, ...labels };
+    const copy = useTexts('SignatureField', signatureFieldTexts, labels);
     const messages = useFieldMessages(props, hint, error);
     const { 'aria-describedby': description, 'aria-invalid': invalid } = messages.attributes;
     const control = id ?? messages.baseId;

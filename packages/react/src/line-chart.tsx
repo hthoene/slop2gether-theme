@@ -7,6 +7,20 @@ import {
   type ReactNode,
 } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const lineChartTexts = {
+  differenceLabel: (later: string, earlier: string) => `${later} minus ${earlier}`,
+  targetDifferenceLabel: (target: string) => `vs ${target}`,
+  belowRangeLabel: 'Below range',
+  withinRangeLabel: 'Within range',
+  aboveRangeLabel: 'Above range',
+  latestLabel: 'Latest',
+  lowestLabel: 'Lowest',
+  highestLabel: 'Highest',
+  missingLabel: 'No data',
+  timeLabel: 'Time',
+};
 
 export type LineChartItem = {
   time: number;
@@ -56,15 +70,12 @@ function position(value: number, start: number, end: number) {
   return start === end ? '50%' : `${((value - start) / (end - start)) * 100}%`;
 }
 
-function signedDifference(value: number) {
-  return value > 0 ? `+${value}` : String(value);
-}
-
 type ChartOptions = Pick<
   LineChartProps,
   'highlightLatest' | 'highlightExtremes' | 'showDifference' | 'differenceLabel'
 > & {
   formatDifference: (difference: number) => string;
+  describeDifference: (later: string, earlier: string) => string;
   missingLabel: string;
 };
 
@@ -110,7 +121,7 @@ function chartData(
   });
   const differenceLabel =
     options.showDifference && lines.length === 2
-      ? (options.differenceLabel ?? `${lines[1].label} minus ${lines[0].label}`)
+      ? (options.differenceLabel ?? options.describeDifference(lines[1].label, lines[0].label))
       : undefined;
   function differenceAt(time: number) {
     if (differenceLabel === undefined) return;
@@ -447,32 +458,46 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     target,
     targetRange,
     showTargetRangeStatus,
-    belowRangeLabel = 'Below range',
-    withinRangeLabel = 'Within range',
-    aboveRangeLabel = 'Above range',
+    belowRangeLabel,
+    withinRangeLabel,
+    aboveRangeLabel,
     zeroLine,
     highlightLatest,
-    latestLabel = 'Latest',
+    latestLabel,
     highlightExtremes,
-    lowestLabel = 'Lowest',
-    highestLabel = 'Highest',
+    lowestLabel,
+    highestLabel,
     min = Infinity,
     max = -Infinity,
-    formatValue = String,
-    missingLabel = 'No data',
-    timeLabel = 'Time',
+    formatValue: format,
+    missingLabel,
+    timeLabel,
     interactive,
     showDifference,
     differenceLabel,
-    formatDifference = signedDifference,
+    formatDifference: ownDifference,
     showTargetDifference,
     targetDifferenceLabel,
-    formatTargetDifference = formatDifference,
+    formatTargetDifference: ownTargetDifference,
     className,
     ...props
   },
   ref,
 ) {
+  const texts = useTexts('LineChart', lineChartTexts, {
+    belowRangeLabel,
+    withinRangeLabel,
+    aboveRangeLabel,
+    latestLabel,
+    lowestLabel,
+    highestLabel,
+    missingLabel,
+    timeLabel,
+  });
+  const { number, signed } = useNumbers();
+  const formatValue = format ?? ((value: number) => number(value));
+  const formatDifference = ownDifference ?? signed;
+  const formatTargetDifference = ownTargetDifference ?? formatDifference;
   const validTarget = target && Number.isFinite(target.value) ? target : undefined;
   const range =
     targetRange &&
@@ -491,26 +516,33 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
       showDifference,
       differenceLabel,
       formatDifference,
-      missingLabel,
+      describeDifference: texts.differenceLabel,
+      missingLabel: texts.missingLabel,
     },
     validTarget?.value,
     range,
   );
-  const cursor = useTimeCursor({ ...data, interactive, label, timeLabel, readingFor });
+  const cursor = useTimeCursor({
+    ...data,
+    interactive,
+    label,
+    timeLabel: texts.timeLabel,
+    readingFor,
+  });
   if (!data.points.length) return null;
   function readingFor(value: number | undefined): Reading {
-    if (value === undefined) return { text: missingLabel };
+    if (value === undefined) return { text: texts.missingLabel };
     const reading: Reading = { text: formatValue(value) };
     if (showTargetRangeStatus && range) {
-      if (value < range.lower) reading.rangeStatus = belowRangeLabel;
-      else if (value > range.upper) reading.rangeStatus = aboveRangeLabel;
-      else reading.rangeStatus = withinRangeLabel;
+      if (value < range.lower) reading.rangeStatus = texts.belowRangeLabel;
+      else if (value > range.upper) reading.rangeStatus = texts.aboveRangeLabel;
+      else reading.rangeStatus = texts.withinRangeLabel;
     }
     if (showTargetDifference && validTarget) {
       const difference = value - validTarget.value;
       reading.targetDifference = {
-        label: targetDifferenceLabel ?? `vs ${validTarget.label}`,
-        text: Number.isFinite(difference) ? formatTargetDifference(difference) : missingLabel,
+        label: targetDifferenceLabel ?? texts.targetDifferenceLabel(validTarget.label),
+        text: Number.isFinite(difference) ? formatTargetDifference(difference) : texts.missingLabel,
       };
     }
     return reading;
@@ -528,9 +560,9 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
     if (value !== lowest && value !== highest && time !== latestTime) return reading;
     return (
       <>
-        {value === lowest && <bdi data-lowest="">{lowestLabel}</bdi>}{' '}
-        {value === highest && <bdi data-highest="">{highestLabel}</bdi>}{' '}
-        {time === latestTime && <bdi data-latest="">{latestLabel}</bdi>} {reading}
+        {value === lowest && <bdi data-lowest="">{texts.lowestLabel}</bdi>}{' '}
+        {value === highest && <bdi data-highest="">{texts.highestLabel}</bdi>}{' '}
+        {time === latestTime && <bdi data-latest="">{texts.latestLabel}</bdi>} {reading}
       </>
     );
   }
@@ -564,7 +596,7 @@ export const LineChart = forwardRef<HTMLElement, LineChartProps>(function LineCh
         <Comparison
           {...data}
           label={label}
-          timeLabel={timeLabel}
+          timeLabel={texts.timeLabel}
           display={display}
           currentTime={cursor?.point.time}
         />

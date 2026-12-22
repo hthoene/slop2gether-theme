@@ -2,6 +2,11 @@ import { forwardRef, type ReactElement } from 'react';
 import { BottomSheet, type BottomSheetProps } from './bottom-sheet.js';
 import { Button } from './button.js';
 import { classes } from './control.js';
+import { useTexts } from './language.js';
+
+export const actionSheetTexts = {
+  cancelLabel: 'Cancel',
+};
 
 export type ActionSheetItem = {
   value: string;
@@ -18,9 +23,10 @@ export type ActionSheetProps = Omit<BottomSheetProps, 'children' | 'actions'> & 
 };
 
 export const ActionSheet = forwardRef<HTMLDialogElement, ActionSheetProps>(function ActionSheet(
-  { items, onAction, cancelLabel = 'Cancel', className, ...props },
+  { items, onAction, cancelLabel, className, ...props },
   ref,
 ) {
+  const texts = useTexts('ActionSheet', actionSheetTexts, { cancelLabel });
   function group(variant?: 'destructive') {
     const commands = items.filter((item) => item.variant === variant);
     if (!commands.length) return null;
@@ -52,7 +58,7 @@ export const ActionSheet = forwardRef<HTMLDialogElement, ActionSheetProps>(funct
       className={classes('s2g-action-sheet', className)}
       actions={
         <Button onClick={(event) => event.currentTarget.closest('dialog')?.requestClose()}>
-          <span className="s2g-action-sheet-label">{cancelLabel}</span>
+          <span className="s2g-action-sheet-label">{texts.cancelLabel}</span>
         </Button>
       }
     >

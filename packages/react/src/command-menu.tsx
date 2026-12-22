@@ -16,6 +16,11 @@ import { MenuBarTabIndex } from './menu-bar-context.js';
 import { placeMenu, trackMenu, type MenuAnchor } from './menu-position.js';
 import { shortcutSteps } from './shortcut-hint.js';
 import { matchLabel } from './typeahead.js';
+import { useTexts } from './language.js';
+
+export const actionMenuTexts = {
+  backLabel: 'Back',
+};
 
 type MenuEntry = ActionMenuProps['items'][number];
 
@@ -303,6 +308,7 @@ export function CommandMenu({
   ignoreAccents,
   shortcutLabels,
 }: CommandMenuProps) {
+  const texts = useTexts('ActionMenu', actionMenuTexts);
   const id = useId();
   const { button, menu, parent, commands, back } = controls;
   return (
@@ -330,7 +336,7 @@ export function CommandMenu({
       >
         {parent && (
           <button type="button" role="menuitem" data-back="" tabIndex={-1} onClick={back}>
-            {parent.backLabel ?? 'Back'}
+            {parent.backLabel ?? texts.backLabel}
           </button>
         )}
         {commands.map((item, index) => (

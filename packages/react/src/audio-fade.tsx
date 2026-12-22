@@ -1,6 +1,13 @@
 import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { Slider } from './slider.js';
+import { useTexts } from './language.js';
+
+export const audioFadeTexts = {
+  fadeIn: 'Fade in',
+  fadeOut: 'Fade out',
+  control: (fade: string, label: string) => `${fade} ${label}`,
+};
 
 export type AudioFadeValue = { fadeIn: number; fadeOut: number };
 
@@ -68,14 +75,15 @@ export const AudioFade = forwardRef<HTMLDivElement, AudioFadeProps>(function Aud
   { label, labels, value, duration, position, onChange, formatValue, className, ...props },
   ref,
 ) {
+  const texts = useTexts('AudioFade', audioFadeTexts, labels);
   const length = Math.max(0, Math.round(duration));
   const times = fitAudioFade(value, length);
-  function control(key: keyof AudioFadeValue, remaining: number, title: string) {
-    const name = labels?.[key] ?? title;
+  function control(key: keyof AudioFadeValue, remaining: number) {
+    const name = texts[key];
     return (
       <Slider
         label={name}
-        aria-label={name + ' ' + label}
+        aria-label={texts.control(name, label)}
         value={times[key]}
         max={remaining || 1}
         disabled={!remaining}
@@ -93,9 +101,9 @@ export const AudioFade = forwardRef<HTMLDivElement, AudioFadeProps>(function Aud
       className={classes('s2g-audio-fade', className)}
     >
       <div>
-        {control('fadeIn', length - times.fadeOut, 'Fade in')}
+        {control('fadeIn', length - times.fadeOut)}
         {length > 0 && <Curve {...times} duration={length} position={position} />}
-        {control('fadeOut', length - times.fadeIn, 'Fade out')}
+        {control('fadeOut', length - times.fadeIn)}
       </div>
     </div>
   );

@@ -2,6 +2,20 @@ import { useId, useRef, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Notice } from './notice.js';
+import { useTexts } from './language.js';
+
+export const voiceRecorderTexts = {
+  label: 'Voice message',
+  startLabel: 'Record voice message',
+  requestingLabel: 'Waiting for microphone',
+  recordingLabel: 'Recording',
+  stopLabel: 'Stop',
+  processingLabel: 'Preparing preview',
+  cancelLabel: 'Cancel',
+  discardLabel: 'Discard',
+  attachLabel: 'Attach to draft',
+  errorLabel: 'Recording unavailable',
+};
 
 export type VoiceRecorderProps = Omit<ControlProps<'div'>, 'children' | 'onStart'> & {
   state: 'idle' | 'requesting' | 'recording' | 'processing' | 'preview';
@@ -38,20 +52,32 @@ export function VoiceRecorder({
   onStop,
   onDiscard,
   onAttach,
-  label = 'Voice message',
-  startLabel = 'Record voice message',
-  requestingLabel = 'Waiting for microphone',
-  recordingLabel = 'Recording',
-  stopLabel = 'Stop',
-  processingLabel = 'Preparing preview',
-  cancelLabel = 'Cancel',
-  discardLabel = 'Discard',
-  attachLabel = 'Attach to draft',
-  errorLabel = 'Recording unavailable',
+  label,
+  startLabel,
+  requestingLabel,
+  recordingLabel,
+  stopLabel,
+  processingLabel,
+  cancelLabel,
+  discardLabel,
+  attachLabel,
+  errorLabel,
   formatTime = clock,
   className,
   ...props
 }: VoiceRecorderProps) {
+  const texts = useTexts('VoiceRecorder', voiceRecorderTexts, {
+    label,
+    startLabel,
+    requestingLabel,
+    recordingLabel,
+    stopLabel,
+    processingLabel,
+    cancelLabel,
+    discardLabel,
+    attachLabel,
+    errorLabel,
+  });
   const errorId = useId();
   const action = useRef<HTMLButtonElement>(null);
   const idle = state === 'idle';
@@ -61,12 +87,12 @@ export function VoiceRecorder({
   return (
     <div
       role="group"
-      aria-label={label}
+      aria-label={texts.label}
       {...props}
       className={classes('s2g-voice-recorder', className)}
     >
       {error && (
-        <Notice id={errorId} role="alert" variant="error" label={errorLabel}>
+        <Notice id={errorId} role="alert" variant="error" label={texts.errorLabel}>
           {error}
         </Notice>
       )}
@@ -74,9 +100,9 @@ export function VoiceRecorder({
       <div data-controls="">
         <div data-progress="">
           <span role="status">
-            {recording && recordingLabel}
-            {state === 'requesting' && requestingLabel}
-            {state === 'processing' && processingLabel}
+            {recording && texts.recordingLabel}
+            {state === 'requesting' && texts.requestingLabel}
+            {state === 'processing' && texts.processingLabel}
           </span>
           {recording && <bdi role="timer">{formatTime(elapsed)}</bdi>}
         </div>
@@ -88,7 +114,7 @@ export function VoiceRecorder({
                 onDiscard();
               }}
             >
-              {ready ? discardLabel : cancelLabel}
+              {ready ? texts.discardLabel : texts.cancelLabel}
             </Button>
           )}
           <Button
@@ -111,7 +137,7 @@ export function VoiceRecorder({
                 <path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6" />
               </svg>
             )}
-            {idle ? startLabel : ready ? attachLabel : stopLabel}
+            {idle ? texts.startLabel : ready ? texts.attachLabel : texts.stopLabel}
           </Button>
         </div>
       </div>

@@ -1,5 +1,15 @@
 import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const sparklineTexts = {
+  targetDifferenceLabel: (target: string) => `vs ${target}`,
+  belowRangeLabel: 'Below range',
+  withinRangeLabel: 'Within range',
+  aboveRangeLabel: 'Above range',
+  lowestLabel: 'Lowest',
+  highestLabel: 'Highest',
+};
 
 export type SparklineProps = Omit<ControlProps<'span'>, 'children'> & {
   label: string;
@@ -22,10 +32,6 @@ export type SparklineProps = Omit<ControlProps<'span'>, 'children'> & {
   max?: number;
   values: readonly (number | null)[];
 };
-
-function signedDifference(value: number) {
-  return value > 0 ? `+${value}` : String(value);
-}
 
 function chartData(
   values: SparklineProps['values'],
@@ -84,18 +90,18 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
     target,
     showTargetDifference,
     targetDifferenceLabel,
-    formatTargetDifference = signedDifference,
+    formatTargetDifference: formatDifference,
     targetRange,
     showTargetRangeStatus,
-    belowRangeLabel = 'Below range',
-    withinRangeLabel = 'Within range',
-    aboveRangeLabel = 'Above range',
+    belowRangeLabel,
+    withinRangeLabel,
+    aboveRangeLabel,
     zeroLine,
     highlightLatest,
     highlightExtremes,
-    lowestLabel = 'Lowest',
-    highestLabel = 'Highest',
-    formatValue = String,
+    lowestLabel,
+    highestLabel,
+    formatValue: format,
     min = Infinity,
     max = -Infinity,
     className,
@@ -103,6 +109,16 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
   },
   ref,
 ) {
+  const texts = useTexts('Sparkline', sparklineTexts, {
+    belowRangeLabel,
+    withinRangeLabel,
+    aboveRangeLabel,
+    lowestLabel,
+    highestLabel,
+  });
+  const { number, signed } = useNumbers();
+  const formatValue = format ?? ((value: number) => number(value));
+  const formatTargetDifference = formatDifference ?? signed;
   const data = chartData(values, min, max, target, targetRange);
   if (!data) return null;
   const { points, lowest, highest, validTarget, targetY, zeroY, band } = data;
@@ -114,7 +130,7 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
       : NaN;
   const difference = validTarget &&
     Number.isFinite(delta) && {
-      label: targetDifferenceLabel ?? `vs ${validTarget.label}`,
+      label: targetDifferenceLabel ?? texts.targetDifferenceLabel(validTarget.label),
       text: formatTargetDifference(delta),
     };
   const details = [];
@@ -124,16 +140,16 @@ export const Sparkline = forwardRef<HTMLSpanElement, SparklineProps>(function Sp
   if (band) {
     details.push(`${band.label} ${formatValue(band.lower)} – ${formatValue(band.upper)}`);
     if (showTargetRangeStatus && lastReading) {
-      if (lastReading.value < band.lower) rangeStatus = belowRangeLabel;
-      else if (lastReading.value > band.upper) rangeStatus = aboveRangeLabel;
-      else rangeStatus = withinRangeLabel;
+      if (lastReading.value < band.lower) rangeStatus = texts.belowRangeLabel;
+      else if (lastReading.value > band.upper) rangeStatus = texts.aboveRangeLabel;
+      else rangeStatus = texts.withinRangeLabel;
       details.push(rangeStatus);
     }
   }
   if (highlightExtremes) {
     details.push(
-      `${lowestLabel} ${formatValue(lowest)}`,
-      `${highestLabel} ${formatValue(highest)}`,
+      `${texts.lowestLabel} ${formatValue(lowest)}`,
+      `${texts.highestLabel} ${formatValue(highest)}`,
     );
   }
 

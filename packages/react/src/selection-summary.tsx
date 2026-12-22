@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useLocale, useTexts } from './language.js';
 
 export type SelectionSummaryColumn = {
   id: string;
@@ -8,7 +9,7 @@ export type SelectionSummaryColumn = {
   format?: (value: number) => string;
 };
 
-const defaults = {
+export const selectionSummaryTexts = {
   selection: 'Selection',
   count: 'Count',
   sum: 'Sum',
@@ -18,12 +19,14 @@ const defaults = {
 
 export type SelectionSummaryProps = Omit<ControlProps<'div'>, 'children'> & {
   columns: readonly SelectionSummaryColumn[];
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof selectionSummaryTexts>;
 };
 
-const decimal = new Intl.NumberFormat('en-US');
-
-function summaryRow({ id, label, values, format = decimal.format }: SelectionSummaryColumn) {
+function summaryRow(
+  { id, label, values, format }: SelectionSummaryColumn,
+  decimal: Intl.NumberFormat,
+) {
+  const print = format ?? decimal.format;
   let count = 0;
   let sum = 0;
   for (const value of values) {
@@ -36,16 +39,17 @@ function summaryRow({ id, label, values, format = decimal.format }: SelectionSum
     <tr key={id}>
       <th scope="row">{label}</th>
       <td>{count}</td>
-      <td>{format(sum)}</td>
-      <td>{format(sum / count)}</td>
+      <td>{print(sum)}</td>
+      <td>{print(sum / count)}</td>
     </tr>
   );
 }
 
 export const SelectionSummary = forwardRef<HTMLDivElement, SelectionSummaryProps>(
   function SelectionSummary({ columns, labels, className, ...props }, ref) {
-    const text = { ...defaults, ...labels };
-    const rows = columns.map(summaryRow).filter(Boolean);
+    const text = useTexts('SelectionSummary', selectionSummaryTexts, labels);
+    const decimal = new Intl.NumberFormat(useLocale() ?? 'en-US');
+    const rows = columns.map((column) => summaryRow(column, decimal)).filter(Boolean);
     return (
       <div
         aria-live="polite"

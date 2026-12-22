@@ -12,6 +12,7 @@ import {
   enabledIndex,
   ResultOptions,
   resultMessage,
+  useResultTexts,
   useSuggestions,
   type ComboboxOption,
   type ComboboxSource,
@@ -22,6 +23,11 @@ import { classes, type ControlProps } from './control.js';
 import { trackPopup } from './field-popup.js';
 import { KeyboardShortcut } from './keyboard-shortcut.js';
 import { TextField, type TextFieldProps } from './text-field.js';
+import { useTexts } from './language.js';
+
+export const comboboxTexts = {
+  toggleLabel: 'Toggle options',
+};
 
 export type { ComboboxOption } from './combobox-options.js';
 
@@ -174,9 +180,14 @@ function navigate(event: KeyboardEvent<HTMLInputElement>, controls: Controls) {
   event.preventDefault();
 }
 
-function Results({ controls, labels }: { controls: Controls; labels: ResultLabels }) {
+function Results({
+  controls,
+  labels,
+}: {
+  controls: Controls;
+  labels: ReturnType<typeof useResultTexts>;
+}) {
   const { popup, listId, choose, results } = controls;
-  const { listLabel = 'Options' } = labels;
   const state = results?.state;
   return (
     <div ref={popup} popover="manual" tabIndex={-1} onMouseDown={(event) => event.preventDefault()}>
@@ -184,12 +195,12 @@ function Results({ controls, labels }: { controls: Controls; labels: ResultLabel
         {resultMessage(results, labels)}
         {results?.retry && (
           <Button tabIndex={-1} aria-keyshortcuts="Enter" onClick={results.retry}>
-            {labels.retryLabel ?? 'Retry'}
+            {labels.retryLabel}
             <KeyboardShortcut keys={['Enter']} />
           </Button>
         )}
       </div>
-      <div role="listbox" id={listId} aria-label={listLabel} aria-busy={state === 'loading'}>
+      <div role="listbox" id={listId} aria-label={labels.listLabel} aria-busy={state === 'loading'}>
         {results && (
           <ResultOptions
             results={results}
@@ -244,7 +255,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     style,
     name,
     clearLabel,
-    toggleLabel = 'Toggle options',
+    toggleLabel,
     listLabel,
     unavailableLabel,
     emptyMessage,
@@ -253,7 +264,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     ignoreAccents,
     minQueryLength,
     debounceMs,
-    minQueryMessage = `Type at least ${minQueryLength} characters to search.`,
+    minQueryMessage,
     loadingMessage,
     errorMessage,
     retryLabel,
@@ -268,7 +279,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const locked = disabled || readOnly;
   const source = { options, loadOptions, searchMode, ignoreAccents, minQueryLength, debounceMs };
   const controls = useCombobox({ ...source, value, onValueChange, disabled: locked });
-  const labels = {
+  const texts = useTexts('Combobox', comboboxTexts, { toggleLabel });
+  const labels = useResultTexts(source, {
     listLabel,
     unavailableLabel,
     emptyMessage,
@@ -277,7 +289,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     loadingMessage,
     errorMessage,
     retryLabel,
-  };
+  });
   const { input, listId, open, close, show } = controls;
   useImperativeHandle(ref, () => input.current!, []);
 
@@ -303,7 +315,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       )}
       <button
         type="button"
-        aria-label={toggleLabel}
+        aria-label={texts.toggleLabel}
         aria-expanded={open}
         aria-controls={listId}
         disabled={locked}

@@ -1,5 +1,15 @@
 import { forwardRef, useId, useImperativeHandle, useRef } from 'react';
 import { TextField, type TextFieldProps } from './text-field.js';
+import { useTexts } from './language.js';
+
+export const searchFieldTexts = {
+  clearLabel: 'Clear search',
+  loadingMessage: 'Searching…',
+  formatResults: (count: number) => {
+    if (count === 0) return 'No results';
+    return count === 1 ? '1 result' : `${count} results`;
+  },
+};
 
 export type SearchFieldProps = Omit<TextFieldProps, 'type' | 'characterCount'> & {
   clearLabel?: string;
@@ -8,11 +18,6 @@ export type SearchFieldProps = Omit<TextFieldProps, 'type' | 'characterCount'> &
   resultCount?: number;
   formatResults?: (count: number) => string;
 };
-
-function resultMessage(count: number) {
-  if (count === 0) return 'No results';
-  return count === 1 ? '1 result' : `${count} results`;
-}
 
 function clearSearch(input: HTMLInputElement) {
   if (!input.value || input.readOnly || input.matches(':disabled')) return;
@@ -23,11 +28,11 @@ function clearSearch(input: HTMLInputElement) {
 
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
   {
-    clearLabel = 'Clear search',
+    clearLabel,
     loading,
-    loadingMessage = 'Searching…',
+    loadingMessage,
     resultCount,
-    formatResults = resultMessage,
+    formatResults,
     'aria-describedby': description,
     placeholder,
     onKeyDown,
@@ -35,6 +40,11 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   },
   ref,
 ) {
+  const texts = useTexts('SearchField', searchFieldTexts, {
+    clearLabel,
+    loadingMessage,
+    formatResults,
+  });
   const input = useRef<HTMLInputElement>(null);
   const statusId = useId();
   const ariaDisabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
@@ -76,7 +86,11 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
           }
         }}
       />
-      <button type="button" aria-label={clearLabel} onClick={() => clearSearch(input.current!)}>
+      <button
+        type="button"
+        aria-label={texts.clearLabel}
+        onClick={() => clearSearch(input.current!)}
+      >
         <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
           <path d="M4 4l8 8M12 4l-8 8" strokeWidth="1.75" strokeLinecap="round" />
         </svg>
@@ -87,7 +101,9 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
           role="status"
           className={showResults ? 's2g-search-results' : undefined}
         >
-          <bdi>{loading ? loadingMessage : showResults && formatResults(resultCount)}</bdi>
+          <bdi>
+            {loading ? texts.loadingMessage : showResults && texts.formatResults(resultCount)}
+          </bdi>
         </span>
       )}
     </div>

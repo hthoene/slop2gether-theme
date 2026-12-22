@@ -1,5 +1,16 @@
 import { forwardRef, useId } from 'react';
 import type { ControlProps } from './control.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const meterTexts = {
+  belowRangeLabel: 'Below range',
+  withinRangeLabel: 'Within range',
+  aboveRangeLabel: 'Above range',
+  formatThresholdDifference: (difference: number, distance: string) => {
+    if (difference < 0) return `${distance} below threshold`;
+    return difference > 0 ? `${distance} above threshold` : 'Threshold reached';
+  },
+};
 
 export type MeterProps = Omit<
   ControlProps<'meter'>,
@@ -55,12 +66,6 @@ function meterReferences(
   return { marker, markerStyle, range, bandStyle };
 }
 
-function thresholdDifference(difference: number, distance: string) {
-  if (difference < 0) return `${distance} below threshold`;
-  if (difference > 0) return `${distance} above threshold`;
-  return 'Threshold reached';
-}
-
 function useMeter({
   label,
   min = 0,
@@ -68,15 +73,23 @@ function useMeter({
   value,
   threshold,
   showThresholdDifference,
-  formatThresholdDifference = thresholdDifference,
+  formatThresholdDifference,
   targetRange,
   showTargetRangeStatus,
-  belowRangeLabel = 'Below range',
-  withinRangeLabel = 'Within range',
-  aboveRangeLabel = 'Above range',
-  formatValue = String,
+  belowRangeLabel,
+  withinRangeLabel,
+  aboveRangeLabel,
+  formatValue: format,
   ...props
 }: MeterProps) {
+  const texts = useTexts('Meter', meterTexts, {
+    belowRangeLabel,
+    withinRangeLabel,
+    aboveRangeLabel,
+    formatThresholdDifference,
+  });
+  const { number } = useNumbers();
+  const formatValue = format ?? ((amount: number) => number(amount));
   const thresholdId = useId();
   const rangeId = useId();
   const references = meterReferences(min, max, threshold, targetRange);
@@ -87,14 +100,14 @@ function useMeter({
   const reading = Math.min(max, Math.max(min, value));
   let rangeStatus;
   if (showTargetRangeStatus && range) {
-    if (reading < range.lower) rangeStatus = belowRangeLabel;
-    else if (reading > range.upper) rangeStatus = aboveRangeLabel;
-    else rangeStatus = withinRangeLabel;
+    if (reading < range.lower) rangeStatus = texts.belowRangeLabel;
+    else if (reading > range.upper) rangeStatus = texts.aboveRangeLabel;
+    else rangeStatus = texts.withinRangeLabel;
   }
   const difference = marker && showThresholdDifference ? reading - marker.value : undefined;
   const thresholdStatus =
     difference !== undefined && Number.isFinite(difference)
-      ? formatThresholdDifference(difference, formatValue(Math.abs(difference)))
+      ? texts.formatThresholdDifference(difference, formatValue(Math.abs(difference)))
       : undefined;
 
   return {

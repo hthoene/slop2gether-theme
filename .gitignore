@@ -3,6 +3,7 @@ dist/
 coverage/
 *.tgz
 /catalog/manifest.json
+/packages/react/src/component-texts.ts
 /packages/react/src/index.ts
 /packages/react/src/public/
 /packages/theme/index.css

@@ -1,6 +1,15 @@
 import { forwardRef, useState, type ReactElement } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { SegmentedControl } from './segmented-control.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const imageComparisonTexts = {
+  dividerLabel: 'Image divider',
+  originalLabel: 'Original',
+  splitLabel: 'Split',
+  editedLabel: 'Edited',
+  viewLabel: 'Comparison view',
+};
 
 type FrameProps = {
   original: ReactElement;
@@ -20,14 +29,16 @@ function percentage(value: number) {
 function Frame({
   original,
   edited,
-  dividerLabel = 'Image divider',
+  dividerLabel,
   originalLabel,
   editedLabel,
   position,
   defaultPosition = 50,
   onPositionChange,
 }: FrameProps) {
+  const texts = useTexts('ImageComparison', imageComparisonTexts, { dividerLabel });
   const [localPosition, setLocalPosition] = useState(defaultPosition);
+  const { percent } = useNumbers();
   const value = percentage(position ?? localPosition);
   const frameStyle: ControlProps<'div'>['style'] = {
     '--s2g-image-comparison-position': `${value}%`,
@@ -39,8 +50,8 @@ function Frame({
       <div data-edited="">{edited}</div>
       <input
         type="range"
-        aria-label={dividerLabel}
-        aria-valuetext={`${originalLabel} ${value}%, ${editedLabel} ${100 - value}%`}
+        aria-label={texts.dividerLabel}
+        aria-valuetext={`${originalLabel} ${percent(value)}, ${editedLabel} ${percent(100 - value)}`}
         value={value}
         onChange={(event) => {
           const next = event.currentTarget.valueAsNumber;
@@ -70,10 +81,10 @@ export const ImageComparison = forwardRef<HTMLDivElement, ImageComparisonProps>(
       label,
       original,
       edited,
-      originalLabel = 'Original',
-      splitLabel = 'Split',
-      editedLabel = 'Edited',
-      viewLabel = 'Comparison view',
+      originalLabel,
+      splitLabel,
+      editedLabel,
+      viewLabel,
       dividerLabel,
       defaultPosition,
       position,
@@ -83,6 +94,12 @@ export const ImageComparison = forwardRef<HTMLDivElement, ImageComparisonProps>(
     },
     ref,
   ) {
+    const texts = useTexts('ImageComparison', imageComparisonTexts, {
+      originalLabel,
+      splitLabel,
+      editedLabel,
+      viewLabel,
+    });
     return (
       <div
         {...props}
@@ -94,20 +111,20 @@ export const ImageComparison = forwardRef<HTMLDivElement, ImageComparisonProps>(
         <Frame
           original={original}
           edited={edited}
-          originalLabel={originalLabel}
-          editedLabel={editedLabel}
+          originalLabel={texts.originalLabel}
+          editedLabel={texts.editedLabel}
           dividerLabel={dividerLabel}
           position={position}
           defaultPosition={defaultPosition}
           onPositionChange={onPositionChange}
         />
         <SegmentedControl
-          label={viewLabel}
+          label={texts.viewLabel}
           defaultValue="split"
           items={[
-            { value: 'original', label: <span>{originalLabel}</span> },
-            { value: 'split', label: <span>{splitLabel}</span> },
-            { value: 'edited', label: <span>{editedLabel}</span> },
+            { value: 'original', label: <span>{texts.originalLabel}</span> },
+            { value: 'split', label: <span>{texts.splitLabel}</span> },
+            { value: 'edited', label: <span>{texts.editedLabel}</span> },
           ]}
         />
       </div>

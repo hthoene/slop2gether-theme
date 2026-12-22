@@ -5,6 +5,15 @@ import {
   type WorldClockOptions,
 } from '@slop2gether/theme/components/world-clock.mjs';
 import { classes, type ControlProps } from './control.js';
+import { useLocale, useTexts } from './language.js';
+
+export const worldClockTexts = {
+  formatDayChange: (days: number) => {
+    if (days === 1) return 'Next day';
+    if (days === -1) return 'Previous day';
+    return days > 0 ? `+${days} days` : `${days} days`;
+  },
+};
 
 export type { ClockPlace } from '@slop2gether/theme/components/world-clock.mjs';
 
@@ -16,12 +25,6 @@ export type WorldClockProps = Omit<ControlProps<'dl'>, 'children'> &
     formatDayChange?: (days: number) => string;
   };
 
-function dayLabel(days: number) {
-  if (days === 1) return 'Next day';
-  if (days === -1) return 'Previous day';
-  return days > 0 ? `+${days} days` : `${days} days`;
-}
-
 export const WorldClock = forwardRef<HTMLDListElement, WorldClockProps>(function WorldClock(
   {
     label,
@@ -29,13 +32,15 @@ export const WorldClock = forwardRef<HTMLDListElement, WorldClockProps>(function
     places,
     durationMinutes,
     referenceTimeZone,
-    locale = 'en-GB',
-    formatDayChange = dayLabel,
+    locale: ownLocale,
+    formatDayChange,
     className,
     ...props
   },
   ref,
 ) {
+  const texts = useTexts('WorldClock', worldClockTexts, { formatDayChange });
+  const locale = useLocale(ownLocale) ?? 'en-GB';
   if (!places.length) return null;
   const rows = formatWorldClock(value, places, { locale, referenceTimeZone, durationMinutes });
   const instant = new Date(value).toISOString();
@@ -50,7 +55,7 @@ export const WorldClock = forwardRef<HTMLDListElement, WorldClockProps>(function
                 {offset}
                 {end && end.offset !== offset && <strong>{` → ${end.offset}`}</strong>}
               </bdi>
-              {dayChange !== 0 && <strong> · {formatDayChange(dayChange)}</strong>}
+              {dayChange !== 0 && <strong> · {texts.formatDayChange(dayChange)}</strong>}
             </small>
           </dt>
           <dd lang={locale}>

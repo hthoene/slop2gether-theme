@@ -2,6 +2,12 @@ import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from 
 import { observeExpandableText } from '@slop2gether/theme/components/expandable-text.mjs';
 import { classes, type ControlProps } from './control.js';
 import { Highlight, type HighlightProps } from './highlight.js';
+import { useTexts } from './language.js';
+
+export const expandableTextTexts = {
+  expandLabel: 'Read more',
+  collapseLabel: 'Show less',
+};
 
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -48,14 +54,15 @@ export const ExpandableText = forwardRef<HTMLDivElement, ExpandableTextProps>(
       lines,
       expanded,
       onExpandedChange,
-      expandLabel = 'Read more',
-      collapseLabel = 'Show less',
+      expandLabel,
+      collapseLabel,
       className,
       style,
       ...props
     },
     ref,
   ) {
+    const texts = useTexts('ExpandableText', expandableTextTexts, { expandLabel, collapseLabel });
     const id = useId();
     const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
     const { text, overflows, open, toggle } = useTextPreview(lines, expanded, onExpandedChange);
@@ -88,8 +95,8 @@ export const ExpandableText = forwardRef<HTMLDivElement, ExpandableTextProps>(
           hidden={!overflows}
           onClick={locked ? undefined : toggle}
         >
-          <span>{expandLabel}</span>
-          <span>{collapseLabel}</span>
+          <span>{texts.expandLabel}</span>
+          <span>{texts.collapseLabel}</span>
         </button>
       </div>
     );

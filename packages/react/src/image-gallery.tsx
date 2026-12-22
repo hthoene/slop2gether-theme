@@ -4,6 +4,14 @@ import { classes, type ControlProps } from './control.js';
 import { Button } from './button.js';
 import { Dialog } from './dialog.js';
 import { IconButton } from './icon-button.js';
+import { useTexts } from './language.js';
+
+export const imageGalleryTexts = {
+  openLabel: 'Enlarge image',
+  closeLabel: 'Close',
+  startLabel: 'Start',
+  pauseLabel: 'Pause',
+};
 
 export type ImageGalleryItem = {
   src: string;
@@ -78,16 +86,22 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
   {
     label,
     images,
-    openLabel = 'Enlarge image',
-    closeLabel = 'Close',
+    openLabel,
+    closeLabel,
     autoPlayInterval,
-    startLabel = 'Start',
-    pauseLabel = 'Pause',
+    startLabel,
+    pauseLabel,
     className,
     ...props
   },
   ref,
 ) {
+  const texts = useTexts('ImageGallery', imageGalleryTexts, {
+    openLabel,
+    closeLabel,
+    startLabel,
+    pauseLabel,
+  });
   const { dialog, interval, index } = useGallery(images, autoPlayInterval);
   if (!images.length) return null;
   return (
@@ -102,16 +116,16 @@ export const ImageGallery = forwardRef<HTMLDivElement, ImageGalleryProps>(functi
         <div className="s2g-image-gallery-playback">
           <span>{label}</span>
           <Button data-interval={interval}>
-            <span>{startLabel}</span>
-            <span>{pauseLabel}</span>
+            <span>{texts.startLabel}</span>
+            <span>{texts.pauseLabel}</span>
           </Button>
         </div>
       )}
-      <View images={images} index={index} openLabel={openLabel} />
+      <View images={images} index={index} openLabel={texts.openLabel} />
       <Dialog ref={dialog} aria-label={label}>
         <div className="s2g-dialog-header">
           <span className="s2g-dialog-title">{label}</span>
-          <IconButton label={closeLabel} data-close="">
+          <IconButton label={texts.closeLabel} data-close="">
             <svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path d="M5 5l14 14M5 19 19 5" />
             </svg>

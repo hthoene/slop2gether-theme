@@ -1,6 +1,16 @@
 import { forwardRef, type RefObject, useRef } from 'react';
 import { useFilterDisclosure, type FilterDisclosureOptions } from './filter-disclosure.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const activeFiltersTexts = {
+  moreLabel: (count: number) => (count === 1 ? 'Show 1 more filter' : `Show ${count} more filters`),
+  collapseLabel: 'Show fewer filters',
+  fixedLabel: (filter: { label: string }) => `Fixed: ${filter.label}`,
+  removeLabel: (filter: { label: string }) => `Remove filter: ${filter.label}`,
+  clearAllLabel: 'Clear all filters',
+  clearOptionalLabel: 'Clear optional filters',
+};
 
 export type ActiveFilter = {
   id: string;
@@ -31,18 +41,14 @@ function removalTarget(filters: readonly ActiveFilter[], index: number, visible:
   );
 }
 
-function defaultMoreLabel(count: number) {
-  return count === 1 ? 'Show 1 more filter' : `Show ${count} more filters`;
-}
-
 export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
   function ActiveFilters(
     {
       filters,
       readOnly,
       maxVisible,
-      moreLabel = defaultMoreLabel,
-      collapseLabel = 'Show fewer filters',
+      moreLabel,
+      collapseLabel,
       onRemove,
       onClearAll,
       clearAllLabel,
@@ -54,11 +60,17 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
     },
     ref,
   ) {
+    const texts = useTexts('ActiveFilters', activeFiltersTexts, {
+      moreLabel,
+      collapseLabel,
+      fixedLabel,
+      removeLabel,
+    });
     const focusFilter = useRef<string | null>(null);
     const { visibleCount, withToggle, toggle, collapse } = useFilterDisclosure(filters.length, {
       maxVisible,
-      moreLabel,
-      collapseLabel,
+      moreLabel: texts.moreLabel,
+      collapseLabel: texts.collapseLabel,
     });
     if (!filters.length) return null;
     const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
@@ -87,7 +99,7 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
               <rect x="3" y="7" width="10" height="7" rx="1.5" />
               <path d="M5 7V5a3 3 0 0 1 6 0v2" />
             </svg>
-            <span dir="auto">{fixedLabel?.(filter) ?? `Fixed: ${filter.label}`}</span>
+            <span dir="auto">{texts.fixedLabel(filter)}</span>
           </span>
         ) : readOnly ? (
           <span data-readonly="" dir="auto">
@@ -102,7 +114,7 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
                 button.focus();
               }
             }}
-            aria-label={removeLabel?.(filter) ?? `Remove filter: ${filter.label}`}
+            aria-label={texts.removeLabel(filter)}
             aria-disabled={locked || undefined}
             onClick={() => remove(filter, index)}
           >
@@ -130,7 +142,7 @@ export const ActiveFilters = forwardRef<HTMLUListElement, ActiveFiltersProps>(
                 onClearAll(fixed);
               }}
             >
-              {clearAllLabel ?? (fixed.length ? 'Clear optional filters' : 'Clear all filters')}
+              {clearAllLabel ?? (fixed.length ? texts.clearOptionalLabel : texts.clearAllLabel)}
             </button>
           </li>
         )}

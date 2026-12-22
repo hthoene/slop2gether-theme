@@ -3,6 +3,7 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Textarea } from './textarea.js';
 import { TimecodeField, formatTimecode, type TimecodeFieldProps } from './timecode-field.js';
+import { useTexts } from './language.js';
 
 export type CaptionCue = { id: string; start: number; end: number; text: string };
 
@@ -24,7 +25,7 @@ export type CaptionEditorProps = Omit<ControlProps<'div'>, 'children' | 'onChang
   };
 };
 
-const defaults = {
+export const captionEditorTexts = {
   list: 'Captions',
   text: 'Caption text',
   empty: 'Empty caption',
@@ -61,7 +62,7 @@ export const CaptionEditor = forwardRef<HTMLDivElement, CaptionEditorProps>(func
   },
   ref,
 ) {
-  const names = { ...defaults, ...labels };
+  const names = useTexts('CaptionEditor', captionEditorTexts, labels);
   const editor = useRef<HTMLTextAreaElement>(null);
   const add = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLOListElement>(null);

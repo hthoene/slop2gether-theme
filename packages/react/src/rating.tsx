@@ -2,6 +2,12 @@ import { forwardRef, useId, useRef } from 'react';
 import { Button } from './button.js';
 import { classes, lockedChoiceProps } from './control.js';
 import { FormGroup, type FormGroupProps } from './form-group.js';
+import { useTexts } from './language.js';
+
+export const ratingTexts = {
+  formatValue: (value: number, max: number) =>
+    `${value} out of ${max} ${max === 1 ? 'star' : 'stars'}`,
+};
 
 export type RatingProps = Omit<FormGroupProps, 'children' | 'defaultValue'> & {
   readOnly?: boolean;
@@ -32,10 +38,6 @@ function Star({ fill = 0 }: { fill?: number }) {
   );
 }
 
-function starCount(value: number, max: number) {
-  return `${value} out of ${max} ${max === 1 ? 'star' : 'stars'}`;
-}
-
 export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rating(
   {
     name,
@@ -47,12 +49,13 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rati
     required,
     clearLabel,
     onValueChange,
-    formatValue = starCount,
+    formatValue,
     className,
     ...group
   },
   ref,
 ) {
+  const texts = useTexts('Rating', ratingTexts, { formatValue });
   const id = useId();
   const stars = useRef<HTMLDivElement>(null);
   const count = Number.isSafeInteger(max) && max > 0 ? max : 5;
@@ -68,7 +71,7 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rati
         name={name || id}
         form={group.form}
         value={option}
-        aria-label={formatValue(option, count)}
+        aria-label={texts.formatValue(option, count)}
         aria-disabled={ariaDisabled}
         required={required}
         checked={value === undefined ? undefined : value === option}
@@ -108,7 +111,7 @@ export const Rating = forwardRef<HTMLFieldSetElement, RatingProps>(function Rati
             </label>
           );
         })}
-        {readOnly && <bdi>{formatValue(score, count)}</bdi>}
+        {readOnly && <bdi>{texts.formatValue(score, count)}</bdi>}
         {clearLabel && !readOnly && !required && (
           <Button aria-disabled={ariaDisabled} onClick={clearRating}>
             {clearLabel}

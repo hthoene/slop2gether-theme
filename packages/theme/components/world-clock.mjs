@@ -1,4 +1,5 @@
 function calendarInfo(value, timeZone) {
+  // eslint-disable-next-line language/replaceable-texts -- These parts are only parsed.
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone,
     year: 'numeric',

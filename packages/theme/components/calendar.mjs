@@ -179,9 +179,15 @@ function isDayCount(days) {
   return Number.isInteger(days) && days > 0;
 }
 
-export function formatDayCount(days, preview) {
-  return `${preview ? 'Preview · ' : ''}${days} calendar ${days === 1 ? 'day' : 'days'}`;
-}
+export const calendarTexts = {
+  dayCount(days, preview) {
+    const count = days === 1 ? '1 calendar day' : `${days} calendar days`;
+    return preview ? `Preview · ${count}` : count;
+  },
+  weekHeading: 'W',
+};
+
+export const formatDayCount = calendarTexts.dayCount;
 
 const dayMs = 86_400_000;
 

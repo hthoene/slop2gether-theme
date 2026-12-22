@@ -12,6 +12,7 @@ import { ActionMenu } from './action-menu.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { useFieldReveal } from './field-reveal.js';
+import { useTexts } from './language.js';
 
 const edges = ['left', 'right', 'bottom'] as const;
 type Edge = (typeof edges)[number];
@@ -24,7 +25,7 @@ export type DockablePanel = {
   content: ReactNode;
 };
 
-const defaults = {
+export const dockablePanelsTexts = {
   left: 'Left',
   right: 'Right',
   bottom: 'Bottom',
@@ -38,7 +39,7 @@ const defaults = {
 export type DockablePanelsProps = Omit<ControlProps<'div'>, 'title'> & {
   title?: ReactNode;
   panels: readonly DockablePanel[];
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof dockablePanelsTexts>;
 };
 
 type Placement = Pick<DockablePanel, 'position' | 'hidden'>;
@@ -121,7 +122,7 @@ type HeaderProps = {
   group: Panel[];
   active: Panel;
   layout: Layout;
-  labels: typeof defaults;
+  labels: typeof dockablePanelsTexts;
   drag: (panel?: Panel) => void;
 };
 
@@ -189,7 +190,13 @@ function DockHeader({ group, active, layout, labels, drag }: HeaderProps) {
   );
 }
 
-function DropZones({ labels, drop }: { labels: typeof defaults; drop: (edge: Edge) => void }) {
+function DropZones({
+  labels,
+  drop,
+}: {
+  labels: typeof dockablePanelsTexts;
+  drop: (edge: Edge) => void;
+}) {
   const [over, setOver] = useState<Edge>();
   return (
     <div className="s2g-dock-targets" aria-hidden="true">
@@ -246,7 +253,7 @@ export const DockablePanels = forwardRef<HTMLDivElement, DockablePanelsProps>(
   ) {
     const layout = useDockLayout(panels);
     const { items, current, select } = layout;
-    const labels = { ...defaults, ...translations };
+    const labels = useTexts('DockablePanels', dockablePanelsTexts, translations);
     const [dragging, drag] = useState<Panel>();
 
     // Keep all panels keyed under the same parent so moving a tab preserves its subtree.

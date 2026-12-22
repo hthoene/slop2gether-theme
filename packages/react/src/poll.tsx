@@ -1,6 +1,11 @@
 import { forwardRef, useId } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { Radio } from './radio.js';
+import { useTexts } from './language.js';
+
+export const pollTexts = {
+  instruction: 'Choose one',
+};
 
 export type PollOption = { value: string; label: string; otherVotes: number };
 
@@ -24,7 +29,7 @@ export const Poll = forwardRef<HTMLFieldSetElement, PollProps>(function Poll(
     value,
     onValueChange,
     formatVotes = votes,
-    instruction = 'Choose one',
+    instruction,
     name,
     form,
     className,
@@ -32,6 +37,7 @@ export const Poll = forwardRef<HTMLFieldSetElement, PollProps>(function Poll(
   },
   ref,
 ) {
+  const texts = useTexts('Poll', pollTexts, { instruction });
   const id = useId();
   const counts = options.map((option) => option.otherVotes + Number(option.value === value));
   const total = counts.reduce((sum, count) => sum + count, 0);
@@ -40,7 +46,7 @@ export const Poll = forwardRef<HTMLFieldSetElement, PollProps>(function Poll(
     <fieldset {...props} ref={ref} form={form} className={classes('s2g-poll', className)}>
       <legend>{question}</legend>
       <div data-summary>
-        {instruction} · {formatVotes(total)}
+        {texts.instruction} · {formatVotes(total)}
       </div>
       {options.map((option, index) => {
         const count = counts[index];

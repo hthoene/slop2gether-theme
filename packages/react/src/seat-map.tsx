@@ -1,5 +1,15 @@
 import { forwardRef, useState, type KeyboardEvent } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const seatMapTexts = {
+  stage: 'Stage',
+  available: 'Available',
+  selected: 'Selected',
+  unavailable: 'Taken',
+  wheelchair: 'Wheelchair space',
+  companion: 'Companion seat',
+};
 
 export type SeatMapRow = {
   label: string;
@@ -19,12 +29,9 @@ export type SeatMapProps = Omit<ControlProps<'div'>, 'children' | 'role'> & {
   rows: readonly SeatMapRow[];
   value: readonly string[];
   onValueChange: (ids: string[]) => void;
-  labels?: typeof states & Partial<typeof kinds>;
+  labels?: Partial<Omit<typeof seatMapTexts, 'stage'>>;
 };
 
-const states = { available: 'Available', selected: 'Selected', unavailable: 'Taken' };
-
-const kinds = { wheelchair: 'Wheelchair space', companion: 'Companion seat' };
 const markers = { wheelchair: 'W', companion: 'C' };
 
 function move(event: KeyboardEvent<HTMLButtonElement>, row: number, column: number) {
@@ -62,13 +69,7 @@ function move(event: KeyboardEvent<HTMLButtonElement>, row: number, column: numb
   if (buttons) buttons[Math.min(column, buttons.length - 1)]?.focus();
 }
 
-function Legend({
-  labels,
-  seats,
-}: {
-  labels: typeof states & typeof kinds;
-  seats: SeatMapRow['seats'];
-}) {
+function Legend({ labels, seats }: { labels: typeof seatMapTexts; seats: SeatMapRow['seats'] }) {
   return (
     <div data-legend="">
       <span>
@@ -96,14 +97,14 @@ function Legend({
 }
 
 export const SeatMap = forwardRef<HTMLDivElement, SeatMapProps>(function SeatMap(
-  { label, stage = 'Stage', rows, value, onValueChange, labels = states, className, ...props },
+  { label, stage, rows, value, onValueChange, labels, className, ...props },
   ref,
 ) {
+  const texts = useTexts('SeatMap', seatMapTexts, { ...labels, stage });
   const [active, setActive] = useState<string>();
   const populated = rows.filter((row) => row.seats.length);
   const seats = populated.flatMap((row) => row.seats);
   if (!seats.length) return null;
-  const names = { ...kinds, ...labels };
   const current = seats.find((seat) => seat.id === active) ?? seats[0];
   const available = new Set(seats.filter((seat) => !seat.unavailable).map((seat) => seat.id));
   const selected = new Set(value.filter((id) => available.has(id)));
@@ -115,7 +116,7 @@ export const SeatMap = forwardRef<HTMLDivElement, SeatMapProps>(function SeatMap
 
   return (
     <div {...props} ref={ref} className={classes('s2g-seat-map', className)}>
-      <div data-stage="">{stage}</div>
+      <div data-stage="">{texts.stage}</div>
       <div role="grid" aria-label={label}>
         {populated.map((row, y) => (
           <div role="row" key={row.label} data-aisle={row.aisleBefore || undefined}>
@@ -124,7 +125,7 @@ export const SeatMap = forwardRef<HTMLDivElement, SeatMapProps>(function SeatMap
               <div role="gridcell" key={seat.id}>
                 <button
                   type="button"
-                  aria-label={[row.label, seat.label, seat.kind && names[seat.kind], row.price]
+                  aria-label={[row.label, seat.label, seat.kind && texts[seat.kind], row.price]
                     .filter(Boolean)
                     .join(', ')}
                   aria-disabled={seat.unavailable}
@@ -145,7 +146,7 @@ export const SeatMap = forwardRef<HTMLDivElement, SeatMapProps>(function SeatMap
           </div>
         ))}
       </div>
-      <Legend labels={names} seats={seats} />
+      <Legend labels={texts} seats={seats} />
     </div>
   );
 });

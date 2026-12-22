@@ -1,11 +1,12 @@
 import { forwardRef, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
 
 export type ImagePoint = { x: number; y: number };
 export type ImageCommentPin = ImagePoint & { id: string; label: string; resolved?: boolean };
 
-const defaults = {
+export const imageCommentsTexts = {
   place: 'Select a spot on the image to comment.',
   keys: 'Move with arrow keys. Press Enter to add a comment.',
   pin: 'Pin',
@@ -21,7 +22,7 @@ export type ImageCommentsProps = ControlProps<'div'> & {
   onPinSelect: (id: string) => void;
   onAdd: (point: ImagePoint) => void;
   renderDiscussion: (id: string) => ReactNode;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof imageCommentsTexts>;
 };
 
 function clamp(value: number) {
@@ -36,7 +37,7 @@ function Artwork({
   onAdd,
   copy,
   children,
-}: Pick<ImageCommentsProps, 'onAdd' | 'children'> & { copy: typeof defaults }) {
+}: Pick<ImageCommentsProps, 'onAdd' | 'children'> & { copy: typeof imageCommentsTexts }) {
   const hint = useId();
   const [cursor, setCursor] = useState({ x: 0.5, y: 0.5 });
   function move(event: KeyboardEvent) {
@@ -93,7 +94,7 @@ export const ImageComments = forwardRef<HTMLDivElement, ImageCommentsProps>(func
   },
   ref,
 ) {
-  const copy = { ...defaults, ...labels };
+  const copy = useTexts('ImageComments', imageCommentsTexts, labels);
   const marker = useRef<HTMLButtonElement>(null);
   const row = useRef<HTMLButtonElement>(null);
   const discussion = useRef<HTMLDivElement>(null);

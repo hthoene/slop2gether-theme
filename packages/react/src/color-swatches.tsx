@@ -1,6 +1,11 @@
 import { forwardRef } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const colorSwatchesTexts = {
+  label: 'Colors',
+};
 
 export type ColorSwatchesProps = Omit<ControlProps<'div'>, 'children'> & {
   items: readonly { id: string; label: string; color: string; disabled?: boolean }[];
@@ -13,10 +18,11 @@ export const ColorSwatches = forwardRef<HTMLDivElement, ColorSwatchesProps>(func
   { items, value, onValueChange, disabled, className, ...props },
   ref,
 ) {
+  const texts = useTexts('ColorSwatches', colorSwatchesTexts);
   return (
     <div
       role="group"
-      aria-label="Colors"
+      aria-label={texts.label}
       {...props}
       ref={ref}
       className={classes('s2g-color-swatches', className)}

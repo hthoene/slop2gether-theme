@@ -1,13 +1,23 @@
 import { forwardRef } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useLocale, useTexts } from './language.js';
+
+export const lapTimesTexts = {
+  lap: 'Lap',
+  split: 'Lap time',
+  total: 'Total',
+  best: 'Best',
+  onTarget: 'On target',
+  faster: 'faster',
+  slower: 'slower',
+  difference: (seconds: string, direction: string) => `${seconds}\u00a0s ${direction}`,
+};
 
 export type LapTimesProps = Omit<ControlProps<'div'>, 'children'> & {
   label: string;
   totalsMs: readonly number[];
   targetMs?: number;
-  labels?: Partial<
-    Record<'lap' | 'split' | 'total' | 'best' | 'faster' | 'slower' | 'onTarget', string>
-  >;
+  labels?: Partial<typeof lapTimesTexts>;
 };
 
 function twoDigits(value: number) {
@@ -25,16 +35,23 @@ export function formatLapTime(totalMs: number, previousMs = 0) {
   return `${minutes}:${seconds}.${twoDigits(ticks % 100)}`;
 }
 
-function difference(ticks: number, labels: LapTimesProps['labels']) {
-  if (ticks === 0) return labels?.onTarget ?? 'On target';
-  const direction = ticks < 0 ? (labels?.faster ?? 'faster') : (labels?.slower ?? 'slower');
-  return `${(Math.abs(ticks) / 100).toFixed(2)}\u00a0s ${direction}`;
+function difference(
+  ticks: number,
+  labels: typeof lapTimesTexts,
+  formatSeconds: (seconds: number) => string,
+) {
+  if (ticks === 0) return labels.onTarget;
+  const seconds = formatSeconds(Math.abs(ticks) / 100);
+  return labels.difference(seconds, ticks < 0 ? labels.faster : labels.slower);
 }
 
 export const LapTimes = forwardRef<HTMLDivElement, LapTimesProps>(function LapTimes(
-  { label, totalsMs, targetMs, labels, className, ...props },
+  { label, totalsMs, targetMs, labels: customLabels, className, ...props },
   ref,
 ) {
+  const labels = useTexts('LapTimes', lapTimesTexts, customLabels);
+  const locale = useLocale() ?? 'en';
+  const seconds = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, useGrouping: false });
   if (!totalsMs.length) return null;
   const target = hundredths(targetMs ?? 0, 0);
   const rows = totalsMs.map((total, index) => {
@@ -55,9 +72,9 @@ export const LapTimes = forwardRef<HTMLDivElement, LapTimesProps>(function LapTi
       <table aria-label={label}>
         <thead>
           <tr>
-            <th scope="col">{labels?.lap ?? 'Lap'}</th>
-            <th scope="col">{labels?.split ?? 'Lap time'}</th>
-            <th scope="col">{labels?.total ?? 'Total'}</th>
+            <th scope="col">{labels.lap}</th>
+            <th scope="col">{labels.split}</th>
+            <th scope="col">{labels.total}</th>
           </tr>
         </thead>
         <tbody>
@@ -65,12 +82,12 @@ export const LapTimes = forwardRef<HTMLDivElement, LapTimesProps>(function LapTi
             <tr key={lap}>
               <th scope="row">
                 {lap}
-                {showBest && duration === fastest && <span> {labels?.best ?? 'Best'}</span>}
+                {showBest && duration === fastest && <span> {labels.best}</span>}
               </th>
               <td>
                 {formatLapTime(total, previous)}
                 {target > 0 && Number.isFinite(target) && (
-                  <small>{difference(duration - target, labels)}</small>
+                  <small>{difference(duration - target, labels, seconds.format)}</small>
                 )}
               </td>
               <td>{formatLapTime(total)}</td>

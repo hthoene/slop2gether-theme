@@ -4,6 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { galleryCoverage } from './tools/checks/gallery.mjs';
 import { ignored } from './tools/checks/ignore.mjs';
+import { replaceableTexts } from './tools/checks/texts.mjs';
 
 export default defineConfig([
   globalIgnores(ignored),
@@ -16,6 +17,11 @@ export default defineConfig([
     files: ['examples/gallery/gallery.tsx'],
     plugins: { catalog: { rules: { 'gallery-coverage': galleryCoverage } } },
     rules: { 'catalog/gallery-coverage': 'error' },
+  },
+  {
+    files: ['packages/react/src/**/*.{ts,tsx}', 'packages/theme/components/*.mjs'],
+    plugins: { language: { rules: { 'replaceable-texts': replaceableTexts } } },
+    rules: { 'language/replaceable-texts': 'error' },
   },
   {
     files: ['tools/**/*.{js,mjs,cjs}', '*.config.mjs'],

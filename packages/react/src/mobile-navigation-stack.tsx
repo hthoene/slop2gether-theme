@@ -8,6 +8,11 @@ import {
 } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { MobileAppBar, type MobileAppBarProps } from './mobile-app-bar.js';
+import { useTexts } from './language.js';
+
+export const mobileNavigationStackTexts = {
+  backLabel: (heading: string) => `Back to ${heading}`,
+};
 
 export type MobileStackScreen = {
   id: string;
@@ -82,6 +87,7 @@ export const MobileNavigationStack = forwardRef<HTMLDivElement, MobileNavigation
     { root, path, onBack, backLabel, headingAs, className, onKeyDown, ...props },
     ref,
   ) {
+    const texts = useTexts('MobileNavigationStack', mobileNavigationStackTexts, { backLabel });
     const screens = [root, ...path];
     const { active, handleKeyDown, ...focus } = useScreenNavigation(screens, onBack, onKeyDown);
 
@@ -112,7 +118,7 @@ export const MobileNavigationStack = forwardRef<HTMLDivElement, MobileNavigation
                 actions={actions}
                 back={
                   parent && {
-                    label: backLabel?.(parent.heading) ?? `Back to ${parent.heading}`,
+                    label: texts.backLabel(parent.heading),
                     onClick: onBack,
                   }
                 }

@@ -2,8 +2,9 @@ import { forwardRef, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Textarea } from './textarea.js';
+import { useTexts } from './language.js';
 
-const defaults = {
+export const commentThreadTexts = {
   start: 'Add comment',
   resume: 'Continue draft',
   hide: 'Hide',
@@ -29,7 +30,7 @@ export type CommentThreadProps = Omit<ControlProps<'div'>, 'children'> & {
   onDraftChange: (draft: string) => void;
   onPost: (text: string) => void;
   onResolvedChange: (resolved: boolean) => void;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof commentThreadTexts>;
 };
 
 export const CommentThread = forwardRef<HTMLDivElement, CommentThreadProps>(function CommentThread(
@@ -48,7 +49,7 @@ export const CommentThread = forwardRef<HTMLDivElement, CommentThreadProps>(func
   },
   ref,
 ) {
-  const copy = { ...defaults, ...labels };
+  const copy = useTexts('CommentThread', commentThreadTexts, labels);
   const [writing, setWriting] = useState(defaultWriting);
   const start = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);

@@ -1,5 +1,10 @@
 import { forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const journeyTimelineTexts = {
+  scheduledLabel: 'Scheduled',
+};
 
 export type JourneyStop = {
   id: string;
@@ -24,7 +29,8 @@ export type JourneyTimelineProps = Omit<ControlProps<'ol'>, 'children'> & {
 };
 
 export const JourneyTimeline = forwardRef<HTMLOListElement, JourneyTimelineProps>(
-  function JourneyTimeline({ legs, scheduledLabel = 'Scheduled', className, ...props }, ref) {
+  function JourneyTimeline({ legs, scheduledLabel, className, ...props }, ref) {
+    const texts = useTexts('JourneyTimeline', journeyTimelineTexts, { scheduledLabel });
     if (!legs.length) return null;
     return (
       <ol role="list" {...props} ref={ref} className={classes('s2g-journey-timeline', className)}>
@@ -47,7 +53,7 @@ export const JourneyTimeline = forwardRef<HTMLOListElement, JourneyTimelineProps
                       <s>
                         <time
                           dateTime={stop.scheduled.dateTime}
-                          aria-label={`${scheduledLabel} ${stop.scheduled.time}`}
+                          aria-label={`${texts.scheduledLabel} ${stop.scheduled.time}`}
                         >
                           {stop.scheduled.time}
                         </time>

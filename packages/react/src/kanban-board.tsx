@@ -3,6 +3,7 @@ import { ActionMenu } from './action-menu.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { DragGrip, useListDrag } from './list-drag.js';
+import { useTexts } from './language.js';
 
 export type KanbanCard = {
   id: string;
@@ -16,7 +17,7 @@ export type KanbanColumn = {
   cards: readonly KanbanCard[];
 };
 
-const defaults = {
+export const kanbanBoardTexts = {
   empty: 'No cards',
   add: 'Add card',
   edit: (card: KanbanCard) => `Edit ${card.title}`,
@@ -34,7 +35,7 @@ export type KanbanBoardProps = Omit<ControlProps<'section'>, 'children'> & {
   onMove: (columns: KanbanColumn[], card: KanbanCard) => void;
   onAddCard?: (column: KanbanColumn) => void;
   onEditCard?: (card: KanbanCard, column: KanbanColumn) => void;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof kanbanBoardTexts>;
 };
 
 type Position = { column: number; index: number };
@@ -46,7 +47,7 @@ type BoardData = Pick<
   'columns' | 'labels' | 'onMove' | 'onAddCard' | 'onEditCard'
 >;
 
-function useMove({ columns, onMove, labels }: BoardData) {
+function useMove({ columns, onMove }: BoardData, moved: typeof kanbanBoardTexts.moved) {
   const status = useRef<HTMLSpanElement>(null);
   const pending = useRef<(Position & { id: string }) | null>(null);
   useFocusEffect(() => {
@@ -62,8 +63,8 @@ function useMove({ columns, onMove, labels }: BoardData) {
       ?.querySelector<HTMLButtonElement>(':scope > .s2g-action-menu > button')
       ?.focus({ preventScroll: true });
     row?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    status.current.textContent = (labels?.moved ?? defaults.moved)(card, column, target.index + 1);
-  }, [columns, labels]);
+    status.current.textContent = moved(card, column, target.index + 1);
+  }, [columns, moved]);
 
   function move(from: Position, to: Position) {
     if (from.column === to.column && from.index === to.index) return;
@@ -118,14 +119,22 @@ function marker(
 
 function useBoard(props: BoardData, locked: boolean) {
   const { columns, labels } = props;
-  const { move, status } = useMove(props);
+  const texts = useTexts('KanbanBoard', kanbanBoardTexts, labels);
+  const { move, status } = useMove(props, texts.moved);
   const drag = useListDrag(
     '.s2g-kanban-board',
     (from: Source) => from.columns === columns,
     locate,
     locked ? undefined : move,
   );
-  return { ...props, labels: { ...defaults, ...labels }, move, status, locked, drag };
+  return {
+    ...props,
+    labels: texts,
+    move,
+    status,
+    locked,
+    drag,
+  };
 }
 
 type Board = ReturnType<typeof useBoard>;

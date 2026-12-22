@@ -2,6 +2,22 @@ import { forwardRef, useId, useImperativeHandle, useMemo, useRef, useState } fro
 import { ActiveFilters, type ActiveFiltersProps } from './active-filters.js';
 import { Combobox, type ComboboxOption, type ComboboxProps } from './combobox.js';
 import { classes } from './control.js';
+import { useTexts } from './language.js';
+
+export const multiSelectTexts = {
+  fixedLabel: (label: string) => `Required: ${label}`,
+  selectedLabel: 'Selected options',
+  readOnlyLabel: 'Read only',
+  moreLabel: (count: number) => (count === 1 ? 'Show 1 more option' : `Show ${count} more options`),
+  collapseLabel: 'Show fewer options',
+  removeLabel: (label: string) => `Remove ${label}`,
+  allSelectedMessage: 'All options selected.',
+  selectionCount: (count: number, limit: number) => `${count} of ${limit} selected`,
+  unlimitedCountLabel: (count: number) => `${count} selected`,
+  limitMessage: 'Limit reached. Remove a choice to add another.',
+  fixedLimitMessage: 'Selection limit reached.',
+  noSelectionsMessage: 'No selections allowed.',
+};
 
 type SelectionCountProps = {
   maxSelections?: number;
@@ -27,16 +43,17 @@ export type MultiSelectProps = Omit<ComboboxProps, 'value' | 'onValueChange'> &
 function formatSelectionCount(
   count: number,
   { maxSelections, selectionCount, unlimitedCountLabel }: SelectionCountProps,
+  texts: typeof multiSelectTexts,
 ) {
   if (!selectionCount) return;
   if (maxSelections === undefined) {
     if (unlimitedCountLabel) return unlimitedCountLabel(count);
-    if (selectionCount === true) return `${count} selected`;
+    if (selectionCount === true) return texts.unlimitedCountLabel(count);
     return;
   }
   return typeof selectionCount === 'function'
     ? selectionCount(count, maxSelections)
-    : `${count} of ${maxSelections} selected`;
+    : texts.selectionCount(count, maxSelections);
 }
 
 function useMultiSelectOptions(
@@ -93,16 +110,16 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
     value,
     onValueChange,
     fixedValues,
-    fixedLabel = (label) => `Required: ${label}`,
-    selectedLabel = 'Selected options',
+    fixedLabel,
+    selectedLabel,
     readOnly,
-    readOnlyLabel = 'Read only',
+    readOnlyLabel,
     maxVisible,
-    moreLabel = (count) => (count === 1 ? 'Show 1 more option' : `Show ${count} more options`),
-    collapseLabel = 'Show fewer options',
+    moreLabel,
+    collapseLabel,
     clearAllLabel,
-    removeLabel = (label) => `Remove ${label}`,
-    allSelectedMessage = 'All options selected.',
+    removeLabel,
+    allSelectedMessage,
     maxSelections,
     selectionCount,
     unlimitedCountLabel,
@@ -114,6 +131,15 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
   },
   ref,
 ) {
+  const texts = useTexts('MultiSelect', multiSelectTexts, {
+    fixedLabel,
+    selectedLabel,
+    readOnlyLabel,
+    moreLabel,
+    collapseLabel,
+    removeLabel,
+    allSelectedMessage,
+  });
   const statusId = useId();
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
@@ -128,21 +154,21 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
   const locked = readOnly || field['aria-disabled'] === true || field['aria-disabled'] === 'true';
   const showLimit = !locked && maxSelections !== undefined && filters.length >= maxSelections;
   const placeholder = locked
-    ? readOnlyLabel
+    ? texts.readOnlyLabel
     : showLimit
       ? `${filters.length} / ${maxSelections}`
       : field.placeholder;
-  const countLabel = formatSelectionCount(filters.length, {
-    maxSelections,
-    selectionCount,
-    unlimitedCountLabel,
-  });
+  const countLabel = formatSelectionCount(
+    filters.length,
+    { maxSelections, selectionCount, unlimitedCountLabel },
+    texts,
+  );
   const defaultLimitMessage =
     maxSelections === 0
-      ? 'No selections allowed.'
+      ? texts.noSelectionsMessage
       : filters.every((filter) => filter.fixed)
-        ? 'Selection limit reached.'
-        : 'Limit reached. Remove a choice to add another.';
+        ? texts.fixedLimitMessage
+        : texts.limitMessage;
   const description = field['aria-describedby'];
 
   return (
@@ -167,23 +193,23 @@ export const MultiSelect = forwardRef<HTMLInputElement, MultiSelectProps>(functi
         debounceMs={debounceMs}
         value=""
         onValueChange={(id) => onValueChange([...value, id])}
-        emptyMessage={allSelected ? allSelectedMessage : field.emptyMessage}
+        emptyMessage={allSelected ? texts.allSelectedMessage : field.emptyMessage}
       />
       <div aria-live="polite">
         <ActiveFilters
-          aria-label={selectedLabel}
+          aria-label={texts.selectedLabel}
           filters={filters}
           readOnly={locked}
           maxVisible={maxVisible}
-          moreLabel={moreLabel}
-          collapseLabel={collapseLabel}
+          moreLabel={texts.moreLabel}
+          collapseLabel={texts.collapseLabel}
           emptyFocusRef={input}
           clearAllLabel={clearAllLabel}
           onClearAll={
             clearAllLabel ? (remaining) => onValueChange(remaining.map(({ id }) => id)) : undefined
           }
-          fixedLabel={({ label }) => fixedLabel(label)}
-          removeLabel={({ label }) => removeLabel(label)}
+          fixedLabel={({ label }) => texts.fixedLabel(label)}
+          removeLabel={({ label }) => texts.removeLabel(label)}
           onRemove={(id) => onValueChange(value.filter((item) => item !== id))}
         />
       </div>

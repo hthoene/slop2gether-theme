@@ -1,8 +1,11 @@
 import { forwardRef } from 'react';
 import { classes } from './control.js';
 import { Toolbar, type ToolbarProps } from './toolbar.js';
+import { useTexts } from './language.js';
 
-const labels = {
+export const objectAlignmentTexts = {
+  horizontal: 'Horizontal',
+  vertical: 'Vertical',
   left: 'Align left edges',
   centerX: 'Align horizontal centers',
   right: 'Align right edges',
@@ -13,13 +16,16 @@ const labels = {
   spaceY: 'Distribute vertical spacing',
 };
 
-export type AlignmentCommand = keyof typeof labels;
+export type AlignmentCommand = Exclude<
+  keyof typeof objectAlignmentTexts,
+  'horizontal' | 'vertical'
+>;
 
 export type ObjectAlignmentProps = Omit<ToolbarProps, 'groups' | 'orientation'> & {
   selectionCount: number;
   onCommand: (command: AlignmentCommand) => void;
   disabledCommands?: readonly AlignmentCommand[];
-  labels?: Partial<Record<AlignmentCommand | 'horizontal' | 'vertical', string>>;
+  labels?: Partial<typeof objectAlignmentTexts>;
 };
 
 const axes = {
@@ -48,15 +54,16 @@ function AlignmentIcon({ vertical, index }: { vertical: boolean; index: number }
 
 export const ObjectAlignment = forwardRef<HTMLDivElement, ObjectAlignmentProps>(
   function ObjectAlignment(
-    { selectionCount, onCommand, disabledCommands, labels: translations, className, ...props },
+    { selectionCount, onCommand, disabledCommands, labels, className, ...props },
     ref,
   ) {
+    const texts = useTexts('ObjectAlignment', objectAlignmentTexts, labels);
     const groups = (['horizontal', 'vertical'] as const).map((axis) => ({
       id: axis,
-      label: translations?.[axis] ?? (axis === 'horizontal' ? 'Horizontal' : 'Vertical'),
+      label: texts[axis],
       items: axes[axis].map((id, index) => ({
         id,
-        label: translations?.[id] ?? labels[id],
+        label: texts[id],
         icon: <AlignmentIcon vertical={axis === 'vertical'} index={index} />,
         iconOnly: true,
         disabled: selectionCount < (index === 3 ? 3 : 2) || disabledCommands?.includes(id),

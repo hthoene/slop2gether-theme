@@ -9,6 +9,12 @@ import {
 import { AffixField } from './affix-field.js';
 import { Button } from './button.js';
 import type { TextFieldProps } from './text-field.js';
+import { useTexts } from './language.js';
+
+export const numberFieldTexts = {
+  decreaseLabel: 'Decrease',
+  increaseLabel: 'Increase',
+};
 
 export type NumberFieldProps = Omit<
   TextFieldProps,
@@ -71,9 +77,10 @@ function useNumberInput({ value, defaultValue, form, min, max, step }: NumberFie
 }
 
 export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
-  { unit, decreaseLabel = 'Decrease', increaseLabel = 'Increase', ...props },
+  { unit, decreaseLabel, increaseLabel, ...props },
   ref,
 ) {
+  const texts = useTexts('NumberField', numberFieldTexts, { decreaseLabel, increaseLabel });
   const { input, decreaseBlocked, increaseBlocked } = useNumberInput(props);
   useImperativeHandle(ref, () => input.current!, []);
   const ariaDisabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
@@ -85,7 +92,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
       <AffixField {...props} ref={input} type="number" readOnly={readOnly} suffixText={unit} />
       <div>
         <Button
-          aria-label={decreaseLabel}
+          aria-label={texts.decreaseLabel}
           aria-controls={props.id}
           disabled={locked}
           aria-disabled={decreaseBlocked || undefined}
@@ -96,7 +103,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
           </svg>
         </Button>
         <Button
-          aria-label={increaseLabel}
+          aria-label={texts.increaseLabel}
           aria-controls={props.id}
           disabled={locked}
           aria-disabled={increaseBlocked || undefined}

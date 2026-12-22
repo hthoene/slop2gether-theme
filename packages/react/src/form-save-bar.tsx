@@ -1,6 +1,15 @@
 import { forwardRef, useId } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const formSaveBarTexts = {
+  savedLabel: 'All changes saved',
+  unsavedLabel: 'Unsaved changes',
+  savingLabel: 'Saving changes…',
+  discardLabel: 'Discard',
+  saveLabel: 'Save',
+};
 
 export type FormSaveBarProps = Omit<ControlProps<'div'>, 'children'> & {
   form?: string;
@@ -24,21 +33,33 @@ export const FormSaveBar = forwardRef<HTMLDivElement, FormSaveBarProps>(function
     saveDisabledReason,
     error,
     onDiscard,
-    savedLabel = 'All changes saved',
-    unsavedLabel = 'Unsaved changes',
-    savingLabel = 'Saving changes…',
-    discardLabel = 'Discard',
-    saveLabel = 'Save',
+    savedLabel,
+    unsavedLabel,
+    savingLabel,
+    discardLabel,
+    saveLabel,
     className,
     ...props
   },
   ref,
 ) {
+  const texts = useTexts('FormSaveBar', formSaveBarTexts, {
+    savedLabel,
+    unsavedLabel,
+    savingLabel,
+    discardLabel,
+    saveLabel,
+  });
   const reasonId = useId();
   const ariaDisabled = props['aria-disabled'];
   const reason = dirty && !saving ? saveDisabledReason?.trim() : undefined;
   const state = saving ? 'saving' : !dirty ? 'saved' : error ? 'error' : 'unsaved';
-  const messages = { saving: savingLabel, saved: savedLabel, unsaved: unsavedLabel, error };
+  const messages = {
+    saving: texts.savingLabel,
+    saved: texts.savedLabel,
+    unsaved: texts.unsavedLabel,
+    error,
+  };
 
   return (
     <div
@@ -60,7 +81,7 @@ export const FormSaveBar = forwardRef<HTMLDivElement, FormSaveBarProps>(function
       </span>
       <div>
         <Button disabled={!dirty || saving} aria-disabled={ariaDisabled} onClick={onDiscard}>
-          {discardLabel}
+          {texts.discardLabel}
         </Button>
         <Button
           variant="primary"
@@ -71,7 +92,7 @@ export const FormSaveBar = forwardRef<HTMLDivElement, FormSaveBarProps>(function
           aria-describedby={reason ? reasonId : undefined}
           loading={saving}
         >
-          {saveLabel}
+          {texts.saveLabel}
         </Button>
       </div>
     </div>

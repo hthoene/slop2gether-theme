@@ -3,6 +3,16 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Meter } from './meter.js';
 import { Slider } from './slider.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const audioMixerTexts = {
+  group: 'Audio mixer',
+  mute: 'Mute',
+  solo: 'Solo',
+  volume: 'Volume',
+  peak: 'Peak',
+  control: (action: string, track: string) => `${action} ${track}`,
+};
 
 export type AudioMixerTrack = {
   id: string;
@@ -17,7 +27,7 @@ export type AudioMixerProps = Omit<ControlProps<'div'>, 'children' | 'onChange' 
   onChange: (track: AudioMixerTrack) => void;
   renderTrackControls?: (track: AudioMixerTrack) => ReactNode;
   peaks: Readonly<Record<string, number | undefined>>;
-  labels?: Partial<Record<'volume' | 'mute' | 'solo' | 'peak', string>>;
+  labels?: Partial<typeof audioMixerTexts>;
 };
 
 function volumePercent(value: number) {
@@ -46,12 +56,14 @@ function Channel({
   renderTrackControls,
   labels,
   onChange,
-}: Pick<AudioMixerProps, 'renderTrackControls' | 'labels' | 'onChange'> & {
+}: Pick<AudioMixerProps, 'renderTrackControls' | 'onChange'> & {
+  labels: typeof audioMixerTexts;
   track: AudioMixerTrack;
   peak: number;
 }) {
-  const { mute = 'Mute', solo = 'Solo', volume = 'Volume', peak: level = 'Peak' } = labels ?? {};
-  const name = (action: string) => action + ' ' + track.label;
+  const { mute, solo, volume, peak: level } = labels;
+  const { percent } = useNumbers();
+  const name = (action: string) => labels.control(action, track.label);
   return (
     <div role="group" aria-label={track.label}>
       <strong>
@@ -75,7 +87,7 @@ function Channel({
         label={volume}
         aria-label={name(volume)}
         value={volumePercent(track.volume)}
-        formatValue={(value) => value + '%'}
+        formatValue={percent}
         onChange={(event) => onChange({ ...track, volume: event.currentTarget.valueAsNumber })}
       />
       <Meter
@@ -93,12 +105,13 @@ function Channel({
 }
 
 export const AudioMixer = forwardRef<HTMLDivElement, AudioMixerProps>(function AudioMixer(
-  { tracks, peaks, labels, renderTrackControls, onChange, className, ...props },
+  { tracks, peaks, labels: customLabels, renderTrackControls, onChange, className, ...props },
   ref,
 ) {
+  const labels = useTexts('AudioMixer', audioMixerTexts, customLabels);
   return (
     <div
-      aria-label="Audio mixer"
+      aria-label={labels.group}
       {...props}
       ref={ref}
       role="group"

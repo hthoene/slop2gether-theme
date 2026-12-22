@@ -13,6 +13,11 @@ import {
 } from '@slop2gether/theme/components/data-table.mjs';
 import { Checkbox } from './checkbox.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const dataTableTexts = {
+  alwaysVisibleLabel: 'always visible',
+};
 
 export type DataTableProps = Omit<ComponentPropsWithoutRef<'table'>, 'style'> &
   Pick<ControlProps<'div'>, 'style'> & {
@@ -153,7 +158,7 @@ export const TableColumnHeader = forwardRef<HTMLTableCellElement, TableColumnHea
 
 export type SortDirection = 'ascending' | 'descending';
 
-const defaultSortHints = {
+export const sortableHeaderTexts = {
   ascending: 'Sort ascending',
   descending: 'Sort descending',
   clear: 'Restore original order',
@@ -162,7 +167,7 @@ const defaultSortHints = {
 export type SortableHeaderProps = Omit<TableColumnHeaderProps, 'aria-sort' | 'children'> & {
   children: ReactNode;
   direction?: SortDirection;
-  sortHints?: Partial<typeof defaultSortHints>;
+  sortHints?: Partial<typeof sortableHeaderTexts>;
   onSortChange: (direction: SortDirection) => void;
   onSortClear?: () => void;
 };
@@ -173,6 +178,7 @@ export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderPro
     ref,
   ) {
     const disabled = isAriaDisabled(props);
+    const texts = useTexts('SortableHeader', sortableHeaderTexts, sortHints);
     const nextDirection = direction === 'ascending' ? 'descending' : 'ascending';
     const clear = direction === 'descending' ? onSortClear : undefined;
     const action = clear ? 'clear' : nextDirection;
@@ -192,9 +198,7 @@ export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderPro
         <button
           type="button"
           aria-disabled={disabled || undefined}
-          aria-description={
-            disabled ? undefined : (sortHints?.[action] ?? defaultSortHints[action])
-          }
+          aria-description={disabled ? undefined : texts[action]}
           onClick={disabled ? undefined : sort}
         >
           {children}
@@ -329,13 +333,14 @@ export type TableColumnPickerProps<Id extends string> = Omit<
 export function TableColumnPicker<Id extends string>({
   label,
   columns,
-  alwaysVisibleLabel = 'always visible',
+  alwaysVisibleLabel,
   allOptionalLabel,
   visibleColumns,
   onVisibilityChange,
   className,
   ...props
 }: TableColumnPickerProps<Id>) {
+  const texts = useTexts('DataTable', dataTableTexts, { alwaysVisibleLabel });
   const optionalIds = columns.filter((column) => !column.alwaysVisible).map(({ id }) => id);
   const allVisible = optionalIds.every((id) => visibleColumns.has(id));
   const mixed = !allVisible && optionalIds.some((id) => visibleColumns.has(id));
@@ -374,7 +379,7 @@ export function TableColumnPicker<Id extends string>({
             disabled={column.alwaysVisible}
             onChange={(event) => toggle([column.id], event.currentTarget.checked)}
           />
-          {column.alwaysVisible ? `${column.label} (${alwaysVisibleLabel})` : column.label}
+          {column.alwaysVisible ? `${column.label} (${texts.alwaysVisibleLabel})` : column.label}
         </label>
       ))}
     </fieldset>

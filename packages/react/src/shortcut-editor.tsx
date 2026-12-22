@@ -4,6 +4,18 @@ import { classes, type ControlProps } from './control.js';
 import { KeyboardShortcut } from './keyboard-shortcut.js';
 import type { KeyCombination, ShortcutLabels } from './shortcut-hint.js';
 import { TextField } from './text-field.js';
+import { useTexts } from './language.js';
+
+export const shortcutEditorTexts = {
+  hint: 'Enter to assign. Escape to cancel.',
+  prompt: 'Press shortcut keys',
+  assign: 'Assign',
+  cancel: 'Cancel',
+  change: 'Change',
+  reset: 'Reset',
+  default: 'Default',
+  conflict: (command: string) => `Already used by “${command}”.`,
+};
 
 export type ShortcutCommand = {
   id: string;
@@ -12,21 +24,12 @@ export type ShortcutCommand = {
   defaultKeys: KeyCombination;
 };
 
-type Labels = ShortcutLabels & {
-  change?: string;
-  reset?: string;
-  assign?: string;
-  cancel?: string;
-  default?: string;
-  prompt?: string;
-  hint?: string;
-  conflict?: (command: string) => string;
-};
+type Labels = ShortcutLabels & typeof shortcutEditorTexts;
 
 export type ShortcutEditorProps = Omit<ControlProps<'div'>, 'children' | 'onChange'> & {
   commands: readonly ShortcutCommand[];
   onChange: (id: string, keys: KeyCombination) => void;
-  labels?: Labels;
+  labels?: ShortcutLabels & Partial<typeof shortcutEditorTexts>;
 };
 
 const aliases = new Map([
@@ -109,7 +112,7 @@ function ShortcutRecorder({
   finish,
   apply,
 }: RecorderProps) {
-  const hint = labels.hint ?? 'Enter to assign. Escape to cancel.';
+  const hint = labels.hint;
   function capture(event: KeyboardEvent<HTMLInputElement>) {
     if (
       event.key === 'Tab' ||
@@ -151,14 +154,14 @@ function ShortcutRecorder({
         aria-describedby={id + '-hint'}
         aria-invalid={!!conflict}
         value={draft.join(' + ')}
-        placeholder={labels.prompt ?? 'Press shortcut keys'}
+        placeholder={labels.prompt}
         onKeyDown={capture}
       />
       <div className="s2g-shortcut-actions">
         <Button variant="primary" disabled={blocked} onClick={apply}>
-          {labels.assign ?? 'Assign'}
+          {labels.assign}
         </Button>
-        <Button onClick={finish}>{labels.cancel ?? 'Cancel'}</Button>
+        <Button onClick={finish}>{labels.cancel}</Button>
       </div>
       <div id={id + '-hint'} role="status">
         {conflict ?? hint}
@@ -176,10 +179,7 @@ function ShortcutRow({ command, owners, labels, onChange }: RowProps) {
   const candidate = draft ?? defaultKeys;
   const next = signature(candidate);
   const owner = owners.get(next);
-  const conflict =
-    owner && owner.id !== command.id
-      ? (labels.conflict?.(owner.label) ?? `Already used by “${owner.label}”.`)
-      : undefined;
+  const conflict = owner && owner.id !== command.id ? labels.conflict(owner.label) : undefined;
   const blocked = !candidate.length || !!owner;
 
   const editing = draft !== null;
@@ -215,7 +215,7 @@ function ShortcutRow({ command, owners, labels, onChange }: RowProps) {
             aria-describedby={id + '-keys'}
             onClick={() => setDraft([])}
           >
-            {labels.change ?? 'Change'}
+            {labels.change}
           </Button>
           <Button
             id={id + '-reset'}
@@ -224,13 +224,13 @@ function ShortcutRow({ command, owners, labels, onChange }: RowProps) {
             aria-describedby={modified ? id + '-default' : undefined}
             onClick={apply}
           >
-            {labels.reset ?? 'Reset'}
+            {labels.reset}
           </Button>
         </div>
       )}
       {modified && (
         <div className="s2g-shortcut-default" id={id + '-default'}>
-          {labels.default ?? 'Default'} <KeyboardShortcut keys={defaultKeys} labels={labels} />
+          {labels.default} <KeyboardShortcut keys={defaultKeys} labels={labels} />
           {!draft && conflict}
         </div>
       )}
@@ -251,7 +251,10 @@ function ShortcutRow({ command, owners, labels, onChange }: RowProps) {
 }
 
 export const ShortcutEditor = forwardRef<HTMLDivElement, ShortcutEditorProps>(
-  function ShortcutEditor({ commands, onChange, labels = {}, className, ...props }, ref) {
+  function ShortcutEditor({ commands, onChange, labels: customLabels, className, ...props }, ref) {
+    const texts = useTexts('ShortcutEditor', shortcutEditorTexts, customLabels);
+    const { plus, then, keyNames } = customLabels ?? {};
+    const labels = { plus, then, keyNames, ...texts };
     const owners = new Map(commands.map((item) => [signature(item.keys), item]));
     return (
       <div {...props} ref={ref} className={classes('s2g-shortcut-editor', className)}>

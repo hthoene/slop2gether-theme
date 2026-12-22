@@ -4,6 +4,7 @@ import { FormField } from './form-field.js';
 import { FormGroup } from './form-group.js';
 import { SegmentedControl } from './segmented-control.js';
 import { Select } from './select.js';
+import { useTexts } from './language.js';
 
 type Choice = { value: string; label: string };
 export type PivotDimension<T> = Choice & { group: (item: T) => string };
@@ -21,7 +22,7 @@ export type PivotCell<T> = {
   items: readonly T[];
 };
 
-const defaultLabels = {
+export const pivotTableTexts = {
   row: 'Rows',
   column: 'Columns',
   measure: 'Values',
@@ -37,7 +38,7 @@ export type PivotTableProps<T> = Omit<ControlProps<'div'>, 'children'> & {
   value: PivotSelection;
   onValueChange: (selection: PivotSelection) => void;
   onCellSelect?: (cell: PivotCell<T>) => void;
-  labels?: Partial<typeof defaultLabels>;
+  labels?: Partial<typeof pivotTableTexts>;
 };
 
 function summarize<T>(
@@ -70,7 +71,7 @@ type PivotResultsProps<T> = Pick<PivotTableProps<T>, 'caption' | 'items' | 'onCe
   row: PivotDimension<T>;
   column: PivotDimension<T>;
   measure: PivotMeasure<T>;
-  text: typeof defaultLabels;
+  text: typeof pivotTableTexts;
 };
 
 function renderValue<T>(
@@ -170,7 +171,7 @@ type PivotControlsProps<T> = Pick<
   PivotTableProps<T>,
   'dimensions' | 'measures' | 'value' | 'onValueChange'
 > & {
-  text: typeof defaultLabels;
+  text: typeof pivotTableTexts;
 };
 
 function PivotControls<T>({
@@ -229,7 +230,7 @@ export function PivotTable<T>({
   className,
   ...props
 }: PivotTableProps<T>) {
-  const text = { ...defaultLabels, ...labels };
+  const text = useTexts('PivotTable', pivotTableTexts, labels);
   const row = dimensions.find((item) => item.value === value.row);
   const column = dimensions.find((item) => item.value === value.column);
   const measure = measures.find((item) => item.value === value.measure);

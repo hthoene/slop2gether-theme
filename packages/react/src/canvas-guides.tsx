@@ -1,6 +1,18 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { AffixField } from './affix-field.js';
 import { Button } from './button.js';
+import { useTexts } from './language.js';
+
+export const canvasGuidesTexts = {
+  horizontal: 'horizontal guide',
+  vertical: 'vertical guide',
+  add: 'Add',
+  addGuide: (add: string, guide: string) => `${add} ${guide}`,
+  remove: 'Remove',
+  removeGuide: (remove: string, guide: string, position: number) =>
+    `${remove} ${guide} (${position} px)`,
+  position: (guide: string, axis: string) => `${guide} (${axis}, px)`,
+};
 
 export type CanvasGuide = { orientation: 'horizontal' | 'vertical'; position: number };
 
@@ -210,10 +222,10 @@ export function useCanvasGuides(guides: CanvasGuides | undefined, canvas: Canvas
       fields.current?.querySelector<HTMLInputElement>(':scope > div:last-child input')?.focus();
     focusNew.current = false;
   }, [guides?.value]);
+  const labels = useTexts('CanvasGuides', canvasGuidesTexts, guides?.labels);
   if (!guides) return;
-  const { labels, value } = guides;
-  const names = { horizontal: 'horizontal guide', vertical: 'vertical guide', ...labels };
-  const title = (direction: Orientation) => `${labels?.add ?? 'Add'} ${names[direction]}`;
+  const { value } = guides;
+  const title = (direction: Orientation) => labels.addGuide(labels.add, labels[direction]);
 
   function remove(index: number) {
     const inputs = fields.current!.querySelectorAll('input');
@@ -231,9 +243,8 @@ export function useCanvasGuides(guides: CanvasGuides | undefined, canvas: Canvas
         {visible.map(({ orientation, position }, index) => (
           <GuideField
             key={index}
-            label={names[orientation]}
-            remove={labels?.remove ?? 'Remove'}
-            axis={orientation === 'horizontal' ? 'Y' : 'X'}
+            orientation={orientation}
+            labels={labels}
             max={Math.floor(rulers[orientation].limit)}
             position={position}
             active={index === active}
@@ -248,9 +259,8 @@ export function useCanvasGuides(guides: CanvasGuides | undefined, canvas: Canvas
 }
 
 function GuideField(props: {
-  label: string;
-  remove: string;
-  axis: string;
+  orientation: Orientation;
+  labels: typeof canvasGuidesTexts;
   max: number;
   position: number;
   active: boolean;
@@ -259,17 +269,19 @@ function GuideField(props: {
   onRemove: () => void;
 }) {
   const [draft, setDraft] = useState<string>();
-  const title = `${props.remove} ${props.label} (${props.position} px)`;
+  const { labels, orientation, position } = props;
+  const axis = orientation === 'horizontal' ? 'Y' : 'X';
+  const title = labels.removeGuide(labels.remove, labels[orientation], position);
   return (
     <div data-active={props.active || undefined} onFocus={props.onFocus}>
       <AffixField
-        prefixText={props.axis}
+        prefixText={axis}
         suffixText="px"
         type="number"
-        aria-label={`${props.label} (${props.axis}, px)`}
+        aria-label={labels.position(labels[orientation], axis)}
         min={0}
         max={props.max}
-        value={draft ?? props.position}
+        value={draft ?? position}
         onBlur={() => setDraft(undefined)}
         onChange={({ currentTarget: field }) => {
           const valid = field.validity.valid && field.value !== '';

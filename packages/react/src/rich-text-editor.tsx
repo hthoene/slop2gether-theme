@@ -28,6 +28,7 @@ import { listsFromPaste } from './rich-text-paste.js';
 import { highlightPlugin, refreshHighlights, type RichTextHighlight } from './rich-text-ranges.js';
 import { completeHref, formatRichText, parseRichText, schema } from './rich-text-schema.js';
 import { Toolbar, type ToolbarGroup } from './toolbar.js';
+import { useTexts } from './language.js';
 
 export { richTextToText } from './rich-text-ranges.js';
 export type { RichTextRange, RichTextHighlight } from './rich-text-ranges.js';
@@ -42,7 +43,7 @@ export type RichTextEditorLabels = Record<RichTextAction, string> &
     history: string;
   };
 
-const defaultLabels: RichTextEditorLabels = {
+export const richTextEditorTexts: RichTextEditorLabels = {
   toolbar: 'Formatting',
   textStyle: 'Text style',
   heading: 'Heading',
@@ -280,7 +281,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
     },
     ref,
   ) {
-    const text = { ...defaultLabels, ...labels };
+    const text = useTexts('RichTextEditor', richTextEditorTexts, labels);
     const root = useRef<HTMLDivElement>(null);
     const bar = useRef<HTMLDivElement>(null);
     const view = useRef<EditorView>(null);

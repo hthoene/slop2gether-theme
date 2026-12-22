@@ -3,6 +3,15 @@ import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
 import { SegmentedControl } from './segmented-control.js';
 import { Slider } from './slider.js';
+import { useNumbers, useTexts } from './language.js';
+
+export const photoAdjustmentsTexts = {
+  decrease: 'Decrease',
+  increase: 'Increase',
+  reset: 'Reset',
+  tools: 'Photo adjustments',
+  changed: 'Changed',
+};
 
 export type PhotoAdjustment = {
   id: string;
@@ -19,21 +28,16 @@ export type PhotoAdjustment = {
 export type PhotoAdjustmentsProps = Omit<ControlProps<'div'>, 'onChange'> & {
   tools: readonly PhotoAdjustment[];
   onValueChange: (id: string, value: number) => void;
-  labels?: {
-    tools?: string;
-    changed?: string;
-    decrease?: string;
-    increase?: string;
-    reset?: string;
-  };
+  labels?: Partial<typeof photoAdjustmentsTexts>;
 };
 
 function ToolLabel({ tool, changed }: { tool: PhotoAdjustment; changed: string }) {
+  const { number } = useNumbers();
   return (
     <>
       {tool.icon && <span aria-hidden="true">{tool.icon}</span>}
       <span>{tool.label}</span>
-      <bdi aria-live="polite">{tool.formatValue?.(tool.value) ?? tool.value}</bdi>
+      <bdi aria-live="polite">{tool.formatValue?.(tool.value) ?? number(tool.value)}</bdi>
       {tool.value !== tool.neutral && <i role="img" aria-label={changed} />}
     </>
   );
@@ -66,11 +70,12 @@ function Action({
   );
 }
 
-type RangeProps = Pick<PhotoAdjustmentsProps, 'labels' | 'onValueChange'> & {
+type RangeProps = Pick<PhotoAdjustmentsProps, 'onValueChange'> & {
+  labels: typeof photoAdjustmentsTexts;
   tool: PhotoAdjustment;
 };
 
-function AdjustmentRange({ tool, labels = {}, onValueChange }: RangeProps) {
+function AdjustmentRange({ tool, labels, onValueChange }: RangeProps) {
   const input = useRef<HTMLInputElement>(null);
   const { id, label, value, min, max, step = 1, neutral, formatValue } = tool;
   const change = (next: number) => onValueChange(id, next);
@@ -86,7 +91,7 @@ function AdjustmentRange({ tool, labels = {}, onValueChange }: RangeProps) {
   return (
     <div className="s2g-photo-range" role="group" aria-label={label}>
       <Action
-        label={labels.decrease ?? 'Decrease'}
+        label={labels.decrease}
         path="M5 12h14"
         disabled={value <= min}
         activate={() => nudge(-1)}
@@ -104,13 +109,13 @@ function AdjustmentRange({ tool, labels = {}, onValueChange }: RangeProps) {
         onChange={(event) => change(event.currentTarget.valueAsNumber)}
       />
       <Action
-        label={labels.increase ?? 'Increase'}
+        label={labels.increase}
         path="M5 12h14M12 5v14"
         disabled={value >= max}
         activate={() => nudge(1)}
       />
       <Action
-        label={labels.reset ?? 'Reset'}
+        label={labels.reset}
         path="M4 4v6h6M4 10a8 8 0 1 1 1.5 7"
         disabled={value === neutral}
         activate={() => change(neutral)}
@@ -120,7 +125,11 @@ function AdjustmentRange({ tool, labels = {}, onValueChange }: RangeProps) {
 }
 
 export const PhotoAdjustments = forwardRef<HTMLDivElement, PhotoAdjustmentsProps>(
-  function PhotoAdjustments({ tools, labels, onValueChange, className, children, ...props }, ref) {
+  function PhotoAdjustments(
+    { tools, labels: customLabels, onValueChange, className, children, ...props },
+    ref,
+  ) {
+    const labels = useTexts('PhotoAdjustments', photoAdjustmentsTexts, customLabels);
     const [selected, select] = useState(tools[0]?.id);
     const active = tools.find((tool) => tool.id === selected) ?? tools[0];
 
@@ -130,12 +139,12 @@ export const PhotoAdjustments = forwardRef<HTMLDivElement, PhotoAdjustmentsProps
         {active && (
           <>
             <SegmentedControl
-              label={labels?.tools ?? 'Photo adjustments'}
+              label={labels.tools}
               value={active.id}
               onValueChange={select}
               items={tools.map((tool) => ({
                 value: tool.id,
-                label: <ToolLabel tool={tool} changed={labels?.changed ?? 'Changed'} />,
+                label: <ToolLabel tool={tool} changed={labels.changed} />,
               }))}
             />
             <AdjustmentRange tool={active} labels={labels} onValueChange={onValueChange} />

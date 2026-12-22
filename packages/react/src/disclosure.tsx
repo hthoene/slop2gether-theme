@@ -1,5 +1,10 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const disclosureTexts = {
+  unsavedLabel: 'Unsaved changes',
+};
 
 export type DisclosureProps = Omit<ComponentPropsWithoutRef<'details'>, 'style'> &
   Pick<ControlProps<'button'>, 'style'> & {
@@ -11,12 +16,13 @@ export type DisclosureProps = Omit<ComponentPropsWithoutRef<'details'>, 'style'>
   };
 
 export const Disclosure = forwardRef<HTMLDetailsElement, DisclosureProps>(function Disclosure(
-  { summary, dirty, unsavedLabel = 'Unsaved changes', error, children, className, ...props },
+  { summary, dirty, unsavedLabel, error, children, className, ...props },
   ref,
 ) {
+  const texts = useTexts('Disclosure', disclosureTexts, { unsavedLabel });
   const locked = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
   const message = error?.trim();
-  const description = [dirty && unsavedLabel, message].filter(Boolean).join('. ');
+  const description = [dirty && texts.unsavedLabel, message].filter(Boolean).join('. ');
   return (
     <details {...props} className={classes('s2g-disclosure', className)} ref={ref}>
       <summary

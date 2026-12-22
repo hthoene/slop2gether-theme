@@ -1,4 +1,20 @@
+import { findTexts } from './language.mjs';
 import { connectPopover } from './popover.mjs';
+
+export const timeFieldTexts = {
+  invalidFormat: 'Enter a time in 24-hour format, such as 09:30.',
+  min: (min) => `Choose a time at or after ${min}.`,
+  max: (max) => `Choose a time at or before ${max}.`,
+  range: (min, max) => `Choose a time from ${min} to ${max}.`,
+  step: (seconds) => `Choose a time in ${seconds}-second steps.`,
+  unavailable: 'This time is unavailable. Choose another time.',
+  hours: 'Hours',
+  minutes: 'Minutes',
+  seconds: 'Seconds',
+  milliseconds: 'ms',
+  confirm: (time) => `Set ${time}`,
+  empty: 'No times available.',
+};
 
 const fieldValidation = new WeakMap();
 const hour = 3600000;
@@ -200,27 +216,29 @@ function sharedReason({ blocks, nearest, ranges }, start, end, reasonFor) {
   return shared;
 }
 
-function timeError(value, { min, max }, limits, messages, disabledReason) {
+function timeError(value, field, limits, messages, disabledReason) {
+  const { min, max } = field;
+  const texts = findTexts(field, 'TimeField', timeFieldTexts);
   const { ranges, nearest, stride } = limits;
   if (!value) return '';
   const time = parse(value);
   if (time === null) {
-    return messages?.invalidFormat?.trim() || 'Enter a time in 24-hour format, such as 09:30.';
+    return messages?.invalidFormat?.trim() || texts.invalidFormat;
   }
   if (!ranges.some(([low, high]) => time >= low && time <= high)) {
-    if (!max) return messages?.min?.(min)?.trim() || `Choose a time at or after ${min}.`;
-    if (!min) return messages?.max?.(max)?.trim() || `Choose a time at or before ${max}.`;
-    return messages?.range?.(min, max)?.trim() || `Choose a time from ${min} to ${max}.`;
+    if (!max) return messages?.min?.(min)?.trim() || texts.min(min);
+    if (!min) return messages?.max?.(max)?.trim() || texts.max(max);
+    return messages?.range?.(min, max)?.trim() || texts.range(min, max);
   }
   if (time !== nearest(time, time, time, ranges)) {
     const seconds = stride / second;
-    return messages?.step?.(seconds)?.trim() || `Choose a time in ${seconds}-second steps.`;
+    return messages?.step?.(seconds)?.trim() || texts.step(seconds);
   }
   if (time !== nearest(time)) {
     return (
       sharedReason(limits, time, time, disabledReason) ||
       messages?.unavailable?.trim() ||
-      'This time is unavailable. Choose another time.'
+      texts.unavailable
     );
   }
   return '';
@@ -394,12 +412,13 @@ function centerSelection(list) {
 
 function createPicker(panel, last, labels, getPickerPreview) {
   const doc = panel.ownerDocument;
+  const texts = findTexts(panel, 'TimeField', timeFieldTexts);
   const columns = doc.createElement('div');
   const headings = [
-    labels.hours?.trim() || 'Hours',
-    labels.minutes?.trim() || 'Minutes',
-    labels.seconds?.trim() || 'Seconds',
-    labels.milliseconds?.trim() || 'ms',
+    labels.hours?.trim() || texts.hours,
+    labels.minutes?.trim() || texts.minutes,
+    labels.seconds?.trim() || texts.seconds,
+    labels.milliseconds?.trim() || texts.milliseconds,
   ];
   const lists = headings.slice(0, units.indexOf(last) + 1).map((label) => {
     const column = createColumn(doc, label);
@@ -427,11 +446,12 @@ function showPicker(
   getPickerPreview,
   disabledReason,
 ) {
+  const texts = findTexts(panel, 'TimeField', timeFieldTexts);
   const limits = constraints(input);
   const { min, nearest, stride } = limits;
   let time = nearest(parse(input.value || getEmptyPickerTime?.()) ?? min);
   if (time === null) {
-    panel.textContent = labels.empty?.trim() || 'No times available.';
+    panel.textContent = labels.empty?.trim() || texts.empty;
     return;
   }
   const last = precision(input, time, stride);
@@ -455,7 +475,7 @@ function showPicker(
     });
     const value = selectedTime();
     if (preview) preview.textContent = getPickerPreview(value);
-    apply.textContent = labels.confirm?.(value).trim() || 'Set ' + value;
+    apply.textContent = labels.confirm?.(value).trim() || texts.confirm(value);
   }
   apply.onclick = () => {
     panel.hidePopover();

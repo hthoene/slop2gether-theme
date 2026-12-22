@@ -13,6 +13,13 @@ import { classes } from './control.js';
 import { Dialog, type DialogProps } from './dialog.js';
 import { useDialogViewport } from './dialog-viewport.js';
 import { IconButton } from './icon-button.js';
+import { useTexts } from './language.js';
+
+export const bottomSheetTexts = {
+  expandLabel: 'Expand',
+  collapseLabel: 'Collapse',
+  closeLabel: 'Close',
+};
 
 export type BottomSheetProps = Omit<
   DialogProps,
@@ -106,9 +113,9 @@ export const BottomSheet = forwardRef<HTMLDialogElement, BottomSheetProps>(funct
     defaultExpanded = false,
     expanded: controlled,
     onExpandedChange,
-    expandLabel = 'Expand',
-    collapseLabel = 'Collapse',
-    closeLabel = 'Close',
+    expandLabel,
+    collapseLabel,
+    closeLabel,
     className,
     children,
     onClose,
@@ -116,6 +123,11 @@ export const BottomSheet = forwardRef<HTMLDialogElement, BottomSheetProps>(funct
   },
   ref,
 ) {
+  const texts = useTexts('BottomSheet', bottomSheetTexts, {
+    expandLabel,
+    collapseLabel,
+    closeLabel,
+  });
   const sheet = useRef<HTMLDialogElement>(null);
   useImperativeHandle(ref, () => sheet.current!, []);
   useDialogViewport(sheet);
@@ -146,8 +158,8 @@ export const BottomSheet = forwardRef<HTMLDialogElement, BottomSheetProps>(funct
           {heading}
         </h2>
         <SheetControls
-          resizeLabel={expanded ? collapseLabel : expandLabel}
-          closeLabel={closeLabel}
+          resizeLabel={expanded ? texts.collapseLabel : texts.expandLabel}
+          closeLabel={texts.closeLabel}
           onResize={() => setExpanded(!expanded)}
           onDismiss={() => sheet.current?.requestClose()}
         />

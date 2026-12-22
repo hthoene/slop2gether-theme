@@ -1,5 +1,12 @@
 import { forwardRef, useId } from 'react';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const transitMapTexts = {
+  startLabel: 'Start',
+  changeLabel: 'Change to',
+  endLabel: 'End',
+};
 
 export type TransitLine = { id: string; label: string };
 export type TransitStop = { id: string; label: string; lines: readonly string[] };
@@ -68,21 +75,22 @@ export const TransitMap = forwardRef<HTMLDivElement, TransitMapProps>(function T
     value,
     onValueChange,
     journey = [],
-    startLabel = 'Start',
-    changeLabel = 'Change to',
-    endLabel = 'End',
+    startLabel,
+    changeLabel,
+    endLabel,
     className,
     ...props
   },
   ref,
 ) {
+  const texts = useTexts('TransitMap', transitMapTexts, { startLabel, changeLabel, endLabel });
   const name = useId();
   const routes = tracks(lines, stops);
   if (!routes.length || !stops.length) return null;
   const { notes, segments } = traceJourney(journey, stops, routes, {
-    startLabel,
-    changeLabel,
-    endLabel,
+    startLabel: texts.startLabel,
+    changeLabel: texts.changeLabel,
+    endLabel: texts.endLabel,
   });
   return (
     <div

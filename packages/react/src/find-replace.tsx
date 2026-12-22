@@ -4,6 +4,19 @@ import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
 import { SearchField } from './search-field.js';
 import { TextField } from './text-field.js';
+import { useTexts } from './language.js';
+
+export const findReplaceTexts = {
+  label: 'Find and replace',
+  findLabel: 'Find',
+  formatCount: (position: number, count: number) =>
+    count ? `${position} of ${count}` : 'No matches',
+  replacementLabel: 'Replace with',
+  previousLabel: 'Previous match',
+  nextLabel: 'Next match',
+  replaceLabel: 'Replace',
+  replaceAllLabel: 'Replace all',
+};
 
 export type FindReplaceProps = Omit<ControlProps<'div'>, 'children'> & {
   query: string;
@@ -24,10 +37,6 @@ export type FindReplaceProps = Omit<ControlProps<'div'>, 'children'> & {
   replaceAllLabel?: string;
   formatCount?: (position: number, count: number) => string;
 };
-
-function matchPosition(position: number, count: number) {
-  return count ? `${position} of ${count}` : 'No matches';
-}
 
 function Arrow({ up = false }: { up?: boolean }) {
   return (
@@ -55,20 +64,30 @@ export const FindReplace = forwardRef<HTMLDivElement, FindReplaceProps>(function
     onActiveIndexChange,
     onReplace,
     onReplaceAll,
-    findLabel = 'Find',
+    findLabel,
     clearLabel,
-    replacementLabel = 'Replace with',
-    previousLabel = 'Previous match',
-    nextLabel = 'Next match',
-    replaceLabel = 'Replace',
-    replaceAllLabel = 'Replace all',
-    formatCount = matchPosition,
+    replacementLabel,
+    previousLabel,
+    nextLabel,
+    replaceLabel,
+    replaceAllLabel,
+    formatCount,
     className,
-    'aria-label': label = 'Find and replace',
+    'aria-label': label,
     ...props
   },
   ref,
 ) {
+  const texts = useTexts('FindReplace', findReplaceTexts, {
+    findLabel,
+    replacementLabel,
+    previousLabel,
+    nextLabel,
+    replaceLabel,
+    replaceAllLabel,
+    formatCount,
+    label,
+  });
   const id = useId();
   const count = query ? matchCount : 0;
   const canReplace = count > 0 && activeIndex >= 0 && activeIndex < count;
@@ -91,10 +110,10 @@ export const FindReplace = forwardRef<HTMLDivElement, FindReplaceProps>(function
       ref={ref}
       className={classes('s2g-find-replace', className)}
       role="group"
-      aria-label={label}
+      aria-label={texts.label}
     >
       <div className="s2g-find-replace-fields">
-        <label htmlFor={id}>{findLabel}</label>
+        <label htmlFor={id}>{texts.findLabel}</label>
         <SearchField
           id={id}
           aria-describedby={id + '-count'}
@@ -106,26 +125,26 @@ export const FindReplace = forwardRef<HTMLDivElement, FindReplaceProps>(function
         />
         <div>
           <span id={id + '-count'} role="status">
-            {query && formatCount(canReplace ? activeIndex + 1 : 0, count)}
+            {query && texts.formatCount(canReplace ? activeIndex + 1 : 0, count)}
           </span>
           <IconButton
-            label={previousLabel}
-            title={previousLabel}
+            label={texts.previousLabel}
+            title={texts.previousLabel}
             disabled={!canMove}
             onClick={() => move(-1)}
           >
             <Arrow up />
           </IconButton>
           <IconButton
-            label={nextLabel}
-            title={nextLabel}
+            label={texts.nextLabel}
+            title={texts.nextLabel}
             disabled={!canMove}
             onClick={() => move(1)}
           >
             <Arrow />
           </IconButton>
         </div>
-        <label htmlFor={id + '-replacement'}>{replacementLabel}</label>
+        <label htmlFor={id + '-replacement'}>{texts.replacementLabel}</label>
         <TextField
           id={id + '-replacement'}
           value={replacement}
@@ -135,10 +154,10 @@ export const FindReplace = forwardRef<HTMLDivElement, FindReplaceProps>(function
         />
         <div>
           <Button variant="primary" aria-disabled={!canReplace} onClick={onReplace}>
-            {replaceLabel}
+            {texts.replaceLabel}
           </Button>
           <Button aria-disabled={!count} onClick={onReplaceAll}>
-            {replaceAllLabel}
+            {texts.replaceAllLabel}
           </Button>
         </div>
       </div>

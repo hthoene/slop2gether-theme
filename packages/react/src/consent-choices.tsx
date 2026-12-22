@@ -18,6 +18,7 @@ import { classes, type ControlProps } from './control.js';
 import { Dialog } from './dialog.js';
 import { SettingRow } from './setting-row.js';
 import { Switch } from './switch.js';
+import { useTexts } from './language.js';
 
 export { isConsentPending } from '@slop2gether/theme/components/consent-choices.mjs';
 export type { ConsentValue } from '@slop2gether/theme/components/consent-choices.mjs';
@@ -28,7 +29,7 @@ export type ConsentPurpose = {
   description: string;
 };
 
-const defaults = {
+export const consentChoicesTexts = {
   decline: 'Decline',
   accept: 'Accept',
   choose: 'Choose by purpose',
@@ -40,7 +41,7 @@ const defaults = {
     allowed ? `${allowed} of ${total} allowed` : 'Everything optional is off',
 };
 
-export type ConsentChoicesLabels = typeof defaults;
+export type ConsentChoicesLabels = typeof consentChoicesTexts;
 
 export type ConsentChoicesProps = Omit<ControlProps<'section'>, 'aria-labelledby'> & {
   heading: ReactNode;
@@ -140,7 +141,7 @@ export const ConsentChoices = forwardRef<HTMLElement, ConsentChoicesProps>(funct
   const notice = useRef<HTMLElement>(null);
   const [answered, setAnswered] = useState(false);
   const title = useId();
-  const labels = { ...defaults, ...customLabels };
+  const labels = useTexts('ConsentChoices', consentChoicesTexts, customLabels);
   const ids = purposes.map(({ id }) => id);
   const pending = isConsentPending(ids, value);
   const state = labels.state(ids.filter((id) => value[id] === true).length, ids.length);

@@ -1,8 +1,10 @@
 import { forwardRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 import { SyncIcon } from './sync-icon.js';
+import { useTexts } from './language.js';
 
-const defaults = {
+export const syncSummaryTexts = {
+  label: 'Sync status',
   offline: 'Offline',
   sending: 'Sending changes',
   waiting: 'Waiting to send',
@@ -22,7 +24,7 @@ export type SyncSummaryProps = Omit<ControlProps<'div'>, 'children'> & {
   sending?: { done: number; total: number };
   detail?: ReactNode;
   action?: ReactNode;
-  labels?: Partial<typeof defaults>;
+  labels?: Partial<typeof syncSummaryTexts>;
 };
 
 const icons = {
@@ -48,7 +50,7 @@ export const SyncSummary = forwardRef<HTMLDivElement, SyncSummaryProps>(function
   },
   ref,
 ) {
-  const copy = { ...defaults, ...labels };
+  const copy = useTexts('SyncSummary', syncSummaryTexts, labels);
   const problems = [conflicts && copy.conflicts(conflicts), failed && copy.failed(failed)]
     .filter(Boolean)
     .join(' · ');
@@ -69,7 +71,7 @@ export const SyncSummary = forwardRef<HTMLDivElement, SyncSummaryProps>(function
   return (
     <div
       role="group"
-      aria-label="Sync status"
+      aria-label={copy.label}
       {...props}
       ref={ref}
       className={classes('s2g-sync-summary', className)}

@@ -1,13 +1,19 @@
 import { forwardRef, type KeyboardEvent } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
+import { useTexts } from './language.js';
+
+export const editHistoryTexts = {
+  undo: 'Undo',
+  redo: 'Redo',
+};
 
 export type EditHistoryProps = Omit<ControlProps<'div'>, 'children' | 'onChange'> & {
   'aria-label': string;
   steps: readonly { id: string; label: string }[];
   currentId: string;
   onChange: (id: string) => void;
-  labels?: { undo?: string; redo?: string };
+  labels?: Partial<typeof editHistoryTexts>;
 };
 
 function HistoryArrow({ redo = false }: { redo?: boolean }) {
@@ -73,9 +79,10 @@ function HistorySteps({
 }
 
 export const EditHistory = forwardRef<HTMLDivElement, EditHistoryProps>(function EditHistory(
-  { steps, currentId, onChange, labels, className, onKeyDown, ...props },
+  { steps, currentId, onChange, labels: customLabels, className, onKeyDown, ...props },
   ref,
 ) {
+  const labels = useTexts('EditHistory', editHistoryTexts, customLabels);
   const index = steps.findIndex(({ id }) => id === currentId);
   const current = steps[index];
   if (!current) return null;
@@ -105,11 +112,11 @@ export const EditHistory = forwardRef<HTMLDivElement, EditHistoryProps>(function
       <div>
         <Button aria-disabled={index === 0} onClick={() => move(index - 1)}>
           <HistoryArrow />
-          <span>{labels?.undo ?? 'Undo'}</span>
+          <span>{labels.undo}</span>
         </Button>
         <Button aria-disabled={index === steps.length - 1} onClick={() => move(index + 1)}>
           <HistoryArrow redo />
-          <span>{labels?.redo ?? 'Redo'}</span>
+          <span>{labels.redo}</span>
         </Button>
       </div>
       <HistorySteps steps={steps} index={index} move={move} />
