@@ -19,16 +19,15 @@ import {
 import {
   arrange,
   concerts,
-  extent,
   inks,
   layers,
   operations,
-  scaleSelection,
   selectionBounds,
   type Ink,
   type Poster,
 } from './poster-art';
 import { PosterCanvas, type Tool } from './poster-canvas';
+import { rotationSide, selectionFrame, transformSelection } from './poster-geometry';
 
 const tools = {
   Move: 'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4',
@@ -183,17 +182,19 @@ function Workspace({ name, file, update }: WorkspaceProps) {
     selection.length === 1
       ? (poster.art[selection[0].id]?.label ?? 'Group')
       : selection.length + ' selected';
-  const display = preview ? scaleSelection(poster, selection, preview) : poster;
-  const size = selection.length
+  const display = preview ? transformSelection(poster, selection, preview) : poster;
+  const frame = selection.length ? selectionFrame(poster, selection) : undefined;
+  const size = frame
     ? {
-        bounds: preview ?? extent(selection),
+        bounds: preview ?? frame,
         minWidth: 1,
         maxWidth: 4096,
         disabled: locked,
         onChange: (bounds: SelectionBox) => {
           if (locked) return;
           const subject = selection.length === 1 ? selected : 'selection';
-          edit('Resize ' + subject, scaleSelection(poster, selection, bounds));
+          const action = bounds.angle === frame.angle ? 'Resize ' : 'Rotate ';
+          edit(action + subject, transformSelection(poster, selection, bounds));
         },
       }
     : undefined;
@@ -297,6 +298,7 @@ function Workspace({ name, file, update }: WorkspaceProps) {
                   tool === 'Move' && size && !locked
                     ? {
                         ...size,
+                        rotationSide: frame && rotationSide(frame),
                         onPreview: setPreview,
                         onChange: (bounds) => {
                           size.onChange(bounds);
@@ -329,7 +331,7 @@ function Workspace({ name, file, update }: WorkspaceProps) {
                 tool === 'Move'
                   ? locked || !size
                     ? 'Select an unlocked layer to edit'
-                    : 'Drag corners to resize · Arrow keys to move'
+                    : 'Corners resize · Round handle rotates · Arrows move'
                   : tool === 'Pan'
                     ? 'Drag to pan, tap to center or pinch to zoom'
                     : tool === 'Sample'
@@ -374,6 +376,7 @@ export function PosterEditor() {
     <Stack>
       <style>{`
         .poster-view {--s2g-zoomable-canvas-height: clamp(20rem, 70vw, 36rem);}
+        .poster-view .s2g-zoomable-canvas-artwork {overflow: visible;}
         .poster-dimensions {
           display: flex;
           flex-wrap: wrap;
@@ -381,7 +384,7 @@ export function PosterEditor() {
           gap: var(--s2g-space-2) var(--s2g-space-4);
           margin-bottom: var(--s2g-space-2);
         }
-        .poster-dimensions > .s2g-selection-size {flex: 1 1 15rem;}
+        .poster-dimensions > .s2g-selection-size {flex: 1 1 19rem;}
         .poster-snapping {
           flex: 1 1 16rem;
           display: grid;

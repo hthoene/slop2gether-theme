@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import type { AlignmentCommand, LayerListState, SelectionBox } from '@slop2gether/react';
 
+import { extent } from './poster-geometry';
+
 export const inks = {
   Carbon: '#161820',
   Poppy: '#ff4524',
@@ -11,13 +13,10 @@ export const inks = {
 };
 
 export type Ink = keyof typeof inks;
-export type Plate = {
+export type Plate = SelectionBox & {
   label: string;
   ink: Ink;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
+  round?: boolean;
   scale?: number;
   art: ReactNode;
 };
@@ -30,6 +29,7 @@ function moon(label: string, x: number, y: number, radius: number): Plate {
     ink: 'Carbon',
     x,
     y,
+    round: true,
     width: radius * 2,
     height: radius * 2,
     art: <circle cx={radius} cy={radius} r={radius - 2} stroke={inks.Cream} strokeWidth="4" />,
@@ -128,6 +128,7 @@ function concert(orbit: boolean): Poster {
       ink: orbit ? 'Poppy' : 'Lemon',
       x: orbit ? 65 : 213,
       y: orbit ? 176 : 164,
+      round: true,
       width: orbit ? 350 : 220,
       height: orbit ? 350 : 220,
       art: orbit ? <circle cx="175" cy="175" r="175" /> : <circle cx="110" cy="110" r="110" />,
@@ -188,55 +189,23 @@ export function layers({ items, selectedIds }: LayerListState) {
   return visit(items);
 }
 
-export function extent(boxes: SelectionBox[]): SelectionBox {
-  const x = Math.min(...boxes.map((box) => box.x));
-  const y = Math.min(...boxes.map((box) => box.y));
-  return {
-    x,
-    y,
-    width: Math.max(...boxes.map((box) => box.x + box.width)) - x,
-    height: Math.max(...boxes.map((box) => box.y + box.height)) - y,
-  };
-}
-
 export function selectionBounds(poster: Poster) {
   const stack = layers(poster);
   return poster.selectedIds.flatMap((id) => {
     const members = stack.filter((layer) => layer.selected === id);
-    const visible = members.filter((layer) => !layer.hidden).map((layer) => poster.art[layer.id]);
-    if (!visible.length) return [];
+    const visibleIds = members.filter((layer) => !layer.hidden).map((layer) => layer.id);
+    if (!visibleIds.length) return [];
     return [
       {
         id,
-        ...extent(visible),
+        visibleIds,
+        ...extent(visibleIds.map((key) => poster.art[key])),
         // Hidden members travel with the group so showing them restores the composition.
         ids: members.map((layer) => layer.id),
         locked: members.some((layer) => layer.locked),
       },
     ];
   });
-}
-
-export function scaleSelection(
-  poster: Poster,
-  selection: ReturnType<typeof selectionBounds>,
-  next: SelectionBox,
-) {
-  const bounds = extent(selection);
-  const factor = next.width / bounds.width;
-  const art = { ...poster.art };
-  for (const id of selection.flatMap((box) => box.ids)) {
-    const plate = art[id];
-    art[id] = {
-      ...plate,
-      x: next.x + (plate.x - bounds.x) * factor,
-      y: next.y + (plate.y - bounds.y) * factor,
-      width: plate.width * factor,
-      height: plate.height * factor,
-      scale: (plate.scale ?? 1) * factor,
-    };
-  }
-  return { ...poster, art };
 }
 
 export const operations = {

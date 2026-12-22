@@ -78,7 +78,12 @@ if (import.meta.main) {
     }
   }
   const templates = {
-    'Poster editor': ['poster-editor.tsx', 'poster-art.tsx', 'poster-canvas.tsx'],
+    'Poster editor': [
+      'poster-editor.tsx',
+      'poster-art.tsx',
+      'poster-canvas.tsx',
+      'poster-geometry.ts',
+    ],
     'Workspace settings': 'settings-page.tsx',
     'Website homepage': ['website-homepage.tsx', 'north-point.tsx'],
     'Portfolio page': ['portfolio-page.tsx', 'quilt-studies.tsx'],

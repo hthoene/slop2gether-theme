@@ -1,7 +1,7 @@
 # SelectionFrame
 
 Place a proportional resize frame over a positioned selection. Pair it with linked width and
-height inputs for keyboard, touch and precise edits. Keep the opposite corner fixed during a
+height inputs for keyboard, touch and precise edits. Optionally rotate around the center. Keep the opposite corner fixed during a
 drag and the top left fixed when entering a dimension.
 
 ## HTML
@@ -52,6 +52,21 @@ diagonal. Divide by the display scale and clamp the resulting width to a positiv
 Preview changes until release. Cancel on Escape, pointer cancellation or lost capture. Apply
 valid field edits on Enter or blur. Remove handles and disable inputs for locked selections.
 
+For rotation, add the following handle inside the frame. Add `data-rotation="true"` to
+the group and a third number field labeled “Angle (°)”.
+
+```html
+<span data-rotate="top" tabindex="-1">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M19 11a7 7 0 1 0-2 6M19 5v6h-6" />
+  </svg>
+</span>
+```
+
+Apply the same CSS `rotate` to the frame and object. Measure the pointer angle around the
+screen center of the frame with `atan2`, adding the change to the starting angle. Keep the
+rotation handle on the same side during a gesture.
+
 ## React
 
 ```tsx
@@ -63,7 +78,7 @@ import {
 } from '@slop2gether/react/selection-frame';
 
 export function PrintSize() {
-  const [box, setBox] = useState({ x: 40, y: 32, width: 120, height: 80 });
+  const [box, setBox] = useState<SelectionBox>({ x: 40, y: 52, width: 120, height: 80, angle: 0 });
   const [preview, setPreview] = useState<SelectionBox | null>(null);
   const bounds = preview ?? box;
   const size = { bounds, minWidth: 30, maxWidth: 180, onChange: setBox };
@@ -77,6 +92,7 @@ export function PrintSize() {
             top: bounds.y,
             width: bounds.width,
             height: bounds.height,
+            rotate: `${bounds.angle}deg`,
             background: 'navy',
           }}
         />
@@ -88,14 +104,19 @@ export function PrintSize() {
 }
 ```
 
+Set `bounds.angle` in clockwise degrees to enable the handle and angle field. Omit it for
+resize only. Use `rotationSide="bottom"` on the frame if there is little room above.
+Keep `x` and `y` at the unrotated top left. Rotate around the center in document coordinates.
+
 Use positive document dimensions. Both components accept `disabled`, `minWidth` (default 1)
 and `maxWidth` (unlimited by default). Set `SelectionSize` labels with `labels.width`,
-`labels.height` and `labels.group`. The inputs display up to two decimals.
+`labels.height`, `labels.angle` and `labels.group`. The inputs display up to two decimals.
 
 Render `onPreview` bounds without changing the saved geometry. A null preview clears the
-temporary state. Record one history entry per `onChange`. To resize multiple objects together,
-multiply each size and offset from the old top left by the ratio of new to old width, then
-add the new top left. See the [poster editor](../examples/gallery/poster-art.tsx).
+temporary state. Record one history entry per `onChange`. For multiple objects, scale each size
+and center offset from the original selection center by the width ratio. Rotate each offset
+by the change in angle and add the new center. Apply the same angle change to each object.
+See the [poster editor](../examples/gallery/poster-geometry.ts).
 
 Set `--s2g-selection-frame-color` for the outline and `--s2g-selection-frame-zoom` to match
 a uniformly scaled parent. [ZoomableCanvas](zoomable-canvas.md) supplies its scale automatically.

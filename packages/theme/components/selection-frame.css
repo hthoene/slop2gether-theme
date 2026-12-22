@@ -21,7 +21,7 @@
     outline: var(--s2g-border-width) solid var(--s2g-on-accent);
   }
 
-  & > [data-corner] {
+  & > :is([data-corner], [data-rotate]) {
     position: absolute;
     display: grid;
     place-items: center;
@@ -31,6 +31,61 @@
     translate: -50% -50%;
     touch-action: none;
     user-select: none;
+  }
+
+  & > [data-rotate] {
+    top: 0;
+    left: 50%;
+    transform: translateY(calc(-1 * var(--s2g-space-8)));
+    pointer-events: auto;
+    cursor: grab;
+    width: var(--s2g-space-10);
+    height: var(--s2g-space-10);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      height: var(--s2g-space-8);
+      width: var(--s2g-border-width);
+      background: var(--_s2g-edge);
+      outline: var(--s2g-border-width) solid var(--s2g-on-accent);
+    }
+
+    &[data-rotate='bottom'] {
+      top: 100%;
+      transform: translateY(var(--s2g-space-8));
+
+      &::before {
+        top: auto;
+        bottom: 50%;
+      }
+    }
+
+    & > svg {
+      position: relative;
+      width: var(--s2g-space-6);
+      height: var(--s2g-space-6);
+      color: var(--s2g-on-accent);
+      background: var(--_s2g-edge);
+      border-radius: 50%;
+      outline: var(--s2g-border-width) solid var(--s2g-on-accent);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: scale var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+    }
+
+    &:hover > svg {
+      scale: 1.1;
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  & > [data-corner] {
     cursor: nwse-resize;
 
     &::before {
@@ -88,18 +143,24 @@
 }
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-selection-size {
-  position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s2g-space-8);
+  grid-template-columns: minmax(0, 1fr) var(--s2g-icon-size) minmax(0, 1fr);
+  gap: var(--s2g-space-2);
   font-size: var(--s2g-font-size-sm);
   color: var(--s2g-text-secondary);
 
+  &[data-rotation] {
+    grid-template-columns: minmax(0, 1fr) var(--s2g-icon-size) repeat(2, minmax(0, 1fr));
+
+    & input {
+      padding-inline: var(--s2g-space-1);
+    }
+  }
+
   & > svg {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    translate: -50% 0;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
     width: var(--s2g-icon-size);
     height: var(--s2g-control-height);
   }
