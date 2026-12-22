@@ -1,0 +1,6 @@
+{
+  "name": "BudgetComparison",
+  "useWhen": "Compare actual costs with individual project budgets and see how much is left or over budget, including projects with no budget set.",
+  "selector": ".s2g-budget-comparison",
+  "spec": "budget-comparison.md"
+}

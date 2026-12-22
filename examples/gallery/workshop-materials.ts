@@ -91,13 +91,20 @@ export function materialRows(lines: Material[], setLines: UpdateMaterials) {
   });
 }
 
-export type Project = { id: string; title: string; lines: Material[]; draft?: string };
+export type Project = {
+  id: string;
+  title: string;
+  lines: Material[];
+  budget?: number;
+  draft?: string;
+};
 
 export const projects: Project[] = [
-  { id: 'cart', title: 'Rolling cart', lines: cart },
+  { id: 'cart', title: 'Rolling cart', budget: 35000, lines: cart },
   {
     id: 'benches',
     title: 'Workbenches',
+    budget: 60000,
     lines: [
       { id: 'tops', name: 'Beech top, 1.8 m', qty: 2, cents: 16500 },
       { id: 'legs', name: 'Steel trestle', qty: 4, cents: 4250 },
@@ -117,6 +124,15 @@ export const projects: Project[] = [
     ],
   },
 ];
+
+export function projectCosts(sheets: Project[]) {
+  return sheets.map(({ id, title, lines, budget }) => ({
+    id,
+    label: title,
+    cost: materialCost(lines),
+    budget,
+  }));
+}
 
 export function titleTaken(sheets: Project[], title: string, except?: string) {
   return sheets.some(
