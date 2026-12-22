@@ -1,0 +1,6 @@
+{
+  "name": "ReadingSettings",
+  "useWhen": "Adjust text size, line spacing and text width while reading an article or book.",
+  "selector": ".s2g-reading-settings",
+  "spec": "reading-settings.md"
+}

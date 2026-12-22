@@ -164,6 +164,7 @@ if (import.meta.main) {
       'photo-histogram.tsx',
       'photo-export.ts',
     ],
+    'Mobile reader': ['mobile-reader.tsx', 'reading-position.ts', 'the-bell-below.ts'],
     'Mobile transit planner': [
       'mobile-transit.tsx',
       'transit-fields.tsx',
