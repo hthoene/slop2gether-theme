@@ -161,7 +161,13 @@ By default each movable row has up and down buttons. Set `showBoundaryButtons` t
 to the top and bottom. Localize those buttons with `boundaryLabel(item, boundary)` (`top` or
 `bottom`).
 
-With any move button focused, press Alt+ArrowUp or Alt+ArrowDown to move to the next free
+Set `variant="plain"` for a navigation list or outline. Rows lose their frame, and buttons inside
+`renderLabel` keep their own styles. Set `showMoveButtons={false}` to leave only the grip. Then
+offer the same moves in each row, for example in an [ActionMenu](action-menu.md), since dragging
+needs an alternative for keyboards and single taps. The [writing app](../examples/gallery/writing-app.tsx)
+shows both.
+
+With any button in a row focused, press Alt+ArrowUp or Alt+ArrowDown to move to the next free
 position in that direction. Focus stays on the same button, even when its own action becomes
 unavailable. The shortcut in the opposite direction still works.
 

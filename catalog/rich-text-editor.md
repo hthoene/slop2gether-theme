@@ -62,6 +62,10 @@ the list above before storing or publishing it. Then place it inside `.s2g-prose
 </div>
 ```
 
+Lists pasted from Word and Google Docs arrive as lists. Word writes them as paragraphs with a typed
+marker, so the editor rebuilds bullets, numbers, the start number and nested levels. All pasted
+lists then pass through the content rules above.
+
 ## Interaction
 
 Use Command instead of Ctrl and Option instead of Alt on Apple devices.
@@ -83,6 +87,75 @@ Use Command instead of Ctrl and Option instead of Alt on Apple devices.
   Escape closes the panel without a change.
 - On touch screens the toolbar sits below the text. It moves above the on-screen keyboard while
   someone writes, and the page scrolls to keep the current line visible.
+
+## Full-page writing
+
+Set `variant="page"` when the text is the main content of a view. The frame disappears, the label
+stays available to screen readers and the editor fills its container. The toolbar sticks to the
+nearest scroll container. Use `heading` for content above the text that scrolls with it, such as a
+title field. It follows the reading width of the text.
+
+```tsx
+<RichTextEditor
+  variant="page"
+  label="Chapter text"
+  heading={<Textarea aria-label="Chapter title" rows={1} autoGrow />}
+  value={text}
+  onValueChange={setText}
+/>
+```
+
+For several documents, render one editor each with a stable `key` and hide the others with
+`hidden`. Each keeps its text, cursor and undo history. See the
+[writing app](../examples/gallery/writing-app.tsx).
+
+## Find and replace
+
+Search the plain text and pass the matches back as ranges. `richTextToText(value)` returns one line
+per block with white space collapsed. A `RichTextRange` counts characters in that text from zero,
+with `to` after the last character. Connect the results to a [FindReplace](find-replace.md) bar.
+
+```tsx
+import { useRef, useState } from 'react';
+import {
+  RichTextEditor,
+  richTextToText,
+  type RichTextEditorActions,
+} from '@slop2gether/react/rich-text-editor';
+
+export function RenameBoat() {
+  const [text, setText] = useState('<p>The Heron left at six. The Heron came back at nine.</p>');
+  const editor = useRef<RichTextEditorActions>(null);
+  const matches = Array.from(richTextToText(text).matchAll(/Heron/g), ({ index }) => ({
+    from: index,
+    to: index + 5,
+  }));
+
+  return (
+    <div data-s2g-theme="daylight">
+      <button type="button" onClick={() => editor.current?.replace(matches, 'Curlew')}>
+        Rename the boat
+      </button>
+      <RichTextEditor
+        label="Log"
+        value={text}
+        onValueChange={setText}
+        highlights={matches.map((match, index) => ({ ...match, active: index === 0 }))}
+        actions={editor}
+      />
+    </div>
+  );
+}
+```
+
+- `highlights` marks ranges without changing the value. Set `active` on the current match.
+  Memoize the array for long texts. Marks move with the text until you pass new ranges.
+- `actions` is a ref to commands. `reveal(range)` scrolls to a range and leaves the focus in the
+  search field. `select(range)` selects it and focuses the text. `getSelection()` returns the
+  selected range.
+- `replace(ranges, text)` changes all ranges in one undo step and keeps the format of each first
+  character. An empty string deletes them. Keep each range within one block. `undo()` reverts the
+  last step in this editor.
 
 ## Translation and local styles
 
