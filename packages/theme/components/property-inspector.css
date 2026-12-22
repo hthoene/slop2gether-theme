@@ -1,0 +1,71 @@
+@import './form-group.css';
+@import './select.css';
+@import './checkbox.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-property-inspector {
+  container: s2g-inspector / inline-size;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  background: var(--s2g-surface);
+  color: var(--s2g-text);
+  border: var(--s2g-border-width) solid var(--s2g-border);
+  border-radius: var(--s2g-radius-md);
+  overflow-wrap: anywhere;
+
+  & > :is([role='status'], .s2g-form-group) {
+    padding: var(--s2g-inspector-padding, var(--s2g-space-4));
+  }
+
+  & > [role='status'] {
+    font-weight: var(--s2g-weight-semibold);
+  }
+
+  & > .s2g-form-group {
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+
+    & > legend {
+      float: inline-start;
+      margin: 0;
+      padding-block-end: var(--s2g-space-1);
+    }
+  }
+
+  & .s2g-form-field {
+    align-items: center;
+
+    & > label {
+      font-weight: var(--s2g-weight-normal);
+      color: var(--s2g-text-secondary);
+    }
+
+    &[data-mixed] > .s2g-select {
+      color: var(--s2g-text-muted);
+    }
+
+    &:where(:has(> .s2g-checkbox)) {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      & > :is(.s2g-form-field-hint, .s2g-form-field-error) {
+        grid-column: 1 / -1;
+      }
+
+      & > label {
+        display: flex;
+        align-items: center;
+        min-block-size: var(--s2g-control-height);
+        cursor: pointer;
+      }
+    }
+
+    @container s2g-inspector (inline-size >= 16rem) {
+      & {
+        grid-template-columns: var(--s2g-inspector-label-width, 34%) minmax(0, 1fr);
+        column-gap: var(--s2g-space-3);
+      }
+
+      & > :is(.s2g-form-field-hint, .s2g-form-field-error) {
+        grid-column: 2;
+      }
+    }
+  }
+}
