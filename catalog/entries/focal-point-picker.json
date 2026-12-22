@@ -1,0 +1,6 @@
+{
+  "name": "FocalPointPicker",
+  "useWhen": "Set a focus point on an image, fine-tune the zoom target or reset the crop anchor to the center.",
+  "selector": ".s2g-focal-point-picker",
+  "spec": "focal-point-picker.md"
+}
