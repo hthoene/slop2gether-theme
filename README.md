@@ -6,49 +6,52 @@ with optional React components, TypeScript types and an offline catalog for codi
 [Try Studio](#try-studio) · [HTML](#html-and-css) · [React](#react-and-typescript) · [Catalog](#search-the-catalog)
 
 <picture>
-  <source media="(max-width: 640px)" srcset="examples/print-room-mobile.webp" />
-  <img src="examples/print-room.webp" alt="North Pier Print Room in Daylight. An ink selector controls a linocut of a red sun reflected in the sea below a blue lighthouse." />
+  <source media="(max-width: 720px)" srcset="examples/ink-on-water-mobile.webp" />
+  <img src="examples/ink-on-water.webp" alt="Ink on Water in Keynote. A kingfisher fills the preview above a zoom curve with three keyframes. The subtitle reads “Just one cut for the beak.”" />
 </picture>
 
-[Full print room page](examples/print-room.webp) · [Page source](examples/gallery/website-homepage.tsx) · [Linocut](examples/gallery/north-point.tsx)
+**Ink on Water** · [Full editing workspace](examples/ink-on-water.webp) · [Source](examples/gallery/editing-workspace.tsx)
 
-**North Pier Print Room** teaches visitors how a two-colour print comes together. In the
-[gallery](#try-studio), open **Website homepage** and choose **Red** to leave just the sun and
-its reflection. The `SegmentedControl` changes the illustration inside `Hero`. Below it, the
-workshop date, free admission and calendar download stay together, followed by opening hours and directions.
+At 14 seconds and 12 frames, the camera is halfway through a slow zoom into the kingfisher
+print. Open **Captions** in **Editing workspace** to time the artist’s words against the picture
+and both audio tracks.
 
-## A textile portfolio in Keynote
+## Studio on a phone
 
 <picture>
-  <source media="(max-width: 640px)" srcset="examples/quilt-portfolio-mobile.webp" />
-  <img src="examples/quilt-portfolio.webp" alt="Nell Ward’s three wall quilts on a dark background. A yellow cross marks a stop on the red route across the wide blue Night Bus quilt." />
+  <source media="(max-width: 720px)" srcset="examples/river-stage.webp" />
+  <img src="examples/mobile-studio.webp" alt="A Riverfest chat poll asks where to put the solo mic. Two of three votes favor the piano." />
 </picture>
 
-[Full portfolio](examples/quilt-portfolio.webp) · [Page source](examples/gallery/portfolio-page.tsx) · [Quilt illustrations](examples/gallery/quilt-studies.tsx)
+[View all three screens at full size](examples/mobile-studio.webp)
 
-**Nell Ward** shows three finished quilts before telling the story of one stitch. Follow
-**Making Night Bus** to see how two belt loops mark a bus stop, then **Commissions** to find
-out what to send the artist.
+Vote on where to put the solo mic in [Riverfest](examples/gallery/mobile-messenger.tsx),
+loop a door chime at 0.8× speed in [Cue deck](examples/gallery/mobile-audio-player.tsx) or check how much
+time a late tram leaves for the ferry in [Brinewick](examples/gallery/mobile-transit.tsx).
 
-To reuse the layout, set each project's `weight` in `PortfolioSection` to its image width divided
-by its height. The 60 × 80 cm quilt gets `0.75` and the 180 × 120 cm quilt gets `1.5`. Their
-captions line up on a wide screen. On a phone, the wider piece gets a row of its own.
-
-## Where did the extra orders come from?
+## Designing the Orbit poster
 
 <picture>
-  <source media="(max-width: 640px)" srcset="examples/store-dashboard-mobile.webp" />
-  <img src="examples/store-dashboard.webp" alt="Online store dashboard comparing May and June orders from search and email. Search gained 112 orders while email lost 66." />
+  <source media="(max-width: 720px)" srcset="examples/orbit-mobile.webp" />
+  <img src="examples/orbit.webp" alt="Orbit concert poster for the Ada Sola Trio. One selection frame surrounds three moons against a red planet and black rings." />
 </picture>
 
-[Full dashboard](examples/store-dashboard.webp) · [Source and data](examples/gallery/metrics-dashboard.tsx)
+[Full poster editor](examples/orbit-workspace.webp) · [Source](examples/gallery/poster-editor.tsx)
 
-In **Metrics dashboard**, select **Search** and **Email**, then turn on **Compare sources with
-May**. Together they brought in 468 orders in June, up 46. The paired bars show why the total
-rose even as email orders fell. Sort by **Orders change** to reorder both the table and chart.
+In **Poster editor**, drag a corner to resize all three moons together. Switch to **Drift.svg**
+and back to see how each document keeps its own selection and edit history.
 
-Pass months to `MetricsDashboard` in chronological order. Keep the same `source` name across
-months so the chart can match each channel to its earlier value.
+## North Pier Print Room
+
+<picture>
+  <source media="(max-width: 720px)" srcset="examples/print-room-mobile.webp" />
+  <img src="examples/print-room.webp" alt="The print room’s homepage shows a blue lighthouse and a red sun above the sea, followed by workshop details, opening hours and directions." />
+</picture>
+
+[Full homepage](examples/print-room.webp) · [Source](examples/gallery/website-homepage.tsx) · [Linocut](examples/gallery/north-point.tsx)
+
+In **Website homepage**, switch to **Daylight** and choose **Red** to isolate the sun and its reflection.
+Below the print, visitors can add the free linocut workshop to their calendar.
 
 ## Try Studio
 
@@ -56,7 +59,7 @@ Open `examples/index.html` in a local checkout to compare dark **Keynote** and p
 **Daylight** without a build. Select **Bordeaux** to see actions and selections change together
 while status colors stay fixed.
 
-To explore the three fictional projects above, run these commands from the repository root
+To explore the fictional projects above, run these commands from the repository root
 with Node.js 24.x (24.15 or later) and npm.
 
 ```sh
@@ -103,7 +106,8 @@ Change `daylight` to `keynote` to switch modes. To customize just this area, set
 ### React and TypeScript
 
 [Install both local packages](AGENTS.md#install-local-packages) in a React 18 or 19 app.
-With a bundler that handles CSS imports, start with the order total from the dashboard.
+With a bundler that handles CSS imports, start with the order total from the
+[store dashboard](examples/gallery/metrics-dashboard.tsx).
 
 ```tsx
 import '@slop2gether/theme/base.css';
