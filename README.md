@@ -142,7 +142,9 @@ node tools/component-imports.mjs SiteHeader PortfolioSection StorySection SiteFo
 ```
 
 Copy the [slop2gether-ui skill folder](skills/slop2gether-ui/) into your agent's skills
-directory for layout decisions, workflow reviews and Studio integration. Try a task like
+directory for layout decisions, workflow reviews and Studio integration. It looks up components,
+props and imports in the theme version your project uses, so your copy stays valid when the theme
+changes. Try a task like
 `$slop2gether-ui Redesign the repair clinic schedule so visitors can compare times on a phone.`
 
 See the [agent guide](AGENTS.md#use-the-theme) for code-only examples and JSON output, the
@@ -167,8 +169,8 @@ See [how to add a component](AGENTS.md#add-a-component) and the [Studio guidelin
 for typography, spacing and accents. The catalog combines [core definitions](catalog/core.json)
 with [individual entries](catalog/entries/).
 
-The quick check runs Prettier, ESLint, Stylelint, source line checks and a strict TypeScript
-build in parallel. Run `npm run build` for the packages without linting.
+The quick check runs Prettier, ESLint, Stylelint, source line and agent skill checks and a strict
+TypeScript build in parallel. Run `npm run build` for the packages without linting.
 The full check (`npm run check`) also runs the browser check. CI runs it on pull requests and
 pushes to `main`. To fix formatting, run `npx prettier --write <path>` on your own files.
 
