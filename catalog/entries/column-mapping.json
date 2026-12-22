@@ -1,0 +1,6 @@
+{
+  "name": "ColumnMapping",
+  "useWhen": "Match CSV or spreadsheet columns to destination fields before importing rows.",
+  "selector": ".s2g-column-mapping",
+  "spec": "column-mapping.md"
+}

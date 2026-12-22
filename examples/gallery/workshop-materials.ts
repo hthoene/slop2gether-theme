@@ -23,8 +23,24 @@ export function money(cents: number) {
 export type Material = (typeof cart)[number];
 export type UpdateMaterials = (change: (lines: Material[]) => Material[]) => void;
 
-export function materialCost(lines: Material[]) {
+export function materialCost(lines: Pick<Material, 'qty' | 'cents'>[]) {
   return lines.reduce((sum, line) => sum + line.qty * line.cents, 0);
+}
+
+export function validateName(value: string) {
+  return value.trim() ? undefined : 'Enter a material name.';
+}
+
+export function validateQuantity(value: number) {
+  if (!Number.isInteger(value) || value < 1 || value > 999) {
+    return 'Use a whole quantity from 1 to 999.';
+  }
+}
+
+export function validatePrice(value: number, draft: string) {
+  if (!(value >= 0 && value < 10000) || /[.,]\d{3}/.test(draft)) {
+    return 'Enter 0 to 9999.99 with at most two decimal places.';
+  }
 }
 
 export function materialRows(lines: Material[], setLines: UpdateMaterials) {
@@ -39,26 +55,20 @@ export function materialRows(lines: Material[], setLines: UpdateMaterials) {
       cells: {
         name: {
           value: name,
-          validate: (value) => (value.trim() ? undefined : 'Enter a material name.'),
+          validate: validateName,
           onCommit: (value) => update({ name: value.trim() }),
         },
         qty: {
           type: 'number',
           value: qty,
-          validate: (value) =>
-            Number.isInteger(value) && value >= 1 && value <= 999
-              ? undefined
-              : 'Use a whole quantity from 1 to 999.',
+          validate: validateQuantity,
           onCommit: (value) => update({ qty: value }),
         },
         price: {
           type: 'number',
           value: cents / 100,
           display: money(cents),
-          validate: (value, draft) =>
-            value >= 0 && value < 10000 && !/[.,]\d{3}/.test(draft)
-              ? undefined
-              : 'Enter 0 to 9999.99 with at most two decimal places.',
+          validate: validatePrice,
           onCommit: (value) => update({ cents: Math.round(value * 100) }),
         },
         amount: { type: 'number', value: (qty * cents) / 100, display: money(qty * cents) },
