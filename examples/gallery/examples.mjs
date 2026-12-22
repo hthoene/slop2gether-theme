@@ -99,6 +99,8 @@ function galleryPath(file) {
 }
 
 const overview = join(import.meta.dirname, 'gallery.tsx');
+const options = { moduleResolution: ts.ModuleResolutionKind.Bundler };
+const resolutions = ts.createModuleResolutionCache(import.meta.dirname, (name) => name, options);
 
 function localSources(entry) {
   const files = new Set([join(import.meta.dirname, entry)]);
@@ -110,8 +112,7 @@ function localSources(entry) {
       if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
       const path = statement.moduleSpecifier?.text;
       if (!path?.startsWith('.')) continue;
-      const options = { moduleResolution: ts.ModuleResolutionKind.Bundler };
-      const { resolvedModule } = ts.resolveModuleName(path, file, options, ts.sys);
+      const { resolvedModule } = ts.resolveModuleName(path, file, options, ts.sys, resolutions);
       if (!resolvedModule) throw new Error(`Cannot resolve ${path} from ${file}.`);
       const target = normalize(resolvedModule.resolvedFileName);
       if (target === overview) continue;
