@@ -3,6 +3,7 @@ import { SegmentedControl, type DateValidationMessages } from '@slop2gether/reac
 import { DateField as texts } from '@slop2gether/react/languages/de';
 import { getFieldFormat } from '@slop2gether/theme/components/field-format.mjs';
 
+// Messages for one field receive the plain date first and the shown date last.
 const germanMessages: DateValidationMessages = {
   ...texts,
   min: (_, shown) => texts.min(shown),

@@ -41,14 +41,23 @@ const translations: Partial<Record<string, PickerTranslation>> = {
       orderError: TimeRangeField.orderError,
       minMinutesError: 'Eine Schicht von mindestens 4 Stunden wählen.',
       maxMinutesError: 'Eine Schicht von höchstens 8 Stunden wählen.',
-      rangeConflict: (time, reason) => `Erste Sperre · ${reason ?? time}`,
-      disabledTimeError: (time, reason) =>
-        `${reason ?? time}. Eine Schicht außerhalb dieser Sperrzeit wählen.`,
+      rangeConflict: (_, reason, shown) => `Erste Sperre · ${reason ?? shown}`,
+      disabledTimeError: (_, reason, shown) =>
+        `${reason ?? shown}. Eine Schicht außerhalb dieser Sperrzeit wählen.`,
     },
-    validationMessages: TimeField,
+    validationMessages: {
+      ...TimeField,
+      min: (_, shown) => TimeField.min(shown),
+      max: (_, shown) => TimeField.max(shown),
+      range: (_min, _max, min, max) => TimeField.range(min, max),
+    },
     startPickerLabel: TimeRangeField.startPickerLabel,
     endPickerLabel: TimeRangeField.endPickerLabel,
-    pickerLabels: { ...TimeField, lang: 'de' },
+    pickerLabels: {
+      ...TimeField,
+      lang: 'de',
+      confirm: (_, shown) => TimeField.confirm(shown),
+    },
   },
   ar: {
     pickerLabel: 'اختر الوقت',
