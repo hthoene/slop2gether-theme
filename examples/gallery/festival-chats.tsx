@@ -1,0 +1,222 @@
+import { Avatar, type HistoryMessage, type MessageDraft } from '@slop2gether/react';
+import { chatReply } from './chat-reply';
+
+type Post = HistoryMessage & { time: string; summary: string };
+
+export type Chat = {
+  id: string;
+  name: string;
+  unread: number;
+  posts: Post[];
+  draft: MessageDraft;
+};
+
+const empty: MessageDraft = { text: '', files: [] };
+
+function chat(id: string, name: string, unread: number, lines: [string, string, string][]): Chat {
+  const posts = lines.map(([time, sender, content], index) => ({
+    id: String(index),
+    sender,
+    time,
+    content,
+    outgoing: sender === 'You',
+    summary: sender + ': ' + content,
+  }));
+  return { id, name, unread, posts, draft: empty };
+}
+
+export const festivalChats = [
+  chat('crew', 'River stage', 6, [
+    ['17:40', 'Mara', 'Can you see the wind flags from the desk?'],
+    ['17:43', 'You', 'Just the red one. The others are behind the screen.'],
+    ['17:46', 'Kit', 'I’ll move them to the rail.'],
+    ['17:48', 'You', 'Thanks. Is the brass section here?'],
+    ['17:52', 'Mara', 'Two trumpets and a very wet trombone.'],
+    ['17:54', 'Kit', 'Last case is off the ferry.'],
+    ['17:55', 'You', 'Let’s run the horn check before doors.'],
+    ['18:01', 'Kit', 'Line three is humming. Can we swap it?'],
+    ['18:04', 'Mara', 'There’s a spare cable under the piano.'],
+    ['18:07', 'Kit', 'That fixed it. Ready for the horns.'],
+    ['18:10', 'Kit', 'One more stand for the solo?'],
+    ['18:11', 'Mara', 'I’ve got one. Where does it go?'],
+    ['18:12', 'Kit', 'Can you send the stage plot?'],
+  ]),
+  chat('inez', 'Inez Vale', 0, [
+    ['17:22', 'You', 'The quartet left their passes on the bus.'],
+    ['17:31', 'Inez', 'Which entrance are they using?'],
+    ['17:36', 'You', 'Towpath, next to the lock.'],
+    ['17:56', 'Inez', 'I’ll meet them there.'],
+    ['18:02', 'You', 'Did they find you?'],
+    ['18:08', 'Inez', 'Yes! All four are backstage.'],
+  ]),
+  chat('radio', 'Radio booth', 2, [
+    ['17:28', 'Bo', 'I’ve got a five-minute gap before the live set.'],
+    ['17:32', 'You', 'Want to interview the sound crew?'],
+    ['17:45', 'Bo', 'Yes, I can fit two people in here.'],
+    ['17:58', 'Lena', 'I’m free after the horn check.'],
+    ['18:03', 'Bo', 'Meet me at the steps at 18:30.'],
+  ]),
+  chat('felix', 'Felix May', 0, [
+    ['17:45', 'Felix', 'Do we have a quiet spot to tune the double bass?'],
+    ['17:58', 'You', 'Try the old ticket office.'],
+  ]),
+  chat('ferry', 'Ferry runs', 1, [
+    ['17:30', 'You', 'Anyone still on the far bank?'],
+    ['17:42', 'Rae', 'Just the piano tuner.'],
+    ['17:52', 'Rae', 'He’s on the boat with me now.'],
+  ]),
+  chat('nia', 'Nia Penn', 0, [
+    ['17:16', 'You', 'Did you get the new running order?'],
+    ['17:38', 'Nia', 'Yes, I pinned a copy to the piano.'],
+  ]),
+];
+
+function describe({ text, files }: MessageDraft) {
+  return [text.trim(), ...files.map((file) => file.name)].filter(Boolean).join(' · ');
+}
+
+export function reply(chat: Chat, draft: MessageDraft, time: string): Chat {
+  const post = {
+    ...chatReply(String(chat.posts.length), draft),
+    time,
+    summary: 'You: ' + describe(draft),
+  };
+  return { ...chat, unread: 0, draft: empty, posts: [...chat.posts, post] };
+}
+
+function preview(chat: Chat) {
+  const draft = describe(chat.draft);
+  return draft ? 'Draft: ' + draft : chat.posts.at(-1)!.summary;
+}
+
+export function searchChats(chats: Chat[], query: string) {
+  const words = query.trim().toLowerCase().split(/\s+/);
+  return chats.flatMap((chat) => {
+    const lines = [preview(chat), ...chat.posts.map((post) => post.summary).reverse()];
+    const matches = (line: string) => {
+      const text = (chat.name + ' ' + line).toLowerCase();
+      return words.every((word) => text.includes(word));
+    };
+    const detail = lines.find(matches);
+    return detail ? [{ value: chat.id, label: chat.name, detail }] : [];
+  });
+}
+
+export function ChatRow({ chat, open }: { chat: Chat; open: () => void }) {
+  return (
+    <li>
+      <button
+        className="festival-row"
+        type="button"
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          open();
+        }}
+      >
+        <Avatar aria-hidden="true" name={chat.name} />
+        <strong>{chat.name}</strong>
+        <time>{chat.posts.at(-1)!.time}</time>
+        <span className="festival-preview" dir="auto">
+          {preview(chat)}
+        </span>
+        {chat.unread > 0 && (
+          <span className="festival-count" role="img" aria-label={chat.unread + ' unread'}>
+            {chat.unread}
+          </span>
+        )}
+      </button>
+    </li>
+  );
+}
+
+export const festivalStyles = `
+  .festival-messenger {
+    --s2g-control-height: 2.75rem;
+    block-size: clamp(22rem, 80dvh, 39rem);
+    max-inline-size: 25rem;
+    margin-inline: auto;
+    border: var(--s2g-border-width) solid var(--s2g-border);
+    border-radius: var(--s2g-radius-lg);
+    background: var(--s2g-page);
+    overflow: clip;
+
+    & > div:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+      block-size: 100%;
+      gap: var(--s2g-space-3);
+      padding: 0 var(--s2g-space-3) var(--s2g-space-3);
+      box-sizing: border-box;
+      overflow: auto;
+    }
+
+    & .s2g-mobile-app-bar {
+      margin-inline: calc(-1 * var(--s2g-space-3));
+      flex: none;
+    }
+
+    & .s2g-message-history { flex: 1; min-block-size: 10rem; }
+    & .s2g-segmented-control > label { padding-inline: var(--s2g-space-1); }
+
+    & .festival-list {
+      list-style: none;
+      overflow: auto;
+      margin: 0;
+      padding: 0;
+    }
+
+    & .festival-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--s2g-space-1) var(--s2g-space-3);
+      inline-size: 100%;
+      padding: var(--s2g-space-3) var(--s2g-space-1);
+      font: inherit;
+      text-align: start;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+
+      & .s2g-avatar { grid-row: span 2; }
+      & time, & .festival-preview {
+        color: var(--s2g-text-secondary);
+        font-size: var(--s2g-font-size-sm);
+      }
+      & time { justify-self: end; }
+      & strong, & .festival-preview {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      & .festival-preview:last-child { grid-column: span 2; }
+      & .festival-count {
+        display: grid;
+        place-items: center;
+        justify-self: end;
+        min-inline-size: var(--s2g-space-5);
+        min-block-size: var(--s2g-space-5);
+        border-radius: var(--s2g-radius-pill);
+        color: var(--s2g-on-accent);
+        background: var(--s2g-accent);
+        font-weight: var(--s2g-weight-semibold);
+        font-size: var(--s2g-font-size-sm);
+        line-height: 1;
+      }
+      &:focus-visible {
+        outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+        outline-offset: calc(-1 * var(--s2g-focus-width));
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+      }
+      @media (hover: hover) {
+        &:hover { background: var(--s2g-surface); }
+      }
+      &:active { background: var(--s2g-surface-sunken); }
+    }
+
+    & .festival-list > li + li { border-block-start: var(--s2g-border-width) solid var(--s2g-border); }
+  }
+`;

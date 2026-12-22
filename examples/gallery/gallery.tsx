@@ -26,6 +26,7 @@ import { ListDetailDemo } from './list-detail';
 import { MagazineFeature } from './magazine-feature';
 import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MobileInbox } from './mobile-inbox';
+import { MobileMessenger } from './mobile-messenger';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
 import { PosterEditor } from './poster-editor';
@@ -353,6 +354,19 @@ const templateCards = [
       'Swipe left or tap the three dots to archive a message.',
     icon: 'M6 2h12v20H6z M3 7h18v10H3z M3 7l9 6 9-6',
     render: MobileInbox,
+  },
+  {
+    name: 'Mobile messenger',
+    group: 'Templates',
+    id: 'example-mobile-messenger',
+    selector:
+      'MobileMessenger smartphone conversations chat messages unread drafts attachments ' +
+      'MobileAppBar MobileSearch SegmentedControl Avatar MessageHistory MessageComposer Typography',
+    useWhen:
+      'Catch up on River stage or search for “piano”. Switch chats mid-reply to keep your draft. ' +
+      'Messages and files stay on this page until reset or reload.',
+    icon: 'M6 2h12v20H6z M3 6h12v8H8l-5 3z M9 18h6l6 3V10',
+    render: MobileMessenger,
   },
   {
     name: 'Notification inbox',

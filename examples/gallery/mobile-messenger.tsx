@@ -1,0 +1,203 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  MessageComposer,
+  MessageHistory,
+  MobileAppBar,
+  MobileSearch,
+  SegmentedControl,
+  Typography,
+  type MessageDraft,
+} from '@slop2gether/react';
+import {
+  ChatRow,
+  festivalChats,
+  festivalStyles,
+  reply,
+  searchChats,
+  type Chat,
+} from './festival-chats';
+
+function ChatSearch({ chats, open }: { chats: Chat[]; open: (id: string) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [query, setQuery] = useState('');
+  const [recent, setRecent] = useState<string[]>([]);
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Search all chats"
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          dialog.current?.showModal();
+        }}
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="M15 15l6 6" />
+        </svg>
+      </button>
+      <MobileSearch
+        ref={dialog}
+        label="Search all chats"
+        query={query}
+        onQueryChange={setQuery}
+        recent={recent}
+        onSearch={(term) =>
+          setRecent([term, ...recent.filter((item) => item !== term)].slice(0, 4))
+        }
+        onRemove={(term) => setRecent(recent.filter((item) => item !== term))}
+        suggestions={['Piano', 'Ferry', 'Kit']}
+        results={searchChats(chats, query)}
+        onSelect={open}
+      />
+    </>
+  );
+}
+
+type ConversationProps = {
+  chat: Chat;
+  active: boolean;
+  back: (read: boolean) => void;
+  edit: (draft: MessageDraft) => void;
+  send: (draft: MessageDraft) => void;
+};
+
+function Conversation({ chat, active, back, edit, send }: ConversationProps) {
+  const screen = useRef<HTMLDivElement>(null);
+  const { name, posts, draft, unread } = chat;
+
+  useLayoutEffect(() => {
+    if (active) screen.current?.querySelector('button')?.focus({ preventScroll: true });
+  }, [active]);
+
+  function close() {
+    // MessageHistory removes its divider once the reader reaches the end.
+    back(!screen.current?.querySelector('.s2g-message-divider'));
+  }
+
+  return (
+    <div
+      hidden={!active}
+      ref={screen}
+      role="group"
+      aria-label={name}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing)
+          return;
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+      }}
+    >
+      <MobileAppBar
+        headingAs="h3"
+        heading={name}
+        back={{ label: 'Back to chats', onClick: close }}
+      />
+      <MessageHistory
+        key={posts.length}
+        label={name}
+        messages={posts}
+        initialFirstUnreadId={posts[posts.length - unread]?.id}
+      />
+      <MessageComposer
+        label={'Message to ' + name}
+        placeholder="Message"
+        draft={draft}
+        onChange={edit}
+        onSend={send}
+      />
+    </div>
+  );
+}
+
+export function MobileMessenger() {
+  const [chats, setChats] = useState(festivalChats);
+  const [selected, setSelected] = useState<string>();
+  const [filter, setFilter] = useState('all');
+  const list = useRef<HTMLDivElement>(null);
+  const origin = useRef<HTMLElement | null>(null);
+  const minute = useRef(18 * 60 + 12);
+  const unread = chats.filter((chat) => chat.unread);
+  const visible = filter === 'all' ? chats : unread;
+
+  function open(id: string) {
+    origin.current = list.current?.querySelector(':focus') ?? null;
+    setSelected(id);
+  }
+
+  useLayoutEffect(() => {
+    if (selected || !origin.current) return;
+    const target = origin.current.isConnected
+      ? origin.current
+      : list.current?.querySelector<HTMLInputElement>('input:checked');
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest' });
+    origin.current = null;
+  }, [selected]);
+
+  function update(chat: Chat) {
+    setChats((items) => items.map((item) => (item.id === chat.id ? chat : item)));
+  }
+
+  function send(chat: Chat, draft: MessageDraft) {
+    const next = ++minute.current;
+    const time = [Math.floor(next / 60) % 24, next % 60]
+      .map((n) => String(n).padStart(2, '0'))
+      .join(':');
+    setChats([reply(chat, draft, time), ...chats.filter((other) => other.id !== chat.id)]);
+  }
+
+  return (
+    <div className="festival-messenger">
+      <style>{festivalStyles}</style>
+      <div hidden={!!selected} ref={list}>
+        <MobileAppBar
+          headingAs="h3"
+          heading="Riverfest chats"
+          actions={<ChatSearch chats={chats} open={open} />}
+        />
+        <SegmentedControl
+          label="Show chats"
+          items={[
+            { value: 'all', label: 'All chats' },
+            { value: 'unread', label: 'Unread (' + unread.length + ')' },
+          ]}
+          value={filter}
+          onValueChange={setFilter}
+        />
+        <ul className="festival-list" aria-label="Conversations">
+          {visible.map((chat) => (
+            <ChatRow key={chat.id} chat={chat} open={() => open(chat.id)} />
+          ))}
+        </ul>
+        {!visible.length && (
+          <Typography role="status">
+            No unread chats. Choose All chats to see earlier messages.
+          </Typography>
+        )}
+      </div>
+      {chats.map((chat) => (
+        <Conversation
+          key={chat.id}
+          chat={chat}
+          active={selected === chat.id}
+          back={(read) => {
+            if (read && chat.unread) update({ ...chat, unread: 0 });
+            setSelected(undefined);
+          }}
+          edit={(draft) => update({ ...chat, draft })}
+          send={(draft) => send(chat, draft)}
+        />
+      ))}
+    </div>
+  );
+}
