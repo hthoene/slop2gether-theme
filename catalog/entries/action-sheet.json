@@ -1,0 +1,6 @@
+{
+  "name": "ActionSheet",
+  "useWhen": "Choose a command for one item on mobile. Show destructive actions separately and keep Cancel within reach.",
+  "selector": ".s2g-action-sheet",
+  "spec": "action-sheet.md"
+}
