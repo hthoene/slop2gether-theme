@@ -1,5 +1,5 @@
 import { Checkbox, FormField, TextField } from '@slop2gether/react';
-import { entryIcon, locationOf, pathTo, type Entry } from './coast-atlas';
+import { entryIcon, locationOf, pathTo, type ArchiveFilter, type Entry } from './coast-atlas';
 
 export function nameKey(name: string) {
   return name.normalize().toLowerCase();
@@ -93,13 +93,18 @@ export function planMove(
   return { problem, next, conflicts, unchanged };
 }
 
-export function recordMove(entries: Entry[], moved: Entry[], search: string, message: string) {
+export function recordMove(
+  entries: Entry[],
+  moved: Entry[],
+  filter: ArchiveFilter,
+  message: string,
+) {
   const destination = moved[0].parent;
   const changes = moved.map(({ id, name: movedName }) => {
     const { parent, name } = entries.find((item) => item.id === id)!;
     return { id, parent, name, movedName };
   });
-  return { destination, changes, search, message };
+  return { destination, changes, filter, message };
 }
 
 export type ArchiveMove = ReturnType<typeof recordMove>;

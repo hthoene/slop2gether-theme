@@ -1,12 +1,21 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { nameOrder, pathTo, sorted, type ArchiveSort, type Entry } from './coast-atlas';
+import {
+  nameOrder,
+  pathTo,
+  sorted,
+  typeOf,
+  type ArchiveFilter,
+  type ArchiveSort,
+  type ArchiveType,
+  type Entry,
+} from './coast-atlas';
 import { useArchiveSelection } from './archive-selection';
 
 type Location = {
   folder: string;
-  search: string;
   inTrash: boolean;
-  trashSearch: string;
+  files: ArchiveFilter;
+  trash: ArchiveFilter;
   sort: ArchiveSort;
 };
 type Visit = Location & { ids: string[]; anchor: string; top: number };
@@ -16,23 +25,34 @@ function available(entries: Entry[], folder: string) {
   return pathTo(entries, folder)[0]?.id === 'atlas';
 }
 
+function activeFilter(view: Location) {
+  const { search, type } = view.inTrash ? view.trash : view.files;
+  const query = search.trim();
+  return { search, query, type, filtered: !!query || type !== 'all' };
+}
+
 function results(entries: Entry[], view: Location) {
-  const query = (view.inTrash ? view.trashSearch : view.search).trim();
+  const { query, type, filtered } = activeFilter(view);
   const rows = entries.filter((item) => {
     if (view.inTrash ? !item.original : !available(entries, item.id)) return false;
-    return query
-      ? item.parent && item.name.toLowerCase().includes(query.toLowerCase())
-      : view.inTrash || item.parent === view.folder;
+    if (!filtered) return view.inTrash || item.parent === view.folder;
+    return (
+      item.parent &&
+      (type === 'all' || typeOf(item) === type) &&
+      item.name.toLowerCase().includes(query.toLowerCase())
+    );
   });
-  return { query, rows: sorted(rows, view.sort, entries) };
+  return sorted(rows, view.sort, entries);
 }
+
+const noFilter: ArchiveFilter = { search: '', type: 'all' };
 
 export function useArchiveHistory(entries: Entry[], onChange: () => void) {
   const [location, setLocation] = useState<Location>({
     folder: 'proofs',
-    search: '',
     inTrash: false,
-    trashSearch: '',
+    files: noFilter,
+    trash: noFilter,
     sort: nameOrder,
   });
   const [history, setHistory] = useState<History>({ back: [], forward: [] });
@@ -40,7 +60,8 @@ export function useArchiveHistory(entries: Entry[], onChange: () => void) {
   const list = useRef<HTMLDivElement>(null);
   const typing = useRef(false);
   const top = useRef(0);
-  const { query, rows } = results(entries, location);
+  const filter = activeFilter(location);
+  const rows = results(entries, location);
   const selection = useArchiveSelection(rows, onChange);
 
   useLayoutEffect(() => {
@@ -60,7 +81,7 @@ export function useArchiveHistory(entries: Entry[], onChange: () => void) {
     typing.current = false;
     top.current = scroll;
     setLocation(next);
-    if (!next.inTrash && !next.search.trim()) {
+    if (!next.inTrash && !activeFilter(next).filtered) {
       const path = pathTo(data, next.folder).map((item) => item.id);
       setExpanded((old) => new Set([...old, ...path]));
     }
@@ -70,32 +91,46 @@ export function useArchiveHistory(entries: Entry[], onChange: () => void) {
     setHistory({ back: [snapshot(), ...history.back], forward: [] });
   }
 
+  function selectVisible(view: Location, ids: string[], anchor: string, data = entries) {
+    const visible = results(data, view).filter((item) => ids.includes(item.id));
+    const remaining = visible.map((item) => item.id);
+    selection.select(remaining, remaining.includes(anchor) ? anchor : remaining[0]);
+  }
+
   function visit(next: Location, ids: string[] = [], data = entries) {
     if (
       next.inTrash !== location.inTrash ||
       next.folder !== location.folder ||
-      next.search !== location.search
+      next.files.search !== location.files.search ||
+      next.files.type !== location.files.type
     ) {
       remember();
     }
     show(next, data);
-    selection.select(ids);
+    selectVisible(next, ids, ids[0], data);
   }
 
-  function changeSearch(value: string) {
-    const next = location.inTrash
-      ? { ...location, trashSearch: value }
-      : { ...location, search: value };
-    if (!typing.current) remember();
-    show(next);
-    typing.current = true;
+  function changeFilter(change: Partial<ArchiveFilter>) {
+    const area = location.inTrash ? 'trash' : 'files';
+    show({ ...location, [area]: { ...location[area], ...change } });
     selection.select([]);
+  }
+
+  function changeSearch(search: string) {
+    if (!typing.current) remember();
+    changeFilter({ search });
+    typing.current = true;
+  }
+
+  function changeType(type: ArchiveType) {
+    remember();
+    changeFilter({ type });
   }
 
   function step(direction: keyof History) {
     const stack = history[direction];
     const index = stack.findIndex(
-      (view) => view.inTrash || view.search.trim() || available(entries, view.folder),
+      (view) => view.inTrash || activeFilter(view).filtered || available(entries, view.folder),
     );
     if (index < 0) return;
     const other = direction === 'back' ? 'forward' : 'back';
@@ -108,9 +143,7 @@ export function useArchiveHistory(entries: Entry[], onChange: () => void) {
         [other]: [snapshot(), ...history[other]],
       });
       show(next, entries, top);
-      const visible = results(entries, next).rows.filter((item) => ids.includes(item.id));
-      const remaining = visible.map((item) => item.id);
-      selection.select(remaining, remaining.includes(anchor) ? anchor : remaining[0]);
+      selectVisible(next, ids, anchor);
     };
   }
 
@@ -119,8 +152,9 @@ export function useArchiveHistory(entries: Entry[], onChange: () => void) {
     list,
     expanded,
     setExpanded,
-    query,
+    filter,
     rows,
+    findRows: (data: Entry[]) => results(data, location),
     selection,
     visit,
     changeSort: (sort: ArchiveSort) => {
@@ -128,6 +162,7 @@ export function useArchiveHistory(entries: Entry[], onChange: () => void) {
       setLocation({ ...location, sort });
     },
     changeSearch,
+    changeType,
     finishSearch: () => {
       typing.current = false;
     },
