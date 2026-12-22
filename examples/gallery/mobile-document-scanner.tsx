@@ -3,11 +3,12 @@ import {
   Button,
   CornerPicker,
   FileInput,
+  IconButton,
   isValidPage,
   Notice,
   type PageCorners,
 } from '@slop2gether/react';
-import { pageSize, projectPage, readPhoto } from './perspective';
+import { drawTurned, pageSize, projectPage, readPhoto } from './perspective';
 import { drawPhoto, paper } from './spindle-receipt';
 
 const inset: PageCorners = [
@@ -32,6 +33,20 @@ const styles = `
   .spindle-scan p {
     margin: var(--s2g-space-1) 0 var(--s2g-space-4);
     color: var(--s2g-text-secondary);
+  }
+  .spindle-scan [data-heading],
+  .spindle-scan [data-turn] {
+    display: flex;
+    align-items: center;
+  }
+  .spindle-scan [data-heading] {
+    justify-content: space-between;
+    min-block-size: var(--s2g-control-height);
+  }
+  .spindle-scan [data-turn] output {
+    min-inline-size: 2.75rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
   .spindle-scan [data-source] {
     display: flex;
@@ -75,6 +90,8 @@ export function MobileDocumentScanner() {
   const [sample, setSample] = useState(true);
   const [receiptCorners, setReceiptCorners] = useState(paper);
   const [photoCorners, setPhotoCorners] = useState(inset);
+  const [receiptTurns, setReceiptTurns] = useState(0);
+  const [photoTurns, setPhotoTurns] = useState(0);
   const [preview, setPreview] = useState(false);
   const opening = status === 'opening';
 
@@ -83,6 +100,7 @@ export function MobileDocumentScanner() {
     try {
       setLocal(await readPhoto(file));
       setPhotoCorners(inset);
+      setPhotoTurns(0);
       setSample(false);
       setPreview(false);
       setStatus(undefined);
@@ -133,6 +151,8 @@ export function MobileDocumentScanner() {
         image={sample ? undefined : local}
         corners={sample ? receiptCorners : photoCorners}
         setCorners={sample ? setReceiptCorners : setPhotoCorners}
+        turns={sample ? receiptTurns : photoTurns}
+        setTurns={sample ? setReceiptTurns : setPhotoTurns}
         preview={preview}
         setPreview={setPreview}
       />
@@ -144,12 +164,16 @@ function ScanEditor({
   image,
   corners,
   setCorners,
+  turns,
+  setTurns,
   preview,
   setPreview,
 }: {
   image?: ImageData;
   corners: PageCorners;
   setCorners: (value: PageCorners) => void;
+  turns: number;
+  setTurns: (value: number) => void;
   preview: boolean;
   setPreview: (value: boolean) => void;
 }) {
@@ -157,7 +181,10 @@ function ScanEditor({
   const aligned = corners.every(({ x, y }, i) => x === initial[i].x && y === initial[i].y);
   const photo = useRef<HTMLCanvasElement>(null);
   const result = useRef<HTMLCanvasElement>(null);
-  const size = image && preview ? pageSize(image, corners) : { width: 900, height: 1200 };
+  const page = useRef<HTMLCanvasElement>(null);
+  const { width, height } =
+    image && preview ? pageSize(image, corners) : { width: 900, height: 1200 };
+  const size = turns % 2 ? { width: height, height: width } : { width, height };
 
   useLayoutEffect(() => {
     if (image) photo.current!.getContext('2d')!.putImageData(image, 0, 0);
@@ -165,20 +192,26 @@ function ScanEditor({
   }, [image]);
 
   useLayoutEffect(() => {
-    if (preview) projectPage(photo.current!, result.current!, corners, 'page');
-  }, [preview, corners, image]);
+    if (!preview) return;
+    page.current = document.createElement('canvas');
+    Object.assign(page.current, { width, height });
+    projectPage(photo.current!, page.current, corners, 'page');
+  }, [preview, corners, image, width, height]);
+
+  useLayoutEffect(() => {
+    if (preview) drawTurned(page.current!, result.current!, turns);
+  }, [preview, corners, image, width, height, turns]);
 
   return (
     <>
-      <h3 aria-live="polite">
-        {preview ? 'Scan preview' : image ? 'Align page' : 'Align receipt'}
-      </h3>
+      <div data-heading="">
+        <h3 aria-live="polite">{preview ? 'Preview' : image ? 'Align page' : 'Align receipt'}</h3>
+        {preview && <PageTurn turns={turns} setTurns={setTurns} />}
+      </div>
       <p>
         {!preview
           ? 'Drag a corner or use the arrows.'
-          : image
-            ? `${size.width} × ${size.height} px · Estimated from edges`
-            : 'Spindle Cycle Works · Repair #0418'}
+          : `${size.width} × ${size.height} px · ${image ? 'Estimated from edges' : 'Repair #0418'}`}
       </p>
       <div hidden={preview}>
         <CornerPicker
@@ -232,6 +265,29 @@ function ScanEditor({
         )}
       </div>
     </>
+  );
+}
+
+function PageTurn({ turns, setTurns }: { turns: number; setTurns: (value: number) => void }) {
+  const icon = <path d="M13 8.5a5 5 0 1 1-1.5-3.6L13 6.5M13 2.5v4H9" />;
+  return (
+    <div data-turn="" role="group" aria-label="Page rotation">
+      <IconButton label="Rotate left" title="Rotate left" onClick={() => setTurns((turns + 3) % 4)}>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <g transform="matrix(-1 0 0 1 16 0)">{icon}</g>
+        </svg>
+      </IconButton>
+      <output>{turns * 90}°</output>
+      <IconButton
+        label="Rotate right"
+        title="Rotate right"
+        onClick={() => setTurns((turns + 1) % 4)}
+      >
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+          {icon}
+        </svg>
+      </IconButton>
+    </div>
   );
 }
 

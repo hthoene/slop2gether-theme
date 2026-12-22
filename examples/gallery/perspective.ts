@@ -136,3 +136,17 @@ export function projectPage(
   }
   context.putImageData(image, 0, 0);
 }
+
+// Quarter turns copy whole pixels from the unrotated page, so repeated turns stay lossless.
+export function drawTurned(page: HTMLCanvasElement, target: HTMLCanvasElement, turns: number) {
+  const { width, height } = page;
+  const context = target.getContext('2d')!;
+  context.save();
+  if (turns === 1) context.setTransform(0, 1, -1, 0, height, 0);
+  if (turns === 2) context.setTransform(-1, 0, 0, -1, width, height);
+  if (turns === 3) context.setTransform(0, -1, 1, 0, 0, width);
+  context.imageSmoothingEnabled = false;
+  context.globalCompositeOperation = 'copy';
+  context.drawImage(page, 0, 0);
+  context.restore();
+}
