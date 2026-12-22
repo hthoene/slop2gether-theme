@@ -1,6 +1,6 @@
 {
   "name": "KanbanBoard",
-  "useWhen": "Group tasks by stage and reorder cards within or between columns using drag and drop, touch or keyboard commands.",
+  "useWhen": "Group tasks by stage, add or edit cards and reorder them within or between columns by drag and drop, touch or keyboard.",
   "selector": ".s2g-kanban-board",
   "spec": "kanban-board.md"
 }

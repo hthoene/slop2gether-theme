@@ -42,6 +42,16 @@
       }
     }
 
+    & > .s2g-button {
+      margin-block-start: var(--s2g-space-2);
+      inline-size: 100%;
+
+      &:not(:hover) {
+        background: transparent;
+        border-color: transparent;
+      }
+    }
+
     & > ol {
       display: grid;
       gap: var(--s2g-space-2);
@@ -70,6 +80,34 @@
           font-size: var(--s2g-font-size-body);
           font-weight: var(--s2g-weight-semibold);
           line-height: var(--s2g-line-height-tight);
+
+          & > button {
+            display: block;
+            inline-size: 100%;
+            padding: var(--s2g-space-1) 0;
+            margin-block: calc(-1 * var(--s2g-space-1));
+            background: transparent;
+            border: 0;
+            color: inherit;
+            font: inherit;
+            text-align: start;
+            overflow-wrap: anywhere;
+            cursor: pointer;
+
+            &:enabled:hover {
+              text-decoration: underline;
+              text-underline-offset: 0.15em;
+            }
+
+            &:focus-visible {
+              outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+              outline-offset: var(--s2g-focus-offset);
+            }
+
+            &:disabled {
+              cursor: not-allowed;
+            }
+          }
         }
 
         & > div {

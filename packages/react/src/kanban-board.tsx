@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { ActionMenu } from './action-menu.js';
+import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { DragGrip, useListDrag } from './list-drag.js';
 
@@ -17,6 +18,8 @@ export type KanbanColumn = {
 
 const defaults = {
   empty: 'No cards',
+  add: 'Add card',
+  edit: (card: KanbanCard) => `Edit ${card.title}`,
   up: 'Move up',
   down: 'Move down',
   menu: (card: KanbanCard) => `Move ${card.title}`,
@@ -29,6 +32,8 @@ export type KanbanBoardProps = Omit<ControlProps<'section'>, 'children'> & {
   'aria-label': string;
   columns: readonly KanbanColumn[];
   onMove: (columns: KanbanColumn[], card: KanbanCard) => void;
+  onAddCard?: (column: KanbanColumn) => void;
+  onEditCard?: (card: KanbanCard, column: KanbanColumn) => void;
   labels?: Partial<typeof defaults>;
 };
 
@@ -36,7 +41,10 @@ type Position = { column: number; index: number };
 type Source = Position & { columns: readonly KanbanColumn[] };
 const useFocusEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-type BoardData = Pick<KanbanBoardProps, 'columns' | 'labels' | 'onMove'>;
+type BoardData = Pick<
+  KanbanBoardProps,
+  'columns' | 'labels' | 'onMove' | 'onAddCard' | 'onEditCard'
+>;
 
 function useMove({ columns, onMove, labels }: BoardData) {
   const status = useRef<HTMLSpanElement>(null);
@@ -117,7 +125,7 @@ function useBoard(props: BoardData, locked: boolean) {
     locate,
     locked ? undefined : move,
   );
-  return { columns, labels: { ...defaults, ...labels }, move, status, locked, drag };
+  return { ...props, labels: { ...defaults, ...labels }, move, status, locked, drag };
 }
 
 type Board = ReturnType<typeof useBoard>;
@@ -150,8 +158,41 @@ function CardMenu({ board, from }: { board: Board; from: Source }) {
   );
 }
 
+function CardRow({ board, from }: { board: Board; from: Source }) {
+  const { columns, labels, drag, locked, onEditCard } = board;
+  const { column, index } = from;
+  const { cards } = columns[column];
+  const card = cards[index];
+  return (
+    <li
+      data-dragging={(drag.from?.column === column && drag.from.index === index) || undefined}
+      data-drop={marker(drag.from, drag.target, from, cards.length)}
+    >
+      <DragGrip className="s2g-kanban-grip" drag={drag} from={from} />
+      <div>
+        <strong>
+          {onEditCard ? (
+            <button
+              type="button"
+              disabled={locked}
+              aria-label={labels.edit(card)}
+              onClick={() => onEditCard(card, columns[column])}
+            >
+              {card.title}
+            </button>
+          ) : (
+            card.title
+          )}
+        </strong>
+        {card.detail != null && <div>{card.detail}</div>}
+      </div>
+      <CardMenu board={board} from={from} />
+    </li>
+  );
+}
+
 function Lane({ board, column }: { board: Board; column: number }) {
-  const { columns, labels, drag } = board;
+  const { columns, labels, drag, locked, onAddCard } = board;
   const { title, cards } = columns[column];
   return (
     <section aria-label={title}>
@@ -160,39 +201,35 @@ function Lane({ board, column }: { board: Board; column: number }) {
         <span>{cards.length}</span>
       </header>
       <ol role="list" aria-label={title}>
-        {cards.map((card, index) => {
-          const from = { columns, column, index };
-          return (
-            <li
-              key={card.id}
-              data-dragging={
-                (drag.from?.column === column && drag.from.index === index) || undefined
-              }
-              data-drop={marker(drag.from, drag.target, from, cards.length)}
-            >
-              <DragGrip className="s2g-kanban-grip" drag={drag} from={from} />
-              <div>
-                <strong>{card.title}</strong>
-                {card.detail != null && <div>{card.detail}</div>}
-              </div>
-              <CardMenu board={board} from={from} />
-            </li>
-          );
-        })}
+        {cards.map((card, index) => (
+          <CardRow key={card.id} board={board} from={{ columns, column, index }} />
+        ))}
       </ol>
       {!cards.length && (
         <p data-drop={drag.target?.column === column || undefined}>{labels.empty}</p>
+      )}
+      {onAddCard && (
+        <Button
+          aria-label={`${labels.add} · ${title}`}
+          aria-disabled={locked}
+          onClick={() => onAddCard(columns[column])}
+        >
+          <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.5">
+            <path d="M8 2v12M2 8h12" />
+          </svg>
+          {labels.add}
+        </Button>
       )}
     </section>
   );
 }
 
 export const KanbanBoard = forwardRef<HTMLElement, KanbanBoardProps>(function KanbanBoard(
-  { columns, labels, onMove, className, ...rest },
+  { columns, labels, onMove, onAddCard, onEditCard, className, ...rest },
   ref,
 ) {
   const locked = rest['aria-disabled'] === true || rest['aria-disabled'] === 'true';
-  const board = useBoard({ columns, labels, onMove }, locked);
+  const board = useBoard({ columns, labels, onMove, onAddCard, onEditCard }, locked);
   return (
     <section {...rest} className={classes('s2g-kanban-board', className)} ref={ref}>
       {columns.map(({ id }, index) => (
