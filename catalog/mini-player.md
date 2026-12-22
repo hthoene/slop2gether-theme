@@ -80,7 +80,8 @@ export function Soundtrack({ playing, elapsed, openPlayer, play, pause }: Soundt
 - **Interaction** — Tab moves between the details and playback buttons. Tap, click, Enter or
   Space activates either one. Opening the full player preserves playback. For a [Dialog](dialog.md),
   support Escape, backdrop and a visible close action. Restore focus to the details on return.
-- **Labels** — Localize `openLabel`, `playLabel` and `pauseLabel`. Long titles and subtitles
+- **Labels** — Localize `openLabel`, `playLabel` and `pauseLabel`. `control` in the provided
+  texts joins the action and the track. Long titles and subtitles
   truncate visually. Their full text remains in the details button name and should be visible
   in the full view. Use non-interactive decorative artwork only.
 - **Appearance** — Override `--s2g-mini-player-background` (default `--s2g-surface-raised`) and

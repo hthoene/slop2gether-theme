@@ -5,6 +5,7 @@ import {
   type TimeValidationMessages,
   type TimeRangeFieldProps,
 } from '@slop2gether/react';
+import { TimeField, TimeRangeField } from '@slop2gether/react/languages/de';
 import { getFieldFormat } from '@slop2gether/theme/components/field-format.mjs';
 
 type PickerTranslation = {
@@ -30,38 +31,32 @@ type PickerTranslation = {
 
 const translations: Partial<Record<string, PickerTranslation>> = {
   de: {
-    pickerLabel: 'Uhrzeit wählen',
-    requiredError: 'Gib eine vollständige Uhrzeit ein.',
+    pickerLabel: TimeField.pickerLabel,
+    requiredError: 'Eine vollständige Uhrzeit eingeben.',
     range: {
-      startLabel: 'Beginn',
-      endLabel: 'Ende',
-      overnightHint: 'Endet am Folgetag.',
+      startLabel: TimeRangeField.startLabel,
+      endLabel: TimeRangeField.endLabel,
+      overnightHint: TimeRangeField.overnightHint,
       duration: (ms) => `Dauer: ${ms / 60000} Min.`,
-      orderError: 'Das Ende darf nicht vor dem Beginn liegen.',
-      minMinutesError: 'Wähle eine Schicht von mindestens 4 Stunden.',
-      maxMinutesError: 'Wähle eine Schicht von höchstens 8 Stunden.',
-      rangeConflict: (time, reason) => `Erste Sperre · ${reason ?? time}`,
-      disabledTimeError: (time, reason) =>
-        `${reason ?? time}. Wähle eine Schicht außerhalb dieser Sperrzeit.`,
+      orderError: TimeRangeField.orderError,
+      minMinutesError: 'Eine Schicht von mindestens 4 Stunden wählen.',
+      maxMinutesError: 'Eine Schicht von höchstens 8 Stunden wählen.',
+      rangeConflict: (_, reason, shown) => `Erste Sperre · ${reason ?? shown}`,
+      disabledTimeError: (_, reason, shown) =>
+        `${reason ?? shown}. Eine Schicht außerhalb dieser Sperrzeit wählen.`,
     },
     validationMessages: {
-      invalidFormat: (format, example) => `Gib die Uhrzeit als ${format} ein, etwa ${example}.`,
-      min: (min) => `Wähle eine Uhrzeit ab ${min} Uhr.`,
-      max: (max) => `Wähle eine Uhrzeit bis einschließlich ${max} Uhr.`,
-      range: (min, max) => `Wähle eine Uhrzeit von ${min} bis ${max} Uhr.`,
-      step: (seconds) => `Wähle die Uhrzeit in Schritten von ${seconds / 60} Minuten.`,
-      unavailable: 'Diese Uhrzeit ist nicht verfügbar. Wähle eine andere Uhrzeit.',
+      ...TimeField,
+      min: (_, shown) => TimeField.min(shown),
+      max: (_, shown) => TimeField.max(shown),
+      range: (_min, _max, min, max) => TimeField.range(min, max),
     },
-    startPickerLabel: 'Beginn wählen',
-    endPickerLabel: 'Ende wählen',
+    startPickerLabel: TimeRangeField.startPickerLabel,
+    endPickerLabel: TimeRangeField.endPickerLabel,
     pickerLabels: {
+      ...TimeField,
       lang: 'de',
-      hours: 'Stunden',
-      minutes: 'Minuten',
-      seconds: 'Sekunden',
-      milliseconds: 'Millisek.',
-      confirm: (_, shown) => `${shown} Uhr übernehmen`,
-      empty: 'Keine Zeiten verfügbar.',
+      confirm: (_, shown) => TimeField.confirm(shown),
     },
   },
   ar: {

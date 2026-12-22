@@ -256,8 +256,8 @@ function ShortcutRow({ command, owners, labels, onChange }: RowProps) {
 export const ShortcutEditor = forwardRef<HTMLDivElement, ShortcutEditorProps>(
   function ShortcutEditor({ commands, onChange, labels: customLabels, className, ...props }, ref) {
     const texts = useTexts('ShortcutEditor', shortcutEditorTexts, customLabels);
-    const { plus, then, keyNames } = customLabels ?? {};
-    const labels = { plus, then, keyNames, ...texts };
+    const { plus, then, keyCaps, keyNames } = customLabels ?? {};
+    const labels = { plus, then, keyCaps, keyNames, ...texts };
     const owners = new Map(commands.map((item) => [signature(item.keys), item]));
     return (
       <div {...props} ref={ref} className={classes('s2g-shortcut-editor', className)}>

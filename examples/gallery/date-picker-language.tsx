@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { SegmentedControl, type DateValidationMessages } from '@slop2gether/react';
+import { DateField as texts } from '@slop2gether/react/languages/de';
 import { getFieldFormat } from '@slop2gether/theme/components/field-format.mjs';
 
+// Messages for one field receive the plain date first and the shown date last.
 const germanMessages: DateValidationMessages = {
-  invalidFormat: (format, example) =>
-    `Gib ein gültiges Datum im Format ${format} ein, etwa ${example}.`,
-  min: (_, shown) => `Wähle ein Datum ab dem ${shown}.`,
-  max: (_, shown) => `Wähle ein Datum bis einschließlich ${shown}.`,
-  step: (step, _, shown) => `Wähle ab dem ${shown} ein Datum in Schritten von ${step} Tagen.`,
-  unavailable: 'Dieses Datum ist nicht verfügbar. Wähle ein anderes Datum.',
+  ...texts,
+  min: (_, shown) => texts.min(shown),
+  max: (_, shown) => texts.max(shown),
+  step: (days, _, shown) => texts.step(days, shown),
 };
 
 export function useDatePickerLanguage() {
@@ -20,7 +20,7 @@ export function useDatePickerLanguage() {
     options: {
       lang,
       validationMessages: german ? germanMessages : undefined,
-      closeLabel: german ? 'Kalender schließen' : undefined,
+      closeLabel: german ? texts.closeLabel : undefined,
       todayLabel: german ? 'Heute' : 'Today',
     },
     control: (

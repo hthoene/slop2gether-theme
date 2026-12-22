@@ -1,0 +1,26 @@
+import type { ComponentTexts } from '../../component-texts.js';
+
+export const RichTextEditor: ComponentTexts['RichTextEditor'] = {
+  toolbar: 'Formatierung',
+  textStyle: 'Textformat',
+  heading: 'Überschrift',
+  subheading: 'Zwischenüberschrift',
+  emphasis: 'Hervorhebung und Links',
+  bold: 'Fett',
+  italic: 'Kursiv',
+  link: 'Link',
+  blocks: 'Listen und Zitat',
+  bulleted: 'Aufzählung',
+  numbered: 'Nummerierte Liste',
+  quotation: 'Zitat',
+  history: 'Verlauf',
+  undo: 'Rückgängig',
+  redo: 'Wiederholen',
+  linkAddress: 'Linkadresse',
+  linkText: 'Text (optional)',
+  addLink: 'Link hinzufügen',
+  saveLink: 'Link speichern',
+  openLink: 'Link öffnen',
+  removeLink: 'Link entfernen',
+  invalidLink: 'Eine Webadresse wie example.com oder eine E-Mail-Adresse eingeben.',
+};

@@ -21,6 +21,7 @@ export default defineConfig([
   },
   {
     files: ['packages/react/src/**/*.{ts,tsx}', 'packages/theme/components/*.mjs'],
+    ignores: ['packages/react/src/{languages,public}/**'],
     plugins: { language: { rules: { 'replaceable-texts': replaceableTexts } } },
     rules: { 'language/replaceable-texts': 'error' },
   },

@@ -16,7 +16,8 @@ export const guides = [
   },
   {
     title: 'Use another language',
-    words: 'language locale translate translation german i18n internationalization texts switcher',
+    words:
+      'language locale translate translation german deutsch i18n internationalization texts switcher',
     path: `${theme}#use-another-language`,
   },
   {

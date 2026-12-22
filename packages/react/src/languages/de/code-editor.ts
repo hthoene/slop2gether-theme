@@ -1,0 +1,26 @@
+import type { ComponentTexts } from '../../component-texts.js';
+
+export const CodeEditor: ComponentTexts['CodeEditor'] = {
+  keyboardHint: 'Tab rückt ein. Mit Esc und dann Tab geht es weiter.',
+  suggestions: 'Vorschläge',
+  error: 'Fehler',
+  warning: 'Warnung',
+  info: 'Hinweis',
+  searchOptions: 'Suchoptionen',
+  matchCase: 'Groß-/Kleinschreibung beachten',
+  matchCaseSign: 'Aa',
+  wholeWords: 'Ganze Wörter',
+  regularExpression: 'Regulärer Ausdruck',
+  closeSearch: 'Suche schließen',
+  replacedMatches: '$ Treffer ersetzt',
+  replacedOnLine: 'Treffer in Zeile $ ersetzt',
+  currentMatch: 'Aktueller Treffer',
+  onLine: 'in Zeile',
+  selectionDeleted: 'Auswahl gelöscht',
+  foldedCode: 'Eingeklappter Code',
+  unfold: 'Eingeklappten Code anzeigen',
+  foldedLines: 'Eingeklappt: Zeilen',
+  unfoldedLines: 'Ausgeklappt: Zeilen',
+  lineRangeTo: 'bis',
+  controlCharacter: 'Steuerzeichen',
+};

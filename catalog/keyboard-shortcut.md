@@ -73,7 +73,8 @@ export function EditorHints() {
 Pass either `keys` for one step or `sequence` for successive steps in display order. Each inner
 array lists the keys pressed together. Empty steps are skipped. With no keys, nothing renders.
 Use `labels.keyNames` to map visible symbols or abbreviations to localized spoken names in every
-step. Keys without a matching name keep their displayed text. The keycaps stay unchanged.
+step. Keys without a matching name keep their displayed text. Use `labels.keyCaps` where keyboards
+carry another inscription, such as `{ Ctrl: 'Strg' }`. Shortcuts still use the original keys.
 Localize the spoken “plus” with `labels.plus` and the visible and spoken “then” with `labels.then`.
 The ref, class and style target the outer `kbd`. For [ActionMenu](action-menu.md) and
 [CommandPalette](command-palette.md), set each item’s `shortcut` to the same array as `keys` or `sequence`.

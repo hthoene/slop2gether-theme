@@ -203,7 +203,10 @@ additional classes or `style={{ '--s2g-card-padding': '1.25rem' }}` on a Card fo
   read it with `useTexts`. Pass counts and names to functions such as `(count) => string` so that
   other languages can choose plural forms and word order. Take the locale from `useLocale` and
   format numbers with `useNumbers`. ESLint reports fixed English texts and locales. Choose
-  **Test language** in the gallery to check longer texts on wide and narrow screens.
+  **German** and **Test language** in the gallery to check longer texts on wide and narrow screens.
+- Add German for every new text in `packages/react/src/languages/de/<component>.ts`, and for scripts in
+  `packages/theme/languages/de.mjs`. The quick check fails without it. Follow the rules and word list
+  in [Translations](packages/react/src/languages/README.md).
 - Use Node 24 and npm. Format with Prettier defaults plus single quotes and a print width of 100
   (two-space indentation). With the root lockfile and scripts present, run `npm ci --ignore-scripts`
   and `npm run check:quick` from the repository root.
