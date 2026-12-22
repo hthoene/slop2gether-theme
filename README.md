@@ -106,7 +106,17 @@ Change `daylight` to `keynote` to switch modes. To customize just this area, set
 
 ### React and TypeScript
 
-[Install both local packages](AGENTS.md#install-local-packages) in a React 18 or 19 app.
+Install both packages in a React 18 or 19 app. No account or token is needed.
+
+```sh
+npm install --allow-remote=root \
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.0/slop2gether-theme-0.1.0.tgz \
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.0/slop2gether-react-0.1.0.tgz
+```
+
+For the theme alone, leave out the second address. The theme guide covers
+[npm 12 and updates](packages/theme/README.md#install-and-update).
+
 With a bundler that handles CSS imports, start with the order total from the
 [store dashboard](examples/gallery/metrics-dashboard.tsx).
 
@@ -179,7 +189,8 @@ with [individual entries](catalog/entries/).
 The quick check runs Prettier, ESLint, Stylelint, source line and agent skill checks and a strict
 TypeScript build in parallel. Run `npm run build` for the packages without linting.
 The full check (`npm run check`) also runs the layout, accessibility and paste checks in Chromium. It uses
-the packed packages in an empty project too (`npm run packages` after a build). CI runs the same checks as parallel jobs on pull requests and pushes to `main`. A check added to `npm run check` also needs a
+the packed packages in an empty project too (`npm run packages` after a build).
+CI runs the same checks as parallel jobs on pull requests and pushes to `main`. A check added to `npm run check` also needs a
 place in [the workflow](.github/workflows/check.yml). To fix formatting, run `npx prettier --write <path>` on your own files.
 
 - Write UTF-8 with LF, a final newline and two spaces. Prettier prefers single quotes
@@ -188,6 +199,20 @@ place in [the workflow](.github/workflows/check.yml). To fix formatting, run `np
   import paths are discounted. Markdown and catalog data have no hard line limit.
 - Review files over 300 lines and JavaScript or TypeScript functions over 50 lines. These are warnings.
 - Use semantic tokens for component colors. Define literal colors in the token layer.
+
+</details>
+
+<details>
+<summary>Release a new version</summary>
+
+1. Run `npm run set-version 0.2.0` with the new version. It updates both packages, the lockfile and
+   the install commands in the guides.
+2. Describe the changes for people who use the packages in [CHANGELOG.md](CHANGELOG.md) under
+   `## 0.2.0`. Name everything they have to adjust.
+3. Land both on `main`. Once all checks pass there, CI publishes the checked archives as release
+   `v0.2.0`. It skips versions that are already published, so a correction needs a new version.
+
+The quick check reports versions that differ and a missing changelog section.
 
 </details>
 
