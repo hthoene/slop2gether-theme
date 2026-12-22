@@ -1,5 +1,4 @@
 import { memo, useCallback, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
-import { createRoot } from 'react-dom/client';
 import { Button } from '@slop2gether/react/button';
 import { Dialog } from '@slop2gether/react/dialog';
 import { EmptyState } from '@slop2gether/react/empty-state';
@@ -753,7 +752,7 @@ const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: Galler
   );
 });
 
-function Gallery() {
+export function Gallery() {
   const [mode, setMode] = useState('keynote');
   const [systemTheme, setSystemTheme] = useState<GalleryTheme>('keynote');
   const [accents, setAccents] = useState<Accents>({});
@@ -785,5 +784,3 @@ function Gallery() {
     </div>
   );
 }
-
-createRoot(document.getElementById('gallery')!).render(<Gallery />);
