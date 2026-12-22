@@ -153,5 +153,50 @@
     "credit": "KSC-20210111-PH-JBS01_0058, sandpipers in the surf — NASA/Ben Smegelsky",
     "source": "https://images.nasa.gov/details/KSC-20210111-PH-JBS01_0058",
     "sha256": "c7001ad30525cb32f5cd5df9fd0bfdb464df25cc07f5921c17da89d5614008bb"
+  },
+  "twine/twine.webm": {
+    "credit": "Original twine film for the film lesson. The allotments are fictional.",
+    "source": "Drawn in code for this project with sounds synthesized from noise and sine waves, without external footage or samples.",
+    "sha256": "b63818c6e5d5449c46394f4acb79627c3117221ee9763bdfe2043f1ba3d284b3"
+  },
+  "twine/twine.mp4": {
+    "credit": "Original twine film for the film lesson. The allotments are fictional.",
+    "source": "Drawn in code for this project with sounds synthesized from noise and sine waves, without external footage or samples.",
+    "sha256": "9a82bedd32d2707b44ba5a3f8c539d60cfc9d6840ed118c7313b1f37e8ab352c"
+  },
+  "twine/poster.webp": {
+    "credit": "Original frame from the twine film for the film lesson. The allotments are fictional.",
+    "source": "Drawn in code for this project, without external footage or samples.",
+    "sha256": "968c3f48fbb326eea8b095d888d6cefc9a74571512f52ab9de3007d76703e360"
+  },
+  "twine/tear.webp": {
+    "credit": "Original frame from the twine film for the film lesson. The allotments are fictional.",
+    "source": "Drawn in code for this project, without external footage or samples.",
+    "sha256": "27c4d281149ecb8fc8229b4430ceac9a0ea4a6752c4428640b6a5d54aad1417c"
+  },
+  "twine/knot.webp": {
+    "credit": "Original frame from the twine film for the film lesson. The allotments are fictional.",
+    "source": "Drawn in code for this project, without external footage or samples.",
+    "sha256": "8bc900704e15542719b4e40ec464c8ac4b27c7328e7dbcbfec479883b83a9f23"
+  },
+  "twine/away.webp": {
+    "credit": "Original frame from the twine film for the film lesson. The allotments are fictional.",
+    "source": "Drawn in code for this project, without external footage or samples.",
+    "sha256": "fa9f6421d99de7bac3fb1031a0b09773e0f7209dda4618e2b16a965a0a04571c"
+  },
+  "twine/over.webp": {
+    "credit": "Original frame from the twine film for the film lesson. The allotments are fictional.",
+    "source": "Drawn in code for this project, without external footage or samples.",
+    "sha256": "61e6ffb6f098b7d5d1e29df9b5910ae1f30c169cdb715cf50192478db5b8e16c"
+  },
+  "twine/join.webp": {
+    "credit": "Original frame from the twine film for the film lesson. The allotments are fictional.",
+    "source": "Drawn in code for this project, without external footage or samples.",
+    "sha256": "462605695100e50243343a667192bf30dfab489ccf54645aa64d3922e9e5762b"
+  },
+  "twine/coil.webp": {
+    "credit": "Original frame from the twine film for the film lesson. The allotments are fictional.",
+    "source": "Drawn in code for this project, without external footage or samples.",
+    "sha256": "61c23b9dd758f11638b063d82394a37a3d99f4f13702e25c7cee1a4fa22fef66"
   }
 }

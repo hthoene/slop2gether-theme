@@ -1,0 +1,7 @@
+{
+  "name": "Transcript",
+  "aliases": ["read along", "lyrics", "spoken text", "video text", "podcast transcript"],
+  "useWhen": "Show what is said or shown in a video or recording as text that follows playback, can be searched and jumps to any sentence.",
+  "selector": ".s2g-transcript",
+  "spec": "transcript.md"
+}
