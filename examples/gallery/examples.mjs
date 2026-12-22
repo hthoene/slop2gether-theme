@@ -83,6 +83,13 @@ if (import.meta.main) {
     'Portfolio page': ['portfolio-page.tsx', 'quilt-studies.tsx'],
     'Activity history': 'activity-history.tsx',
     'Benchmark comparison': 'benchmark-comparison.tsx',
+    'Editing workspace': [
+      'editing-workspace.tsx',
+      'editing-clips.tsx',
+      'north-point.tsx',
+      'kingfisher.tsx',
+      'canal-portraits.tsx',
+    ],
     'Event website': ['event-website.tsx', 'kingfisher.tsx', 'canal-portraits.tsx'],
     'File upload': 'file-upload.tsx',
     'Interrupted save': 'interrupted-save.tsx',

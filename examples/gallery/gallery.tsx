@@ -16,6 +16,7 @@ import componentAliases from '../../packages/theme/bin/component-aliases.json';
 import { componentImportPaths } from '../../packages/theme/bin/format-imports.mjs';
 import { ActivityHistoryDemo } from './activity-history';
 import { BenchmarkComparison } from './benchmark-comparison';
+import { EditingWorkspace } from './editing-workspace';
 import { EventWebsite } from './event-website';
 import { FavoriteButton, FavoritesFilter, useFavorites } from './favorites';
 import { FileUpload } from './file-upload';
@@ -222,6 +223,19 @@ const templateCards = [
       'Undo discard is available until your next edit. Saves last until reset or reload.',
     icon: 'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10 M7 4h4v4H7z M13 10h4v4h-4z M7 16h4v4H7z',
     render: SettingsPage,
+  },
+  {
+    name: 'Editing workspace',
+    group: 'Templates',
+    id: 'example-editing-workspace',
+    fullWidth: true,
+    selector:
+      'EditingWorkspace MediaBrowser MultitrackTimeline PropertyInspector InspectorField video editor',
+    useWhen:
+      'Scrub to edit one clip or check several files to edit them together. ' +
+      'On the timeline, press Space to play or pause and I or O to mark a range.',
+    icon: 'M3 4h18v16H3z M3 15h18 M8 4v11 M16 4v11 M10 8v4l4-2z',
+    render: EditingWorkspace,
   },
   {
     name: 'Website homepage',
