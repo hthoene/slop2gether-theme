@@ -1,0 +1,15 @@
+{
+  "name": "NightAvailability",
+  "aliases": [
+    "availability calendar",
+    "booking calendar",
+    "occupancy plan",
+    "room rates",
+    "rate calendar",
+    "tape chart",
+    "hotel guesthouse campsite cabin nights"
+  ],
+  "useWhen": "Compare free nights, prices and minimum stays of several rooms or places booked by the night, choose arrival and departure, see every total and get the nearest possible dates.",
+  "selector": ".s2g-night-availability",
+  "spec": "night-availability.md"
+}
