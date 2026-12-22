@@ -50,6 +50,11 @@
     }
   }
 
+  & [data-zoom] span {
+    min-width: 5ch;
+    text-align: center;
+  }
+
   & [data-ruler] {
     display: flex;
     align-items: center;
@@ -361,11 +366,6 @@
       width: var(--s2g-icon-size);
       stroke: currentColor;
       stroke-width: 1.5;
-    }
-
-    & span {
-      min-width: 5ch;
-      text-align: center;
     }
 
     & input {
