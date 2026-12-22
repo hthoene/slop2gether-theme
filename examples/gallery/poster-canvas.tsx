@@ -1,4 +1,5 @@
 import { useState, type PointerEvent, type RefObject } from 'react';
+import type { CanvasGuide } from '@slop2gether/react';
 import { inks, layers, thumbnail, type selectionBounds, type Ink, type Poster } from './poster-art';
 
 export type Tool = 'Move' | 'Fill' | 'Sample' | 'Pan';
@@ -8,6 +9,8 @@ type Props = {
   name: string;
   poster: Poster;
   selection: ReturnType<typeof selectionBounds>;
+  guides: readonly CanvasGuide[];
+  onSnap: (message: string) => void;
   tool: Tool;
   ink: Ink;
   sample: (ink: Ink) => void;
@@ -39,13 +42,53 @@ function move(poster: Poster, ids: string[], dx: number, dy: number) {
   return { ...poster, art };
 }
 
-type Drag = { pointer: number; startX: number; startY: number; dx: number; dy: number };
+function snapAxis(
+  selection: Props['selection'],
+  guides: readonly CanvasGuide[],
+  axis: 'x' | 'y',
+  pixels: number,
+  scale: number,
+) {
+  let delta = Math.round(pixels / scale);
+  let guide: number | undefined;
+  if (!guides.length) return { delta, guide };
+
+  const size = axis === 'x' ? 'width' : 'height';
+  const orientation = axis === 'x' ? 'vertical' : 'horizontal';
+  const start = Math.min(...selection.map((box) => box[axis]));
+  const end = Math.max(...selection.map((box) => box[axis] + box[size]));
+  let nearest = Infinity;
+  for (const { orientation: direction, position } of guides) {
+    if (direction !== orientation) continue;
+    for (const anchor of [start, (start + end) / 2, end]) {
+      const offset = position - anchor;
+      const distance = Math.abs(offset * scale - pixels);
+      if (distance <= 6 && distance < nearest) {
+        nearest = distance;
+        delta = offset;
+        guide = position;
+      }
+    }
+  }
+  return { delta, guide };
+}
+
+type Drag = {
+  pointer: number;
+  startX: number;
+  startY: number;
+  dx: number;
+  dy: number;
+  highlight?: { path: string; scale: number };
+};
 
 export function PosterCanvas({
   canvas,
   name,
   poster,
   selection,
+  guides,
+  onSnap,
   tool,
   ink,
   sample,
@@ -53,6 +96,7 @@ export function PosterCanvas({
   edit,
 }: Props) {
   const [drag, setDrag] = useState<Drag>();
+  const highlight = drag?.highlight;
   const visible = layers(poster).filter((layer) => !layer.hidden);
   const ids = visible.filter((layer) => layer.selected).map((layer) => layer.id);
   const editable = ids.length > 0 && !selection.some((box) => box.locked);
@@ -90,6 +134,11 @@ export function PosterCanvas({
     });
   }
 
+  function stop() {
+    setDrag(undefined);
+    onSnap('');
+  }
+
   function nudge(dx: number, dy: number) {
     if (editable && (dx || dy)) {
       const members = selection.flatMap((box) => box.ids);
@@ -117,26 +166,36 @@ export function PosterCanvas({
       style={{ pointerEvents: tool === 'Pan' ? 'none' : 'auto' }}
       onPointerMove={(event) => {
         if (!drag || drag.pointer !== event.pointerId) return;
-        const scale = 480 / event.currentTarget.getBoundingClientRect().width;
+        const scale = event.currentTarget.getBoundingClientRect().width / 480;
+        const x = snapAxis(selection, guides, 'x', event.clientX - drag.startX, scale);
+        const y = snapAxis(selection, guides, 'y', event.clientY - drag.startY, scale);
+        const vertical = x.guide !== undefined;
+        const horizontal = y.guide !== undefined;
+        const path =
+          (vertical ? `M${x.guide} 0V640` : '') + (horizontal ? `M0 ${y.guide}H480` : '');
         setDrag({
           ...drag,
-          dx: Math.round((event.clientX - drag.startX) * scale),
-          dy: Math.round((event.clientY - drag.startY) * scale),
+          dx: x.delta,
+          dy: y.delta,
+          highlight: path ? { path, scale } : undefined,
         });
+        onSnap(
+          [vertical && `X ${x.guide}`, horizontal && `Y ${y.guide}`].filter(Boolean).join(' · '),
+        );
       }}
       onPointerUp={(event) => {
         if (drag?.pointer === event.pointerId) {
           nudge(drag.dx, drag.dy);
-          setDrag(undefined);
+          stop();
         }
       }}
       onLostPointerCapture={(event) => {
-        if (drag?.pointer === event.pointerId) setDrag(undefined);
+        if (drag?.pointer === event.pointerId) stop();
       }}
       onKeyDown={(event) => {
         if (drag) {
           event.stopPropagation();
-          if (event.key === 'Escape') setDrag(undefined);
+          if (event.key === 'Escape') stop();
           return;
         }
         if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -196,6 +255,16 @@ export function PosterCanvas({
             </g>
           );
         })}
+        {highlight && (
+          <>
+            <path
+              d={highlight.path}
+              stroke="var(--s2g-on-accent)"
+              strokeWidth={7 / highlight.scale}
+            />
+            <path d={highlight.path} stroke="var(--s2g-accent)" strokeWidth={5 / highlight.scale} />
+          </>
+        )}
       </g>
     </svg>
   );
