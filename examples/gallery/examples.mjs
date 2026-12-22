@@ -175,6 +175,7 @@ if (import.meta.main) {
       'brinewick.ts',
     ],
     'Mobile weather': ['mobile-weather.tsx', 'gullmere.ts'],
+    'Mobile world clock': ['mobile-world-clock.tsx', 'nightjar.ts'],
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
     'Page not found': 'page-not-found.tsx',

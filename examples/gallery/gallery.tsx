@@ -37,6 +37,7 @@ import { MobileReader } from './mobile-reader';
 import { resetReading } from './reading-position';
 import { MobileTransit } from './mobile-transit';
 import { MobileWeather } from './mobile-weather';
+import { MobileWorldClock } from './mobile-world-clock';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
 import { PosterEditor } from './poster-editor';
@@ -529,6 +530,20 @@ const templateCards = [
       'Choose a walk to see the hourly forecast from its start time.',
     icon: 'M12 3v2M4 6l2 2M2 13h2M20 6l-2 2M7 13a5 5 0 0 1 10-1 M7 20a3 3 0 0 1 0-6 5 5 0 0 1 10 0 3 3 0 0 1 0 6Z',
     render: MobileWeather,
+  },
+  {
+    name: 'Mobile world clock',
+    group: 'Templates',
+    id: 'example-mobile-world-clock',
+    fullWidth: true,
+    selector:
+      'MobileWorldClock smartphone Nightjar Radio meeting time zones daylight saving ' +
+      'WorldClock FormField DateField TimeField',
+    useWhen:
+      'Set a soundcheck in UTC and compare local dates and times across five studios. ' +
+      'Try 02:00 to see which studios are still on the previous day.',
+    icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18 M12 7v5l4 2',
+    render: MobileWorldClock,
   },
   {
     name: 'Theater seating',

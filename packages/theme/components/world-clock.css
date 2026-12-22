@@ -1,0 +1,47 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-world-clock {
+  margin: 0;
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  & > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(50%);
+    grid-template-rows: auto auto;
+    gap: var(--s2g-space-1) var(--s2g-space-2);
+    padding-block: var(--s2g-world-clock-spacing, var(--s2g-space-3));
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+  }
+
+  & :is(dt, dd) {
+    display: grid;
+    grid-row: 1 / 3;
+    grid-template-rows: subgrid;
+    align-items: center;
+    margin: 0;
+    font-weight: var(--s2g-weight-medium);
+    line-height: var(--s2g-line-height-tight);
+  }
+
+  & dt {
+    font-size: var(--s2g-font-size-lg);
+  }
+
+  & dd {
+    text-align: end;
+    font-size: var(--s2g-world-clock-size, var(--s2g-font-size-xl));
+  }
+
+  & small {
+    align-self: start;
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-normal);
+    text-wrap: pretty;
+  }
+
+  & strong {
+    color: var(--s2g-text);
+    font-weight: var(--s2g-weight-semibold);
+  }
+}
