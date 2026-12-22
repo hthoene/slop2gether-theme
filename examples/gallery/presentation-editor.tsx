@@ -133,7 +133,7 @@ export function PresentationEditor() {
           <Button onClick={() => insert(true)}>Duplicate</Button>
         </div>
         <div>
-          <Handouts deck={deck} />
+          <Handouts deck={deck} index={index} />
           <SlideShow deck={deck} index={index} select={select} rehearsal />
           <SlideShow deck={deck} index={index} select={select} />
         </div>

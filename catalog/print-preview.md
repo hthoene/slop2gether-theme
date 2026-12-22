@@ -1,7 +1,8 @@
 # PrintPreview
 
 Show the actual page breaks before printing. Use [SlideNavigator](slide-navigator.md) to
-reorder the source items. Keep controls, speaker notes and private metadata out of the items.
+reorder the source items and [PageRangeField](page-range-field.md) to select slides before
+pagination. Keep controls, speaker notes and private metadata out of the items.
 
 ## HTML
 
@@ -54,6 +55,7 @@ Native attributes and the ref target the ordered list. Use a labeled
 Call `window.print()` from a button. For an isolated printout, mount the same preview in a
 themed wrapper with `data-s2g-print-root` directly under `body` while the preview is open.
 The wrapper is hidden on screen. During printing it hides its siblings, including the editor.
+Keep the wrapper empty for an invalid range so browser printing cannot expose the editor.
 Mount only one such wrapper and remove it when leaving the preview. Keep the print tree
 free of duplicate IDs. See the [handout dialog](../examples/gallery/meridian-handouts.tsx)
 for keyboard scrolling, Escape and focus return. Use A4 and the default scale in the print dialog.

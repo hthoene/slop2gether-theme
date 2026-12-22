@@ -1,0 +1,6 @@
+{
+  "name": "PageRangeField",
+  "useWhen": "Select individual pages or slides and ranges by number before printing or exporting.",
+  "selector": ".s2g-page-range-field",
+  "spec": "page-range-field.md"
+}

@@ -1,0 +1,11 @@
+@import './form-field.css';
+@import './text-field.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-page-range-field {
+  gap: var(--s2g-space-1);
+
+  & > .s2g-text-field {
+    font-variant-numeric: tabular-nums slashed-zero;
+    word-spacing: 0.125em;
+  }
+}
