@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Basket, Button, SegmentedControl, Stack, Toast } from '@slop2gether/react';
+import { Basket, SegmentedControl, Stack, type BasketItem } from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const pounds = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
 const formatPrice = (pence: number) => pounds.format(pence / 100);
 
-const seeds = [
+const seeds: BasketItem[] = [
   {
     id: 'kale',
     name: 'Red Russian kale',
@@ -27,25 +27,12 @@ const seeds = [
 
 function SeedBasket() {
   const [items, setItems] = useState(seeds);
-  const [removed, setRemoved] = useState({ open: false, name: '', items });
   const [view, setView] = useState('edit');
   const editing = view === 'edit';
+  const ordered = items.filter(({ removed }) => !removed);
 
-  function remove(id: string) {
-    const { name } = items.find((item) => item.id === id)!;
-    setRemoved({ open: true, name, items });
-    setItems(items.filter((item) => item.id !== id));
-  }
-
-  const toast = (
-    <Toast
-      open={removed.open}
-      onDismiss={() => setRemoved({ ...removed, open: false })}
-      action={{ label: 'Undo', onClick: () => setItems(removed.items) }}
-    >
-      {`${removed.name} removed.`}
-    </Toast>
-  );
+  const change = (id: string, changes: Partial<BasketItem>) =>
+    setItems(items.map((item) => (item.id === id ? { ...item, ...changes } : item)));
 
   return (
     <Stack>
@@ -58,33 +45,19 @@ function SeedBasket() {
           { value: 'review', label: 'Review' },
         ]}
       />
-      {items.length ? (
-        <Basket
-          aria-label="Seed order"
-          style={{ '--s2g-basket-background': 'var(--s2g-surface)' }}
-          items={items}
-          charges={[
-            { id: 'post', label: 'Letter post', amount: 195, note: 'Arrives in 2 to 3 days' },
-          ]}
-          formatPrice={formatPrice}
-          onQuantityChange={
-            editing
-              ? (id, quantity) =>
-                  setItems(items.map((item) => (item.id === id ? { ...item, quantity } : item)))
-              : undefined
-          }
-          onRemove={editing ? remove : undefined}
-          feedback={editing && toast}
-        />
-      ) : (
-        <>
-          <p>Your seed order is empty.</p>
-          {toast}
-          <Stack direction="row">
-            <Button onClick={() => setItems(seeds)}>Restore sample</Button>
-          </Stack>
-        </>
-      )}
+      <Basket
+        aria-label="Seed order"
+        style={{ '--s2g-basket-background': 'var(--s2g-surface)' }}
+        items={editing ? items : ordered}
+        charges={[
+          { id: 'post', label: 'Letter post', amount: 195, note: 'Arrives in 2 to 3 days' },
+        ]}
+        formatPrice={formatPrice}
+        onQuantityChange={editing ? (id, quantity) => change(id, { quantity }) : undefined}
+        onRemove={editing ? (id) => change(id, { removed: true }) : undefined}
+        onRestore={editing ? (id) => change(id, { removed: false }) : undefined}
+      />
+      {!ordered.length && <p>Your seed order is empty.</p>}
     </Stack>
   );
 }

@@ -105,10 +105,6 @@
     & > small {
       order: 1;
       inline-size: 100%;
-
-      &:empty {
-        position: absolute;
-      }
     }
   }
 
@@ -117,6 +113,20 @@
     grid-column: 3;
     font-weight: var(--s2g-weight-semibold);
     text-align: end;
+  }
+
+  & small:empty {
+    position: absolute;
+  }
+
+  & > ul > li[data-removed] {
+    & > :is(.s2g-basket-image, .s2g-basket-options) {
+      opacity: 0.6;
+    }
+
+    & > .s2g-basket-amount {
+      color: var(--s2g-text-secondary);
+    }
   }
 
   & > .s2g-basket-total {
@@ -149,17 +159,6 @@
     & > p:last-child {
       flex: 1;
       justify-content: space-between;
-    }
-  }
-
-  & .s2g-basket-feedback {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: calc(100% + var(--s2g-space-2));
-    pointer-events: none;
-
-    & > :not([data-open='false']) {
-      pointer-events: auto;
     }
   }
 

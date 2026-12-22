@@ -1,4 +1,4 @@
-import { SiteFooter, SiteHeader, Stack } from '@slop2gether/react';
+import { Notice, SiteFooter, SiteHeader, Stack, TextLink } from '@slop2gether/react';
 import { ShopBasket } from './shop-basket';
 import { brooms } from './shop-brooms';
 import { detailErrors, ShopCheck, ShopDelivery, ShopPlaced } from './shop-checkout';
@@ -36,6 +36,34 @@ function ShopHeader({ shop }: Pick<ViewProps, 'shop'>) {
         },
       ]}
     />
+  );
+}
+
+function SavedProblems({ shop }: Pick<ViewProps, 'shop'>) {
+  if (!shop.problems.length) return null;
+  return (
+    <Notice
+      variant="warning"
+      label="Your saved order has changed"
+      dismissLabel="Dismiss saved order message"
+      onDismiss={() => {
+        shop.dismissProblems();
+        shop.heading.current?.focus({ preventScroll: true });
+      }}
+    >
+      <Stack gap="small">
+        {shop.problems.map(({ broom, text }) => (
+          <p key={`${broom?.id} ${text}`}>
+            {broom && (
+              <>
+                <TextLink href={shopLink(broom.id)}>{broom.name}</TextLink>:{' '}
+              </>
+            )}
+            {text}
+          </p>
+        ))}
+      </Stack>
+    </Notice>
   );
 }
 
@@ -80,6 +108,7 @@ export function OnlineShop({ embedded = false }: { embedded?: boolean }) {
       <style>{shopStyles}</style>
       <ShopHeader shop={shop} />
       <Content className="marlpit-view">
+        <SavedProblems shop={shop} />
         <ShopView shop={shop} embedded={embedded} />
       </Content>
       <ShopFooter embedded={embedded} />

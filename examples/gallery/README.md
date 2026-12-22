@@ -44,12 +44,14 @@ the calendar times in UTC. On a standalone page use `h1` for the print and `h2` 
 ## Online shop template
 
 Choose **Templates** or open `#example-online-shop`. Compare six brooms on one scale, choose a
-head and handle, then change your basket and place a sample order. The basket and details stay
-in memory until you reset or reload. No payment details are requested and nothing is sent.
+head and handle, then change your basket and place a sample order. The basket and
+delivery details stay on this device, in the browser's local storage, until you order or reset.
+A reload drops products and options that are no longer available and says so. Without storage
+access the shop works in memory. No payment details are requested and nothing is sent.
 
 Copy [OnlineShop](online-shop.tsx) and the `shop-*` files it imports into your themed React app.
 Render `<OnlineShop />` for a standalone page. Replace the products, stock and delivery rules in
-[shop-brooms](shop-brooms.ts) and the generated drawings in [shop-drawings](shop-drawings.ts).
+[shop-brooms](shop-brooms.ts) and the generated drawings in [shop-drawings](shop-drawings.ts). Rename the storage key in [shop-storage](shop-storage.ts).
 A real shop must check prices and stock on the server and place the order there.
 
 ## Magazine feature template
