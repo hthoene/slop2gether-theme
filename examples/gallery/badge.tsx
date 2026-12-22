@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Badge, SettingRow, Switch } from '@slop2gether/react';
+import { Badge } from '@slop2gether/react/badge';
+import { SettingRow } from '@slop2gether/react/setting-row';
+import { Switch } from '@slop2gether/react/switch';
 
 export function BadgeDemo() {
   const [details, setDetails] = useState(false);

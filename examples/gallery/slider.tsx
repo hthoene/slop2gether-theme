@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Slider, Switch } from '@slop2gether/react';
+import { Slider } from '@slop2gether/react/slider';
+import { Switch } from '@slop2gether/react/switch';
 
 export function SliderDemo() {
   const [volume, setVolume] = useState(70);

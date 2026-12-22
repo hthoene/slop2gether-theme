@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Badge, Button, Card } from '@slop2gether/react';
+import { Badge } from '@slop2gether/react/badge';
+import { Button } from '@slop2gether/react/button';
+import { Card } from '@slop2gether/react/card';
 
 export function CardDemo() {
   const [seats, setSeats] = useState(1);

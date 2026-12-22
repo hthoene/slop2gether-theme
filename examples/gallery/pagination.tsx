@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pagination, Switch } from '@slop2gether/react';
+import { Pagination } from '@slop2gether/react/pagination';
+import { Switch } from '@slop2gether/react/switch';
 
 const issues = Array.from({ length: 72 }, (_, index) => {
   const date = new Date(2020, index, 1);

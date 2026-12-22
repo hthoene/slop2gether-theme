@@ -1,7 +1,7 @@
 import { useState, type RefObject } from 'react';
 import { Button, ExportSize, Notice, Stack, exportPixels } from '@slop2gether/react';
 
-// The gallery build supplies MonaSans.woff2 as a data URL for offline use.
+// The gallery build supplies the address of MonaSans.woff2.
 declare const posterFont: string;
 
 function artwork(canvas: SVGSVGElement) {
@@ -30,6 +30,18 @@ function download(filename: string, blob: Blob) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
+async function embeddedFont() {
+  const response = await fetch(posterFont);
+  if (!response.ok) throw new Error('Font unavailable');
+  const font = await response.blob();
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(font);
+  });
+}
+
 async function png(svg: SVGSVGElement, scale: number) {
   const { width, height } = exportPixels(
     svg.viewBox.baseVal.width,
@@ -38,9 +50,9 @@ async function png(svg: SVGSVGElement, scale: number) {
   );
   svg.setAttribute('width', String(width));
   svg.setAttribute('height', String(height));
-  // An SVG loaded as an image cannot use the page's font faces.
+  // An SVG loaded as an image cannot use the page's font faces or request files.
   const style = document.createElementNS(svg.namespaceURI, 'style');
-  style.textContent = `@font-face{font-family:"Mona Sans";font-weight:200 900;src:url(${posterFont})}`;
+  style.textContent = `@font-face{font-family:"Mona Sans";font-weight:200 900;src:url(${await embeddedFont()})}`;
   svg.prepend(style);
 
   const image = new Image();

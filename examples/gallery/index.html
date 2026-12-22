@@ -5,9 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Component gallery · Slop2gether</title>
     <link rel="stylesheet" href="gallery.css" />
-    <script defer src="gallery.js"></script>
+    <script type="module" src="gallery.js"></script>
   </head>
   <body>
     <div id="gallery"></div>
+    <script>
+      if (location.protocol === 'file:') {
+        document.getElementById('gallery').textContent =
+          'Browsers load the gallery from a web server only. ' +
+          'Run "npm --prefix examples/gallery start" in the repository and open the address it prints.';
+      }
+    </script>
   </body>
 </html>
