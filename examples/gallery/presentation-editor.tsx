@@ -8,6 +8,7 @@ import {
   Textarea,
 } from '@slop2gether/react';
 import { SlideLayouts } from './meridian-layouts';
+import { SlidePhoto, photoStyles } from './meridian-photo';
 import { Rehearsal, RehearsalTimer, rehearsalStyles } from './meridian-rehearsal';
 import { Frame, frameStyles, useDeck, type Slide } from './meridian-slides';
 
@@ -112,7 +113,7 @@ export function PresentationEditor() {
 
   return (
     <div className="meridian">
-      <style>{frameStyles + editorStyles + rehearsalStyles}</style>
+      <style>{frameStyles + editorStyles + photoStyles + rehearsalStyles}</style>
       <div className="meridian-tools">
         <strong>Meridian · Photo lab</strong>
         <div>
@@ -141,16 +142,17 @@ export function PresentationEditor() {
           <Frame key={slide.id} slide={slide} edit={edit} />
           <div className="meridian-settings">
             <SlideLayouts slide={slide} edit={edit} />
-            <FormField label="Speaker notes">
-              <Textarea
-                key={slide.id}
-                rows={3}
-                placeholder="Add a cue for rehearsal"
-                value={slide.notes}
-                onChange={(event) => edit({ ...slide, notes: event.target.value })}
-              />
-            </FormField>
+            <SlidePhoto slide={slide} edit={edit} />
           </div>
+          <FormField label="Speaker notes">
+            <Textarea
+              key={slide.id}
+              rows={3}
+              placeholder="Add a cue for rehearsal"
+              value={slide.notes}
+              onChange={(event) => edit({ ...slide, notes: event.target.value })}
+            />
+          </FormField>
         </div>
       </div>
     </div>
@@ -187,15 +189,17 @@ const editorStyles = `
   }
   .meridian-stage {
     display: grid;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    align-items: start;
     background: var(--s2g-surface-sunken);
     padding: min(3cqi, var(--s2g-space-6));
     gap: var(--s2g-space-4);
   }
   .meridian-settings {
     display: grid;
-    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
-    gap: var(--s2g-space-5);
+    grid-area: 1 / 2 / span 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2g-space-4);
   }
   .meridian-show.s2g-dialog {
     --s2g-dialog-width: min(96vi, max(16rem, (100dvb - 7rem) * 1.6));
@@ -229,7 +233,15 @@ const editorStyles = `
     .meridian-tools > strong { flex-basis: 100%; }
     .meridian-tools > div:first-of-type { margin-inline-end: auto; }
   }
-  @container meridian (width < 54rem) {
+  @container meridian (width < 65rem) {
+    .meridian-stage { grid-template-columns: minmax(0, 1fr); }
+    .meridian-settings {
+      grid-area: auto;
+      grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  @container meridian (width < 58rem) {
     .meridian-settings { grid-template-columns: minmax(0, 1fr); gap: var(--s2g-space-3); }
     .meridian-settings .s2g-layout-picker { max-inline-size: 21rem; }
   }
@@ -238,6 +250,6 @@ const editorStyles = `
     .meridian-tools > div { flex-basis: 100%; }
     .meridian-tools > div > button { flex: auto; }
     .meridian-stage { padding: 0; gap: 0; }
-    .meridian-settings { padding: var(--s2g-space-3); }
+    .meridian-settings, .meridian-stage > .s2g-form-field { padding: var(--s2g-space-3); }
   }
 `;
