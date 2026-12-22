@@ -81,6 +81,21 @@ The Apollo 8 photographs are credited above. NASA supplied the Apollo 11 photogr
 [Eagle](https://science.nasa.gov/earth/earth-observatory/apollo-11-landing-site-39408/) and
 [Earth from orbit](https://science.nasa.gov/resource/apollo-11-mission-image-view-of-moon-limb-with-earth-on-the-horizon/).
 
+## Mobile instrument handover template
+
+Open `#example-mobile-handover`. Edda Varga lends a double bass to Rowan Pike. Compare the bass
+with its last record, then tick single points or choose **All as recorded**. **Different** takes a
+note, a photo from your device and a spot on the drawing. After both have signed, **Finish handover**
+opens the record. Print it or download one HTML file that contains the photos and signatures.
+Changing a point after signing voids both signatures until you undo the change or sign again.
+
+Entries stay in this browser tab across reloads and are never uploaded. The signatures are inputs.
+They do not prove who signed. See [SignatureField](../../catalog/signature-field.md).
+
+Copy [MobileHandover](mobile-handover.tsx), the `bass-*` files beside it and
+[perspective](perspective.ts) into your themed React app. Replace the points, drawing and people
+in [bass-loan](bass-loan.ts) and [bass-drawing](bass-drawing.tsx).
+
 ## Event website template
 
 Choose **Templates** or open `#example-event-website`. Follow **Programme** to find each
