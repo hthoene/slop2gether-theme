@@ -163,6 +163,7 @@ if (import.meta.main) {
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
     'Page not found': 'page-not-found.tsx',
+    'Magazine recipe': 'magazine-recipe.tsx',
     'Reedbank Pool': 'reedbank-pool.tsx',
     'Searchable list': 'searchable-list.tsx',
     'Sign-in form': 'sign-in-form.tsx',
