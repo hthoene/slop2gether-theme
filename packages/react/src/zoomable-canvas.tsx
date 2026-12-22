@@ -9,8 +9,11 @@ import {
   type PointerEvent,
 } from 'react';
 import { Button } from './button.js';
+import { useCanvasGuides, type CanvasGuides } from './canvas-guides.js';
 import { classes, type ControlProps } from './control.js';
 import { StatusBar } from './status-bar.js';
+
+export type { CanvasGuide, CanvasGuides } from './canvas-guides.js';
 
 type Size = { width: number; height: number };
 type Point = { x: number; y: number };
@@ -22,6 +25,7 @@ const minimumZoom = 0.125;
 export type ZoomableCanvasProps = ControlProps<'div'> &
   Size & {
     label: string;
+    guides?: CanvasGuides;
     labels?: {
       instructions?: string;
       controls?: string;
@@ -49,6 +53,7 @@ function transform(view: View, scale: number, size: Size, from = center, to = fr
 
 function useCanvas({ width, height }: Size) {
   const viewport = useRef<HTMLDivElement>(null);
+  const [bounds, setBounds] = useState({ width: 0, height: 0 });
   const [fitScale, setFitScale] = useState(1);
   const [custom, setCustom] = useState<View | null>(null);
   const minScale = Math.min(minimumZoom, fitScale);
@@ -57,6 +62,7 @@ function useCanvas({ width, height }: Size) {
     const node = viewport.current!;
     function measure() {
       if (!node.clientWidth || !node.clientHeight) return;
+      setBounds({ width: node.clientWidth, height: node.clientHeight });
       const scale = Math.min(node.clientWidth / width, node.clientHeight / height);
       const fit = Math.min(maxScale, scale * 0.92);
       setFitScale(fit);
@@ -86,7 +92,7 @@ function useCanvas({ width, height }: Size) {
   const view = custom ?? { ...center, scale: fitScale };
   const fit = () => setCustom(null);
   const actual = () => move(1 / view.scale);
-  return { viewport, view, minScale, move, fit, actual };
+  return { viewport, view, bounds, minScale, move, fit, actual };
 }
 
 type CanvasView = ReturnType<typeof useCanvas>;
@@ -213,13 +219,18 @@ const instructions =
   'Drag or use arrow keys to pan. Tap to center. Pinch or press plus or minus to zoom. Press 0 to fit or 1 for 100%.';
 
 export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
-  function ZoomableCanvas({ width, height, label, labels, className, children, ...props }, ref) {
+  function ZoomableCanvas(
+    { width, height, label, labels, guides, className, children, ...props },
+    ref,
+  ) {
     const canvas = useCanvas({ width, height });
     const navigation = useNavigation(canvas);
     const { x, y, scale } = canvas.view;
+    const overlay = useCanvasGuides(guides, canvas, { width, height });
 
     return (
       <div {...props} className={classes('s2g-zoomable-canvas', className)} ref={ref}>
+        {overlay?.rulers}
         <div
           ref={canvas.viewport}
           className="s2g-zoomable-canvas-viewport"
@@ -235,7 +246,9 @@ export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
           >
             {children}
           </div>
+          {overlay?.lines}
         </div>
+        {overlay?.fields}
         <StatusBar documentStatus={label} {...canvasControls(canvas, labels)} />
       </div>
     );

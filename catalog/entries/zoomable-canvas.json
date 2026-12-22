@@ -1,6 +1,6 @@
 {
   "name": "ZoomableCanvas",
-  "useWhen": "Pan and zoom artwork in an editor workspace with a mouse, keyboard or touch. Fit the full canvas or inspect it at actual size.",
+  "useWhen": "Pan and zoom artwork in an editor workspace with a mouse, keyboard or touch. Fit the full canvas, inspect it at actual size or align details with rulers and movable guides.",
   "selector": ".s2g-zoomable-canvas",
   "spec": "zoomable-canvas.md"
 }

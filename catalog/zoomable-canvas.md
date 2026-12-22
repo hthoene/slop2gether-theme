@@ -78,3 +78,49 @@ export function RailProof() {
   `zoomIn` and `zoomOut`. Standard div props and the ref target the outer container.
   Adjust the viewport with `--s2g-zoomable-canvas-height` and
   `--s2g-zoomable-canvas-background`. Leave page space around touch canvases for scrolling.
+
+## Optional rulers and guides
+
+Pass `guides` to show pixel rulers and edit horizontal and vertical lines. Store the array
+with the document. Each position is an integer measured from the artwork's top (Y) or
+left (X), including both edges. Panning, resizing and zooming only change the view.
+
+```tsx
+import { useState } from 'react';
+import { ZoomableCanvas, type CanvasGuide } from '@slop2gether/react/zoomable-canvas';
+
+export function Registration() {
+  const [guides, setGuides] = useState<CanvasGuide[]>([
+    { orientation: 'vertical', position: 120 },
+    { orientation: 'horizontal', position: 80 },
+  ]);
+  return (
+    <ZoomableCanvas
+      label="Sail emblem"
+      width={240}
+      height={160}
+      guides={{ value: guides, onChange: setGuides }}
+    >
+      <svg viewBox="0 0 240 160" role="img" aria-label="Red sail on a blue sea">
+        <rect width="240" height="160" fill="#fff6db" />
+        <path fill="#cc4327" d="M126 12v106H46Z" />
+        <path fill="#165470" d="M0 126h240v34H0Z" />
+      </svg>
+    </ZoomableCanvas>
+  );
+}
+```
+
+- Drag from the top ruler for a horizontal guide or the left ruler for a vertical one.
+  Click, tap or press Enter or Space on either ruler to add one at the view center.
+- Drag an existing line or enter a position in its field. Arrow keys step by one pixel.
+  Each field has a remove button, including for overlapping lines and lines outside the view.
+  Dragging previews the position and calls `onChange` once on release.
+- Translate `guides.labels.horizontal`, `vertical`, `add` and `remove`. Customize the line
+  with `--s2g-zoomable-canvas-guide`, keeping contrast against `--s2g-on-accent`.
+- For HTML, place `.s2g-canvas-rulers` immediately before the viewport with a px span and
+  two named buttons with `data-ruler="horizontal"` and `data-ruler="vertical"`. Put
+  `[data-guide]` lines with the same direction values inside the viewport after the artwork.
+  Use the artwork's top or left offset plus the scaled position for each line and tick.
+  Provide labeled numeric [AffixField](affix-field.md) controls and remove buttons in
+  `.s2g-canvas-guide-fields` after the viewport.
