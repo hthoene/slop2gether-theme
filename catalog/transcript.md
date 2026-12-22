@@ -38,7 +38,8 @@ export function Lesson({ captions, chapters }: { captions: string; chapters: str
 - **Headings** — `chapters` groups the sentences. Set `headingAs` to fit the page (default `h3`).
 - **Media** — `media` takes a ref to the native element. Leave it out to show only the text.
 - **Language** — Set `textLang` when the text differs from the page's language.
-- **Labels** — Translate through `labels`. `transcriptTexts` holds the English defaults. `jump` receives
+- **Labels** — Translate through `labels`, or once for the project as described in the package guides.
+  `transcriptTexts` holds the English defaults. `jump` receives
   the time, `matches` the current number and the total.
 
 The ref and native attributes target the outer `section`.

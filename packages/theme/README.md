@@ -57,6 +57,34 @@ attribute on the same container.
 This changes primary actions, selections and focus together. Check primary text on hover
 as well as at rest in each mode. Status colors have separate tokens.
 
+### Use another language
+
+Components come with English texts. In a project in another language, replace them once and pass
+texts to a single component only where it needs its own wording.
+
+In React, wrap the app or one area in `LanguageProvider`. The
+[React package guide](../react/README.md#use-another-language) shows how to set it up and how to
+find missing translations. In plain HTML, register texts before you connect the component scripts.
+
+```html
+<html lang="de">
+  <script type="module">
+    import { registerTexts } from '@slop2gether/theme/components/language.mjs';
+    import { connectDateField } from '@slop2gether/theme/components/date-field.mjs';
+
+    registerTexts('de', {
+      DateField: { closeLabel: 'Kalender schließen' },
+    });
+    connectDateField(document.querySelector('#arrival'), 'Kalender für Anreise öffnen');
+  </script>
+</html>
+```
+
+Scripts use the closest `lang` around an element. Texts for `de` also apply to `de-AT`, and
+`de-AT` can override some of them. Once a language has texts, the scripts format dates and numbers
+for it too. Texts passed to a script come first, and anything missing stays English. `language.d.mts`
+lists every text a script can show. All other wording in plain HTML is part of your markup.
+
 ### Studio guidelines
 
 - Start with Graphite. Keynote uses light controls on dark surfaces. Daylight uses dark

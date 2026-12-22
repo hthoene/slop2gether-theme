@@ -4,6 +4,8 @@ import type { dateFieldTexts } from './date-field.mjs';
 import type { fileInputTexts } from './file-input.mjs';
 import type { footnotesTexts } from './footnotes.mjs';
 import type { timeFieldTexts } from './time-field.mjs';
+import type { TranscriptTexts } from './transcript.mjs';
+import type { VideoPlayerTexts } from './video-player.mjs';
 
 /** All built-in texts of the component scripts, keyed by component name. */
 export type ThemeTexts = {
@@ -13,6 +15,8 @@ export type ThemeTexts = {
   FileInput: typeof fileInputTexts;
   Footnotes: typeof footnotesTexts;
   TimeField: typeof timeFieldTexts;
+  Transcript: TranscriptTexts;
+  VideoPlayer: VideoPlayerTexts;
 };
 
 export function registerTexts(

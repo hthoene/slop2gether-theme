@@ -76,6 +76,6 @@ Use IANA zone names supported by the runtime for seasonal changes and unique nam
 pairs for the rows. An empty list renders nothing.
 
 `referenceTimeZone` defaults to UTC. Changing it only changes the day comparison. The clock
-uses 24-hour time and `locale` defaults to `en-GB`. Translate the day labels with
+uses 24-hour time and `locale` comes from `LanguageProvider`, else `en-GB`. Translate the day labels with
 `formatDayChange(days)` for nonzero differences. Allow for two calendar days across the
 international date line.

@@ -1,12 +1,16 @@
 // Finds fixed English text and fixed locales in components, so projects can always replace them.
-const keys =
-  /^(Alt|Arrow|Backspace|Caps|Compose|Control|Ctrl|Dead|Delete|End|Enter|Escape|F[\dn]|Home|Meta|Mod|Page|Process|Shift|Space|Tab|Unidentified)/;
+const keyNames = [
+  ...['Alt', 'Arrow', 'Backspace', 'Caps', 'Compose', 'Control', 'Ctrl', 'Dead', 'Delete', 'End'],
+  ...['Enter', 'Escape', 'F\\d', 'Fn', 'Home', 'Meta', 'Mod', 'Page', 'Process', 'Shift', 'Space'],
+  ...['Tab', 'Unidentified'],
+];
+const keys = new RegExp(`^(${keyNames.join('|')})`);
 const textAttributes = /^(alt|label|title|placeholder|heading|aria-(description|label)|\w+Label)$/;
 const codeAttributes = /^(aria-keyshortcuts|class(Name)?|d|points|rel|style|transform|viewBox)$/;
-const codeKeys = /^(content|group|marks)$/;
+const codeKeys = /^(class|content|group|marks)$/;
 const codeCalls =
   /^(classes|closest|findTexts|includes|matches|matchMedia|querySelector(All)?|supports|useTexts)$/;
-const selector = /^\(|[[\]]|:not\(/;
+const code = /^\(|[[\]]|:not\(|^\s*<|^\s*[Mm] ?-?[\d.]|="/;
 const words = /[A-Za-z]{2}/;
 const units = /^\s*[^A-Za-z]*(px|https?:\/\/)\s*$/;
 
@@ -15,7 +19,7 @@ function isWording(text) {
 }
 
 function looksEnglish(text) {
-  if (keys.test(text) || selector.test(text)) return false;
+  if (keys.test(text) || code.test(text)) return false;
   return /^\s*[A-Z][a-z]+\b/.test(text) || /[A-Za-z]{2,}[,:.…]? +[a-z(]/.test(text);
 }
 
@@ -39,7 +43,8 @@ function isDefault(node, parent) {
   );
 }
 
-// Texts belong in a `*Texts` object, or in a default argument of a script for plain pages. Types, code and developer errors never reach a visitor.
+// Texts belong in a `*Texts` object, or in a default argument of a script for plain pages.
+// Types, code and developer errors never reach a visitor.
 function isExempt(node, isScript) {
   for (let child = node, { parent } = node; parent; child = parent, { parent } = parent) {
     if (parent.type === 'VariableDeclarator' && /Texts$/.test(parent.id.name)) return true;
