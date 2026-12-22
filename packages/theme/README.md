@@ -80,9 +80,10 @@ README in the `@slop2gether/react` package continues with components, server ren
 
 With the theme on `html` or `body`, the page takes its background, text color and font from the
 theme, even if a starter's `:root` or `body` rules set others. Import the theme after your own
-global styles. Delete starter rules for bare elements, such as `h1 { color: … }` or a centered
-`#root` in Vite's `index.css`. They still reach into components. Component styles use one class of
-specificity and no `!important`, so your own classes can override them.
+global styles. All sizes use `rem` and follow the font size of `html`, which the theme leaves to the
+browser or your project. Delete starter rules for bare elements, such as `h1 { color: … }` or a
+centered `#root` in Vite's `index.css`. They still reach into components. Component styles use one
+class of specificity and no `!important`, so your own classes can override them.
 
 ### Change the accent color
 
