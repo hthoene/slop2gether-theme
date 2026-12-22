@@ -27,6 +27,22 @@
       cursor: grabbing;
     }
 
+    &[data-artwork-gestures] {
+      cursor: default;
+
+      &[data-pan] {
+        cursor: grab;
+
+        & * {
+          cursor: inherit;
+        }
+
+        &:active {
+          cursor: grabbing;
+        }
+      }
+    }
+
     &:focus-visible::after {
       content: '';
       position: absolute;
@@ -52,6 +68,12 @@
       block-size: 100%;
       max-inline-size: none;
     }
+  }
+
+  & > [data-artwork-gestures] > .s2g-zoomable-canvas-artwork {
+    --s2g-zoomable-canvas-overflow: calc(-3000px / var(--s2g-zoomable-canvas-scale));
+
+    overflow: visible;
   }
 
   & .s2g-status-bar-view,

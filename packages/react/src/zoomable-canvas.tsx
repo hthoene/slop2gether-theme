@@ -7,6 +7,7 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type SyntheticEvent,
 } from 'react';
@@ -31,6 +32,11 @@ export type ZoomableCanvasProps = ControlProps<'div'> &
     guides?: CanvasGuides;
     /** Leaves one-finger touches to page scrolling. Two fingers pan and zoom. */
     pageScroll?: boolean;
+    /**
+     * Leaves clicks and drags to tools in the artwork. Two fingers, the middle mouse button or
+     * a drag with Space held pan the view.
+     */
+    artworkGestures?: boolean;
     labels?: {
       instructions?: string;
       controls?: string;
@@ -127,17 +133,57 @@ function gesture([first, second]: Point[]) {
   };
 }
 
-function usePointers(move: CanvasView['move'], pageScroll?: boolean) {
+type Gestures = Pick<ZoomableCanvasProps, 'pageScroll' | 'artworkGestures'>;
+
+function usePointers(move: CanvasView['move'], { pageScroll, artworkGestures }: Gestures) {
   const pointers = useRef(new Map<number, Point>());
   const tap = useRef<(Point & { control: boolean }) | null>(null);
+  const [space, setSpace] = useState(false);
+  const panned = useRef(false);
 
   function cancel(event: PointerEvent) {
     pointers.current.delete(event.pointerId);
     tap.current = null;
   }
 
+  // Tools in the artwork own the first finger. A second one hands both over to the view.
+  function touch(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'touch' || pointers.current.size >= 2) return;
+    pointers.current.set(event.pointerId, point(event.currentTarget, event.nativeEvent));
+    if (pointers.current.size < 2) return;
+    for (const id of pointers.current.keys()) event.currentTarget.setPointerCapture(id);
+  }
+
   return {
+    'data-artwork-gestures': artworkGestures || undefined,
+    'data-pan': space || undefined,
+    onPointerDownCapture(event: PointerEvent<HTMLDivElement>) {
+      if (!artworkGestures || event.pointerType === 'touch') return;
+      if (event.button !== 1 && !(space && event.button === 0)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      panned.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      pointers.current.set(event.pointerId, point(event.currentTarget, event.nativeEvent));
+    },
+    onMouseDownCapture(event: MouseEvent) {
+      // Prevents the browser's own scrolling with the middle button.
+      if (artworkGestures && event.button === 1) event.preventDefault();
+    },
+    onKeyDownCapture(event: KeyboardEvent) {
+      if (!artworkGestures || event.key !== ' ' || event.repeat) return;
+      panned.current = false;
+      setSpace(true);
+    },
+    onKeyUpCapture(event: KeyboardEvent) {
+      if (!space || event.key !== ' ') return;
+      setSpace(false);
+      // A focused button would otherwise react to the key that held the view.
+      if (panned.current) event.preventDefault();
+    },
+    onBlurCapture: () => setSpace(false),
     onPointerDown(event: PointerEvent<HTMLDivElement>) {
+      if (artworkGestures) return touch(event);
       if (event.button !== 0 || pointers.current.size >= 2) return;
       const node = event.currentTarget;
       const start = point(node, event.nativeEvent);
@@ -158,10 +204,15 @@ function usePointers(move: CanvasView['move'], pageScroll?: boolean) {
       const start = tap.current;
       if (start && Math.hypot(next.x - start.x, next.y - start.y) < 4) return;
       tap.current = null;
+      const single = event.pointerType === 'touch' && active.size < 2;
+      if (artworkGestures && single) {
+        active.set(event.pointerId, next);
+        return;
+      }
       event.currentTarget.setPointerCapture(event.pointerId);
       const before = gesture([...active.values()]);
       active.set(event.pointerId, next);
-      if (pageScroll && event.pointerType === 'touch' && active.size < 2) return;
+      if (pageScroll && single) return;
       const after = gesture([...active.values()]);
       move(after.span / before.span, before.middle, after.middle);
     },
@@ -171,7 +222,9 @@ function usePointers(move: CanvasView['move'], pageScroll?: boolean) {
       cancel(event);
     },
     onPointerCancel: cancel,
-    onLostPointerCapture: cancel,
+    onLostPointerCapture(event: PointerEvent) {
+      if (event.target === event.currentTarget) cancel(event);
+    },
   };
 }
 
@@ -182,8 +235,9 @@ function overflow(start: number, end: number, min: number, max: number) {
   return end > max ? max - end - gap : 0;
 }
 
-function useNavigation({ viewport, move, fit, actual }: CanvasView, pageScroll?: boolean) {
-  const pointers = usePointers(move, pageScroll);
+function useNavigation({ viewport, move, fit, actual }: CanvasView, gestures: Gestures) {
+  const { pageScroll } = gestures;
+  const pointers = usePointers(move, gestures);
 
   useEffect(() => {
     const node = viewport.current!;
@@ -273,13 +327,28 @@ function canvasControls(
 const instructions =
   'Drag or use arrow keys to pan. Tap to center. Pinch or press plus or minus to zoom. Press 0 to fit or 1 for 100%.';
 
+const artworkInstructions =
+  'Use arrow keys to pan, plus or minus to zoom, 0 to fit or 1 for 100%. ' +
+  'Drag with two fingers, the middle mouse button or Space held to pan.';
+
 export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
   function ZoomableCanvas(
-    { width, height, label, labels, guides, pageScroll, className, children, ...props },
+    {
+      width,
+      height,
+      label,
+      labels,
+      guides,
+      pageScroll,
+      artworkGestures,
+      className,
+      children,
+      ...props
+    },
     ref,
   ) {
     const canvas = useCanvas({ width, height });
-    const navigation = useNavigation(canvas, pageScroll);
+    const navigation = useNavigation(canvas, { pageScroll, artworkGestures });
     const { x, y, scale } = canvas.view;
     const overlay = useCanvasGuides(guides, canvas, { width, height });
 
@@ -291,7 +360,9 @@ export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
           className="s2g-zoomable-canvas-viewport"
           role="group"
           aria-label={label}
-          aria-description={labels?.instructions ?? instructions}
+          aria-description={
+            labels?.instructions ?? (artworkGestures ? artworkInstructions : instructions)
+          }
           tabIndex={0}
           data-page-scroll={pageScroll || undefined}
           {...navigation}

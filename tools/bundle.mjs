@@ -1,5 +1,5 @@
 import { copyFileSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import lock from '../package-lock.json' with { type: 'json' };
@@ -35,10 +35,21 @@ const reviewed = new Map([
     { LICENSE: '869c30f368eb08735e779027b9f4bc9fea2f39624351856aebe42741f0bc0884' },
   ],
   [
+    'path-bool@1.0.5',
+    { LICENSE: 'f8d12101c0bd28e62735dac142820b0678847e8938e62f1d4017d06ce63c985a' },
+  ],
+  [
+    'gl-matrix@3.4.4',
+    { 'LICENSE.md': 'af62d31a0cdc1bf95d5e19428c3e0de368b727d9d5b6b6cdb466f8a52e68ad06' },
+  ],
+  [
     'esbuild@0.28.2',
     { 'LICENSE.md': 'b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681' },
   ],
 ]);
+
+// These packages ship prebuilt files that contain other packages. Bundler metadata cannot show them.
+const embedded = new Map([['path-bool', ['gl-matrix']]]);
 
 function packageNotice(directory) {
   const { name, version, license } = JSON.parse(
@@ -104,6 +115,11 @@ function bundleNotices(directory, metafile) {
       credits.add(`React DOM event detection: ${banner}
 https://github.com/Modernizr/Modernizr/blob/v3.0.0/LICENSE
 The MIT permission and warranty terms above also apply to this code.`);
+    }
+  }
+  for (const directory of [...packages]) {
+    for (const name of embedded.get(basename(directory)) ?? []) {
+      packages.add(join(dirname(directory), name));
     }
   }
   const licenses = new Map();
