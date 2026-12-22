@@ -177,6 +177,8 @@ export function Chapter() {
 - **Editing** — Apply `onReplace` to the current range and continue after the inserted
   text. Apply `onReplaceAll` to the original ranges in one undoable edit. An empty
   replacement deletes matched text. Recompute matches after changes and undo.
+- **Search only** — Leave out `onReplace` and the other replacement props to hide the second row,
+  for example in read-only text.
 - **Keyboard** — Tab between controls. Enter in Find advances, Shift+Enter goes back,
   and navigation wraps. Escape in Find clears it. Enter in Replace with changes one match.
   Use Enter or Space on the buttons. Keep native undo in both inputs.
