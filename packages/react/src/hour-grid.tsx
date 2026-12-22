@@ -83,6 +83,7 @@ export function HourGrid({ hours, events, onEventClick }: HourGridProps) {
         <button
           type="button"
           key={event.id}
+          data-event-id={event.id}
           style={
             {
               gridRow: `${offset + 1} / span ${Math.max(targetMinutes, duration)}`,

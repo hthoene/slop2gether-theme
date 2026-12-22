@@ -5,6 +5,7 @@ import {
   DayView,
   Dialog,
   IconButton,
+  MonthView,
   SegmentedControl,
   Stack,
   WeekView,
@@ -44,17 +45,23 @@ function weekOf(date: string, bookings: Booking[]) {
 
 type NavigationProps = {
   date: string;
-  weekly: boolean;
+  view: string;
   bookings: Booking[];
   onChange: (date: string) => void;
 };
 
-function DateNavigation({ date, weekly, bookings, onChange }: NavigationProps) {
+export function DateNavigation({ date, view, bookings, onChange }: NavigationProps) {
   const picker = useRef<HTMLDialogElement>(null);
   const calendar = calendarMonth(date, { locale: 'en-GB' });
-  const previous = calendar.move(weekly ? 'ArrowUp' : 'ArrowLeft');
-  const next = calendar.move(weekly ? 'ArrowDown' : 'ArrowRight');
-  const unit = weekly ? 'week' : 'day';
+  const unit = view.toLowerCase();
+  const previous =
+    view === 'Month'
+      ? calendar.previous.date
+      : calendar.move(view === 'Week' ? 'ArrowUp' : 'ArrowLeft');
+  const next =
+    view === 'Month'
+      ? calendar.next.date
+      : calendar.move(view === 'Week' ? 'ArrowDown' : 'ArrowRight');
 
   return (
     <Stack direction="row" gap="small" dir="ltr" style={{ flexWrap: 'nowrap' }}>
@@ -114,10 +121,15 @@ export function CalendarApp() {
   const sequence = useRef(0);
   const saved = useRef<Booking | null>(null);
   const weekly = view === 'Week';
+  const monthly = view === 'Month';
   const days = weekOf(date, bookings);
   const index = days.findIndex((day) => day.id === date);
   const events = days[index].events;
-  const visible = weekly ? days.flatMap((day) => day.events) : events;
+  const visible = monthly
+    ? bookings.filter((item) => item.date.startsWith(date.slice(0, 7)))
+    : weekly
+      ? days.flatMap((day) => day.events)
+      : events;
   const hours = {
     startHour: Math.min(9, ...visible.map((item) => Number(item.start.slice(0, 2)))),
     endHour: Math.max(
@@ -128,7 +140,7 @@ export function CalendarApp() {
 
   useLayoutEffect(() => {
     const section = grid.current!;
-    const column = section.querySelectorAll<HTMLElement>('[role="group"]')[index];
+    const column = weekly && section.querySelectorAll<HTMLElement>('[role="group"]')[index];
     if (column) {
       const area = section.getBoundingClientRect();
       const bounds = column.getBoundingClientRect();
@@ -137,12 +149,12 @@ export function CalendarApp() {
     const item = saved.current;
     if (!item) return;
     saved.current = null;
-    const target = Array.from((column ?? section).querySelectorAll('button'))
-      .reverse()
-      .find((button) => button.textContent === `${item.title}${item.start}–${item.end}`);
+    const target = Array.from(section.querySelectorAll('button')).find(
+      (button) => button.dataset.eventId === item.id,
+    );
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [date, index, view, bookings]);
+  }, [date, index, view, bookings, weekly]);
 
   function edit({ id }: DayViewEvent) {
     const item = bookings.find((booking) => booking.id === id);
@@ -174,13 +186,14 @@ export function CalendarApp() {
     <Stack>
       <Stack direction="row" justify="space-between">
         <strong>Jetty Radio · Studio bookings</strong>
-        <DateNavigation date={date} weekly={weekly} bookings={bookings} onChange={setDate} />
+        <DateNavigation date={date} view={view} bookings={bookings} onChange={setDate} />
         <Stack direction="row" justify="space-between" gap="small">
           <SegmentedControl
             label="Calendar view"
             items={[
               { value: 'Day', label: 'Day' },
               { value: 'Week', label: 'Week' },
+              { value: 'Month', label: 'Month' },
             ]}
             value={view}
             onValueChange={setView}
@@ -196,9 +209,19 @@ export function CalendarApp() {
         </Stack>
       </Stack>
       {visible.length === 0 && (
-        <span role="status">No studio bookings this {weekly ? 'week' : 'day'}.</span>
+        <span role="status">No studio bookings this {view.toLowerCase()}.</span>
       )}
-      {weekly ? (
+      {monthly ? (
+        <MonthView
+          ref={grid}
+          label="Studio bookings"
+          locale="en-GB"
+          value={date}
+          onValueChange={setDate}
+          events={visible}
+          onEventClick={edit}
+        />
+      ) : weekly ? (
         <WeekView
           ref={grid}
           label={`Studio bookings for the week of ${days[0].id}`}
