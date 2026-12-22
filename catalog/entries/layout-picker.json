@@ -1,0 +1,6 @@
+{
+  "name": "LayoutPicker",
+  "useWhen": "Choose one layout for a slide, page or document by comparing labeled thumbnail previews.",
+  "selector": ".s2g-layout-picker",
+  "spec": "layout-picker.md"
+}
