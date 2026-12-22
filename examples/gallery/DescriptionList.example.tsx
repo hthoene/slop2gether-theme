@@ -6,6 +6,7 @@ const summary = [
   { id: 'name', label: 'Newsletter', value: 'Studio notes' },
   { id: 'status', label: 'Status', value: <Badge variant="success">Active</Badge> },
   { id: 'audience', label: 'Subscribers', value: 0 },
+  { id: 'price', label: 'Monthly price', value: '£3.50' },
   { id: 'owner', label: 'Owner', value: null },
 ];
 
@@ -15,6 +16,7 @@ const delivery = [
 ];
 
 function DescriptionListDemo() {
+  const [compact, setCompact] = useState(false);
   const [expanded, setExpanded] = useState(true);
 
   return (
@@ -23,7 +25,12 @@ function DescriptionListDemo() {
         Show delivery details
         <Switch checked={expanded} onChange={(event) => setExpanded(event.currentTarget.checked)} />
       </label>
+      <label className="row">
+        Compact layout
+        <Switch checked={compact} onChange={(event) => setCompact(event.currentTarget.checked)} />
+      </label>
       <DescriptionList
+        compact={compact}
         items={expanded ? [...summary, ...delivery] : summary}
         missingLabel="Not provided"
       />
