@@ -1,0 +1,6 @@
+{
+  "name": "ImageComments",
+  "useWhen": "Pin comments to spots on an image and review open or resolved discussions from a list.",
+  "selector": ".s2g-image-comments",
+  "spec": "image-comments.md"
+}
