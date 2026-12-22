@@ -83,6 +83,7 @@ if (import.meta.main) {
       'poster-art.tsx',
       'poster-canvas.tsx',
       'poster-geometry.ts',
+      'poster-export.tsx',
     ],
     'Workspace settings': 'settings-page.tsx',
     'Website homepage': ['website-homepage.tsx', 'north-point.tsx'],
@@ -135,6 +136,10 @@ if (import.meta.main) {
   const dist = join(import.meta.dirname, 'dist');
   mkdirSync(dist, { recursive: true });
   // A file URL taints the export canvas when the gallery is opened directly from disk.
+  const font = readFileSync(
+    join(import.meta.dirname, '../../packages/theme/fonts/MonaSans.woff2'),
+    'base64',
+  );
   const cropPhotos = {};
   for (const folder of ['apollo', 'earthrise']) {
     const directory = join(import.meta.dirname, folder);
@@ -150,6 +155,7 @@ if (import.meta.main) {
     [
       "import type { Example } from '../gallery';",
       ...imports,
+      `export const posterFont = 'data:font/woff2;base64,${font}';`,
       `export const cropPhotos: Record<string, string> = ${JSON.stringify(cropPhotos)};`,
       `export const extraExamples: Record<string, Example> = { ${entries.join(', ')} };`,
       `export const catalogExamples = ${JSON.stringify(examples)};`,

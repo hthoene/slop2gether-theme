@@ -1,0 +1,6 @@
+{
+  "name": "ExportSize",
+  "useWhen": "Choose a scale for a PNG or other image export and preview the exact output dimensions in pixels.",
+  "selector": ".s2g-export-size",
+  "spec": "export-size.md"
+}
