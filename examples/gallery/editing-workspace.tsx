@@ -23,6 +23,7 @@ import {
   titleFrames,
   type Clip,
 } from './editing-clips';
+import { MarkerEditor } from './editing-markers';
 import { removeClips, useClipHistory } from './editing-history';
 
 function timelineTime(frame: number) {
@@ -115,6 +116,7 @@ function Transport({
 
 export function EditingWorkspace() {
   const root = useRef<HTMLDivElement>(null);
+  const markerName = useRef<HTMLInputElement>(null);
   const serial = useRef(initialClips.length);
   const nextId = () => 'clip-' + serial.current++;
   const [playback, setPlayback] = useState<{ start: number; end: number }>();
@@ -222,6 +224,21 @@ export function EditingWorkspace() {
     );
   }
 
+  function changeMarker(label?: string) {
+    const offset = position - current.start;
+    const existing = current.markers.find((marker) => marker.position === offset);
+    const markers = current.markers.filter((marker) => marker !== existing);
+    if (label) {
+      markers.push({ id: existing?.id ?? 'marker-' + serial.current++, position: offset, label });
+      markers.sort((a, b) => a.position - b.position);
+    }
+    const action = !label ? 'Remove marker' : existing ? 'Rename marker' : 'Add marker';
+    record(action + ' · ' + (label ?? existing!.label), () => ({
+      ...present,
+      clips: clips.map((clip) => (clip.id === current.id ? { ...clip, markers } : clip)),
+    }));
+  }
+
   function trim(id: string, frames: number) {
     const clip = items.find((item) => item.id === id)!;
     const total = duration + frames - clip.frames;
@@ -235,7 +252,15 @@ export function EditingWorkspace() {
           selected: [id],
           position:
             clip.start + (offset >= 0 && offset < length ? Math.min(offset, frames - 1) : 0),
-          clips: base.clips.map((item) => (item.id === id ? { ...item, frames } : item)),
+          clips: base.clips.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  frames,
+                  markers: item.markers.filter((marker) => marker.position < frames),
+                }
+              : item,
+          ),
           range: {
             start: Math.min(base.range.start, total - 1),
             end: base.range.end === original.duration ? total : Math.min(base.range.end, total),
@@ -379,26 +404,48 @@ export function EditingWorkspace() {
               clips={selectedClips}
               edit={edit}
             />
-            <MultitrackTimeline
-              label="Ink on Water sequence"
-              tracks={tracks(cut, trim)}
-              formatTime={timelineTime}
-              position={position}
-              selection={range}
-              duration={duration}
-              onPositionChange={seek}
-              onSelectionChange={(value) => {
-                setPlayback(undefined);
-                setPresent({ ...present, range: value });
-              }}
-              onKeyDown={(event) => {
-                if ((event.target as HTMLElement).matches('input')) removeShortcut(event, remove);
-                if (event.key === ' ') {
-                  event.preventDefault();
-                  if (!event.repeat) toggle();
-                }
-              }}
-            />
+            <Stack className="cut-timeline" gap="small">
+              <MultitrackTimeline
+                markers={cut.markers}
+                label="Ink on Water sequence"
+                tracks={tracks(cut, trim)}
+                formatTime={timelineTime}
+                position={position}
+                selection={range}
+                duration={duration}
+                onPositionChange={seek}
+                onSelectionChange={(value) => {
+                  setPlayback(undefined);
+                  setPresent({ ...present, range: value });
+                }}
+                onKeyDown={(event) => {
+                  const target = event.target as HTMLElement;
+                  if (
+                    event.key.toLowerCase() === 'm' &&
+                    !event.altKey &&
+                    !event.ctrlKey &&
+                    !event.metaKey
+                  ) {
+                    event.preventDefault();
+                    markerName.current?.focus();
+                    markerName.current?.select();
+                  }
+                  if (target.closest('button')) return;
+                  if (target.matches('input')) removeShortcut(event, remove);
+                  if (event.key === ' ') {
+                    event.preventDefault();
+                    if (!event.repeat) toggle();
+                  }
+                }}
+              />
+              <MarkerEditor
+                input={markerName}
+                marker={cut.markers.find((marker) => marker.position === position)}
+                position={position}
+                pause={() => setPlayback(undefined)}
+                change={changeMarker}
+              />
+            </Stack>
           </>
         ) : (
           <Stack className="cut-viewer" gap="small" role="status">
@@ -433,7 +480,27 @@ const styles = `
   }
   .cut-media { grid-area: media; }
   .cut-layout > .s2g-property-inspector { grid-area: properties; }
-  .cut-layout > .s2g-multitrack-timeline { grid-area: timeline; }
+  .cut-timeline { grid-area: timeline; }
+  .cut-marker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2g-space-2);
+  }
+  .cut-marker label {
+    display: flex;
+    flex: 1 1 20rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2g-space-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .cut-marker input { flex: 1 1 11rem; }
+  .cut-marker .s2g-button { min-inline-size: 8rem; }
+  @container cut (width < 38rem) {
+    .cut-marker label { flex-basis: 100%; }
+    .cut-marker .s2g-button { min-inline-size: 0; flex: 1; align-self: stretch; }
+  }
 
   .cut-viewer { grid-area: viewer; }
   .cut-project .s2g-timecode-field { margin-inline: auto; }

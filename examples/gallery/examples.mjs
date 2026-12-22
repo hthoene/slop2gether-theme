@@ -93,6 +93,7 @@ if (import.meta.main) {
       'editing-workspace.tsx',
       'editing-clips.tsx',
       'editing-history.tsx',
+      'editing-markers.tsx',
       'north-point.tsx',
       'kingfisher.tsx',
       'canal-portraits.tsx',
