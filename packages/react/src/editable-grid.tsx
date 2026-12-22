@@ -38,6 +38,8 @@ export type EditableGridProps = Omit<ControlProps<'div'>, 'children'> & {
   caption: string;
   columns: readonly { id: string; label: string; numeric?: boolean }[];
   rows: readonly EditableGridRow[];
+  onFillDown?: () => void;
+  onUndoFill?: () => void;
   renderSelection?: (columns: readonly EditableGridSelectionColumn[]) => ReactNode;
   labels?: Partial<typeof defaults>;
 };
@@ -70,7 +72,7 @@ function destination(
 }
 
 export const EditableGrid = forwardRef<HTMLDivElement, EditableGridProps>(function EditableGrid(
-  { caption, columns, rows, labels, renderSelection, className, ...props },
+  { caption, columns, rows, labels, renderSelection, onFillDown, onUndoFill, className, ...props },
   ref,
 ) {
   const text = { ...defaults, ...labels };
@@ -134,6 +136,18 @@ export const EditableGrid = forwardRef<HTMLDivElement, EditableGridProps>(functi
     if (current.onCommit) setDraft(first ?? String(current.value));
   }
 
+  const canFill = start.row < end.row;
+  function fillDown() {
+    move(row, col, origin);
+    clipboard.fillDown(onFillDown);
+  }
+
+  function undoFill() {
+    if (!onUndoFill) return;
+    move(row, col, origin);
+    clipboard.undoFill(onUndoFill);
+  }
+
   function navigate(event: KeyboardEvent<HTMLTableCellElement>) {
     if (event.nativeEvent.isComposing || event.altKey) return;
     if (editing) {
@@ -149,6 +163,18 @@ export const EditableGrid = forwardRef<HTMLDivElement, EditableGridProps>(functi
         move(Math.floor(index / columns.length), index % columns.length);
       }
       return;
+    }
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey) {
+      const key = event.key.toLowerCase();
+      if ((key === 'd' && canFill) || (key === 'z' && onUndoFill)) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) {
+          if (key === 'd') fillDown();
+          else undoFill();
+        }
+        return;
+      }
     }
     const next = destination(event, row, col, rows.length, columns.length);
     if (next) {
@@ -306,6 +332,18 @@ export const EditableGrid = forwardRef<HTMLDivElement, EditableGridProps>(functi
               </Button>
               <Button onClick={() => clipboard.transfer('copy')}>{text.copy}</Button>
               <Button onClick={() => clipboard.transfer('paste')}>{text.paste}</Button>
+              <Button disabled={!canFill} aria-keyshortcuts="Control+D Meta+D" onClick={fillDown}>
+                {text.fillDown}
+              </Button>
+              {(onFillDown || onUndoFill) && (
+                <Button
+                  disabled={!onUndoFill}
+                  aria-keyshortcuts="Control+Z Meta+Z"
+                  onClick={undoFill}
+                >
+                  {text.undoFill}
+                </Button>
+              )}
             </div>
           )
         )}

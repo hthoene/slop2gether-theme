@@ -47,6 +47,7 @@ This snapshot shows navigation mode. Supply the interaction below before exposin
         <button type="button" class="s2g-button" aria-pressed="false">Extend</button>
         <button type="button" class="s2g-button">Copy</button>
         <button type="button" class="s2g-button">Paste</button>
+        <button type="button" class="s2g-button" disabled>Fill down</button>
       </div>
     </div>
   </div>
@@ -86,6 +87,17 @@ This snapshot shows navigation mode. Supply the interaction below before exposin
   On success select the pasted block.
 - In the gallery, select Qty and Each across two materials. Copy, select Qty on another
   row and paste. Try pasting the same block starting at Each to see how Cost is protected.
+
+## Fill down
+
+Enable Fill down for selections spanning at least two rows. With focus in the grid, use
+Ctrl+D or Command+D. Repeat each top cell's raw value down its own column, even when the
+selection started at the bottom. Validate every destination as for paste, leaving the
+source row alone. Keep the rectangle selected on success or failure.
+
+In the workshop workbook, select Qty and Each across three materials. Fill down, compare
+the costs and selection summary, then use Undo fill or Ctrl+Z (Command+Z on Mac). Include
+Cost in the selection to see a blocked fill. Keep these shortcuts native in the editor.
 
 ## React
 
@@ -135,10 +147,15 @@ Numeric editors accept a point or comma as decimal separator without grouping. U
 `validate(value, draft)` to check ranges or precision and return an error message or
 `undefined`. Use `labels` to translate `navigate`, `edit`, `apply`, `cancel`, `number`,
 `extend`, `corner`, `selected`, `copy`, `paste`, `copied`, `pasted`, `rejected`, `readOnly`,
-`outside`, `shape` and `denied`.
+`outside`, `shape`, `denied`, `fillDown`, `filled`, `fillRejected`, `undoFill` and `undone`.
 Native div props and the ref target the outer wrapper.
 
 Use `renderSelection` to show a [SelectionSummary](selection-summary.md) below the controls.
 The callback receives the selected columns in grid order, each with its `id`, `label` and
 selected raw `values` in row order. It includes a single current cell and read-only values.
 It is omitted during editing or when the grid has no cells.
+
+To support Undo fill, use `onFillDown` to save the previous immutable rows from the current
+render. It runs once after all changed cells have committed, never on a failed or unchanged
+fill. Supply `onUndoFill` while that snapshot can be restored. Clear the snapshot on the
+next data change so undo cannot overwrite later edits.
