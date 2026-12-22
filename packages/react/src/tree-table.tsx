@@ -1,12 +1,20 @@
-import { forwardRef, useId, type KeyboardEvent, type ReactNode } from 'react';
+import { forwardRef, useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
-import { DataTable, type DataTableProps } from './data-table.js';
+import {
+  DataTable,
+  SortableHeader,
+  TableColumnHeader,
+  type DataTableProps,
+  type SortableHeaderProps,
+  type SortDirection,
+} from './data-table.js';
 import { useTreeExpansion, type TreeExpansionOptions } from './tree-expansion.js';
 
 export type TreeTableItem = {
   id: string;
   label: string;
   cells: Readonly<Record<string, ReactNode>>;
+  sortValues?: Readonly<Record<string, string | number>>;
   children?: readonly TreeTableItem[];
 };
 
@@ -14,6 +22,7 @@ export type TreeTableColumn = {
   id: string;
   label: string;
   numeric?: boolean;
+  sortable?: boolean;
 };
 
 export type TreeTableProps = Omit<
@@ -22,6 +31,8 @@ export type TreeTableProps = Omit<
 > &
   Pick<TreeExpansionOptions, 'defaultExpandedIds' | 'expandedIds' | 'onExpansionChange'> & {
     rowHeading: string;
+    sortableRowHeading?: boolean;
+    sortHints?: SortableHeaderProps['sortHints'];
     columns: readonly TreeTableColumn[];
     items: readonly TreeTableItem[];
   };
@@ -52,7 +63,29 @@ function navigate(event: KeyboardEvent<HTMLButtonElement>, parent?: string) {
   if (event.key === 'ArrowDown') buttons[index + 1]?.focus();
 }
 
+type Sort = { column: string | null; direction: SortDirection };
+
+function sortValue(item: TreeTableItem, column: string | null) {
+  if (column === null) return item.label;
+  const value = item.sortValues?.[column] ?? item.cells[column];
+  return typeof value === 'string' || typeof value === 'number' ? value : '';
+}
+
+function siblings(items: readonly TreeTableItem[], sort?: Sort) {
+  if (!sort || items.length < 2) return items;
+  return [...items].sort((a, b) => {
+    const left = sortValue(a, sort.column);
+    const right = sortValue(b, sort.column);
+    const comparison =
+      typeof left === 'number' && typeof right === 'number'
+        ? left - right
+        : String(left).localeCompare(String(right));
+    return sort.direction === 'ascending' ? comparison : -comparison;
+  });
+}
+
 type RowProps = {
+  sort?: Sort;
   item: TreeTableItem;
   columns: readonly TreeTableColumn[];
   tableId: string;
@@ -65,7 +98,8 @@ function Row({ item, ancestors, ...props }: RowProps) {
   const { columns, tableId, expansion, disabled } = props;
   const heading = useId();
   const path = [...ancestors, heading];
-  const branch = !!item.children?.length;
+  const children = item.children ?? [];
+  const branch = children.length > 0;
   const open = branch && expansion.expanded.has(item.id);
   const style: ControlProps<'tr'>['style'] = { '--s2g-tree-depth': ancestors.length };
   return (
@@ -102,7 +136,7 @@ function Row({ item, ancestors, ...props }: RowProps) {
         ))}
       </tr>
       {open &&
-        item.children?.map((child) => (
+        siblings(children, props.sort).map((child) => (
           <Row key={child.id} item={child} ancestors={path} {...props} />
         ))}
     </>
@@ -115,6 +149,8 @@ export const TreeTable = forwardRef<HTMLTableElement, TreeTableProps>(function T
     items,
     columns,
     rowHeading,
+    sortableRowHeading,
+    sortHints,
     defaultExpandedIds,
     expandedIds,
     onExpansionChange,
@@ -131,23 +167,50 @@ export const TreeTable = forwardRef<HTMLTableElement, TreeTableProps>(function T
     onExpansionChange,
     disabled,
   });
-  const rowProps = { columns, tableId, expansion, disabled };
+  const [sort, setSort] = useState<Sort>();
+  const canSort =
+    sort?.column === null
+      ? sortableRowHeading
+      : columns.some(({ id, sortable }) => id === sort?.column && sortable);
+  const activeSort = canSort ? sort : undefined;
+  const rowProps = { columns, tableId, expansion, disabled, sort: activeSort };
+
+  function header(column?: TreeTableColumn, index?: number) {
+    const key = column?.id ?? null;
+    const label = column?.label ?? rowHeading;
+    const sortable = column ? column.sortable : sortableRowHeading;
+    const attributes = {
+      id: column ? `${tableId}-${index}` : tableId,
+      'data-numeric': column?.numeric || undefined,
+    };
+    return sortable ? (
+      <SortableHeader
+        key={key}
+        {...attributes}
+        aria-disabled={disabled || undefined}
+        direction={activeSort?.column === key ? activeSort.direction : undefined}
+        sortHints={sortHints}
+        onSortChange={(direction) => setSort({ column: key, direction })}
+      >
+        {label}
+      </SortableHeader>
+    ) : (
+      <TableColumnHeader key={key} {...attributes}>
+        {label}
+      </TableColumnHeader>
+    );
+  }
+
   return (
     <DataTable {...props} compact className={classes('s2g-tree-table', className)} ref={ref}>
       <thead>
         <tr>
-          <th scope="col" id={tableId}>
-            {rowHeading}
-          </th>
-          {columns.map(({ id, label, numeric }, index) => (
-            <th key={id} scope="col" id={`${tableId}-${index}`} data-numeric={numeric || undefined}>
-              {label}
-            </th>
-          ))}
+          {header()}
+          {columns.map(header)}
         </tr>
       </thead>
       <tbody>
-        {items.map((item) => (
+        {siblings(items, activeSort).map((item) => (
           <Row key={item.id} item={item} ancestors={[]} {...rowProps} />
         ))}
       </tbody>

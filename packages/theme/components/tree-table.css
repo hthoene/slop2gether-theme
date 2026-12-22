@@ -15,8 +15,12 @@
     white-space: nowrap;
   }
 
-  & > thead > tr > th {
+  & > thead > tr > th:where(:not(.s2g-sortable-header)) {
     padding-block: var(--s2g-space-2);
+  }
+
+  & > thead > tr > .s2g-sortable-header[data-numeric] > button {
+    min-inline-size: min-content;
   }
 
   & > tbody > tr {
