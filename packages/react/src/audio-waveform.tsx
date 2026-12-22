@@ -19,6 +19,7 @@ export type AudioWaveformProps = Omit<
   label: string;
   duration: number;
   value: number;
+  region?: { start: number; end: number };
   amplitudes?: readonly number[];
   formatTime?: (seconds: number) => string;
 };
@@ -31,7 +32,7 @@ function clock(seconds: number) {
 
 export const AudioWaveform = forwardRef<HTMLInputElement, AudioWaveformProps>(
   function AudioWaveform(
-    { label, duration, value, amplitudes, formatTime = clock, step = 'any', ...props },
+    { label, duration, value, amplitudes, region, formatTime = clock, step = 'any', ...props },
     ref,
   ) {
     const end = Number.isFinite(duration) && duration > 0 ? duration : 0;
@@ -40,6 +41,16 @@ export const AudioWaveform = forwardRef<HTMLInputElement, AudioWaveformProps>(
     const total = formatTime(end);
     return (
       <label className="s2g-audio-waveform" dir={props.dir}>
+        {region && region.start >= 0 && region.start < region.end && region.end <= end && (
+          <span
+            data-region=""
+            aria-hidden="true"
+            style={{
+              marginInlineStart: `${(region.start / end) * 100}%`,
+              marginInlineEnd: `${(1 - region.end / end) * 100}%`,
+            }}
+          />
+        )}
         <span data-peaks="" aria-hidden="true">
           {amplitudes?.map((peak, index) => (
             <i

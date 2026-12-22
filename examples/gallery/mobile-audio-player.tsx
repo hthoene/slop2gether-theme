@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
-  AudioWaveform,
   BottomNavigation,
   Button,
   FileInput,
@@ -12,6 +11,7 @@ import {
   Stack,
   Typography,
 } from '@slop2gether/react';
+import { AudioLoop } from './audio-loop';
 import { clock, type Recording, samples, useAmplitudes, useDeck, useRecordings } from './cue-deck';
 import { Cover } from './night-tram';
 
@@ -195,17 +195,16 @@ function Library({ deck, library }: { deck: Deck; library: ReturnType<typeof use
 }
 
 function Player({ deck, visible }: { deck: Deck; visible: boolean }) {
-  const { current, elapsed, playing, queue } = deck;
+  const { current, playing, queue } = deck;
   const amplitudes = useAmplitudes(current, visible);
   return (
     <Stack
-      gap="large"
       justify="center"
       style={{ padding: 'var(--s2g-space-4)', minBlockSize: '100%', boxSizing: 'border-box' }}
     >
       <div
         style={{
-          width: 'min(100%, 30dvh, 15rem)',
+          width: 'min(100%, 24dvh, 12rem)',
           marginInline: 'auto',
           borderRadius: 'var(--s2g-radius-md)',
           overflow: 'hidden',
@@ -221,16 +220,13 @@ function Player({ deck, visible }: { deck: Deck; visible: boolean }) {
           {samples.includes(current) ? 'Ida Bell · Night Tram' : current.subtitle}
         </Typography>
       </div>
-      <AudioWaveform
-        amplitudes={amplitudes}
-        label="Position"
-        duration={current.duration}
-        value={elapsed}
-        step={current.duration < 1 ? 'any' : 0.1}
-        onChange={(event) => deck.seek(event.currentTarget.valueAsNumber)}
-      />
+      <AudioLoop passage={deck} amplitudes={amplitudes} />
       <Stack direction="row" justify="center">
-        <IconButton style={touch} label="Restart track" onClick={() => deck.seek(0)}>
+        <IconButton
+          style={touch}
+          label={deck.region ? 'Restart loop' : 'Restart track'}
+          onClick={() => deck.seek(0)}
+        >
           <Icon path="M5 5v14M19 5v14L8 12z" />
         </IconButton>
         <IconButton
@@ -275,7 +271,7 @@ export function MobileAudioPlayer() {
   }, [page]);
   const mini = {
     track: deck.current.label,
-    subtitle: deck.current.subtitle,
+    subtitle: deck.region ? 'Looping · ' + deck.current.subtitle : deck.current.subtitle,
     artwork: <Artwork track={deck.current} />,
     playing: deck.playing,
     progress: deck.elapsed / deck.current.duration,
