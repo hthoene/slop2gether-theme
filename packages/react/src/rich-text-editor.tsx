@@ -7,6 +7,8 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ReactNode,
+  type Ref,
   type RefObject,
 } from 'react';
 import { classes, type ControlProps } from './control.js';
@@ -19,10 +21,17 @@ import {
   type RichTextAction,
   type RichTextFormat,
 } from './rich-text-commands.js';
+import { useEditorActions, type RichTextEditorActions } from './rich-text-actions.js';
 import { useCaretMargins, useKeyboardDock } from './rich-text-dock.js';
 import { linkRangePlugin, useLinkEditor, type LinkLabels } from './rich-text-link.js';
+import { listsFromPaste } from './rich-text-paste.js';
+import { highlightPlugin, refreshHighlights, type RichTextHighlight } from './rich-text-ranges.js';
 import { completeHref, formatRichText, parseRichText, schema } from './rich-text-schema.js';
 import { Toolbar, type ToolbarGroup } from './toolbar.js';
+
+export { richTextToText } from './rich-text-ranges.js';
+export type { RichTextRange, RichTextHighlight } from './rich-text-ranges.js';
+export type { RichTextEditorActions } from './rich-text-actions.js';
 
 export type RichTextEditorLabels = Record<RichTextAction, string> &
   LinkLabels & {
@@ -92,9 +101,16 @@ export type RichTextEditorProps = Omit<
   readOnly?: boolean;
   disabled?: boolean;
   required?: boolean;
+  variant?: 'field' | 'page';
+  heading?: ReactNode;
+  highlights?: readonly RichTextHighlight[];
+  actions?: Ref<RichTextEditorActions>;
 };
 
-type EditorOptions = Pick<RichTextEditorProps, 'value' | 'onValueChange' | 'placeholder'> & {
+type EditorOptions = Pick<
+  RichTextEditorProps,
+  'value' | 'onValueChange' | 'placeholder' | 'highlights'
+> & {
   editable: boolean;
   disabled: boolean;
   bar: RefObject<HTMLDivElement | null>;
@@ -154,13 +170,14 @@ const sameFormat = (a: RichTextFormat | undefined, b: RichTextFormat) =>
   a && (Object.keys(b) as (keyof RichTextFormat)[]).every((key) => a[key] === b[key]);
 
 function useEditor(
-  { value, onValueChange, placeholder, editable, disabled, bar }: EditorOptions,
+  { value, editable, disabled, bar, ...options }: EditorOptions,
   view: RefObject<EditorView | null>,
   editLink: () => void,
 ) {
   const textbox = useRef<HTMLDivElement>(null);
   const [format, setFormat] = useState<RichTextFormat>();
-  const latest = useRef({ editable, disabled, placeholder, onValueChange, editLink });
+  const { placeholder, highlights } = options;
+  const latest = useRef({ ...options, editable, disabled, editLink });
   const current = useRef(value);
   const margins = useCaretMargins(bar);
 
@@ -168,6 +185,7 @@ function useEditor(
     const plugins = [
       ...editingPlugins(() => latest.current.editLink()),
       linkRangePlugin(),
+      highlightPlugin(() => latest.current.highlights),
       placeholderPlugin(() => latest.current.placeholder),
     ];
     return EditorState.create({ doc: parseRichText(html), plugins });
@@ -178,7 +196,7 @@ function useEditor(
   }
 
   useLayoutEffect(() => {
-    latest.current = { editable, disabled, placeholder, onValueChange, editLink };
+    latest.current = { ...options, editable, disabled, editLink };
   });
 
   useLayoutEffect(() => {
@@ -190,6 +208,7 @@ function useEditor(
         editable: () => latest.current.editable,
         markViews: latest.current.disabled ? lockedLinks : {},
         handlePaste: pasteLink,
+        transformPastedHTML: listsFromPaste,
         dispatchTransaction(transaction) {
           const state = editor.state.apply(transaction);
           editor.updateState(state);
@@ -223,6 +242,11 @@ function useEditor(
     readState(state);
   }, [value]);
 
+  useLayoutEffect(() => {
+    const { state, dispatch } = view.current!;
+    dispatch(state.tr.setMeta(...refreshHighlights));
+  }, [view, highlights]);
+
   return { textbox, format };
 }
 
@@ -245,6 +269,10 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
       readOnly = false,
       disabled = false,
       required,
+      variant = 'field',
+      heading,
+      highlights,
+      actions,
       id,
       className,
       'aria-describedby': describedBy,
@@ -262,11 +290,12 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
     const editable = !readOnly && !disabled;
     const link = useLinkEditor(view, text);
     const { textbox, format } = useEditor(
-      { value, onValueChange, placeholder, editable, disabled, bar },
+      { value, onValueChange, placeholder, highlights, editable, disabled, bar },
       view,
       link.edit,
     );
     useKeyboardDock(root, bar, view, editable);
+    useEditorActions(actions, view, bar);
     useImperativeHandle(ref, () => textbox.current!, [textbox]);
 
     function run(action: RichTextAction, fromKeyboard: boolean) {
@@ -301,6 +330,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
         {...props}
         ref={root}
         className={classes('s2g-form-field s2g-rich-text-editor', className)}
+        data-variant={variant}
       >
         <label id={textId + '-label'} onClick={() => !disabled && textbox.current!.focus()}>
           {label}
@@ -323,6 +353,7 @@ export const RichTextEditor = forwardRef<HTMLDivElement, RichTextEditorProps>(
             </div>
           )}
           <div className="s2g-rich-text-content">
+            {heading && <div className="s2g-rich-text-heading">{heading}</div>}
             <div
               ref={textbox}
               id={textId}

@@ -11,6 +11,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 import { Button } from './button.js';
+import { CanvasViewContext } from './canvas-view.js';
 import { useCanvasGuides, type CanvasGuides } from './canvas-guides.js';
 import { classes, type ControlProps } from './control.js';
 import { StatusBar } from './status-bar.js';
@@ -28,6 +29,8 @@ export type ZoomableCanvasProps = ControlProps<'div'> &
   Size & {
     label: string;
     guides?: CanvasGuides;
+    /** Leaves one-finger touches to page scrolling. Two fingers pan and zoom. */
+    pageScroll?: boolean;
     labels?: {
       instructions?: string;
       controls?: string;
@@ -91,10 +94,22 @@ function useCanvas({ width, height }: Size) {
     [width, height, fitScale, minScale],
   );
 
+  const show = useCallback(
+    (target: Point, scale: number, at = center) => {
+      const next = Math.max(minScale, Math.min(maxScale, scale));
+      setCustom({
+        x: at.x - (target.x - width / 2) * next,
+        y: at.y - (target.y - height / 2) * next,
+        scale: next,
+      });
+    },
+    [width, height, minScale],
+  );
+
   const view = custom ?? { ...center, scale: fitScale };
-  const fit = () => setCustom(null);
+  const fit = useCallback(() => setCustom(null), []);
   const actual = () => move(1 / view.scale);
-  return { viewport, view, bounds, minScale, move, fit, actual };
+  return { viewport, view, bounds, fitScale, minScale, move, show, fit, actual };
 }
 
 type CanvasView = ReturnType<typeof useCanvas>;
@@ -112,9 +127,9 @@ function gesture([first, second]: Point[]) {
   };
 }
 
-function usePointers(move: CanvasView['move']) {
+function usePointers(move: CanvasView['move'], pageScroll?: boolean) {
   const pointers = useRef(new Map<number, Point>());
-  const tap = useRef<Point | null>(null);
+  const tap = useRef<(Point & { control: boolean }) | null>(null);
 
   function cancel(event: PointerEvent) {
     pointers.current.delete(event.pointerId);
@@ -125,26 +140,34 @@ function usePointers(move: CanvasView['move']) {
     onPointerDown(event: PointerEvent<HTMLDivElement>) {
       if (event.button !== 0 || pointers.current.size >= 2) return;
       const node = event.currentTarget;
-      node.focus({ preventScroll: true });
-      node.setPointerCapture(event.pointerId);
       const start = point(node, event.nativeEvent);
-      tap.current = pointers.current.size ? null : start;
+      // Buttons in the artwork keep their clicks until the pointer starts to drag.
+      const control = !!(event.target as Element).closest('button, a');
+      if (!control) {
+        node.focus({ preventScroll: true });
+        node.setPointerCapture(event.pointerId);
+      }
+      tap.current = pointers.current.size ? null : { ...start, control };
       pointers.current.set(event.pointerId, start);
     },
     onPointerMove(event: PointerEvent<HTMLDivElement>) {
       const active = pointers.current;
       if (!active.has(event.pointerId)) return;
+      if (!event.buttons) return cancel(event);
       const next = point(event.currentTarget, event.nativeEvent);
       const start = tap.current;
       if (start && Math.hypot(next.x - start.x, next.y - start.y) < 4) return;
       tap.current = null;
+      event.currentTarget.setPointerCapture(event.pointerId);
       const before = gesture([...active.values()]);
       active.set(event.pointerId, next);
+      if (pageScroll && event.pointerType === 'touch' && active.size < 2) return;
       const after = gesture([...active.values()]);
       move(after.span / before.span, before.middle, after.middle);
     },
     onPointerUp(event: PointerEvent) {
-      if (tap.current && pointers.current.has(event.pointerId)) move(1, tap.current, center);
+      const start = tap.current;
+      if (start && !start.control && pointers.current.has(event.pointerId)) move(1, start, center);
       cancel(event);
     },
     onPointerCancel: cancel,
@@ -159,8 +182,8 @@ function overflow(start: number, end: number, min: number, max: number) {
   return end > max ? max - end - gap : 0;
 }
 
-function useNavigation({ viewport, move, fit, actual }: CanvasView) {
-  const pointers = usePointers(move);
+function useNavigation({ viewport, move, fit, actual }: CanvasView, pageScroll?: boolean) {
+  const pointers = usePointers(move, pageScroll);
 
   useEffect(() => {
     const node = viewport.current!;
@@ -173,6 +196,17 @@ function useNavigation({ viewport, move, fit, actual }: CanvasView) {
     node.addEventListener('wheel', wheel, { passive: false });
     return () => node.removeEventListener('wheel', wheel);
   }, [viewport, move]);
+
+  useEffect(() => {
+    if (!pageScroll) return;
+    const node = viewport.current!;
+    // Without this, two fingers would scroll the page as well.
+    function hold(event: TouchEvent) {
+      if (event.touches.length > 1 && event.cancelable) event.preventDefault();
+    }
+    node.addEventListener('touchstart', hold, { passive: false });
+    return () => node.removeEventListener('touchstart', hold);
+  }, [viewport, pageScroll]);
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -241,11 +275,11 @@ const instructions =
 
 export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
   function ZoomableCanvas(
-    { width, height, label, labels, guides, className, children, ...props },
+    { width, height, label, labels, guides, pageScroll, className, children, ...props },
     ref,
   ) {
     const canvas = useCanvas({ width, height });
-    const navigation = useNavigation(canvas);
+    const navigation = useNavigation(canvas, pageScroll);
     const { x, y, scale } = canvas.view;
     const overlay = useCanvasGuides(guides, canvas, { width, height });
 
@@ -259,6 +293,7 @@ export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
           aria-label={label}
           aria-description={labels?.instructions ?? instructions}
           tabIndex={0}
+          data-page-scroll={pageScroll || undefined}
           {...navigation}
         >
           <div
@@ -272,7 +307,7 @@ export const ZoomableCanvas = forwardRef<HTMLDivElement, ZoomableCanvasProps>(
               } as CSSProperties
             }
           >
-            {children}
+            <CanvasViewContext.Provider value={canvas}>{children}</CanvasViewContext.Provider>
           </div>
           {overlay?.lines}
         </div>

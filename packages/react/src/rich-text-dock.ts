@@ -43,7 +43,8 @@ export function useKeyboardDock(
     const slot = toolbar.parentElement!;
 
     function update() {
-      const editing = container.contains(document.activeElement);
+      const focus = document.activeElement;
+      const editing = container.contains(focus) && !focus?.closest('.s2g-rich-text-heading');
       if (editing && keyboardOpen(viewport!)) placeToolbar(slot, toolbar!, viewport!);
       else returnToolbar(slot, toolbar!);
     }
@@ -69,6 +70,18 @@ export function useKeyboardDock(
   }, [root, bar, view, active]);
 }
 
+// The toolbar covers part of the text at the top or bottom of the visible area.
+export function toolbarInsets(bar: HTMLElement | null) {
+  const inset = { top: gap, bottom: gap };
+  const slot = bar?.parentElement;
+  if (!slot) return inset;
+  const style = getComputedStyle(slot);
+  if (bar.hasAttribute('popover')) inset.bottom += bar.offsetHeight;
+  else if (style.order === '1') inset.bottom += bar.offsetHeight + (parseFloat(style.bottom) || 0);
+  else inset.top += bar.offsetHeight + (parseFloat(style.top) || 0);
+  return inset;
+}
+
 export function useCaretMargins(bar: RefObject<HTMLDivElement | null>) {
   return useMemo(() => {
     const margins = { top: gap, right: gap, bottom: gap, left: gap };
@@ -76,18 +89,11 @@ export function useCaretMargins(bar: RefObject<HTMLDivElement | null>) {
       scrollMargin: margins,
       scrollThreshold: margins,
       // Runs before each scroll to the caret. Update the shared margins, then use the default.
-      handleScrollToSelection(view: EditorView) {
+      handleScrollToSelection() {
         const offset = window.visualViewport?.offsetTop ?? 0;
-        margins.top = gap + offset;
-        margins.bottom = gap - offset;
-        const slot = bar.current?.parentElement;
-        if (!slot) return false;
-        const style = getComputedStyle(slot);
-        const height = bar.current!.offsetHeight;
-        if (bar.current!.hasAttribute('popover')) margins.bottom += height;
-        else if (slot.offsetTop > view.dom.offsetTop)
-          margins.bottom += height + (parseFloat(style.bottom) || 0);
-        else margins.top += height + (parseFloat(style.top) || 0);
+        const inset = toolbarInsets(bar.current);
+        margins.top = inset.top + offset;
+        margins.bottom = inset.bottom - offset;
         return false;
       },
     };
