@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   Button,
+  CaptionEditor,
+  type CaptionCue,
   formatTimecode,
   IconButton,
   MediaBrowser,
@@ -21,6 +23,7 @@ import {
   splitClip,
   tracks,
   titleFrames,
+  trimCaptions,
   type Clip,
 } from './editing-clips';
 import { MarkerEditor } from './editing-markers';
@@ -119,6 +122,7 @@ export function EditingWorkspace() {
   const markerName = useRef<HTMLInputElement>(null);
   const serial = useRef(initialClips.length);
   const nextId = () => 'clip-' + serial.current++;
+  const [panel, setPanel] = useState('clip');
   const [playback, setPlayback] = useState<{ start: number; end: number }>();
   const { present, setPresent, record, controls, focusUndo, events } = useClipHistory(() =>
     setPlayback(undefined),
@@ -225,6 +229,33 @@ export function EditingWorkspace() {
     );
   }
 
+  function changeCaption(cue: CaptionCue, field: 'add' | 'remove' | 'start' | 'end' | 'text') {
+    const target = items[clipIndex(items, cue.start)];
+    const captions = target.captions.filter((item) => item.id !== cue.id);
+    if (field !== 'remove') {
+      captions.push({ ...cue, start: cue.start - target.start, end: cue.end - target.start });
+      captions.sort((a, b) => a.start - b.start);
+    }
+    const actions = {
+      add: 'Add caption',
+      remove: 'Remove caption',
+      start: 'Caption start',
+      end: 'Caption end',
+      text: 'Edit caption',
+    };
+    const time = field === 'end' ? cue.end - 1 : cue.start;
+    record(
+      actions[field] + ' · ' + target.source.name,
+      () => ({
+        ...present,
+        position: field === 'text' || field === 'remove' ? position : time,
+        selected: target.id === current.id ? selected : [target.id],
+        clips: clips.map((clip) => (clip.id === target.id ? { ...clip, captions } : clip)),
+      }),
+      field === 'text' ? 'caption' : undefined,
+    );
+  }
+
   function changeMarker(label?: string) {
     const offset = position - current.start;
     const existing = current.markers.find((marker) => marker.position === offset);
@@ -258,6 +289,7 @@ export function EditingWorkspace() {
               ? {
                   ...item,
                   frames,
+                  captions: trimCaptions(item, frames),
                   markers: item.markers.filter((marker) => marker.position < frames),
                 }
               : item,
@@ -412,18 +444,62 @@ export function EditingWorkspace() {
                 playRange={() => play(range.start, range.end)}
               />
             </Stack>
-            <ClipProperties
-              index={index}
-              count={items.length}
-              current={current}
-              remaining={remaining}
-              trim={trim}
-              pause={() => setPlayback(undefined)}
-              earlier={step(-1)}
-              later={step(1)}
-              clips={selectedClips}
-              edit={edit}
-            />
+            <Stack className="cut-properties" gap="small">
+              <SegmentedControl
+                label="Inspector"
+                value={panel}
+                items={[
+                  { value: 'clip', label: 'Clip' },
+                  { value: 'captions', label: 'Captions' },
+                ]}
+                onValueChange={(value) => {
+                  setPlayback(undefined);
+                  setPanel(value);
+                }}
+              />
+              {panel === 'captions' ? (
+                <CaptionEditor
+                  cues={cut.captions}
+                  position={position}
+                  duration={duration}
+                  frameRate={frameRate}
+                  cuts={items.map((item) => item.start)}
+                  onFocus={() => setPlayback(undefined)}
+                  onSeek={seek}
+                  onAdd={(start, end) =>
+                    changeCaption(
+                      {
+                        id: 'cue-' + serial.current++,
+                        text: '',
+                        start,
+                        end,
+                      },
+                      'add',
+                    )
+                  }
+                  onChange={changeCaption}
+                  onRemove={(id) =>
+                    changeCaption(
+                      cut.captions.find((cue) => cue.id === id)!,
+                      'remove',
+                    )
+                  }
+                />
+              ) : (
+                <ClipProperties
+                  index={index}
+                  count={items.length}
+                  current={current}
+                  remaining={remaining}
+                  trim={trim}
+                  pause={() => setPlayback(undefined)}
+                  earlier={step(-1)}
+                  later={step(1)}
+                  clips={selectedClips}
+                  edit={edit}
+                />
+              )}
+            </Stack>
             <Stack className="cut-timeline" gap="small">
               <MultitrackTimeline
                 zoomable
@@ -506,7 +582,13 @@ const styles = `
     overflow: auto;
   }
   .cut-media { grid-area: media; }
-  .cut-layout > .s2g-property-inspector { grid-area: properties; }
+  .cut-properties { grid-area: properties; }
+  .cut-properties .s2g-caption-editor {
+    --s2g-caption-list-height: calc(3 * var(--s2g-control-height));
+  }
+  @container cut (width >= 40rem) {
+    .cut-properties:has(.s2g-caption-editor) { min-block-size: 32rem; }
+  }
   .cut-timeline { grid-area: timeline; }
   .cut-marker {
     display: flex;
@@ -591,7 +673,7 @@ const styles = `
 
   .cut-monitor strong {
     position: absolute;
-    inset: auto auto 6% 5%;
+    inset: 6% auto auto 5%;
     max-width: 84%;
     padding: 1.2% 3%;
     background: #132e3c;
@@ -601,6 +683,23 @@ const styles = `
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .cut-monitor > span {
+    position: absolute;
+    inset-block-end: 6%;
+    max-inline-size: 90%;
+    max-block-size: 62%;
+    overflow: auto;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    padding: 1% 2%;
+    background: rgb(0 0 0 / 88%);
+    color: white;
+    font-size: clamp(0.875rem, 4cqi, 1.75rem);
+    font-weight: var(--s2g-weight-medium);
+    line-height: var(--s2g-line-height-tight);
+    text-align: center;
   }
 
   .cut-thumbnail svg {

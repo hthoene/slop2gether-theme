@@ -5,6 +5,7 @@ import {
   TimecodeField,
   InspectorField,
   PropertyInspector,
+  type CaptionCue,
   type TimelineMarker,
   type TimelineTrack,
 } from '@slop2gether/react';
@@ -34,6 +35,7 @@ export type Clip = {
   source: (typeof sources)[number];
   frames: number;
   markers: TimelineMarker[];
+  captions: CaptionCue[];
   title: string;
   hold: number | 'all';
   monochrome: boolean;
@@ -46,6 +48,7 @@ export const initialClips: Clip[] = sources.map((source, index) => ({
   title: source.title,
   frames: 6 * frameRate,
   markers: [],
+  captions: [],
   monochrome: false,
   scale: '100',
   hold: 4 * frameRate,
@@ -61,7 +64,14 @@ export function sequence(clips: Clip[]) {
   const markers = items.flatMap((clip) =>
     clip.markers.map((marker) => ({ ...marker, position: clip.start + marker.position })),
   );
-  return { items, markers, duration, remaining: maxTimecode - duration };
+  const captions = items.flatMap((clip) =>
+    clip.captions.map((cue) => ({
+      ...cue,
+      start: clip.start + cue.start,
+      end: clip.start + cue.end,
+    })),
+  );
+  return { items, markers, captions, duration, remaining: maxTimecode - duration };
 }
 
 type Sequence = ReturnType<typeof sequence>;
@@ -71,12 +81,19 @@ export function titleFrames(clip: Clip) {
   return clip.hold === 'all' ? clip.frames : Math.min(clip.frames, clip.hold);
 }
 
+export function trimCaptions(clip: Clip, frames: number) {
+  return clip.captions
+    .filter((cue) => cue.start < frames)
+    .map((cue) => ({ ...cue, end: Math.min(cue.end, frames) }));
+}
+
 export function splitClip(clips: Clip[], index: number, offset: number, id: string) {
   const clip = clips[index];
   if (offset <= 0 || offset >= clip.frames) return;
   const first: Clip = {
     ...clip,
     frames: offset,
+    captions: trimCaptions(clip, offset),
     markers: clip.markers.filter((marker) => marker.position < offset),
     hold: clip.hold === 'all' ? clip.hold : Math.min(clip.hold, offset),
   };
@@ -84,6 +101,14 @@ export function splitClip(clips: Clip[], index: number, offset: number, id: stri
     ...clip,
     id,
     frames: clip.frames - offset,
+    captions: clip.captions
+      .filter((cue) => cue.end > offset)
+      .map((cue) => ({
+        ...cue,
+        id: cue.start < offset ? id + '-caption' : cue.id,
+        start: Math.max(0, cue.start - offset),
+        end: cue.end - offset,
+      })),
     markers: clip.markers
       .filter((marker) => marker.position >= offset)
       .map((marker) => ({ ...marker, position: marker.position - offset })),
@@ -124,7 +149,7 @@ function holdOptions(hold: Clip['hold']) {
 }
 
 export function tracks(
-  { items, remaining }: Sequence,
+  { items, remaining, captions }: Sequence,
   trim: Trim,
   reorder: TimelineTrack['reorder'],
 ): TimelineTrack[] {
@@ -148,12 +173,19 @@ export function tracks(
       : [];
   });
   return [
+    {
+      id: 'captions',
+      label: 'C1',
+      kind: 'captions',
+      clips: captions.map((cue) => ({ ...cue, label: cue.text.trim() || 'Empty caption' })),
+    },
     { id: 'titles', label: 'V2', kind: 'video', clips: titles },
     { id: 'art', label: 'V1', kind: 'video', clips: frames, reorder },
   ];
 }
 
 export function Monitor({ clip, elapsed }: { clip: Clip; elapsed: number }) {
+  const caption = clip.captions.find((cue) => cue.start <= elapsed && elapsed < cue.end);
   return (
     <div className="cut-monitor" role="group" aria-label={'Preview of ' + clip.source.name}>
       <div
@@ -164,6 +196,7 @@ export function Monitor({ clip, elapsed }: { clip: Clip; elapsed: number }) {
       >
         {clip.source.thumbnail}
       </div>
+      {caption?.text.trim() && <span dir="auto">{caption.text}</span>}
       {clip.title.trim() && elapsed < titleFrames(clip) && <strong>{clip.title}</strong>}
     </div>
   );

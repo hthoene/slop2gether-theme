@@ -182,6 +182,10 @@
     border-top: var(--line);
     box-shadow: inset -1px 0 var(--s2g-border);
 
+    &[data-track='captions'] {
+      --ink: var(--s2g-timeline-captions, var(--s2g-attention-text));
+    }
+
     &[data-track='audio'] {
       --ink: var(--s2g-timeline-audio, var(--s2g-success));
     }

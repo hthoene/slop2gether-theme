@@ -53,6 +53,13 @@ const initial: Snapshot = {
         markers: [{ id: 'title', label: 'Title clears', position: 4 * frameRate }],
       };
     }
+    if (index === 1 || index === 2) {
+      const text = index === 1 ? 'I carve away the sky first.' : 'Just one cut for the beak.';
+      return {
+        ...clip,
+        captions: [{ id: 'cue-' + index, start: frameRate, end: 4 * frameRate, text }],
+      };
+    }
     if (index === 3) {
       return { ...clip, markers: [{ id: 'portrait', label: 'Cut to Idris', position: 0 }] };
     }
@@ -81,7 +88,11 @@ export function useClipHistory(pause: () => void) {
     if (group.current?.kind === 'trim') finish();
   }
 
-  function record(label: string, change: (base: Snapshot) => Snapshot, kind?: 'trim' | 'title') {
+  function record(
+    label: string,
+    change: (base: Snapshot) => Snapshot,
+    kind?: 'trim' | 'title' | 'caption',
+  ) {
     pause();
     if (!kind || group.current?.kind !== kind) finish();
     if (kind) group.current ??= { kind, before: present, history };
@@ -92,6 +103,9 @@ export function useClipHistory(pause: () => void) {
       kind &&
       after.clips.every((clip, i) => {
         const original = before.clips[i];
+        if (kind === 'caption') {
+          return clip.captions.every((cue, j) => cue.text === original.captions[j].text);
+        }
         return clip.title === original.title && clip.frames === original.frames;
       })
     ) {
@@ -116,7 +130,9 @@ export function useClipHistory(pause: () => void) {
   function shortcut(event: KeyboardEvent<HTMLDivElement>) {
     if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return;
     const target = event.target as HTMLElement;
-    if (target.closest('input[type="search"], .s2g-timecode-field input, .cut-marker input'))
+    if (
+      target.closest('textarea, input[type="search"], .s2g-timecode-field input, .cut-marker input')
+    )
       return;
     const key = event.key.toLowerCase();
     if (key !== 'z' && !(event.ctrlKey && !event.shiftKey && key === 'y')) return;

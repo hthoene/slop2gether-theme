@@ -18,7 +18,7 @@ export type TimelineClip = {
 export type TimelineTrack = {
   id: string;
   label: string;
-  kind: 'audio' | 'video';
+  kind: 'audio' | 'video' | 'captions';
   clips: readonly TimelineClip[];
   reorder?: {
     selectedIds: readonly string[];
@@ -56,6 +56,7 @@ export type MultitrackTimelineProps = Omit<ControlProps<'div'>, 'children'> & {
       | 'length'
       | 'audio'
       | 'video'
+      | 'captions'
       | 'markers'
       | 'zoomIn'
       | 'zoomOut'
@@ -73,6 +74,7 @@ const defaults = {
   length: 'Selection',
   audio: 'Audio',
   video: 'Video',
+  captions: 'Captions',
   markers: 'Markers',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
@@ -262,6 +264,12 @@ function ClipEdge({
   );
 }
 
+const trackIcons = {
+  video: 'M3 5h12v14H3zM15 10l6-4v12l-6-4',
+  audio: 'M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4',
+  captions: 'M2 5h20v14H2zM5 11h4m2 0h8M5 15h8m2 0h4',
+};
+
 function Track({
   track,
   seek,
@@ -293,13 +301,7 @@ function Track({
     <div data-track={track.kind} role="group" aria-label={kind + ' ' + track.label}>
       <span data-name="" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path
-            d={
-              track.kind === 'video'
-                ? 'M3 5h12v14H3zM15 10l6-4v12l-6-4'
-                : 'M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4'
-            }
-          />
+          <path d={trackIcons[track.kind]} />
         </svg>
         <bdi>{track.label}</bdi>
       </span>

@@ -192,8 +192,10 @@ Supply a positive integer duration. Use whole seconds or pass integer frames wit
 `formatTime`. Keep position and all intervals within the duration, with start strictly before end.
 Use stable IDs and order each track's clips by time. Put overlapping clips on separate tracks.
 Use short track names and concise clip labels. A decorative, noninteractive `preview` such as
-a waveform can fill the space below the clip label. Translate readouts and track kinds with
-`labels`. Adjust `--s2g-timeline-video`, `--s2g-timeline-audio` and `--s2g-timeline-height`
+a waveform can fill the space below the clip label. Use `kind: 'captions'` for subtitles. Map each
+[CaptionEditor](caption-editor.md) cue to a clip with its text as the label.
+Translate readouts and track kinds with `labels`. Adjust `--s2g-timeline-video`,
+`--s2g-timeline-audio`, `--s2g-timeline-captions` and `--s2g-timeline-height`
 on the root for clip colors and minimum track height.
 
 ## Zoom and navigation
