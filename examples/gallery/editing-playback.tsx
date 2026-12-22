@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { AudioMixer, Notice } from '@slop2gether/react';
+import { AudioFade, AudioMixer, Notice, type AudioFadeValue } from '@slop2gether/react';
 import { frameRate, type sequence } from './editing-clips';
 import { channels, createRecordings, schedule } from './editing-soundtrack';
 
 export function usePlayback() {
   const [recordings] = useState(createRecordings);
   const [mix, setMix] = useState(channels);
+  const [fades, setFades] = useState<Record<string, AudioFadeValue>>({
+    A1: { fadeIn: 3 * frameRate, fadeOut: 6 * frameRate },
+    A2: { fadeIn: 0, fadeOut: 3 * frameRate },
+  });
   const [peaks, setPeaks] = useState<Record<string, number>>({});
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -51,7 +55,7 @@ export function usePlayback() {
     try {
       const audio = new AudioContext();
       context.current = audio;
-      output.current = schedule(audio, mix, recordings, cut, start, end);
+      output.current = schedule(audio, mix, recordings, fades, cut, start, end);
       void audio.resume().catch(() => {
         if (context.current !== audio) return;
         pause();
@@ -85,7 +89,7 @@ export function usePlayback() {
     }, 1000 / frameRate);
   }
 
-  const controls = (
+  const controls = (duration: number, position: number) => (
     <>
       {failed && (
         <Notice role="alert" variant="error" label="Audio unavailable">
@@ -96,6 +100,20 @@ export function usePlayback() {
         ref={mixer}
         tracks={mix}
         peaks={peaks}
+        renderTrackControls={({ id, label }) => (
+          <AudioFade
+            label={label}
+            aria-label={label + ' fades'}
+            duration={duration}
+            position={position}
+            value={fades[id]}
+            formatValue={(frames) => (frames / frameRate).toFixed(2) + ' s'}
+            onChange={(value) => {
+              setFades({ ...fades, [id]: value });
+              output.current?.setFade(id, value);
+            }}
+          />
+        )}
         onChange={(changed) => {
           const next = mix.map((track) => (track.id === changed.id ? changed : track));
           setMix(next);

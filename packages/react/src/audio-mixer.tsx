@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Meter } from './meter.js';
@@ -15,6 +15,7 @@ export type AudioMixerTrack = {
 export type AudioMixerProps = Omit<ControlProps<'div'>, 'children' | 'onChange' | 'role'> & {
   tracks: readonly AudioMixerTrack[];
   onChange: (track: AudioMixerTrack) => void;
+  renderTrackControls?: (track: AudioMixerTrack) => ReactNode;
   peaks: Readonly<Record<string, number | undefined>>;
   labels?: Partial<Record<'volume' | 'mute' | 'solo' | 'peak', string>>;
 };
@@ -42,9 +43,13 @@ function decibels(value: number) {
 function Channel({
   track,
   peak,
+  renderTrackControls,
   labels,
   onChange,
-}: Pick<AudioMixerProps, 'labels' | 'onChange'> & { track: AudioMixerTrack; peak: number }) {
+}: Pick<AudioMixerProps, 'renderTrackControls' | 'labels' | 'onChange'> & {
+  track: AudioMixerTrack;
+  peak: number;
+}) {
   const { mute = 'Mute', solo = 'Solo', volume = 'Volume', peak: level = 'Peak' } = labels ?? {};
   const name = (action: string) => action + ' ' + track.label;
   return (
@@ -82,12 +87,13 @@ function Channel({
         formatValue={() => decibels(peak)}
         aria-valuetext={decibels(peak)}
       />
+      {renderTrackControls && <div data-controls="">{renderTrackControls(track)}</div>}
     </div>
   );
 }
 
 export const AudioMixer = forwardRef<HTMLDivElement, AudioMixerProps>(function AudioMixer(
-  { tracks, peaks, labels, onChange, className, ...props },
+  { tracks, peaks, labels, renderTrackControls, onChange, className, ...props },
   ref,
 ) {
   return (
@@ -102,6 +108,7 @@ export const AudioMixer = forwardRef<HTMLDivElement, AudioMixerProps>(function A
         <Channel
           key={track.id}
           track={track}
+          renderTrackControls={renderTrackControls}
           peak={peaks[track.id] ?? -Infinity}
           labels={labels}
           onChange={onChange}

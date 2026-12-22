@@ -1,4 +1,10 @@
-import { audioMixerGains, type AudioMixerTrack, type TimelineTrack } from '@slop2gether/react';
+import {
+  audioMixerGains,
+  fitAudioFade,
+  type AudioFadeValue,
+  type AudioMixerTrack,
+  type TimelineTrack,
+} from '@slop2gether/react';
 import { frameRate, sources, type sequence } from './editing-clips';
 
 const parts = [
@@ -83,25 +89,55 @@ export function audioTracks({ items }: Cut, recordings: Recordings): TimelineTra
   }));
 }
 
+function applyFade(
+  gain: AudioParam,
+  value: AudioFadeValue,
+  duration: number,
+  start: number,
+  origin: number,
+  now: number,
+) {
+  const { fadeIn, fadeOut } = fitAudioFade(value, duration);
+  const time = Math.max(origin, now);
+  const frame = start + (time - origin) * frameRate;
+  const at = (point: number) => origin + (point - start) / frameRate;
+  const out = duration - fadeOut;
+  const level = Math.min(
+    1,
+    fadeIn ? frame / fadeIn : 1,
+    fadeOut ? (duration - frame) / fadeOut : 1,
+  );
+  gain.cancelScheduledValues(time);
+  gain.setValueAtTime(Math.max(0, level), time);
+  if (frame < fadeIn) gain.linearRampToValueAtTime(1, at(fadeIn));
+  if (fadeOut && frame < duration) {
+    if (frame < out && out > fadeIn) gain.setValueAtTime(1, at(out));
+    gain.linearRampToValueAtTime(0, at(duration));
+  }
+}
+
 export function schedule(
   context: AudioContext,
   mix: AudioMixerTrack[],
   recordings: Recordings,
-  { items }: Cut,
+  fades: Record<string, AudioFadeValue>,
+  { items, duration }: Cut,
   start: number,
   end: number,
 ) {
   const levels = audioMixerGains(mix);
+  const origin = context.currentTime + 0.02;
   const outputs = mix.map(({ id }) => {
     const gain = context.createGain();
     gain.gain.value = levels[id];
+    const fade = context.createGain();
+    applyFade(fade.gain, fades[id], duration, start, origin, origin);
     const meter = context.createAnalyser();
     meter.fftSize = 4096;
-    gain.connect(meter).connect(context.destination);
-    return { id, gain, meter, samples: new Float32Array(meter.fftSize) };
+    gain.connect(fade).connect(meter).connect(context.destination);
+    return { id, gain, fade, meter, samples: new Float32Array(meter.fftSize) };
   });
   const buffers = new Map<string, AudioBuffer>();
-  const origin = context.currentTime + 0.02;
   for (const clip of items) {
     const first = Math.max(start, clip.start);
     const last = Math.min(end, clip.end);
@@ -130,6 +166,10 @@ export function schedule(
 
   return {
     frame: () => start + Math.floor(Math.max(0, context.currentTime - origin) * frameRate),
+    setFade(id: string, value: AudioFadeValue) {
+      const output = outputs.find((track) => track.id === id);
+      if (output) applyFade(output.fade.gain, value, duration, start, origin, context.currentTime);
+    },
     adjust(next: AudioMixerTrack[]) {
       const levels = audioMixerGains(next);
       for (const { id, gain } of outputs) {

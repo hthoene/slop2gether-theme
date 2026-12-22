@@ -1,0 +1,6 @@
+{
+  "name": "AudioFade",
+  "useWhen": "Set fade-in and fade-out times and see the volume curve across a recording or sequence.",
+  "selector": ".s2g-audio-fade",
+  "spec": "audio-fade.md"
+}
