@@ -1,5 +1,6 @@
 import { originalCrop, photoCropRect, type PhotoCropValue } from '@slop2gether/react';
 import { photoCropStyles } from '@slop2gether/theme/components/photo-crop.mjs';
+import { downloadCrop } from './photo-export';
 import { photoFilter } from './photo-tools';
 
 export const photos = [
@@ -62,6 +63,15 @@ export function isEdited({ values, crop }: Edit) {
     crop.ratio !== 0 ||
     crop.zoom !== 100
   );
+}
+
+declare const cropPhotos: Record<string, string>;
+
+export async function downloadProof({ src, title }: Photo, { crop, values }: Edit) {
+  const image = new Image();
+  image.src = typeof cropPhotos === 'undefined' ? src : (cropPhotos[src] ?? src);
+  await image.decode();
+  downloadCrop(image, crop, title.toLowerCase().replaceAll(' ', '-') + '.png', values);
 }
 
 export function Proof({ photo, edit }: { photo: Photo; edit: Edit }) {

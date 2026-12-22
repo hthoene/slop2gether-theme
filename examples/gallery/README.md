@@ -60,11 +60,13 @@ Open `#example-mobile-photo-editor` and choose a frame in **Lunar proofs**. Adju
 contrast or color. In **Crop**, rotate the photo, choose a ratio and zoom in. Drag the image
 or use the sliders to position it. **Reset** affects only the crop and rotation or the
 selected adjustment. **Compare** shows the original beside the combined edit. Choose **Edit**
-to return to the same tool. The library and filmstrip show each edit until reset or reload.
+to return to the same tool. **Save PNG** downloads the edited crop at source resolution
+in either view. The original stays unchanged. The library and filmstrip show each edit until
+reset or reload.
 
-Copy [MobilePhotoEditor](mobile-photo-editor.tsx), [lunar-proofs](lunar-proofs.tsx) and
-[photo-tools](photo-tools.tsx) into your themed React app. Serve [earthrise](earthrise/)
-and [apollo](apollo/) beside the page.
+Copy [MobilePhotoEditor](mobile-photo-editor.tsx), [lunar-proofs](lunar-proofs.tsx),
+[photo-tools](photo-tools.tsx) and [photo-export](photo-export.ts) into your themed React app.
+Serve [earthrise](earthrise/) and [apollo](apollo/) beside the page.
 The Apollo 8 photographs are credited above. NASA supplied the Apollo 11 photographs of
 [Aldrin](https://science.nasa.gov/resource/apollo-11-mission-image-astronaut-edwin-aldrin/),
 [the bootprint](https://science.nasa.gov/resource/apollo-11-bootprint/),

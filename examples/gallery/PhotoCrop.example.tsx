@@ -1,36 +1,12 @@
 import { useState } from 'react';
-import {
-  Button,
-  PhotoCrop,
-  photoCropRect,
-  originalCrop,
-  type PhotoCropValue,
-} from '@slop2gether/react';
+import { Button, PhotoCrop, originalCrop, type PhotoCropValue } from '@slop2gether/react';
 import type { Example } from './gallery';
+import { downloadCrop } from './photo-export';
 
-declare const cropPhoto: string;
+declare const cropPhotos: Record<string, string>;
 
 const width = 1041;
 const height = 1000;
-
-function downloadCover(image: HTMLImageElement, crop: PhotoCropValue) {
-  const rect = photoCropRect(width, height, crop);
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(rect.width);
-  canvas.height = Math.round(rect.height);
-  const context = canvas.getContext('2d')!;
-  context.scale(canvas.width / rect.width, canvas.height / rect.height);
-  context.translate(
-    rect.maxX / 2 - rect.x + rect.width / 2,
-    rect.maxY / 2 - rect.y + rect.height / 2,
-  );
-  context.rotate((crop.rotation * Math.PI) / 180);
-  context.drawImage(image, -width / 2, -height / 2);
-  const link = document.createElement('a');
-  link.href = canvas.toDataURL();
-  link.download = 'lunar-journal.png';
-  link.click();
-}
 
 const coverCrop: PhotoCropValue = {
   ...originalCrop,
@@ -67,13 +43,13 @@ function CoverEditor() {
         <Button
           disabled={!image}
           variant="primary"
-          onClick={() => image && downloadCover(image, crop)}
+          onClick={() => image && downloadCrop(image, crop, 'lunar-journal.png')}
         >
           Save PNG
         </Button>
       </div>
       <PhotoCrop
-        src={cropPhoto}
+        src={cropPhotos['earthrise/apollo8.jpg']}
         alt="Earth above the lunar horizon, photographed by the Apollo 8 crew"
         width={width}
         height={height}

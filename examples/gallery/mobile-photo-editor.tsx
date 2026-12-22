@@ -7,7 +7,15 @@ import {
   PhotoCrop,
   SegmentedControl,
 } from '@slop2gether/react';
-import { isEdited, neutral, photos, Proof, type Edit, type Photo } from './lunar-proofs';
+import {
+  downloadProof,
+  isEdited,
+  neutral,
+  photos,
+  Proof,
+  type Edit,
+  type Photo,
+} from './lunar-proofs';
 import { photoFilter, proofTools } from './photo-tools';
 
 const editorStyles = `
@@ -28,17 +36,22 @@ const editorStyles = `
     }
   }
 
-  @container (width < 15rem) {
+  .lunar-editor .s2g-mobile-app-bar-actions {
+    max-inline-size: 100%;
+  }
+
+  @container (width < 21rem) {
     .lunar-editor .s2g-mobile-app-bar {
       flex-wrap: wrap;
     }
 
     .lunar-editor .s2g-mobile-app-bar-actions {
       flex-basis: 100%;
-      max-inline-size: 100%;
       justify-content: center;
     }
+  }
 
+  @container (width < 15rem) {
     .lunar-editor .s2g-crop-ranges .s2g-slider > :is(input, [data-marks]) {
       grid-area: 2 / 1 / 3 / -1;
     }
@@ -269,9 +282,14 @@ export function MobilePhotoEditor() {
         back={library ? undefined : { label: 'Photo library', onClick: () => setView('library') }}
         actions={
           !library && (
-            <Button ref={toggle} onClick={() => setView(compare ? 'edit' : 'compare')}>
-              <span>{compare ? 'Edit' : 'Compare'}</span>
-            </Button>
+            <>
+              <Button ref={toggle} onClick={() => setView(compare ? 'edit' : 'compare')}>
+                <span>{compare ? 'Edit' : 'Compare'}</span>
+              </Button>
+              <Button onClick={() => downloadProof(photo, edit)}>
+                <span>Save PNG</span>
+              </Button>
+            </>
           )
         }
       />
