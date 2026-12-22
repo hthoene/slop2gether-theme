@@ -1,0 +1,6 @@
+{
+  "name": "LayerList",
+  "useWhen": "Select artwork layers by thumbnail, group or ungroup them, toggle visibility and locks, and change the stacking order in a graphics editor.",
+  "selector": ".s2g-layer-list",
+  "spec": "layer-list.md"
+}

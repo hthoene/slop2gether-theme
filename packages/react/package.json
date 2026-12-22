@@ -31,6 +31,8 @@
     "./filter-disclosure": null,
     "./field-actions": null,
     "./range-actions": null,
+    "./layer-icon": null,
+    "./layer-stack": null,
     "./*": {
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js"
