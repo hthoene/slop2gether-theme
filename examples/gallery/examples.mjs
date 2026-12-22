@@ -91,6 +91,7 @@ if (import.meta.main) {
     'List and detail': 'list-detail.tsx',
     'Magazine feature': 'magazine-feature.tsx',
     'Metrics dashboard': 'metrics-dashboard.tsx',
+    'Mobile inbox': ['mobile-inbox.tsx', 'cinema-mail.tsx'],
     'Multi-step form': 'multi-step-form.tsx',
     'Notification inbox': 'notification-inbox.tsx',
     'Page not found': 'page-not-found.tsx',
