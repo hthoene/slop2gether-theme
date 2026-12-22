@@ -74,6 +74,7 @@ track. Use [RangeSlider](range-slider.md) for a pair of limits without media.
   const duration = Number(head.max);
   function update() {
     const values = [head, lower, upper].map((input) => input.valueAsNumber);
+    const [bell, setBell] = useState(5);
     const [position, start, end] = values;
     lower.max = end - 1;
     upper.min = start + 1;
@@ -125,6 +126,7 @@ import { useState } from 'react';
 import { MultitrackTimeline } from '@slop2gether/react/multitrack-timeline';
 
 export function PierCut() {
+  const [bell, setBell] = useState(5);
   const [position, setPosition] = useState(3);
   const [selection, setSelection] = useState({ start: 2, end: 6 });
   return (
@@ -146,7 +148,15 @@ export function PierCut() {
           id: 'sound',
           label: 'A1',
           kind: 'audio',
-          clips: [{ id: 'bell', label: 'Bell', start: 2, end: 8 }],
+          clips: [
+            {
+              id: 'bell',
+              label: 'Bell',
+              start: 2,
+              end: 2 + bell,
+              trim: { label: 'Bell duration', maxDuration: 6, onDurationChange: setBell },
+            },
+          ],
         },
       ]}
     />
@@ -161,3 +171,22 @@ Use short track names and concise clip labels. A decorative, noninteractive `pre
 a waveform can fill the space below the clip label. Translate readouts and track kinds with
 `labels`. Adjust `--s2g-timeline-video`, `--s2g-timeline-audio` and `--s2g-timeline-height`
 on the root for clip colors and minimum track height.
+
+## Clip duration
+
+Add `trim` only to editable clips. Its right edge is a slider with a translated `label`.
+Drag horizontally with a mouse or touch, or tab to the edge and use the arrows for single
+steps. Home selects one unit and End selects the inclusive integer `maxDuration`.
+`onDurationChange` receives the new length, measured from the clip start. It fires during
+the drag. Use integer frames for frame accuracy and offer a [TimecodeField](timecode-field.md)
+with `minFrame={1}` for precise entry, especially when adjacent edges are close together.
+
+For a fixed track, limit the length to the next start or the sequence end. For a ripple edit,
+recalculate later starts, linked overlays and sequence duration in the same update. Keep the
+playhead and In/Out marks in bounds. Unmarked clips keep their usual seek behavior.
+
+For plain HTML, place a focusable `span[data-trim]` immediately after the clip at its end
+percentage. Give it slider semantics, a name, minimum, maximum, current length and formatted
+value text. Follow it with an aria-hidden `span[data-duration]` showing that text near the edge.
+Capture the pointer on press and convert horizontal displacement to units using the original
+track width and duration. Apply the same limits and keyboard steps as above.

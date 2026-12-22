@@ -1,4 +1,4 @@
-import { forwardRef, type ReactNode } from 'react';
+import { forwardRef, Fragment, useRef, type ReactNode } from 'react';
 import { classes, type ControlProps } from './control.js';
 
 export type TimelineClip = {
@@ -7,6 +7,11 @@ export type TimelineClip = {
   start: number;
   end: number;
   preview?: ReactNode;
+  trim?: {
+    label: string;
+    maxDuration: number;
+    onDurationChange: (duration: number) => void;
+  };
 };
 
 export type TimelineTrack = {
@@ -39,6 +44,85 @@ const defaults = {
   video: 'Video',
 };
 
+function ClipEdge({
+  trim,
+  length,
+  time,
+  end,
+  duration,
+}: {
+  trim: NonNullable<TimelineClip['trim']>;
+  length: number;
+  time: string;
+  end: number;
+  duration: number;
+}) {
+  const drag = useRef<{ x: number; length: number; units: number } | null>(null);
+  const { maxDuration, onDurationChange } = trim;
+  const left = (100 * end) / duration + '%';
+
+  function change(value: number) {
+    const next = Math.max(1, Math.min(maxDuration, value));
+    if (next !== length) onDurationChange(next);
+  }
+
+  return (
+    <>
+      <span
+        data-trim=""
+        role="slider"
+        tabIndex={0}
+        aria-label={trim.label}
+        aria-valuemin={1}
+        aria-valuemax={maxDuration}
+        aria-valuenow={length}
+        aria-valuetext={time}
+        style={{ left }}
+        onKeyDown={(event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return;
+          const values: Record<string, number> = {
+            ArrowLeft: length - 1,
+            ArrowDown: length - 1,
+            ArrowRight: length + 1,
+            ArrowUp: length + 1,
+            Home: 1,
+            End: maxDuration,
+          };
+          if (!Object.hasOwn(values, event.key)) return;
+          event.preventDefault();
+          change(values[event.key]);
+        }}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          const edge = event.currentTarget;
+          edge.setPointerCapture(event.pointerId);
+          // Keep the original time scale while the sequence changes underneath the pointer.
+          drag.current = {
+            x: event.clientX,
+            length,
+            units: duration / edge.parentElement!.getBoundingClientRect().width,
+          };
+        }}
+        onPointerMove={(event) => {
+          if (!drag.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+          const start = drag.current;
+          change(start.length + Math.round((event.clientX - start.x) * start.units));
+        }}
+        onLostPointerCapture={() => {
+          drag.current = null;
+        }}
+      />
+      <span
+        data-duration=""
+        aria-hidden="true"
+        style={{ left: `clamp(0%, ${left} - 4em, 100% - 8em)` }}
+      >
+        {time}
+      </span>
+    </>
+  );
+}
+
 function Track({
   track,
   duration,
@@ -64,25 +148,35 @@ function Track({
         </svg>
         <bdi>{track.label}</bdi>
       </span>
-      {track.clips.map(({ id, label, start, end, preview }) => (
-        <span
-          key={id}
-          data-clip=""
-          style={{
-            left: (100 * start) / duration + '%',
-            width: (100 * (end - start)) / duration + '%',
-          }}
-        >
-          <bdi>{label}</bdi>
-          <span data-time>
-            {formatTime(start)} – {formatTime(end)}
-          </span>
-          {preview && (
-            <span data-preview="" aria-hidden="true">
-              {preview}
+      {track.clips.map(({ id, label, start, end, preview, trim }) => (
+        <Fragment key={id}>
+          <span
+            data-clip=""
+            style={{
+              left: (100 * start) / duration + '%',
+              width: (100 * (end - start)) / duration + '%',
+            }}
+          >
+            <bdi>{label}</bdi>
+            <span data-time>
+              {formatTime(start)} – {formatTime(end)}
             </span>
+            {preview && (
+              <span data-preview="" aria-hidden="true">
+                {preview}
+              </span>
+            )}
+          </span>
+          {trim && (
+            <ClipEdge
+              trim={trim}
+              length={end - start}
+              time={formatTime(end - start)}
+              end={end}
+              duration={duration}
+            />
           )}
-        </span>
+        </Fragment>
       ))}
     </div>
   );
@@ -174,7 +268,8 @@ export const MultitrackTimeline = forwardRef<HTMLDivElement, MultitrackTimelineP
     const { start, end } = selection;
     const controls = { duration, position, selection, onPositionChange, onSelectionChange };
     const names = { ...defaults, ...labels };
-    const interval = Math.ceil(duration / 8);
+    const divisions = Math.min(duration, 8);
+    const interval = duration / divisions;
     const times = { position, start, end, length: end - start };
     const scale: ControlProps<'div'>['style'] = {
       '--s2g-timeline-position': position / duration,
@@ -202,9 +297,9 @@ export const MultitrackTimeline = forwardRef<HTMLDivElement, MultitrackTimelineP
         </dl>
         <div data-scale="" dir="ltr" style={scale}>
           <div data-ruler="" aria-hidden="true">
-            {Array.from({ length: Math.floor(duration / interval) }, (_, i) => (
+            {Array.from({ length: divisions }, (_, i) => (
               <span key={i} style={{ left: (100 * i * interval) / duration + '%' }}>
-                {formatTime(i * interval)}
+                {formatTime(Math.round(i * interval))}
               </span>
             ))}
             <span style={{ left: '100%' }}>{formatTime(duration)}</span>

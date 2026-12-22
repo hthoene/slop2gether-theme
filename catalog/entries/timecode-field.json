@@ -1,6 +1,6 @@
 {
   "name": "TimecodeField",
-  "useWhen": "Jump to a video frame by timecode or step through a cut one frame at a time.",
+  "useWhen": "Set a clip duration, jump to a timecode or step through a video one frame at a time.",
   "selector": ".s2g-timecode-field",
   "spec": "timecode-field.md"
 }

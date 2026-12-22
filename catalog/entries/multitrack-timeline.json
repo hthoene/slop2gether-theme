@@ -1,6 +1,6 @@
 {
   "name": "MultitrackTimeline",
-  "useWhen": "Line up audio and video clips, move the playhead and select a time range across tracks.",
+  "useWhen": "Trim audio or video clips, move the playhead and select a time range across tracks.",
   "selector": ".s2g-multitrack-timeline",
   "spec": "multitrack-timeline.md"
 }

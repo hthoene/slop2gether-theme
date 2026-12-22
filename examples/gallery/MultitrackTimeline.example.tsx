@@ -17,15 +17,6 @@ function waveform(beats: number, decay: number) {
 
 const tracks: TimelineTrack[] = [
   {
-    id: 'details',
-    label: 'V2',
-    kind: 'video',
-    clips: [
-      { id: 'lamp', label: 'Lamp', start: 4, end: 10 },
-      { id: 'rope', label: 'Rope', start: 16, end: 22 },
-    ],
-  },
-  {
     id: 'wide',
     label: 'V1',
     kind: 'video',
@@ -56,6 +47,29 @@ const tracks: TimelineTrack[] = [
 ];
 
 function FerryEdit() {
+  const [lamp, setLamp] = useState(6);
+  const [rope, setRope] = useState(6);
+  const details: TimelineTrack = {
+    id: 'details',
+    label: 'V2',
+    kind: 'video',
+    clips: [
+      {
+        id: 'lamp',
+        label: 'Lamp',
+        start: 4,
+        end: 4 + lamp,
+        trim: { label: 'Lamp duration', maxDuration: 12, onDurationChange: setLamp },
+      },
+      {
+        id: 'rope',
+        label: 'Rope',
+        start: 16,
+        end: 16 + rope,
+        trim: { label: 'Rope duration', maxDuration: 8, onDurationChange: setRope },
+      },
+    ],
+  };
   const [position, setPosition] = useState(11);
   const [selection, setSelection] = useState({ start: 6, end: 16 });
   return (
@@ -63,7 +77,7 @@ function FerryEdit() {
       <strong>Night ferry · Sound edit</strong>
       <MultitrackTimeline
         label="Night ferry"
-        tracks={tracks}
+        tracks={[details, ...tracks]}
         duration={24}
         position={position}
         selection={selection}
@@ -71,8 +85,8 @@ function FerryEdit() {
         onSelectionChange={setSelection}
       />
       <span>
-        Drag across the tracks to scrub. Adjust the handles below or press I and O with the playhead
-        focused.
+        Drag the right edge of Lamp or Rope, or focus it and use the arrow keys. Scrub across the
+        tracks and press I or O on the playhead to mark the range.
       </span>
     </Stack>
   );
