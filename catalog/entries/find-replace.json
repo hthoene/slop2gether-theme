@@ -1,0 +1,6 @@
+{
+  "name": "FindReplace",
+  "useWhen": "Find text in the open document, step through matches and replace the current match or all matches.",
+  "selector": ".s2g-find-replace",
+  "spec": "find-replace.md"
+}

@@ -1,0 +1,72 @@
+@import './search-field.css';
+@import './icon-button.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-find-replace {
+  --s2g-find-replace-gap: var(--s2g-space-2);
+  --s2g-find-replace-padding: var(--s2g-space-3);
+
+  container-type: inline-size;
+  min-inline-size: 0;
+  padding: var(--s2g-find-replace-padding);
+  background: var(--s2g-surface);
+
+  & > .s2g-find-replace-fields {
+    display: grid;
+    grid-template-columns: fit-content(22%) minmax(0, 1fr) fit-content(42%);
+    align-items: center;
+    gap: var(--s2g-find-replace-gap);
+    overflow-wrap: anywhere;
+
+    & > label {
+      font-weight: var(--s2g-weight-medium);
+    }
+
+    & > div:not(.s2g-search-field) {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: var(--s2g-find-replace-gap);
+      min-inline-size: 0;
+    }
+
+    & [role='status'] {
+      flex: 1;
+      color: var(--s2g-text-secondary);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    @container (width < 34rem) {
+      grid-template-columns: minmax(0, 1fr) fit-content(50%);
+
+      & > label {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @container (width < 27rem) {
+      grid-template-columns: minmax(0, 1fr);
+
+      & > div:last-child > .s2g-button {
+        flex: 1 0 auto;
+      }
+
+      & [role='status'] {
+        text-align: start;
+      }
+    }
+
+    @container (width < 12rem) {
+      & [role='status'] {
+        flex-basis: 100%;
+        min-block-size: 1lh;
+        text-align: center;
+      }
+
+      & > div:has([role='status']) {
+        justify-content: center;
+      }
+    }
+  }
+}
