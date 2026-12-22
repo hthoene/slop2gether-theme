@@ -1,0 +1,67 @@
+@import './icon-button.css';
+@import './textarea.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-message-revision {
+  display: grid;
+  justify-items: end;
+  gap: var(--s2g-space-1);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  & > .s2g-revision-text {
+    box-sizing: border-box;
+    max-inline-size: min(86%, 60ch);
+    padding: var(--s2g-space-2) var(--s2g-space-3);
+    border-radius: var(--s2g-radius-md);
+    background: var(--s2g-accent);
+    color: var(--s2g-on-accent);
+    white-space: pre-wrap;
+  }
+
+  & .s2g-revision-tools,
+  & .s2g-revision-versions,
+  & > .s2g-revision-editor > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s2g-space-2);
+  }
+
+  & .s2g-revision-versions {
+    gap: 0;
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+
+    &:dir(rtl) svg {
+      transform: scaleX(-1);
+    }
+  }
+
+  & .s2g-revision-tools .s2g-icon-button {
+    border-color: transparent;
+    color: var(--s2g-text-secondary);
+
+    &:not(:hover, :active) {
+      background: transparent;
+    }
+  }
+
+  & > .s2g-revision-editor {
+    display: grid;
+    gap: var(--s2g-space-2);
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 60ch;
+
+    & > .s2g-textarea {
+      inline-size: 100%;
+      resize: none;
+    }
+
+    & > small {
+      color: var(--s2g-text-secondary);
+      font-size: var(--s2g-font-size-sm);
+    }
+  }
+}

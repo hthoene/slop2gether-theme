@@ -12,6 +12,10 @@
     align-items: end;
     gap: var(--s2g-space-2);
     scroll-margin-block: var(--s2g-space-2);
+
+    &[data-text-only] {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
   }
 
   & .s2g-icon-button {
