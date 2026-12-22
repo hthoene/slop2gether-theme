@@ -1,6 +1,7 @@
 import {
   Fragment,
   forwardRef,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -12,6 +13,7 @@ import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { Divider } from './divider.js';
 import { KeyboardShortcut, type KeyboardShortcutProps } from './keyboard-shortcut.js';
+import { MenuBarTabIndex } from './menu-bar-context.js';
 import { shortcutSteps, type Shortcut } from './shortcut-hint.js';
 import { matchLabel } from './typeahead.js';
 
@@ -53,7 +55,8 @@ function placeMenu(button: HTMLButtonElement, menu: HTMLDivElement) {
   const anchor = button.getBoundingClientRect();
   const style = getComputedStyle(menu);
   const gap = parseFloat(style.paddingTop);
-  const end = style.direction === 'rtl' ? anchor.left : anchor.right - menu.offsetWidth;
+  const alignLeft = (style.direction === 'rtl') !== (button.role === 'menuitem');
+  const left = alignLeft ? anchor.left : anchor.right - menu.offsetWidth;
   const above = Math.max(0, anchor.top - 2 * gap);
   const below = Math.max(0, viewport.clientHeight - anchor.bottom - 2 * gap);
   const height = menu.scrollHeight + menu.offsetHeight - menu.clientHeight;
@@ -62,7 +65,7 @@ function placeMenu(button: HTMLButtonElement, menu: HTMLDivElement) {
   menu.style.maxHeight = (flip ? above : below) + 'px';
   menu.style.top = (flip ? anchor.top - gap - menu.offsetHeight : anchor.bottom + gap) + 'px';
   menu.style.left =
-    Math.max(gap, Math.min(end, viewport.clientWidth - menu.offsetWidth - gap)) + 'px';
+    Math.max(gap, Math.min(left, viewport.clientWidth - menu.offsetWidth - gap)) + 'px';
 }
 
 function trackMenu(trigger: HTMLButtonElement, panel: HTMLDivElement) {
@@ -239,10 +242,19 @@ type MenuTriggerProps = Pick<ActionMenuProps, 'label' | 'iconOnly' | 'disabled'>
 
 function MenuTrigger({ id, label, iconOnly, disabled, controls }: MenuTriggerProps) {
   const { button, open, close, show } = controls;
+  const tabIndex = useContext(MenuBarTabIndex);
+  const inBar = tabIndex !== undefined;
   return (
     <Button
       id={id}
       ref={button}
+      role={inBar ? 'menuitem' : undefined}
+      tabIndex={tabIndex}
+      onPointerEnter={(event) => {
+        if (!inBar || open || event.pointerType !== 'mouse') return;
+        const bar = event.currentTarget.closest('[role="menubar"]');
+        if (bar?.querySelector(':popover-open')) show();
+      }}
       disabled={disabled}
       aria-disabled={controls.locked && !disabled ? true : undefined}
       aria-label={iconOnly ? label : undefined}
@@ -262,9 +274,11 @@ function MenuTrigger({ id, label, iconOnly, disabled, controls }: MenuTriggerPro
       }}
     >
       {!iconOnly && label}
-      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
-        <path d="m4 6 4 4 4-4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      {!inBar && (
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+          <path d="m4 6 4 4 4-4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
     </Button>
   );
 }

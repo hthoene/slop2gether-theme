@@ -1,0 +1,6 @@
+{
+  "name": "MenuBar",
+  "useWhen": "Browse desktop application menus, switch between groups of commands and discover submenus and shortcuts.",
+  "selector": ".s2g-menu-bar",
+  "spec": "menu-bar.md"
+}
