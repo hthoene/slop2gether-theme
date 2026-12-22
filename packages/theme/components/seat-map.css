@@ -103,6 +103,20 @@
     }
   }
 
+  & button > span:has(small) {
+    position: relative;
+    padding-block-start: 0.875em;
+    min-block-size: 2.5em;
+    box-sizing: border-box;
+
+    & small {
+      position: absolute;
+      inset-block-start: 0.15em;
+      font-size: 0.75em;
+      line-height: 1;
+    }
+  }
+
   & [aria-pressed='true'] > span,
   & [data-selected] {
     background: var(--s2g-accent);

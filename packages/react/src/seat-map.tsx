@@ -5,7 +5,12 @@ export type SeatMapRow = {
   label: string;
   price: string;
   aisleBefore?: boolean;
-  seats: readonly { id: string; label: string; unavailable?: boolean }[];
+  seats: readonly {
+    id: string;
+    label: string;
+    unavailable?: boolean;
+    kind?: 'wheelchair' | 'companion';
+  }[];
 };
 
 export type SeatMapProps = Omit<ControlProps<'div'>, 'children' | 'role'> & {
@@ -14,10 +19,13 @@ export type SeatMapProps = Omit<ControlProps<'div'>, 'children' | 'role'> & {
   rows: readonly SeatMapRow[];
   value: readonly string[];
   onValueChange: (ids: string[]) => void;
-  labels?: typeof states;
+  labels?: typeof states & Partial<typeof kinds>;
 };
 
 const states = { available: 'Available', selected: 'Selected', unavailable: 'Taken' };
+
+const kinds = { wheelchair: 'Wheelchair space', companion: 'Companion seat' };
+const markers = { wheelchair: 'W', companion: 'C' };
 
 function move(event: KeyboardEvent<HTMLButtonElement>, row: number, column: number) {
   const button = event.currentTarget;
@@ -54,7 +62,13 @@ function move(event: KeyboardEvent<HTMLButtonElement>, row: number, column: numb
   if (buttons) buttons[Math.min(column, buttons.length - 1)]?.focus();
 }
 
-function Legend(labels: typeof states) {
+function Legend({
+  labels,
+  seats,
+}: {
+  labels: typeof states & typeof kinds;
+  seats: SeatMapRow['seats'];
+}) {
   return (
     <div data-legend="">
       <span>
@@ -69,6 +83,14 @@ function Legend(labels: typeof states) {
         <i data-unavailable="" />
         {labels.unavailable}
       </span>
+      {(['wheelchair', 'companion'] as const).map((kind) =>
+        seats.some((seat) => seat.kind === kind) ? (
+          <span key={kind}>
+            <strong>{markers[kind]}</strong>
+            {labels[kind]}
+          </span>
+        ) : null,
+      )}
     </div>
   );
 }
@@ -81,6 +103,7 @@ export const SeatMap = forwardRef<HTMLDivElement, SeatMapProps>(function SeatMap
   const populated = rows.filter((row) => row.seats.length);
   const seats = populated.flatMap((row) => row.seats);
   if (!seats.length) return null;
+  const names = { ...kinds, ...labels };
   const current = seats.find((seat) => seat.id === active) ?? seats[0];
   const available = new Set(seats.filter((seat) => !seat.unavailable).map((seat) => seat.id));
   const selected = new Set(value.filter((id) => available.has(id)));
@@ -101,7 +124,9 @@ export const SeatMap = forwardRef<HTMLDivElement, SeatMapProps>(function SeatMap
               <div role="gridcell" key={seat.id}>
                 <button
                   type="button"
-                  aria-label={[row.label, seat.label, row.price].join(', ')}
+                  aria-label={[row.label, seat.label, seat.kind && names[seat.kind], row.price]
+                    .filter(Boolean)
+                    .join(', ')}
                   aria-disabled={seat.unavailable}
                   aria-pressed={selected.has(seat.id)}
                   tabIndex={seat === current ? 0 : -1}
@@ -109,7 +134,10 @@ export const SeatMap = forwardRef<HTMLDivElement, SeatMapProps>(function SeatMap
                   onKeyDown={(event) => move(event, y, x)}
                   onClick={() => !seat.unavailable && toggle(seat.id)}
                 >
-                  <span>{seat.label}</span>
+                  <span>
+                    {seat.kind && <small aria-hidden="true">{markers[seat.kind]}</small>}
+                    {seat.label}
+                  </span>
                 </button>
               </div>
             ))}
@@ -117,7 +145,7 @@ export const SeatMap = forwardRef<HTMLDivElement, SeatMapProps>(function SeatMap
           </div>
         ))}
       </div>
-      <Legend {...labels} />
+      <Legend labels={names} seats={seats} />
     </div>
   );
 });
