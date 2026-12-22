@@ -10,7 +10,8 @@ import { Idris, Ruth } from './canal-portraits';
 import { Kingfisher } from './kingfisher';
 import { NorthPoint } from './north-point';
 
-export const seconds = 6;
+export const frameRate = 24;
+export const clipFrames = 6 * frameRate;
 export const sources = [
   { id: 'Point', thumbnail: <NorthPoint ink="both" />, title: 'Ink on Water' },
   { id: 'Ruth', thumbnail: <Ruth />, title: 'Ruth Dale · Woodcuts' },
@@ -30,20 +31,20 @@ export const sources = [
 }));
 
 export type Clip = (typeof sources)[number];
-export const duration = seconds * sources.length;
+export const duration = clipFrames * sources.length;
 
 export function tracks(clips: Clip[]): TimelineTrack[] {
   const frames = clips.map(({ id, name, thumbnail }, index) => ({
     id,
     label: name,
-    start: index * seconds,
-    end: (index + 1) * seconds,
+    start: index * clipFrames,
+    end: (index + 1) * clipFrames,
     preview: <span className="cut-thumbnail">{thumbnail}</span>,
   }));
   const titles = clips.flatMap(({ id, title, hold }, index) => {
-    const start = index * seconds;
+    const start = index * clipFrames;
     return title.trim() && Number(hold)
-      ? [{ id: id + '-title', label: title, start, end: start + Number(hold) }]
+      ? [{ id: id + '-title', label: title, start, end: start + Number(hold) * frameRate }]
       : [];
   });
   return [
@@ -63,7 +64,9 @@ export function Monitor({ clip, elapsed }: { clip: Clip; elapsed: number }) {
       >
         {clip.thumbnail}
       </div>
-      {clip.title.trim() && elapsed < Number(clip.hold) && <strong>{clip.title}</strong>}
+      {clip.title.trim() && elapsed < Number(clip.hold) * frameRate && (
+        <strong>{clip.title}</strong>
+      )}
     </div>
   );
 }
