@@ -26,10 +26,48 @@ export const archiveStyles = `
   border-block-end: var(--line);
 }
 .atlas-search {
-  flex: 1 1 20rem;
+  flex: 1 1 27rem;
   justify-content: end;
   & .s2g-search-field { flex: 1 1 9rem; max-inline-size: 17rem; }
   & > .s2g-button { white-space: nowrap; }
+}
+.atlas-manager .atlas-threads {
+  list-style: none;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  & li + li { border-block-start: var(--line); }
+  & button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s2g-space-1) var(--s2g-space-3);
+    inline-size: 100%;
+    padding: var(--s2g-space-3) var(--s2g-space-2);
+    font: inherit;
+    text-align: start;
+    color: var(--s2g-text);
+    overflow-wrap: anywhere;
+    border: none;
+    border-radius: var(--s2g-radius-sm);
+    background: transparent;
+    cursor: pointer;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
+    &:hover { background: var(--s2g-surface-sunken); }
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: calc(-1 * var(--s2g-focus-width));
+    }
+    & span { color: var(--s2g-text-secondary); }
+    & span:last-child {
+      grid-column: 1 / -1;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+  }
 }
 .atlas-body {
   display: grid;
@@ -177,6 +215,10 @@ export const archiveStyles = `
   .atlas-browser nav > .s2g-button { display: inline-flex; }
   .atlas-bar .s2g-search-field { max-inline-size: none; }
 }
+@container archive (width < 29rem) {
+  .atlas-bar .s2g-search-field { flex-basis: 100%; }
+  .atlas-search > .s2g-button { flex: auto; }
+}
 @container archive (width < 32rem) {
   .atlas-manager .s2g-toolbar button > span { display: none; }
 }
@@ -196,7 +238,6 @@ export const archiveStyles = `
   }
   .atlas-manager .s2g-toolbar button { padding-inline: var(--s2g-space-1); }
   .atlas-search > .s2g-button > svg { display: none; }
-  .atlas-bar .s2g-search-field { flex-basis: 7rem; }
   .atlas-bar .s2g-search-field > svg { display: none; }
   .atlas-bar .s2g-search-field > input {
     padding-inline-start: var(--s2g-space-2);

@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { CommentThread, type ThreadComment } from '@slop2gether/react';
 
+export function discussion(comments: ThreadComment[] = [], resolved = false): Discussion {
+  return { comments, resolved, draft: '' };
+}
+
 export function LocalDiscussion({
   label,
   initial = [],
@@ -8,7 +12,7 @@ export function LocalDiscussion({
   label: string;
   initial?: ThreadComment[];
 }) {
-  const [value, setValue] = useState({ comments: initial, draft: '', resolved: false });
+  const [value, setValue] = useState(() => discussion(initial));
   return <DiscussionEditor label={label} value={value} onChange={setValue} />;
 }
 
@@ -28,6 +32,7 @@ export function DiscussionEditor({
   const { comments } = value;
   return (
     <CommentThread
+      tabIndex={-1}
       label={label}
       {...value}
       defaultWriting={defaultWriting}
