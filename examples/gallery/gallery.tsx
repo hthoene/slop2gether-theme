@@ -49,6 +49,7 @@ import { PageNotFoundDemo } from './page-not-found';
 import { PortfolioPage } from './portfolio-page';
 import { MagazineRecipe } from './magazine-recipe';
 import { ReedbankPool } from './reedbank-pool';
+import { SashHandbook } from './sash-handbook';
 import { SearchableListDemo } from './searchable-list';
 import { SettingsPage } from './settings-page';
 import { SignInFormDemo } from './sign-in-form';
@@ -319,6 +320,20 @@ const templateCards = [
     useWhen: 'Read how Apollo 8 captured Earthrise on two rolls of film and hear the crew on tape.',
     icon: 'M3 4h18v16H3z M6 8h5 M6 11h4 M14 7h4v5h-4z M6 16h12',
     render: () => <MagazineFeature embedded />,
+  },
+  {
+    name: 'Online handbook',
+    group: 'Templates',
+    id: 'example-online-handbook',
+    fullWidth: true,
+    selector:
+      'SashHandbook SiteHeader TableOfContents Footnotes Prose Figure DataTable SiteFooter ' +
+      'manual guide chapters documentation print sash window repair',
+    useWhen:
+      'Find a fault on a sash window, follow the repair and look up weights. ' +
+      'Read notes in place and print a chapter.',
+    icon: 'M12 6q-4-3-9-2v14q5-1 9 2 4-3 9-2V4q-5-1-9 2v14',
+    render: () => <SashHandbook embedded />,
   },
   {
     name: 'Magazine recipe',
