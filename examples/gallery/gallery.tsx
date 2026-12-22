@@ -36,6 +36,7 @@ import { MobileTransit } from './mobile-transit';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
 import { PosterEditor } from './poster-editor';
+import { PresentationEditor } from './presentation-editor';
 import { PageNotFoundDemo } from './page-not-found';
 import { PortfolioPage } from './portfolio-page';
 import { SearchableListDemo } from './searchable-list';
@@ -221,6 +222,19 @@ for (const { name, id } of componentCards) {
   if (stylesheets) stylesheetCards.set(stylesheets.stylesheet, { name, id });
 }
 const templateCards = [
+  {
+    name: 'Presentation editor',
+    group: 'Templates',
+    id: 'example-presentation-editor',
+    fullWidth: true,
+    selector: 'PresentationEditor SlideNavigator Button IconButton Dialog thumbnails slide show',
+    useWhen:
+      'Edit titles and captions on the slide. Add or duplicate after the selection. ' +
+      'Use move buttons or drag thumbnails. ' +
+      'Present from the current slide. Use arrows to navigate and Escape to exit.',
+    icon: 'M3 4h18v13H3z M12 17v4 M8 21h8 M10 8v5l5-2.5Z',
+    render: PresentationEditor,
+  },
   {
     name: 'Poster editor',
     group: 'Templates',

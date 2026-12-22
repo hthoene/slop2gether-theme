@@ -78,6 +78,7 @@ if (import.meta.main) {
     }
   }
   const templates = {
+    'Presentation editor': ['presentation-editor.tsx', 'meridian-slides.tsx'],
     'Poster editor': [
       'poster-editor.tsx',
       'poster-art.tsx',

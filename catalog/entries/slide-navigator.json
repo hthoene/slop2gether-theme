@@ -1,0 +1,6 @@
+{
+  "name": "SlideNavigator",
+  "useWhen": "Select and reorder numbered slides in a presentation using live thumbnails, move buttons or a keyboard.",
+  "selector": ".s2g-slide-navigator",
+  "spec": "slide-navigator.md"
+}
