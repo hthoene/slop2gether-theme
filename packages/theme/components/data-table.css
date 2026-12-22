@@ -240,15 +240,14 @@
     flex: none;
     inline-size: var(--s2g-icon-size);
     block-size: var(--s2g-icon-size);
-    gap: var(--s2g-space-1);
     color: var(--s2g-text-muted);
 
     &::before,
     &::after {
       content: '';
       box-sizing: border-box;
-      inline-size: 0.4rem;
-      block-size: 0.4rem;
+      inline-size: 0.3125rem;
+      block-size: 0.3125rem;
       border-top: var(--s2g-border-width) solid;
       border-left: var(--s2g-border-width) solid;
       transform: translateY(20%) rotate(45deg);
