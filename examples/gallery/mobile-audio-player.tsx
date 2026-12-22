@@ -10,10 +10,19 @@ import {
   PlaybackQueue,
   Slider,
   Stack,
+  TextField,
   Typography,
 } from '@slop2gether/react';
 import { AudioLoop } from './audio-loop';
-import { clock, type Recording, samples, useAmplitudes, useDeck, useRecordings } from './cue-deck';
+import {
+  clock,
+  type Recording,
+  samples,
+  timestamp,
+  useAmplitudes,
+  useDeck,
+  useRecordings,
+} from './cue-deck';
 import { Cover } from './night-tram';
 
 type Deck = ReturnType<typeof useDeck>;
@@ -195,32 +204,174 @@ function Library({ deck, library }: { deck: Deck; library: ReturnType<typeof use
   );
 }
 
+type Bookmark = {
+  id: number;
+  track: string;
+  seconds: number;
+  name: string;
+  draft?: string;
+};
+
+function Bookmarks({ deck }: { deck: Deck }) {
+  const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
+  const serial = useRef(0);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const focus = useRef<number | null>(null);
+  const track = deck.current.id;
+  const items = bookmarks.filter((item) => item.track === track);
+
+  function add() {
+    const id = ++serial.current;
+    const seconds = deck.currentOffset();
+    focus.current = id;
+    setBookmarks(
+      [...bookmarks, { id, track, seconds, name: 'Bookmark ' + id, draft: '' }].sort(
+        (a, b) => a.seconds - b.seconds,
+      ),
+    );
+  }
+
+  function update(item: Bookmark, draft?: string, name = item.name) {
+    if (item.draft === undefined || draft === undefined) focus.current = item.id;
+    setBookmarks(bookmarks.map((entry) => (entry === item ? { ...item, name, draft } : entry)));
+  }
+
+  function restoreFocus(element: HTMLInputElement | HTMLButtonElement | null, id: number) {
+    if (!element || focus.current !== id) return;
+    focus.current = null;
+    element.focus();
+    if (element instanceof HTMLInputElement) element.select();
+  }
+
+  return (
+    <section aria-label="Bookmarks">
+      <Stack direction="row" justify="space-between">
+        <Typography as="h4" variant="heading">
+          Bookmarks
+        </Typography>
+        <Button ref={addButton} style={touch} aria-label="Add bookmark" onClick={add}>
+          <Icon path="M6 3h12v18l-6-4-6 4zM9 10h6M12 7v6" />
+          Add
+        </Button>
+      </Stack>
+      {items.map((item, index) => {
+        const { id, seconds, name, draft } = item;
+        const time = timestamp(seconds);
+        const label = name + ' at ' + time;
+        const save = () => update(item, undefined, draft?.trim() || name);
+        return (
+          <div
+            key={id}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              borderBlockStart: 'var(--s2g-border-width) solid var(--s2g-border)',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {draft !== undefined ? (
+              <>
+                <Button
+                  style={{ ...touch, paddingInline: 'var(--s2g-space-1)', flexShrink: 0 }}
+                  aria-label={'Jump to ' + label}
+                  onClick={() => deck.jump(seconds)}
+                >
+                  <Typography as="span" variant="caption">
+                    {time}
+                  </Typography>
+                </Button>
+                <TextField
+                  ref={(input) => restoreFocus(input, id)}
+                  aria-label={'Bookmark name at ' + time}
+                  placeholder="Name"
+                  value={draft}
+                  onChange={(event) => update(item, event.currentTarget.value)}
+                  onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing) return;
+                    if (event.key === 'Enter') save();
+                    if (event.key === 'Escape') update(item);
+                  }}
+                />
+                <IconButton style={touch} label={'Save bookmark name at ' + time} onClick={save}>
+                  <Icon path="M4 12l5 5L20 6" />
+                </IconButton>
+                <IconButton
+                  style={touch}
+                  label={'Cancel rename at ' + time}
+                  onClick={() => update(item)}
+                >
+                  <Icon path="M6 6l12 12M6 18L18 6" />
+                </IconButton>
+              </>
+            ) : (
+              <>
+                <Button
+                  ref={(button) => restoreFocus(button, id)}
+                  style={{
+                    ...touch,
+                    flex: 1,
+                    minInlineSize: 0,
+                    paddingInline: 'var(--s2g-space-1)',
+                  }}
+                  aria-label={'Jump to ' + label}
+                  onClick={() => deck.jump(seconds)}
+                >
+                  <Typography as="span" variant="caption">
+                    {time}
+                  </Typography>
+                  <span style={{ flex: 1, minInlineSize: 0, textAlign: 'start' }}>{name}</span>
+                </Button>
+                <IconButton
+                  style={touch}
+                  label={'Rename ' + label}
+                  onClick={() => update(item, name)}
+                >
+                  <Icon path="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4" />
+                </IconButton>
+                <IconButton
+                  style={touch}
+                  label={'Remove ' + label}
+                  onClick={() => {
+                    focus.current = (items[index + 1] ?? items[index - 1])?.id ?? null;
+                    if (!focus.current) addButton.current?.focus();
+                    setBookmarks(bookmarks.filter((entry) => entry !== item));
+                  }}
+                >
+                  <Icon path="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7" />
+                </IconButton>
+              </>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
 function Player({ deck, visible }: { deck: Deck; visible: boolean }) {
   const { current, playing, queue } = deck;
   const amplitudes = useAmplitudes(current, visible);
   return (
-    <Stack
-      justify="center"
-      style={{ padding: 'var(--s2g-space-4)', minBlockSize: '100%', boxSizing: 'border-box' }}
-    >
-      <div
-        style={{
-          width: 'min(100%, 12dvh, 6rem)',
-          marginInline: 'auto',
-          borderRadius: 'var(--s2g-radius-md)',
-          overflow: 'hidden',
-        }}
-      >
-        <Artwork track={current} />
-      </div>
-      <div style={{ textAlign: 'center' }}>
-        <Typography as="h3" variant="title">
-          {current.label}
-        </Typography>
-        <Typography variant="caption">
-          {samples.includes(current) ? 'Ida Bell · Night Tram' : current.subtitle}
-        </Typography>
-      </div>
+    <Stack style={{ padding: 'var(--s2g-space-4)' }}>
+      <Stack direction="row">
+        <div
+          style={{
+            width: 'var(--s2g-space-12)',
+            borderRadius: 'var(--s2g-radius-md)',
+            overflow: 'hidden',
+          }}
+        >
+          <Artwork track={current} />
+        </div>
+        <div style={{ flex: 1 }}>
+          <Typography as="h3" variant="heading">
+            {current.label}
+          </Typography>
+          <Typography variant="caption">
+            {samples.includes(current) ? 'Ida Bell · Night Tram' : current.subtitle}
+          </Typography>
+        </div>
+      </Stack>
       <AudioLoop passage={deck} amplitudes={amplitudes} />
       <div
         style={{
@@ -279,6 +430,7 @@ function Player({ deck, visible }: { deck: Deck; visible: boolean }) {
       <Typography variant="caption" style={{ textAlign: 'center' }}>
         {queue.length ? 'Up next · ' + queue[0].label : 'End of queue'}
       </Typography>
+      <Bookmarks deck={deck} />
     </Stack>
   );
 }
@@ -320,7 +472,7 @@ export function MobileAudioPlayer() {
         display: 'grid',
         gridTemplateColumns: 'minmax(0,1fr)',
         gridTemplateRows: 'minmax(0, 1fr)',
-        blockSize: 'clamp(24rem, 85dvh, 39rem)',
+        blockSize: 'clamp(24rem, 85dvh, 42rem)',
         maxInlineSize: '25rem',
         marginInline: 'auto',
         background: 'var(--s2g-page)',

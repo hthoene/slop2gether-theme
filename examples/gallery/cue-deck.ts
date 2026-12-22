@@ -14,6 +14,11 @@ export function clock(seconds: number) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
 }
 
+export function timestamp(seconds: number) {
+  const tenths = Math.round(seconds * 10);
+  return clock(tenths / 10) + '.' + (tenths % 10);
+}
+
 export const samples: Recording[] = scenes.map((label, index) => ({
   id: label,
   label,
@@ -175,15 +180,25 @@ export function usePassage(
     setB(undefined);
   }
 
+  function currentOffset() {
+    return relative(score.currentTime());
+  }
+
+  function jump(seconds: number) {
+    const target = start + seconds;
+    if (region && (target < start + region.start || target >= start + region.end)) clear();
+    score.seek(target);
+  }
+
   function markStart() {
-    const point = mark(relative(score.currentTime()));
+    const point = mark(currentOffset());
     if (point >= duration) return;
     setA(point);
     setB(undefined);
   }
 
   function markEnd() {
-    const point = mark(relative(score.currentTime()));
+    const point = mark(currentOffset());
     if (a === undefined || point <= a) return;
     setB(point);
     score.seek(start + a);
@@ -207,6 +222,8 @@ export function usePassage(
     elapsed,
     resume,
     seek,
+    currentOffset,
+    jump,
     region,
     a,
     markStart,
