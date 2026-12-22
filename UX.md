@@ -104,7 +104,7 @@ of each section.
   If the page would suit an unrelated organization, replace vague claims with specific
   details, imagery or a better sequence. Repeated badges, identical panels and decorative
   effects are prompts to examine the layout. They cannot establish who made it.
-  See [Anthropic's front-end design discussion](https://claude.com/blog/improving-frontend-design-through-skills).
+  See [Anthropic's front-end design discussion](https://claude.com/resources/articles/improving-frontend-design-through-skills).
 - Inspect the page across section boundaries. Remove repeated headings, redundant promotions
   and unnecessary controls. Evaluate the standalone page separately from its gallery frame.
 

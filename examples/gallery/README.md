@@ -22,6 +22,9 @@ The width menu caps each card at the chosen width. Cards shrink further when spa
 Reset all restores every example, including hidden ones. Reloading also clears the gallery
 settings except favorites.
 
+The sections below cover selected templates. For every template, **Code examples** shows all
+TypeScript files to copy together.
+
 ## Workspace settings template
 
 Choose **Templates** or open `#example-workspace-settings`. Edit **Profile** and **Alerts**,
@@ -79,8 +82,8 @@ In **Crop**, rotate the photo, choose a ratio and zoom in.
 Drag the image or use the sliders to position it. **Reset** affects only the crop and rotation or the
 selected adjustment. **Compare** shows the original beside the combined edit. Choose **Edit**
 to return to the same tool. **Save PNG** downloads the edited crop at source resolution
-in either view. The original stays unchanged. The library and filmstrip show each edit until
-reset or reload.
+while editing or in **Before & after**. The original stays unchanged. The library and filmstrip
+show each edit until reset or reload.
 
 Copy [MobilePhotoEditor](mobile-photo-editor.tsx), [lunar-proofs](lunar-proofs.tsx),
 [photo-tools](photo-tools.tsx), [photo-histogram](photo-histogram.tsx) and
@@ -322,16 +325,16 @@ to see the same states without transitions. To adjust the timing locally, overri
 ## Add a demo
 
 Create `<Name>.example.tsx` here using the exact component name from
-[its catalog entry](../../AGENTS.md#add-a-component). For example, a new `Rating` entry could use
-`Rating.example.tsx` with this default export alongside its demo function.
+[its catalog entry](../../AGENTS.md#add-a-component). For example, the `Rating` entry uses
+[Rating.example.tsx](Rating.example.tsx) with this default export alongside its demo function.
 
 ```tsx
 import type { Example } from './gallery';
 
 export default {
-  group: 'Fields',
+  group: 'Choices',
   render: RatingDemo,
-  icon: 'M12 3l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z',
+  icon: 'M12 2 15 8.5 22 9.5 17 14.5 18.2 21.5 12 18.2 5.8 21.5 7 14.5 2 9.5 9 8.5Z',
 } satisfies Example;
 ```
 

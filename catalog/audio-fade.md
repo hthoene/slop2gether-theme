@@ -11,7 +11,7 @@ two seconds and out for two. On input, update each [Slider](slider.md) value, ac
 time, fill and maximum. The maximum excludes the opposite fade. Disable a slider when
 there is no time left for it. In both shapes, put the upper corners at the end of the
 fade-in and the start of the fade-out as percentages of the full length. For a zero
-fade, keep the corresponding outer point at y=0.
+fade, keep the corresponding outer point of the `polyline` at y=0.
 
 ```html
 <div data-s2g-theme="keynote">

@@ -96,7 +96,7 @@ from top left, measured from the top left of the photo. Validate saved coordinat
 coordinate space. Each consecutive triple must turn clockwise with a cross product of at
 least 25 to exclude nearly flat corners. The app owns the original and the output dimensions.
 See the [scanner example](../examples/gallery/mobile-document-scanner.tsx) for a reversible
-preview using the known paper ratio.
+preview using the known paper ratio for the sample and an estimate from the edges for local photos.
 
 Tab to a handle or tap it. Use the arrow buttons for one percentage point or the keyboard
 arrows for tenths (Shift for whole points). Translate `label` and override `labels`

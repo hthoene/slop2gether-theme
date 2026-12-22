@@ -25,8 +25,9 @@ export function StoryField() {
 
 `label` and `value` are required. `placeholder`, `hint`, `error` (a string or several), `required`,
 `readOnly` and `disabled` are optional. The ref and `id` target the text, so an
-[ErrorSummary](error-summary.md) link can focus it. Other attributes and `className` go to the
-outer element. Read-only text hides the toolbar and keeps its links active.
+[ErrorSummary](error-summary.md) link can focus it. `aria-describedby` also applies to the
+text. Other attributes and `className` go to the outer element. Read-only text hides the toolbar
+and keeps its links active.
 
 ## Content format
 
@@ -38,13 +39,15 @@ outer element. Read-only text hides the toolbar and keeps its links active.
 | Heading         | `<h2>`                                                   |
 | Subheading      | `<h3>`                                                   |
 | Bold and italic | `<strong>` and `<em>`. Headings accept italic only       |
-| Lists           | `<ul>` or `<ol>` with `<li>`, nested inside an item      |
+| Lists           | `<ul>` or `<ol start>` with `<li>`, nested in an item    |
 | Quotation       | `<blockquote>` with paragraphs and lists                 |
 | Link            | `<a href>` to `http`, `https`, `mailto`, `tel` or a path |
 
 - An empty editor returns an empty string. The value leaves out blank paragraphs and headings.
-- Values and pasted content pass through the same rules. Other elements lose their formatting and
-  keep their text. Scripts, styles, event handlers, images and unsafe link targets are removed.
+- Values and pasted content pass through the same rules. Other heading levels become `<h2>`
+  or `<h3>`, and bold or italic styles become `<strong>` or `<em>`. Other elements lose their
+  formatting and keep their text. Scripts, styles, event handlers, images and unsafe link targets
+  are removed.
 - The editor doesn't report a change when it cleans the initial value.
 - Pass each new value back immediately. A different value replaces the text and clears the undo
   history, which suits switching to another record. Save on your own schedule.
