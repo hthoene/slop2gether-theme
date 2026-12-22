@@ -27,6 +27,9 @@ Use a single reading column for an article, guide or other continuous text. Use
 - Let people write this markup in [RichTextEditor](rich-text-editor.md).
 - Use a paragraph with `role="note"` for a short annotation or an `aside` with paragraphs
   for a longer tangent. Keep essential instructions in the main text.
+- Place a [Figure](figure.md), chart or [DataTable](data-table.md) directly inside the column,
+  next to the paragraph it supports. For wide charts, raise `--s2g-prose-max-width` and keep
+  the text narrow with `--s2g-prose-text-width`.
 - Plain links with an `href` and no class share [TextLink](text-link.md) styles. Use
   descriptive link text. Tab moves to each link and Enter follows it. The column adds no
   keyboard handlers or tab stops.
@@ -38,6 +41,8 @@ Set these properties on the column or an ancestor in either mode.
 
 - `--s2g-prose-max-width` limits the line length (default `56ch`). Check the result with your
   own language and font. Aim for roughly 65 characters on wide screens.
+- `--s2g-prose-text-width` limits headings, paragraphs and lists alone (default `none`), so figures
+  and tables can use the full column.
 - `--s2g-prose-font-size` sets the body size (default `var(--s2g-font-size-lg)`).
 - `--s2g-prose-line-height` controls leading (default `1.6`). Use a unitless value of at least 1.5.
 - `--s2g-prose-gap` separates body blocks (default `var(--s2g-space-4)`).

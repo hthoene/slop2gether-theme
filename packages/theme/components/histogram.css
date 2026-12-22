@@ -22,6 +22,30 @@
     }
   }
 
+  &:has(> [data-counts]) > svg {
+    grid-row: 1;
+    margin-block-start: 1.5lh;
+  }
+
+  & > :is([data-counts], [data-bins]) {
+    grid-column: 1 / -1;
+    display: grid;
+    text-align: center;
+  }
+
+  & > [data-counts] {
+    grid-row: 1;
+    align-items: end;
+    color: var(--s2g-text);
+    font-weight: var(--s2g-weight-semibold);
+
+    & > bdi {
+      margin-block-end: calc(
+        var(--s2g-histogram-value, 0) * var(--s2g-histogram-height, 5rem) + var(--s2g-space-1)
+      );
+    }
+  }
+
   & > bdi:first-of-type {
     text-align: left;
   }

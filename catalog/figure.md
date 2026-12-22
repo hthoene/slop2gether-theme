@@ -25,6 +25,31 @@ Load `base.css` and `components/figure.css`. Put the caption and credit in a sin
 </article>
 ```
 
+## Charts and tables
+
+Wrap a chart or table to add its source in the same place as on every other figure. Put a
+`div.s2g-figure-heading` before a chart that has no visible title, such as
+[BarChart](bar-chart.md) or [Histogram](histogram.md). State the measure, unit, place and
+period there and leave the finding to the surrounding text. [LineChart](line-chart.md),
+[ScatterPlot](scatter-plot.md) and [DataTable](data-table.md) show their own title.
+
+```html
+<figure class="s2g-figure" data-s2g-theme="daylight">
+  <div class="s2g-figure-heading">Bread sold per market day, loaves, June 2026</div>
+  <dl class="s2g-bar-chart" aria-label="Bread sold per market day" style="--s2g-bar-chart-max: 80">
+    <div style="--s2g-bar-chart-value: 64">
+      <dt><bdi>Wednesday</bdi></dt>
+      <dd><bdi>64 loaves</bdi></dd>
+    </div>
+    <div style="--s2g-bar-chart-value: 38">
+      <dt><bdi>Friday</bdi></dt>
+      <dd><bdi>38 loaves</bdi></dd>
+    </div>
+  </dl>
+  <figcaption><span class="s2g-figure-credit">Source: stall ledger</span></figcaption>
+</figure>
+```
+
 ## React
 
 ```tsx
@@ -47,7 +72,8 @@ export function TwillSample({ src }: { src: string }) {
 }
 ```
 
-Pass one image as the child and inline content for `caption` and `credit`. Native attributes
+Pass one image, chart or table as the child and inline content for `heading`, `caption` and
+`credit`. Native attributes
 and the ref target the figure. Use [TextLink](text-link.md) inside the credit to link to a
 source. Load its CSS separately.
 

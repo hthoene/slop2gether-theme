@@ -1,0 +1,7 @@
+{
+  "name": "ExternalContent",
+  "aliases": ["embed placeholder", "video embed", "map embed", "two-click embed", "iframe consent"],
+  "useWhen": "Hold the place of a video, map or other embed from another provider and contact that provider only after the visitor loads it once or always.",
+  "selector": ".s2g-external-content",
+  "spec": "external-content.md"
+}

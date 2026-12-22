@@ -8,6 +8,7 @@
   min-inline-size: 0;
   margin: 0;
   overflow-wrap: anywhere;
+  print-color-adjust: exact;
 
   & dt {
     font-weight: var(--s2g-weight-medium);

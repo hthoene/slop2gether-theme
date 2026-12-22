@@ -28,6 +28,35 @@ For dynamic data, import `histogramPath` from `@slop2gether/theme/components/his
 Set the path's `d` to `histogramPath([4, 2, 1, 1])`. Keep the view box width in sync with
 the bin count (use 1 for an empty array).
 
+To print every count and interval, replace the two end labels with a `data-counts` row and a
+`data-bins` row. Repeat one equal column per bin on both. Set `--s2g-histogram-value` on each
+count to its share of the highest bar, from 0 to 1. `histogramHeights` from the same module
+returns these shares.
+
+```html
+<div data-s2g-theme="daylight">
+  <div
+    class="s2g-histogram"
+    role="img"
+    aria-label="Phone calls by length in minutes. Under 1: 12. 1 to 2: 24. 2 to 3: 6."
+  >
+    <svg viewBox="0 0 3 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 100V50h1V0h1V75h1V100Z" />
+    </svg>
+    <div data-counts style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+      <bdi style="--s2g-histogram-value: 0.5">12</bdi>
+      <bdi style="--s2g-histogram-value: 1">24</bdi>
+      <bdi style="--s2g-histogram-value: 0.25">6</bdi>
+    </div>
+    <div data-bins style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+      <bdi>0–1</bdi>
+      <bdi>1–2</bdi>
+      <bdi>2–3</bdi>
+    </div>
+  </div>
+</div>
+```
+
 ## React
 
 ```tsx
@@ -45,7 +74,27 @@ export function PrintProof() {
 }
 ```
 
+In a report or article, pass one `binLabels` entry per bin instead of the end labels. The
+counts then appear above the bars. Use `formatCount` for their number format.
+
+```tsx
+import { Histogram } from '@slop2gether/react/histogram';
+
+export function CallLengths() {
+  return (
+    <Histogram
+      bins={[12, 24, 6]}
+      binLabels={['0–1', '1–2', '2–3']}
+      label="Phone calls by length in minutes. Under 1: 12. 1 to 2: 24. 2 to 3: 6."
+    />
+  );
+}
+```
+
 ## Behavior
+
+- Keep printed intervals short and use about ten bins or fewer so the labels fit on a phone.
+  Put the unit in a heading above the chart, for example with [Figure](figure.md).
 
 - Pass counts in left-to-right order, including in right-to-left layouts. Translate both
   endpoints and provide a `label` summarizing the range and the distribution. The chart is

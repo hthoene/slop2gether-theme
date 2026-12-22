@@ -253,6 +253,10 @@
   & > section {
     overflow-x: auto;
 
+    @media print {
+      overflow: visible;
+    }
+
     & table {
       inline-size: 100%;
       border-spacing: 0;

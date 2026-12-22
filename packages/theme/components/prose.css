@@ -13,11 +13,19 @@
   text-wrap: pretty;
 
   & > :where(h1, h2, h3, h4, h5, h6, p, ul, ol, aside, blockquote) {
+    box-sizing: border-box;
+    max-inline-size: var(--s2g-prose-text-width, none);
     margin: 0;
 
     &:not(:first-child) {
       margin-block-start: var(--s2g-prose-gap, var(--s2g-space-4));
     }
+  }
+
+  & > :is(figure, .s2g-table-scroll) {
+    margin-block: var(--s2g-space-6);
+    font-size: var(--s2g-font-size-body);
+    line-height: var(--s2g-line-height);
   }
 
   & > :where(h1, h2, h3, h4, h5, h6) {
@@ -44,7 +52,7 @@
     font-size: var(--s2g-font-size-xl);
   }
 
-  & :where(ol, ul) {
+  & :where(ol, ul):where(:not(figure *)) {
     padding-inline-start: 1.5em;
 
     & > li + li,
