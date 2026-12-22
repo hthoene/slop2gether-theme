@@ -1,0 +1,6 @@
+{
+  "name": "AlphabeticalIndex",
+  "useWhen": "Jump to a letter in a long mobile contact list or directory and track the current group while scrolling.",
+  "selector": ".s2g-alphabetical-index",
+  "spec": "alphabetical-index.md"
+}
