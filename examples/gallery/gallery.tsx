@@ -24,6 +24,7 @@ import { KeyboardShortcutsDemo } from './keyboard-shortcuts';
 import { ListDetailDemo } from './list-detail';
 import { MagazineFeature } from './magazine-feature';
 import { MetricsDashboardDemo } from './metrics-dashboard';
+import { MobileInbox } from './mobile-inbox';
 import { MultiStepForm } from './multi-step-form';
 import { NotificationInboxDemo } from './notification-inbox';
 import { PageNotFoundDemo } from './page-not-found';
@@ -312,6 +313,19 @@ const templateCards = [
       'Choose 6 Mar and switch between UTC, Berlin and New York to see which events fall on that day.',
     icon: 'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2',
     render: ActivityHistoryDemo,
+  },
+  {
+    name: 'Mobile inbox',
+    group: 'Templates',
+    id: 'example-mobile-inbox',
+    selector:
+      'MobileInbox smartphone mail archive drafts MobileNavigationStack MobileSearch SwipeRow ' +
+      'SegmentedControl Button FormField Textarea Stack Typography',
+    useWhen:
+      'Search for “reel”, start a reply and go back to find it in Drafts. ' +
+      'Swipe left or tap the three dots to archive a message.',
+    icon: 'M6 2h12v20H6z M3 7h18v10H3z M3 7l9 6 9-6',
+    render: MobileInbox,
   },
   {
     name: 'Notification inbox',
