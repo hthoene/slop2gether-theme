@@ -161,7 +161,8 @@ export function MobileInbox() {
   const active = messages.find(({ id }) => id === thread);
   const letter = outgoing.find(({ id }) => id === thread);
   const saved = outgoing.filter(
-    ({ recipients, query, subject, body }) => recipients.length || query || subject || body,
+    ({ recipients, query, subject, body, attachments }) =>
+      recipients.length || query || subject || body || attachments.length,
   );
   const letters = saved.filter(({ sent }) => folder === (sent ? 'Sent' : 'Drafts'));
   const drafts = folder === 'Drafts';
@@ -181,7 +182,10 @@ export function MobileInbox() {
 
   function compose() {
     const id = 'new-' + nextId.current++;
-    setOutgoing([{ id, recipients: [], query: '', subject: '', body: '', sent: false }, ...saved]);
+    setOutgoing([
+      { id, recipients: [], query: '', subject: '', body: '', attachments: [], sent: false },
+      ...saved,
+    ]);
     setOpen(undefined);
     setThread(id);
   }
