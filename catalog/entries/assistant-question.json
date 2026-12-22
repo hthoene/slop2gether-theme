@@ -1,0 +1,7 @@
+{
+  "name": "AssistantQuestion",
+  "aliases": ["clarifying question", "ai prompt choices", "follow-up question"],
+  "useWhen": "Let an AI assistant ask back and answer with a choice or your own words.",
+  "selector": ".s2g-assistant-question",
+  "spec": "assistant-question.md"
+}

@@ -76,6 +76,11 @@ Supply `options` (emoji and label pairs), `label(message)` for the picker trigge
 and keep the history mounted to retain the reading position. In HTML, place the reactions
 group last inside `.s2g-message-line`, after the body and optional reply button.
 
+For conversations with an AI assistant set `plain` on messages that need the full width, such as an
+[AssistantAnswer](assistant-answer.md). Set `live="off"` and let
+[AssistantActivity](assistant-activity.md) announce the finished answer. `followSent` moves to the end
+whenever a new outgoing message is added. In HTML use `data-plain="true"` and `aria-live="off"`.
+
 Set `--s2g-message-history-height` to change the default 24rem or let the history fill the
 remaining space in a bounded flex column with `flex: 1`.
 

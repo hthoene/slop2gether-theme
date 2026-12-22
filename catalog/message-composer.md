@@ -114,7 +114,8 @@ and `aria-selected`. Close on blur or when no names match.
 ## Send and resize
 
 With the list closed, Enter inserts a line break. Ctrl+Enter or Command+Enter sends, as does the arrow button.
-Files alone are enough. [AttachmentPreview](attachment-preview.md) opens a larger image
+Files alone are enough. Set `attachments={false}` to leave out the file button. In HTML omit it and
+add `data-text-only` to `.s2g-message-row`. [AttachmentPreview](attachment-preview.md) opens a larger image
 without changing the draft. Translate `previewLabel(file)` and `closeLabel`.
 Translate `label`, `placeholder`, `attachLabel`, `sendLabel`,
 `removeLabel(file, index)` and set `locale` for file sizes. Use `accept` to hint at file types.

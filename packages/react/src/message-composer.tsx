@@ -37,6 +37,8 @@ export type MessageComposerProps = Omit<ControlProps<'div'>, 'children' | 'onCha
     mentions?: readonly string[];
     mentionsLabel?: string;
     disabled?: boolean;
+    /** Set to false for conversations that take only text. */
+    attachments?: boolean;
     accept?: string;
     locale?: string;
     attachLabel?: string;
@@ -92,6 +94,7 @@ export function MessageComposer({
   mentions,
   mentionsLabel,
   disabled,
+  attachments = true,
   accept,
   locale: ownLocale,
   previewLabel,
@@ -185,34 +188,38 @@ export function MessageComposer({
           </li>
         ))}
       </ul>
-      <div className="s2g-message-row">
-        <input
-          ref={picker}
-          type="file"
-          hidden
-          multiple
-          accept={accept}
-          disabled={disabled}
-          onChange={({ currentTarget }) => {
-            const files = Array.from(currentTarget.files ?? []);
-            currentTarget.value = '';
-            if (!disabled && files.length)
-              onChange({ ...draft, files: [...draft.files, ...files] });
-          }}
-        />
-        <IconButton
-          ref={attach}
-          label={texts.attachLabel}
-          disabled={disabled}
-          onClick={() => picker.current?.click()}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path
-              transform="rotate(45 12 12)"
-              d="M17.9 5.5V17a5.4 5.4 0 0 1-10.8 0V5.5a3.6 3.6 0 0 1 7.2 0V17a1.8 1.8 0 0 1-3.6 0V8.5"
+      <div className="s2g-message-row" data-text-only={!attachments || undefined}>
+        {attachments && (
+          <>
+            <input
+              ref={picker}
+              type="file"
+              hidden
+              multiple
+              accept={accept}
+              disabled={disabled}
+              onChange={({ currentTarget }) => {
+                const files = Array.from(currentTarget.files ?? []);
+                currentTarget.value = '';
+                if (!disabled && files.length)
+                  onChange({ ...draft, files: [...draft.files, ...files] });
+              }}
             />
-          </svg>
-        </IconButton>
+            <IconButton
+              ref={attach}
+              label={texts.attachLabel}
+              disabled={disabled}
+              onClick={() => picker.current?.click()}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path
+                  transform="rotate(45 12 12)"
+                  d="M17.9 5.5V17a5.4 5.4 0 0 1-10.8 0V5.5a3.6 3.6 0 0 1 7.2 0V17a1.8 1.8 0 0 1-3.6 0V8.5"
+                />
+              </svg>
+            </IconButton>
+          </>
+        )}
         <Textarea
           ref={field}
           rows={1}

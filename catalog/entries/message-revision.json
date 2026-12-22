@@ -1,0 +1,7 @@
+{
+  "name": "MessageRevision",
+  "aliases": ["edit message", "branch conversation", "regenerate", "message versions"],
+  "useWhen": "Edit an earlier message, continue from there and switch back to the previous course.",
+  "selector": ".s2g-message-revision",
+  "spec": "message-revision.md"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "SourceReference",
+  "aliases": ["citation", "ai source", "evidence", "unsourced claim"],
+  "useWhen": "Tie an exact statement to the passage that supports it, or show that it has no source.",
+  "selector": ".s2g-source-reference",
+  "spec": "source-reference.md"
+}

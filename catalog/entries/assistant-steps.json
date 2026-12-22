@@ -1,0 +1,7 @@
+{
+  "name": "AssistantSteps",
+  "aliases": ["tool calls", "agent steps", "reasoning trace", "run log"],
+  "useWhen": "Follow what an AI assistant did, read the input and result of a step and repeat a failed one.",
+  "selector": ".s2g-assistant-steps",
+  "spec": "assistant-steps.md"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "ChangeProposal",
+  "aliases": ["suggested edits", "ai suggestions", "accept changes", "patch review"],
+  "useWhen": "Accept or reject proposed changes one by one, and take a decision back later.",
+  "selector": ".s2g-change-proposal",
+  "spec": "change-proposal.md"
+}
