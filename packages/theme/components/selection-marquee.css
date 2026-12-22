@@ -1,0 +1,34 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-selection-marquee {
+  position: relative;
+
+  &:not([data-disabled]) {
+    pointer-events: auto;
+    overflow: clip;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+  }
+
+  & > [data-marquee] {
+    --_s2g-edge: var(--s2g-selection-marquee-color, var(--s2g-accent));
+    --_s2g-zoom: var(--s2g-selection-marquee-zoom, var(--s2g-zoomable-canvas-scale, 1));
+
+    position: absolute;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--_s2g-edge) 14%, transparent);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      box-sizing: border-box;
+      width: calc(100% * var(--_s2g-zoom));
+      height: calc(100% * var(--_s2g-zoom));
+      transform-origin: top left;
+      scale: calc(1 / var(--_s2g-zoom));
+      border: var(--s2g-border-width) solid var(--_s2g-edge);
+      outline: var(--s2g-border-width) solid var(--s2g-on-accent);
+    }
+  }
+}

@@ -1,8 +1,13 @@
 import { useState, type PointerEvent, type RefObject } from 'react';
-import { SelectionFrame, type SelectionFrameProps, type CanvasGuide } from '@slop2gether/react';
-import { inks, layers, thumbnail, type selectionBounds, type Ink, type Poster } from './poster-art';
+import {
+  SelectionFrame,
+  SelectionMarquee,
+  type SelectionFrameProps,
+  type CanvasGuide,
+} from '@slop2gether/react';
+import { inks, layers, thumbnail, selectionBounds, type Ink, type Poster } from './poster-art';
 
-export type Tool = 'Move' | 'Fill' | 'Sample' | 'Pan';
+export type Tool = 'Move' | 'Select' | 'Fill' | 'Sample' | 'Pan';
 
 type Props = {
   canvas: RefObject<SVGSVGElement | null>;
@@ -15,7 +20,8 @@ type Props = {
   tool: Tool;
   ink: Ink;
   sample: (ink: Ink) => void;
-  select: (id: string) => void;
+  select: (ids: string[]) => void;
+  previewSelection: (ids: string[] | null) => void;
   edit: (label: string, poster: Poster) => void;
 };
 
@@ -95,6 +101,7 @@ export function PosterCanvas({
   ink,
   sample,
   select,
+  previewSelection,
   edit,
 }: Props) {
   const [drag, setDrag] = useState<Drag>();
@@ -114,13 +121,14 @@ export function PosterCanvas({
   }
 
   function start(event: PointerEvent<SVGGElement>, id: string, locked: boolean) {
+    if (tool === 'Move' && locked) return;
     event.stopPropagation();
     if (event.button !== 0 || !event.isPrimary || drag) return;
     const svg = event.currentTarget.ownerSVGElement!;
     svg.focus({ preventScroll: true });
     const keep = ids.includes(id) && tool === 'Move';
     if (keep && !editable) return;
-    if (!keep) select(id);
+    if (!keep) select([id]);
     if (locked && tool !== 'Sample') return;
     if (tool !== 'Move') {
       apply({ ...poster, selectedIds: [id] }, [id]);
@@ -148,6 +156,11 @@ export function PosterCanvas({
     }
   }
 
+  const candidates = selectionBounds({
+    ...poster,
+    selectedIds: poster.items.map((item) => item.id),
+  }).filter((box) => !box.locked);
+
   const artwork = (
     <svg
       ref={canvas}
@@ -161,11 +174,16 @@ export function PosterCanvas({
         ' poster. ' +
         (tool === 'Pan'
           ? 'Use the view to pan.'
-          : tool === 'Move'
-            ? 'Use arrow keys to move selected layers. Hold Shift for ten pixels.'
-            : 'Press Enter to ' + tool.toLowerCase() + ' the selected artwork.')
+          : tool === 'Select'
+            ? 'Drag around whole layers or use the layer list.'
+            : tool === 'Move'
+              ? 'Use arrow keys to move selected layers. Hold Shift for ten pixels.'
+              : 'Press Enter to ' + tool.toLowerCase() + ' the selected artwork.')
       }
-      style={{ pointerEvents: tool === 'Pan' ? 'none' : 'auto' }}
+      style={{
+        display: 'block',
+        pointerEvents: tool === 'Pan' || tool === 'Select' ? 'none' : 'auto',
+      }}
       onPointerMove={(event) => {
         if (!drag || drag.pointer !== event.pointerId) return;
         const scale = event.currentTarget.getBoundingClientRect().width / 480;
@@ -234,7 +252,7 @@ export function PosterCanvas({
               (scale && scale !== 1 ? ` scale(${scale})` : '')
             }
             cursor={
-              tool === 'Sample'
+              tool === 'Sample' || (locked && tool === 'Move')
                 ? 'crosshair'
                 : locked || (selected && !editable && tool === 'Move')
                   ? 'not-allowed'
@@ -279,7 +297,19 @@ export function PosterCanvas({
   );
   return (
     <>
-      {artwork}
+      <SelectionMarquee
+        width={480}
+        height={640}
+        items={candidates}
+        disabled={tool !== 'Move' && tool !== 'Select'}
+        onPreview={previewSelection}
+        onChange={(ids) => {
+          select(ids);
+          canvas.current?.focus({ preventScroll: true });
+        }}
+      >
+        {artwork}
+      </SelectionMarquee>
       {frame && !drag && <SelectionFrame {...frame} />}
     </>
   );

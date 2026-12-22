@@ -31,6 +31,7 @@ import { rotationSide, selectionFrame, transformSelection } from './poster-geome
 
 const tools = {
   Move: 'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4',
+  Select: 'M8 4h3m4 0h3m3 0v3m0 4v3m0 4v2h-3m-4 0h-3m-4 0H3v-3m0-4v-3m0-4V4h1',
   Fill: 'M3 3l9 9M2 13l10-10 8 8-10 10zM4 12h14M21 15q-4 6 0 6t0-6z',
   Sample: 'M16 4l4 4M12 8l5 5M13 9L4 18l-1 4 4-1 9-9M14 9l5-6a2 2 0 0 1 3 3l-6 5',
   Pan:
@@ -175,21 +176,30 @@ function Workspace({ name, file, update }: WorkspaceProps) {
   const [snap, setSnap] = useState('');
   const { steps, index, tool, ink } = file;
   const { poster } = steps[index];
+  const [marquee, setMarquee] = useState<string[] | null>(null);
   const selection = selectionBounds(poster);
   const [preview, setPreview] = useState<SelectionBox | null>(null);
   const locked = selection.some((item) => item.locked);
-  const selected =
-    selection.length === 1
+  const selected = marquee
+    ? marquee.length + ' selected'
+    : selection.length === 1
       ? (poster.art[selection[0].id]?.label ?? 'Group')
       : selection.length + ' selected';
-  const display = preview ? transformSelection(poster, selection, preview) : poster;
+  const display = marquee
+    ? { ...poster, selectedIds: marquee }
+    : preview
+      ? transformSelection(poster, selection, preview)
+      : poster;
+  const visibleSelection = marquee || preview ? selectionBounds(display) : selection;
+  const marqueeBounds =
+    marquee && visibleSelection.length ? selectionFrame(display, visibleSelection) : undefined;
   const frame = selection.length ? selectionFrame(poster, selection) : undefined;
   const size = frame
     ? {
-        bounds: preview ?? frame,
+        bounds: marqueeBounds ?? preview ?? frame,
         minWidth: 1,
         maxWidth: 4096,
-        disabled: locked,
+        disabled: locked || !!marquee,
         onChange: (bounds: SelectionBox) => {
           if (locked) return;
           const subject = selection.length === 1 ? selected : 'selection';
@@ -203,10 +213,10 @@ function Workspace({ name, file, update }: WorkspaceProps) {
     const step = { id: String(index + 1), label, poster: next };
     update({ steps: [...steps.slice(0, index + 1), step], index: index + 1 });
   }
-  function select(selectedIds: readonly string[]) {
+  function select(selectedIds: readonly string[], tool = file.tool) {
     const next = steps.slice();
     next[index] = { ...steps[index], poster: { ...poster, selectedIds } };
-    update({ steps: next });
+    update({ steps: next, tool });
   }
 
   return (
@@ -293,9 +303,9 @@ function Workspace({ name, file, update }: WorkspaceProps) {
                 canvas={canvas}
                 name={name}
                 poster={display}
-                selection={preview ? selectionBounds(display) : selection}
+                selection={visibleSelection}
                 frame={
-                  tool === 'Move' && size && !locked
+                  !marquee && tool === 'Move' && size && !locked
                     ? {
                         ...size,
                         rotationSide: frame && rotationSide(frame),
@@ -312,7 +322,8 @@ function Workspace({ name, file, update }: WorkspaceProps) {
                 tool={tool}
                 ink={ink}
                 sample={(color) => update({ ink: color, tool: 'Fill' })}
-                select={(id) => select([id])}
+                previewSelection={setMarquee}
+                select={(ids) => select(ids, tool === 'Select' ? 'Move' : tool)}
                 edit={edit}
               />
             </ZoomableCanvas>
@@ -328,17 +339,19 @@ function Workspace({ name, file, update }: WorkspaceProps) {
             <StatusBar
               documentStatus={dirty(file) ? 'Unsaved changes' : 'Saved for this session'}
               activity={
-                tool === 'Move'
-                  ? locked || !size
-                    ? 'Select an unlocked layer to edit'
-                    : 'Corners resize · Round handle rotates · Arrows move'
-                  : tool === 'Pan'
-                    ? 'Drag to pan, tap to center or pinch to zoom'
-                    : tool === 'Sample'
-                      ? 'Pick ink from artwork'
-                      : `Fill with ${ink}`
+                marquee || tool === 'Select'
+                  ? 'Enclose whole layers · Escape or drag back to cancel'
+                  : tool === 'Move'
+                    ? locked || !size
+                      ? 'Select an unlocked layer to edit'
+                      : 'Corners resize · Round handle rotates · Arrows move'
+                    : tool === 'Pan'
+                      ? 'Drag to pan, tap to center or pinch to zoom'
+                      : tool === 'Sample'
+                        ? 'Pick ink from artwork'
+                        : `Fill with ${ink}`
               }
-              selection={selected + (locked ? ' · Locked' : '')}
+              selection={selected + (!marquee && locked ? ' · Locked' : '')}
             />
           </div>
           <div style={{ flex: '1 1 19rem', minWidth: 0 }}>
@@ -347,7 +360,7 @@ function Workspace({ name, file, update }: WorkspaceProps) {
               <LayerList
                 aria-label={name + ' layers'}
                 items={poster.items}
-                selectedIds={poster.selectedIds}
+                selectedIds={display.selectedIds}
                 onChange={(next) =>
                   next.items === poster.items
                     ? select(next.selectedIds)
@@ -397,13 +410,16 @@ export function PosterEditor() {
         }
         .poster-snapping output {text-align: end;}
         .poster-tools {container-type: inline-size;}
-        @container (width < 24rem) {
+        @container (width < 30rem) {
           .poster-tools > [role="group"]:first-child {flex: 1 1 100%;}
           .poster-tools > [role="group"]:first-child button {
             flex: 1 1 auto;
             flex-direction: column;
             padding-inline: var(--s2g-space-1);
           }
+        }
+        @container (width < 19rem) {
+          .poster-tools > [role="group"]:first-child button {flex-basis: 28%;}
         }
         .poster-tools > [role="group"]:last-child {flex: 1 1 18rem;}
         @container (width < 18rem) {
