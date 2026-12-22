@@ -70,6 +70,11 @@
       background: var(--s2g-text-secondary);
     }
 
+    & .s2g-bottom-sheet-label {
+      padding-block-end: 0.15em;
+      text-box: trim-both cap alphabetic;
+    }
+
     & .s2g-dialog-title {
       flex: 1 1 6rem;
     }
