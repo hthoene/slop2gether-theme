@@ -1,0 +1,105 @@
+@page s2g-landscape {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@page s2g-portrait {
+  size: A4 portrait;
+  margin: 0;
+}
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-print-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--s2g-preview-width, 28rem)), 1fr));
+  gap: var(--s2g-space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: sheet;
+
+  & > li {
+    position: relative;
+    container-type: inline-size;
+    counter-increment: sheet;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    aspect-ratio: 297 / 210;
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: 4% 5%;
+    gap: 4%;
+    color-scheme: light;
+    color: CanvasText;
+    background: Canvas;
+    outline: var(--s2g-border-width) solid var(--s2g-border);
+  }
+
+  & > li::after {
+    content: counter(sheet);
+    position: absolute;
+    inset-block-end: 2%;
+    inset-inline-end: 5%;
+    font-size: max(1.6cqi, 0.6875rem);
+    line-height: 1;
+  }
+
+  & > li > div {
+    align-self: center;
+    min-inline-size: 0;
+  }
+
+  &[data-per-page='2'] > li {
+    aspect-ratio: 210 / 297;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    padding: 7% 5%;
+  }
+
+  &[data-per-page='4'] > li {
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  }
+
+  @media print {
+    display: block;
+    page: s2g-landscape;
+    print-color-adjust: exact;
+
+    &[data-per-page='2'] {
+      page: s2g-portrait;
+    }
+
+    & > li {
+      inline-size: 99.8%;
+      margin-inline: auto;
+      outline: none;
+      break-inside: avoid;
+    }
+
+    & > li::after {
+      font-size: 1.6cqi;
+    }
+
+    & > li + li {
+      break-before: page;
+    }
+  }
+}
+
+@media screen {
+  body > [data-s2g-print-root] {
+    display: none;
+  }
+}
+
+@media print {
+  body:has(> [data-s2g-print-root]) {
+    margin: 0;
+
+    & > [data-s2g-print-root] {
+      background: transparent;
+    }
+
+    & > :not([data-s2g-print-root]) {
+      display: none;
+    }
+  }
+}

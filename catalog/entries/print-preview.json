@@ -1,0 +1,6 @@
+{
+  "name": "PrintPreview",
+  "useWhen": "Preview and print ordered slides or illustrations as A4 handouts with one, two or four items per page.",
+  "selector": ".s2g-print-preview",
+  "spec": "print-preview.md"
+}
