@@ -213,6 +213,7 @@ export function CalendarApp() {
       )}
       {editing && (
         <BookingEditor
+          bookings={bookings}
           initial={drafts[editing.id] ?? editing}
           saved={editing.id ? editing : undefined}
           onClose={(draft) => {
