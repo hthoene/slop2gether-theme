@@ -1,0 +1,138 @@
+@import './segmented-control.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-image-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2g-space-2);
+  min-inline-size: 0;
+
+  & > [data-frame] {
+    --_position: var(--s2g-image-comparison-position, 50%);
+    --_rest: calc(100% - var(--_position));
+    --_line: calc(2 * var(--s2g-border-width));
+
+    position: relative;
+    aspect-ratio: var(--s2g-image-comparison-ratio, 3 / 2);
+    overflow: clip;
+    border-radius: var(--s2g-radius-md);
+    background: var(--s2g-surface-sunken);
+
+    &:has(> input:focus-visible) {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: var(--s2g-focus-offset);
+    }
+
+    & > :is([data-original], [data-edited], input) {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    & > :is([data-original], [data-edited]) > * {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+    }
+
+    & > [data-original] {
+      clip-path: inset(0 var(--_rest) 0 0);
+
+      &:dir(rtl) {
+        clip-path: inset(0 0 0 var(--_rest));
+      }
+    }
+
+    & > [data-edited] {
+      clip-path: inset(0 0 0 var(--_position));
+
+      &:dir(rtl) {
+        clip-path: inset(0 var(--_position) 0 0);
+      }
+    }
+
+    & > input {
+      appearance: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      opacity: 0;
+      touch-action: pan-y pinch-zoom;
+      cursor: ew-resize;
+
+      /* Let the native thumb travel the full width of the image. */
+      &::-webkit-slider-thumb {
+        appearance: none;
+        inline-size: 0;
+      }
+
+      &::-moz-range-thumb {
+        inline-size: 0;
+        border: 0;
+      }
+    }
+
+    & > [data-divider] {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: var(--_position);
+      margin-inline-start: calc(-1 * var(--s2g-border-width));
+      inline-size: var(--_line);
+      background: var(--s2g-text);
+      box-shadow: 0 0 0 var(--s2g-border-width) var(--s2g-page);
+      pointer-events: none;
+
+      & > svg {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        translate: -50% -50%;
+        box-sizing: border-box;
+        inline-size: var(--s2g-control-height);
+        block-size: var(--s2g-control-height);
+        padding: var(--s2g-space-2);
+        border-radius: var(--s2g-radius-pill);
+        border: var(--s2g-border-width) solid var(--s2g-page);
+        background: var(--s2g-text);
+        fill: none;
+        stroke: var(--s2g-page);
+        stroke-width: 2;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        --s2g-text: CanvasText;
+        --s2g-page: Canvas;
+      }
+    }
+  }
+
+  &:has(> .s2g-segmented-control input[value='original']:checked) > [data-frame] > [data-edited],
+  &:has(> .s2g-segmented-control input[value='edited']:checked) > [data-frame] > [data-original] {
+    display: none;
+  }
+
+  &:has(> .s2g-segmented-control input:not([value='split']):checked) > [data-frame] {
+    & > :is(input, [data-divider]) {
+      display: none;
+    }
+
+    & > :is([data-original], [data-edited]) {
+      clip-path: none;
+    }
+  }
+
+  & > .s2g-segmented-control {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    & > label {
+      padding-inline: var(--s2g-space-1);
+
+      & > span {
+        text-box: trim-both cap alphabetic;
+      }
+    }
+  }
+}

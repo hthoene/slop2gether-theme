@@ -1,0 +1,6 @@
+{
+  "name": "ImageComparison",
+  "useWhen": "Compare a photo before and after editing in one frame. Slide the divider or inspect either image on its own.",
+  "selector": ".s2g-image-comparison",
+  "spec": "image-comparison.md"
+}
