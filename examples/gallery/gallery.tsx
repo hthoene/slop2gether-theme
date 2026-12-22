@@ -434,10 +434,10 @@ const templateCards = [
     fullWidth: true,
     selector:
       'MobileTransit smartphone Brinewick bus tram ferry timetable connections transfers stops ' +
-      'JourneyTimeline MobileNavigationStack TimeField SegmentedControl Select Stack ' +
+      'JourneyTimeline MobileNavigationStack FormField DateField TimeField SegmentedControl Select Stack ' +
       'IconButton Button Typography',
     useWhen:
-      'Compare trips in Brinewick by earliest departure or latest arrival. ' +
+      'Choose a travel date and compare Brinewick trips by earliest departure or latest arrival. ' +
       'Open a trip for stop times and transfer directions, then return to the same departure.',
     icon: 'M5 17V6Q5 3 8 3h8q3 0 3 3v11H5z M5 11h14 M8 14h1 M15 14h1 M8 17l-3 4 M16 17l3 4',
     render: MobileTransit,
