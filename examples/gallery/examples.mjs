@@ -152,6 +152,7 @@ if (import.meta.main) {
     'Mobile address book': 'mobile-address-book.tsx',
     'Mobile bill splitter': 'mobile-bill-splitter.tsx',
     'Mobile document scanner': 'mobile-document-scanner.tsx',
+    'Mobile instrument handover': 'mobile-handover.tsx',
     'Mobile inbox': 'mobile-inbox.tsx',
     'Mobile messenger': 'mobile-messenger.tsx',
     'Mobile audio player': 'mobile-audio-player.tsx',

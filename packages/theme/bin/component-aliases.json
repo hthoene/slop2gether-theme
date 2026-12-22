@@ -50,6 +50,7 @@
   "Select": ["dropdown", "drop down list"],
   "SelectionActions": ["bulk actions"],
   "SideNavigation": ["sidebar", "navigation drawer"],
+  "SignatureField": ["signature pad", "sign here", "e-signature"],
   "Skeleton": ["loading placeholder"],
   "Slider": ["range input"],
   "Switch": ["toggle"],
