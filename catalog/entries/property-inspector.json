@@ -1,0 +1,6 @@
+{
+  "name": "PropertyInspector",
+  "useWhen": "Edit grouped properties beside a workspace and distinguish mixed values across multiple selected objects without replacing untouched fields.",
+  "selector": ".s2g-property-inspector",
+  "spec": "property-inspector.md"
+}
