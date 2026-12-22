@@ -1,0 +1,6 @@
+{
+  "name": "MobileNavigationStack",
+  "useWhen": "Open a detail screen and its subviews on a phone, then return to the same list position, selection and edits.",
+  "selector": ".s2g-mobile-navigation-stack",
+  "spec": "mobile-navigation-stack.md"
+}
