@@ -24,7 +24,7 @@ export function Cover() {
   );
 }
 
-export function useScore(clip?: { end?: number; onEnd: () => void }) {
+export function useScore(clip?: { end?: number; speed?: number; onEnd: () => void }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
@@ -43,6 +43,13 @@ export function useScore(clip?: { end?: number; onEnd: () => void }) {
     };
   }, []);
 
+  const speed = clip?.speed ?? 1;
+  useEffect(() => {
+    const media = audio.current!;
+    media.defaultPlaybackRate = speed;
+    media.playbackRate = speed;
+  }, [speed]);
+
   useEffect(() => {
     if (clip?.end === undefined || !playing) return;
     const media = audio.current!;
@@ -53,7 +60,7 @@ export function useScore(clip?: { end?: number; onEnd: () => void }) {
       if (media.paused) return;
       const remaining = end - media.currentTime;
       if (remaining <= 0) onEnd();
-      else timer = window.setTimeout(checkEnd, remaining * 1000);
+      else timer = window.setTimeout(checkEnd, (remaining * 1000) / media.playbackRate);
     }
     checkEnd();
     // A short loop can seek back before the next timeupdate changes React state.
