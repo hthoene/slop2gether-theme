@@ -1,14 +1,22 @@
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-day-view {
-  --_s2g-hour: max(6.25rem, var(--s2g-day-view-hour, 6.25rem));
-
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--s2g-space-2);
   min-inline-size: 0;
   padding-block: var(--s2g-space-3);
+
+  & > div:last-child {
+    overflow-x: auto;
+  }
+}
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) :is(.s2g-day-view, .s2g-week-view) {
+  --_s2g-hour: max(6.25rem, var(--s2g-day-view-hour, 6.25rem));
+
   font-variant-numeric: tabular-nums;
 
-  & > div:first-child {
+  &.s2g-day-view > div:first-child,
+  &.s2g-week-view > div:first-child > div {
     display: grid;
     grid-auto-rows: calc(var(--_s2g-hour) / 60);
     color: var(--s2g-text-secondary);
@@ -17,19 +25,15 @@
     direction: ltr;
   }
 
-  & > div:last-child {
-    overflow-x: auto;
+  & > div:not(:first-child) > div {
+    display: grid;
+    grid-auto-rows: calc(var(--_s2g-hour) / 60);
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: calc(var(--s2g-day-view-columns, 1) * var(--s2g-day-view-lane, 6rem));
 
     & > div {
-      display: grid;
-      grid-auto-rows: calc(var(--_s2g-hour) / 60);
-      grid-template-columns: minmax(0, 1fr);
-      min-inline-size: calc(var(--s2g-day-view-columns, 1) * var(--s2g-day-view-lane, 6rem));
-
-      & > div {
-        grid-column: 1;
-        border-block-start: var(--s2g-border-width) solid var(--s2g-border);
-      }
+      grid-column: 1;
+      border-block-start: var(--s2g-border-width) solid var(--s2g-border);
     }
   }
 

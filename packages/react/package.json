@@ -18,6 +18,7 @@
     "./field-popup": null,
     "./message-mentions": null,
     "./control": null,
+    "./hour-grid": null,
     "./document-drag": null,
     "./dialog-viewport": null,
     "./menu-bar-context": null,

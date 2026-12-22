@@ -1,0 +1,6 @@
+{
+  "name": "WeekView",
+  "useWhen": "Compare appointments and free time across days of a calendar week on one hourly timeline.",
+  "selector": ".s2g-week-view",
+  "spec": "week-view.md"
+}
