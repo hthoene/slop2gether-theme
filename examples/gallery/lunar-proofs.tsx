@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { originalCrop, photoCropRect, type PhotoCropValue } from '@slop2gether/react';
 import { photoCropStyles } from '@slop2gether/theme/components/photo-crop.mjs';
-import { downloadCrop } from './photo-export';
+import { downloadCrop, loadPhoto } from './photo-export';
 import { photoFilter } from './photo-tools';
 
 export const samples = [
@@ -201,12 +201,8 @@ export function isEdited({ values, crop }: Edit) {
   );
 }
 
-declare const cropPhotos: Record<string, string>;
-
 export async function downloadProof({ src, title }: Photo, { crop, values }: Edit) {
-  const image = new Image();
-  image.src = typeof cropPhotos === 'undefined' ? src : (cropPhotos[src] ?? src);
-  await image.decode();
+  const image = await loadPhoto(src);
   const filename = src.startsWith('blob:')
     ? title + '-edited.png'
     : title.toLowerCase().replaceAll(' ', '-') + '.png';

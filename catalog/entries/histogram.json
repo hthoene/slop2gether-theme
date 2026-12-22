@@ -1,0 +1,6 @@
+{
+  "name": "Histogram",
+  "useWhen": "Show how often values fall into equal intervals, such as the brightness of pixels from black to white in a photo.",
+  "selector": ".s2g-histogram",
+  "spec": "histogram.md"
+}

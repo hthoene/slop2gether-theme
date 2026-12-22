@@ -3,11 +3,17 @@ import { photoFilter } from './photo-tools';
 
 type Adjustments = Record<string, number>;
 
-// Apply the same CSS filter sequence on browsers without Canvas 2D filter support.
-function adjustPixels(context: CanvasRenderingContext2D, values: Adjustments) {
-  const { width, height } = context.canvas;
-  const pixels = context.getImageData(0, 0, width, height);
-  const { data } = pixels;
+declare const cropPhotos: Record<string, string>;
+
+export async function loadPhoto(src: string) {
+  const image = new Image();
+  image.src = typeof cropPhotos === 'undefined' ? src : (cropPhotos[src] ?? src);
+  await image.decode();
+  return image;
+}
+
+// Share the filter sequence between histogram samples and the Canvas 2D filter fallback.
+export function adjustPixels(data: Uint8ClampedArray, values: Adjustments) {
   const light = 1 + values.brightness / 100;
   const contrast = 1 + values.contrast / 100;
   const saturation = 1 + values.saturate / 100;
@@ -23,7 +29,42 @@ function adjustPixels(context: CanvasRenderingContext2D, values: Adjustments) {
     data[i + 1] = gray + (green - gray) * saturation;
     data[i + 2] = gray + (blue - gray) * saturation;
   }
-  context.putImageData(pixels, 0, 0);
+}
+
+function renderCrop(
+  image: HTMLImageElement,
+  crop: PhotoCropValue,
+  maxEdge: number,
+  values?: Adjustments,
+) {
+  const { naturalWidth: width, naturalHeight: height } = image;
+  const rect = photoCropRect(width, height, crop);
+  const canvas = document.createElement('canvas');
+  const scale = Math.min(1, maxEdge / Math.max(rect.width, rect.height));
+  canvas.width = Math.max(1, Math.round(rect.width * scale));
+  canvas.height = Math.max(1, Math.round(rect.height * scale));
+  const context = canvas.getContext('2d')!;
+  context.scale(canvas.width / rect.width, canvas.height / rect.height);
+  context.translate(
+    rect.maxX / 2 - rect.x + rect.width / 2,
+    rect.maxY / 2 - rect.y + rect.height / 2,
+  );
+  context.rotate((crop.rotation * Math.PI) / 180);
+  const supportsFilter = typeof context.filter === 'string';
+  if (values && supportsFilter) context.filter = photoFilter(values);
+  context.drawImage(image, -width / 2, -height / 2);
+  if (values && !supportsFilter) {
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    adjustPixels(pixels.data, values);
+    context.putImageData(pixels, 0, 0);
+  }
+  return context;
+}
+
+export function sampleCrop(image: HTMLImageElement, crop: PhotoCropValue) {
+  const context = renderCrop(image, crop, 192);
+  const { width, height } = context.canvas;
+  return context.getImageData(0, 0, width, height).data;
 }
 
 export function downloadCrop(
@@ -32,22 +73,7 @@ export function downloadCrop(
   filename: string,
   values?: Adjustments,
 ) {
-  const { naturalWidth: width, naturalHeight: height } = image;
-  const rect = photoCropRect(width, height, crop);
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(rect.width);
-  canvas.height = Math.round(rect.height);
-  const context = canvas.getContext('2d')!;
-  context.scale(canvas.width / rect.width, canvas.height / rect.height);
-  context.translate(
-    rect.maxX / 2 - rect.x + rect.width / 2,
-    rect.maxY / 2 - rect.y + rect.height / 2,
-  );
-  context.rotate((crop.rotation * Math.PI) / 180);
-  const supportsFilter = 'filter' in context;
-  if (values && supportsFilter) context.filter = photoFilter(values);
-  context.drawImage(image, -width / 2, -height / 2);
-  if (values && !supportsFilter) adjustPixels(context, values);
+  const { canvas } = renderCrop(image, crop, Infinity, values);
   canvas.toBlob((blob) => {
     if (!blob) return;
     const link = document.createElement('a');
