@@ -70,7 +70,8 @@ export function getTimeRangeDetails(range) {
       };
     }
   }
-  return { state: overnight ? 'overnight' : null, durationMs: valid ? duration : null };
+  if (!valid) return { state: null, durationMs: null };
+  return { state: overnight ? 'overnight' : null, durationMs: duration };
 }
 
 export function getTimeRangeSuggestion(range) {

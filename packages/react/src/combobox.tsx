@@ -129,6 +129,7 @@ function useCombobox(props: ComboboxProps) {
     open,
     active,
     matches,
+    value,
     text: query ?? selected?.label ?? loaded?.label ?? '',
     description: selected?.description ?? loaded?.description,
     close,
@@ -157,7 +158,11 @@ function navigate(event: KeyboardEvent<HTMLInputElement>, controls: Controls) {
       break;
     case 'ArrowDown':
     case 'ArrowUp': {
-      if (!open) show();
+      if (!open) {
+        show();
+        // Start at the current choice so Enter confirms it instead of picking a neighbor.
+        if (controls.value) break;
+      }
       if (!matches.length) break;
       const step = event.key === 'ArrowDown' ? 1 : -1;
       move(enabledIndex(matches, active + step, step));

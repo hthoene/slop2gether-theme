@@ -69,12 +69,12 @@ Set `isNew: true` on individual items in either layout. Pass `newLabel` to the t
 translate the label (default `New`). The application decides which items are new and when to
 clear their flags.
 
-By default each event displays its `time` label verbatim. With `groupByDay`, the component
-groups consecutive events under a date heading and replaces those labels with clock times.
-Both come from `dateTime` (an ISO timestamp with `Z` or an explicit offset) using the same
-`locale` and `timeZone`. These default to the runtime settings. Pass both explicitly for
-consistent server and client rendering. For example, 23:45 UTC on 5 March 2026 and 00:00 UTC
-on 6 March fall under 6 March in Berlin.
+By default each event displays its `time` label verbatim. With `groupByDay`, the component groups
+consecutive events under a date heading (an unsorted list can repeat a day) and replaces those
+labels with clock times. Both come from `dateTime` (an ISO timestamp with `Z` or an explicit
+offset) using the same `locale` and `timeZone`. These default to the runtime settings. Pass both
+explicitly for consistent server and client rendering. For example, 23:45 UTC on 5 March 2026 and
+00:00 UTC on 6 March fall under 6 March in Berlin.
 
 With `groupByDay`, day headings default to `h3`. Set `headingAs` to any level from `h1` to `h6`
 without changing the styling. For example, use `headingAs="h4"` under an `h3` section heading.

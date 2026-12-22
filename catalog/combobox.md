@@ -69,7 +69,8 @@ interaction. Use unique IDs for each instance. React supplies the behavior below
 
 - Open on input, click, tap or Up/Down. Keep both `aria-expanded` values synchronized.
   By default, match the trimmed query anywhere in a local label or its keywords, ignoring
-  case. Activate the first enabled match.
+  case. Activate the first enabled match. Opening without typing activates the current choice,
+  so Enter keeps it. Without a choice, Down opens at the first enabled option and Up at the last.
 - Use [Highlight](highlight.md) for occurrences of the trimmed query in visible labels and
   descriptions, including loaded suggestions. Underline matches in the active row to preserve
   its text contrast. Leave keyword-only matches unmarked.

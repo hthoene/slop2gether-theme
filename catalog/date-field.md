@@ -158,6 +158,8 @@ For controlled editing, pass `value` and store `event.currentTarget.value` in `o
 including partial drafts and the empty string. Only submit valid dates. The ref and native
 attributes target the text input. Use `validationError` for an additional submission error.
 Changing `lang`, `pickerLabel`, `closeLabel` or `validationMessages` keeps the draft intact.
+Callbacks and message objects can be created inline. An open calendar stays open and uses the
+latest ones from the next month change or opening.
 
 Set `aria-disabled={true}` or `aria-disabled="true"` to keep the input focusable and include
 its value in form submissions. The input becomes read-only, the calendar closes and the
