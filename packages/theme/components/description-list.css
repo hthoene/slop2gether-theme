@@ -33,4 +33,25 @@
       font-weight: var(--s2g-weight-medium);
     }
   }
+
+  &[data-compact] > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--s2g-space-2);
+    margin-block-start: 0;
+    padding-block: var(--s2g-space-2);
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+
+    & > dt {
+      font: inherit;
+      color: inherit;
+    }
+
+    & > dd {
+      margin-inline-start: auto;
+      text-align: end;
+      font-weight: var(--s2g-weight-bold);
+    }
+  }
 }

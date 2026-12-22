@@ -337,8 +337,8 @@ const templateCards = [
     id: 'example-reedbank-pool',
     fullWidth: true,
     selector:
-      'ReedbankPool SiteHeader Hero Section Heatmap SiteFooter swimming website opening hours ' +
-      'admission prices occupancy quiet times directions',
+      'ReedbankPool SiteHeader Hero Section DescriptionList Heatmap SiteFooter swimming website ' +
+      'opening hours admission prices occupancy quiet times directions',
     useWhen: 'Plan a swim, check entry prices and find quieter hours across the week.',
     icon:
       'M6 14V5a2 2 0 0 1 4 0 M14 14V5a2 2 0 0 1 4 0 M6 8h8 M6 12h8 ' +

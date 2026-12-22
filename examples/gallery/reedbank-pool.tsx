@@ -1,4 +1,5 @@
 import {
+  DescriptionList,
   Heatmap,
   Hero,
   ResponsiveGrid,
@@ -88,40 +89,17 @@ function PoolPlan() {
 const divider = 'var(--s2g-border-width) solid var(--s2g-border)';
 const columns = { '--s2g-grid-min-width': '19rem', '--s2g-grid-gap': 'var(--s2g-space-8)' };
 
-function RatesAndHours({ rows }: { rows: [string, string][] }) {
-  return (
-    <dl style={{ margin: 0 }}>
-      {rows.map(([label, value]) => (
-        <div
-          key={label}
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            gap: 'var(--s2g-space-2)',
-            borderBlockStart: divider,
-            paddingBlock: 'var(--s2g-space-2)',
-          }}
-        >
-          <dt>{label}</dt>
-          <dd style={{ margin: 0, whiteSpace: 'nowrap' }}>
-            <strong>{value}</strong>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 function SwimDetails({ headingAs }: { headingAs: 'h2' | 'h4' }) {
   return (
     <ResponsiveGrid style={{ ...columns, rowGap: 0 }}>
       <Section id="reedbank-hours" tabIndex={-1} heading="Opening hours" headingAs={headingAs}>
         <Stack gap="small">
-          <RatesAndHours
-            rows={[
-              ['Monday to Friday', '06:00–20:00'],
-              ['Saturday', '07:00–19:00'],
-              ['Sunday', '08:00–18:00'],
+          <DescriptionList
+            compact
+            items={[
+              { id: 'weekdays', label: 'Monday to Friday', value: '06:00–20:00' },
+              { id: 'saturday', label: 'Saturday', value: '07:00–19:00' },
+              { id: 'sunday', label: 'Sunday', value: '08:00–18:00' },
             ]}
           />
           <span>Last entry is 45 minutes before closing.</span>
@@ -129,11 +107,12 @@ function SwimDetails({ headingAs }: { headingAs: 'h2' | 'h4' }) {
       </Section>
       <Section id="reedbank-prices" tabIndex={-1} heading="Entry prices" headingAs={headingAs}>
         <Stack gap="small">
-          <RatesAndHours
-            rows={[
-              ['Adult (16+)', '£5.50'],
-              ['Child (5–15)', '£2.75'],
-              ['Under 5', 'Free'],
+          <DescriptionList
+            compact
+            items={[
+              { id: 'adult', label: 'Adult (16+)', value: '£5.50' },
+              { id: 'child', label: 'Child (5–15)', value: '£2.75' },
+              { id: 'under-five', label: 'Under 5', value: 'Free' },
             ]}
           />
           <span>Bring a £1 coin for the locker. You get it back.</span>

@@ -9,15 +9,21 @@ export type DescriptionListItem = {
 
 export type DescriptionListProps = Omit<ControlProps<'dl'>, 'children'> & {
   items: readonly DescriptionListItem[];
+  compact?: boolean;
   missingLabel?: string;
 };
 
 export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps>(
-  function DescriptionList({ items, missingLabel, className, ...props }, ref) {
+  function DescriptionList({ items, compact, missingLabel, className, ...props }, ref) {
     if (!items.length) return null;
 
     return (
-      <dl {...props} className={classes('s2g-description-list', className)} ref={ref}>
+      <dl
+        {...props}
+        data-compact={compact || undefined}
+        className={classes('s2g-description-list', className)}
+        ref={ref}
+      >
         {items.map(({ id, label, value }) => (
           <div key={id}>
             <dt>{label}</dt>
