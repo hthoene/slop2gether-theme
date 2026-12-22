@@ -1,0 +1,113 @@
+@import './button.css';
+@import './dialog.css';
+@import './setting-row.css';
+@import './switch.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-consent-choices {
+  --_s2g-consent-width: var(--s2g-consent-choices-width, 60rem);
+
+  container-type: inline-size;
+  box-sizing: border-box;
+  padding-block: var(--s2g-space-4) max(var(--s2g-space-4), env(safe-area-inset-bottom));
+  padding-inline: max(var(--s2g-space-4), (100% - var(--_s2g-consent-width)) / 2);
+  border-block-end: var(--s2g-border-width) solid var(--s2g-border-strong);
+  background: var(--s2g-surface-raised);
+  color: var(--s2g-text);
+  overflow-wrap: anywhere;
+
+  &[data-placement='end'] {
+    position: fixed;
+    z-index: var(--s2g-consent-choices-layer, 10);
+    inset-inline: 0;
+    inset-block-end: 0;
+    border-block: var(--s2g-border-width) solid var(--s2g-border-strong);
+    border-block-end-width: 0;
+  }
+
+  &[data-aside] {
+    visibility: hidden;
+  }
+
+  & > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s2g-space-3) var(--s2g-space-8);
+  }
+
+  & [data-text] {
+    max-inline-size: 65ch;
+
+    & > :is(h1, h2, h3, h4, h5, h6) {
+      margin: 0;
+      font-size: var(--s2g-font-size-body);
+      font-weight: var(--s2g-weight-semibold);
+    }
+
+    & > p {
+      margin: 0;
+      text-wrap: pretty;
+    }
+  }
+
+  & [data-actions] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s2g-space-2);
+
+    & > :nth-child(3) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container (inline-size >= 48rem) {
+    & > div {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    & [data-actions] {
+      grid-template-columns: repeat(2, minmax(7rem, 1fr));
+    }
+  }
+}
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-dialog.s2g-consent-settings {
+  & .s2g-dialog-body {
+    gap: var(--s2g-space-5);
+  }
+
+  & [data-state] {
+    margin: 0;
+    font-weight: var(--s2g-weight-semibold);
+  }
+
+  & .s2g-setting-row {
+    flex-wrap: nowrap;
+
+    & > .s2g-setting-row-control {
+      flex: none;
+      inline-size: auto;
+    }
+  }
+
+  @media (width < 30rem) {
+    & .s2g-dialog-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      & > :nth-child(3) {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+}
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-consent-status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

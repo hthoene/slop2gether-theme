@@ -1,0 +1,7 @@
+{
+  "name": "ConsentChoices",
+  "aliases": ["cookie banner", "cookie consent", "consent notice", "privacy settings", "GDPR"],
+  "useWhen": "Let website visitors accept or decline optional cookies and external content in one click, choose by purpose and change or withdraw the choice at any time.",
+  "selector": ".s2g-consent-choices",
+  "spec": "consent-choices.md"
+}
