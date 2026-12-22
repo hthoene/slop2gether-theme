@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import {
   Checkbox,
   CodeBlock,
+  Combobox,
   CopyButton,
   Disclosure,
   Highlight,
@@ -263,6 +264,7 @@ function StylesheetGroups({ name, stylesheetCards, onVisit }: StylesheetProps) {
 
 export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
   const { html, react, reactFiles } = catalogExamples[name];
+  const id = useId();
   const [open, setOpen] = useState(false);
   const [selection, setSelection] = useState<string>();
   const languages = Object.entries(codeMatches)
@@ -270,6 +272,7 @@ export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
     .map(([language]) => language);
   const language = selection ?? languages[0] ?? (html.length ? 'HTML' : 'React');
   const snippets = language === 'HTML' ? html : react;
+  const files = language === 'React' && snippets.length > 1 ? reactFiles : undefined;
   if (!snippets.length) return null;
 
   return (
@@ -291,10 +294,26 @@ export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
           onValueChange={setSelection}
         />
       )}
+      {open && files && (
+        <div className="example-file-picker">
+          <Combobox
+            aria-label={`Jump to a source file in ${name}`}
+            placeholder="Jump to file"
+            listLabel={`Source files in ${name}`}
+            toggleLabel={`Show source files in ${name}`}
+            options={files.map((label, index) => ({ label, value: `${id}-${index}` }))}
+            value=""
+            onValueChange={(target) => {
+              const block = document.getElementById(target);
+              block?.focus({ preventScroll: true });
+              block?.scrollIntoView();
+            }}
+          />
+        </div>
+      )}
       {open &&
         snippets.map((text, index) => {
-          const file =
-            language === 'React' && snippets.length > 1 ? reactFiles?.[index] : undefined;
+          const file = files?.[index];
           const number = snippets.length > 1 ? ` ${index + 1} of ${snippets.length}` : '';
           const label = file
             ? `${file} (${index + 1}/${snippets.length})`
@@ -302,6 +321,8 @@ export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
           return (
             <CodeBlock
               key={label}
+              id={file ? `${id}-${index}` : undefined}
+              tabIndex={file ? -1 : undefined}
               label={label}
               text={text}
               highlightQuery={language === 'HTML' ? codeMatches.HTML : codeMatches.React}
