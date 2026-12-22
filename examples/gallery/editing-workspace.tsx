@@ -14,7 +14,9 @@ import {
   Monitor,
   sequence,
   frameRate,
+  initialClips,
   sources,
+  splitClip,
   tracks,
   titleFrames,
   type Clip,
@@ -32,13 +34,25 @@ function clipIndex(items: { end: number }[], position: number) {
 
 type TransportProps = {
   index: number;
+  last: boolean;
+  split: () => void;
+  canSplit: boolean;
   playing: boolean;
   navigate: (index: number) => void;
   toggle: () => void;
   playRange: () => void;
 };
 
-function Transport({ index, playing, navigate, toggle, playRange }: TransportProps) {
+function Transport({
+  index,
+  last,
+  playing,
+  navigate,
+  toggle,
+  playRange,
+  split,
+  canSplit,
+}: TransportProps) {
   return (
     <Stack direction="row" justify="center" gap="small">
       <IconButton label="Previous clip" aria-disabled={!index} onClick={() => navigate(index - 1)}>
@@ -51,29 +65,42 @@ function Transport({ index, playing, navigate, toggle, playRange }: TransportPro
           <path d={playing ? 'M5 5h5v14H5zM14 5h5v14h-5z' : 'M6 4v16l13-8Z'} />
         </svg>
       </IconButton>
-      <IconButton
-        label="Next clip"
-        aria-disabled={index === sources.length - 1}
-        onClick={() => navigate(index + 1)}
-      >
+      <IconButton label="Next clip" aria-disabled={last} onClick={() => navigate(index + 1)}>
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M18 5h2v14h-2zM4 5v14l12-7Z" />
         </svg>
       </IconButton>
-      <Button onClick={playRange}>Play In–Out</Button>
+      <Stack direction="row" justify="center" gap="small">
+        <Button onClick={playRange}>Play In–Out</Button>
+        <Button aria-label="Split clip at playhead" aria-disabled={!canSplit} onClick={split}>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <circle cx="6" cy="6" r="3" />
+            <circle cx="6" cy="18" r="3" />
+            <path d="M8 8l13 13M8 16 21 3" />
+          </svg>
+          Split clip
+        </Button>
+      </Stack>
     </Stack>
   );
 }
 
 export function EditingWorkspace() {
   const root = useRef<HTMLDivElement>(null);
-  const [clips, setClips] = useState(sources);
+  const [clips, setClips] = useState(initialClips);
   const cut = useMemo(() => sequence(clips), [clips]);
   const { items, duration, remaining } = cut;
   const [position, setPosition] = useState(items[2].start + frameRate);
   const index = clipIndex(items, position);
   const current = items[index];
   const [selected, setSelected] = useState([current.id]);
+  const selectedClips = selected.map((id) => items.find((item) => item.id === id)!);
   const [range, setRange] = useState({ start: items[1].start, end: items[2].end });
   const [playback, setPlayback] = useState<{ start: number; end: number }>();
 
@@ -84,20 +111,31 @@ export function EditingWorkspace() {
     setSelected([items[clipIndex(items, time)].id]);
   }
 
-  function select(ids: string[]) {
+  function select(sourceIds: string[]) {
+    const selection = sourceIds.map(
+      (id) =>
+        selectedClips.find((clip) => clip.source.id === id) ??
+        (current.source.id === id ? current : items.find((clip) => clip.source.id === id)!),
+    );
     setPlayback(undefined);
-    setSelected(ids);
-    const latest = ids.at(-1);
-    if (latest && latest !== current.id) {
-      setPosition(items.find((clip) => clip.id === latest)!.start);
-    }
+    setSelected(selection.map((clip) => clip.id));
+    const latest = selection.at(-1);
+    if (latest && latest.id !== current.id) setPosition(latest.start);
+  }
+
+  function split() {
+    const next = splitClip(clips, index, position - current.start);
+    if (!next) return;
+    setPlayback(undefined);
+    setClips(next.clips);
+    setSelected([next.selected]);
   }
 
   function edit(patch: Partial<Clip>) {
     setPlayback(undefined);
     if (
       patch.title !== undefined &&
-      current.hold !== '0' &&
+      current.hold !== 0 &&
       position >= current.start + titleFrames(current)
     ) {
       setPosition(current.start);
@@ -169,13 +207,13 @@ export function EditingWorkspace() {
           Ink on Water · Exhibition trailer
         </Typography>
         <Typography variant="caption">
-          {items.length} stills · {formatTimecode(duration, frameRate)} · {frameRate} fps · Silent
+          {items.length} clips · {formatTimecode(duration, frameRate)} · {frameRate} fps · Silent
         </Typography>
       </Stack>
       <div className="cut-layout">
         <MediaBrowser
           items={sources}
-          selectedIds={selected}
+          selectedIds={selectedClips.map((clip) => clip.source.id)}
           onSelectionChange={select}
           labels={{ search: 'Search artwork' }}
         />
@@ -191,6 +229,9 @@ export function EditingWorkspace() {
           />
           <Transport
             index={index}
+            last={index === items.length - 1}
+            split={split}
+            canSplit={position > current.start}
             playing={!!playback}
             navigate={(next) => seek(items[next].start)}
             toggle={toggle}
@@ -199,12 +240,13 @@ export function EditingWorkspace() {
         </Stack>
         <ClipProperties
           index={index}
+          count={items.length}
           current={current}
           remaining={remaining}
           trim={trim}
           pause={() => setPlayback(undefined)}
           move={move}
-          clips={clips.filter((clip) => selected.includes(clip.id))}
+          clips={selectedClips}
           edit={edit}
         />
         <MultitrackTimeline
