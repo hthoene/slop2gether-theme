@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
   Button,
+  FileInput,
   ImageComparison,
   MobileAppBar,
+  Notice,
   PhotoAdjustments,
   PhotoCrop,
   SegmentedControl,
@@ -11,8 +13,8 @@ import {
   downloadProof,
   isEdited,
   neutral,
-  photos,
   Proof,
+  usePhotoLibrary,
   type Edit,
   type Photo,
 } from './lunar-proofs';
@@ -27,17 +29,31 @@ const editorStyles = `
   }
 
   .lunar-picker[data-strip] {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(2.75rem, 1fr);
+    overflow-x: auto;
   }
 
-  @container (width < 20.25rem) {
-    .lunar-picker[data-strip] {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  .lunar-picker .lunar-title {
+    display: flex;
+    max-inline-size: 100%;
+    padding-block-end: var(--s2g-space-2);
+    gap: var(--s2g-space-1);
+  }
+
+  .lunar-title > :first-child {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .lunar-editor .s2g-mobile-app-bar-actions {
     max-inline-size: 100%;
+  }
+
+  .lunar-editor .s2g-mobile-app-bar-actions button[aria-busy='true'] {
+    background: var(--s2g-surface);
   }
 
   @container (width < 21rem) {
@@ -118,11 +134,13 @@ const editorStyles = `
 type Edits = Record<string, Edit>;
 
 function PhotoPicker({
+  photos,
   edits,
   current,
   filmstrip,
   open,
 }: {
+  photos: Photo[];
   edits: Edits;
   current: Photo;
   filmstrip: boolean;
@@ -150,9 +168,13 @@ function PhotoPicker({
           >
             <Proof photo={item} edit={edit} />
             {!filmstrip && (
-              <span style={{ paddingBlockEnd: 'var(--s2g-space-2)' }}>
-                {title}
-                {edited && <span style={{ color: 'var(--s2g-text-secondary)' }}> · Edited</span>}
+              <span className="lunar-title">
+                <span title={title}>{title}</span>
+                {edited && (
+                  <span style={{ color: 'var(--s2g-text-secondary)', whiteSpace: 'nowrap' }}>
+                    · Edited
+                  </span>
+                )}
               </span>
             )}
           </Button>
@@ -235,8 +257,11 @@ export function MobilePhotoEditor() {
       values: { brightness: -15, contrast: 12, saturate: 45 },
     },
   });
-  const [photo, setPhoto] = useState(photos[0]);
   const [view, setView] = useState<'library' | 'edit' | 'compare'>('library');
+  const file = useRef<HTMLInputElement>(null);
+  const { photo, photos, open, openFile, status } = usePhotoLibrary(() => {
+    if (view === 'library') setView('edit');
+  });
   const previous = useRef(view);
   const app = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -244,6 +269,14 @@ export function MobilePhotoEditor() {
   const library = view === 'library';
   const compare = view === 'compare';
   const edit = edits[src] ?? neutral;
+
+  useLayoutEffect(() => {
+    if (!library) {
+      app.current
+        ?.querySelector('[aria-current]')
+        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }, [library, photo]);
 
   useLayoutEffect(() => {
     if (previous.current === view) return;
@@ -281,7 +314,15 @@ export function MobilePhotoEditor() {
         heading={library ? 'Lunar proofs' : photo.title}
         back={library ? undefined : { label: 'Photo library', onClick: () => setView('library') }}
         actions={
-          !library && (
+          library ? (
+            <Button
+              aria-busy={status === 'opening'}
+              aria-disabled={status === 'opening'}
+              onClick={() => file.current?.click()}
+            >
+              <span>Open photo</span>
+            </Button>
+          ) : (
             <>
               <Button ref={toggle} onClick={() => setView(compare ? 'edit' : 'compare')}>
                 <span>{compare ? 'Edit' : 'Compare'}</span>
@@ -293,15 +334,41 @@ export function MobilePhotoEditor() {
           )
         }
       />
-      <PhotoPicker
-        edits={edits}
-        current={photo}
-        filmstrip={!library}
-        open={(next) => {
-          setPhoto(next);
-          if (library) setView('edit');
-        }}
-      />
+      {library && (
+        <>
+          <div hidden>
+            <FileInput
+              ref={file}
+              accept="image/*"
+              aria-label="Open photo"
+              onChange={({ currentTarget }) => {
+                const selected = currentTarget.files?.[0];
+                currentTarget.value = '';
+                if (selected) void openFile(selected);
+              }}
+            />
+          </div>
+          <p
+            style={{
+              margin: 'var(--s2g-space-3) var(--s2g-space-4)',
+              fontSize: 'var(--s2g-font-size-sm)',
+            }}
+          >
+            Photos stay on this device. Save a PNG copy before leaving to keep your edits.
+          </p>
+          {status === 'failed' && (
+            <Notice
+              variant="error"
+              role="alert"
+              label="Can’t open this photo"
+              style={{ margin: 'var(--s2g-space-2)' }}
+            >
+              Try a different file, such as a JPEG or PNG. Your edits are still here.
+            </Notice>
+          )}
+        </>
+      )}
+      <PhotoPicker photos={photos} edits={edits} current={photo} filmstrip={!library} open={open} />
       {!library && (
         <PhotoDetail
           photo={photo}
@@ -318,7 +385,11 @@ export function MobilePhotoEditor() {
           fontSize: 'var(--s2g-font-size-sm)',
         }}
       >
-        NASA · Apollo 8 &amp; 11
+        {library
+          ? 'Samples · NASA Apollo 8 & 11'
+          : src.startsWith('blob:')
+            ? `On device · ${photo.width} × ${photo.height} px`
+            : 'NASA · Apollo 8 & 11'}
       </div>
     </section>
   );
