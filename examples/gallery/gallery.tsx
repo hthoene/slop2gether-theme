@@ -362,10 +362,10 @@ const templateCards = [
     group: 'Templates',
     id: 'example-mobile-messenger',
     selector:
-      'MobileMessenger smartphone conversations chat messages unread drafts attachments ' +
+      'MobileMessenger smartphone conversations chat messages unread drafts attachments quotes ' +
       'MobileAppBar MobileSearch SegmentedControl Avatar MessageHistory MessageComposer Typography',
     useWhen:
-      'Catch up on River stage or search for “piano”. Switch chats mid-reply to keep your draft. ' +
+      'Search for “piano”, reply with the curved arrow and tap the quote to revisit the message. ' +
       'Messages and files stay on this page until reset or reload.',
     icon: 'M6 2h12v20H6z M3 6h12v8H8l-5 3z M9 18h6l6 3V10',
     render: MobileMessenger,

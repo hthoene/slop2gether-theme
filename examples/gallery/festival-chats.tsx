@@ -6,7 +6,7 @@ import {
 } from '@slop2gether/react';
 import { chatReply } from './chat-reply';
 
-type Post = HistoryMessage & { time: string; summary: string };
+type Post = HistoryMessage & { time: string; text: string };
 
 export type Chat = {
   id: string;
@@ -25,7 +25,7 @@ function chat(id: string, name: string, unread: number, lines: [string, string, 
     time,
     content,
     outgoing: sender === 'You',
-    summary: sender + ': ' + content,
+    text: content,
   }));
   return { id, name, unread, posts, draft: empty };
 }
@@ -84,14 +84,21 @@ export function reply(chat: Chat, draft: MessageDraft, time: string): Chat {
   const post = {
     ...chatReply(String(chat.posts.length), draft),
     time,
-    summary: 'You: ' + describe(draft),
+    text: describe(draft),
   };
   return { ...chat, unread: 0, draft: empty, posts: [...chat.posts, post] };
 }
 
+function summary(post: Post) {
+  return post.sender + ': ' + post.text;
+}
+
 function preview(chat: Chat) {
   const draft = describe(chat.draft);
-  return draft ? 'Draft: ' + draft : chat.posts.at(-1)!.summary;
+  if (draft) return 'Draft: ' + draft;
+  if (chat.draft.quote)
+    return 'Replying to ' + chat.draft.quote.sender + ': ' + chat.draft.quote.text;
+  return summary(chat.posts.at(-1)!);
 }
 
 type ChatResult = MobileSearchResult & { chatId: string; postId?: string };
@@ -111,14 +118,15 @@ export function searchChats(chats: Chat[], query: string) {
       results.push({ value: id, chatId: id, label: name, detail: preview(chat) });
     }
     for (const post of [...posts].reverse()) {
-      if (!matches(post.summary)) continue;
-      if (!words.some((word) => post.summary.toLowerCase().includes(word))) continue;
+      const detail = summary(post);
+      if (!matches(detail)) continue;
+      if (!words.some((word) => detail.toLowerCase().includes(word))) continue;
       results.push({
         value: id + '/' + post.id,
         chatId: id,
         postId: post.id,
         label: name + ' · ' + post.time,
-        detail: post.summary,
+        detail,
       });
     }
   }

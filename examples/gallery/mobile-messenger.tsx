@@ -97,11 +97,12 @@ type ConversationProps = {
   chat: Chat;
   selection?: Selection;
   back: (read: boolean) => void;
+  showQuote: (id: string) => void;
   edit: (draft: MessageDraft) => void;
   send: (draft: MessageDraft) => void;
 };
 
-function Conversation({ chat, selection, back, edit, send }: ConversationProps) {
+function Conversation({ chat, selection, back, showQuote, edit, send }: ConversationProps) {
   const active = !!selection;
   const screen = useRef<HTMLDivElement>(null);
   const { name, posts, draft, unread } = chat;
@@ -144,6 +145,13 @@ function Conversation({ chat, selection, back, edit, send }: ConversationProps) 
         label={name}
         messages={posts}
         highlightedId={selection?.postId}
+        onQuoteClick={showQuote}
+        replyLabel={({ sender, time }) => `Reply to ${sender} at ${time}`}
+        onReply={(id) => {
+          const { sender, text } = posts.find((post) => post.id === id)!;
+          edit({ ...draft, quote: { id, sender, text } });
+          screen.current?.querySelector('textarea')?.focus();
+        }}
         initialFirstUnreadId={posts[posts.length - unread]?.id}
       />
       <MessageComposer
@@ -233,6 +241,9 @@ export function MobileMessenger() {
             if (read && chat.unread) update({ ...chat, unread: 0 });
             setSelected(undefined);
           }}
+          showQuote={(postId) =>
+            setSelected({ chatId: chat.id, fromSearch: selected?.fromSearch, postId })
+          }
           edit={(draft) => update({ ...chat, draft })}
           send={(draft) => send(chat, draft)}
         />

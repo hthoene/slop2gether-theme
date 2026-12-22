@@ -35,7 +35,10 @@ the list. Restore that offset after prepending or appending while reading earlie
 At the bottom, follow additions instead. Show the jump controls only away from the bottom.
 Mark the first unread incoming message and count incoming messages from there. Clear the
 marker when the reader reaches the end. Use `aria-current="true"` on the target list item
-when showing a search result.
+when showing a search result or the original message behind a quote. For replies, wrap the
+body and a [reply icon button](icon-button.md) in `.s2g-message-line`. Place a
+`button.s2g-message-quote` with a strong sender label and a preview span inside the body
+before the reply text. Use a div for the quote if the original is unavailable.
 
 ## React
 
@@ -59,6 +62,13 @@ list. Unread state is local to the mounted history. Use a separate key per conve
 Pass a loaded message ID as `highlightedId` to focus and highlight a search result in context.
 Clearing it restores the previous reading position. Reaching the end still clears unread messages.
 See [Riverfest chats](../examples/gallery/mobile-messenger.tsx) for returning to search results.
+
+Pass `onReply(id)` to show a reply button beside each message. Copy the original ID, sender
+and plain text into the composer draft's `quote` and focus the textarea. Carry that quote
+into the sent message. Pass `onQuoteClick(id)` to make previews interactive and set
+`highlightedId` to the chosen ID. Load the original first if necessary. Keep the search
+destination separate so Back still returns to the results. Translate `replyLabel(message)`
+and `quoteLabel(quote)`. Include a timestamp in reply labels to distinguish repeated senders.
 
 Set `--s2g-message-history-height` to change the default 24rem or let the history fill the
 remaining space in a bounded flex column with `flex: 1`.

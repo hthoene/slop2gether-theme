@@ -1,8 +1,9 @@
 import type { HistoryMessage, MessageDraft } from '@slop2gether/react';
 
-export function chatReply(id: string, { text, files }: MessageDraft): HistoryMessage {
+export function chatReply(id: string, { text, files, quote }: MessageDraft): HistoryMessage {
   return {
     id,
+    quote,
     sender: 'You',
     outgoing: true,
     content: (

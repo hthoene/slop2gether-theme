@@ -69,4 +69,32 @@
       background: transparent;
     }
   }
+
+  & .s2g-message-reply {
+    display: flex;
+    align-items: center;
+    gap: var(--s2g-space-2);
+    padding-block-end: var(--s2g-space-2);
+    padding-inline: var(--s2g-space-1);
+    font-size: var(--s2g-font-size-sm);
+
+    & > div {
+      flex: 1;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+
+      & > div {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        color: var(--s2g-text-secondary);
+      }
+    }
+
+    & .s2g-icon-button:not(:hover, :active) {
+      border-color: transparent;
+      background: transparent;
+    }
+  }
 }

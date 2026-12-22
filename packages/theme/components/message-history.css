@@ -1,4 +1,4 @@
-@import './button.css';
+@import './icon-button.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-message-history {
   display: flex;
@@ -22,6 +22,74 @@
     background: var(--s2g-surface-sunken);
     border-radius: var(--s2g-radius-md);
     white-space: pre-wrap;
+  }
+
+  & .s2g-message-line {
+    display: flex;
+    align-items: center;
+    max-inline-size: 100%;
+
+    & > .s2g-message-body {
+      min-inline-size: 0;
+      max-inline-size: 60ch;
+    }
+
+    & > .s2g-icon-button {
+      inline-size: max(2.75rem, var(--s2g-control-height));
+      block-size: max(2.75rem, var(--s2g-control-height));
+      color: var(--s2g-text-secondary);
+      border-color: transparent;
+
+      &:not(:hover, :active) {
+        background: transparent;
+      }
+
+      &:dir(rtl) svg {
+        transform: scaleX(-1);
+      }
+    }
+  }
+
+  & .s2g-message-quote {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: var(--s2g-space-1) var(--s2g-space-2);
+    margin-block-end: var(--s2g-space-1);
+    border: 0;
+    border-radius: var(--s2g-radius-sm);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: inherit;
+    font: inherit;
+    font-size: var(--s2g-font-size-sm);
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    & > span {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+  }
+
+  & button.s2g-message-quote {
+    min-block-size: 2.75rem;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid currentColor;
+    }
+
+    &:hover,
+    &:active {
+      background: color-mix(in srgb, currentColor 18%, transparent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+    }
   }
 
   & .s2g-message-meta {
@@ -65,6 +133,10 @@
 
       &[data-outgoing='true'] {
         align-items: flex-end;
+
+        & .s2g-message-line {
+          flex-direction: row-reverse;
+        }
 
         & .s2g-message-body {
           background: var(--s2g-accent);
