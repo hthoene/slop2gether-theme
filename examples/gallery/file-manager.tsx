@@ -341,7 +341,15 @@ export function FileManager() {
           <Button onClick={() => details.current?.close()}>Close</Button>
         </div>
       </Dialog>
-      <ArchiveDiscussions entries={entries} dialogs={reviews} />
+      <ArchiveDiscussions
+        entries={entries}
+        dialogs={reviews}
+        onRestore={(modified, bytes) =>
+          setEntries(
+            entries.map((entry) => (entry.id === 'survey' ? { ...entry, modified, bytes } : entry)),
+          )
+        }
+      />
       {restoreItems.length > 0 && (
         <RestoreDialog
           entries={entries}
