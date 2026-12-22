@@ -13,7 +13,21 @@ export type PivotMeasure<T> = Choice & {
 };
 export type PivotSelection = { row: string; column: string; measure: string };
 
-const defaultLabels = { row: 'Rows', column: 'Columns', measure: 'Values', total: 'Total' };
+export type PivotCell<T> = {
+  row: string | undefined;
+  column: string | undefined;
+  measure: string;
+  total: number;
+  items: readonly T[];
+};
+
+const defaultLabels = {
+  row: 'Rows',
+  column: 'Columns',
+  measure: 'Values',
+  total: 'Total',
+  details: 'Show details',
+};
 
 export type PivotTableProps<T> = Omit<ControlProps<'div'>, 'children'> & {
   caption: string;
@@ -22,6 +36,7 @@ export type PivotTableProps<T> = Omit<ControlProps<'div'>, 'children'> & {
   measures: readonly PivotMeasure<T>[];
   value: PivotSelection;
   onValueChange: (selection: PivotSelection) => void;
+  onCellSelect?: (cell: PivotCell<T>) => void;
   labels?: Partial<typeof defaultLabels>;
 };
 
@@ -51,28 +66,69 @@ function summarize<T>(
   return { rows, columns, total };
 }
 
-type PivotResultsProps = {
-  caption: string;
-  heading: string;
-  totalLabel: string;
-  summary: ReturnType<typeof summarize>;
-  format?: (total: number) => string;
+type PivotResultsProps<T> = Pick<PivotTableProps<T>, 'caption' | 'items' | 'onCellSelect'> & {
+  row: PivotDimension<T>;
+  column: PivotDimension<T>;
+  measure: PivotMeasure<T>;
+  text: typeof defaultLabels;
 };
 
-function PivotResults(props: PivotResultsProps) {
-  const { caption, heading, totalLabel, summary, format = String } = props;
-  const { rows, columns, total } = summary;
+function renderValue<T>(
+  props: PivotResultsProps<T>,
+  amount: number | undefined,
+  name?: string,
+  key?: string,
+) {
+  const { items, row, column, measure, text, onCellSelect } = props;
+  const format = measure.format ?? String;
+  const value = format(amount ?? 0);
+  if (!onCellSelect || amount === undefined || !items.length) return value;
+  const label = [
+    text.details,
+    row.label + ' ' + (name ?? text.total),
+    column.label + ' ' + (key ?? text.total),
+    value + ' ' + measure.label,
+  ].join(', ');
+
+  return (
+    <button
+      type="button"
+      className="s2g-pivot-value"
+      aria-label={label}
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        onCellSelect({
+          row: name,
+          column: key,
+          measure: measure.value,
+          total: amount,
+          items: items.filter(
+            (item) =>
+              (name === undefined || row.group(item) === name) &&
+              (key === undefined || column.group(item) === key),
+          ),
+        });
+      }}
+    >
+      {value}
+    </button>
+  );
+}
+
+function PivotResults<T>(props: PivotResultsProps<T>) {
+  const { caption, items, row, column, measure, text } = props;
+  const { rows, columns, total } = summarize(items, row, column, measure);
   const keys = [...columns.keys()];
 
-  function cells(values: Map<string, number>, sum: number) {
+  function cells(values: Map<string, number>, sum: number, name?: string) {
     return (
       <>
         {keys.map((key) => (
           <td data-numeric key={key}>
-            {format(values.get(key) ?? 0)}
+            {renderValue(props, values.get(key), name, key)}
           </td>
         ))}
-        <td data-numeric>{format(sum)}</td>
+        <td data-numeric>{renderValue(props, sum, name)}</td>
       </>
     );
   }
@@ -81,14 +137,14 @@ function PivotResults(props: PivotResultsProps) {
     <DataTable caption={caption} stickyRowHeaders stickyColumnHeaders stickyFooter>
       <thead>
         <tr>
-          <th scope="col">{heading}</th>
+          <th scope="col">{row.label}</th>
           {keys.map((key) => (
             <th scope="col" data-numeric key={key}>
               {key}
             </th>
           ))}
           <th scope="col" data-numeric>
-            {totalLabel}
+            {text.total}
           </th>
         </tr>
       </thead>
@@ -96,13 +152,13 @@ function PivotResults(props: PivotResultsProps) {
         {[...rows].map(([name, group]) => (
           <tr key={name}>
             <th scope="row">{name}</th>
-            {cells(group.cells, group.total)}
+            {cells(group.cells, group.total, name)}
           </tr>
         ))}
       </tbody>
       <tfoot>
         <tr>
-          <th scope="row">{totalLabel}</th>
+          <th scope="row">{text.total}</th>
           {cells(columns, total)}
         </tr>
       </tfoot>
@@ -168,6 +224,7 @@ export function PivotTable<T>({
   value,
   onValueChange,
   caption,
+  onCellSelect,
   labels,
   className,
   ...props
@@ -191,10 +248,12 @@ export function PivotTable<T>({
       />
       <PivotResults
         caption={`${caption} · ${measure.label}`}
-        heading={row.label}
-        totalLabel={text.total}
-        summary={summarize(items, row, column, measure)}
-        format={measure.format}
+        items={items}
+        row={row}
+        column={column}
+        measure={measure}
+        text={text}
+        onCellSelect={onCellSelect}
       />
     </div>
   );
