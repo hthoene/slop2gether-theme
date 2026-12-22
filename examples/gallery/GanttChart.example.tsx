@@ -3,7 +3,7 @@ import { Button, GanttChart, Stack, type GanttChartItem } from '@slop2gether/rea
 import type { Example } from './gallery';
 
 const installation: GanttChartItem[] = [
-  { id: 'frames', title: 'Frame 18 cyanotypes', start: '2027-05-04', duration: 4 },
+  { id: 'frames', title: 'Frame 18 cyanotypes', start: '2027-05-04', duration: 6 },
   { id: 'text', title: 'Print wall captions', start: '2027-05-05', duration: 2 },
   {
     id: 'delivery',
@@ -32,6 +32,11 @@ const installation: GanttChartItem[] = [
 function ExhibitionPlan() {
   const [items, setItems] = useState(installation);
   const [previous, setPrevious] = useState<GanttChartItem[]>();
+  function update(next: GanttChartItem[]) {
+    setPrevious(items);
+    setItems(next);
+  }
+
   return (
     <Stack>
       <Stack direction="row" justify="space-between">
@@ -51,10 +56,8 @@ function ExhibitionPlan() {
         start="2027-05-04"
         end="2027-05-13"
         items={items}
-        onItemChange={(next) => {
-          setPrevious(items);
-          setItems(items.map((item) => (item.id === next.id ? next : item)));
-        }}
+        onItemChange={(next) => update(items.map((item) => (item.id === next.id ? next : item)))}
+        onReschedule={update}
       />
       <span>
         Open a row to edit dates. Drag a bar or diamond to move it, or drag the end of a bar to

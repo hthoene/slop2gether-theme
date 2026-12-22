@@ -1,6 +1,7 @@
 import { forwardRef, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
 import { day, dependencies, type Task } from './gantt-dependencies.js';
+import { GanttProposal, proposalLabels } from './gantt-proposal.js';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 
@@ -13,6 +14,7 @@ export type GanttChartItem = {
 };
 
 const defaultLabels = {
+  ...proposalLabels,
   after: 'After',
   next: 'Followed by',
   earliest: 'Earliest',
@@ -32,6 +34,7 @@ export type GanttChartProps = Omit<ControlProps<'section'>, 'children'> & {
   end: string;
   items: readonly GanttChartItem[];
   onItemChange: (item: GanttChartItem) => void;
+  onReschedule?: (items: GanttChartItem[]) => void;
   locale?: string;
   labels?: Partial<typeof defaultLabels>;
 };
@@ -51,15 +54,15 @@ function timeline(start: string, end: string, locale: string) {
   return {
     dates,
     count,
-    date,
+    range(start: number, duration: number) {
+      const last = start + Math.max(0, duration - 1) * day;
+      const sameYear = new Date(last).getUTCFullYear() === dates[0].getUTCFullYear();
+      return (sameYear ? date : heading).formatRange(start, last);
+    },
     weekday,
     number,
     length,
     list: new Intl.ListFormat(locale),
-    earliest: (start: number) =>
-      (new Date(start).getUTCFullYear() === dates[0].getUTCFullYear() ? date : heading).format(
-        start,
-      ),
     title: heading.formatRange(dates[0], dates[count - 1]),
   };
 }
@@ -172,12 +175,15 @@ function useBarDrag({ item, scale, onItemChange }: RowProps, setPreview: Preview
   return { moved, begin, update, cancel };
 }
 
-type TaskProps = RowProps & { task: Task; setPreview: Preview };
+type TaskProps = RowProps & {
+  task: Task;
+  setPreview: Preview;
+  summaryRef?: React.Ref<HTMLElement>;
+};
 
 function TaskLabel({ task, labels, scale }: TaskProps) {
   const { item, predecessors, earliest, conflict } = task;
-  const { offset, width } = position(item, scale);
-  const range = scale.date.formatRange(scale.dates[offset], scale.dates[offset + width - 1]);
+  const range = scale.range(Date.parse(item.start), item.duration);
   const duration = item.duration ? scale.length.format(item.duration) : labels.milestone;
   return (
     <span aria-live="polite" aria-atomic="true">
@@ -205,7 +211,7 @@ function TaskLabel({ task, labels, scale }: TaskProps) {
                 {labels.conflict} ·{' '}
               </>
             )}
-            {labels.earliest} {scale.earliest(earliest)}
+            {labels.earliest} {scale.range(earliest, 0)}
           </span>
         </>
       )}
@@ -220,6 +226,7 @@ function Row(props: TaskProps) {
   return (
     <details>
       <summary
+        ref={props.summaryRef}
         onPointerDown={() => {
           drag.moved.current = false;
         }}
@@ -254,44 +261,63 @@ function Row(props: TaskProps) {
   );
 }
 
+function Axis({ scale }: Pick<RowProps, 'scale'>) {
+  return (
+    <div>
+      <strong>{scale.title}</strong>
+      <span aria-hidden="true">
+        {scale.dates.map((date) => (
+          <span key={date.getTime()}>
+            <small>{scale.weekday.format(date)}</small>
+            <b>{scale.number.format(date)}</b>
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
 export const GanttChart = forwardRef<HTMLElement, GanttChartProps>(function GanttChart(
-  { label, items, start, end, onItemChange, locale = 'en-GB', labels, className, style, ...props },
+  { label, items, start, end, onItemChange, onReschedule, locale = 'en-GB', labels, ...props },
   ref,
 ) {
+  const firstConflict = useRef<HTMLElement>(null);
   const [preview, setPreview] = useState<GanttChartItem>();
   const tasks = dependencies(items.map((item) => (preview?.id === item.id ? preview : item)));
+  const first = tasks.find((task) => task.conflict);
   const scale = timeline(start, end, locale);
-  const text = { ...defaultLabels, ...labels };
+  const rowProps = { scale, labels: { ...defaultLabels, ...labels }, onItemChange, setPreview };
   return (
     <section
       {...props}
       ref={ref}
       aria-label={label}
-      className={classes('s2g-gantt-chart', className)}
-      style={{ ...style, '--s2g-gantt-days': scale.count } as CSSProperties}
+      className={classes('s2g-gantt-chart', props.className)}
+      style={{ ...props.style, '--s2g-gantt-days': scale.count } as CSSProperties}
     >
-      <div>
-        <strong>{scale.title}</strong>
-        <span aria-hidden="true">
-          {scale.dates.map((date) => (
-            <span key={date.getTime()}>
-              <small>{scale.weekday.format(date)}</small>
-              <b>{scale.number.format(date)}</b>
-            </span>
-          ))}
-        </span>
-      </div>
+      <Axis scale={scale} />
       {tasks.map((task, index) => (
         <Row
           key={task.item.id}
           item={items[index]}
           task={task}
-          setPreview={setPreview}
-          scale={scale}
-          labels={text}
-          onItemChange={onItemChange}
+          summaryRef={task === first ? firstConflict : undefined}
+          {...rowProps}
         />
       ))}
+      {onReschedule && (
+        <GanttProposal
+          tasks={tasks}
+          end={Date.parse(end)}
+          dragging={!!preview}
+          range={scale.range}
+          labels={rowProps.labels}
+          apply={(next) => {
+            firstConflict.current?.focus();
+            onReschedule(next);
+          }}
+        />
+      )}
     </section>
   );
 });
