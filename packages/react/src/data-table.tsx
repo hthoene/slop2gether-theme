@@ -56,7 +56,7 @@ export const DataTable = forwardRef<HTMLTableElement, DataTableProps>(function D
       dir={props.dir}
       role="region"
       aria-labelledby={captionId}
-      tabIndex={0}
+      tabIndex={props.role === 'grid' ? -1 : 0}
     >
       <table
         {...props}

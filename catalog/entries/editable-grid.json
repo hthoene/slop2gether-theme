@@ -1,0 +1,6 @@
+{
+  "name": "EditableGrid",
+  "useWhen": "Edit text and numbers in place and move between spreadsheet cells with the arrow keys.",
+  "selector": ".s2g-editable-grid",
+  "spec": "editable-grid.md"
+}

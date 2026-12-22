@@ -20,6 +20,7 @@
   "Dialog": ["modal", "drawer", "side sheet"],
   "Disclosure": ["collapsible panel"],
   "Divider": ["separator", "horizontal rule"],
+  "EditableGrid": ["spreadsheet", "cell editor"],
   "ExpandableText": ["read more", "show more"],
   "FileInput": ["file upload", "dropzone"],
   "FormGroup": ["fieldset"],

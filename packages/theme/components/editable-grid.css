@@ -1,0 +1,100 @@
+@import './data-table.css';
+@import './text-field.css';
+@import './icon-button.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-editable-grid {
+  min-inline-size: 0;
+  --s2g-table-inset: var(--s2g-space-2);
+
+  & > div:last-child {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: var(--s2g-space-2);
+    padding-block: var(--s2g-space-1);
+    min-block-size: var(--s2g-control-height);
+    background: var(--s2g-page);
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    overflow-wrap: anywhere;
+
+    & > span {
+      flex: 1;
+    }
+
+    & > [role='alert'] {
+      color: var(--s2g-danger);
+    }
+  }
+
+  & .s2g-data-table[data-sticky-row-headers] {
+    & > thead > tr > th:first-child,
+    & > tbody > tr > th[scope='row'] {
+      --_s2g-header-width: min(36cqi, 16rem);
+    }
+
+    & > tbody > tr > :is(th, td) {
+      position: relative;
+      scroll-margin-block-end: calc(var(--s2g-control-height) + var(--s2g-space-2));
+      vertical-align: middle;
+      padding-block: 0;
+
+      &:first-child {
+        position: sticky;
+      }
+
+      & > span {
+        display: block;
+        align-content: center;
+        min-block-size: max(2.75rem, var(--s2g-control-height));
+      }
+
+      &[aria-readonly='false'] {
+        color: var(--s2g-text);
+        cursor: text;
+
+        @media (prefers-reduced-motion: no-preference) {
+          transition: background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+        }
+
+        @media (hover: hover) {
+          &:hover {
+            background: var(--s2g-accent-soft);
+          }
+        }
+      }
+
+      &:focus {
+        outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+        outline-offset: calc(-1 * var(--s2g-focus-width));
+      }
+
+      & > span[aria-hidden] {
+        visibility: hidden;
+      }
+
+      & > .s2g-text-field {
+        position: absolute;
+        inset: 0;
+        block-size: 100%;
+        padding-inline: var(--s2g-table-inset);
+        text-align: inherit;
+        outline-offset: calc(-1 * var(--s2g-focus-width));
+
+        &[aria-invalid='true'] {
+          outline: var(--s2g-focus-width) solid var(--s2g-danger);
+        }
+      }
+    }
+  }
+
+  @container (width < 26rem) {
+    & .s2g-data-table {
+      --s2g-table-inset: var(--s2g-space-1);
+
+      font-size: var(--s2g-font-size-sm);
+    }
+  }
+}

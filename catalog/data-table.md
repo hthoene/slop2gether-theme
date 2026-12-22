@@ -96,6 +96,9 @@ The component connects the scroll region to the generated caption. Native attrib
 ref target the table. Supply the table sections as children. For standalone styles, load
 `@slop2gether/theme/base.css` and `@slop2gether/theme/components/data-table.css`.
 
+For a table with `role="grid"`, the scroll region leaves the tab order. Manage cell focus inside
+the grid or use [EditableGrid](editable-grid.md) for direct text and number editing.
+
 ## Compact rows
 
 Add `data-compact` to the table or pass `compact` to `DataTable` in React to fit more rows
