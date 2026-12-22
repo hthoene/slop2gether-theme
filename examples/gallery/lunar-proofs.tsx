@@ -107,7 +107,10 @@ export function usePhotoLibrary(onOpen: () => void) {
   const [photos, setPhotos] = useState(samples);
   const [favorites, setFavorites] = useState(new Set<string>());
   const [filtered, setFiltered] = useState(false);
-  const visible = filtered ? photos.filter(({ src }) => favorites.has(src)) : photos;
+  const [reference, setReference] = useState<Photo>();
+  const choices = reference ? photos.filter((item) => item !== reference) : photos;
+  const visible = filtered ? choices.filter(({ src }) => favorites.has(src)) : choices;
+  const favoriteCount = favorites.size - (reference && favorites.has(reference.src) ? 1 : 0);
   const [status, setStatus] = useState(idle);
   const urls = useRef(new Set<string>());
   const pending = useRef(new Set<string>());
@@ -120,9 +123,28 @@ export function usePhotoLibrary(onOpen: () => void) {
     };
   }, []);
 
+  function comparePhotos(enabled: boolean) {
+    if (!enabled) {
+      setReference(undefined);
+      return;
+    }
+    const index = visible.indexOf(photo);
+    const candidate = visible[index + 1] ?? visible[index - 1];
+    if (!candidate) return;
+    setReference(photo);
+    setPhoto(candidate);
+  }
+
+  function swap() {
+    if (!reference) return;
+    if (!favorites.has(reference.src)) setFiltered(false);
+    setReference(photo);
+    setPhoto(reference);
+  }
+
   function filter(onlyFavorites: boolean) {
     if (onlyFavorites && !favorites.has(photo.src)) {
-      const first = photos.find(({ src }) => favorites.has(src));
+      const first = choices.find(({ src }) => favorites.has(src));
       if (!first) return;
       setPhoto(first);
     }
@@ -133,8 +155,8 @@ export function usePhotoLibrary(onOpen: () => void) {
     const next = new Set(favorites);
     if (!next.delete(item.src)) next.add(item.src);
     setFavorites(next);
-    if (!filtered) return;
-    if (!next.size) setFiltered(false);
+    if (!filtered || item === reference) return;
+    if (visible.length === 1) setFiltered(false);
     else if (item === photo) {
       const index = visible.indexOf(item);
       setPhoto(visible[index + 1] ?? visible[index - 1]);
@@ -171,7 +193,11 @@ export function usePhotoLibrary(onOpen: () => void) {
   return {
     photo,
     visible,
-    total: photos.length,
+    total: choices.length,
+    favoriteCount,
+    reference,
+    comparePhotos,
+    swap,
     open,
     openFiles,
     status,
