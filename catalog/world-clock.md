@@ -32,12 +32,18 @@ zone, use [Timestamp](timestamp.md).
 </div>
 ```
 
-- Use one definition per city. All `datetime` attributes represent the same instant.
+- Use one definition per city. Use the same start instant for every city.
   Include the year and a text label when the calendar day differs from the reference.
 - For dynamic HTML, import `formatWorldClock` from
   `@slop2gether/theme/components/world-clock.mjs`. Call
   `formatWorldClock(value, places, { locale, referenceTimeZone })` to get each place with
   `time`, `date`, `offset` and the signed number of calendar days in `dayChange`.
+- Optionally pass `durationMinutes` as a positive whole number of elapsed minutes. Each
+  row then includes `end` with the same four fields and an ISO `dateTime`. Both
+  `dayChange` values compare against the start date in the reference zone.
+  Group the two `time` elements in `<bdi dir="ltr">` inside the definition, separated
+  by an arrow. Append the end offset and date in `strong` to their respective labels
+  only when they change.
 - The list has no keyboard stops. For interactive updates, keep focus on the
   [DateField](date-field.md) or [TimeField](time-field.md) and announce the result politely.
   Show field errors in place of stale times.
@@ -50,14 +56,20 @@ zone, use [Timestamp](timestamp.md).
 import { WorldClock } from '@slop2gether/react';
 
 <WorldClock
-  label="Local soundcheck times for 1 Jan 2027 at 02:00 UTC"
+  label="45-minute soundcheck starting at 02:00 UTC on 1 Jan 2027"
   value={Date.parse('2027-01-01T02:00Z')}
+  durationMinutes={45}
   places={[
     { name: 'New York', timeZone: 'America/New_York' },
     { name: 'Mumbai', timeZone: 'Asia/Kolkata' },
   ]}
 />;
 ```
+
+Omit `durationMinutes` for a single instant. With a duration, the clock adds elapsed
+minutes to the start instant before converting both endpoints to local time. For example,
+a 45-minute soundcheck starting at 01:30 in New York on 14 March 2027 ends at 03:15
+as the offset changes from UTC-5 to UTC-4.
 
 Pass a valid `Date` or epoch milliseconds. Resolve the event to an instant before rendering.
 Use IANA zone names supported by the runtime for seasonal changes and unique name and zone
