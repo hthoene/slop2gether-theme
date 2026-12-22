@@ -359,10 +359,11 @@ const templateCards = [
     selector:
       'FileManager desktop project archive folders TreeView Toolbar ' +
       'SearchField ContextMenu Checkbox BatchRename VersionHistory TextDiff CommentThread ' +
-      'ImageComments bulk move trash restore',
+      'ImageComments bulk move name conflicts trash restore',
     useWhen:
       'Review print details on Kingfisher.svg or compare versions of Reed beds.txt. ' +
-      'Shift-click to select a range. Preview batch renames, move files to Trash or restore them.',
+      'Shift-click to select a range. Preview batch renames, move files to Trash or restore them. ' +
+      'Search for Kingfisher, select both files and move them to Bindery to resolve a name conflict.',
     icon: 'M2 5h8l2 2h10v13H2z M2 10h20',
     render: FileManager,
   },
@@ -510,10 +511,12 @@ const templateCards = [
     id: 'example-mobile-stopwatch',
     fullWidth: true,
     selector:
-      'MobileStopwatch smartphone Bendline track training running timer split history LapTimes Button Dialog',
+      'MobileStopwatch smartphone Bendline track training running timer split history compare runs ' +
+      'LapTimes Button Dialog',
     useWhen:
       'Start a track session and tap Lap at each crossing. Compare each split with a lap target. ' +
-      'Pause to save a run in this browser. Open a saved run to review its laps and target or delete it.',
+      'Pause to save a run in this browser. Compare two runs by lap and total time, ' +
+      'or open one to review its target or delete it.',
     onReset: resetRuns,
     icon: 'M9 2h6m-3 0v3m6 2 2-2M12 9v5l3 2M21 14a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
     render: MobileStopwatch,
@@ -554,10 +557,10 @@ const templateCards = [
     fullWidth: true,
     selector:
       'MobileWorldClock smartphone Nightjar Radio meeting time zones daylight saving ' +
-      'WorldClock FormField Select DateField TimeField SegmentedControl',
+      'WorldClock FormField Select DateField TimeField NumberField SegmentedControl',
     useWhen:
-      'Set a soundcheck in UTC or a studio’s local time and compare all five studios. ' +
-      'Switch studios to see the same soundcheck in another time zone.',
+      'Set a soundcheck start and duration in UTC or a studio’s local time. ' +
+      'Compare start and end times, date changes and UTC offsets across five studios.',
     icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18 M12 7v5l4 2',
     render: MobileWorldClock,
   },

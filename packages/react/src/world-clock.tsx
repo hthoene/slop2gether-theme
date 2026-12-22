@@ -27,6 +27,7 @@ export const WorldClock = forwardRef<HTMLDListElement, WorldClockProps>(function
     label,
     value,
     places,
+    durationMinutes,
     referenceTimeZone,
     locale = 'en-GB',
     formatDayChange = dayLabel,
@@ -36,22 +37,35 @@ export const WorldClock = forwardRef<HTMLDListElement, WorldClockProps>(function
   ref,
 ) {
   if (!places.length) return null;
-  const rows = formatWorldClock(value, places, { locale, referenceTimeZone });
+  const rows = formatWorldClock(value, places, { locale, referenceTimeZone, durationMinutes });
   const instant = new Date(value).toISOString();
   return (
     <dl {...props} aria-label={label} ref={ref} className={classes('s2g-world-clock', className)}>
-      {rows.map(({ name, timeZone, time, date, offset, dayChange }) => (
+      {rows.map(({ name, timeZone, time, date, offset, dayChange, end }) => (
         <div key={JSON.stringify([name, timeZone])}>
           <dt>
             <bdi>{name}</bdi>
             <small>
-              <bdi>{offset}</bdi>
+              <bdi dir="ltr">
+                {offset}
+                {end && end.offset !== offset && <strong>{` → ${end.offset}`}</strong>}
+              </bdi>
               {dayChange !== 0 && <strong> · {formatDayChange(dayChange)}</strong>}
             </small>
           </dt>
           <dd lang={locale}>
-            <time dateTime={instant}>{time}</time>
-            <small>{date}</small>
+            {end ? (
+              <bdi dir="ltr">
+                <time dateTime={instant}>{time}</time> →{' '}
+                <time dateTime={end.dateTime}>{end.time}</time>
+              </bdi>
+            ) : (
+              <time dateTime={instant}>{time}</time>
+            )}
+            <small>
+              {date}
+              {end && end.dayChange !== dayChange && <strong>→ {end.date}</strong>}
+            </small>
           </dd>
         </div>
       ))}

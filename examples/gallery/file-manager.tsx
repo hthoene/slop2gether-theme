@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Button, Dialog, SearchField, TreeView, type BatchRenameRule } from '@slop2gether/react';
 import { ArchiveRename } from './archive-rename';
-import { ArchiveEditor, type Edit } from './archive-editor';
+import { ArchiveEditor, type Edit, type EditorDraft } from './archive-editor';
 import {
   ArchiveDetails,
   ArchiveSources,
@@ -35,7 +35,8 @@ export function FileManager() {
   const [edit, setEdit] = useState<Edit>();
   const [notice, setNotice] = useState('');
   const renameDrafts = useRef(new Map<string, BatchRenameRule>());
-  const drafts = useRef(new Map<string, string>());
+  const editDrafts = useRef(new Map<string, EditorDraft>());
+  const restoreDrafts = useRef(new Map<string, string>());
   const folders = useRef<HTMLDialogElement>(null);
   const reviews = useRef<ReviewDialogs>({});
   const details = useRef<HTMLDialogElement>(null);
@@ -116,7 +117,7 @@ export function FileManager() {
     const { updated, review } = planRestore(entries, items);
     if (choose || review) setRestoreItems(items);
     else {
-      drafts.current.delete(selectionKey('restore', items));
+      restoreDrafts.current.delete(selectionKey('restore', items));
       finishTransfer(updated, items);
     }
   }
@@ -354,14 +355,14 @@ export function FileManager() {
         <RestoreDialog
           entries={entries}
           items={restoreItems}
-          draft={drafts.current.get(restoreKey)}
+          draft={restoreDrafts.current.get(restoreKey)}
           onDismiss={(value) => {
-            if (value === undefined) drafts.current.delete(restoreKey);
-            else drafts.current.set(restoreKey, value);
+            if (value === undefined) restoreDrafts.current.delete(restoreKey);
+            else restoreDrafts.current.set(restoreKey, value);
             setRestoreItems([]);
           }}
           onRestore={(updated) => {
-            drafts.current.delete(restoreKey);
+            restoreDrafts.current.delete(restoreKey);
             finishTransfer(updated, restoreItems);
             setRestoreItems([]);
           }}
@@ -397,14 +398,14 @@ export function FileManager() {
         <ArchiveEditor
           {...edit}
           entries={entries}
-          draft={drafts.current.get(draftKey)}
+          draft={editDrafts.current.get(draftKey)}
           onDismiss={(value) => {
-            if (value === undefined) drafts.current.delete(draftKey);
-            else drafts.current.set(draftKey, value);
+            if (value === undefined) editDrafts.current.delete(draftKey);
+            else editDrafts.current.set(draftKey, value);
             setEdit(undefined);
           }}
           onSave={(updated, next, message) => {
-            drafts.current.delete(draftKey);
+            editDrafts.current.delete(draftKey);
             setEdit(undefined);
             setEntries(updated);
             navigate(

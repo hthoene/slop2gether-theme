@@ -15,24 +15,42 @@ function calendarInfo(value, timeZone) {
 export function formatWorldClock(
   value,
   places,
-  { locale = 'en-GB', referenceTimeZone = 'UTC' } = {},
+  { locale = 'en-GB', referenceTimeZone = 'UTC', durationMinutes } = {},
 ) {
+  if (
+    durationMinutes !== undefined &&
+    (!Number.isSafeInteger(durationMinutes) || durationMinutes < 1)
+  ) {
+    throw new RangeError('WorldClock requires a positive whole number of minutes.');
+  }
   const reference = calendarInfo(value, referenceTimeZone);
+  const end =
+    durationMinutes === undefined ? undefined : new Date(+value + durationMinutes * 60_000);
   return places.map(({ name, timeZone }) => {
-    const { day, offset } = calendarInfo(value, timeZone);
     const date = new Intl.DateTimeFormat(locale, {
       timeZone,
       weekday: 'short',
       day: 'numeric',
       month: 'short',
       year: 'numeric',
-    }).format(value);
+    });
     const time = new Intl.DateTimeFormat(locale, {
       timeZone,
       hourCycle: 'h23',
       hour: '2-digit',
       minute: '2-digit',
-    }).format(value);
-    return { name, timeZone, date, time, offset, dayChange: day - reference.day };
+    });
+    function local(at) {
+      const { day, offset } = calendarInfo(at, timeZone);
+      return {
+        date: date.format(at),
+        time: time.format(at),
+        offset,
+        dayChange: day - reference.day,
+      };
+    }
+
+    const start = { name, timeZone, ...local(value) };
+    return end ? { ...start, end: { ...local(end), dateTime: end.toISOString() } } : start;
   });
 }
