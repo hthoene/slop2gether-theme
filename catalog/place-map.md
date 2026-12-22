@@ -112,21 +112,25 @@ export function PotteryYard() {
 - **Places** — Give each place a stable `id` and a position in drawing coordinates. Put the fact
   that decides a visit, such as opening hours, in `summary`. Use `details` for the rest, for
   example a [DescriptionList](description-list.md). `keywords` adds words to the search.
-- **Categories** — Choose a distinct symbol for each. The category filter pairs every symbol with
-  its label and explains the markers without relying on color.
+- **Categories** — Choose a distinct symbol for each. With two or more, the category filter pairs
+  every symbol with its label and explains the markers without relying on color.
 - **Selection** — Control `value` and `onValueChange`. A change from either side or from your
-  app marks the place, opens its details and moves the map only if the marker is out of view.
+  app marks the place and opens its details in the list. The map moves only if the marker is out
+  of view and zooms in if the place shares a marker with others.
 - **Groups** — Markers keep a 44 px target. Places that would overlap share a marker with their
   count. Opening it zooms until they separate. Places on the same spot spread around it.
   Escape gathers them again. Plan for up to a few hundred places.
 - **Filters** — Search ignores case and accents and needs every word. Add your own controls with
   `filters`, pass only the matching `places` and clear your state in `onFiltersReset`. The
   empty result offers one button that resets everything.
-- **Keyboard** — The list comes before the map and offers every place and detail. Markers are
-  named buttons. See [ZoomableCanvas](zoomable-canvas.md) for pan and zoom keys.
-- **Phones** — Below 44 rem the list opens in a [BottomSheet](bottom-sheet.md). The selected
-  marker stays visible above it. Tap another marker beside the sheet to switch. One finger
-  scrolls the page and two fingers move the map. Set `view` to `split` or `sheet` to fix a layout.
+- **Keyboard** — The list offers every place and detail. It comes before the map when both are
+  side by side. In the sheet layout, the button that opens it follows the map. Markers are named
+  buttons. See [ZoomableCanvas](zoomable-canvas.md) for pan and zoom keys.
+- **Phones** — When the component is narrower than 704 px, the list opens in a
+  [BottomSheet](bottom-sheet.md) from a marker or the button below the map. A selection from your
+  app leaves the sheet closed. The selected marker stays visible above it. Tap another marker
+  beside the sheet to switch. On any touchscreen one finger scrolls the page and two fingers move
+  the map. Set `view` to `split` or `sheet` to fix a layout.
 - **Adaptation** — Translate `labels`, including `labels.sheet` and `labels.canvas`. Set
   `--s2g-place-map-height`, `--s2g-place-map-list-width`, `--s2g-place-map-sheet-height`
   (normally `48dvb`) and `--s2g-place-map-background`.

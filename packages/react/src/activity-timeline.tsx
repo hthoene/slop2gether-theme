@@ -50,7 +50,8 @@ function renderDays(
 ) {
   const date = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: 'long' });
   const clock = new Intl.DateTimeFormat(locale, { timeZone, timeStyle: 'short' });
-  const days: { label: string; events: ActivityTimelineItem[] }[] = [];
+  const days: { key: string; label: string; events: ActivityTimelineItem[] }[] = [];
+  const repeats = new Map<string, number>();
 
   for (const item of items) {
     const instant = new Date(item.dateTime);
@@ -58,11 +59,16 @@ function renderDays(
     const event = { ...item, time: clock.format(instant) };
     const previous = days.at(-1);
     if (previous?.label === label) previous.events.push(event);
-    else days.push({ label, events: [event] });
+    else {
+      // Unsorted items can return to a day that already has a group.
+      const repeat = repeats.get(label) ?? 0;
+      repeats.set(label, repeat + 1);
+      days.push({ key: `${label} ${repeat}`, label, events: [event] });
+    }
   }
 
-  return days.map(({ label, events }) => (
-    <li key={label}>
+  return days.map(({ key, label, events }) => (
+    <li key={key}>
       <Heading dir="auto">{label}</Heading>
       <ol role="list" className="s2g-activity-timeline">
         {renderEvents(events, newLabel)}

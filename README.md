@@ -192,8 +192,8 @@ in both themes at 320, 390, 768 and 1280 CSS pixels with normal and reduced moti
 Use only trusted local examples. The browser loads the specified sibling script bundle and local assets through
 request interception. Static screenshots still block scripts. In Docker, the layout check retries
 without the browser sandbox only when Chromium reports no usable sandbox. Run it in an isolated
-container. For other isolated containers without sandbox support, run `npm run example`
-and then `node tools/layout/index.mjs --no-sandbox`.
+container. For other isolated containers without sandbox support, run
+`npm run check:layout -- --no-sandbox`.
 
 The check compares each action's position and size against its initial bounds on every animation
 frame through confirmation and recovery. It reports changes over 0.5 CSS pixels, horizontal
