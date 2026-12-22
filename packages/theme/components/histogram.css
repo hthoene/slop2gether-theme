@@ -1,0 +1,32 @@
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-histogram {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2g-space-1);
+  min-inline-size: 0;
+  direction: ltr;
+  color: var(--s2g-text-secondary);
+  font-size: var(--s2g-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  & > svg {
+    display: block;
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    block-size: var(--s2g-histogram-height, 5rem);
+    border-block-end: var(--s2g-border-width) solid var(--s2g-border-control);
+    fill: var(--s2g-histogram-color, currentColor);
+
+    @media (forced-colors: active) {
+      fill: CanvasText;
+    }
+  }
+
+  & > bdi:first-of-type {
+    text-align: left;
+  }
+
+  & > bdi:last-of-type {
+    text-align: right;
+  }
+}

@@ -110,6 +110,7 @@ if (import.meta.main) {
       'mobile-photo-editor.tsx',
       'lunar-proofs.tsx',
       'photo-tools.tsx',
+      'photo-histogram.tsx',
       'photo-export.ts',
     ],
     'Multi-step form': 'multi-step-form.tsx',

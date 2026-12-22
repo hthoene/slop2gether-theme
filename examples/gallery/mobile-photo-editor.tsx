@@ -20,6 +20,7 @@ import {
   type Edit,
   type Photo,
 } from './lunar-proofs';
+import { ProofHistogram } from './photo-histogram';
 import { photoFilter, proofTools } from './photo-tools';
 
 const editorStyles = `
@@ -96,6 +97,11 @@ const editorStyles = `
 
   .lunar-editor .s2g-photo-preview .lunar-proof {
     block-size: 100%;
+  }
+
+  .lunar-editor .s2g-histogram {
+    --s2g-histogram-height: 2.5rem;
+    margin: 0 var(--s2g-space-3) var(--s2g-space-1);
   }
 
   .lunar-editor .s2g-crop-frame img {
@@ -327,7 +333,7 @@ function PhotoDetail({
   const { change, move, canUndo, canRedo } = history;
   const cropStyle = {
     '--lunar-filter': photoFilter(values),
-    '--s2g-crop-height': 'min(100cqi, max(8rem, 100dvh - 31rem))',
+    '--s2g-crop-height': 'min(100cqi, max(8rem, 100dvh - 35rem))',
   };
   const edited = <Proof photo={photo} edit={edit} />;
 
@@ -349,11 +355,12 @@ function PhotoDetail({
           <HistoryButton label="Redo" disabled={!canRedo} onClick={() => move(1)} />
         </div>
       )}
+      {!compare && <ProofHistogram key={src} photo={photo} edit={edit} />}
       <div hidden={compare || tool !== 'adjust'}>
         <PhotoAdjustments
           tools={proofTools(values)}
           onValueChange={(id, value) => change({ ...edit, values: { ...values, [id]: value } })}
-          style={{ '--s2g-photo-preview-height': 'min(100cqi, max(6rem, 100dvh - 27rem))' }}
+          style={{ '--s2g-photo-preview-height': 'min(100cqi, max(6rem, 100dvh - 31rem))' }}
         >
           {edited}
         </PhotoAdjustments>
