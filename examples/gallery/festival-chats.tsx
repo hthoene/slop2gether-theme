@@ -4,12 +4,15 @@ import {
   type MessageDraft,
   type MessageReaction,
   type MobileSearchResult,
+  type PollOption,
 } from '@slop2gether/react';
 import { applause, heart, thumbsUp } from './chat-reactions';
 import { Soundcheck, soundcheckLabel } from './soundcheck';
+import type { PollDraft } from './poll-editor';
 import { chatReply } from './chat-reply';
 
-type Post = HistoryMessage & { time: string; text: string };
+type Survey = { question: string; options: PollOption[] };
+type Post = HistoryMessage & { time: string; text: string; poll?: Survey };
 
 export type Chat = {
   id: string;
@@ -18,6 +21,7 @@ export type Chat = {
   posts: Post[];
   members?: string[];
   draft: MessageDraft;
+  pollDraft?: PollDraft;
 };
 
 const empty: MessageDraft = { text: '', files: [] };
@@ -26,18 +30,23 @@ function chat(
   id: string,
   name: string,
   unread: number,
-  lines: [string, string, string, MessageReaction[]?, HistoryMessage['content']?][],
+  lines: [string, string, string | Survey, MessageReaction[]?, HistoryMessage['content']?][],
   members?: string[],
 ): Chat {
-  const posts = lines.map(([time, sender, text, reactions, attachment], index) => ({
-    id: String(index),
-    sender,
-    time,
-    content: attachment ?? text,
-    reactions,
-    outgoing: sender === 'You',
-    text,
-  }));
+  const posts = lines.map(([time, sender, message, reactions, attachment], index) => {
+    const poll = typeof message === 'string' ? undefined : message;
+    const text = typeof message === 'string' ? message : 'Poll: ' + message.question;
+    return {
+      poll,
+      id: String(index),
+      sender,
+      time,
+      content: attachment ?? text,
+      reactions,
+      outgoing: sender === 'You',
+      text,
+    };
+  });
   return { id, name, unread, posts, members, draft: empty };
 }
 
@@ -63,7 +72,7 @@ export const festivalChats = [
   chat(
     'crew',
     'River stage',
-    4,
+    1,
     [
       ['17:40', 'Mara', 'Can you see the wind flags from the desk?'],
       ['17:43', 'You', 'Just the red one. The others are behind the screen.'],
@@ -83,6 +92,18 @@ export const festivalChats = [
       ['18:10', 'Kit', 'One more stand for the solo?'],
       ['18:11', 'Mara', 'I’ve got one. Where does it go?'],
       ['18:12', 'Kit', 'Can you send the stage plot?'],
+      [
+        '18:12',
+        'Mara',
+        {
+          question: 'Where should we put the solo mic?',
+          options: [
+            { value: 'piano', label: 'By the piano', otherVotes: 1 },
+            { value: 'front', label: 'Downstage centre', otherVotes: 1 },
+            { value: 'brass', label: 'With the horns', otherVotes: 0 },
+          ],
+        },
+      ],
     ],
     ['Mara', 'Kit'],
   ),
@@ -132,7 +153,25 @@ function describe({ text, files }: MessageDraft) {
   return [text.trim(), ...files.map((file) => file.name)].filter(Boolean).join(' · ');
 }
 
-export function reply(chat: Chat, draft: MessageDraft, time: string): Chat {
+export function reply(chat: Chat, draft: MessageDraft | PollDraft, time: string): Chat {
+  if ('question' in draft) {
+    const options = draft.answers.map((label, index) => ({
+      value: String(index),
+      label,
+      otherVotes: 0,
+    }));
+    const text = 'Poll: ' + draft.question;
+    const post = {
+      id: String(chat.posts.length),
+      time,
+      sender: 'You',
+      outgoing: true,
+      text,
+      content: text,
+      poll: { question: draft.question, options },
+    };
+    return { ...chat, unread: 0, pollDraft: undefined, posts: [...chat.posts, post] };
+  }
   const post = {
     ...chatReply(String(chat.posts.length), draft),
     time,
@@ -141,8 +180,14 @@ export function reply(chat: Chat, draft: MessageDraft, time: string): Chat {
   return { ...chat, unread: 0, draft: empty, posts: [...chat.posts, post] };
 }
 
+function pollPreview({ pollDraft }: Chat) {
+  if (!pollDraft) return '';
+  const line = [pollDraft.question, ...pollDraft.answers].find((text) => text.trim());
+  return line ? 'Poll draft: ' + line : '';
+}
+
 export function isEmpty(chat: Chat) {
-  return !chat.posts.length && !describe(chat.draft);
+  return !chat.posts.length && !describe(chat.draft) && !pollPreview(chat);
 }
 
 function summary(post: Post) {
@@ -154,6 +199,8 @@ function preview(chat: Chat) {
   if (draft) return 'Draft: ' + draft;
   if (chat.draft.quote)
     return 'Replying to ' + chat.draft.quote.sender + ': ' + chat.draft.quote.text;
+  const poll = pollPreview(chat);
+  if (poll) return poll;
   const last = chat.posts.at(-1);
   return last ? summary(last) : '';
 }
@@ -171,7 +218,8 @@ export function searchChats(chats: Chat[], query: string) {
       return words.every((word) => text.includes(word));
     };
     const draft = describe(chat.draft);
-    if (matches('') || (draft && matches('Draft: ' + draft))) {
+    const poll = pollPreview(chat);
+    if (matches('') || (draft && matches('Draft: ' + draft)) || (poll && matches(poll))) {
       results.push({ value: id, chatId: id, label: name, detail: preview(chat) });
     }
     for (const post of [...posts].reverse()) {
@@ -250,6 +298,12 @@ export const festivalStyles = `
       min-block-size: 15rem;
     }
     & .s2g-message-history { flex: 1; min-block-size: 10rem; }
+    & .s2g-message-line:has(.s2g-poll) { inline-size: 100%; }
+    & .s2g-message-history .s2g-message-line > .s2g-message-body:has(> .s2g-poll) {
+      inline-size: 100%;
+      background: var(--s2g-surface-sunken);
+      color: var(--s2g-text);
+    }
     & .s2g-segmented-control > label { padding-inline: var(--s2g-space-1); }
 
     & .festival-list {

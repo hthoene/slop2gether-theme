@@ -4,6 +4,7 @@ import {
   MessageHistory,
   MobileAppBar,
   MobileSearch,
+  Poll,
   SegmentedControl,
   Typography,
   VoiceRecorder,
@@ -11,6 +12,7 @@ import {
   type MessageReaction,
 } from '@slop2gether/react';
 import { useVoiceRecording } from './voice-recording';
+import { PollEditor, type PollDraft } from './poll-editor';
 import { NewChat } from './new-chat';
 import { reactionOptions, reactTo } from './chat-reactions';
 import {
@@ -107,11 +109,22 @@ type ConversationProps = {
   showQuote: (id: string) => void;
   react: (id: string, reactions: MessageReaction[]) => void;
   edit: (draft: MessageDraft) => void;
-  send: (draft: MessageDraft) => void;
+  editPoll: (draft: PollDraft) => void;
+  send: (draft: MessageDraft | PollDraft) => void;
 };
 
-function Conversation({ chat, selection, back, showQuote, react, edit, send }: ConversationProps) {
+function Conversation({
+  chat,
+  selection,
+  back,
+  showQuote,
+  react,
+  edit,
+  editPoll,
+  send,
+}: ConversationProps) {
   const active = !!selection;
+  const [votes, setVotes] = useState<Record<string, string>>({});
   const screen = useRef<HTMLDivElement>(null);
   const { name, posts, draft, unread } = chat;
   const voice = useVoiceRecording(screen, (file) =>
@@ -148,6 +161,16 @@ function Conversation({ chat, selection, back, showQuote, react, edit, send }: C
       <MobileAppBar
         headingAs="h3"
         heading={name}
+        actions={
+          chat.members && (
+            <PollEditor
+              draft={chat.pollDraft}
+              edit={editPoll}
+              send={send}
+              disabled={voice.state !== 'idle' && voice.state !== 'preview'}
+            />
+          )
+        }
         back={{
           label: selection?.fromSearch ? 'Back to search results' : 'Back to chats',
           onClick: close,
@@ -164,7 +187,20 @@ function Conversation({ chat, selection, back, showQuote, react, edit, send }: C
       <MessageHistory
         key={posts.length}
         label={name}
-        messages={posts}
+        messages={posts.map((post) =>
+          post.poll
+            ? {
+                ...post,
+                content: (
+                  <Poll
+                    {...post.poll}
+                    value={votes[post.id]}
+                    onValueChange={(value) => setVotes({ ...votes, [post.id]: value })}
+                  />
+                ),
+              }
+            : post,
+        )}
         highlightedId={selection?.postId}
         onQuoteClick={showQuote}
         reactions={{
@@ -230,7 +266,7 @@ export function MobileMessenger() {
     setChats((items) => items.map((item) => (item.id === chat.id ? chat : item)));
   }
 
-  function send(chat: Chat, draft: MessageDraft) {
+  function send(chat: Chat, draft: MessageDraft | PollDraft) {
     const next = ++minute.current;
     const time = [Math.floor(next / 60) % 24, next % 60]
       .map((n) => String(n).padStart(2, '0'))
@@ -308,6 +344,7 @@ export function MobileMessenger() {
           }
           react={(id, value) => update({ ...chat, posts: reactTo(chat.posts, id, value) })}
           edit={(draft) => update({ ...chat, draft })}
+          editPoll={(pollDraft) => update({ ...chat, pollDraft })}
           send={(draft) => send(chat, draft)}
         />
       ))}

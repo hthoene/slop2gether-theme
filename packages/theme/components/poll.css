@@ -1,0 +1,82 @@
+@import './radio.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-poll {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) max-content;
+  column-gap: var(--s2g-space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+
+  & > legend {
+    max-inline-size: 100%;
+    text-wrap: balance;
+    padding: 0;
+    font-weight: var(--s2g-weight-semibold);
+  }
+
+  & > [data-summary] {
+    grid-column: 1 / -1;
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+    margin-block-end: var(--s2g-space-1);
+  }
+
+  & > label {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-content: center;
+    row-gap: var(--s2g-space-1);
+    min-block-size: max(2.75rem, var(--s2g-control-height));
+    padding-block: var(--s2g-space-1);
+    cursor: pointer;
+
+    & > input {
+      margin-block-start: max(0px, (1lh - var(--s2g-space-5)) / 2);
+    }
+
+    & > [data-count] {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--s2g-weight-semibold);
+    }
+
+    & > [data-track] {
+      grid-column: 2 / -1;
+      block-size: var(--s2g-poll-track-height, var(--s2g-space-1));
+      border-radius: var(--s2g-radius-pill);
+      background: var(--s2g-border);
+
+      & > span {
+        display: block;
+        block-size: 100%;
+        border-radius: inherit;
+        background: var(--s2g-text-muted);
+
+        @media (prefers-reduced-motion: no-preference) {
+          transition:
+            inline-size var(--s2g-motion-duration-fast) var(--s2g-motion-easing),
+            background-color var(--s2g-motion-duration-fast) var(--s2g-motion-easing);
+        }
+      }
+    }
+
+    &:has(:checked) > [data-track] > span {
+      background: var(--s2g-accent);
+    }
+
+    &:has(:disabled) {
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) {
+      &:hover > input:enabled {
+        border-color: var(--s2g-accent-text);
+      }
+    }
+  }
+}

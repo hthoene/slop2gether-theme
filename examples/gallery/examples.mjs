@@ -111,6 +111,7 @@ if (import.meta.main) {
     'Mobile inbox': ['mobile-inbox.tsx', 'cinema-mail.tsx', 'cinema-compose.tsx'],
     'Mobile messenger': [
       'mobile-messenger.tsx',
+      'poll-editor.tsx',
       'voice-recording.tsx',
       'audio-file.tsx',
       'file-peaks.ts',
