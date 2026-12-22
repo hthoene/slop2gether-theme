@@ -1,0 +1,6 @@
+{
+  "name": "DayView",
+  "useWhen": "Compare appointments, overlaps and free time on a calendar day’s hourly timeline and open individual events.",
+  "selector": ".s2g-day-view",
+  "spec": "day-view.md"
+}
