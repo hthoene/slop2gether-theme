@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { Button, Dialog, IconButton, ReadingSettings, readingTextStyle } from '@slop2gether/react';
-import { defaults, useReadingPosition } from './reading-position';
+import { type Bookmark, defaults, excerpt, useReadingPosition } from './reading-position';
 import { chapters } from './the-bell-below';
 
 const styles = `
@@ -26,13 +26,18 @@ const styles = `
     padding: var(--s2g-space-1) var(--s2g-space-2);
   }
   .wick > .wick-bar:first-of-type {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    text-align: start;
+    gap: var(--s2g-space-1);
+    text-wrap: balance;
     border-block-end: var(--s2g-border-width) solid var(--s2g-border);
   }
-  .wick .s2g-icon-button, .wick-contents .s2g-button {
+  .wick :is(.s2g-icon-button, .wick-contents .s2g-button):where(:not(:hover)) {
     background: transparent;
     border-color: transparent;
   }
-  .wick .s2g-icon-button[aria-expanded=true], .wick-contents [aria-current=true] {
+  .wick [aria-pressed=true] svg { fill: currentColor; }
+  .wick .s2g-icon-button[aria-expanded=true], .wick-contents .s2g-button[aria-current=true] {
     background: var(--s2g-accent-soft);
     color: var(--s2g-accent-text);
   }
@@ -74,15 +79,35 @@ const styles = `
     padding: var(--s2g-space-2) var(--s2g-space-3);
   }
   .wick-panel section .wick-bar { padding-inline: 0; }
-  .wick-contents .s2g-button {
+  .wick-contents .s2g-button:not(.s2g-icon-button) {
     justify-content: start;
     text-align: start;
     min-block-size: 2.75rem;
     gap: var(--s2g-space-4);
   }
-  .wick-contents .s2g-dialog-body {
+  .wick-contents .s2g-dialog-body { gap: var(--s2g-space-1); }
+  .wick-contents h4 {
+    margin: var(--s2g-space-4) 0 var(--s2g-space-1);
+    font-size: var(--s2g-font-size-body);
+  }
+  .wick-bookmark {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+    padding-block: var(--s2g-space-1);
+  }
+  .wick-bookmark .s2g-button:first-child {
     display: grid;
     gap: var(--s2g-space-1);
+    text-wrap: pretty;
+  }
+  .wick-bookmark small {
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+  }
+  .wick-bookmark small + span {
+    font: normal 1rem/1.4 Georgia, serif;
   }
 `;
 
@@ -123,16 +148,17 @@ function Mark({ path }: { path: string }) {
 }
 
 export function MobileReader({ settingsOpen = false } = {}) {
-  const { view, chapter, setChapter, value, setValue } = useReadingPosition(!settingsOpen);
+  const { view, chapter, navigate, value, setValue, bookmarks, active, toggle, remove } =
+    useReadingPosition(!settingsOpen);
   const [editing, setEditing] = useState(settingsOpen);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const heading = useId();
   const current = chapters[chapter];
 
-  function read(index: number) {
+  function read(index: number, bookmark?: Bookmark) {
     dialog.current?.close();
-    setChapter(index);
+    navigate(index, bookmark);
     view.current?.focus({ preventScroll: true });
   }
 
@@ -151,7 +177,7 @@ export function MobileReader({ settingsOpen = false } = {}) {
       <style>{styles}</style>
       <div className="wick-bar">
         <IconButton
-          label="Table of contents"
+          label="Table of contents and bookmarks"
           aria-haspopup="dialog"
           onClick={() => dialog.current?.showModal()}
         >
@@ -165,6 +191,9 @@ export function MobileReader({ settingsOpen = false } = {}) {
           onClick={() => setEditing(!editing)}
         >
           <span style={{ font: 'normal 1.375rem Georgia, serif' }}>Aa</span>
+        </IconButton>
+        <IconButton label="Bookmark this passage" aria-pressed={!!active} onClick={toggle}>
+          <Mark path="M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17L6 21Z" />
         </IconButton>
       </div>
       <div className="wick-page" role="region" tabIndex={0} aria-labelledby={heading} ref={view}>
@@ -214,6 +243,7 @@ export function MobileReader({ settingsOpen = false } = {}) {
       </div>
       <Dialog
         className="wick-contents"
+        stickyHeader
         ref={dialog}
         aria-label="Table of contents"
         style={{ '--s2g-dialog-width': '24rem' }}
@@ -236,6 +266,42 @@ export function MobileReader({ settingsOpen = false } = {}) {
               )}
             </Button>
           ))}
+          <h4>Bookmarks</h4>
+          {!bookmarks.length && (
+            <p className="s2g-dialog-description">
+              Use the ribbon above the text to save a passage.
+            </p>
+          )}
+          {bookmarks.map((mark) => {
+            const title = chapters[mark.chapter].title;
+            const passage = excerpt(mark);
+            return (
+              <div
+                className="wick-bookmark"
+                key={`${mark.chapter}-${mark.paragraph}-${mark.offset}`}
+              >
+                <Button aria-current={active === mark} onClick={() => read(mark.chapter, mark)}>
+                  <small>
+                    Chapter {mark.chapter + 1} · {title}
+                  </small>
+                  <span>{passage}</span>
+                </Button>
+                <IconButton
+                  label={`Remove bookmark from ${title}: ${passage}`}
+                  onClick={(event) => {
+                    const row = event.currentTarget.parentElement!;
+                    const next = row.nextElementSibling ?? row.previousElementSibling;
+                    const target =
+                      next?.querySelector('button') ?? dialog.current?.querySelector('button');
+                    target?.focus();
+                    remove(mark);
+                  }}
+                >
+                  <Mark path="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+                </IconButton>
+              </div>
+            );
+          })}
         </div>
       </Dialog>
     </div>
