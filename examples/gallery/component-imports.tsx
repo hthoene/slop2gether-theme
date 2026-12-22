@@ -342,6 +342,7 @@ export function CodeExamples({ name, codeMatches }: CodeExamplesProps) {
               tabIndex={file ? -1 : undefined}
               label={label}
               text={text}
+              language={language === 'HTML' ? 'html' : (file?.split('.').at(-1) ?? 'tsx')}
               highlightQuery={language === 'HTML' ? codeMatches.HTML : codeMatches.React}
               copyButtonProps={{
                 'aria-label': `Copy ${file ?? `${language} example${number}`} for ${name}`,
@@ -418,6 +419,7 @@ export function TemplateImports({
       <CodeBlock
         label={`${name} · CSS`}
         text={css}
+        language="css"
         defaultWrap
         copyButtonProps={{
           'aria-label': `Copy CSS imports for ${name}`,
@@ -454,6 +456,7 @@ export function FavoriteImports({ cards }: { cards: FavoriteCard[] }) {
           <CodeBlock
             label="CSS"
             text={css}
+            language="css"
             defaultWrap
             copyButtonProps={{ 'aria-label': 'Copy CSS imports for all favorites' }}
           />
@@ -461,6 +464,7 @@ export function FavoriteImports({ cards }: { cards: FavoriteCard[] }) {
             <CodeBlock
               label="React"
               text={react}
+              language="tsx"
               defaultWrap
               copyButtonProps={{ 'aria-label': 'Copy React imports for all favorites' }}
             />

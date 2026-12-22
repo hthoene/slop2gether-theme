@@ -1,3 +1,4 @@
+@import './code-syntax.css';
 @import './find-replace.css';
 @import './form-field.css';
 
@@ -135,12 +136,17 @@
       margin-inline-start: -1px;
     }
 
+    /* Syntax colors stay legible up to these strengths, also on the surface of read-only text. */
     & > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
-      background: color-mix(in srgb, var(--s2g-accent-text) 14%, transparent);
+      background: color-mix(in srgb, var(--s2g-accent-text) 8%, transparent);
     }
 
     &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
-      background: color-mix(in srgb, var(--s2g-accent-text) 26%, transparent);
+      background: color-mix(in srgb, var(--s2g-accent-text) 12%, transparent);
+    }
+
+    &:has(.cm-selectionBackground) .cm-activeLine {
+      background: transparent;
     }
 
     & .cm-selectionMatch {
@@ -153,6 +159,10 @@
       border-radius: var(--s2g-radius-xs);
       background: color-mix(in srgb, var(--s2g-attention) 26%, transparent);
       box-shadow: none;
+
+      & [class*='s2g-syntax-'] {
+        color: inherit;
+      }
 
       &.cm-searchMatch-selected {
         background: color-mix(in srgb, var(--s2g-attention) 40%, transparent);
@@ -178,7 +188,7 @@
 
     & .cm-snippetField {
       border-radius: var(--s2g-radius-xs);
-      background: color-mix(in srgb, var(--s2g-text) 12%, transparent);
+      background: color-mix(in srgb, var(--s2g-text) 8%, transparent);
     }
 
     & .cm-foldGutter .cm-gutterElement {
@@ -271,51 +281,6 @@
     text-decoration: underline wavy var(--_s2g-severity, var(--s2g-danger)) 1px;
     text-decoration-skip-ink: none;
     text-underline-offset: 0.2em;
-  }
-
-  & .s2g-syntax-keyword {
-    color: var(--s2g-syntax-keyword);
-  }
-
-  & .s2g-syntax-string {
-    color: var(--s2g-syntax-string);
-  }
-
-  & .s2g-syntax-number {
-    color: var(--s2g-syntax-number);
-  }
-
-  & .s2g-syntax-comment {
-    color: var(--s2g-syntax-comment);
-  }
-
-  & .s2g-syntax-property {
-    color: var(--s2g-syntax-property);
-  }
-
-  & .s2g-syntax-type {
-    color: var(--s2g-syntax-type);
-  }
-
-  & .s2g-syntax-punctuation {
-    color: var(--s2g-syntax-punctuation);
-  }
-
-  & :is(.s2g-syntax-heading, .s2g-syntax-strong) {
-    font-weight: var(--s2g-weight-bold);
-  }
-
-  & .s2g-syntax-emphasis {
-    font-style: italic;
-  }
-
-  & .s2g-syntax-link {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  & .s2g-syntax-invalid {
-    color: var(--s2g-danger);
   }
 
   /* The hint takes no room and leaves as soon as someone types or moves on. */

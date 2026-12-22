@@ -10,11 +10,24 @@ import {
 } from '@slop2gether/react';
 import type { Example } from './gallery';
 
-const styles = `.workshop-list {
+const styles = `/* Cards keep a readable width */
+.workshop-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: var(--s2g-space-3);
   align-items: start;
+}`;
+
+const booking = `import { createBooking } from './bookings';
+
+// Two places stay free for walk-ins.
+export function Places({ workshop }: { workshop: Workshop }) {
+  const free = workshop.places - workshop.booked.length;
+  return (
+    <button disabled={free <= 2} onClick={() => createBooking(workshop.id)}>
+      {free > 2 ? \`Book one of \${free - 2} places\` : 'Ask at the door'}
+    </button>
+  );
 }`;
 
 const maxStart = Number.MAX_SAFE_INTEGER - (styles.split('\n').length - 1);
@@ -26,6 +39,7 @@ function CodeBlockDemo() {
   const [previewLines, setPreviewLines] = useState(3);
   const [lineNumbers, setLineNumbers] = useState(true);
   const [highlight, setHighlight] = useState(true);
+  const [colors, setColors] = useState(true);
   const [locked, setLocked] = useState(false);
   const [search, setSearch] = useState('grid gap s2g start');
   const terms = search.split(/\s+/).filter(Boolean);
@@ -65,17 +79,22 @@ function CodeBlockDemo() {
           Highlight lines {startLine + 1}–{startLine + 2} and {startLine + 4}
         </label>
         <label className="s2g-choice">
+          <Checkbox checked={colors} onChange={(event) => setColors(event.target.checked)} />
+          Syntax colors
+        </label>
+        <label className="s2g-choice">
           <Checkbox checked={locked} onChange={(event) => setLocked(event.target.checked)} />
           Lock code controls
         </label>
       </Stack>
-      <FormField label="Find words in both snippets">
+      <FormField label="Find words in all snippets">
         <SearchField value={search} onChange={(event) => setSearch(event.currentTarget.value)} />
       </FormField>
       <CodeBlock
         label="styles.css"
         aria-disabled={locked}
         text={styles}
+        language={colors ? 'css' : undefined}
         lineNumbers={lineNumbers}
         startLine={startLine}
         highlightLines={highlight ? [[startLine + 1, startLine + 2], startLine + 4] : []}
@@ -86,6 +105,14 @@ function CodeBlockDemo() {
         highlightQuery={terms}
         defaultWrap
         copyButtonProps={{ children: 'Copy CSS' }}
+      />
+      <CodeBlock
+        label="places.tsx"
+        aria-disabled={locked}
+        text={booking}
+        language={colors ? 'tsx' : undefined}
+        highlightQuery={terms}
+        copyButtonProps={{ children: 'Copy component' }}
       />
       <CodeBlock
         label="Terminal"

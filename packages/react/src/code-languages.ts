@@ -1,7 +1,7 @@
 import type { Extension } from '@codemirror/state';
+import type { CodeLanguage } from '@slop2gether/theme/components/code-lines.mjs';
 
-export type CodeLanguage =
-  'javascript' | 'jsx' | 'typescript' | 'tsx' | 'css' | 'html' | 'json' | 'markdown' | 'yaml';
+export type { CodeLanguage };
 
 // The packaged JavaScript support adds English snippets that a project could not translate.
 async function script(
