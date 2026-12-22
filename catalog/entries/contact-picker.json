@@ -1,0 +1,6 @@
+{
+  "name": "ContactPicker",
+  "useWhen": "Search a contact directory by name or role and choose one or more people. Review and remove selections across searches.",
+  "selector": ".s2g-contact-picker",
+  "spec": "contact-picker.md"
+}

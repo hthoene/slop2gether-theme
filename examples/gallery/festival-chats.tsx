@@ -40,6 +40,24 @@ function chat(
   return { id, name, unread, posts, members, draft: empty };
 }
 
+export const festivalContacts = [
+  { id: 'bo', name: 'Bo Ellis', detail: 'Radio host' },
+  { id: 'felix', name: 'Felix May', detail: 'Double bass' },
+  { id: 'inez', name: 'Inez Vale', detail: 'Backstage passes' },
+  { id: 'kit', name: 'Kit Moss', detail: 'River stage sound' },
+  { id: 'lena', name: 'Lena Reed', detail: 'Radio producer' },
+  { id: 'mara', name: 'Mara Hill', detail: 'River stage manager' },
+  { id: 'nia', name: 'Nia Penn', detail: 'Running order' },
+  { id: 'rae', name: 'Rae Chen', detail: 'Ferry captain' },
+];
+
+export function newChat(ids: string[]) {
+  const people = festivalContacts.filter((person) => ids.includes(person.id));
+  const names = people.map((person) => person.name);
+  const id = people.map((person) => person.id).join('+');
+  return chat(id, names.join(', '), 0, [], names.length > 1 ? names : undefined);
+}
+
 export const festivalChats = [
   chat(
     'crew',
@@ -122,6 +140,10 @@ export function reply(chat: Chat, draft: MessageDraft, time: string): Chat {
   return { ...chat, unread: 0, draft: empty, posts: [...chat.posts, post] };
 }
 
+export function isEmpty(chat: Chat) {
+  return !chat.posts.length && !describe(chat.draft);
+}
+
 function summary(post: Post) {
   return post.sender + ': ' + post.text;
 }
@@ -131,7 +153,8 @@ function preview(chat: Chat) {
   if (draft) return 'Draft: ' + draft;
   if (chat.draft.quote)
     return 'Replying to ' + chat.draft.quote.sender + ': ' + chat.draft.quote.text;
-  return summary(chat.posts.at(-1)!);
+  const last = chat.posts.at(-1);
+  return last ? summary(last) : '';
 }
 
 type ChatResult = MobileSearchResult & { chatId: string; postId?: string };
@@ -167,6 +190,7 @@ export function searchChats(chats: Chat[], query: string) {
 }
 
 export function ChatRow({ chat, open }: { chat: Chat; open: () => void }) {
+  const last = chat.posts.at(-1);
   return (
     <li>
       <button
@@ -179,7 +203,7 @@ export function ChatRow({ chat, open }: { chat: Chat; open: () => void }) {
       >
         <Avatar aria-hidden="true" name={chat.name} />
         <strong>{chat.name}</strong>
-        <time>{chat.posts.at(-1)!.time}</time>
+        {last && <time>{last.time}</time>}
         <span className="festival-preview" dir="auto">
           {preview(chat)}
         </span>
@@ -219,6 +243,11 @@ export const festivalStyles = `
       flex: none;
     }
 
+    & .s2g-contact-picker {
+      --s2g-contact-picker-height: none;
+      flex: 1;
+      min-block-size: 15rem;
+    }
     & .s2g-message-history { flex: 1; min-block-size: 10rem; }
     & .s2g-segmented-control > label { padding-inline: var(--s2g-space-1); }
 
@@ -249,6 +278,7 @@ export const festivalStyles = `
         font-size: var(--s2g-font-size-sm);
       }
       & time { justify-self: end; }
+      & strong:has(+ .festival-preview) { grid-column: span 2; }
       & strong, & .festival-preview {
         overflow: hidden;
         text-overflow: ellipsis;
