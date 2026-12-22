@@ -1,0 +1,7 @@
+{
+  "name": "FacetLinks",
+  "aliases": ["faceted search", "filter links", "filter counts", "refine results"],
+  "useWhen": "Narrow a collection or search by a few values that stay visible with their result counts. Every choice is a link with its own address.",
+  "selector": ".s2g-facet-links",
+  "spec": "facet-links.md"
+}
