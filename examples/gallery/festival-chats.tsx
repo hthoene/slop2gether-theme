@@ -6,6 +6,7 @@ import {
   type MobileSearchResult,
 } from '@slop2gether/react';
 import { applause, heart, thumbsUp } from './chat-reactions';
+import { Soundcheck, soundcheckLabel } from './soundcheck';
 import { chatReply } from './chat-reply';
 
 type Post = HistoryMessage & { time: string; text: string };
@@ -25,17 +26,17 @@ function chat(
   id: string,
   name: string,
   unread: number,
-  lines: [string, string, string, MessageReaction[]?][],
+  lines: [string, string, string, MessageReaction[]?, HistoryMessage['content']?][],
   members?: string[],
 ): Chat {
-  const posts = lines.map(([time, sender, content, reactions], index) => ({
+  const posts = lines.map(([time, sender, text, reactions, attachment], index) => ({
     id: String(index),
     sender,
     time,
-    content,
+    content: attachment ?? text,
     reactions,
     outgoing: sender === 'You',
-    text: content,
+    text,
   }));
   return { id, name, unread, posts, members, draft: empty };
 }
@@ -62,7 +63,7 @@ export const festivalChats = [
   chat(
     'crew',
     'River stage',
-    6,
+    4,
     [
       ['17:40', 'Mara', 'Can you see the wind flags from the desk?'],
       ['17:43', 'You', 'Just the red one. The others are behind the screen.'],
@@ -78,7 +79,7 @@ export const festivalChats = [
         'There’s a spare cable under the piano.',
         [{ ...thumbsUp, count: 2, selected: true }],
       ],
-      ['18:07', 'Kit', 'That fixed it. Ready for the horns.', [{ ...applause, count: 1 }]],
+      ['18:07', 'Kit', soundcheckLabel, [{ ...applause, count: 1 }], <Soundcheck />],
       ['18:10', 'Kit', 'One more stand for the solo?'],
       ['18:11', 'Mara', 'I’ve got one. Where does it go?'],
       ['18:12', 'Kit', 'Can you send the stage plot?'],

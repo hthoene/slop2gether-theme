@@ -1,0 +1,6 @@
+{
+  "name": "AudioAttachment",
+  "useWhen": "Play or pause an audio file in a message and seek through its waveform without leaving the conversation.",
+  "selector": ".s2g-audio-attachment",
+  "spec": "audio-attachment.md"
+}
