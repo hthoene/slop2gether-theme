@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
+  AudioWaveform,
   BottomNavigation,
   Button,
   FileInput,
@@ -8,11 +9,10 @@ import {
   MobileAppBar,
   Notice,
   PlaybackQueue,
-  Slider,
   Stack,
   Typography,
 } from '@slop2gether/react';
-import { clock, type Recording, samples, useDeck, useRecordings } from './cue-deck';
+import { clock, type Recording, samples, useAmplitudes, useDeck, useRecordings } from './cue-deck';
 import { Cover } from './night-tram';
 
 type Deck = ReturnType<typeof useDeck>;
@@ -194,8 +194,9 @@ function Library({ deck, library }: { deck: Deck; library: ReturnType<typeof use
   );
 }
 
-function Player({ deck }: { deck: Deck }) {
+function Player({ deck, visible }: { deck: Deck; visible: boolean }) {
   const { current, elapsed, playing, queue } = deck;
+  const amplitudes = useAmplitudes(current, visible);
   return (
     <Stack
       gap="large"
@@ -220,12 +221,12 @@ function Player({ deck }: { deck: Deck }) {
           {samples.includes(current) ? 'Ida Bell · Night Tram' : current.subtitle}
         </Typography>
       </div>
-      <Slider
+      <AudioWaveform
+        amplitudes={amplitudes}
         label="Position"
-        max={current.duration}
+        duration={current.duration}
         value={elapsed}
-        step={0.1}
-        formatValue={(value) => clock(value) + ' / ' + clock(current.duration)}
+        step={current.duration < 1 ? 'any' : 0.1}
         onChange={(event) => deck.seek(event.currentTarget.valueAsNumber)}
       />
       <Stack direction="row" justify="center">
@@ -309,7 +310,7 @@ export function MobileAudioPlayer() {
           style={{ overflow: 'auto', outlineOffset: 'calc(-1 * var(--s2g-focus-width))' }}
         >
           {label === 'Library' && <Library deck={deck} library={library} />}
-          {label === 'Player' && <Player deck={deck} />}
+          {label === 'Player' && <Player deck={deck} visible={page === label} />}
           {label === 'Queue' && (
             <PlaybackQueue
               aria-label="Cue deck queue"
