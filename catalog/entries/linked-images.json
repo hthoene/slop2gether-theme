@@ -1,0 +1,7 @@
+{
+  "name": "LinkedImages",
+  "aliases": ["survey view", "synchronized zoom", "side by side images", "loupe"],
+  "useWhen": "Compare several similar photos, scans or renderings side by side. Zoom and position stay in sync across all of them, or move one on its own to line up a detail.",
+  "selector": ".s2g-linked-images",
+  "spec": "linked-images.md"
+}
