@@ -32,6 +32,14 @@
     outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
     outline-offset: var(--s2g-focus-offset);
   }
+
+  /* Paper cannot scroll. */
+  @media print {
+    &:has(> .s2g-data-table) {
+      max-block-size: none;
+      overflow: visible;
+    }
+  }
 }
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-data-table {
@@ -99,6 +107,10 @@
     position: sticky;
     z-index: 3;
     background: var(--s2g-surface-raised);
+
+    @media print {
+      position: static;
+    }
   }
 
   &[data-sticky-column-headers] > thead {

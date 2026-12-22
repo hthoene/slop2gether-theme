@@ -8,6 +8,7 @@
 
   min-inline-size: 0;
   font-variant-numeric: tabular-nums;
+  print-color-adjust: exact;
 
   & [data-level='0'] {
     --_s2g-fill: color-mix(in srgb, var(--_s2g-heat) 10%, var(--s2g-page));

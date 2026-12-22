@@ -7,13 +7,20 @@ export function brightnessBins(data) {
   return bins;
 }
 
-export function histogramPath(bins, scale = 'linear') {
+export function histogramHeights(bins, scale = 'linear') {
   const counts = bins.map((count) => (Number.isFinite(count) && count > 0 ? count : 0));
   const peak = counts.reduce((max, count) => Math.max(max, count), 0);
-  if (!peak) return '';
+  return counts.map((count) => {
+    if (!peak) return 0;
+    return scale === 'log' ? Math.log1p(count) / Math.log1p(peak) : count / peak;
+  });
+}
+
+export function histogramPath(bins, scale = 'linear') {
+  const heights = histogramHeights(bins, scale);
+  if (!heights.some(Boolean)) return '';
   let path = 'M0 100';
-  for (const count of counts) {
-    const height = scale === 'log' ? Math.log1p(count) / Math.log1p(peak) : count / peak;
+  for (const height of heights) {
     path += `V${Math.round((1 - height) * 10000) / 100}h1`;
   }
   return path + 'V100Z';

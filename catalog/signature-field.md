@@ -45,13 +45,15 @@ export function KeyReceipt() {
   list of `[x, y]` points in a 1000 × 500 area, with pen pressure from 0 to 1 as a third number
   where the device measures it. Start with `emptySignature` and test with `isSignatureEmpty`.
 - **Forms** — `name` submits JSON containing only the chosen method, or an empty string.
-  `serializeSignature` returns the same text and `parseSignature` restores a value from it, or
-  `null` if the text is damaged. `required` blocks native submission and points to the visible
-  control. With `noValidate`, pass your own `error`. `id` targets the control to focus.
+  `serializeSignature` returns the same text and `parseSignature` restores a value from it. It
+  returns `null` for empty or damaged text, so use `parseSignature(text) ?? emptySignature`.
+  `required` blocks native submission and points to the visible control. With `noValidate`, pass
+  your own `error`. `id` targets the control to focus.
 - **Export** — `signatureSvg(value)` returns markup and `signaturePng(value)` resolves to a Blob,
   both cropped to the ink with a transparent background. The ink is dark (`#1c1c1c`) in either
-  color mode. Pass `color`, `background` or, for PNG, `width` in pixels (default 1200) to change it.
-  A typed name in an SVG uses Mona Sans where installed. Choose PNG when its look must not vary.
+  color mode. An empty signature gives `''` and `null`. Pass `color`, `background` or, for PNG,
+  `width` in pixels (default 1200) to change it. A typed name in an SVG uses Mona Sans where
+  installed. Choose PNG when its look must not vary.
 - **Display** — `SignatureMark` shows a finished signature in the surrounding text color. Set
   `--s2g-signature-mark-height` (default `4rem`). Use `readOnly` to keep the field’s frame instead.
 - **Several people** — Render one field per person with their name in `label` and a separate value.
@@ -71,10 +73,11 @@ Localize `labels` with `method`, `draw`, `type`, `prompt`, `name`, `undo`, `clea
 - **Undo** removes the last stroke. **Clear** empties the drawing and becomes **Restore** until
   the next stroke. Rotating, resizing or changing the color mode redraws the same points.
 - The drawing area is not a tab stop. From **Draw**, use an arrow key to choose **Type**, then Tab
-  to the name. Label, hint and error describe the group and the active control.
+  to the name. The label names the group. Hint and error describe the group and the name input.
 - Adjust `--s2g-signature-field-width` (maximum, default `32rem`), `--s2g-signature-field-ratio`
   (width divided by height, default `2`), `--s2g-signature-field-height` (maximum, default none)
-  and `--s2g-signature-field-ink`. Other proportions add room around the area without distortion.
+  and `--s2g-signature-field-ink`. Other proportions add room around the area without distortion,
+  so points drawn there lie outside 0–1000 or 0–500.
 
 ## HTML
 

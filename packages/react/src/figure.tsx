@@ -3,6 +3,7 @@ import { classes, type ControlProps } from './control.js';
 
 export type FigureProps = Omit<ControlProps<'figure'>, 'children'> & {
   children: ReactElement;
+  heading?: ReactNode;
   caption?: ReactNode;
   credit?: ReactNode;
 };
@@ -12,12 +13,13 @@ function hasContent(value: ReactNode) {
 }
 
 export const Figure = forwardRef<HTMLElement, FigureProps>(function Figure(
-  { children, caption, credit, className, ...props },
+  { children, heading, caption, credit, className, ...props },
   ref,
 ) {
   const showCredit = hasContent(credit);
   return (
     <figure {...props} ref={ref} className={classes('s2g-figure', className)}>
+      {hasContent(heading) && <div className="s2g-figure-heading">{heading}</div>}
       {children}
       {(hasContent(caption) || showCredit) && (
         <figcaption>

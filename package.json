@@ -7,7 +7,7 @@
   },
   "scripts": {
     "check": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* layout paste",
-    "check:layout": "node tools/components.mjs && node --run layout",
+    "check:layout": "node tools/components.mjs && node --run layout --",
     "check:quick": "node tools/components.mjs && run-p --node-run --continue-on-error format:check lint:* render",
     "format:check": "prettier --ignore-path .prettierignore --check . --cache --cache-strategy content",
     "lint:js": "eslint .",

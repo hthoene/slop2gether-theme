@@ -64,8 +64,8 @@ Load `base.css` and `components/bottom-sheet.css`. The latter imports Dialog and
     if (!sheet.open || !window.visualViewport) return;
     const { height, offsetTop } = window.visualViewport;
     const bottom = Math.max(0, window.innerHeight - height - offsetTop);
-    sheet.style.setProperty('--_s2g-sheet-viewport', height + 'px');
-    sheet.style.setProperty('--_s2g-sheet-bottom', bottom + 'px');
+    sheet.style.setProperty('--_s2g-dialog-viewport', height + 'px');
+    sheet.style.setProperty('--_s2g-dialog-bottom', bottom + 'px');
     sheet.querySelector(':focus')?.scrollIntoView({ block: 'nearest' });
   }
   window.visualViewport?.addEventListener('resize', fit);

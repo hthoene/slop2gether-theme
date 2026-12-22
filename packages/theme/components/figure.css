@@ -10,6 +10,16 @@
     block-size: auto;
   }
 
+  & > .s2g-figure-heading {
+    max-inline-size: var(--s2g-figure-caption-width, 65ch);
+    margin-block-end: var(--s2g-space-4);
+    font-size: var(--s2g-font-size-body);
+    font-weight: var(--s2g-weight-semibold);
+    line-height: var(--s2g-line-height);
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
   & > figcaption {
     max-inline-size: var(--s2g-figure-caption-width, 65ch);
     margin-block-start: var(--s2g-figure-gap, var(--s2g-space-2));

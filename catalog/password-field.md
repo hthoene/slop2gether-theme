@@ -109,7 +109,7 @@ Use a masked input with a button to reveal and hide the password. Load the base,
   Keep it empty until the keyboard reports Caps Lock. Clear it on blur or when Caps Lock turns
   off. Some keyboards never report this state. Do not infer it from the password or block submission.
 - **Requirements** — For a new password, match the labels and checks to the application's rules.
-  A check mark means met and an empty circle means pending. Keep the text status in sync for
+  A check mark means met and an empty square means pending. Keep the text status in sync for
   screen readers. Append the list ID to any existing `aria-describedby` IDs. Omit the list,
   its ID reference and checks for sign-in. The list is guidance only. Keep validation in the app.
 - **Interaction** — Tap the button or Tab to it and press Space or Enter. Restore focus, caret

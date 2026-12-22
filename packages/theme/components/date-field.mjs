@@ -394,8 +394,12 @@ export function validateDateField(input, error = input.dataset.s2gDateError ?? '
 export function connectDateField(input, pickerLabel, isDateDisabled, calendarOptions) {
   fieldRules.set(input, {
     isDateDisabled,
-    validationMessages: calendarOptions?.validationMessages,
-    disabledReason: calendarOptions?.disabledReason,
+    get validationMessages() {
+      return calendarOptions?.validationMessages;
+    },
+    get disabledReason() {
+      return calendarOptions?.disabledReason;
+    },
   });
   const { trigger, panel } = createPicker(input, pickerLabel, calendarOptions?.closeLabel);
   const form = input.form;

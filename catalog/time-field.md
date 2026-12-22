@@ -178,7 +178,8 @@ to `connectTimeField(input, trigger, panel, onEdit, pickerLabels)`. Use `undefin
   and `step(seconds)`. With both bounds set, `range` receives both 24-hour strings in
   their original order, including across midnight. The effective step can include fractions
   of a second. Missing or blank messages keep the English defaults.
-- Changing `validationMessages` preserves partial edits. For matching inline feedback, use
+- Changing `validationMessages` preserves partial edits. In React, label and message objects can
+  be created inline. An open picker stays open. For matching inline feedback, use
   `getTimeError(value, { min, max, step, stepBase, disabledTimes, disabledReason }, validationMessages)`
   from the time field module. Use the initial value for `stepBase`. The result is empty
   for valid or empty times. Handle required fields separately. A typed time shows the reason
