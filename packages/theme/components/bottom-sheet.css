@@ -1,0 +1,101 @@
+@import './dialog.css';
+@import './icon-button.css';
+
+:root:has(.s2g-bottom-sheet:modal) {
+  overflow: hidden;
+}
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight'])
+  .s2g-dialog.s2g-bottom-sheet[data-placement='bottom'] {
+  --_s2g-sheet-height: var(--_s2g-sheet-viewport, 100dvb);
+  --_s2g-sheet-limit: calc(
+    var(--_s2g-sheet-height) - max(var(--s2g-space-4), env(safe-area-inset-top))
+  );
+  --_s2g-sheet-size: var(--s2g-bottom-sheet-height, clamp(min(18rem, 75dvb), 56dvb, 32rem));
+  --_s2g-sheet-inset: var(--s2g-bottom-sheet-padding, var(--s2g-space-4));
+
+  grid-template-rows: auto minmax(5rem, 1fr) auto;
+  gap: 0;
+  block-size: var(--_s2g-sheet-drag, var(--_s2g-sheet-size));
+  max-block-size: var(--_s2g-sheet-limit);
+  min-block-size: min(12rem, var(--_s2g-sheet-limit));
+  margin-block-end: var(--_s2g-sheet-bottom, 0px);
+  padding-block: 0 max(var(--_s2g-sheet-inset), env(safe-area-inset-bottom));
+  padding-left: max(var(--_s2g-sheet-inset), env(safe-area-inset-left));
+  padding-right: max(var(--_s2g-sheet-inset), env(safe-area-inset-right));
+
+  &[data-expanded='true'] {
+    --_s2g-sheet-size: var(--s2g-bottom-sheet-expanded-height, var(--_s2g-sheet-limit));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[open]:not([data-dragging]) {
+      transition-property: opacity, block-size, translate;
+      transition-duration: var(--s2g-motion-duration-fast);
+      transition-timing-function: var(--s2g-motion-easing);
+    }
+
+    @starting-style {
+      &[open] {
+        translate: 0 var(--s2g-space-4);
+      }
+    }
+  }
+
+  & > .s2g-bottom-sheet-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s2g-space-2);
+    padding-block: var(--s2g-space-5) var(--s2g-space-3);
+    border-block-end: var(--s2g-border-width) solid var(--s2g-border);
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block-start: var(--s2g-space-2);
+      inset-inline: 0;
+      margin-inline: auto;
+      inline-size: var(--s2g-space-10);
+      block-size: var(--s2g-space-1);
+      border-radius: var(--s2g-radius-pill);
+      background: var(--s2g-text-secondary);
+    }
+
+    & .s2g-bottom-sheet-label {
+      padding-block-end: 0.15em;
+      text-box: trim-both cap alphabetic;
+    }
+
+    & .s2g-dialog-title {
+      flex: 1 1 6rem;
+    }
+  }
+
+  & > .s2g-dialog-body {
+    align-content: start;
+    overflow: auto;
+    margin-inline: calc(-1 * var(--s2g-space-2));
+    padding: var(--_s2g-sheet-inset) var(--s2g-space-2);
+    scroll-padding-block: var(--s2g-space-2);
+
+    &:focus-visible {
+      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+      outline-offset: calc(-1 * var(--s2g-focus-width));
+    }
+  }
+
+  & > .s2g-dialog-actions {
+    margin-block-start: 0;
+    padding-block-start: var(--s2g-space-3);
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+  }
+}

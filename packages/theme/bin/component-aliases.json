@@ -12,6 +12,7 @@
   "ColorField": ["color picker", "colour picker"],
   "Combobox": ["autocomplete", "typeahead", "searchable dropdown"],
   "CommandPalette": ["command menu", "quick actions"],
+  "ContextMenu": ["right click menu", "contextual actions", "shortcut menu"],
   "DataTable": ["data grid"],
   "DateField": ["date picker"],
   "DateRangeField": ["date range picker"],

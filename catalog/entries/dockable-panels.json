@@ -1,0 +1,6 @@
+{
+  "name": "DockablePanels",
+  "useWhen": "Group editor panels in tabs on the left, right or bottom of a workspace, move or hide them, reopen them and restore the starting layout.",
+  "selector": ".s2g-dockable-panels",
+  "spec": "dockable-panels.md"
+}

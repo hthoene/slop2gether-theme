@@ -75,7 +75,9 @@
     overflow-wrap: anywhere;
   }
 
-  & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {
+  &
+    :where([role='menu'])
+    :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {
     display: block;
     box-sizing: border-box;
     inline-size: 100%;
