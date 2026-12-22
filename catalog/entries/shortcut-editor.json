@@ -1,0 +1,6 @@
+{
+  "name": "ShortcutEditor",
+  "useWhen": "Assign keyboard shortcuts to desktop commands, identify conflicting bindings and restore defaults.",
+  "selector": ".s2g-shortcut-editor",
+  "spec": "shortcut-editor.md"
+}
