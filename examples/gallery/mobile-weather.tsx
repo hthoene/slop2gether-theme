@@ -7,6 +7,7 @@ const styles = `
     container-type: inline-size;
     max-inline-size: 26rem;
     margin-inline: auto;
+    font-variant-numeric: tabular-nums;
     --s2g-hourly-forecast-rain: light-dark(#27718c, #83c8e3);
     --s2g-hourly-forecast-height: clamp(16rem, 54svh, 28rem);
   }
@@ -33,6 +34,13 @@ const styles = `
     min-block-size: 2lh;
     text-wrap: balance;
   }
+  @container (width < 25rem) {
+    .gullmere [role="status"] > div:first-child {
+      flex-direction: column;
+      align-items: start;
+      gap: var(--s2g-space-1);
+    }
+  }
   @container (width < 18rem) {
     .gullmere h3 {
       font-size: var(--s2g-font-size-lg);
@@ -40,7 +48,7 @@ const styles = `
     .gullmere [role="status"] p {
       min-block-size: 3lh;
     }
-    .gullmere [role="status"] > div {
+    .gullmere [role="status"] > div:nth-child(2) {
       flex-direction: column;
       align-items: start;
       gap: var(--s2g-space-1);
@@ -119,8 +127,9 @@ export function MobileWeather() {
     const observer = new ResizeObserver(() => {
       if (!viewport.clientHeight) return;
       const rows = viewport.querySelectorAll('tbody tr');
+      const dawn = week[0].hours.findIndex(({ time }) => time === '05:00');
       viewport.scrollTop =
-        rows[8].getBoundingClientRect().top - rows[0].getBoundingClientRect().top;
+        rows[dawn].getBoundingClientRect().top - rows[0].getBoundingClientRect().top;
       observer.disconnect();
     });
     observer.observe(viewport);
@@ -145,7 +154,13 @@ export function MobileWeather() {
           <Typography as="h4" variant="heading">
             {forecast.label}
           </Typography>
+          <Typography as="span" variant="caption">
+            Sunrise {forecast.sunrise} · Sunset {forecast.sunset}
+          </Typography>
+        </Stack>
+        <Stack direction="row" justify="space-between" gap="small">
           <strong>{forecast.window}</strong>
+          <Typography as="span">{forecast.daylight}</Typography>
         </Stack>
         <Typography>{forecast.walk}</Typography>
       </Stack>

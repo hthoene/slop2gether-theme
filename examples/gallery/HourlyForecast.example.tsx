@@ -3,7 +3,7 @@ import type { Example } from './gallery';
 import { week } from './gullmere';
 
 function ForecastDemo() {
-  const morning = week[0].hours.slice(7, 13);
+  const morning = week[0].hours.filter(({ time }) => time >= '04:00' && time < '09:00');
   return (
     <Stack gap="small">
       <Typography variant="caption">Gullmere Bay · 14 June · Sample forecast</Typography>
