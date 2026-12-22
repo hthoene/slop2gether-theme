@@ -4,10 +4,14 @@ import {
   IconButton,
   JourneyTimeline,
   MobileNavigationStack,
+  SegmentedControl,
   Select,
+  Stack,
+  TimeField,
   Typography,
 } from '@slop2gether/react';
-import { connections, stops, type Connection } from './brinewick';
+import { getTimeError } from '@slop2gether/theme/components/time-field.mjs';
+import { clock, connections, stops, weekday, type Connection } from './brinewick';
 
 const border = 'var(--s2g-border-width) solid var(--s2g-border)';
 const padding = 'clamp(var(--s2g-space-2), 3.2%, var(--s2g-space-3))';
@@ -77,12 +81,23 @@ function changeCount({ legs }: Connection) {
   return legs.length === 1 ? '0 changes' : '1 change';
 }
 
-function Departure({ trip, open }: { trip: Connection; open: () => void }) {
+function Departure({
+  trip,
+  arriveBy,
+  open,
+}: {
+  trip: Connection;
+  arriveBy: boolean;
+  open: () => void;
+}) {
   const { departure, arrival, duration, legs } = trip;
+  const leaves = `${weekday(departure)} ${clock(departure)}`;
+  const arrives = `${weekday(arrival)} ${clock(arrival)}`;
+  const showDays = weekday(departure) !== 'Wed' || weekday(arrival) !== 'Wed';
   const lines = legs.map((leg) => leg.id).join(' → ');
   return (
     <Button
-      aria-label={`Depart ${departure}, arrive ${arrival}, ${duration}, ${changeCount(trip)}, ${lines}`}
+      aria-label={`Depart ${leaves}, arrive ${arrives}, ${duration}, ${changeCount(trip)}, ${lines}`}
       onClick={open}
       style={{
         inlineSize: '100%',
@@ -95,8 +110,16 @@ function Departure({ trip, open }: { trip: Connection; open: () => void }) {
         ...columns,
       }}
     >
-      <strong>{departure}</strong>
-      <span>{arrival}</span>
+      {[departure, arrival].map((time, index) => (
+        <span key={index}>
+          {index === (arriveBy ? 1 : 0) ? <strong>{clock(time)}</strong> : clock(time)}
+          {showDays && (
+            <Typography as="span" variant="caption" style={{ display: 'block' }}>
+              {weekday(time)}
+            </Typography>
+          )}
+        </span>
+      ))}
       <span style={{ textAlign: 'end' }}>{duration}</span>
       <span style={{ textAlign: 'end' }}>{legs.length - 1}</span>
       <Typography
@@ -128,44 +151,99 @@ function Departure({ trip, open }: { trip: Connection; open: () => void }) {
 
 function Timetable({ route, open }: { route: Route; open: (trip: Connection) => void }) {
   const [from, to] = route;
-  const trips = connections(from, to);
+  const [arriveBy, setArriveBy] = useState(false);
+  const [time, setTime] = useState('08:00');
+  const errorId = useId();
+  const timeId = useId();
+  const error = time ? getTimeError(time, {}) : 'Enter a time, such as 08:00.';
+  const trips = error ? [] : connections(from, to, time, arriveBy);
   return (
     <>
-      <Typography role="status" style={{ paddingInline: padding, paddingBlockEnd: padding }}>
-        {trips.length ? 'Weekdays · 08:00–10:00' : 'Choose two different stops.'}
-      </Typography>
-      {trips.length > 0 && (
-        <>
-          <div
-            style={{
-              ...columns,
-              position: 'sticky',
-              insetBlockStart: 0,
-              zIndex: 1,
-              paddingBlock: 'var(--s2g-space-2)',
-              background: 'var(--s2g-surface)',
-              fontSize: 'var(--s2g-font-size-sm)',
-              fontWeight: 'var(--s2g-weight-semibold)',
-            }}
-          >
-            <span>Depart</span>
-            <span>Arrive</span>
-            <span style={{ textAlign: 'end' }}>Duration</span>
-            <span style={{ textAlign: 'end' }}>Changes</span>
-          </div>
-          <ol
-            role="list"
-            aria-label={`Departures from ${stops[from]} to ${stops[to]}`}
-            style={{ margin: 0, padding: 0, listStyle: 'none' }}
-          >
-            {trips.map((trip) => (
-              <li key={trip.departure + trip.legs[0].id}>
-                <Departure trip={trip} open={() => open(trip)} />
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
+      <Stack gap="small" style={{ paddingInline: padding, paddingBlockEnd: padding }}>
+        <SegmentedControl
+          label="Journey time"
+          items={[
+            { value: 'departure', label: 'Leave at' },
+            { value: 'arrival', label: 'Arrive by' },
+          ]}
+          value={arriveBy ? 'arrival' : 'departure'}
+          onValueChange={(value) => setArriveBy(value === 'arrival')}
+        />
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr minmax(8rem, 1fr)',
+            alignItems: 'center',
+            gap: 'var(--s2g-space-2)',
+          }}
+        >
+          <label htmlFor={timeId}>Wednesday</label>
+          <TimeField
+            id={timeId}
+            required
+            inputMode="numeric"
+            maxLength={5}
+            aria-label={
+              arriveBy ? 'Latest arrival on Wednesday' : 'Earliest departure on Wednesday'
+            }
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? errorId : undefined}
+            value={time}
+            onChange={(event) => setTime(event.currentTarget.value)}
+          />
+        </div>
+        {!trips.length && (
+          <Typography role="status" id={errorId}>
+            {error || 'Choose two different stops.'}
+          </Typography>
+        )}
+      </Stack>
+      {trips.length > 0 && <Results route={route} trips={trips} arriveBy={arriveBy} open={open} />}
+    </>
+  );
+}
+
+function Results({
+  route: [from, to],
+  trips,
+  arriveBy,
+  open,
+}: {
+  route: Route;
+  trips: Connection[];
+  arriveBy: boolean;
+  open: (trip: Connection) => void;
+}) {
+  return (
+    <>
+      <div
+        style={{
+          ...columns,
+          position: 'sticky',
+          insetBlockStart: 0,
+          zIndex: 1,
+          paddingBlock: 'var(--s2g-space-2)',
+          background: 'var(--s2g-surface)',
+          fontSize: 'var(--s2g-font-size-sm)',
+          fontWeight: 'var(--s2g-weight-semibold)',
+        }}
+      >
+        <span>Depart</span>
+        <span>Arrive</span>
+        <span style={{ textAlign: 'end' }}>Duration</span>
+        <span style={{ textAlign: 'end' }}>Changes</span>
+      </div>
+      <ol
+        role="list"
+        aria-label={`Trips from ${stops[from]} to ${stops[to]}`}
+        style={{ margin: 0, padding: 0, listStyle: 'none' }}
+      >
+        {trips.map((trip) => (
+          <li key={trip.departure + trip.legs[0].id}>
+            <Departure trip={trip} arriveBy={arriveBy} open={() => open(trip)} />
+          </li>
+        ))}
+      </ol>
     </>
   );
 }
@@ -191,13 +269,17 @@ export function MobileTransit() {
           ? [
               {
                 id: 'journey',
-                heading: `${selected.departure} – ${selected.arrival}`,
+                heading: `${clock(selected.departure)} – ${clock(selected.arrival)}`,
                 children: (
                   <div style={{ padding: 'var(--s2g-space-4)' }}>
                     <Typography style={{ marginBlockEnd: 'var(--s2g-space-4)' }}>
                       {selected.duration} · {changeCount(selected)}
                     </Typography>
-                    <JourneyTimeline legs={selected.legs} aria-label="Journey details" />
+                    <JourneyTimeline
+                      legs={selected.legs}
+                      aria-label="Journey details"
+                      style={{ '--s2g-journey-time-width': '10ch' }}
+                    />
                   </div>
                 ),
               },
