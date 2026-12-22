@@ -35,6 +35,7 @@
   "OneTimeCodeField": ["OTP", "verification code", "one time password", "2FA"],
   "Pagination": ["pager"],
   "PasswordField": ["password input"],
+  "PlaceMap": ["site map with pins", "map markers", "store locator", "venue map"],
   "Progress": ["progress bar", "loading indicator"],
   "Radio": ["radio button"],
   "RangeSlider": ["dual thumb slider"],

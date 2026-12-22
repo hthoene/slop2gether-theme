@@ -155,6 +155,7 @@ export function Pickup() {
   The body scrolls independently. The size button and Close provide the same choices without
   dragging. Translate `expandLabel`, `collapseLabel` and `closeLabel` together. Set
   `defaultExpanded` for a tall first view. The mounted sheet remembers the selected height.
+  Control it with `expanded` and `onExpandedChange` when content beside the sheet must stay visible.
 - Escape, backdrop activation, Close and downward dismissal request cancellation. Keep drafts
   mounted or store them by record above the sheet. Guard cancellation with `onCancel` and
   `preventDefault()` when needed. Only commit from an explicit save. Keep edits on failure.

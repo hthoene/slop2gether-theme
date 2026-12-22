@@ -21,6 +21,8 @@ export type BottomSheetProps = Omit<
   heading: string;
   actions?: ReactNode;
   defaultExpanded?: boolean;
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
   expandLabel?: string;
   collapseLabel?: string;
   closeLabel?: string;
@@ -102,6 +104,8 @@ export const BottomSheet = forwardRef<HTMLDialogElement, BottomSheetProps>(funct
     heading,
     actions,
     defaultExpanded = false,
+    expanded: controlled,
+    onExpandedChange,
     expandLabel = 'Expand',
     collapseLabel = 'Collapse',
     closeLabel = 'Close',
@@ -116,7 +120,12 @@ export const BottomSheet = forwardRef<HTMLDialogElement, BottomSheetProps>(funct
   useImperativeHandle(ref, () => sheet.current!, []);
   useDialogViewport(sheet);
   const title = useId();
-  const [expanded, setExpanded] = useState(defaultExpanded);
+  const [own, setOwn] = useState(defaultExpanded);
+  const expanded = controlled ?? own;
+  function setExpanded(next: boolean) {
+    setOwn(next);
+    onExpandedChange?.(next);
+  }
   const drag = useSheetDrag(sheet, expanded, setExpanded);
 
   return (

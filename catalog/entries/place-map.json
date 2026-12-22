@@ -1,0 +1,6 @@
+{
+  "name": "PlaceMap",
+  "useWhen": "Find places on a drawn site plan and in a matching list. Search and filter both, open grouped markers and keep the selection visible, with the list in a sheet on phones.",
+  "selector": ".s2g-place-map",
+  "spec": "place-map.md"
+}
