@@ -144,6 +144,7 @@ if (import.meta.main) {
     'Metrics dashboard': 'metrics-dashboard.tsx',
     'Mobile address book': 'mobile-address-book.tsx',
     'Mobile bill splitter': 'mobile-bill-splitter.tsx',
+    'Mobile document scanner': 'mobile-document-scanner.tsx',
     'Mobile inbox': 'mobile-inbox.tsx',
     'Mobile messenger': 'mobile-messenger.tsx',
     'Mobile audio player': 'mobile-audio-player.tsx',

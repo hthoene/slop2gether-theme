@@ -30,6 +30,7 @@ import { MetricsDashboardDemo } from './metrics-dashboard';
 import { MobileAddressBook } from './mobile-address-book';
 import { MobileAudioPlayer } from './mobile-audio-player';
 import { MobileBillSplitter } from './mobile-bill-splitter';
+import { MobileDocumentScanner } from './mobile-document-scanner';
 import { MobileInbox } from './mobile-inbox';
 import { MobileMessenger } from './mobile-messenger';
 import { MobilePhotoEditor } from './mobile-photo-editor';
@@ -455,6 +456,19 @@ const templateCards = [
       'covers each extra cent. No payments are made.',
     icon: 'M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8M8 12h3M14 12h2M8 16h8',
     render: MobileBillSplitter,
+  },
+  {
+    name: 'Mobile document scanner',
+    group: 'Templates',
+    id: 'example-mobile-document-scanner',
+    fullWidth: true,
+    selector:
+      'MobileDocumentScanner smartphone Spindle Cycle Works repair receipt perspective crop CornerPicker Button',
+    useWhen:
+      'Adjust four corners on a workshop receipt and preview the straightened page. ' +
+      'Return to the original photo to refine the same selection.',
+    icon: 'M8 3H3v5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M8 7h8v10H8Z M6 12h12',
+    render: MobileDocumentScanner,
   },
   {
     name: 'Mobile inbox',
