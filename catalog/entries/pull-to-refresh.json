@@ -1,0 +1,6 @@
+{
+  "name": "PullToRefresh",
+  "useWhen": "Refresh a mobile list by pulling down at the top or pressing a button. Show progress and offer a retry without clearing the list.",
+  "selector": ".s2g-pull-to-refresh",
+  "spec": "pull-to-refresh.md"
+}
