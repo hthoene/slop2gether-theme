@@ -18,8 +18,10 @@ function project(plate: Plate, axis: number) {
   const point = center(plate);
   const local = rotate(point.x, point.y, -axis);
   const unit = rotate(1, 0, plate.round ? 0 : (plate.angle ?? 0) - axis);
-  const width = Math.abs(unit.x) * plate.width + Math.abs(unit.y) * plate.height;
-  const height = Math.abs(unit.y) * plate.width + Math.abs(unit.x) * plate.height;
+  const span = (a: number, b: number) =>
+    plate.shape === 'Ellipse' ? Math.hypot(a, b) : Math.abs(a) + Math.abs(b);
+  const width = span(unit.x * plate.width, unit.y * plate.height);
+  const height = span(unit.y * plate.width, unit.x * plate.height);
   return { x: local.x - width / 2, y: local.y - height / 2, width, height };
 }
 

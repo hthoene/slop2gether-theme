@@ -3,11 +3,20 @@ import {
   SelectionFrame,
   SelectionMarquee,
   type SelectionFrameProps,
+  type SelectionBox,
   type CanvasGuide,
 } from '@slop2gether/react';
-import { layers, updateArtwork, selectionBounds, type Ink, type Poster } from './poster-art';
+import {
+  layers,
+  updateArtwork,
+  selectionBounds,
+  shapeArt,
+  type Ink,
+  type Poster,
+  type Shape,
+} from './poster-art';
 
-export type Tool = 'Move' | 'Select' | 'Fill' | 'Sample' | 'Pan';
+export type Tool = 'Move' | 'Select' | 'Fill' | 'Sample' | 'Pan' | Shape;
 
 type Props = {
   canvas: RefObject<SVGSVGElement | null>;
@@ -19,11 +28,124 @@ type Props = {
   onSnap: (message: string) => void;
   tool: Tool;
   ink: Ink;
+  insert: (box: SelectionBox) => void;
   sample: (ink: Ink) => void;
   select: (ids: string[]) => void;
   previewSelection: (ids: string[] | null) => void;
   edit: (label: string, poster: Poster) => void;
 };
+
+export function isShape(tool: Tool): tool is Shape {
+  return tool === 'Rectangle' || tool === 'Ellipse';
+}
+
+export function defaultBox(x = 240, y = 320): SelectionBox {
+  return {
+    x: Math.max(0, Math.min(360, x - 60)),
+    y: Math.max(0, Math.min(560, y - 40)),
+    width: 120,
+    height: 80,
+  };
+}
+
+function corner(event: PointerEvent<SVGRectElement>, guides: Props['guides']) {
+  const area = event.currentTarget.getBoundingClientRect();
+  const scale = area.width / 480;
+  function coordinate(pixels: number, direction: CanvasGuide['orientation'], limit: number) {
+    const value = pixels / scale;
+    let nearest = Math.round(value);
+    let distance = 6;
+    for (const guide of guides) {
+      const offset = Math.abs(guide.position - value) * scale;
+      if (guide.orientation === direction && offset <= distance) {
+        nearest = guide.position;
+        distance = offset;
+      }
+    }
+    return Math.max(0, Math.min(limit, nearest));
+  }
+  return {
+    pointer: event.pointerId,
+    clientX: event.clientX,
+    clientY: event.clientY,
+    x: coordinate(event.clientX - area.left, 'vertical', 480),
+    y: coordinate(event.clientY - area.top, 'horizontal', 640),
+  };
+}
+
+function Outline({ width, height }: Pick<SelectionBox, 'width' | 'height'>) {
+  return (
+    <g fill="none" strokeWidth="2">
+      <rect width={width} height={height} stroke="white" />
+      <rect width={width} height={height} stroke="black" strokeDasharray="5 5" />
+    </g>
+  );
+}
+
+function ShapeDraft({
+  shape,
+  color,
+  guides,
+  insert,
+}: Pick<Props, 'guides' | 'insert'> & {
+  shape: Shape;
+  color: string;
+}) {
+  const [start, setStart] = useState<ReturnType<typeof corner>>();
+  const [box, setBox] = useState<SelectionBox>();
+  function cancel() {
+    setStart(undefined);
+    setBox(undefined);
+  }
+  function track(event: PointerEvent<SVGRectElement>, finish: boolean) {
+    if (!start || event.pointerId !== start.pointer) return;
+    const end = corner(event, guides);
+    const width = Math.abs(end.x - start.x);
+    const height = Math.abs(end.y - start.y);
+    const next =
+      Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) < 4
+        ? defaultBox(start.x, start.y)
+        : { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), width, height };
+    if (!finish) return setBox(next);
+    cancel();
+    if (next.width && next.height) insert(next);
+  }
+  return (
+    <>
+      <rect
+        width="480"
+        height="640"
+        pointerEvents="all"
+        cursor="crosshair"
+        tabIndex={-1}
+        onPointerDown={(event) => {
+          event.stopPropagation();
+          if (!event.isPrimary || event.button !== 0 || start) return;
+          event.preventDefault();
+          event.currentTarget.focus({ preventScroll: true });
+          event.currentTarget.setPointerCapture(event.pointerId);
+          setStart(corner(event, guides));
+        }}
+        onPointerMove={(event) => track(event, false)}
+        onPointerUp={(event) => track(event, true)}
+        onPointerCancel={cancel}
+        onLostPointerCapture={cancel}
+        onBlur={cancel}
+        onKeyDown={(event) => {
+          if (!start) return;
+          event.stopPropagation();
+          if (event.key === 'Escape') cancel();
+        }}
+      />
+      {box && (
+        <g transform={`translate(${box.x} ${box.y})`} fill={color}>
+          {shapeArt(shape, box)}
+          <Outline width={box.width} height={box.height} />
+        </g>
+      )}
+    </>
+  );
+}
 
 function fill(poster: Poster, ids: string[], ink: Ink) {
   const art = { ...poster.art };
@@ -90,6 +212,7 @@ export function PosterCanvas({
   onSnap,
   tool,
   ink,
+  insert,
   sample,
   select,
   previewSelection,
@@ -163,13 +286,17 @@ export function PosterCanvas({
       aria-label={
         name +
         ' poster. ' +
-        (tool === 'Pan'
-          ? 'Use the view to pan.'
-          : tool === 'Select'
-            ? 'Drag around whole layers or use the layer list.'
-            : tool === 'Move'
-              ? 'Use arrow keys to move selected layers. Hold Shift for ten pixels.'
-              : 'Press Enter to ' + tool.toLowerCase() + ' the selected artwork.')
+        (isShape(tool)
+          ? 'Drag to draw, tap to place or press Enter to insert a centered ' +
+            tool.toLowerCase() +
+            '.'
+          : tool === 'Pan'
+            ? 'Use the view to pan.'
+            : tool === 'Select'
+              ? 'Drag around whole layers or use the layer list.'
+              : tool === 'Move'
+                ? 'Use arrow keys to move selected layers. Hold Shift for ten pixels.'
+                : 'Press Enter to ' + tool.toLowerCase() + ' the selected artwork.')
       }
       style={{
         display: 'block',
@@ -210,6 +337,11 @@ export function PosterCanvas({
           return;
         }
         if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (isShape(tool) && event.key === 'Enter') {
+          event.preventDefault();
+          insert(defaultBox());
+          return;
+        }
         if (tool !== 'Move') {
           if (event.key === 'Enter' && (editable || tool === 'Sample')) apply(poster, ids);
           return;
@@ -259,21 +391,24 @@ export function PosterCanvas({
         );
       })}
       <g data-selection="" pointerEvents="none" fill="none">
-        {(!frame || selection.length > 1 || drag) &&
+        {isShape(tool) ? (
+          <ShapeDraft
+            key={tool}
+            shape={tool}
+            color={poster.inks[ink]}
+            guides={guides}
+            insert={insert}
+          />
+        ) : (
+          (!frame || selection.length > 1 || drag) &&
           selection.map(({ id, x, y, width, height }) => {
             return (
               <g key={id} transform={`translate(${x + (drag?.dx ?? 0)} ${y + (drag?.dy ?? 0)})`}>
-                <rect width={width} height={height} stroke="white" strokeWidth="2" />
-                <rect
-                  width={width}
-                  height={height}
-                  stroke="black"
-                  strokeWidth="2"
-                  strokeDasharray="5 5"
-                />
+                <Outline width={width} height={height} />
               </g>
             );
-          })}
+          })
+        )}
         {highlight && (
           <>
             <path
