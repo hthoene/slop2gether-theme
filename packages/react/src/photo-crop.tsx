@@ -1,4 +1,4 @@
-import { forwardRef, useRef, type PointerEvent } from 'react';
+import { forwardRef, useEffect, useRef, type PointerEvent } from 'react';
 import {
   originalCrop,
   photoCropRect,
@@ -37,11 +37,25 @@ function pan(start: number, distance: number, travel: number) {
 }
 
 function CropFrame({ src, alt, width, height, value, rect, onValueChange }: FrameProps) {
+  const frame = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; left: number; top: number; start: PhotoCropValue } | null>(
     null,
   );
   const styles = photoCropStyles(width, value.rotation, rect);
   const movable = rect.maxX > 0 || rect.maxY > 0;
+
+  useEffect(() => {
+    if (!movable) return;
+    const node = frame.current!;
+    // A native fling after panning can consume the next tap on a crop control.
+    function preventFling(event: TouchEvent) {
+      if (drag.current && event.touches.length === 1 && event.cancelable) {
+        event.preventDefault();
+      }
+    }
+    node.addEventListener('touchmove', preventFling, { passive: false });
+    return () => node.removeEventListener('touchmove', preventFling);
+  }, [movable]);
 
   function begin(event: PointerEvent<HTMLDivElement>) {
     if (!movable || !event.isPrimary || event.button !== 0 || drag.current) return;
@@ -63,6 +77,7 @@ function CropFrame({ src, alt, width, height, value, rect, onValueChange }: Fram
   return (
     <div className="s2g-crop-preview">
       <div
+        ref={frame}
         className="s2g-crop-frame"
         data-movable={movable}
         style={styles.frame}
