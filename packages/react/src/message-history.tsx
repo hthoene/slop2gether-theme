@@ -2,9 +2,15 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
+import {
+  MessageReactions,
+  type MessageReaction,
+  type ReactionOption,
+} from './message-reactions.js';
 import type { MessageQuote } from './message-composer.js';
 
 export type HistoryMessage = {
+  reactions?: readonly MessageReaction[];
   quote?: MessageQuote;
   id: string;
   sender: string;
@@ -21,6 +27,11 @@ export type MessageHistoryProps = Omit<ControlProps<'div'>, 'children'> & {
   unreadLabel?: (count: number) => string;
   firstUnreadLabel?: string;
   latestLabel?: string;
+  reactions?: {
+    options: readonly ReactionOption[];
+    label: (message: HistoryMessage) => string;
+    onChange: (id: string, value: MessageReaction[]) => void;
+  };
   onReply?: (id: string) => void;
   replyLabel?: (message: HistoryMessage) => string;
   onQuoteClick?: (id: string) => void;
@@ -169,10 +180,14 @@ function Message({
   item,
   divider,
   highlighted,
+  reactions,
   onReply,
   replyLabel = ({ sender }) => `Reply to ${sender}`,
   ...quoteProps
-}: Pick<MessageHistoryProps, 'onReply' | 'replyLabel' | 'onQuoteClick' | 'quoteLabel'> & {
+}: Pick<
+  MessageHistoryProps,
+  'reactions' | 'onReply' | 'replyLabel' | 'onQuoteClick' | 'quoteLabel'
+> & {
   item: HistoryMessage;
   divider?: string;
   highlighted: boolean;
@@ -186,21 +201,31 @@ function Message({
         <bdi>{item.sender}</bdi>
         {item.time}
       </div>
-      {onReply ? (
+      {onReply || reactions ? (
         <div className="s2g-message-line">
           {body}
-          <IconButton label={label} title={label} onClick={() => onReply(item.id)}>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M10 5 3 12l7 7M3 12h10q8 0 8 8" />
-            </svg>
-          </IconButton>
+          {onReply && (
+            <IconButton label={label} title={label} onClick={() => onReply(item.id)}>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M10 5 3 12l7 7M3 12h10q8 0 8 8" />
+              </svg>
+            </IconButton>
+          )}
+          {reactions && (
+            <MessageReactions
+              label={reactions.label(item)}
+              options={reactions.options}
+              value={item.reactions ?? []}
+              onChange={(value) => reactions.onChange(item.id, value)}
+            />
+          )}
         </div>
       ) : (
         body
@@ -228,6 +253,7 @@ export function MessageHistory({
   unreadLabel = (count) => `${count} unread`,
   firstUnreadLabel = 'Jump to first unread message',
   latestLabel = 'Latest',
+  reactions,
   onReply,
   replyLabel,
   onQuoteClick,
@@ -256,6 +282,7 @@ export function MessageHistory({
             <Message
               key={item.id}
               item={item}
+              reactions={reactions}
               onReply={onReply}
               replyLabel={replyLabel}
               onQuoteClick={onQuoteClick && showQuote}

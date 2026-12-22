@@ -1,4 +1,5 @@
 @import './icon-button.css';
+@import './message-reactions.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-message-history {
   display: flex;
@@ -47,6 +48,25 @@
       &:dir(rtl) svg {
         transform: scaleX(-1);
       }
+    }
+  }
+
+  & .s2g-message-line:has(> .s2g-message-reactions) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    row-gap: var(--s2g-space-1);
+
+    & > .s2g-message-body {
+      justify-self: start;
+    }
+
+    & > .s2g-message-reactions {
+      display: contents;
+    }
+
+    & .s2g-reaction-counts {
+      grid-column: 1 / -1;
+      min-inline-size: 0;
     }
   }
 
@@ -141,6 +161,23 @@
         & .s2g-message-body {
           background: var(--s2g-accent);
           color: var(--s2g-on-accent);
+        }
+
+        & > .s2g-message-line:has(> .s2g-message-reactions) {
+          grid-template-columns: max-content max-content minmax(0, 1fr);
+
+          & > .s2g-message-body {
+            grid-area: 1 / 3;
+            justify-self: end;
+          }
+
+          & > .s2g-icon-button {
+            grid-area: 1 / 2;
+          }
+
+          & .s2g-reaction-counts {
+            justify-content: flex-end;
+          }
         }
       }
     }

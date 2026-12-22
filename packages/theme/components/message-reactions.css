@@ -1,0 +1,68 @@
+@import './popover.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-message-reactions {
+  & > .s2g-popover {
+    width: max-content;
+    padding: var(--s2g-space-2);
+  }
+
+  &,
+  & > .s2g-reaction-counts,
+  & > .s2g-popover:popover-open {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2g-space-1);
+  }
+
+  & .s2g-button {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+
+    &:hover,
+    &:active {
+      background: var(--s2g-surface-sunken);
+      border-color: var(--s2g-border-control);
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--s2g-accent);
+      color: var(--s2g-on-accent);
+      font-weight: var(--s2g-weight-semibold);
+
+      @media (forced-colors: active) {
+        border-color: Highlight;
+      }
+    }
+  }
+
+  & > .s2g-button {
+    color: var(--s2g-text-secondary);
+  }
+
+  & > .s2g-reaction-counts > .s2g-button {
+    padding-inline: var(--s2g-space-3);
+    gap: var(--s2g-space-1);
+    font-size: var(--s2g-font-size-sm);
+    border-color: var(--s2g-border-control);
+
+    &[aria-pressed='true'] {
+      padding-inline: var(--s2g-space-1);
+
+      &::after {
+        content: '✓';
+        inline-size: var(--s2g-space-3);
+      }
+    }
+  }
+
+  & > .s2g-popover > .s2g-button,
+  & > .s2g-reaction-counts span {
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', emoji, sans-serif;
+    font-size: var(--s2g-font-size-lg);
+    line-height: 1;
+  }
+}
