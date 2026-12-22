@@ -3,9 +3,15 @@ import { Button, Dialog, FormField, TextField, TreeView } from '@slop2gether/rea
 import { ArchiveSources, folderTree, locationOf, pathTo, type Entry } from './coast-atlas';
 
 export type Edit =
-  { operation: 'create' | 'rename'; item: Entry } | { operation: 'move'; items: Entry[] };
+  | { operation: 'create' | 'rename'; item: Entry }
+  | { operation: 'move'; items: Entry[] }
+  | { operation: 'batch'; items: Entry[] };
 
-type EditorProps = Edit & {
+export function renameSelection(items: Entry[]): Edit {
+  return items.length > 1 ? { operation: 'batch', items } : { operation: 'rename', item: items[0] };
+}
+
+type EditorProps = Exclude<Edit, { operation: 'batch' }> & {
   entries: Entry[];
   draft?: string;
   onDismiss: (draft?: string) => void;

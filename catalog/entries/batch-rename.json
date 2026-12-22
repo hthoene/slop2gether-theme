@@ -1,0 +1,6 @@
+{
+  "name": "BatchRename",
+  "useWhen": "Rename multiple files or folders with sequential numbers or text replacement and preview conflicts before applying changes.",
+  "selector": ".s2g-batch-rename",
+  "spec": "batch-rename.md"
+}

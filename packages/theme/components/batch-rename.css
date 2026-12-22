@@ -1,0 +1,78 @@
+@import './segmented-control.css';
+@import './text-field.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-batch-rename {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  gap: var(--s2g-batch-rename-gap, var(--s2g-space-3));
+  overflow-wrap: anywhere;
+
+  & .s2g-batch-rename-fields {
+    display: grid;
+    gap: var(--s2g-space-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+
+    &[data-mode='number'] {
+      grid-template-columns: minmax(0, 1fr) min(36%, 7rem);
+    }
+
+    & label {
+      display: grid;
+      gap: var(--s2g-space-1);
+      align-content: end;
+      font-size: var(--s2g-font-size-sm);
+    }
+  }
+
+  & .s2g-batch-rename-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s2g-space-1) var(--s2g-space-3);
+    font-size: var(--s2g-font-size-sm);
+    color: var(--s2g-text-secondary);
+  }
+
+  & table {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: start;
+  }
+
+  & th,
+  & td {
+    font-weight: inherit;
+    text-align: start;
+    vertical-align: top;
+    padding-block: var(--s2g-space-2);
+    color: var(--s2g-text-secondary);
+  }
+
+  & th:first-child {
+    padding-inline-end: var(--s2g-space-3);
+  }
+
+  & tbody tr {
+    border-block-start: var(--s2g-border-width) solid var(--s2g-border);
+  }
+
+  & thead,
+  & small {
+    font-size: var(--s2g-font-size-sm);
+  }
+
+  & small {
+    display: block;
+  }
+
+  & [data-changed='true'] {
+    color: var(--s2g-text);
+    font-weight: var(--s2g-weight-medium);
+  }
+
+  & [data-error='true'] {
+    color: var(--s2g-danger);
+  }
+}

@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import { Button, Checkbox, ContextMenu, Highlight } from '@slop2gether/react';
 import { dateLabel, entryIcon, extent, glyph, locationOf, type Entry } from './coast-atlas';
-import type { Edit } from './archive-editor';
+import { renameSelection, type Edit } from './archive-editor';
 
 export function useArchiveSelection(rows: Entry[], onChange: () => void) {
   const [{ ids, anchor }, setSelection] = useState({ ids: ['bird'], anchor: 'bird' });
@@ -89,8 +89,8 @@ function rowKeys(event: KeyboardEvent<HTMLButtonElement | HTMLInputElement>, pro
   const checkbox = event.currentTarget instanceof HTMLInputElement;
   if (!item.original && event.key === 'F2' && !multiple && !event.shiftKey) {
     event.preventDefault();
-    selection.select([item.id]);
-    edit({ operation: 'rename', item });
+    if (!selection.items.includes(item)) selection.select([item.id]);
+    edit(renameSelection(selection.items.includes(item) ? selection.items : [item]));
     return;
   }
   if (event.key === ' ' && (!checkbox || event.shiftKey || multiple)) {
@@ -165,7 +165,10 @@ export function ArchiveRow(props: RowProps) {
                 { value: 'destination', label: 'Restore to…' },
               ]
             : [
-                { value: 'rename', label: 'Rename' },
+                {
+                  value: 'rename',
+                  label: moving.length > 1 ? 'Rename ' + moving.length + ' items…' : 'Rename',
+                },
                 {
                   value: 'move',
                   label: moving.length > 1 ? 'Move ' + moving.length + ' items to…' : 'Move to…',
@@ -184,8 +187,8 @@ export function ArchiveRow(props: RowProps) {
           if (action === 'reveal') navigate(item.parent, [item.id]);
           if (action === 'range') selection.range(item.id);
           if (action === 'rename') {
-            selection.select([item.id]);
-            edit({ operation: action, item });
+            if (!selected) selection.select([item.id]);
+            edit(renameSelection(moving));
           }
           if (action === 'trash') props.trash(moving);
           if (action === 'restore' || action === 'destination')
