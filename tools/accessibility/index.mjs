@@ -15,6 +15,7 @@ keyboard. Build the gallery first with "npm run example".
   name             Only examples whose name starts with this, such as Dialog or catalog/dialog
   --depth N        1 uses two controls of each kind, such as table rows (default). 2 and more use
                    all of them, also inside popups down to this level. 0 runs axe-core alone.
+  --shard I/N      Only part I of N, such as 2/4. Together the parts cover every example once.
   --spoken         Also print what live regions announce
   --no-sandbox     Disable Chromium's sandbox only in an isolated container
   -h, --help       Show this help`;
@@ -22,6 +23,8 @@ keyboard. Build the gallery first with "npm run example".
 const gallery = 'examples/gallery/dist/example.html';
 const size = { width: 1280, height: 900, motion: 'reduce', newWindow: true };
 const limit = 120000;
+// Pages mostly wait for frames, so two share a core. One browser process cannot feed many more.
+const pages = Math.min(availableParallelism() * 2, 16);
 
 const keys = {
   Enter: { code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' },
@@ -68,9 +71,23 @@ async function connectKeyboard(browser, call, sessionId) {
   await call('Emulation.setFocusEmulationEnabled', { enabled: true });
 }
 
-/** List the work. Everything in a group runs in the same page, one after another. */
-function groups(names, depth, wanted) {
+function readShard(value) {
+  const [, index, count] = /^(\d+)\/(\d+)$/.exec(value)?.map(Number) ?? [];
+  if (!(index >= 1 && index <= count)) throw new Error('Write the shard as I/N, such as 2/4.');
+  return { index, count };
+}
+
+/** Deal the examples out in turn, because the slow templates are next to each other. */
+function selection(names, { wanted, shard }) {
   const chosen = (name) => !wanted.length || wanted.some((part) => name.startsWith(part));
+  const all = [...names, ...markupExamples().map(({ name }) => name)].filter(chosen);
+  const mine = all.filter((_, position) => position % shard.count === shard.index - 1);
+  return { names: new Set(mine), total: all.length };
+}
+
+/** List the work. Everything in a group runs in the same page, one after another. */
+function groups(names, depth, selected) {
+  const chosen = (name) => selected.has(name);
   const page = appPage(gallery, readFileSync(gallery, 'utf8'));
   const markup = markupExamples().filter(({ name }) => chosen(name));
   const scripted = markup.filter(({ html }) => html.includes('<script'));
@@ -96,7 +113,8 @@ function groups(names, depth, wanted) {
   ];
 }
 
-async function checkAll(browser, script, { depth, wanted, done }) {
+async function checkAll(browser, script, options) {
+  const { depth, done } = options;
   const open = (page, visit) =>
     withPage(browser, page, { ...size, script }, async (call, sessionId) => {
       await connectKeyboard(browser, call, sessionId);
@@ -104,7 +122,8 @@ async function checkAll(browser, script, { depth, wanted, done }) {
     });
   const page = appPage(gallery, readFileSync(gallery, 'utf8'));
   const names = await open(page, (call) => ask(call, 'exampleNames'));
-  const work = groups(names, depth, wanted);
+  const selected = selection(names, options);
+  const work = groups(names, depth, selected.names);
 
   /** Start with a fresh page after a failure. */
   async function drain({ page, jobs }) {
@@ -131,8 +150,9 @@ async function checkAll(browser, script, { depth, wanted, done }) {
   }
   // Every example has its own limit, so the browser itself never counts as stuck.
   const alive = setInterval(browser.resetTimeout, 5000);
-  const workers = Array.from({ length: availableParallelism() }, worker);
+  const workers = Array.from({ length: pages }, worker);
   await Promise.all(workers).finally(() => clearInterval(alive));
+  return selected;
 }
 
 async function run(options) {
@@ -146,11 +166,11 @@ async function run(options) {
   const visit = (browser) => checkAll(browser, outputFiles[0].text, options);
   const temp = temporaryRoot();
   try {
-    await withChromium(temp, options.noSandbox, visit, process.env.CHROME_BIN);
+    return await withChromium(temp, options.noSandbox, visit, process.env.CHROME_BIN);
   } catch (error) {
     if (!(error instanceof SandboxUnavailableError) || !existsSync('/.dockerenv')) throw error;
     console.warn('Chromium sandbox unavailable in Docker. Using --no-sandbox.');
-    await withChromium(temp, true, visit, process.env.CHROME_BIN);
+    return await withChromium(temp, true, visit, process.env.CHROME_BIN);
   }
 }
 
@@ -159,6 +179,7 @@ const { values, positionals } = parseArgs({
   options: {
     help: { type: 'boolean', short: 'h' },
     depth: { type: 'string', default: '1' },
+    shard: { type: 'string', default: '1/1' },
     spoken: { type: 'boolean' },
     'no-sandbox': { type: 'boolean' },
   },
@@ -181,13 +202,14 @@ function done(name, { error, issues = [], spoken = [] }) {
 if (values.help) console.log(help);
 else {
   const start = performance.now();
-  await run({
+  const { names, total } = await run({
     depth: Number(values.depth),
+    shard: readShard(values.shard),
     wanted: positionals,
     noSandbox: values['no-sandbox'],
     done,
   });
   const seconds = Math.round((performance.now() - start) / 1000);
-  console.log(`Checked ${checked} examples in ${seconds} s. ${failed} with problems.`);
-  if (failed || !checked) process.exitCode = 1;
+  console.log(`Checked ${checked} of ${total} examples in ${seconds} s. ${failed} with problems.`);
+  if (failed || !checked || checked !== names.size) process.exitCode = 1;
 }
