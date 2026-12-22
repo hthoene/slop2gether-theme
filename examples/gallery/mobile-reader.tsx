@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { Button, Dialog, IconButton, ReadingSettings, readingTextStyle } from '@slop2gether/react';
-import { useReadingPosition } from './reading-position';
+import { defaults, useReadingPosition } from './reading-position';
 import { chapters } from './the-bell-below';
 
 const styles = `
@@ -122,13 +122,9 @@ function Mark({ path }: { path: string }) {
   );
 }
 
-const defaults = { fontSize: 120, lineHeight: 1.6, textWidth: 95 };
-
 export function MobileReader({ settingsOpen = false } = {}) {
-  const [chapter, setChapter] = useState(0);
-  const [value, setValue] = useState(defaults);
+  const { view, chapter, setChapter, value, setValue } = useReadingPosition(!settingsOpen);
   const [editing, setEditing] = useState(settingsOpen);
-  const view = useReadingPosition(chapter);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const heading = useId();

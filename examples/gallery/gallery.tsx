@@ -33,6 +33,7 @@ import { MobileInbox } from './mobile-inbox';
 import { MobileMessenger } from './mobile-messenger';
 import { MobilePhotoEditor } from './mobile-photo-editor';
 import { MobileReader } from './mobile-reader';
+import { resetReading } from './reading-position';
 import { MobileTransit } from './mobile-transit';
 import { MobileWeather } from './mobile-weather';
 import { MultiStepForm } from './multi-step-form';
@@ -480,7 +481,8 @@ const templateCards = [
       'ReadingSettings text size line spacing width Button IconButton Dialog',
     useWhen:
       'Read The Bell Below. Open Aa to adjust the type or choose a chapter from the contents. ' +
-      'Each chapter keeps your place until reset or reload.',
+      'This browser remembers your chapter, your place in each chapter and your text settings.',
+    onReset: resetReading,
     icon: 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
     render: MobileReader,
   },
@@ -978,6 +980,10 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
   };
   const [reset, setReset] = useState(0);
   const label = `Reset ${card.name} example`;
+  function resetExample() {
+    if ('onReset' in card) card.onReset?.();
+    setReset(reset + 1);
+  }
 
   return (
     <article
@@ -1010,7 +1016,7 @@ function ExampleCard({ card, filters, direction }: ExampleCardProps) {
         </h2>
         <div className="row">
           <FavoriteButton name={card.name} state={favorites} />
-          <IconButton label={label} title={label} onClick={() => setReset(reset + 1)}>
+          <IconButton label={label} title={label} onClick={resetExample}>
             <Icon path={resetIcon} />
           </IconButton>
         </div>
@@ -1207,7 +1213,12 @@ const GalleryExamples = memo(function GalleryExamples({ theme }: { theme: Galler
             <option value="320">320 px</option>
             <option value="240">240 px</option>
           </Select>
-          <ResetAllButton onConfirm={() => setReset(reset + 1)} />
+          <ResetAllButton
+            onConfirm={() => {
+              for (const card of templateCards) card.onReset?.();
+              setReset(reset + 1);
+            }}
+          />
         </div>
       </div>
       <div hidden={!!filters.usage.variable}>
