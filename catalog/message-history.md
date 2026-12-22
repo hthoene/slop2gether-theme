@@ -1,0 +1,62 @@
+# MessageHistory
+
+Keep a chat readable while messages arrive at either end. Load the base and
+`message-history.css` or the whole theme. Place [MessageComposer](message-composer.md)
+outside the scroll area so the draft and send action stay in reach.
+
+## HTML
+
+```html
+<div data-s2g-theme="keynote">
+  <div class="s2g-message-history">
+    <div role="log" aria-label="Film crew" tabindex="0">
+      <ol role="list">
+        <li tabindex="-1" data-outgoing="true">
+          <div class="s2g-message-meta"><bdi>You</bdi><time>18:37</time></div>
+          <div class="s2g-message-body" dir="auto">Switching to batteries.</div>
+        </li>
+        <li tabindex="-1">
+          <div class="s2g-message-divider">1 unread</div>
+          <div class="s2g-message-meta"><bdi>Iris</bdi><time>18:38</time></div>
+          <div class="s2g-message-body" dir="auto">Last ferry just left the island.</div>
+        </li>
+      </ol>
+    </div>
+    <div class="s2g-message-jumps">
+      <button type="button" class="s2g-button" aria-label="First unread, 1 unread">1 unread</button>
+      <button type="button" class="s2g-button">Latest</button>
+    </div>
+  </div>
+</div>
+```
+
+CSS supplies the layout. In script, remember the visible message and its offset before changing
+the list. Restore that offset after prepending or appending while reading earlier messages.
+At the bottom, follow additions instead. Show the jump controls only away from the bottom.
+Mark the first unread incoming message and count incoming messages from there. Clear the
+marker when the reader reaches the end.
+
+## React
+
+```tsx
+import { MessageHistory, type HistoryMessage } from '@slop2gether/react/message-history';
+
+export function CrewChat({ messages }: { messages: HistoryMessage[] }) {
+  return <MessageHistory label="Film crew" messages={messages} initialFirstUnreadId="ferry" />;
+}
+```
+
+Pass messages oldest first with stable unique string IDs, for example
+`{ id: 'ferry', sender: 'Iris', content: 'Last ferry just left the island.' }`.
+Set `outgoing` for your own messages. Both `content` and optional `time` accept React nodes.
+Prepend older pages and append new arrivals without replacing existing IDs. The
+[film crew example](../examples/gallery/MessageHistory.example.tsx) keeps both operations local.
+
+Start at the latest message or pass the ID of the first unread incoming message in the initial
+list. Unread state is local to the mounted history. Use a separate key per conversation.
+Set `--s2g-message-history-height` to change the default 24rem or let the history fill the
+remaining space in a bounded flex column with `flex: 1`.
+
+Tab to the log and scroll with the arrow keys, Page Up, Page Down, Home or End. Tab to a jump
+button and press Enter or Space to move focus to the target message. Translate `label`,
+`unreadLabel(count)`, `firstUnreadLabel` and `latestLabel`.

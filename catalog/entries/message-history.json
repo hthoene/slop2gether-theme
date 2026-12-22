@@ -1,0 +1,6 @@
+{
+  "name": "MessageHistory",
+  "useWhen": "Read a chat while older messages load or new replies arrive and jump to the first unread or latest message.",
+  "selector": ".s2g-message-history",
+  "spec": "message-history.md"
+}

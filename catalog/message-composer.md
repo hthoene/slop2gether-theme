@@ -83,7 +83,7 @@ Enter inserts a line break. Ctrl+Enter or Command+Enter sends, as does the arrow
 Files alone are enough. Translate `label`, `placeholder`, `attachLabel`, `sendLabel`,
 `removeLabel(file, index)` and set `locale` for file sizes. Use `accept` to hint at file types.
 
-Keep the composer outside the scrolling message log. Allow the page to scroll when the
+Keep the composer outside the scrolling [MessageHistory](message-history.md). Allow the page to scroll when the
 keyboard opens. In a fixed app shell, fit the shell to the visual viewport and reserve the
 bottom safe area. React brings the focused row into view on resize and caps field growth at
 one third of the visible height. Set `--s2g-textarea-max-height` for a smaller limit.

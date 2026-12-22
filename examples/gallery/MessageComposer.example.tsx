@@ -1,10 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   MessageComposer,
+  MessageHistory,
+  type HistoryMessage,
   type MessageDraft,
   SegmentedControl,
   Typography,
 } from '@slop2gether/react';
+import { chatReply } from './chat-reply';
 import type { Example } from './gallery';
 
 const rooms = [
@@ -26,79 +29,12 @@ const rooms = [
   },
 ];
 
-type Entry = { text: string; sender?: string; names?: string[] };
-
-function Transcript({ entries, room }: { entries: Entry[]; room: string }) {
-  const log = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const node = log.current!;
-    let following = true;
-    function track() {
-      following = node.scrollHeight - node.clientHeight - node.scrollTop <= 1;
-    }
-    function follow() {
-      if (following) node.scrollTop = node.scrollHeight;
-    }
-    follow();
-    const observer = new ResizeObserver(follow);
-    observer.observe(node);
-    node.addEventListener('scroll', track);
-    return () => {
-      observer.disconnect();
-      node.removeEventListener('scroll', track);
-    };
-  }, [room, entries.length]);
-
-  return (
-    <div
-      ref={log}
-      role="log"
-      aria-label={room}
-      tabIndex={0}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 'var(--s2g-space-3)',
-        overflow: 'auto',
-        padding: 'var(--s2g-space-1)',
-        flex: '1 1 0',
-      }}
-    >
-      {entries.map(({ sender, text, names }, index) => (
-        <div
-          key={index}
-          style={{
-            marginBlockStart: index === 0 ? 'auto' : undefined,
-            alignSelf: sender ? 'flex-start' : 'flex-end',
-            maxInlineSize: '84%',
-            overflowWrap: 'anywhere',
-          }}
-        >
-          <Typography variant="caption" style={{ textAlign: sender ? 'start' : 'end' }}>
-            {sender ?? 'You'}
-          </Typography>
-          <div
-            style={{
-              whiteSpace: 'pre-wrap',
-              background: sender ? 'var(--s2g-surface-sunken)' : 'var(--s2g-accent)',
-              color: sender ? 'var(--s2g-text)' : 'var(--s2g-on-accent)',
-              borderRadius: 'var(--s2g-radius-md)',
-              padding: 'var(--s2g-space-2) var(--s2g-space-3)',
-            }}
-          >
-            {text}
-            {names?.map((name, i) => (
-              <div key={i}>
-                <strong>
-                  <bdi>{name}</bdi>
-                </strong>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+function rehearsal(room: (typeof rooms)[number]): HistoryMessage[] {
+  return [
+    { id: 'question', sender: room.sender, content: room.question },
+    { id: 'reply', sender: 'You', outgoing: true, content: room.reply },
+    { id: 'request', sender: room.sender, content: room.request },
+  ];
 }
 
 const empty: MessageDraft = { text: '', files: [] };
@@ -106,7 +42,7 @@ const empty: MessageDraft = { text: '', files: [] };
 function RehearsalChat() {
   const [active, setActive] = useState(rooms[0].value);
   const [drafts, setDrafts] = useState<Record<string, MessageDraft>>({});
-  const [sent, setSent] = useState<Record<string, Entry[]>>({});
+  const [sent, setSent] = useState<Record<string, HistoryMessage[]>>({});
   const room = rooms.find(({ value }) => value === active)!;
   const messages = sent[active] ?? [];
   const update = (draft: MessageDraft) => setDrafts({ ...drafts, [active]: draft });
@@ -132,23 +68,20 @@ function RehearsalChat() {
         value={active}
         onValueChange={setActive}
       />
-      <Transcript
-        room={room.label}
-        entries={[
-          { sender: room.sender, text: room.question },
-          { text: room.reply },
-          { sender: room.sender, text: room.request },
-          ...messages,
-        ]}
+      <MessageHistory
+        key={room.value}
+        label={room.label}
+        style={{ flex: '1 1 0' }}
+        messages={[...rehearsal(room), ...messages]}
       />
       <MessageComposer
-        key={active}
+        key={`draft-${active}`}
         label={`Message to ${room.label}`}
         placeholder="Message"
         draft={drafts[active] ?? empty}
         onChange={update}
-        onSend={({ text, files }) => {
-          const entry = { text: text.trim(), names: files.map((file) => file.name) };
+        onSend={(draft) => {
+          const entry = chatReply(String(messages.length), draft);
           setSent({ ...sent, [active]: [...messages, entry] });
           update(empty);
         }}
