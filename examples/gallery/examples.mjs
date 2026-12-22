@@ -87,6 +87,7 @@ if (import.meta.main) {
     'Editing workspace': [
       'editing-workspace.tsx',
       'editing-clips.tsx',
+      'editing-downloads.tsx',
       'editing-history.tsx',
       'editing-markers.tsx',
       'north-point.tsx',

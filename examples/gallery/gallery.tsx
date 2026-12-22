@@ -245,10 +245,10 @@ const templateCards = [
     fullWidth: true,
     selector:
       'EditingWorkspace MediaBrowser MultitrackTimeline PropertyInspector InspectorField ' +
-      'TimecodeField CaptionEditor subtitles video editor',
+      'TimecodeField CaptionEditor subtitles WebVTT SRT video editor',
     useWhen:
       'Select V1 clips and drag them to a cut or choose Move. Drag the right edge to trim. ' +
-      'Choose Captions to edit C1. ' +
+      'Choose Captions to edit C1 or download the full track as WebVTT or SRT. ' +
       'On the timeline use Space to play or pause, ' +
       'I and O for a range, M to name a marker.',
     icon: 'M3 4h18v16H3z M3 15h18 M8 4v11 M16 4v11 M10 8v4l4-2z',
