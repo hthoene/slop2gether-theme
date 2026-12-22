@@ -168,6 +168,7 @@ if (import.meta.main) {
       'photo-export.ts',
     ],
     'Mobile reader': ['mobile-reader.tsx', 'reading-position.ts', 'the-bell-below.ts'],
+    'Mobile stopwatch': ['mobile-stopwatch.tsx', 'lap-target.tsx', 'run-history.tsx'],
     'Mobile transit planner': [
       'mobile-transit.tsx',
       'transit-fields.tsx',
