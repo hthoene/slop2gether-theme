@@ -178,8 +178,9 @@ with [individual entries](catalog/entries/).
 
 The quick check runs Prettier, ESLint, Stylelint, source line and agent skill checks and a strict
 TypeScript build in parallel. Run `npm run build` for the packages without linting.
-The full check (`npm run check`) also runs the layout, accessibility and paste checks in Chromium. CI runs it on
-pull requests and pushes to `main`. To fix formatting, run `npx prettier --write <path>` on your own files.
+The full check (`npm run check`) also runs the layout, accessibility and paste checks in Chromium. CI runs the
+same checks as parallel jobs on pull requests and pushes to `main`. A check added to `npm run check` also needs a
+place in [the workflow](.github/workflows/check.yml). To fix formatting, run `npx prettier --write <path>` on your own files.
 
 - Write UTF-8 with LF, a final newline and two spaces. Prettier prefers single quotes
   and targets 100 columns.
@@ -203,6 +204,7 @@ covers every component demo, every template and the complete HTML examples in th
   Escape does not close and live regions that repeat themselves
 
 After a build, check single examples with `node tools/accessibility/index.mjs Dialog catalog/dialog`.
+CI splits the examples between jobs with `--shard`, such as `--shard 2/4`.
 Add `--spoken` to read what live regions announce, or `--depth 2` to use every control, also inside
 popups. Fix a finding at its source. An exception in
 [tools/accessibility/probe.mjs](tools/accessibility/probe.mjs) names one rule, one selector and the reason.
