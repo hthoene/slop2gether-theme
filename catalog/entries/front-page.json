@@ -1,0 +1,7 @@
+{
+  "name": "FrontPage",
+  "aliases": ["news homepage", "newspaper layout", "editorial homepage", "news front"],
+  "useWhen": "Arrange a day's stories by importance: one lead, a few second-rank stories beside it and everything else below in columns of different widths.",
+  "selector": ".s2g-front-page",
+  "spec": "front-page.md"
+}
