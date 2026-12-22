@@ -100,6 +100,11 @@ and anything you leave out stays English.
 
 `locale` controls dates, numbers, units and lists. `texts` is grouped by component.
 
+Date, time and number fields show and read the notation of `locale`, such as `24.12.2027`, `9:30 PM`
+or `1,75`. Values, change handlers and submitted data stay `YYYY-MM-DD`, 24-hour time and plain
+numbers. Set `dateFormat="DD/MM/YYYY"` or `timeFormat="24"` on the provider for a notation of your
+own. Without a provider or `lang`, fields use `YYYY-MM-DD` and 24-hour time.
+
 ```tsx
 'use client';
 

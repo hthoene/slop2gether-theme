@@ -1,8 +1,16 @@
+import { parseTime } from './field-format.mjs';
+import {
+  connectNotation,
+  findFieldFormat,
+  getFieldText,
+  replaceFieldValue,
+} from './formatted-field.mjs';
 import { findTexts } from './language.mjs';
 import { connectPopover } from './popover.mjs';
 
 export const timeFieldTexts = {
-  invalidFormat: 'Enter a time in 24-hour format, such as 09:30.',
+  invalidFormat: (format, example) => `Enter a time as ${format}, such as ${example}.`,
+  missingPeriod: (am, pm) => `Add ${am} or ${pm} to the time.`,
   min: (min) => `Choose a time at or after ${min}.`,
   max: (max) => `Choose a time at or before ${max}.`,
   range: (min, max) => `Choose a time from ${min} to ${max}.`,
@@ -23,16 +31,9 @@ const second = 1000;
 const day = 24 * hour;
 const units = [hour, minute, second, 1];
 
-function parse(text) {
-  const match = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.(\d{1,3}))?)?$/.exec(text);
-  if (!match) return null;
-  const [, hours, minutes, seconds = '0', fraction = ''] = match;
-  return hours * hour + minutes * minute + seconds * second + Number(fraction.padEnd(3, '0'));
-}
-
 export function isSameTime(left, right) {
-  const time = parse(left);
-  return time !== null && time === parse(right);
+  const time = parseTime(left);
+  return time !== null && time === parseTime(right);
 }
 
 export function isTimeRangeReversed(start, end) {
@@ -52,8 +53,8 @@ function durationLimits({ minMinutes, maxMinutes }) {
 
 export function getTimeRangeDetails(range) {
   const { start, end, allowOvernight, stepBase, disabledTimes } = range;
-  const from = parse(start);
-  const to = parse(end);
+  const from = parseTime(start);
+  const to = parseTime(end);
   if (from === null || to === null) return { state: null, durationMs: null };
   const overnight = to < from;
   if (overnight && !allowOvernight) return { state: 'orderError', durationMs: null };
@@ -93,7 +94,7 @@ export function getTimeRangeDetails(range) {
 export function getTimeRangeSuggestion(range) {
   const missing = range.start === '' ? 'start' : 'end';
   if (range[missing] !== '') return;
-  const anchor = parse(missing === 'start' ? range.end : range.start);
+  const anchor = parseTime(missing === 'start' ? range.end : range.start);
   if (anchor === null) return;
 
   const { minimum, maximum } = durationLimits(range);
@@ -134,9 +135,9 @@ function disabledBlocks(exclusions) {
   const blocks = [];
   for (const token of exclusions.split(/\s+/)) {
     const [from, to, extra] = token.split('-');
-    const start = parse(from);
+    const start = parseTime(from);
     if (start === null || extra !== undefined) continue;
-    const end = to === undefined ? start + 1 : parse(to);
+    const end = to === undefined ? start + 1 : parseTime(to);
     if (end === null || end === start) continue;
     if (end < start) {
       blocks.push([start, day, token]);
@@ -170,8 +171,8 @@ function constraints(input) {
 }
 
 function timeConstraints(input, stepBase, blocks) {
-  const min = parse(input.min) ?? 0;
-  const max = parse(input.max) ?? day - 1;
+  const min = parseTime(input.min) ?? 0;
+  const max = parseTime(input.max) ?? day - 1;
   const ranges =
     min <= max
       ? [[min, max]]
@@ -180,7 +181,7 @@ function timeConstraints(input, stepBase, blocks) {
           [0, max],
         ];
   const available = availableRanges(ranges, blocks);
-  const base = parse(input.min) ?? parse(stepBase) ?? 0;
+  const base = parseTime(input.min) ?? parseTime(stepBase) ?? 0;
   const step = input.step === 'any' ? 1 : Math.round(Number(input.step) * second) || minute;
   const stride = step > 0 && Number.isFinite(step) ? step : minute;
 
@@ -216,19 +217,32 @@ function sharedReason({ blocks, nearest, ranges }, start, end, reasonFor) {
   return shared;
 }
 
+function formatError(value, { label, example, am, pm, missesPeriod }, messages, texts) {
+  if (missesPeriod(value)) {
+    return messages?.missingPeriod?.(am, pm)?.trim() || texts.missingPeriod(am, pm);
+  }
+  const own = messages?.invalidFormat;
+  const message = typeof own === 'function' ? own(label, example) : own;
+  return message?.trim() || texts.invalidFormat(label, example);
+}
+
 function timeError(value, field, limits, messages, disabledReason) {
   const { min, max } = field;
   const texts = findTexts(field, 'TimeField', timeFieldTexts);
+  const format = findFieldFormat('time', field);
+  const { show } = format;
   const { ranges, nearest, stride } = limits;
   if (!value) return '';
-  const time = parse(value);
+  const time = parseTime(value);
   if (time === null) {
-    return messages?.invalidFormat?.trim() || texts.invalidFormat;
+    return formatError(value, format, messages, texts);
   }
   if (!ranges.some(([low, high]) => time >= low && time <= high)) {
-    if (!max) return messages?.min?.(min)?.trim() || texts.min(min);
-    if (!min) return messages?.max?.(max)?.trim() || texts.max(max);
-    return messages?.range?.(min, max)?.trim() || texts.range(min, max);
+    if (!max) return messages?.min?.(min, show(min))?.trim() || texts.min(show(min));
+    if (!min) return messages?.max?.(max, show(max))?.trim() || texts.max(show(max));
+    return (
+      messages?.range?.(min, max, show(min), show(max))?.trim() || texts.range(show(min), show(max))
+    );
   }
   if (time !== nearest(time, time, time, ranges)) {
     const seconds = stride / second;
@@ -267,13 +281,13 @@ export function getTimeError(value, options, messages) {
 }
 
 export function isTimeAvailable(value, options) {
-  const time = parse(value);
+  const time = parseTime(value);
   return time !== null && optionConstraints(options).nearest(time) === time;
 }
 
 export function commitTime(input, value) {
   if (input.readOnly || input.matches(':disabled') || input.value === value) return;
-  input.setRangeText(value, 0, input.value.length, 'end');
+  replaceFieldValue(input, value);
   const Event = input.ownerDocument.defaultView.Event;
   input.dispatchEvent(new Event('input', { bubbles: true }));
   input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -369,7 +383,7 @@ function createReasonHints(panel, reasons) {
   };
 }
 
-function populate(list, index, time, { nearest, ranges }, choose, explain) {
+function populate(list, index, time, { nearest, ranges }, { choose, explain, showHour }) {
   const unit = units[index];
   const cycle = units[index - 1] ?? day;
   const base = time - (time % cycle);
@@ -380,7 +394,9 @@ function populate(list, index, time, { nearest, ranges }, choose, explain) {
     if (disabled && nearest(start, start, end, ranges) === null) continue;
     const button = list.ownerDocument.createElement('button');
     button.type = 'button';
-    button.textContent = digits((start - base) / unit, unit === 1 ? 3 : 2);
+    const number = (start - base) / unit;
+    button.value = String(number);
+    button.textContent = index ? digits(number, unit === 1 ? 3 : 2) : showHour(number);
     if (disabled) {
       button.disabled = true;
       explain?.(button, start, end);
@@ -392,7 +408,7 @@ function populate(list, index, time, { nearest, ranges }, choose, explain) {
 
 function mark(list, selected) {
   for (const button of list.children) {
-    const active = Number(button.textContent) === selected;
+    const active = Number(button.value) === selected;
     button.tabIndex = active ? 0 : -1;
     button.setAttribute('aria-pressed', String(active));
   }
@@ -449,14 +465,15 @@ function showPicker(
   const texts = findTexts(panel, 'TimeField', timeFieldTexts);
   const limits = constraints(input);
   const { min, nearest, stride } = limits;
-  let time = nearest(parse(input.value || getEmptyPickerTime?.()) ?? min);
+  let time = nearest(parseTime(input.value || getEmptyPickerTime?.()) ?? min);
   if (time === null) {
     panel.textContent = labels.empty?.trim() || texts.empty;
     return;
   }
   const last = precision(input, time, stride);
   const { lists, apply, preview } = createPicker(panel, last, labels, getPickerPreview);
-  const explain = pickerReasons(panel, limits, disabledReason);
+  const { show, showHour } = findFieldFormat('time', input);
+  const options = { choose, explain: pickerReasons(panel, limits, disabledReason), showHour };
   const selectedTime = () => format(time, Math.min(last, precision(input, time, stride)));
 
   function choose(start, changed) {
@@ -468,14 +485,14 @@ function showPicker(
   function render(changed) {
     lists.forEach((list, index) => {
       if (index < changed) return;
-      if (index > changed) populate(list, index, time, limits, choose, explain);
+      if (index > changed) populate(list, index, time, limits, options);
       const cycle = units[index - 1] ?? day;
       mark(list, Math.floor((time % cycle) / units[index]));
       if (index > changed && changed >= 0) centerSelection(list);
     });
     const value = selectedTime();
-    if (preview) preview.textContent = getPickerPreview(value);
-    apply.textContent = labels.confirm?.(value).trim() || texts.confirm(value);
+    if (preview) preview.textContent = getPickerPreview(value, show(value));
+    apply.textContent = labels.confirm?.(value, show(value)).trim() || texts.confirm(show(value));
   }
   apply.onclick = () => {
     panel.hidePopover();
@@ -492,7 +509,7 @@ function stepTime(input, event) {
   if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
   event.preventDefault();
   const { min, nearest, stride, ranges } = constraints(input);
-  const current = parse(input.value);
+  const current = parseTime(input.value);
   const up = event.key === 'ArrowUp';
   const delta = input.step === 'any' ? second : 1;
   let next = nearest(min);
@@ -510,6 +527,16 @@ function stepTime(input, event) {
   if (next !== null) commitTime(input, format(next, precision(input, next, stride)));
 }
 
+/** Adds the separator once the next digit follows, so 0930 becomes 09:30 while typing. */
+function separateDigits(input) {
+  const { separator } = findFieldFormat('time', input);
+  const text = getFieldText(input);
+  if (!separator || input.selectionStart !== text.length) return;
+  const digits = text.replaceAll(separator, ':');
+  const match = /^((?:[01]\d|2[0-3])(?::[0-5]\d)?)\d$/.exec(digits);
+  if (match) input.setRangeText(separator, text.length - 1, text.length - 1, 'preserve');
+}
+
 export function connectTimeField(
   input,
   trigger,
@@ -521,6 +548,7 @@ export function connectTimeField(
   getPickerPreview,
   disabledReason,
 ) {
+  const disconnectNotation = connectNotation('time', input);
   const disconnect = connectPopover(trigger, panel);
   fieldValidation.set(input, { validationMessages, disabledReason });
   function open(event) {
@@ -534,18 +562,11 @@ export function connectTimeField(
     onEdit?.(input.value);
   }
   function edit(event) {
-    if (
-      !event.isComposing &&
-      event.inputType === 'insertText' &&
-      input.selectionStart === input.value.length
-    ) {
-      const match = /^(\d\d(?::\d\d)?)(\d)$/.exec(input.value);
-      if (match) input.setRangeText(':', match[1].length, match[1].length, 'preserve');
-    }
+    if (!event.isComposing && event.inputType === 'insertText') separateDigits(input);
     update();
   }
   const reset = () =>
-    input.ownerDocument.defaultView.queueMicrotask(() => {
+    input.ownerDocument.defaultView.setTimeout(() => {
       if (panel.matches(':popover-open')) panel.hidePopover();
       update();
     });
@@ -559,6 +580,7 @@ export function connectTimeField(
     disconnect();
     fieldValidation.delete(input);
     input.setCustomValidity('');
+    disconnectNotation?.();
     panel.removeEventListener('beforetoggle', open);
     input.removeEventListener('input', edit);
     input.removeEventListener('keydown', step);

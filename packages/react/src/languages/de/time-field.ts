@@ -4,5 +4,4 @@ import type { ComponentTexts } from '../../component-texts.js';
 export const TimeField: ComponentTexts['TimeField'] = {
   ...themeTexts,
   pickerLabel: 'Uhrzeit wählen',
-  placeholder: 'HH:MM',
 };

@@ -12,9 +12,9 @@ import {
   Textarea,
   TextField,
   TimeRangeField,
+  useDateLimits,
   WeeklyRepeat,
 } from '@slop2gether/react';
-import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
 import {
   bookingDay,
   defaultRepeat,
@@ -45,6 +45,7 @@ export function BookingEditor({
   onRemove,
 }: BookingEditorProps) {
   const [draft, setDraft] = useState(initial);
+  const limits = useDateLimits({ lang: 'en-GB' });
   const editor = useRef<HTMLDialogElement>(null);
   const confirmation = useRef<HTMLDialogElement>(null);
   const time = useRef<HTMLFieldSetElement>(null);
@@ -101,10 +102,7 @@ export function BookingEditor({
               />
             </FormField>
             <ResponsiveGrid style={{ '--s2g-grid-min-width': '10rem' }}>
-              <FormField
-                label={weekly ? 'Start date' : 'Date'}
-                error={getDateLimits({}).error(draft.date)}
-              >
+              <FormField label={weekly ? 'Start date' : 'Date'} error={limits.error(draft.date)}>
                 <DateField
                   required
                   lang="en-GB"
@@ -129,6 +127,7 @@ export function BookingEditor({
               aria-invalid={conflict ? true : undefined}
               aria-describedby={conflict ? conflictId : undefined}
               required
+              lang="en-GB"
               legend="Studio time"
               duration
               min="00:00"

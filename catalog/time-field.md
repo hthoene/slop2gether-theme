@@ -1,6 +1,6 @@
 # TimeField
 
-Enter a 24-hour time or select it in a themed popover. Use [FormField](form-field.md)
+Enter a time of day or select it in a themed popover. Use [FormField](form-field.md)
 and its CSS for the visible label, hint and error. Use [TimeRangeField](time-range-field.md)
 for paired start and end times.
 
@@ -10,7 +10,7 @@ Load the time field styles and connect the text input, clock button and empty pa
 Use unique IDs and a browser with the Popover API. Call `disconnect()` before removal.
 
 ```html
-<div data-s2g-theme="daylight">
+<div data-s2g-theme="daylight" lang="en-GB">
   <div class="s2g-form-field">
     <label for="appointment">Appointment time (required)</label>
     <div class="s2g-time-control">
@@ -20,7 +20,6 @@ Use unique IDs and a browser with the Popover API. Call `disconnect()` before re
         name="appointment"
         type="text"
         dir="ltr"
-        placeholder="HH:MM"
         autocomplete="off"
         value="11:30"
         data-s2g-disabled-times="11:15 12:00-13:00"
@@ -127,6 +126,21 @@ focus when the field becomes empty and is unavailable while empty, read-only or 
 The first available match is marked current after typing, picking a time or resetting
 the form. Equivalent times such as `09:00` and `09:00:00` match. Partial edits stay visible.
 
+## Time format
+
+- The field shows and reads the usual notation of the language: `21:30` for `de`, `9:30 PM` for
+  `en-US`. The language comes from the closest `lang` in HTML, and from `lang` or the nearest
+  `LanguageProvider` in React. Without a language, the field uses 24-hour time.
+- `input.value`, change handlers, `min`, `max`, `disabledTimes`, callbacks and submitted data always
+  use 24-hour time such as `21:30`. While an entry is incomplete or wrong, `value` holds the typed
+  text, which never looks like a valid time.
+- `9:30`, `9.30`, `930` and `9:30 pm` all work in a 24-hour field. A 12-hour field accepts `9 pm`,
+  `930p`, `9:30 PM` and 24-hour times that leave no doubt, such as `21:30` or `00:15`. For `9:30` or
+  `09:30` it asks for AM or PM instead of guessing. `value` is then the text followed by ` --`.
+- Set `format="12"` or `format="24"` in React, `timeFormat` on `LanguageProvider`, or
+  `data-s2g-time-format="24"` on the input or any element around it in HTML to fix the hours for
+  everyone. Leave out `placeholder` so that it matches.
+
 ## Picker language
 
 Pass a partial `TimePickerLabels` object as `pickerLabels` in React or as the fifth argument
@@ -135,17 +149,18 @@ to `connectTimeField(input, trigger, panel, onEdit, pickerLabels)`. Use `undefin
 
 - `hours`, `minutes`, `seconds` and `milliseconds` label both the visible headings and their
   accessible groups. Keep them short for narrow screens.
-- `confirm(time)` returns the full button text each time the selection changes. For example,
-  `pickerLabels={{ confirm: (time) => t('setTime', { time }) }}` lets the translation place
-  the time anywhere. The argument is the exact 24-hour string the button will apply.
+- `confirm(time, shown)` returns the full button text each time the selection changes. For example,
+  `pickerLabels={{ confirm: (_, shown) => t('setTime', { time: shown }) }}` lets the translation
+  place the time anywhere. `time` is the 24-hour string the button will apply, `shown` the same
+  time as it appears in the field.
 - `empty` replaces “No times available.” when every option is blocked. Omitted or blank
-  labels keep their English defaults. Labels do not change input formatting or validation.
+  labels keep the texts for the language.
 - When the picker language differs from the surrounding form, include `lang` and `dir`
   in React's `pickerLabels` or set them directly on the HTML trigger and panel.
 
 ## Interaction and validation
 
-- Type `09:30` or `09:30:15` for seconds. Arrow Up and Down step through valid times.
+- Type `9:30` or `9:30:15` for seconds. Arrow Up and Down step through valid times.
   An optional field can be empty. Use `readonly` for a fixed time or `disabled` to skip
   submission. Disable the clock button in both cases in plain HTML.
 - Tap the clock or press Enter or Space on it. Tab through the columns and the Set button.
@@ -155,7 +170,7 @@ to `connectTimeField(input, trigger, panel, onEdit, pickerLabels)`. Use `undefin
   the seventh argument to `connectTimeField`. Return a 24-hour time or `undefined` for the
   usual starting point. The picker selects the nearest available time and preserves partial
   edits. [TimeRangeField](time-range-field.md) uses this to suggest a matching start or end.
-- Pass `getPickerPreview(time)` in React or as the eighth argument to `connectTimeField` to
+- Pass `getPickerPreview(time, shown)` in React or as the eighth argument to `connectTimeField` to
   describe the proposed time when the picker opens and as the selection changes. Return a
   short status message or an empty string to clear it. Keep field updates in the change handler.
 - Inclusive `min` and `max` can span midnight. Set `step` in seconds (default 60) from
@@ -174,14 +189,17 @@ to `connectTimeField(input, trigger, panel, onEdit, pickerLabels)`. Use `undefin
   description. Inspecting a blocked option leaves the proposal, preview and input unchanged.
 - Pass `validationMessages` in React or as the sixth argument to `connectTimeField`.
   Each `TimeValidationMessages` entry is optional. Use strings for `invalidFormat` and
-  `unavailable`. Return complete messages from `min(min)`, `max(max)`, `range(min, max)`
-  and `step(seconds)`. With both bounds set, `range` receives both 24-hour strings in
-  their original order, including across midnight. The effective step can include fractions
-  of a second. Missing or blank messages keep the English defaults.
+  `unavailable`. Return complete messages from `missingPeriod(am, pm)`, `min(min, shown)`,
+  `max(max, shown)`, `range(min, max, shownMin, shownMax)` and `step(seconds)`. `invalidFormat` can
+  be a function of `(format, example)`. With both bounds set, `range` receives both 24-hour strings
+  in their original order, including across midnight. The effective step can include fractions
+  of a second. Missing or blank messages keep the texts for the language.
 - Changing `validationMessages` preserves partial edits. In React, label and message objects can
-  be created inline. An open picker stays open. For matching inline feedback, use
-  `getTimeError(value, { min, max, step, stepBase, disabledTimes, disabledReason }, validationMessages)`
-  from the time field module. Use the initial value for `stepBase`. The result is empty
+  be created inline. An open picker stays open. For matching inline feedback in React, call
+  `useTimeError(rules)(value)` with the same rules as the field, including `lang` and `format`
+  when set, and the initial value as `stepBase`. In HTML, read `input.validationMessage`. The
+  time field module also has `getTimeError(value, rules, validationMessages)` for checks outside a
+  page. Give it `locale` or `format` for messages in that notation. The result is empty
   for valid or empty times. Handle required fields separately. A typed time shows the reason
   when every matching block returns the same nonblank text. Otherwise it uses `unavailable`.
 - The helper checks the text with `setCustomValidity`. Use `validity.valid` and

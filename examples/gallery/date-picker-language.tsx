@@ -1,25 +1,35 @@
 import { useState } from 'react';
-import { SegmentedControl } from '@slop2gether/react';
+import { SegmentedControl, type DateValidationMessages } from '@slop2gether/react';
 import { DateField as texts } from '@slop2gether/react/languages/de';
+import { getFieldFormat } from '@slop2gether/theme/components/field-format.mjs';
+
+const germanMessages: DateValidationMessages = {
+  ...texts,
+  min: (_, shown) => texts.min(shown),
+  max: (_, shown) => texts.max(shown),
+  step: (days, _, shown) => texts.step(days, shown),
+};
 
 export function useDatePickerLanguage() {
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState('en-US');
   const german = lang === 'de';
   return {
     german,
+    format: getFieldFormat('date', { locale: lang }),
     options: {
       lang,
-      validationMessages: german ? texts : undefined,
+      validationMessages: german ? germanMessages : undefined,
       closeLabel: german ? texts.closeLabel : undefined,
       todayLabel: german ? 'Heute' : 'Today',
     },
     control: (
       <SegmentedControl
-        label="Calendar language"
+        label="Language and date format"
         value={lang}
         onValueChange={setLang}
         items={[
-          { value: 'en', label: 'English' },
+          { value: 'en-US', label: 'US English' },
+          { value: 'en-GB', label: 'UK English' },
           { value: 'de', label: 'Deutsch' },
         ]}
       />

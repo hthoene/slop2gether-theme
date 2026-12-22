@@ -7,10 +7,10 @@ import {
   SegmentedControl,
   Select,
   TimeField,
+  useDateLimits,
+  useTimeError,
   WorldClock,
 } from '@slop2gether/react';
-import { getDateLimits } from '@slop2gether/theme/components/date-field.mjs';
-import { getTimeError } from '@slop2gether/theme/components/time-field.mjs';
 import { references, resolveStudioTime, studios, studioTime } from './nightjar';
 
 const styles = `
@@ -61,8 +61,10 @@ export function MobileWorldClock() {
     Number.isInteger(minutes) && minutes >= 1 && minutes <= 1440
       ? ''
       : 'Enter a whole number from 1 to 1440 minutes.';
-  const dateError = date ? getDateLimits({}).error(date) : 'Enter a soundcheck date.';
-  const timeError = time ? getTimeError(time, {}) : 'Enter a time, such as 19:30.';
+  const limits = useDateLimits({ lang: 'en-GB' });
+  const checkTime = useTimeError({ lang: 'en-GB' });
+  const dateError = date ? limits.error(date) : 'Enter a soundcheck date.';
+  const timeError = time ? checkTime(time) : 'Enter a time, such as 19:30.';
   const { matches, error } =
     dateError || timeError ? { matches: [], error: '' } : resolveStudioTime(date, time, zone);
   const instant =
@@ -98,6 +100,7 @@ export function MobileWorldClock() {
         <FormField label="Date" error={dateError}>
           <DateField
             required
+            lang="en-GB"
             value={date}
             onChange={(event) => {
               setDate(event.currentTarget.value);
@@ -108,6 +111,7 @@ export function MobileWorldClock() {
         <FormField label="Start time" error={timeError || error} aria-live="polite">
           <TimeField
             required
+            lang="en-GB"
             value={time}
             validationError={error}
             onChange={(event) => {

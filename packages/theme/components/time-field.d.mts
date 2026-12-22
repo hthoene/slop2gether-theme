@@ -1,3 +1,5 @@
+import type { FieldFormat } from './field-format.mjs';
+
 export function isSameTime(left: string, right: string): boolean;
 export function isTimeRangeReversed(start: string, end: string): boolean;
 type TimeRangeOptions = TimeConstraints & {
@@ -36,13 +38,31 @@ export function isTimeAvailable(
 ): boolean;
 export function commitTime(input: HTMLInputElement, value: string): void;
 
-export const timeFieldTexts: Required<TimeValidationMessages & TimePickerLabels>;
+export const timeFieldTexts: {
+  invalidFormat: (format: string, example: string) => string;
+  missingPeriod: (am: string, pm: string) => string;
+  min: (min: string) => string;
+  max: (max: string) => string;
+  range: (min: string, max: string) => string;
+  step: (seconds: number) => string;
+  unavailable: string;
+  hours: string;
+  minutes: string;
+  seconds: string;
+  milliseconds: string;
+  confirm: (time: string) => string;
+  empty: string;
+};
 
 export type TimeValidationMessages = {
-  invalidFormat?: string;
-  min?: (min: string) => string;
-  max?: (max: string) => string;
-  range?: (min: string, max: string) => string;
+  /** Receives the expected format and an example, such as `HH:MM AM/PM` and `9:30 AM`. */
+  invalidFormat?: string | ((format: string, example: string) => string);
+  /** A 12-hour time without AM or PM. */
+  missingPeriod?: (am: string, pm: string) => string;
+  /** Limits come in 24-hour time first and as shown in the field after that. */
+  min?: (min: string, shown: string) => string;
+  max?: (max: string, shown: string) => string;
+  range?: (min: string, max: string, shownMin: string, shownMax: string) => string;
   step?: (seconds: number) => string;
   unavailable?: string;
 };
@@ -51,7 +71,12 @@ type DisabledReason = (block: string) => string | undefined;
 
 export function getTimeError(
   value: string,
-  options: TimeConstraints & { stepBase?: string; disabledReason?: DisabledReason },
+  options: TimeConstraints & {
+    stepBase?: string;
+    disabledReason?: DisabledReason;
+    locale?: string;
+    format?: string | FieldFormat;
+  },
   messages?: TimeValidationMessages,
 ): string;
 export function validateTime(
@@ -66,7 +91,7 @@ export type TimePickerLabels = {
   minutes?: string;
   seconds?: string;
   milliseconds?: string;
-  confirm?: (time: string) => string;
+  confirm?: (time: string, shown: string) => string;
   empty?: string;
 };
 
@@ -78,6 +103,6 @@ export function connectTimeField(
   pickerLabels?: TimePickerLabels,
   validationMessages?: TimeValidationMessages,
   getEmptyPickerTime?: () => string | undefined,
-  getPickerPreview?: (time: string) => string,
+  getPickerPreview?: (time: string, shown: string) => string,
   disabledReason?: DisabledReason,
 ): () => void;

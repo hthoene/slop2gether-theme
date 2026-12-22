@@ -13,7 +13,7 @@ import {
   Stack,
   Switch,
 } from '@slop2gether/react';
-import { isCalendarDate } from '@slop2gether/theme/components/date-field.mjs';
+import { getFieldFormat, isCalendarDate } from '@slop2gether/theme/components/field-format.mjs';
 import { createHighlightMatcher } from '@slop2gether/theme/components/highlight.mjs';
 
 type Activity = { id: string; dateTime: string; event: string; details?: string };
@@ -94,7 +94,7 @@ function HistoryResults({
     <>
       <div role="status" style={{ color: 'var(--s2g-text-secondary)' }}>
         {invalid ? (
-          'Enter a valid date in YYYY-MM-DD format or clear the date filter.'
+          'Complete the date or clear the date filter.'
         ) : reversed ? (
           'Correct the date range to see events.'
         ) : items.length ? (
@@ -122,6 +122,8 @@ function HistoryResults({
   );
 }
 
+const dates = getFieldFormat('date', { locale: 'en-GB' });
+
 export function ActivityHistory({ events, presets }: HistoryProps) {
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
@@ -130,8 +132,8 @@ export function ActivityHistory({ events, presets }: HistoryProps) {
   const [range, setRange] = useState(allDates);
   const filters = [];
   if (query.trim()) filters.push({ id: 'query', label: `Search: ${query.trim()}` });
-  if (range.start) filters.push({ id: 'start', label: `From ${range.start}` });
-  if (range.end) filters.push({ id: 'end', label: `Through ${range.end}` });
+  if (range.start) filters.push({ id: 'start', label: `From ${dates.show(range.start)}` });
+  if (range.end) filters.push({ id: 'end', label: `Through ${dates.show(range.end)}` });
 
   return (
     <Stack>
@@ -158,6 +160,7 @@ export function ActivityHistory({ events, presets }: HistoryProps) {
       </SettingRow>
       <DateRangeField
         legend="Date range"
+        lang="en-GB"
         value={range}
         onValueChange={setRange}
         presets={presets}

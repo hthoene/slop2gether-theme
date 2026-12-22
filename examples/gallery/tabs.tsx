@@ -49,6 +49,7 @@ function DraftForm({
       <FormField label="Send on">
         <DateField
           name={language + '-date'}
+          lang="en-GB"
           value={draft.date}
           onChange={(event) => edit({ ...draft, date: event.currentTarget.value })}
         />
