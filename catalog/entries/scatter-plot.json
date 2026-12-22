@@ -1,0 +1,6 @@
+{
+  "name": "ScatterPlot",
+  "useWhen": "Compare two numeric measurements for each item to spot relationships, clusters and outliers.",
+  "selector": ".s2g-scatter-plot",
+  "spec": "scatter-plot.md"
+}

@@ -1,0 +1,170 @@
+@import './data-table.css';
+
+:where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-scatter-plot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--s2g-space-4) var(--s2g-space-6);
+  min-inline-size: 0;
+  margin: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+
+  & > figcaption {
+    flex: 1 0 100%;
+    font-weight: var(--s2g-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  & > .s2g-table-scroll {
+    flex: 1 1 18rem;
+  }
+
+  & .s2g-scatter-plot-number {
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    box-sizing: border-box;
+    min-inline-size: 1.375rem;
+    block-size: 1.375rem;
+    inline-size: max-content;
+    padding-inline: 0.125rem;
+    border: var(--s2g-border-width) solid transparent;
+    border-radius: var(--s2g-radius-pill);
+    background: var(--s2g-scatter-plot-color, var(--s2g-accent));
+    color: var(--s2g-scatter-plot-on-color, var(--s2g-on-accent));
+    font-size: var(--s2g-font-size-sm);
+    font-weight: var(--s2g-weight-semibold);
+    line-height: 1;
+    white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+
+    &[data-unplotted] {
+      border-color: var(--s2g-border-control);
+      background: transparent;
+      color: var(--s2g-text-secondary);
+    }
+  }
+
+  & .s2g-data-table > thead > tr > th {
+    border-block-start: 0;
+  }
+
+  & .s2g-data-table > tbody > tr {
+    & > th > span {
+      display: flex;
+      align-items: baseline;
+      gap: var(--s2g-space-2);
+    }
+
+    & > :is(th, td) {
+      vertical-align: baseline;
+    }
+
+    & > td {
+      color: var(--s2g-text);
+    }
+
+    &[data-active] {
+      --_s2g-row-background: var(--s2g-accent-soft);
+    }
+  }
+
+  & > .s2g-scatter-plot-chart {
+    flex: 1.5 1 22rem;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--s2g-space-2);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding-inline-end: var(--s2g-space-4);
+    color: var(--s2g-text-secondary);
+    font-size: var(--s2g-font-size-sm);
+
+    & > bdi {
+      grid-column: 1 / -1;
+      justify-self: start;
+      font-weight: var(--s2g-weight-medium);
+
+      &:first-child {
+        margin-block-end: var(--s2g-space-2);
+      }
+
+      &:last-child {
+        justify-self: end;
+      }
+    }
+
+    & > [data-axis] {
+      color: var(--s2g-text-muted);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    & > [data-axis='y'] {
+      display: grid;
+      block-size: var(--s2g-scatter-plot-height, 18rem);
+
+      & > bdi {
+        grid-area: 1 / 1;
+        place-self: end;
+        position: relative;
+        translate: 0 50%;
+      }
+    }
+
+    & > [data-axis='x'] {
+      grid-column: 2;
+      position: relative;
+      block-size: 1em;
+
+      & > span {
+        position: absolute;
+        display: flex;
+        justify-content: center;
+        inline-size: 0;
+      }
+    }
+
+    & > [data-plot] {
+      position: relative;
+      isolation: isolate;
+      block-size: var(--s2g-scatter-plot-height, 18rem);
+    }
+
+    & [data-guide] {
+      position: absolute;
+      border: 0 solid var(--s2g-scatter-plot-grid, var(--s2g-border));
+    }
+
+    & [data-guide='y'] {
+      inset-inline: 0;
+      border-block-end-width: var(--s2g-border-width);
+    }
+
+    & [data-guide='x'] {
+      inset-block: 0;
+      border-inline-start-width: var(--s2g-border-width);
+    }
+
+    & [data-point] {
+      position: absolute;
+      display: grid;
+      place-content: center;
+      inline-size: 0;
+      block-size: 0;
+
+      & > .s2g-scatter-plot-number {
+        box-shadow: 0 0 0 2px var(--s2g-surface);
+      }
+
+      &[data-active] {
+        z-index: 1;
+
+        & > .s2g-scatter-plot-number {
+          outline: 2px solid var(--s2g-scatter-plot-color, var(--s2g-accent));
+          outline-offset: 2px;
+        }
+      }
+    }
+  }
+}
