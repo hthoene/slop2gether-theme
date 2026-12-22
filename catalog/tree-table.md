@@ -1,0 +1,90 @@
+# TreeTable
+
+Compare nested records in one table. Expand a parent to see the breakdown directly below
+its totals. Use [TreeView](tree-view.md) to select a single item in a hierarchy and
+[DataTable](data-table.md) for a flat list or a detail panel spanning several columns.
+
+## HTML
+
+Load `@slop2gether/theme/base.css` and `@slop2gether/theme/components/tree-table.css`.
+The latter includes DataTable. Keep each row in the same table and include its ancestor
+headers in the `headers` list. Set `--s2g-tree-depth` from zero and optionally adjust
+`--s2g-tree-indent`. The indent is capped to leave room for wrapping labels.
+
+```html
+<div data-s2g-theme="daylight">
+  <div class="s2g-table-scroll" role="region" aria-labelledby="archive" tabindex="0">
+    <table class="s2g-data-table s2g-tree-table" data-compact>
+      <caption id="archive">
+        Glass Reef sound archive
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" id="folder">Folder</th>
+          <th scope="col" id="files" data-numeric>Files</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" id="sound" headers="folder" class="s2g-table-toggle">
+            <button type="button" aria-expanded="true">Sound</button>
+          </th>
+          <td headers="files sound" data-numeric>206</td>
+        </tr>
+        <tr style="--s2g-tree-depth: 1">
+          <th scope="row" id="water" headers="folder sound"><span>Hydrophone</span></th>
+          <td headers="files sound water" data-numeric>120</td>
+        </tr>
+        <tr style="--s2g-tree-depth: 1">
+          <th scope="row" id="voice" headers="folder sound"><span>Narration</span></th>
+          <td headers="files sound voice" data-numeric>86</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+```
+
+Connect each button to your expansion state. Update `aria-expanded` and hide all descendants
+of a closed row. Restore open subfolders when reopening a parent. Keep focus on the button.
+Use plain text in a span for rows without children.
+
+## React
+
+```tsx
+import { TreeTable } from '@slop2gether/react/tree-table';
+
+export function SoundArchive() {
+  return (
+    <TreeTable
+      caption="Glass Reef sound archive"
+      rowHeading="Folder"
+      columns={[{ id: 'files', label: 'Files', numeric: true }]}
+      defaultExpandedIds={['sound']}
+      items={[
+        {
+          id: 'sound',
+          label: 'Sound',
+          cells: { files: 206 },
+          children: [
+            { id: 'water', label: 'Hydrophone', cells: { files: 120 } },
+            { id: 'voice', label: 'Narration', cells: { files: 86 } },
+          ],
+        },
+      ]}
+    />
+  );
+}
+```
+
+- Give each `TreeTableItem` a stable ID unique across the tree. Key its `cells` by
+  `TreeTableColumn` ID. Mark numeric columns with `numeric` to align values and units.
+  Compute totals from source records once per data change, including collapsed rows.
+  The [film archive](../examples/gallery/TreeTable.example.tsx) sums bytes before
+  formatting with [FileSize](file-size.md). Each bar uses the entire archive as its scale.
+- Start with `defaultExpandedIds` or control the open branches with `expandedIds`
+  and `onExpansionChange(nextSet)`. Use `aria-disabled="true"` to lock the current view.
+- Tab between branch buttons. Click, tap or press Enter or Space to toggle.
+  Up and Down move between visible buttons, Home and End reach the first and last.
+  Right opens a branch. Left closes it or focuses its parent when already closed.
+  Left and Right swap in right-to-left layouts. Screen readers retain native table navigation.

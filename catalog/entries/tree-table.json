@@ -1,0 +1,6 @@
+{
+  "name": "TreeTable",
+  "useWhen": "Expand nested rows to compare values with their parent totals in the same columns, such as folder sizes and file counts in a project archive.",
+  "selector": ".s2g-tree-table",
+  "spec": "tree-table.md"
+}
