@@ -1,0 +1,6 @@
+{
+  "name": "MobileSearch",
+  "useWhen": "Open a dedicated mobile search view with suggestions, removable recent searches and results while keeping the previous screen in place.",
+  "selector": ".s2g-mobile-search",
+  "spec": "mobile-search.md"
+}
