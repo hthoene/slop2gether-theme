@@ -23,16 +23,31 @@ function readingLine(scroller, height) {
   return height * (0.15 + 0.85 * end ** 3);
 }
 
+function targetOf(link) {
+  return link.ownerDocument.getElementById(decodeURIComponent(link.hash.slice(1)));
+}
+
+// Do what the browser does for a followed link, without its change of address.
+function showSection(target) {
+  target.scrollIntoView();
+  target.focus({ preventScroll: true });
+  if (target.ownerDocument.activeElement === target) return;
+  target.tabIndex = -1;
+  target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+  target.focus({ preventScroll: true });
+}
+
 function trackSection(nav, setCurrent) {
   const doc = nav.ownerDocument;
   const win = doc.defaultView;
   let chosen;
+  let kept = false;
   let frame;
 
   function sections() {
     return Array.from(nav.querySelectorAll('a[href^="#"]'), (link) => ({
       link,
-      target: doc.getElementById(decodeURIComponent(link.hash.slice(1))),
+      target: targetOf(link),
     })).filter(({ target }) => target);
   }
 
@@ -57,31 +72,47 @@ function trackSection(nav, setCurrent) {
   }
 
   // Keep a followed link current while it is visible, until the reader scrolls on.
-  function choose() {
-    chosen = doc.getElementById(decodeURIComponent(win.location.hash.slice(1)));
+  function choose(target) {
+    chosen = target;
     schedule();
+  }
+
+  function followAddress() {
+    const target = doc.getElementById(decodeURIComponent(win.location.hash.slice(1)));
+    // An app may answer a press by writing its own route into the hash.
+    if (kept && !target) return;
+    kept = false;
+    choose(target);
   }
 
   function release() {
     chosen = undefined;
+    kept = false;
   }
 
   const gestures = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
   for (const type of gestures) win.addEventListener(type, release, { passive: true });
   doc.addEventListener('scroll', schedule, { capture: true, passive: true });
   win.addEventListener('resize', schedule);
-  win.addEventListener('hashchange', choose);
-  choose();
-  return () => {
+  win.addEventListener('hashchange', followAddress);
+  followAddress();
+  function stop() {
     win.cancelAnimationFrame(frame);
     for (const type of gestures) win.removeEventListener(type, release);
     doc.removeEventListener('scroll', schedule, { capture: true });
     win.removeEventListener('resize', schedule);
-    win.removeEventListener('hashchange', choose);
-  };
+    win.removeEventListener('hashchange', followAddress);
+  }
+
+  function keep(target) {
+    kept = true;
+    choose(target);
+  }
+
+  return { keep, stop };
 }
 
-function connectMenu(nav) {
+function connectMenu(nav, navigate) {
   const doc = nav.ownerDocument;
   const win = doc.defaultView;
   const trigger = nav.querySelector('button');
@@ -114,7 +145,10 @@ function connectMenu(nav) {
   }
 
   function follow(event) {
-    if (event.target.closest('a[href]') && links.matches(':popover-open')) links.hidePopover();
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    if (links.matches(':popover-open')) links.hidePopover();
+    navigate(link, event);
   }
 
   links.addEventListener('click', follow);
@@ -129,7 +163,7 @@ function connectMenu(nav) {
   };
 }
 
-export function connectTableOfContents(root) {
+export function connectTableOfContents(root, { onNavigate } = {}) {
   const nav = root.querySelector(':scope > nav');
   const label = nav.querySelector('button > span:last-child');
   let current;
@@ -148,8 +182,19 @@ export function connectTableOfContents(root) {
     else if (box.bottom > area.bottom) nav.scrollTop += box.bottom - area.bottom;
   }
 
-  const disconnectMenu = connectMenu(nav);
-  const stop = trackSection(nav, setCurrent);
+  function navigate(link, event) {
+    if (!onNavigate || event.defaultPrevented || !link.matches('[href^="#"]')) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (link.target && link.target !== '_self') return;
+    onNavigate(link.getAttribute('href'), event);
+    const target = event.defaultPrevented && targetOf(link);
+    if (!target) return;
+    showSection(target);
+    keep(target);
+  }
+
+  const disconnectMenu = connectMenu(nav, navigate);
+  const { keep, stop } = trackSection(nav, setCurrent);
   return () => {
     stop();
     setCurrent();
