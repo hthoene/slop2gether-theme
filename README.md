@@ -110,8 +110,8 @@ Install both packages in a React 18 or 19 app. No account or token is needed.
 
 ```sh
 npm install --allow-remote=root \
-  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.1/slop2gether-theme-0.1.1.tgz \
-  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.1/slop2gether-react-0.1.1.tgz
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.2.0/slop2gether-theme-0.2.0.tgz \
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.2.0/slop2gether-react-0.2.0.tgz
 ```
 
 For the theme alone, leave out the second address. The theme guide covers

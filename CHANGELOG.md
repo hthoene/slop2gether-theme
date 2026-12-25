@@ -3,6 +3,37 @@
 Each section becomes the notes of the [GitHub release](https://github.com/hthoene/slop2gether-theme/releases)
 with the same version.
 
+## 0.2.0
+
+New options for settings pages, tables and messages. Existing code keeps working.
+
+**Visible after updating**
+
+- **NumberField:** Numbers are aligned at the end of the field, with and without `unit`. In a
+  SettingRow, the field is up to 12rem wide.
+- **Number input:** Fields with a language reject wrongly grouped numbers. In German, "12.34.567"
+  is an error now and no longer read as 1234567.
+- **Disclosure:** The dot for unsaved changes follows the title, so titles start at the same edge in
+  every state, also inside SideNavigation.
+
+**New**
+
+- **SettingRow:** `description` accepts formatted content. `status` shows a note such as
+  "was 100 · Undo" beside the label, and `error` a message tied to the control. An empty string
+  reserves the line.
+- **FormSaveBar:** `note` adds a remark to the state. `onSave` saves without a surrounding form.
+- **NumberField:** `steppers={false}` leaves out plus and minus. `grouping` shows thousands
+  separators while the field is not focused and needs a known language. The value stays a plain
+  number. In HTML, leave out the button group or set `data-s2g-number-format="grouped"`.
+- **Toast:** `fixed` places it at the lower window edge without moving the page. It keeps clear of
+  footers, navigation and save bars, and of your own bars marked with `data-toast-clear`. In HTML,
+  use `data-fixed` and `placeToast(toast)`.
+- **TableOfContents:** `onNavigate(href, event)` lets an app keep its own address. After
+  `event.preventDefault()`, the section is still scrolled to, focused and marked. In HTML, pass it to
+  `connectTableOfContents(root, { onNavigate })`.
+- **DataTable:** `TableSelectionCell` passes native attributes and its ref to the cell.
+  `ExpandableTableRow` accepts `headingProps`, `detailsRowProps` and `detailsCellProps`.
+
 ## 0.1.1
 
 Fixes for both packages. No changes to the public interfaces.

@@ -37,15 +37,15 @@ one fixed version. For React 18 or 19, install them together.
 
 ```sh
 npm install --allow-remote=root \
-  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.1/slop2gether-theme-0.1.1.tgz \
-  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.1/slop2gether-react-0.1.1.tgz
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.2.0/slop2gether-theme-0.2.0.tgz \
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.2.0/slop2gether-react-0.2.0.tgz
 ```
 
 For plain HTML or another framework, the theme is enough.
 
 ```sh
 npm install --allow-remote=root \
-  https://github.com/hthoene/slop2gether-theme/releases/download/v0.1.1/slop2gether-theme-0.1.1.tgz
+  https://github.com/hthoene/slop2gether-theme/releases/download/v0.2.0/slop2gether-theme-0.2.0.tgz
 ```
 
 npm 12 and later only install from web addresses if you allow it. Add this line to the `.npmrc` of
