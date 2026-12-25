@@ -28,54 +28,55 @@ export function BoatYard() {
   const matches = boats.filter(({ name }) => name.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <AppShell
-      data-s2g-theme="daylight"
-      fill
-      header={
-        <>
-          <strong>Reed Lane Boatyard</strong>
-          <SearchField
-            aria-label="Search boats"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </>
-      }
-      navigation={{
-        label: 'Yard',
-        items: (
+    <div data-s2g-theme="daylight">
+      <AppShell
+        fill
+        header={
           <>
-            <SidebarItem href="#boats" aria-current="page" count={boats.length}>
-              Boats
-            </SidebarItem>
-            <SidebarItem href="#parts">Parts</SidebarItem>
+            <strong>Reed Lane Boatyard</strong>
+            <SearchField
+              aria-label="Search boats"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
           </>
-        ),
-      }}
-    >
-      <PageHeader heading="Boats" actions={<Button variant="primary">Add a boat</Button>} />
-      <ResizablePanels firstLabel="Boats" secondLabel="Details">
-        <ul>
-          {matches.map((boat) => (
-            <li key={boat.id}>
-              <Button
-                aria-pressed={boat === selected}
-                variant={boat === selected ? 'primary' : undefined}
-                onClick={() => setSelected(boat)}
-              >
-                {boat.name}
-              </Button>
-            </li>
-          ))}
-        </ul>
-        <DescriptionList
-          items={[
-            { id: 'berth', label: 'Berth', value: selected.berth },
-            { id: 'due', label: 'Back in the water', value: selected.due },
-          ]}
-        />
-      </ResizablePanels>
-    </AppShell>
+        }
+        navigation={{
+          label: 'Yard',
+          items: (
+            <>
+              <SidebarItem href="#boats" aria-current="page" count={boats.length}>
+                Boats
+              </SidebarItem>
+              <SidebarItem href="#parts">Parts</SidebarItem>
+            </>
+          ),
+        }}
+      >
+        <PageHeader heading="Boats" actions={<Button variant="primary">Add a boat</Button>} />
+        <ResizablePanels firstLabel="Boats" secondLabel="Details">
+          <ul>
+            {matches.map((boat) => (
+              <li key={boat.id}>
+                <Button
+                  aria-pressed={boat === selected}
+                  variant={boat === selected ? 'primary' : undefined}
+                  onClick={() => setSelected(boat)}
+                >
+                  {boat.name}
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <DescriptionList
+            items={[
+              { id: 'berth', label: 'Berth', value: selected.berth },
+              { id: 'due', label: 'Back in the water', value: selected.due },
+            ]}
+          />
+        </ResizablePanels>
+      </AppShell>
+    </div>
   );
 }
 ```
@@ -90,6 +91,8 @@ export function BoatYard() {
   it for [ResizablePanels](resizable-panels.md), a [DataTable](data-table.md) or a canvas. In windows
   too low for its minimum height, the view scrolls again.
 - **Footer** — Holds a [StatusBar](status-bar.md) or a short notice.
+- **Messages** — Add a [Toast](toast.md#keep-it-at-a-fixed-place) with `fixed` to the children. It floats
+  above the footer and takes no space in the view, also with `fill`.
 - **On phones** — For apps with a few main screens, use [BottomNavigation](bottom-navigation.md) or
   [MobileNavigationStack](mobile-navigation-stack.md) instead.
 
@@ -100,16 +103,18 @@ markup and script from [SideNavigation](side-navigation.md#html) between the hea
 make its second child the `main` element. Without navigation, `main` follows the header directly.
 
 ```html
-<div class="s2g-app-shell" data-s2g-theme="daylight">
-  <header class="s2g-app-shell-header">
-    <strong>Reed Lane Boatyard</strong>
-    <button class="s2g-button" type="button">Sign out</button>
-  </header>
-  <main class="s2g-app-shell-main">
-    <h1 class="s2g-typography" data-variant="title">Boats</h1>
-    <p>Two boats are ashore this week.</p>
-  </main>
-  <div class="s2g-app-shell-footer">Tide tables updated at 06:00</div>
+<div data-s2g-theme="daylight">
+  <div class="s2g-app-shell">
+    <header class="s2g-app-shell-header">
+      <strong>Reed Lane Boatyard</strong>
+      <button class="s2g-button" type="button">Sign out</button>
+    </header>
+    <main class="s2g-app-shell-main">
+      <h1 class="s2g-typography" data-variant="title">Boats</h1>
+      <p>Two boats are ashore this week.</p>
+    </main>
+    <div class="s2g-app-shell-footer">Tide tables updated at 06:00</div>
+  </div>
 </div>
 ```
 

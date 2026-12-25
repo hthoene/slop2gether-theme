@@ -1,6 +1,15 @@
 'use client';
 
-import { Fragment, forwardRef, useCallback, useRef, useState } from 'react';
+import {
+  Fragment,
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { placeToast } from '@slop2gether/theme/components/toast.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { IconButton } from './icon-button.js';
@@ -12,6 +21,8 @@ export const toastTexts = {
 
 export type ToastProps = Omit<ControlProps<'div'>, 'children'> & {
   open: boolean;
+  /** Float at the lower edge of the window, clear of bars and the focused field. */
+  fixed?: boolean;
   messageKey?: number;
   onDismiss: () => void;
   dismissLabel?: string;
@@ -156,16 +167,35 @@ function ToastActions({ open, locked, action, dismissAll, ...props }: ToastActio
 }
 
 export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
-  { open, messageKey, onDismiss, dismissLabel, dismissAll, action, children, className, ...props },
+  {
+    open,
+    fixed,
+    messageKey,
+    onDismiss,
+    dismissLabel,
+    dismissAll,
+    action,
+    children,
+    className,
+    ...props
+  },
   ref,
 ) {
+  const toast = useRef<HTMLDivElement>(null);
   const texts = useTexts('Toast', toastTexts, { dismissLabel });
+
+  useImperativeHandle(ref, () => toast.current as HTMLDivElement, []);
+  useLayoutEffect(() => {
+    if (fixed && toast.current) return placeToast(toast.current);
+  }, [fixed]);
+
   return (
     <div
       {...props}
-      ref={ref}
+      ref={toast}
       className={classes('s2g-notice s2g-toast', className)}
       data-open={open}
+      data-fixed={fixed || undefined}
     >
       <span role="status" aria-atomic="true">
         {open ? (

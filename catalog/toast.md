@@ -1,7 +1,7 @@
 # Toast
 
 Use one short sentence to confirm a completed action. Place the toast after its trigger in reading
-order. It stays until dismissed or replaced, so readers have unlimited time. Offer one optional
+order, or [keep it at a fixed place](#keep-it-at-a-fixed-place) in app windows. It stays until dismissed or replaced, so readers have unlimited time. Offer one optional
 action such as Undo when the app can restore the affected item. For a problem that requires
 correction, put a [Notice](notice.md) next to the affected content.
 
@@ -91,8 +91,82 @@ controls and Escape. The buttons stay focusable and the status still announces u
 can still change `open`, enqueue messages or call `dismissAll()`. Set the prop to `false` or
 `"false"` to resume interaction with the current queue.
 
-The toast keeps its space when closed, wraps long text and moves the controls below it when needed.
+In the flow, the toast keeps its space when closed, wraps long text and moves the controls below it when needed.
 Override `--s2g-notice-color` to recolor the information icon. Reduced motion disables the fade.
+
+## Keep it at a fixed place
+
+Set `fixed` to float the toast at the lower edge of the window. Showing and closing it never moves
+the page, and everything around it stays clickable. It works the same with `useToastQueue`.
+
+```tsx
+import { useState } from 'react';
+import { AppShell, Button, PageHeader, StatusBar, Toast } from '@slop2gether/react';
+
+export function SeedLibrary() {
+  const [lent, setLent] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  function lend() {
+    setLent(true);
+    setOpen(true);
+  }
+
+  return (
+    <div data-s2g-theme="daylight">
+      <AppShell
+        header={<strong>Quillmere Seed Library</strong>}
+        footer={<StatusBar aria-label="Stock" documentStatus={`${lent ? 11 : 12} packets left`} />}
+      >
+        <PageHeader
+          heading="Blue Hopi maize"
+          actions={<Button onClick={lend}>Lend a packet</Button>}
+        />
+        <p>Sow in May, 4 cm deep. Return two ears after the harvest.</p>
+        <Toast
+          fixed
+          open={open}
+          onDismiss={() => setOpen(false)}
+          action={{ label: 'Undo', onClick: () => setLent(false) }}
+        >
+          Packet lent until October.
+        </Toast>
+      </AppShell>
+    </div>
+  );
+}
+```
+
+In plain HTML, add `data-fixed` to the markup above and call `placeToast` once. It follows
+`data-open` from then on. It returns a function that ends the placement.
+
+```html
+<script type="module">
+  import { placeToast } from '@slop2gether/theme/components/toast.mjs';
+
+  placeToast(document.querySelector('#feedback'));
+</script>
+```
+
+- **Bars** — The toast moves above the [AppShell](app-shell.md) footer,
+  [BottomNavigation](bottom-navigation.md), [FormSaveBar](form-save-bar.md),
+  [StatusBar](status-bar.md) and an open [ConsentChoices](consent-choices.md) notice when they would
+  lie beneath it, and follows when their height changes. Add `data-toast-clear` to a bar of your own.
+- **Focused field** — The toast moves above the focused control and an on-screen keyboard. In a
+  window too low for everything, such as at high zoom, it covers a bar rather than the control.
+- **Reading order** — Keep the toast after the content it belongs to, for example as the last child
+  of the view. Avoid parents with `transform` or `filter`, which confine it to their own area.
+- **Dialogs** — A modal dialog covers a toast of the page and keeps screen readers from announcing
+  it. For work inside the dialog, mount a second fixed toast in that dialog. It stays clear of the
+  dialog actions. For a result that closes the dialog, open the page toast after closing.
+- **Print** — A fixed toast is left out.
+
+| CSS variable         | Default              | Purpose                                                  |
+| -------------------- | -------------------- | -------------------------------------------------------- |
+| `--s2g-toast-inset`  | `var(--s2g-space-4)` | Distance from the edges and bars, at least the safe area |
+| `--s2g-toast-width`  | `32rem`              | Greatest width                                           |
+| `--s2g-toast-margin` | `auto`               | `0 auto` places it at the start, `auto 0` at the end     |
+| `--s2g-toast-layer`  | `10`                 | `z-index` above the page                                 |
 
 ## Queue multiple messages
 
