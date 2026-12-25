@@ -268,3 +268,97 @@ Use unique, stable string values. The application owns permissions and confirmat
 commands. The ref targets the native dialog. Keeping it mounted retains the query between uses.
 Localize `label`, `searchLabel`, `clearLabel`, `closeLabel`, `emptyMessage`, `unavailableLabel`,
 `unavailableMessage` and `hint` along with the items.
+
+### Search on a server
+
+Use this when the entries are too many to pass along. `items` are still filtered by the palette.
+`results` appear below them exactly in the given order, even if no text matches the query.
+
+```tsx
+import { useRef, useState } from 'react';
+import { Button, CommandPalette, type CommandPaletteItem } from '@slop2gether/react';
+
+export function Archive({
+  findIssues,
+  onAction,
+}: {
+  findIssues: (query: string, signal: AbortSignal) => Promise<CommandPaletteItem[]>;
+  onAction: (value: string) => void;
+}) {
+  const palette = useRef<HTMLDialogElement>(null);
+  const request = useRef<AbortController>(undefined);
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<CommandPaletteItem[]>([]);
+  const [state, setState] = useState<'ready' | 'loading' | 'error'>('ready');
+
+  function finish(found: CommandPaletteItem[], next: 'ready' | 'error') {
+    setResults(found);
+    setState(next);
+  }
+
+  function search(text: string, delay = 200) {
+    setQuery(text);
+    request.current?.abort();
+    if (!text.trim()) return finish([], 'ready');
+    const controller = new AbortController();
+    const { signal } = controller;
+    request.current = controller;
+    setState('loading');
+    const timer = setTimeout(async () => {
+      try {
+        const found = await findIssues(text.trim(), signal);
+        if (!signal.aborted) finish(found, 'ready');
+      } catch {
+        if (!signal.aborted) finish([], 'error');
+      }
+    }, delay);
+    signal.addEventListener('abort', () => clearTimeout(timer));
+  }
+
+  return (
+    <div data-s2g-theme="daylight">
+      <Button aria-haspopup="dialog" onClick={() => palette.current?.showModal()}>
+        Search the archive
+      </Button>
+      <CommandPalette
+        ref={palette}
+        label="Newsletter archive"
+        items={[{ value: 'write', label: 'Write a new issue', group: 'Commands' }]}
+        results={results}
+        loading={state === 'loading'}
+        error={state === 'error'}
+        onQueryChange={search}
+        onRetry={() => search(query, 0)}
+        onClose={() => request.current?.abort()}
+        onAction={onAction}
+      />
+    </div>
+  );
+}
+```
+
+- `onQueryChange(query)` receives the untrimmed text on every edit, including clearing, and again
+  with the kept query each time the palette opens. Cancel open requests in `onClose`.
+- The application delays and cancels requests. Check `signal.aborted` after every wait, so a late
+  answer never replaces a newer one even if the server ignores the cancellation.
+- Set `loading` in `onQueryChange` itself, before any delay. Until it ends, the palette shows
+  `loadingMessage` (default “Searching…”) in the footer and never the empty message. Keep passing
+  the earlier `results` meanwhile, so the list does not collapse.
+- Set `error` after a failure to show `errorMessage` (default “Search failed.”) and, with
+  `onRetry`, a button named by `retryLabel` (default “Try again”). Enter also retries while no
+  entry is active. Focus stays in search.
+- Give `results` a `group` when you combine them with commands. Neighbors with the same group share
+  one heading. Entries that also appear in `items` are shown once, at their place in `items`.
+- To pin a result or list it as recent, keep the whole entry in `items`. The empty query then finds
+  it without a request.
+- The first matching command is active at once. Without one, the first result becomes active when the
+  answer arrives. During loading or after an error, results of the earlier query are active only
+  if chosen with the arrow keys. A chosen entry stays active for as long as it is listed.
+- For 300 ms after an answer changes the active entry, Enter does nothing. A key pressed
+  for the previous entry can't run the new one. Tests that press Enter should wait as well.
+- With `results` or `loading`, the footer always shows a count. Replace its wording
+  with `formatResults`. One live region announces loading and the count.
+
+In HTML, set `aria-busy="true"` on the search input during a search, followed by an empty
+`role="status"` after the clear button for the spinner. Announce loading in the footer. Put errors
+with their retry button in the `role="status"` after the listbox and set `data-state="error"`.

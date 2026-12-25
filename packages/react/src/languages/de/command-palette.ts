@@ -13,4 +13,11 @@ export const CommandPalette: ComponentTexts['CommandPalette'] = {
   unavailableLabel: 'Nicht verfügbar',
   unavailableMessage: 'Kein Treffer ist verfügbar.',
   hint: '↑ ↓ zum Bewegen · Eingabetaste zum Ausführen',
+  loadingMessage: 'Suche läuft\u00a0…',
+  errorMessage: 'Suche fehlgeschlagen.',
+  retryLabel: 'Erneut versuchen',
+  formatResults: (total, available) => {
+    const count = `${total} Treffer`;
+    return available < total ? `${count}, ${available} verfügbar` : count;
+  },
 };
