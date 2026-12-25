@@ -1,6 +1,51 @@
 import { useState } from 'react';
-import { Divider, Select, SettingRow, Stack, Switch } from '@slop2gether/react';
+import {
+  Button,
+  Divider,
+  NumberField,
+  Select,
+  SettingRow,
+  Stack,
+  Switch,
+} from '@slop2gether/react';
 import type { Example } from './gallery';
+
+const savedLimit = '20';
+
+function DailyLimit({ disabled }: { disabled: boolean }) {
+  const [limit, setLimit] = useState(savedLimit);
+  const valid = Number(limit) >= 1 && Number(limit) <= 50;
+
+  return (
+    <SettingRow
+      label="Emails per day"
+      style={{ '--s2g-setting-control-max-width': '12rem' }}
+      description={
+        <>
+          Anything beyond the limit waits for the <strong>next digest</strong>.
+        </>
+      }
+      status={
+        limit === savedLimit ? (
+          ''
+        ) : (
+          <>
+            was {savedLimit} · <Button onClick={() => setLimit(savedLimit)}>Undo</Button>
+          </>
+        )
+      }
+      error={valid ? '' : 'Choose a limit from 1 to 50.'}
+    >
+      <NumberField
+        min={1}
+        max={50}
+        disabled={disabled}
+        value={limit}
+        onChange={(event) => setLimit(event.target.value)}
+      />
+    </SettingRow>
+  );
+}
 
 function SettingRowDemo() {
   const [enabled, setEnabled] = useState(true);
@@ -18,6 +63,8 @@ function SettingRowDemo() {
           <option value="monthly">Monthly</option>
         </Select>
       </SettingRow>
+      <Divider />
+      <DailyLimit disabled={!enabled} />
       <Divider />
       <SettingRow label="Include replies" description="Add replies to threads you follow.">
         <Switch disabled={!enabled} />

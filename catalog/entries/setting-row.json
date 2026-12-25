@@ -1,7 +1,7 @@
 {
   "name": "SettingRow",
   "aliases": ["settings page", "preferences"],
-  "useWhen": "Pair a setting with its control and an optional description. In narrow settings panels the control moves below the text.",
+  "useWhen": "Pair a setting with its control and an optional description, error or status such as a changed value with Undo. In narrow settings panels the control moves below the text.",
   "selector": ".s2g-setting-row",
   "spec": "setting-row.md"
 }

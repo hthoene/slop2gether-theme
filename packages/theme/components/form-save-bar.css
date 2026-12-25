@@ -52,6 +52,13 @@
       }
     }
 
+    & .s2g-form-save-note {
+      display: block;
+      min-block-size: 1lh;
+      color: var(--s2g-text-secondary);
+      font-weight: var(--s2g-weight-normal);
+    }
+
     &[data-state='saved'] > [role='status'] {
       color: var(--s2g-text-muted);
 
