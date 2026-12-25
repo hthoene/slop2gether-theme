@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { Button } from './button.js';
 import { classes, selectText, type ControlProps } from './control.js';
+import { useArrival, useOpening } from './command-palette-remote.js';
 import { Dialog } from './dialog.js';
 import { Highlight } from './highlight.js';
 import { IconButton } from './icon-button.js';
@@ -36,6 +37,13 @@ export const commandPaletteTexts = {
   unavailableLabel: 'Unavailable',
   unavailableMessage: 'All matches are unavailable.',
   hint: '↑ ↓ to navigate · Enter to run',
+  loadingMessage: 'Searching…',
+  errorMessage: 'Search failed.',
+  retryLabel: 'Try again',
+  formatResults: (total: number, available: number) => {
+    const count = total === 1 ? '1 result' : `${total} results`;
+    return available < total ? `${count}, ${available} available` : count;
+  },
 };
 
 export type CommandPaletteItem = {
@@ -51,11 +59,21 @@ export type CommandPaletteItem = {
 
 export type CommandPaletteProps = Omit<
   ControlProps<'dialog'>,
-  'open' | 'children' | 'aria-label' | 'aria-labelledby'
+  'open' | 'children' | 'aria-label' | 'aria-labelledby' | 'results'
 > & {
   label: string;
   items: readonly CommandPaletteItem[];
   onAction: (value: string) => void;
+  /** Called with the text on every edit and each time the palette opens. */
+  onQueryChange?: (query: string) => void;
+  /** Entries found elsewhere for the current query, shown below `items` exactly as given. */
+  results?: readonly CommandPaletteItem[];
+  loading?: boolean;
+  loadingMessage?: string;
+  error?: boolean;
+  errorMessage?: string;
+  onRetry?: () => void;
+  retryLabel?: string;
   ignoreAccents?: boolean;
   shortcutLabels?: KeyboardShortcutProps['labels'];
   pinnedValues?: readonly string[];
@@ -80,7 +98,7 @@ export type CommandPaletteProps = Omit<
 
 type CommandSource = Pick<
   CommandPaletteProps,
-  'items' | 'ignoreAccents' | 'pinnedValues' | 'recentValues' | 'shortcutLabels'
+  'items' | 'results' | 'ignoreAccents' | 'pinnedValues' | 'recentValues' | 'shortcutLabels'
 > & { pinnedLabel: string; recentLabel: string };
 
 function visibleReason(item: CommandPaletteItem) {
@@ -88,7 +106,7 @@ function visibleReason(item: CommandPaletteItem) {
 }
 
 function matchCommands(source: CommandSource, query: string) {
-  const { items, pinnedValues, recentValues, shortcutLabels } = source;
+  const { items, results = [], pinnedValues, recentValues, shortcutLabels } = source;
   const { terms, matches: matchesCommand } = createShortcutSearch(query, shortcutLabels, {
     ignoreAccents: source.ignoreAccents,
   });
@@ -103,7 +121,7 @@ function matchCommands(source: CommandSource, query: string) {
 
   const remaining =
     !terms.length && (pinnedValues?.length || recentValues?.length)
-      ? new Map(items.map((item) => [item.value, item]))
+      ? new Map([...results, ...items].map((item) => [item.value, item]))
       : undefined;
   if (remaining) {
     const take = (values: readonly string[] = []) => {
@@ -134,23 +152,48 @@ function matchCommands(source: CommandSource, query: string) {
   }
 
   for (const [name, actions] of byGroup) addGroup('group-' + name, name, actions);
-  return { groups, matches, terms };
+
+  const local = matches.length;
+  const shown = new Set(matches.map((item) => item.value));
+  for (const item of results) {
+    if (shown.has(item.value)) continue;
+    shown.add(item.value);
+    const name = item.group?.trim() ?? '';
+    const last = groups.at(-1);
+    if (last?.name !== name) {
+      addGroup(`results-${groups.length}-${name}`, name, [item]);
+    } else {
+      last.actions.push(item);
+      matches.push(item);
+    }
+  }
+  return { groups, matches, terms, local };
 }
+
+type RemoteSearch = Pick<CommandPaletteProps, 'onQueryChange' | 'loading' | 'error' | 'onRetry'> & {
+  remote: boolean;
+};
 
 function useCommands(
   source: CommandSource,
   onAction: CommandPaletteProps['onAction'],
   locked: boolean,
+  { remote, onQueryChange, loading, error, onRetry }: RemoteSearch,
 ) {
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const selected = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [value, setValue] = useState<string>();
-  const { groups, matches, terms } = matchCommands(source, query);
+  const { groups, matches, terms, local } = matchCommands(source, query);
   const enabled = locked ? [] : matches.filter((item) => !item.disabled);
-  const current = enabled.find((item) => item.value === value) ?? enabled[0];
-  const active = matches.indexOf(current);
+  // Results of an earlier query stay reachable, but only the arrow keys select them.
+  const outdated = loading || error;
+  const first = enabled.find((item) => !outdated || matches.indexOf(item) < local);
+  const current = enabled.find((item) => item.value === value) ?? first;
+  const active = current ? matches.indexOf(current) : -1;
+  const justArrived = useArrival(current?.value, query, value);
+  useOpening(dialog, () => onQueryChange?.(query));
 
   useLayoutEffect(() => {
     if (dialog.current?.open) selected.current?.scrollIntoView({ block: 'nearest' });
@@ -160,6 +203,11 @@ function useCommands(
     if (locked || item.disabled || !dialog.current?.open) return;
     dialog.current.close();
     onAction(item.value);
+  }
+
+  function retry() {
+    search.current?.focus();
+    onRetry?.();
   }
 
   function navigate(event: KeyboardEvent<HTMLInputElement>) {
@@ -173,11 +221,15 @@ function useCommands(
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === 'Enter') {
       event.preventDefault();
-      if (current && !event.repeat) run(current);
-    } else if (current && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      if (event.repeat) return;
+      if (!current) {
+        if (error) retry();
+      } else if (!remote || !justArrived(event)) run(current);
+    } else if (enabled.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault();
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      const next = (enabled.indexOf(current) + step + enabled.length) % enabled.length;
+      const start = current ? enabled.indexOf(current) : Math.min(-step, 0);
+      const next = (start + step + enabled.length) % enabled.length;
       setValue(enabled[next].value);
     }
   }
@@ -190,7 +242,9 @@ function useCommands(
   function filter(text: string) {
     setQuery(text);
     setValue(undefined);
+    onQueryChange?.(text);
   }
+
   return {
     dialog,
     search,
@@ -207,6 +261,9 @@ function useCommands(
     navigate,
     restoreSelection,
     run,
+    loading,
+    error,
+    retry: onRetry && retry,
   };
 }
 
@@ -225,6 +282,9 @@ function CommandSearch({
       aria-label={searchLabel}
       placeholder={searchLabel}
       clearLabel={clearLabel}
+      loading={commands.loading}
+      // The footer announces the search together with its result count.
+      loadingMessage=""
       autoComplete="off"
       aria-autocomplete="list"
       aria-controls={id + '-list'}
@@ -319,16 +379,20 @@ function CommandResults({
   id,
   commands,
   emptyMessage,
+  errorMessage,
+  retryLabel,
   unavailableLabel,
   shortcutLabels,
   ...pinControls
 }: CommandControls &
   PinControls & {
     emptyMessage: string;
+    errorMessage: string;
+    retryLabel: string;
     unavailableLabel: string;
     shortcutLabels?: KeyboardShortcutProps['labels'];
   }) {
-  const { active, selected, groups, matches, terms, run } = commands;
+  const { active, selected, groups, matches, terms, run, loading, error, retry } = commands;
 
   const { rows, buttons } = useCommandPins(commands, pinControls);
 
@@ -420,7 +484,15 @@ function CommandResults({
           {buttons}
         </div>
       )}
-      <div role="status">{!matches.length && emptyMessage}</div>
+      <div role="status" data-state={error ? 'error' : undefined}>
+        {error ? errorMessage : !matches.length && !loading && emptyMessage}
+        {error && retry && (
+          <Button aria-keyshortcuts={active < 0 ? 'Enter' : undefined} onClick={retry}>
+            {retryLabel}
+            {active < 0 && <KeyboardShortcut keys={['Enter']} />}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }
@@ -431,6 +503,14 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       label,
       items,
       onAction,
+      onQueryChange,
+      results,
+      loading,
+      loadingMessage,
+      error,
+      errorMessage,
+      onRetry,
+      retryLabel,
       ignoreAccents,
       shortcutLabels,
       pinnedValues,
@@ -469,13 +549,19 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       unavailableLabel,
       unavailableMessage,
       hint,
+      loadingMessage,
+      errorMessage,
+      retryLabel,
+      formatResults,
     });
+    const remote = results !== undefined || loading !== undefined;
     const shortcutTexts = useTexts('KeyboardShortcut', keyboardShortcutTexts, shortcutLabels);
     const id = useId();
     const locked = ariaDisabled === true || ariaDisabled === 'true';
     const commands = useCommands(
       {
         items,
+        results,
         ignoreAccents,
         pinnedValues,
         pinnedLabel: texts.pinnedLabel,
@@ -485,10 +571,13 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
       },
       onAction,
       locked,
+      { remote, onQueryChange, loading, error, onRetry },
     );
     const { dialog, matches, available } = commands;
-    const unavailable = matches.length > 0 && available === 0;
-    const summary = matches.length ? formatResults?.(matches.length, available) : undefined;
+    const counted = remote || !!formatResults;
+    const settled = matches.length > 0 && !loading && !error;
+    const summary = counted && settled && texts.formatResults(matches.length, available);
+    const unavailable = matches.length > 0 && available === 0 && !loading;
     useImperativeHandle(ref, () => dialog.current!, []);
 
     return (
@@ -511,6 +600,8 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
           id={id}
           commands={commands}
           emptyMessage={texts.emptyMessage}
+          errorMessage={texts.errorMessage}
+          retryLabel={texts.retryLabel}
           unavailableLabel={texts.unavailableLabel}
           shortcutLabels={shortcutLabels}
           pinnedValues={pinnedValues}
@@ -522,10 +613,14 @@ export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>
         <div className="s2g-command-footer">
           <span>
             <span aria-live="polite" aria-atomic="true">
-              {formatResults && <span className="s2g-command-count">{summary}</span>}
+              {counted && (
+                <span className="s2g-command-count">
+                  {loading ? texts.loadingMessage : summary}
+                </span>
+              )}
               {unavailable && <span id={id + '-hint'}>{texts.unavailableMessage}</span>}
             </span>
-            {!unavailable && matches.length > 0 && (
+            {!unavailable && (remote || matches.length > 0) && (
               <span className="s2g-command-hints">
                 <span id={id + '-hint'}>{texts.hint}</span>
                 {onPinnedValuesChange && <span>{texts.pinHint}</span>}

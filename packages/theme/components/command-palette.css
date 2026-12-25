@@ -92,6 +92,23 @@
     border-radius: var(--s2g-radius-sm);
   }
 
+  & .s2g-command-results > [data-state='error'] {
+    position: sticky;
+    inset-block-end: 0;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s2g-space-2);
+    border-radius: 0;
+    background: var(--s2g-surface-raised);
+    color: var(--s2g-danger);
+  }
+
+  & .s2g-command-results:has(> [data-state='error']) {
+    scroll-padding-block-end: calc(var(--s2g-control-height) + 2 * var(--s2g-space-2));
+  }
+
   & [role='option'] {
     cursor: pointer;
 
@@ -188,6 +205,10 @@
     & > span + span {
       visibility: hidden;
     }
+  }
+
+  &:not(:has([role='option'])) .s2g-command-hints {
+    visibility: hidden;
   }
 
   &:has(.s2g-command-pin:focus) .s2g-command-hints {
