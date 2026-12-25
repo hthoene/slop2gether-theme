@@ -1,5 +1,18 @@
 import { useId, useRef, useState } from 'react';
-import { Checkbox, FormField, FormSaveBar, TextField } from '@slop2gether/react';
+import {
+  Button,
+  Checkbox,
+  Divider,
+  FormField,
+  FormSaveBar,
+  NumberField,
+  Select,
+  SettingRow,
+  Stack,
+  Switch,
+  TextField,
+  Typography,
+} from '@slop2gether/react';
 import type { Example } from './gallery';
 
 const initialEvent = { name: 'Summer concert', venue: 'Riverside Park' };
@@ -61,7 +74,7 @@ function useEventDraft() {
   };
 }
 
-function FormSaveBarDemo() {
+function EventForm() {
   const formId = useId();
   const {
     draft,
@@ -137,6 +150,103 @@ function FormSaveBarDemo() {
       </form>
       <FormSaveBar {...bar} form={formId} aria-disabled={locked || undefined} />
     </>
+  );
+}
+
+const initialRules = { perOrder: '4', hold: '30 minutes', waitingList: true };
+
+type Rules = typeof initialRules;
+
+function describeChanges(changes: number, invalid: boolean) {
+  if (!changes) return '';
+  const summary = changes === 1 ? '1 change' : `${changes} changes`;
+  return invalid ? `${summary}, 1 needs correction` : summary;
+}
+
+/** Settings without a surrounding form. The bar calls `onSave` instead of submitting. */
+function TicketRules() {
+  const [saved, setSaved] = useState(initialRules);
+  const [draft, setDraft] = useState(saved);
+  const headingId = useId();
+  const perOrder = useRef<HTMLInputElement>(null);
+  const invalid = !(Number(draft.perOrder) >= 1 && Number(draft.perOrder) <= 10);
+  const changed = (Object.keys(saved) as (keyof Rules)[]).filter(
+    (key) => draft[key] !== saved[key],
+  );
+
+  function edit(changes: Partial<Rules>) {
+    setDraft((current) => ({ ...current, ...changes }));
+  }
+
+  function statusOf(key: 'perOrder' | 'hold') {
+    if (!changed.includes(key)) return '';
+    return (
+      <>
+        was {saved[key]} · <Button onClick={() => edit({ [key]: saved[key] })}>Undo</Button>
+      </>
+    );
+  }
+
+  return (
+    <Stack role="group" aria-labelledby={headingId}>
+      <Typography as="h3" variant="title" id={headingId}>
+        Ticket rules
+      </Typography>
+      <SettingRow
+        label="Tickets per order"
+        style={{ '--s2g-setting-control-max-width': '12rem' }}
+        description="Applies to every ticket type."
+        status={statusOf('perOrder')}
+        error={invalid ? 'Choose between 1 and 10 tickets.' : ''}
+      >
+        <NumberField
+          ref={perOrder}
+          min={1}
+          max={10}
+          value={draft.perOrder}
+          onChange={(event) => edit({ perOrder: event.target.value })}
+        />
+      </SettingRow>
+      <Divider />
+      <SettingRow
+        label="Hold unpaid orders"
+        description="Then the tickets go back on sale."
+        status={statusOf('hold')}
+      >
+        <Select value={draft.hold} onChange={(event) => edit({ hold: event.target.value })}>
+          <option>15 minutes</option>
+          <option>30 minutes</option>
+          <option>1 hour</option>
+        </Select>
+      </SettingRow>
+      <Divider />
+      <SettingRow label="Waiting list" description="Opens when the event sells out.">
+        <Switch
+          checked={draft.waitingList}
+          onChange={(event) => edit({ waitingList: event.target.checked })}
+        />
+      </SettingRow>
+      <FormSaveBar
+        dirty={changed.length > 0}
+        note={describeChanges(changed.length, invalid)}
+        onSave={() => {
+          if (invalid) perOrder.current?.focus();
+          else setSaved(draft);
+        }}
+        onDiscard={() => setDraft(saved)}
+      />
+    </Stack>
+  );
+}
+
+function FormSaveBarDemo() {
+  return (
+    <Stack gap="large">
+      <div>
+        <EventForm />
+      </div>
+      <TicketRules />
+    </Stack>
   );
 }
 

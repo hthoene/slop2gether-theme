@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, type AriaAttributes } from 'react';
+import { useId, type AriaAttributes, type ReactNode } from 'react';
 
 export type FieldErrors = string | readonly string[] | null;
 
@@ -8,7 +8,7 @@ export function normalizeFieldErrors(error?: FieldErrors) {
   return (typeof error === 'string' ? [error] : (error ?? [])).filter(Boolean);
 }
 
-export function useFieldMessages(props: AriaAttributes, hint?: string, error?: FieldErrors) {
+export function useFieldMessages(props: AriaAttributes, hint?: ReactNode, error?: FieldErrors) {
   const baseId = useId();
   const errors = normalizeFieldErrors(error);
   const hintId = hint ? `${baseId}-hint` : undefined;
@@ -21,7 +21,7 @@ export function useFieldMessages(props: AriaAttributes, hint?: string, error?: F
       'aria-describedby': descriptions.join(' ') || undefined,
       'aria-invalid': errorId ? true : props['aria-invalid'],
     },
-    hint: hint && (
+    hint: hintId && (
       <div className="s2g-form-field-hint" id={hintId}>
         <bdi>{hint}</bdi>
       </div>

@@ -42,6 +42,33 @@ Append the reason to the status, give the reason a unique ID and reference it wi
 `aria-describedby` on the disabled Save button. Guard the submit handler with the same
 condition so Enter and programmatic submissions cannot save the draft.
 
+To say more about the changes, such as “3 changes in Shop, 1 needs your decision”, add
+`<span class="s2g-form-save-note">` as the last element of the text in the status:
+
+```html
+<div data-s2g-theme="daylight">
+  <div class="s2g-form-save-bar" data-state="unsaved">
+    <span role="status">
+      <span>
+        Unsaved changes
+        <span class="s2g-form-save-note">3 changes in Shop, 1 needs your decision</span>
+      </span>
+    </span>
+    <div>
+      <button class="s2g-button" type="button">Discard</button>
+      <button class="s2g-button" type="button" data-variant="primary">Save</button>
+    </div>
+  </div>
+</div>
+```
+
+The status announces the note with the state, so change it only when the facts change, not on every
+key. Keep the note in place and empty while there is nothing to say. Its line then stays free and
+the buttons don't move when it appears.
+
+On a page without a form, use `type="button"` for Save, as above, and save in its click handler.
+Check the values there, since the browser doesn't validate them, and focus the first invalid field.
+
 Only replace the snapshot on success. Discard restores that snapshot, including earlier
 successful edits. It never submits the form. Keep both values above views that unmount.
 
@@ -68,6 +95,20 @@ import { FormSaveBar } from '@slop2gether/react/form-save-bar';
 For a separate bar, pass the target form's unique ID as `form`. Only the Save button receives
 this attribute, so the browser validates the linked form before calling its submit handler.
 Omit `form` when the bar is inside the form. Other native attributes and the ref target the bar.
+
+Without a form, pass `onSave`. Save then calls it instead of submitting, even if the bar sits inside
+a form, and `form` has no effect. It isn't called while Save is disabled, loading or locked. Use it
+to save directly or to open a summary first. Pass `note` for a remark below the state. An empty
+string keeps its line free, while `undefined` and `null` leave it out.
+
+```tsx
+<FormSaveBar
+  dirty={changes > 0}
+  note={changes ? `${changes} changes in Shop, ${conflicts} need your decision` : ''}
+  onSave={() => setSummaryOpen(true)}
+  onDiscard={() => setDraft(saved)}
+/>
+```
 
 Pass a localized `saveDisabledReason` to block Save in the unsaved and error states.
 The reason appears alongside the current message. Clear it to allow saving the same draft.

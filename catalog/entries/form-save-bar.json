@@ -1,6 +1,6 @@
 {
   "name": "FormSaveBar",
-  "useWhen": "Show unsaved changes, lock Save and Discard together or explain why only Save is unavailable.",
+  "useWhen": "Show unsaved changes, lock Save and Discard together or explain why only Save is unavailable. Add a note such as the number of changes. Works with or without a form.",
   "selector": ".s2g-form-save-bar",
   "spec": "form-save-bar.md"
 }

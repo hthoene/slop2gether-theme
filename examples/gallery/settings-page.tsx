@@ -42,7 +42,11 @@ const digestOptions: Record<string, string> = { daily: 'Daily', weekly: 'Weekly'
 function Profile({ draft, edit }: SectionProps) {
   return (
     <Stack>
-      <SettingRow label={labels.displayName} description="Shown next to your comments.">
+      <SettingRow
+        label={labels.displayName}
+        description="Shown next to your comments."
+        error={draft.displayName.trim() ? '' : 'Enter a display name.'}
+      >
         <TextField
           name="displayName"
           value={draft.displayName}
@@ -194,6 +198,10 @@ export function SettingsPage() {
   const alertChanges = changedFields('digest', 'mentions', 'replies');
   const fields = [...profileChanges, ...alertChanges];
   const changes = fields.length;
+  const changedSections = [
+    profileChanges.length && `${profileChanges.length} in Profile`,
+    alertChanges.length && `${alertChanges.length} in Alerts`,
+  ].filter(Boolean);
 
   function changedFields(...fields: (keyof Settings)[]) {
     return fields.filter((key) => draft[key] !== saved[key]);
@@ -219,6 +227,10 @@ export function SettingsPage() {
       onSubmit={(event) => {
         event.preventDefault();
         if (!changes) return;
+        if (!draft.displayName.trim()) {
+          focusField('displayName');
+          return;
+        }
         if (document.activeElement instanceof HTMLButtonElement) focusSection();
         setDiscarded(null);
         setSaved(draft);
@@ -257,6 +269,7 @@ export function SettingsPage() {
           dirty={changes > 0}
           savedLabel={discarded ? 'Changes discarded' : undefined}
           unsavedLabel={changes === 1 ? '1 unsaved change' : `${changes} unsaved changes`}
+          note={changedSections.join(', ')}
           saveLabel="Save all"
           discardLabel="Discard all"
           onDiscard={() => {
