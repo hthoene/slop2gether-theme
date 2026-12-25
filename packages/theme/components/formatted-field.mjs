@@ -35,8 +35,8 @@ export function getFieldText(input) {
 
 /** Writes like typing does, so React and other listeners notice the change. */
 export function replaceFieldValue(input, value) {
-  const text = fields.get(input)?.format.show(value) ?? value;
-  input.setRangeText(text, 0, getFieldText(input).length, 'end');
+  const { length } = getFieldText(input);
+  input.setRangeText(fields.get(input)?.present(value) ?? value, 0, length, 'end');
 }
 
 function submitPlainValue(input, format, { formData }) {
@@ -49,7 +49,46 @@ function submitPlainValue(input, format, { formData }) {
   for (const entry of entries) formData.append(name, entry);
 }
 
-export function connectFieldFormat(input, format) {
+/** Counts the characters before a position that remain once the separators are gone. */
+function skipSeparators(text, position, plain) {
+  let kept = 0;
+  for (let index = 0; index < position; index++) if (text[index] === plain[kept]) kept++;
+  return kept;
+}
+
+/**
+ * Calls `begin` when editing starts and `end` on blur. A press places the caret by what is visible,
+ * so the text must not change before the release.
+ */
+function watchEditing(input, begin, end) {
+  const { ownerDocument: page } = input;
+  let pressed = false;
+  let watching = true;
+  const start = () => {
+    pressed = false;
+    if (input.matches(':focus')) begin();
+  };
+  const press = () => {
+    pressed = !input.matches(':focus');
+    page.addEventListener('mouseup', start, { capture: true, once: true });
+  };
+  // Browsers set the selection for focus() and select() only after this event.
+  const focus = () =>
+    page.defaultView.queueMicrotask(() => {
+      if (watching && !pressed && input.matches(':focus')) begin(true);
+    });
+  const listeners = { mousedown: press, focus, contextmenu: start, keydown: start, blur: end };
+  for (const [type, listener] of Object.entries(listeners)) input.addEventListener(type, listener);
+  return () => {
+    watching = false;
+    page.removeEventListener('mouseup', start, true);
+    for (const [type, listener] of Object.entries(listeners)) {
+      input.removeEventListener(type, listener);
+    }
+  };
+}
+
+export function connectFieldFormat(input, format, typed = false) {
   fields.get(input)?.disconnect();
   const view = input.ownerDocument.defaultView;
   const native = Object.getOwnPropertyDescriptor(view.HTMLInputElement.prototype, 'value');
@@ -58,31 +97,69 @@ export function connectFieldFormat(input, format) {
   const below = tracked ?? native;
   const { form } = input;
   const read = () => native.get.call(input);
-  // Attributes and scripts provide plain values. Only typed text is read in the shown format.
-  let typed = false;
+  // Attributes and scripts provide plain values. `typed` marks text to read in the shown format,
+  // which includes separators: 1.234 is a thousand in German and little more than one as a value.
+  let editing = !format.group || input.matches(':focus');
+  let caret;
 
   function getValue() {
     const text = read();
     if (!text || (!typed && format.isExact(text))) return text;
     return format.read(text) ?? format.draft?.(text) ?? text;
   }
+  function present(value) {
+    const plain = format.show(value);
+    const text = editing ? plain : format.group(value);
+    typed = text !== plain;
+    caret = undefined;
+    return text;
+  }
   function setValue(value) {
     const text = String(value ?? '');
-    typed = false;
     below.set.call(input, text);
-    native.set.call(input, format.show(text));
+    native.set.call(input, present(text));
   }
   const edit = () => {
     typed = true;
   };
   const tidyText = () => {
     const text = read();
-    const shown = format.show(getValue());
-    if (text && shown && text !== shown) native.set.call(input, shown);
+    const value = getValue();
+    const shown = editing ? format.show(value) : format.group(value);
+    if (!text || !shown || text === shown) return;
+    native.set.call(input, shown);
+    typed ||= !editing;
   };
-  const reset = () => {
+  function begin(focused) {
+    if (editing) return;
+    const text = read();
+    const { selectionStart, selectionEnd, selectionDirection } = input;
+    editing = true;
+    tidyText();
+    const plain = read();
+    if (text === plain) return;
+    // Regrouping on blur moved the caret. Return to where it was unless Tab selected everything.
+    const kept = focused && selectionStart === selectionEnd ? caret : undefined;
+    const [start, end] =
+      kept ?? [selectionStart, selectionEnd].map((at) => skipSeparators(text, at, plain));
+    input.setSelectionRange(start, end, selectionDirection);
+  }
+  function end() {
+    if (!editing) return;
+    editing = false;
+    caret = [input.selectionStart, input.selectionEnd];
+    tidyText();
+  }
+  const reset = (event) => {
+    const before = typed;
+    // Without separators, the text means the same whether or not the reset goes ahead.
+    const value = getValue();
+    if (format.group && format.isExact(value)) native.set.call(input, format.show(value));
     typed = false;
-    view.setTimeout(tidyText);
+    view.setTimeout(() => {
+      if (event.defaultPrevented) typed = before;
+      tidyText();
+    });
   };
   const submit = (event) => submitPlainValue(input, format, event);
 
@@ -93,9 +170,10 @@ export function connectFieldFormat(input, format) {
     get: getValue,
     set: setValue,
   });
-  native.set.call(input, format.show(plain));
+  native.set.call(input, present(plain));
   input.addEventListener('input', edit, true);
-  input.addEventListener('blur', tidyText);
+  if (!format.group) input.addEventListener('blur', tidyText);
+  const unwatch = format.group && watchEditing(input, begin, end);
   form?.addEventListener('reset', reset);
   form?.addEventListener('formdata', submit);
 
@@ -107,11 +185,12 @@ export function connectFieldFormat(input, format) {
     native.set.call(input, format.isExact(value) ? value : text);
     input.removeEventListener('input', edit, true);
     input.removeEventListener('blur', tidyText);
+    unwatch?.();
     form?.removeEventListener('reset', reset);
     form?.removeEventListener('formdata', submit);
     fields.delete(input);
   }
-  fields.set(input, { format, read, disconnect });
+  fields.set(input, { format, read, present, disconnect });
   return disconnect;
 }
 

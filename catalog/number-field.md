@@ -67,6 +67,17 @@ Load the base, `components/number-field.css` (includes AffixField, TextField and
   Thousands separators are accepted in the right place, so `1.750` is 1750 in German. `1.75` is not
   a German number and stays as typed with an error. As in a native number input, `value` is then
   empty. Without a language, the native input stays in place.
+- **Thousands separators** — Off by default. For large values, set
+  `data-s2g-number-format="grouped"` on the input or an element around it in HTML, or `grouping` in
+  React. German then shows `1.250.000`, US English `1,250,000`. Focus removes the separators and
+  leaves the caret at the same digit. Leaving the field puts them back. Values and submitted
+  data stay plain, such as `1250000`. This needs a language, as described above. Some languages, such as
+  Spanish, separate only from five digits. Leave years and other identifiers ungrouped.
+- **Alignment** — Numbers stand at the end of the field with and without a unit, like a numeric
+  column in [DataTable](data-table.md).
+- **Step buttons** — Leave them out where single steps are of no use, such as for 1 to 50,000,000.
+  Omit the button group in HTML and call `connectNumberField(input)`, or pass `steppers={false}` in
+  React. Up and Down, limits and the height of the field stay the same.
 - **Unit** — Use [AffixField](affix-field.md) for a short, fixed suffix. Include the unit in
   the visible label and hide the repeated suffix from assistive technology. Only the number
   is submitted (here `weight=1.75`). For a unitless count, place the input directly before
@@ -86,6 +97,36 @@ Load the base, `components/number-field.css` (includes AffixField, TextField and
 - **Sizing** — Keep the buttons together so they wrap below the input in narrow spaces.
   Adjust `--s2g-control-height` on FormField to resize all three controls.
 
+A large amount without step buttons and with thousands separators:
+
+```html
+<div data-s2g-theme="daylight" lang="en-US">
+  <div class="s2g-form-field">
+    <label for="declared">Declared value (€)</label>
+    <div class="s2g-number-field">
+      <div class="s2g-affix-field">
+        <input
+          class="s2g-text-field"
+          id="declared"
+          name="declared"
+          type="number"
+          min="0"
+          max="50000000"
+          value="1250000"
+          data-s2g-number-format="grouped"
+        />
+        <span aria-hidden="true">€</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+  import { connectNumberField } from '@slop2gether/theme/components/number-field.mjs';
+
+  const disconnect = connectNumberField(document.getElementById('declared'));
+</script>
+```
+
 ## React
 
 ```tsx
@@ -103,6 +144,30 @@ export function Weight() {
         step={0.25}
         decreaseLabel="Decrease weight"
         increaseLabel="Increase weight"
+      />
+    </FormField>
+  );
+}
+```
+
+For a large amount, leave out the buttons and separate thousands. Take the language from
+`LanguageProvider` or `lang`:
+
+```tsx
+import { FormField, NumberField } from '@slop2gether/react';
+
+export function DeclaredValue() {
+  return (
+    <FormField label="Declared value (€)" hint="Up to 50,000,000 €">
+      <NumberField
+        name="value"
+        lang="en-US"
+        unit="€"
+        grouping
+        steppers={false}
+        defaultValue={1250000}
+        min={0}
+        max={50000000}
       />
     </FormField>
   );

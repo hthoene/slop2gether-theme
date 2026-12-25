@@ -13,10 +13,11 @@ export function connectNumberFormat(
   input: HTMLInputElement,
   format?: FieldFormat,
   message?: (example: string) => string,
+  typed?: boolean,
 ): { validate: () => void; disconnect: () => void };
 export function connectNumberField(
   input: HTMLInputElement,
-  decrease: HTMLButtonElement,
-  increase: HTMLButtonElement,
+  decrease?: HTMLButtonElement | null,
+  increase?: HTMLButtonElement | null,
 ): () => void;
 export function updateNumberField(input: HTMLInputElement): void;

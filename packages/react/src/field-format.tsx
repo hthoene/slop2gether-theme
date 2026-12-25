@@ -52,11 +52,23 @@ export function useNumberFormat(input: InputRef, enabled: boolean, props: InputP
   const { invalidFormat } = useTexts('NumberField', numberFieldTexts);
   const message = useRef(invalidFormat);
   const validate = useRef<() => void>(undefined);
-  const format = enabled && locale ? getFieldFormat('number', { locale }) : undefined;
+  const notation = (props as Record<string, unknown>)['data-s2g-number-format'];
+  const format =
+    enabled && locale
+      ? getFieldFormat('number', { locale, format: notation as string | undefined })
+      : undefined;
+  const mounted = useRef(false);
   useClientLayoutEffect(() => {
+    const field = input.current!;
+    // Before hydration, only the visitor or a reload can have changed the text from the server.
+    const typed = !mounted.current && field.value !== field.defaultValue;
+    mounted.current = true;
     if (!format) return;
-    const connection = connectNumberFormat(input.current!, format, (example) =>
-      message.current(example),
+    const connection = connectNumberFormat(
+      field,
+      format,
+      (example) => message.current(example),
+      typed,
     );
     validate.current = connection.validate;
     return () => {

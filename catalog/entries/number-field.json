@@ -1,7 +1,7 @@
 {
   "name": "NumberField",
-  "aliases": ["number input", "spinbutton", "numeric stepper"],
-  "useWhen": "Type a quantity or measurement with an optional fixed unit, or adjust it in whole or fractional steps within limits. Locked fields stay focusable and submit their value. Decimal commas or points follow the language of the page.",
+  "aliases": ["number input", "spinbutton", "numeric stepper", "thousands separator", "amount"],
+  "useWhen": "Type a quantity or measurement with an optional fixed unit, or adjust it in whole or fractional steps within limits. Locked fields stay focusable and submit their value. Decimal commas or points follow the language of the page. Leave out the step buttons and show thousands separators for large values.",
   "selector": ".s2g-number-field",
   "spec": "number-field.md"
 }
