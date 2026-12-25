@@ -3,7 +3,7 @@ import { classes, type ControlProps } from './control.js';
 import { SideNavigation, type SideNavigationProps } from './side-navigation.js';
 
 export type AppShellProps = ControlProps<'div'> & {
-  /** Product name, search and global controls in one wrapping row. */
+  /** Product name, search and global controls in one wrapping row. Holds the menu button too. */
   header?: ReactNode;
   /** Props of the SideNavigation beside the view. */
   navigation?: Omit<SideNavigationProps, 'children'>;
@@ -32,7 +32,13 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
       className={classes('s2g-app-shell', className)}
       data-fill={fill || undefined}
     >
-      {header != null && <header className="s2g-app-shell-header">{header}</header>}
+      {header != null && (
+        <header className="s2g-app-shell-header">
+          {/* SideNavigation fills this slot with its menu button while it is collapsed. */}
+          {navigation && <div className="s2g-app-shell-menu" />}
+          {header}
+        </header>
+      )}
       {navigation ? (
         <SideNavigation collapseBelow={720} {...navigation}>
           {main}

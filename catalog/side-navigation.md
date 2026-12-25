@@ -63,7 +63,8 @@ import { Disclosure, SidebarItem, SideNavigation, Textarea } from '@slop2gether/
 - **Menu button** — Pass a boolean `dirty` to reserve space for a dot on the compact button.
   Set it to true when any destination has unsaved edits, including those in closed groups.
   Use `unsavedLabel` to translate “Unsaved changes” or describe the number of drafts.
-  Clear `dirty` after the last draft is saved or reverted.
+  Clear `dirty` after the last draft is saved or reverted. In an [AppShell](app-shell.md) with a
+  header, the button moves into the header and shows only its icon.
 
 ## HTML
 
