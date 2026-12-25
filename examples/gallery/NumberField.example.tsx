@@ -6,6 +6,8 @@ function NumberFieldDemo() {
   const [locked, setLocked] = useState(false);
   const [countInvalid, setCountInvalid] = useState(false);
   const [weightError, setWeightError] = useState('');
+  const [valueError, setValueError] = useState('');
+  const [sentError, setSentError] = useState('');
   const [lang, setLang] = useState('en-US');
   const { format } = new Intl.NumberFormat(lang);
 
@@ -16,8 +18,8 @@ function NumberFieldDemo() {
         value={lang}
         onValueChange={setLang}
         items={[
-          { value: 'en-US', label: `English · ${new Intl.NumberFormat('en-US').format(1.75)}` },
-          { value: 'de', label: `Deutsch · ${new Intl.NumberFormat('de').format(1.75)}` },
+          { value: 'en-US', label: `English · ${new Intl.NumberFormat('en-US').format(1234.5)}` },
+          { value: 'de', label: `Deutsch · ${new Intl.NumberFormat('de').format(1234.5)}` },
         ]}
       />
       <FormField
@@ -54,6 +56,37 @@ function NumberFieldDemo() {
           decreaseLabel="Decrease weight"
           increaseLabel="Increase weight"
           onChange={(event) => setWeightError(event.currentTarget.validationMessage)}
+        />
+      </FormField>
+      <FormField
+        label="Declared value per parcel (€)"
+        hint={`Up to ${format(50000000)} €. Separators disappear while you type.`}
+        error={valueError}
+      >
+        <NumberField
+          aria-disabled={locked}
+          name="value"
+          lang={lang}
+          unit="€"
+          grouping
+          steppers={false}
+          min={0}
+          max={50000000}
+          step={0.01}
+          defaultValue={1250000}
+          onChange={(event) => setValueError(event.currentTarget.validationMessage)}
+        />
+      </FormField>
+      <FormField label="Parcels sent this year" hint="All depots together." error={sentError}>
+        <NumberField
+          aria-disabled={locked}
+          name="sent"
+          lang={lang}
+          grouping
+          steppers={false}
+          min={0}
+          defaultValue={48300}
+          onChange={(event) => setSentError(event.currentTarget.validationMessage)}
         />
       </FormField>
       <label className="row">

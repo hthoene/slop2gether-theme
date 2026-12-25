@@ -250,22 +250,30 @@ function timeFormat({ locale, format }) {
   };
 }
 
-function numberFormat({ locale = 'en' }) {
+function numberFormat({ locale = 'en', format }) {
   const { toLocal, toLatin } = digitsOf(locale);
-  const parts = new Intl.NumberFormat(locale).formatToParts(-1234567.5);
+  const grouped = new Intl.NumberFormat(locale);
+  const parts = grouped.formatToParts(-1234567.5);
   const decimal = find(parts, 'decimal');
   const plain = (text) => tidy(toLatin(text)).replace(/['’]/g, '’').replace(/[−–]/g, '-');
-  const group = escape(plain(find(parts, 'group')) || ' ');
-  const whole = `\\d{1,3}(?:${group}\\d{2,3})*${group}\\d{3}|\\d+`;
+  const separator = escape(plain(find(parts, 'group')) || ' ');
+  const [, second] = parts.filter(({ type }) => type === 'integer');
+  const middle = second?.value.length === 2 ? '2,3' : '3';
+  const whole = `\\d{1,3}(?:${separator}\\d{${middle}})*${separator}\\d{3}|\\d+`;
   const typed = new RegExp(`^([-+]?)(${whole}|)(?:${escape(decimal)}(\\d*))?$`);
 
   function show(value) {
     return exactNumber.test(value) ? toLocal(value.replace('.', decimal)) : value;
   }
+  function group(value) {
+    const [, sign, integer, fraction] = /^(-?)([1-9]\d*)((?:\.\d+)?)$/.exec(value) ?? [];
+    return integer ? sign + grouped.format(BigInt(integer)) + show(fraction) : show(value);
+  }
 
   return {
     example: show('1234.5'),
     show,
+    group: format === 'grouped' ? group : undefined,
     read(text) {
       const [, sign, integer, fraction] = typed.exec(plain(text)) ?? [];
       if (!integer && !fraction) return;

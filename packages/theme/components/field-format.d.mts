@@ -4,7 +4,7 @@ export type FieldKind = 'date' | 'time' | 'number';
 export type FieldFormatOptions = {
   /** BCP 47 tag, such as `de` or `en-US`. */
   locale?: string;
-  /** Dates such as `DD/MM/YYYY`, times as `12` or `24` hours. */
+  /** Dates such as `DD/MM/YYYY`, times as `12` or `24` hours, numbers as `grouped`. */
   format?: string;
 };
 
@@ -15,6 +15,8 @@ export type FieldFormat = {
   placeholder?: string;
   example: string;
   show: (value: string) => string;
+  /** With thousands separators, for a number that is not being edited. */
+  group?: (value: string) => string;
   read: (text: string) => string | undefined;
   direction?: 'ltr' | 'rtl';
 };

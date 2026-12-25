@@ -49,9 +49,14 @@ export function numberKeyboard({ min, step }) {
  * Browsers read `type="number"` in their own language. Typing 1,75 into a German page can end up
  * as 175, so a text input takes over once the language is known.
  */
-export function connectNumberFormat(input, format = findFieldFormat('number', input), message) {
+export function connectNumberFormat(
+  input,
+  format = findFieldFormat('number', input),
+  message,
+  typed,
+) {
   if (input.type === 'number') input.type = 'text';
-  const disconnect = connectFieldFormat(input, format);
+  const disconnect = connectFieldFormat(input, format, typed);
   Object.defineProperty(input, 'valueAsNumber', {
     configurable: true,
     get: () => (input.value === '' ? NaN : Number(input.value)),
@@ -68,7 +73,8 @@ export function connectNumberFormat(input, format = findFieldFormat('number', in
     );
     if (value) input.setAttribute('aria-valuenow', value);
     else input.removeAttribute('aria-valuenow');
-    input.setAttribute('aria-valuetext', getFieldText(input));
+    const text = value && format.group ? format.group(value) : getFieldText(input);
+    input.setAttribute('aria-valuetext', text);
   }
   function step(event) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -100,13 +106,17 @@ export function connectNumberFormat(input, format = findFieldFormat('number', in
   };
 }
 
-/** Connects both step buttons. Inside an element with `lang`, numbers follow that language. */
+/**
+ * Connects the step buttons, if there are any. Inside an element with `lang`, numbers follow that
+ * language and `data-s2g-number-format="grouped"` adds thousands separators.
+ */
 export function connectNumberField(input, decrease, increase) {
   const language = input.closest('[lang]:not([lang=""])');
   const connection = language && connectNumberFormat(input);
   if (connection && !input.inputMode) input.inputMode = numberKeyboard(input) ?? '';
 
   function sync() {
+    if (!decrease || !increase) return;
     decrease.disabled = increase.disabled = input.readOnly || input.disabled;
     decrease.ariaDisabled = String(!canStepNumber(input, 'stepDown'));
     increase.ariaDisabled = String(!canStepNumber(input, 'stepUp'));
@@ -114,8 +124,8 @@ export function connectNumberField(input, decrease, increase) {
   const reset = () => input.ownerDocument.defaultView.setTimeout(sync);
   const { form } = input;
   if (connection) input.setAttribute('role', 'spinbutton');
-  decrease.onclick = () => stepNumber(input, 'stepDown');
-  increase.onclick = () => stepNumber(input, 'stepUp');
+  if (decrease) decrease.onclick = () => stepNumber(input, 'stepDown');
+  if (increase) increase.onclick = () => stepNumber(input, 'stepUp');
   input.addEventListener('input', sync);
   form?.addEventListener('reset', reset);
   updates.set(input, () => {
@@ -126,7 +136,8 @@ export function connectNumberField(input, decrease, increase) {
   return () => {
     input.removeEventListener('input', sync);
     form?.removeEventListener('reset', reset);
-    decrease.onclick = increase.onclick = null;
+    if (decrease) decrease.onclick = null;
+    if (increase) increase.onclick = null;
     updates.delete(input);
     if (!connection) return;
     connection.disconnect();

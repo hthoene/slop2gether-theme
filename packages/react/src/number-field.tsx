@@ -34,6 +34,10 @@ export type NumberFieldProps = Omit<
   value?: string | number;
   defaultValue?: string | number;
   unit?: string;
+  /** Set to `false` to leave out the plus and minus buttons. */
+  steppers?: boolean;
+  /** Shows thousands separators in the language of the page while the field is not focused. */
+  grouping?: boolean;
   decreaseLabel?: string;
   increaseLabel?: string;
 };
@@ -67,7 +71,7 @@ function useNumberInput({ value, defaultValue, form, min, max, step }: NumberFie
 }
 
 export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
-  { unit, decreaseLabel, increaseLabel, ...props },
+  { unit, steppers = true, grouping, decreaseLabel, increaseLabel, ...props },
   ref,
 ) {
   const texts = useTexts('NumberField', numberFieldTexts, { decreaseLabel, increaseLabel });
@@ -79,31 +83,40 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
 
   return (
     <div className="s2g-number-field">
-      <AffixField {...props} ref={input} type="number" readOnly={readOnly} suffixText={unit} />
-      <div>
-        <Button
-          aria-label={texts.decreaseLabel}
-          aria-controls={props.id}
-          disabled={locked}
-          aria-disabled={decreaseBlocked || undefined}
-          onClick={() => !decreaseBlocked && stepNumber(input.current!, 'stepDown')}
-        >
-          <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor">
-            <path d="M3 8h10" strokeWidth="1.75" strokeLinecap="round" />
-          </svg>
-        </Button>
-        <Button
-          aria-label={texts.increaseLabel}
-          aria-controls={props.id}
-          disabled={locked}
-          aria-disabled={increaseBlocked || undefined}
-          onClick={() => !increaseBlocked && stepNumber(input.current!, 'stepUp')}
-        >
-          <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor">
-            <path d="M3 8h10M8 3v10" strokeWidth="1.75" strokeLinecap="round" />
-          </svg>
-        </Button>
-      </div>
+      <AffixField
+        data-s2g-number-format={grouping ? 'grouped' : undefined}
+        {...props}
+        ref={input}
+        type="number"
+        readOnly={readOnly}
+        suffixText={unit}
+      />
+      {steppers && (
+        <div>
+          <Button
+            aria-label={texts.decreaseLabel}
+            aria-controls={props.id}
+            disabled={locked}
+            aria-disabled={decreaseBlocked || undefined}
+            onClick={() => !decreaseBlocked && stepNumber(input.current!, 'stepDown')}
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor">
+              <path d="M3 8h10" strokeWidth="1.75" strokeLinecap="round" />
+            </svg>
+          </Button>
+          <Button
+            aria-label={texts.increaseLabel}
+            aria-controls={props.id}
+            disabled={locked}
+            aria-disabled={increaseBlocked || undefined}
+            onClick={() => !increaseBlocked && stepNumber(input.current!, 'stepUp')}
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" stroke="currentColor">
+              <path d="M3 8h10M8 3v10" strokeWidth="1.75" strokeLinecap="round" />
+            </svg>
+          </Button>
+        </div>
+      )}
     </div>
   );
 });
