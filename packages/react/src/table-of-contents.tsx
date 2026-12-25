@@ -1,6 +1,13 @@
 'use client';
 
-import { forwardRef, useEffect, useImperativeHandle, useRef, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+} from 'react';
 import { connectTableOfContents } from '@slop2gether/theme/components/table-of-contents.mjs';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
@@ -19,18 +26,30 @@ export type TableOfContentsItem = TableOfContentsLink & {
 export type TableOfContentsProps = ControlProps<'div'> & {
   label?: string;
   items: readonly TableOfContentsItem[];
+  /** Runs before a plain press changes the address. Cancel the event to keep the address. */
+  onNavigate?: (href: string, event: MouseEvent) => void;
   children: ReactNode;
 };
 
 export const TableOfContents = forwardRef<HTMLDivElement, TableOfContentsProps>(
-  function TableOfContents({ label, items, children, className, ...props }, ref) {
+  function TableOfContents({ label, items, onNavigate, children, className, ...props }, ref) {
     const texts = useTexts('TableOfContents', tableOfContentsTexts, { label });
     const root = useRef<HTMLDivElement>(null);
     useImperativeHandle(ref, () => root.current!, []);
     const targets = items
       .flatMap(({ href, items: nested = [] }) => [href, ...nested.map((item) => item.href)])
       .join(' ');
-    useEffect(() => connectTableOfContents(root.current!), [targets]);
+    const navigate = useRef(onNavigate);
+    useLayoutEffect(() => {
+      navigate.current = onNavigate;
+    }, [onNavigate]);
+    useEffect(
+      () =>
+        connectTableOfContents(root.current!, {
+          onNavigate: (href, event) => navigate.current?.(href, event),
+        }),
+      [targets],
+    );
 
     return (
       <div {...props} ref={root} className={classes('s2g-table-of-contents', className)}>

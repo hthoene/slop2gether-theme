@@ -32,7 +32,8 @@ Use [Tabs](tabs.md) when only one view should be visible at a time.
   with JavaScript. This also covers Enter and Space. Leave the summary focusable.
 - Omit `open` to start collapsed. Leave `name` unset for independent sections. Keep content
   mounted so drafts survive. Collapsed fields still participate in submission and validation.
-- Set `data-dirty="false"` on an editable summary to reserve space for a dot. While edits
+- Set `data-dirty="false"` on an editable summary to reserve space for a dot after the title.
+  The title starts at the same edge with and without it. While edits
   are unsaved, switch to `"true"` and include a localized message in `aria-description`.
   Clear the dot and its message after a successful save or when edits are reverted.
 - For invalid fields, put a circled exclamation mark in the summary as shown above. Describe
