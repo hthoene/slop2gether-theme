@@ -357,7 +357,8 @@ name that identifies its scope or matches the visible row label.
 In React, pass the same `selectedIds` and optional `disabledIds` sets to every
 `TableSelectionCell`, including the header. Omit `disabledIds` to allow every row.
 Pass all current page IDs to the header and each row's stable key to its cell.
-`onSelectionChange` receives a new set.
+`onSelectionChange` receives a new set. The ref, class and native attributes target the cell. The
+header cell has `scope="col"` unless you pass another `scope`.
 
 ```tsx
 import { useState } from 'react';
@@ -521,7 +522,9 @@ Keep selection and other actions outside the button.
 In React, render one `ExpandableTableRow` per record. Use text or non-interactive inline content
 such as [Highlight](highlight.md) for the button's `label`. Pass an optional `TableSelectionCell` as
 `selectionCell` and the cells after the row label as children. The component links both rows
-and calls `onExpansionChange` with a new set. Native row attributes apply to the main row.
+and calls `onExpansionChange` with a new set. Native row attributes apply to the main row. Pass
+`headingProps` for the cell with the button, and `detailsRowProps` and `detailsCellProps` for the
+row and cell below it, for example to give each an explicit `role` when CSS changes its `display`.
 
 Set `aria-disabled` to `true` or `"true"` on `ExpandableTableRow` to lock its details button.
 The button stays focusable. Clicks, taps, Enter and Space leave the details open or closed

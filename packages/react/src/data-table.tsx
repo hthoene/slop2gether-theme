@@ -7,7 +7,10 @@ import {
   useRef,
   type AriaAttributes,
   type ComponentPropsWithoutRef,
+  type ForwardedRef,
+  type ReactElement,
   type ReactNode,
+  type RefAttributes,
 } from 'react';
 import {
   connectColumnResize,
@@ -211,21 +214,30 @@ export const SortableHeader = forwardRef<HTMLTableCellElement, SortableHeaderPro
   },
 );
 
-export type TableSelectionCellProps<Id extends string | number> = {
+export type TableSelectionCellProps<Id extends string | number> = Omit<
+  ControlProps<'td'>,
+  'children'
+> & {
   label: string;
   selectedIds: ReadonlySet<Id>;
   disabledIds?: ReadonlySet<Id>;
   onSelectionChange: (selection: Set<Id>) => void;
 } & ({ visibleIds: readonly Id[]; rowId?: never } | { rowId: Id; visibleIds?: never });
 
-export function TableSelectionCell<Id extends string | number>({
-  label,
-  selectedIds,
-  disabledIds,
-  onSelectionChange,
-  visibleIds,
-  rowId,
-}: TableSelectionCellProps<Id>) {
+function SelectionCell<Id extends string | number>(
+  {
+    label,
+    selectedIds,
+    disabledIds,
+    onSelectionChange,
+    visibleIds,
+    rowId,
+    className,
+    scope = visibleIds ? 'col' : undefined,
+    ...props
+  }: TableSelectionCellProps<Id>,
+  ref: ForwardedRef<HTMLTableCellElement>,
+) {
   const visible = visibleIds !== undefined ? visibleIds : [rowId];
   const ids = visibleIds && disabledIds ? visible.filter((id) => !disabledIds.has(id)) : visible;
   const disabled = !ids.length || (rowId !== undefined && disabledIds?.has(rowId));
@@ -243,7 +255,7 @@ export function TableSelectionCell<Id extends string | number>({
   }
 
   return (
-    <Cell className="s2g-table-selection" scope={visibleIds ? 'col' : undefined}>
+    <Cell {...props} className={classes('s2g-table-selection', className)} scope={scope} ref={ref}>
       <label>
         <Checkbox
           aria-label={label}
@@ -257,6 +269,11 @@ export function TableSelectionCell<Id extends string | number>({
   );
 }
 
+// forwardRef drops the type parameter that ties the IDs of the props together.
+export const TableSelectionCell = forwardRef(SelectionCell) as <Id extends string | number>(
+  props: TableSelectionCellProps<Id> & RefAttributes<HTMLTableCellElement>,
+) => ReactElement | null;
+
 export type ExpandableTableRowProps<Id extends string | number> = Omit<
   ControlProps<'tr'>,
   'children'
@@ -267,6 +284,9 @@ export type ExpandableTableRowProps<Id extends string | number> = Omit<
   onExpansionChange: (expanded: Set<Id>) => void;
   colSpan: number;
   details: ReactNode;
+  headingProps?: Omit<ControlProps<'th'>, 'children'>;
+  detailsRowProps?: Omit<ControlProps<'tr'>, 'children' | 'hidden'>;
+  detailsCellProps?: Omit<ControlProps<'td'>, 'children' | 'colSpan'>;
   selectionCell?: ReactNode;
   children?: ReactNode;
 };
@@ -278,12 +298,17 @@ export function ExpandableTableRow<Id extends string | number>({
   onExpansionChange,
   colSpan,
   details,
+  headingProps,
+  detailsRowProps,
+  detailsCellProps,
   selectionCell,
   children,
   ...props
 }: ExpandableTableRowProps<Id>) {
-  const headingId = useId();
-  const detailsId = useId();
+  const ownHeadingId = useId();
+  const ownDetailsId = useId();
+  const headingId = headingProps?.id ?? ownHeadingId;
+  const detailsId = detailsRowProps?.id ?? ownDetailsId;
   const expanded = expandedIds.has(rowId);
   const disabled = isAriaDisabled(props);
 
@@ -298,7 +323,12 @@ export function ExpandableTableRow<Id extends string | number>({
     <>
       <tr {...props}>
         {selectionCell}
-        <th className="s2g-table-toggle" scope="row" id={headingId}>
+        <th
+          scope="row"
+          {...headingProps}
+          className={classes('s2g-table-toggle', headingProps?.className)}
+          id={headingId}
+        >
           <button
             type="button"
             aria-expanded={expanded}
@@ -311,8 +341,13 @@ export function ExpandableTableRow<Id extends string | number>({
         </th>
         {children}
       </tr>
-      <tr id={detailsId} hidden={!expanded}>
-        <td className="s2g-table-details" headers={headingId} colSpan={colSpan}>
+      <tr {...detailsRowProps} id={detailsId} hidden={!expanded}>
+        <td
+          headers={headingId}
+          {...detailsCellProps}
+          className={classes('s2g-table-details', detailsCellProps?.className)}
+          colSpan={colSpan}
+        >
           <div>{details}</div>
         </td>
       </tr>
