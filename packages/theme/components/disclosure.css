@@ -19,16 +19,18 @@
     cursor: pointer;
     list-style: none;
 
-    &[data-dirty] {
-      position: relative;
-      padding-inline-start: calc(
-        var(--s2g-disclosure-inset, var(--s2g-space-4)) + var(--s2g-space-4)
-      );
+    /* The title is bare text and stays first. The markers and the arrow follow in this order. */
+    &::before,
+    &::after,
+    & > .s2g-disclosure-error {
+      order: 1;
+    }
 
+    &[data-dirty] {
       &::before {
         content: '';
-        position: absolute;
-        inset-inline-start: var(--s2g-disclosure-inset, var(--s2g-space-4));
+        flex: none;
+        margin-inline: calc(-1 * var(--s2g-space-1)) auto;
         border: var(--s2g-space-1) solid var(--s2g-attention-text);
         border-radius: var(--s2g-radius-pill);
         opacity: 0;

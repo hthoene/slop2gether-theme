@@ -78,6 +78,58 @@ export function Guide() {
 Pass nested links as `items` on an entry. Translate `label` (default “On this page”). The ref,
 class and native attributes target the outer element.
 
+## Keep the address
+
+A followed link puts its `#id` into the address. If your app keeps its route there, pass
+`onNavigate` and cancel the event. The page still scrolls to the section, moves focus to its
+heading and marks the entry. The phone menu closes. Without `preventDefault()` the link works
+as usual.
+
+```tsx
+import { Prose, TableOfContents } from '@slop2gether/react';
+
+export function RoutedGuide({ openSection }: { openSection: (id: string) => void }) {
+  return (
+    <TableOfContents
+      items={[
+        { href: '#soak', label: 'Soak the reeds' },
+        { href: '#weave', label: 'Weave the seat' },
+      ]}
+      onNavigate={(href, event) => {
+        event.preventDefault();
+        openSection(href.slice(1));
+      }}
+    >
+      <Prose>
+        <h1>Reseat a chair</h1>
+        <h2 id="soak">Soak the reeds</h2>
+        <p>Coil one bundle at a time and hold it under the surface.</p>
+        <h2 id="weave">Weave the seat</h2>
+        <p>Start at the front rail and keep the first strand slack.</p>
+      </Prose>
+    </TableOfContents>
+  );
+}
+```
+
+In plain HTML, pass the same function as an option:
+
+```js
+connectTableOfContents(document.querySelector('#guide'), {
+  onNavigate(href, event) {
+    event.preventDefault();
+    history.pushState(null, '', '#/guide/' + href.slice(1));
+  },
+});
+```
+
+- `href` is the link's own value, such as `#weave`. `event` is the browser's click event, also
+  in React.
+- A press with a modifier key or the middle button skips `onNavigate`, so opening a section in a
+  new tab stays native. The new tab gets the plain `#id`.
+- When a page opens at a saved route or someone goes back, call `scrollIntoView()` on the heading
+  in your router. `onNavigate` only covers presses on the links.
+
 ## Behavior
 
 - From 44rem of available width the links stay beside the text while it scrolls. Below that they
