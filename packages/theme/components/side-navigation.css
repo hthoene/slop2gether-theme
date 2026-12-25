@@ -72,6 +72,10 @@
       border: 0;
       background: transparent;
 
+      @container (inline-size < 12rem) {
+        --s2g-disclosure-inset: var(--s2g-space-2);
+      }
+
       & > summary {
         padding-block: var(--s2g-space-1);
         border-radius: var(--s2g-radius-sm);
@@ -100,6 +104,10 @@
     & > nav > strong {
       padding-inline: var(--s2g-space-3);
       margin-block-end: var(--s2g-space-2);
+
+      @container (inline-size < 12rem) {
+        padding-inline: var(--s2g-space-2);
+      }
     }
   }
 
