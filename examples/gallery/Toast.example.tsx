@@ -16,6 +16,7 @@ function ToastDemo() {
     formatGroup: (message, count) => `${message} (${count} notifications)`,
   });
   const [locked, setLocked] = useState(false);
+  const [fixed, setFixed] = useState(false);
   const [preview, setPreview] = useState('Select a file to preview.');
 
   function updateAgenda() {
@@ -54,7 +55,13 @@ function ToastDemo() {
       >
         <Switch checked={locked} onChange={(event) => setLocked(event.currentTarget.checked)} />
       </SettingRow>
-      <Toast {...toastProps} aria-disabled={locked} />
+      <SettingRow
+        label="Keep at the lower edge of the window"
+        description="Messages float there and leave the page in place."
+      >
+        <Switch checked={fixed} onChange={(event) => setFixed(event.currentTarget.checked)} />
+      </SettingRow>
+      <Toast {...toastProps} fixed={fixed} aria-disabled={locked} />
       <Typography variant="caption">{preview}</Typography>
     </div>
   );
