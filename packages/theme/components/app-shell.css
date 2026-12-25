@@ -1,4 +1,6 @@
+@import './icon-button.css';
 @import './side-navigation.css';
+@import './tooltip.css';
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) .s2g-app-shell {
   --_s2g-shell-inset: var(--s2g-app-shell-padding, var(--s2g-space-4));
@@ -117,6 +119,44 @@
       flex: 1 1 0;
       min-block-size: min(var(--s2g-app-shell-fill-min, 20rem), 100%);
       overflow: auto;
+    }
+  }
+
+  & > .s2g-app-shell-header > .s2g-app-shell-menu {
+    display: none;
+
+    &:not([hidden], :empty) {
+      display: flex;
+      flex: none;
+
+      /* The name shares the first row with the button, however long it is. */
+      & + * {
+        max-inline-size: calc(100% - var(--s2g-control-height) - var(--s2g-space-4));
+        margin-inline-end: auto;
+      }
+
+      & ~ :is(.s2g-search-field, .s2g-text-field) {
+        flex-basis: 10rem;
+      }
+    }
+
+    & > .s2g-button {
+      position: relative;
+
+      &[data-dirty]::after {
+        position: absolute;
+        inset-block-start: calc(var(--s2g-space-1) / 2);
+        inset-inline-end: calc(var(--s2g-space-1) / 2);
+      }
+    }
+  }
+
+  & > .s2g-app-shell-header:has(> .s2g-app-shell-menu:not([hidden], :empty)) {
+    justify-content: start;
+
+    & + .s2g-side-navigation > .s2g-side-navigation-panel {
+      padding: 0;
+      border: 0;
     }
   }
 

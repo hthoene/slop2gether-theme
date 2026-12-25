@@ -10,6 +10,7 @@ import {
   SearchField,
   SidebarItem,
   Stack,
+  Textarea,
 } from '@slop2gether/react';
 import type { Example } from './gallery';
 
@@ -27,6 +28,9 @@ function AppShellDemo() {
   const [view, setView] = useState('boats');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState('heron');
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState(notes);
+  const unsaved = boats.some(({ id }) => (notes[id] ?? '') !== (saved[id] ?? ''));
   const boat = boats.find(({ id }) => id === selectedId)!;
   const matches = boats.filter(({ name, work }) =>
     `${name} ${work}`.toLowerCase().includes(query.trim().toLowerCase()),
@@ -65,10 +69,15 @@ function AppShellDemo() {
               setView('boats');
             }}
           />
+          <Button disabled={!unsaved} onClick={() => setSaved(notes)}>
+            Save notes
+          </Button>
         </>
       }
       navigation={{
         label: 'Yard',
+        dirty: unsaved,
+        unsavedLabel: 'Unsaved notes',
         items: (
           <>
             {link('boats', 'Boats', boats.length)}
@@ -117,6 +126,14 @@ function AppShellDemo() {
                   { id: 'due', label: 'Back afloat', value: `${boat.due} March` },
                 ]}
               />
+              <label>
+                Note for the crew
+                <Textarea
+                  rows={2}
+                  value={notes[boat.id] ?? ''}
+                  onChange={(event) => setNotes({ ...notes, [boat.id]: event.target.value })}
+                />
+              </label>
             </Stack>
           </ResizablePanels>
         </>
