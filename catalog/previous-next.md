@@ -5,15 +5,19 @@ people can decide before they leave. Use [Pagination](pagination.md) for numbere
 list and [RelatedReading](related-reading.md) for links chosen by subject.
 
 ```html
-<nav class="s2g-previous-next" aria-label="Walks near the station" data-s2g-theme="daylight">
-  <div>
-    <p>2 of 5 walks</p>
-    <a rel="prev" href="/walks/mill-lane"><span>Previous</span> <strong>Mill Lane loop</strong></a>
-    <a rel="next" href="/walks/old-quarry">
-      <span>Next</span> <strong>Down to the old quarry</strong>
-    </a>
-  </div>
-</nav>
+<div data-s2g-theme="daylight">
+  <nav class="s2g-previous-next" aria-label="Walks near the station">
+    <div>
+      <p>2 of 5 walks</p>
+      <a rel="prev" href="/walks/mill-lane"
+        ><span>Previous</span> <strong>Mill Lane loop</strong></a
+      >
+      <a rel="next" href="/walks/old-quarry">
+        <span>Next</span> <strong>Down to the old quarry</strong>
+      </a>
+    </div>
+  </nav>
+</div>
 ```
 
 Load the base and `components/previous-next.css`.

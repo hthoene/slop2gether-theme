@@ -11,34 +11,35 @@ import { Hero, PageLayout, Section, SiteFooter, SiteHeader } from '@slop2gether/
 
 export function FerryPage() {
   return (
-    <PageLayout
-      data-s2g-theme="daylight"
-      header={
-        <SiteHeader
-          brand={{ href: '/', label: 'Sandholm Ferry' }}
-          navigationLabel="Main"
-          menuLabel="Menu"
-          links={[
-            { href: '/times', label: 'Sailing times' },
-            { href: '/bikes', label: 'Bringing a bike' },
-          ]}
+    <div data-s2g-theme="daylight">
+      <PageLayout
+        header={
+          <SiteHeader
+            brand={{ href: '/', label: 'Sandholm Ferry' }}
+            navigationLabel="Main"
+            menuLabel="Menu"
+            links={[
+              { href: '/times', label: 'Sailing times' },
+              { href: '/bikes', label: 'Bringing a bike' },
+            ]}
+          />
+        }
+        footer={
+          <SiteFooter
+            navigationLabel="Sandholm Ferry"
+            groups={[
+              { heading: 'On the day', links: [{ href: '/pier', children: 'Find the pier' }] },
+            ]}
+          />
+        }
+      >
+        <Hero
+          heading="Eight minutes to the island"
+          description="The first boat leaves Sandholm pier at 06:20."
         />
-      }
-      footer={
-        <SiteFooter
-          navigationLabel="Sandholm Ferry"
-          groups={[
-            { heading: 'On the day', links: [{ href: '/pier', children: 'Find the pier' }] },
-          ]}
-        />
-      }
-    >
-      <Hero
-        heading="Eight minutes to the island"
-        description="The first boat leaves Sandholm pier at 06:20."
-      />
-      <Section heading="Before you board">Pay on the boat, by card or in cash.</Section>
-    </PageLayout>
+        <Section heading="Before you board">Pay on the boat, by card or in cash.</Section>
+      </PageLayout>
+    </div>
   );
 }
 ```
@@ -57,17 +58,19 @@ Load `base.css` and `components/page-layout.css`. Use `header`, `main` and `foot
 children. The header and footer are optional.
 
 ```html
-<div class="s2g-page-layout" data-width="narrow" data-s2g-theme="daylight">
-  <main>
-    <h1 class="s2g-typography" data-variant="title">Report a lost item</h1>
-    <form class="s2g-stack">
-      <div class="s2g-form-field">
-        <label for="item">What did you lose?</label>
-        <input class="s2g-text-field" id="item" name="item" required />
-      </div>
-      <button class="s2g-button" type="submit" data-variant="primary">Send report</button>
-    </form>
-  </main>
+<div data-s2g-theme="daylight">
+  <div class="s2g-page-layout" data-width="narrow">
+    <main>
+      <h1 class="s2g-typography" data-variant="title">Report a lost item</h1>
+      <form class="s2g-stack">
+        <div class="s2g-form-field">
+          <label for="item">What did you lose?</label>
+          <input class="s2g-text-field" id="item" name="item" required />
+        </div>
+        <button class="s2g-button" type="submit" data-variant="primary">Send report</button>
+      </form>
+    </main>
+  </div>
 </div>
 ```
 

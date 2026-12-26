@@ -6,38 +6,42 @@ position. Use [MagazineIndex](magazine-index.md) for a small collection and
 [StoryTeaser](story-teaser.md) for each story.
 
 ```html
-<div class="s2g-front-page" data-s2g-theme="daylight">
-  <div>
-    <div class="s2g-front-page-lead">
-      <article class="s2g-story-teaser" data-rank="lead">
-        <div>
-          <h2><a href="/news/weir">The weir gate has been stuck open since Sunday</a></h2>
-          <p>Two divers found a fence post wedged under it. The mill pond is down to its mud.</p>
-        </div>
-      </article>
-    </div>
-    <div class="s2g-front-page-second">
-      <article class="s2g-story-teaser" data-rank="major">
-        <div>
-          <h2><a href="/news/bakery">The night bakery wants to sell at four in the morning</a></h2>
-        </div>
-      </article>
-    </div>
-    <div class="s2g-front-page-more">
-      <article class="s2g-story-teaser" style="--s2g-front-page-share: 2">
-        <div>
-          <h2><a href="/news/choir">A choir of eleven looks for a twelfth voice</a></h2>
-          <p>The bass moved to the coast. The concert is in nine days.</p>
-        </div>
-      </article>
-      <section>
-        <h2>In brief</h2>
-        <article class="s2g-story-teaser" data-rank="brief">
+<div data-s2g-theme="daylight">
+  <div class="s2g-front-page">
+    <div>
+      <div class="s2g-front-page-lead">
+        <article class="s2g-story-teaser" data-rank="lead">
           <div>
-            <h3><a href="/news/ladder">Ladder found on the bypass, owner sought</a></h3>
+            <h2><a href="/news/weir">The weir gate has been stuck open since Sunday</a></h2>
+            <p>Two divers found a fence post wedged under it. The mill pond is down to its mud.</p>
           </div>
         </article>
-      </section>
+      </div>
+      <div class="s2g-front-page-second">
+        <article class="s2g-story-teaser" data-rank="major">
+          <div>
+            <h2>
+              <a href="/news/bakery">The night bakery wants to sell at four in the morning</a>
+            </h2>
+          </div>
+        </article>
+      </div>
+      <div class="s2g-front-page-more">
+        <article class="s2g-story-teaser" style="--s2g-front-page-share: 2">
+          <div>
+            <h2><a href="/news/choir">A choir of eleven looks for a twelfth voice</a></h2>
+            <p>The bass moved to the coast. The concert is in nine days.</p>
+          </div>
+        </article>
+        <section>
+          <h2>In brief</h2>
+          <article class="s2g-story-teaser" data-rank="brief">
+            <div>
+              <h3><a href="/news/ladder">Ladder found on the bypass, owner sought</a></h3>
+            </div>
+          </article>
+        </section>
+      </div>
     </div>
   </div>
 </div>
