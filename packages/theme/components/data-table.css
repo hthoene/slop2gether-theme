@@ -398,14 +398,14 @@
       min-inline-size: 0;
     }
 
-    & ~ :has(:focus-visible:not(.s2g-table-resizer)) {
+    & ~ :is(th, td):has(:focus:not(.s2g-table-resizer)) {
       position: relative;
       z-index: 2;
     }
   }
 
   & > :is(tbody, tfoot) > tr > th[scope='row'],
-  & > :is(tbody, tfoot) > tr > th[scope='row'] ~ td:has(:focus-visible) {
+  & > :is(tbody, tfoot) > tr > th[scope='row'] ~ td:has(:focus) {
     background: var(--_s2g-row-background, var(--s2g-page));
   }
 }

@@ -211,6 +211,11 @@ additional classes or `style={{ '--s2g-card-padding': '1.25rem' }}` on a Card fo
 - Where `:has()` sits on a component that holds other content, such as panels or tabs, let it style
   only that component. Styling its children from there makes Chrome check everything inside again
   after each change. Select the children through their own attributes or siblings.
+- Keep `:focus-visible` out of `:has()`. A single such rule makes Chrome check the whole page again
+  on every focus change, which takes over half a second with 500 table rows. Put the ring on the
+  focused element or on a sibling after it. Use `:has(:focus)` for text fields, which show the ring
+  after a click too, and name the element or class in front of it, as in `td:has(:focus)`. A bare
+  `:has(:focus)` is just as slow. Stylelint rejects both forms.
 - Update the matching spec and catalog entry with any public markup or behavior change. Keep
   examples self-contained and preserve native keyboard interactions and accessible names.
 - Keep built-in English texts in an exported `<component>Texts` object in the component's module and

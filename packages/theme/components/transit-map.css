@@ -54,6 +54,16 @@
       margin: 0;
       opacity: 0;
       cursor: inherit;
+
+      &:focus-visible {
+        opacity: 1;
+        appearance: none;
+        border: 0;
+        border-radius: inherit;
+        background: none;
+        outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+        outline-offset: var(--s2g-focus-offset);
+      }
     }
 
     & > strong {
@@ -80,11 +90,6 @@
         color: var(--s2g-on-accent);
         background: var(--s2g-accent);
       }
-    }
-
-    &:has(:focus-visible) {
-      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
-      outline-offset: var(--s2g-focus-offset);
     }
   }
 

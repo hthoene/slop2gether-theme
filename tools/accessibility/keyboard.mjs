@@ -45,7 +45,8 @@ const properties = [
 /** Read the styles that can show focus on a control or close around it. */
 function appearance(element) {
   const { parentElement, nextElementSibling, children } = element;
-  const around = [parentElement, parentElement?.parentElement, element.closest('label')];
+  const label = element.closest('label');
+  const around = [parentElement, parentElement?.parentElement, label, ...(label?.children ?? [])];
   return [element, ...around, nextElementSibling, ...children]
     .filter(Boolean)
     .flatMap((part) =>

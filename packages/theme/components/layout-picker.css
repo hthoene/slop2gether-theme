@@ -21,6 +21,7 @@
   }
 
   & > div > label {
+    position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: 1fr auto;
@@ -74,12 +75,16 @@
       }
     }
 
-    &:has(> input:focus-visible) {
-      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
-      outline-offset: calc(var(--s2g-focus-offset) + var(--s2g-focus-width));
+    & > input:focus-visible {
+      outline: none;
 
-      & > input {
-        outline: none;
+      & ~ span:last-child::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+        outline-offset: calc(var(--s2g-focus-offset) + var(--s2g-focus-width));
+        pointer-events: none;
       }
     }
   }

@@ -69,6 +69,7 @@
     line-height: var(--s2g-line-height-tight);
 
     & > label {
+      position: relative;
       display: grid;
       min-inline-size: 0;
       align-items: center;
@@ -89,9 +90,14 @@
         background: var(--s2g-accent-soft);
       }
 
-      &:has(:focus-visible) {
+      & > input:focus-visible ~ bdi::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: var(--_s2g-file-radius, 0);
         outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
         outline-offset: var(--s2g-focus-offset);
+        pointer-events: none;
       }
 
       & bdi {
@@ -141,8 +147,10 @@
     & > label {
       grid-template-columns: auto minmax(0, 1fr) auto;
       grid-template-rows: auto 1fr auto;
+      --_s2g-file-radius: var(--s2g-radius-md);
+
       padding: var(--s2g-space-2);
-      border-radius: var(--s2g-radius-md);
+      border-radius: var(--_s2g-file-radius);
     }
 
     & .s2g-media-preview {

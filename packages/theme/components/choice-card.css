@@ -3,6 +3,7 @@
 
 :where([data-s2g-theme='keynote'], [data-s2g-theme='daylight']) {
   & .s2g-choice.s2g-choice-card {
+    position: relative;
     box-sizing: border-box;
     gap: var(--s2g-space-2);
     padding: var(--s2g-space-3);
@@ -58,12 +59,17 @@
       }
     }
 
-    &:has(> input:focus-visible) {
-      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
-      outline-offset: var(--s2g-focus-offset);
+    & > input:focus-visible {
+      outline: none;
 
-      & > input {
-        outline: none;
+      & + span::after {
+        content: '';
+        position: absolute;
+        inset: calc(-1 * var(--s2g-border-width));
+        border-radius: var(--s2g-radius-md);
+        outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+        outline-offset: var(--s2g-focus-offset);
+        pointer-events: none;
       }
     }
   }
