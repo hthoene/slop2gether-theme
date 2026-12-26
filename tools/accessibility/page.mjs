@@ -31,6 +31,8 @@ async function check(root, depth) {
   const keyboard = new Keyboard(probe);
   if (depth) await keyboard.explore(depth);
   keyboard.stop();
+  // By now, parts that load on demand have arrived.
+  probe.checkStyles();
   return { issues: probe.issues, spoken: keyboard.spoken };
 }
 

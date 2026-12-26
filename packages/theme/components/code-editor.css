@@ -450,7 +450,7 @@
       }
     }
 
-    & .cm-completionInfo {
+    & .cm-completionInfo.cm-completionInfo {
       max-inline-size: 20rem;
       padding: var(--s2g-space-2) var(--s2g-space-3);
     }
