@@ -82,6 +82,7 @@ import {
   problemSupport,
   updateProblems,
 } from './code-problems.js';
+import { constructStyles } from './code-styles.js';
 
 export { CodeSearch } from './code-search.js';
 
@@ -272,6 +273,7 @@ export function createCodeView(host: HTMLElement, popups: HTMLElement, initial: 
   const config = new Compartment();
   const language = new Compartment();
   const stopPopups = showPopups(popups);
+  constructStyles(host.ownerDocument);
 
   function report(view: EditorView) {
     const { doc, selection } = view.state;

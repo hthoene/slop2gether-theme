@@ -112,8 +112,17 @@ same colors without the editor.
 
 The component builds on CodeMirror 6. The editor and each language are separate files that load when
 the first editor that needs them appears. Projects that do not use CodeEditor load none of it. If the
-download fails, the plain text field stays and keeps working. With a strict Content Security Policy,
-allow the constructed style sheets of CodeMirror.
+download fails, the plain text field stays and keeps working.
+
+### Content Security Policy
+
+`style-src 'self'` is enough, without `'unsafe-inline'` or a nonce. The rules of CodeMirror go into a
+constructed style sheet (`document.adoptedStyleSheets`), which the policy does not restrict. The
+separate files need `script-src 'self'`, or the origin that serves your scripts.
+
+That sheet comes after those of the page. To override a rule of CodeMirror yourself, use a more
+specific selector, such as `.my-page .cm-editor .cm-content`. Editors that your project creates with
+the same copy of CodeMirror use the sheet too, once the first CodeEditor has loaded.
 
 ### Texts
 

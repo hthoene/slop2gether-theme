@@ -112,6 +112,13 @@ export class Probe {
     }
   }
 
+  /** Libraries add their styles to the head, where a strict Content Security Policy blocks them. */
+  checkStyles() {
+    for (const element of document.querySelectorAll('head > style')) {
+      this.report('no-style-element', element, "The policy style-src 'self' blocks this element.");
+    }
+  }
+
   /** Structure is the same in both modes, so only the colors are checked twice. */
   async axe(areas = [this.root]) {
     // A popup covers the controls below it only while it is open.
