@@ -79,9 +79,9 @@
     min-inline-size: 0;
     max-inline-size: var(--s2g-setting-control-max-width, 45%);
 
-    /* Otherwise it shrinks to its field and puts the buttons below. */
+    /* One width with and without a unit or buttons keeps the fields of several rows aligned. */
     & > .s2g-number-field {
-      inline-size: 12rem;
+      inline-size: var(--s2g-setting-number-width, calc(10rem + 2 * var(--s2g-control-height)));
     }
 
     @container (inline-size < 20em) {

@@ -44,7 +44,11 @@ control's own stylesheet.
   free. Use `ul.s2g-form-field-error` with one `li` per message for several errors.
 - Below a row width of 20em, the control moves below the text. In wider rows, set
   `--s2g-setting-control-max-width` locally to adjust the control's width limit (default 45%).
-  A [NumberField](number-field.md) needs about 12rem for its buttons to stay beside the field.
+- **Numbers** — A [NumberField](number-field.md) has the same width in every row, with and without a
+  unit or step buttons, so numbers line up. The default fits units such as “blocks” (14.5rem, or
+  15.5rem for touch). For longer units or values, set `--s2g-setting-number-width` on an element
+  around all rows. The width limit above still applies. Where it leaves too little space, the
+  buttons move below the field.
 
 ```html
 <div data-s2g-theme="daylight">
