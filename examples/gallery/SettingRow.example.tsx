@@ -11,6 +11,7 @@ import {
 import type { Example } from './gallery';
 
 const savedLimit = '20';
+const numberRow = { '--s2g-setting-control-max-width': '15.5rem' };
 
 function DailyLimit({ disabled }: { disabled: boolean }) {
   const [limit, setLimit] = useState(savedLimit);
@@ -19,7 +20,7 @@ function DailyLimit({ disabled }: { disabled: boolean }) {
   return (
     <SettingRow
       label="Emails per day"
-      style={{ '--s2g-setting-control-max-width': '12rem' }}
+      style={numberRow}
       description={
         <>
           Anything beyond the limit waits for the <strong>next digest</strong>.
@@ -65,6 +66,10 @@ function SettingRowDemo() {
       </SettingRow>
       <Divider />
       <DailyLimit disabled={!enabled} />
+      <Divider />
+      <SettingRow label="Wait before sending" style={numberRow}>
+        <NumberField unit="min" min={0} max={60} defaultValue={5} disabled={!enabled} />
+      </SettingRow>
       <Divider />
       <SettingRow label="Include replies" description="Add replies to threads you follow.">
         <Switch disabled={!enabled} />
