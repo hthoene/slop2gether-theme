@@ -34,20 +34,26 @@ period there and leave the finding to the surrounding text. [LineChart](line-cha
 [ScatterPlot](scatter-plot.md) and [DataTable](data-table.md) show their own title.
 
 ```html
-<figure class="s2g-figure" data-s2g-theme="daylight">
-  <div class="s2g-figure-heading">Bread sold per market day, loaves, June 2026</div>
-  <dl class="s2g-bar-chart" aria-label="Bread sold per market day" style="--s2g-bar-chart-max: 80">
-    <div style="--s2g-bar-chart-value: 64">
-      <dt><bdi>Wednesday</bdi></dt>
-      <dd><bdi>64 loaves</bdi></dd>
-    </div>
-    <div style="--s2g-bar-chart-value: 38">
-      <dt><bdi>Friday</bdi></dt>
-      <dd><bdi>38 loaves</bdi></dd>
-    </div>
-  </dl>
-  <figcaption><span class="s2g-figure-credit">Source: stall ledger</span></figcaption>
-</figure>
+<div data-s2g-theme="daylight">
+  <figure class="s2g-figure">
+    <div class="s2g-figure-heading">Bread sold per market day, loaves, June 2026</div>
+    <dl
+      class="s2g-bar-chart"
+      aria-label="Bread sold per market day"
+      style="--s2g-bar-chart-max: 80"
+    >
+      <div style="--s2g-bar-chart-value: 64">
+        <dt><bdi>Wednesday</bdi></dt>
+        <dd><bdi>64 loaves</bdi></dd>
+      </div>
+      <div style="--s2g-bar-chart-value: 38">
+        <dt><bdi>Friday</bdi></dt>
+        <dd><bdi>38 loaves</bdi></dd>
+      </div>
+    </dl>
+    <figcaption><span class="s2g-figure-credit">Source: stall ledger</span></figcaption>
+  </figure>
+</div>
 ```
 
 ## React

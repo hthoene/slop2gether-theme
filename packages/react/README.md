@@ -22,9 +22,11 @@ import { PageLayout } from '@slop2gether/react/page-layout';
 
 export function App() {
   return (
-    <PageLayout data-s2g-theme="daylight">
-      <Button variant="primary">Save draft</Button>
-    </PageLayout>
+    <div data-s2g-theme="daylight">
+      <PageLayout>
+        <Button variant="primary">Save draft</Button>
+      </PageLayout>
+    </div>
   );
 }
 ```
