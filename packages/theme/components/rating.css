@@ -54,7 +54,8 @@
       cursor: inherit;
 
       &:focus-visible {
-        outline: none;
+        outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+        outline-offset: calc(-1 * var(--s2g-focus-width));
       }
 
       @media (hover: hover) {
@@ -91,11 +92,6 @@
       color: inherit;
     }
 
-    &:has(> input:focus-visible) {
-      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
-      outline-offset: calc(-1 * var(--s2g-focus-width));
-    }
-
     &:has(> input:is(:disabled, [aria-disabled='true'])) {
       cursor: not-allowed;
       color: var(--s2g-text-muted);
@@ -112,6 +108,27 @@
 
       & + input {
         inset-inline: auto 0;
+      }
+
+      /* Both halves share one ring around the star. */
+      &:focus-visible {
+        outline: none;
+
+        &::after {
+          content: '';
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          inline-size: 200%;
+          border-radius: var(--s2g-radius-sm);
+          outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
+          outline-offset: calc(-1 * var(--s2g-focus-width));
+          pointer-events: none;
+        }
+
+        &:nth-of-type(2)::after {
+          inset-inline: auto 0;
+        }
       }
     }
 

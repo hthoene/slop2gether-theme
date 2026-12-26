@@ -85,7 +85,7 @@
     display: none;
   }
 
-  & [data-artwork]:has([data-place]:focus-visible) {
+  & [data-artwork]:has([data-place]:focus) {
     & [data-guide] {
       display: none;
     }

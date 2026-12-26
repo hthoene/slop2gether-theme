@@ -92,7 +92,8 @@ const styles = `
     padding-inline: var(--s2g-space-2);
     font-size: clamp(0.8125rem, 5cqi, 1rem);
   }
-  .table-tally [data-shares] > label:has(input:focus-visible) {
+  .table-tally [data-shares] > label > input:focus-visible {
+    color: inherit;
     outline-color: currentColor;
     outline-offset: calc(-2 * var(--s2g-focus-width));
   }

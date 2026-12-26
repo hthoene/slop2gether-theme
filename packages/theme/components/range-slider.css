@@ -82,11 +82,6 @@
       box-sizing: border-box;
     }
 
-    &:has(input:focus-visible) > [aria-hidden] {
-      outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
-      outline-offset: var(--s2g-focus-offset);
-    }
-
     & > input {
       appearance: none;
       position: absolute;

@@ -22,7 +22,7 @@
       border-color: var(--s2g-text-secondary);
     }
 
-    &:has([role='textbox']:focus-visible) {
+    &:has([role='textbox']:focus) {
       outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
       outline-offset: var(--s2g-focus-offset);
     }

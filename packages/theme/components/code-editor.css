@@ -22,7 +22,7 @@
       border-color: var(--s2g-text-secondary);
     }
 
-    &:has(.cm-focused, .s2g-code-plain:focus-visible) {
+    &:has(.cm-focused, .s2g-code-plain:focus) {
       outline: var(--s2g-focus-width) solid var(--s2g-accent-text);
       outline-offset: var(--s2g-focus-offset);
     }
