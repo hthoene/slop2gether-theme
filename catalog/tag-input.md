@@ -94,6 +94,9 @@ Wire the controls in your application.
   initial tags. Keep drafts keyed by tag when hiding editors. Leave focus on the toggle so
   Tab reaches the first revealed tag. After removal, include the newly revealed tag when
   choosing the next focus target.
+- To restore unfinished text, store the new tag draft and the open edits keyed by their tag.
+  Fill the inputs and open those editors on load without moving focus. Expand a collapsed list
+  if one of them is hidden. Delete an edit when it is saved or canceled or its tag is removed.
 - To pause editing, set `aria-disabled="true"` on the draft inputs and all buttons that
   change tags or drafts. Make the inputs `readonly` and block clicks, Enter, Escape, list
   paste and undo. Keep the list toggle and navigation to errors and duplicates available.
@@ -156,6 +159,51 @@ Enable `editable` for separate edit and remove buttons. By default the entire ta
 as in [ActiveFilters](active-filters.md). Only saving a valid change calls `onValueChange`
 during editing. Moving focus leaves edits open. Localize `editLabel={(tag) => ...}`,
 `saveLabel` and `cancelLabel`.
+
+### Keep unfinished text
+
+Text that is typed but not added or saved stays inside the component by default and is lost when it
+unmounts. Hold it in your app to keep it across pages and reloads or to name it in a save bar.
+
+```tsx
+const [tags, setTags] = useState(['Typography', 'Color']);
+const [draft, setDraft] = useState('');
+const [editDrafts, setEditDrafts] = useState<Record<string, string>>({});
+
+<TagInput
+  editable
+  value={tags}
+  onValueChange={setTags}
+  draft={draft}
+  onDraftChange={setDraft}
+  editDrafts={editDrafts}
+  onEditDraftsChange={setEditDrafts}
+/>;
+```
+
+- `draft` is the text of the new tag and `''` when there is none. `onDraftChange` also reports `''`
+  after the tag is added. Pasting a list and undoing it leave the draft alone.
+- `editDrafts` maps each tag being edited to its current text, such as `{ "Color": "Colour" }`. It can
+  hold several tags and be stored as JSON. A tag without an entry is not being edited.
+  `onEditDraftsChange` receives the whole object when an editor opens, its text changes, or the
+  edit ends because it is saved or canceled or its tag is removed.
+- An editor that was just opened holds the unchanged tag. Compare the trimmed text with the tag
+  before you report it as unsaved.
+- Use either pair alone. Pass the value and its callback together.
+
+Restored text opens its editors without taking focus. If one of them is behind “Show more”, the list
+expands. People can collapse it again.
+
+Saving an edit calls `onValueChange` and then `onEditDraftsChange` in the same event. Adding a tag
+calls `onValueChange` and then `onDraftChange`. If you keep them in one state object, use updater
+functions such as `setForm((form) => ({ ...form, tags }))` so that the second call keeps the first.
+
+If a tag disappears from `value` in another way, its entry stays in `editDrafts` and the editor
+opens again once the tag returns. Entries whose key is missing from `value` are text without a tag.
+Show it to people or delete it. Drafts also stay unchanged while `readOnly`, `aria-disabled` or
+`disabled` is set or `editable` is off.
+
+### Errors, limits and lists
 
 Return a localized message from `tagError(tag)` for each invalid tag and `null` or `undefined`
 for valid ones. The message appears with the tag, including in read-only mode. While editing,
@@ -232,7 +280,7 @@ do not increase the count.
 
 Pass unique, trimmed, nonempty strings in display order. Read committed tags with
 `formData.getAll('tags')`. Reset the array and change the component key to discard a draft
-when switching records. Add FormField styles if using the wrapper.
+when switching records. If your app holds the drafts, reset them too. Add FormField styles if using the wrapper.
 
 The ref, label and descriptions target the new tag input. `maxLength` applies to all inputs. Localize `addLabel`,
 `tagsLabel` and `removeLabel={(tag) => ...}`. Apply `className` and `style` to the fieldset.

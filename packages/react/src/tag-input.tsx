@@ -7,11 +7,11 @@ import {
   useId,
   useImperativeHandle,
   useRef,
-  useState,
 } from 'react';
 import { Button } from './button.js';
 import { classes, type ControlProps } from './control.js';
 import { useFilterDisclosure, type FilterDisclosureOptions } from './filter-disclosure.js';
+import { useDraftReveal, useTagDrafts, type TagDraftProps } from './tag-drafts.js';
 import { tagKey, useTagPaste, type TagPasteProps } from './tag-paste.js';
 import { TextField } from './text-field.js';
 import { useTexts } from './language.js';
@@ -97,6 +97,7 @@ export type TagInputProps = EditorProps &
   TagCountProps &
   Partial<FilterDisclosureOptions> &
   TagLabels &
+  TagDraftProps &
   TagPasteProps &
   Pick<ControlProps<'input'>, 'name' | 'className' | 'style' | 'aria-disabled'> & {
     editable?: boolean;
@@ -143,16 +144,19 @@ function TagEditor({
   remaining,
   locked,
   readOnly,
+  draft,
+  onDraftChange,
   ...field
 }: Omit<EditorProps, 'addLabel' | 'duplicateMessage'> &
   Pick<ControlProps<'input'>, 'onPaste' | 'onInput'> & {
     remaining: number;
     locked: boolean;
+    draft: string;
+    onDraftChange: (draft: string) => void;
     duplicateAction: DuplicateAction;
     input: RefObject<HTMLInputElement | null>;
     texts: typeof tagInputTexts;
   }) {
-  const [draft, setDraft] = useState('');
   const duplicateId = useId();
   const text = readOnly ? '' : draft;
   const tag = text.trim();
@@ -168,7 +172,7 @@ function TagEditor({
   function addTag() {
     if (locked || !canAdd) return;
     onValueChange([...value, tag]);
-    setDraft('');
+    onDraftChange('');
     input.current?.focus();
   }
 
@@ -183,7 +187,9 @@ function TagEditor({
         autoComplete="off"
         readOnly={readOnly || remaining <= 0}
         value={text}
-        onChange={readOnly || locked ? undefined : (event) => setDraft(event.currentTarget.value)}
+        onChange={
+          readOnly || locked ? undefined : (event) => onDraftChange(event.currentTarget.value)
+        }
         onKeyDown={(event) => {
           field.onKeyDown?.(event);
           if (event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing) {
@@ -218,6 +224,8 @@ type TagListProps = Pick<TagLabels, 'firstErrorLabel' | 'goToDuplicateLabel' | '
     input: RefObject<HTMLInputElement | null>;
     locked: boolean;
     editable?: boolean;
+    edits: Readonly<Record<string, string>>;
+    onEdit: (tag: string, text: string | null) => void;
   };
 
 type FocusTarget = { tag: string; action: 'edit' | 'remove' };
@@ -241,7 +249,7 @@ function TagActions({
   texts,
   onRemove,
   onEdit,
-}: TagItemProps & { onEdit: () => void }) {
+}: Omit<TagItemProps, 'onEdit'> & { onEdit: () => void }) {
   const id = useId();
   const description = error ? id : undefined;
   const label = (
@@ -295,7 +303,7 @@ function TagActions({
 
 function TagItem(props: TagItemProps) {
   const { tag, value, locked, maxLength, texts } = props;
-  const [draft, setDraft] = useState<string | null>(null);
+  const draft = Object.hasOwn(props.edits, tag) ? props.edits[tag] : null;
   const errorId = useId();
 
   if (props.hidden) return null;
@@ -318,14 +326,14 @@ function TagItem(props: TagItemProps) {
   function finish(label: string) {
     if (locked) return;
     props.focusTag.current = { tag: label, action: 'edit' };
-    setDraft(null);
-    if (label !== tag) props.onValueChange(value.map((item) => (item === tag ? label : item)));
+    if (label === tag) props.onEdit(tag, null);
+    else props.onValueChange(value.map((item) => (item === tag ? label : item)));
   }
 
   if (draft === null || !props.editable || props.readOnly) {
     function edit() {
       props.focusTag.current = { tag, action: 'edit' };
-      setDraft(tag);
+      props.onEdit(tag, tag);
     }
     return (
       <li
@@ -365,7 +373,7 @@ function TagItem(props: TagItemProps) {
         autoComplete="off"
         maxLength={maxLength}
         value={draft}
-        onChange={locked ? undefined : (event) => setDraft(event.currentTarget.value)}
+        onChange={locked ? undefined : (event) => props.onEdit(tag, event.currentTarget.value)}
       />
       <button
         type="button"
@@ -406,16 +414,15 @@ function useTagList({ firstErrorLabel, goToDuplicateLabel, maxVisible, ...props 
     },
     collapseLabel: texts.collapseLabel,
   });
+  const editing = !!props.editable && !props.readOnly;
+  useDraftReveal(value, props.edits, editing, visibleCount, expand);
 
   function registerTarget(tag: string, item: HTMLLIElement | null) {
     if (!item) {
       targets.current.delete(tag);
       return;
     }
-    const target =
-      props.editable && !props.readOnly
-        ? (item.querySelector<HTMLElement>('input, button') ?? item)
-        : item;
+    const target = editing ? (item.querySelector<HTMLElement>('input, button') ?? item) : item;
     targets.current.set(tag, target);
     if (pendingJump.current === tag) {
       pendingJump.current = null;
@@ -483,6 +490,10 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
   {
     value,
     onValueChange,
+    draft,
+    onDraftChange,
+    editDrafts,
+    onEditDraftsChange,
     tagsLabel,
     firstErrorLabel,
     goToDuplicateLabel,
@@ -541,9 +552,11 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     remaining,
     texts,
   );
+  const drafts = useTagDrafts({ draft, onDraftChange, editDrafts, onEditDraftsChange }, value);
   function updateTags(tags: string[]) {
     clearFeedback();
     onValueChange(tags);
+    drafts.endEdits(tags);
   }
 
   const undoTags = !field.readOnly && undoPasteLabel && beforePaste;
@@ -565,6 +578,8 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
     input,
     value,
     onValueChange: updateTags,
+    edits: drafts.edits,
+    onEdit: drafts.changeEdit,
     maxLength: field.maxLength,
     editable,
     readOnly: field.readOnly,
@@ -596,6 +611,8 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         aria-describedby={descriptions.filter(Boolean).join(' ') || undefined}
         value={value}
         onValueChange={updateTags}
+        draft={drafts.draft}
+        onDraftChange={drafts.changeDraft}
       />
       {count !== undefined && (
         <div id={countId} role="status">
